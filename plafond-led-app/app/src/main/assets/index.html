@@ -4234,6 +4234,11 @@ async function hvChart(kv){
   const src = document.getElementById('hvSrc');
   try { HV.rows = hvParse(await appGetText(kv.th_gcsv, 30000)); }
   catch(e){ src.innerHTML = `<span style="color:var(--err)">⚠ Could not read your Google Sheet (${esc(e.message)}).</span>`; return; }
+  // several Shellys can log to the same Sheet: keep only this Shelly's rows (the log script sends its name, or its id)
+  if (new Set(HV.rows.map(r => r.dev)).size > 1) try {
+    const di = await thRpc(HV.h, 'Shelly.GetDeviceInfo'), me = [di && di.name, di && di.id].filter(Boolean);
+    const mine = HV.rows.filter(r => me.includes(r.dev)); if (mine.length) HV.rows = mine;
+  } catch(e){}
   if (HV.rows.length < 2){ src.textContent = 'No data yet: the first rows arrive every 10 minutes (Google publishes with up to 5 minutes delay).'; return; }
   const last = HV.rows[HV.rows.length - 1].t;
   src.textContent = `${HV.rows.length} readings · last one ${new Date(last).toLocaleString([], {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false})}`;
