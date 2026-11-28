@@ -564,6 +564,8 @@ T = [
 (' hidden>Analog %</button>', ' hidden>Analógica %</button>'),
 (' hidden>Volt</button>', ' hidden>Voltios</button>'),
 ('aria-label="Show or hide lines"', 'aria-label="Mostrar u ocultar líneas"'),
+('Version 27.9: a 📈 History button on the Heating screen.', 'Versión 27.9: un botón 📈 Historial en la pantalla Calefacción.'),
+('The chart in the app, from my own Google Sheet. It works… but it’s hell to set up 😅', 'El gráfico en la app, desde mi propia Hoja de Google. Funciona… pero configurarlo es un infierno 😅'),
 ]
 
 

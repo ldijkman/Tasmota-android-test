@@ -424,6 +424,8 @@ T = [
 (' hidden>Input on</button>', ' hidden>Entrée active</button>'),
 (' hidden>Analog %</button>', ' hidden>Analogique %</button>'),
 ('aria-label="Show or hide lines"', 'aria-label="Afficher ou masquer les lignes"'),
+('Version 27.9: a 📈 History button on the Heating screen.', 'Version 27.9 : un bouton 📈 Historique sur l’écran Chauffage.'),
+('The chart in the app, from my own Google Sheet. It works… but it’s hell to set up 😅', 'Le graphique dans l’app, depuis mon propre Google Sheet. Ça marche… mais la configuration, c’est l’enfer 😅'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
