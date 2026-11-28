@@ -763,6 +763,26 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Tasmota.openBrowser(url): altijd in de browser (Chrome), niet in de app van Google Sheets/Drive.
+         *  Een eigen venster: de gebruiker kan wisselen tussen de app (uitleg) en de browser. */
+        @JavascriptInterface
+        public void openBrowser(final String url) {
+            if (url == null || !url.startsWith("https://")) return;
+            web.post(() -> {
+                android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url));
+                i.addCategory(android.content.Intent.CATEGORY_BROWSABLE);
+                i.setFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                try {   // alleen browsers: apps met een eigen link-filter (Sheets) passen niet op een kaal "https://"
+                    android.content.Intent sel = new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://"));
+                    sel.addCategory(android.content.Intent.CATEGORY_BROWSABLE);
+                    i.setSelector(sel);
+                    startActivity(i);
+                } catch (Exception e) {
+                    try { i.setSelector(null); startActivity(i); } catch (Exception ignored) { }
+                }
+            });
+        }
+
         /** Tasmota.openWifi(): wifi-paneel van Android */
         @JavascriptInterface
         public void openWifi() {
