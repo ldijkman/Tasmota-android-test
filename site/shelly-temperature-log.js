@@ -78,10 +78,12 @@ function send() {
     if (sw && sw.temperature && typeof sw.temperature.tC === "number") v.shelly_c = sw.temperature.tC.toFixed(1);
 
     // thermostat settings
-    let level = kv.th_level === "eco" ? "eco" : "comfort";
-    let target = level === "eco" ? kv.th_eco : kv.th_comfort;
-    if (target !== undefined) v.target = target;
-    v.level = kv.th_mode === "off" ? "off" : level;
+    if (kv.th_level !== undefined || kv.th_comfort !== undefined) {   // only when this Shelly is a thermostat
+      let level = kv.th_level === "eco" ? "eco" : "comfort";
+      let target = level === "eco" ? kv.th_eco : kv.th_comfort;
+      if (target !== undefined) v.target = target;
+      v.level = kv.th_mode === "off" ? "off" : level;
+    }
     v.device = NAME;
 
     // build the link: only fields that are in ENTRY and have a value

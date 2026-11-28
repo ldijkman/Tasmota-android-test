@@ -2301,7 +2301,8 @@ function sensorLine(ip){
     ? `<button type="button" class="snc snb" aria-label="Sensor settings on the Shelly: ${esc(x.n)}" onclick="event.stopPropagation();openSensor('${ip}','${pth}')"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${SENS_ICON[x.t]}"/></svg>${many && !x.nn ? `<i class="snn">${esc(x.n)}</i>` : ''}${esc(fmtSens(x))}</button>`
     : `<span class="snc"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${SENS_ICON[x.t]}"/></svg>${many && !x.nn ? `<i class="snn">${esc(x.n)}</i>` : ''}${esc(fmtSens(x))}</span>`; };
   const rows = []; S.forEach(x => { const r = rows.find(r => r[0].n === x.n); r ? r.push(x) : rows.push([x]); });
-  return rows.map(r => `<div class="sn">${r.map((x, k) => chip(Object.assign({}, x, k ? {nn: 1} : {}))).join('')}</div>`).join('');
+  const hist = APP && Object.keys(ids).length ? `<button type="button" class="snc snb" aria-label="Temperature history" onclick="event.stopPropagation();openHist('${ip}')">📈 History</button>` : '';   // Add-on sensors: history
+  return rows.map((r, i) => `<div class="sn">${r.map((x, k) => chip(Object.assign({}, x, k ? {nn: 1} : {}))).join('')}${i === rows.length - 1 ? hist : ''}</div>`).join('');
 }
 // korte tekst voor de tegels: temperatuur en vocht van de eerste sensor
 const sensOn = () => { try { return !!showOpts().sensors || localStorage.getItem('tas_details') === '1'; } catch(e){ return true; } };
