@@ -424,7 +424,7 @@ T = [
 (' hidden>Input on</button>', ' hidden>Eingang an</button>'),
 ('aria-label="Show or hide lines"', 'aria-label="Linien zeigen oder ausblenden"'),
 ('Version 27.9: a 📈 History button on the Heating screen.', 'Version 27.9: ein 📈 Verlauf-Knopf auf dem Heizungsbildschirm.'),
-('The chart in the app, from my own Google Sheet. It works… but it’s hell to set up 😅', 'Das Diagramm in der App, aus meiner eigenen Google Tabelle. Es funktioniert… aber die Einrichtung ist die Hölle 😅'),
+('The chart in the app, from my own Google Sheet. I think it works… but it’s Hell to set up', 'Das Diagramm in der App, aus meiner eigenen Google Tabelle. Ich glaube, es funktioniert… aber die Einrichtung ist die Hölle'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
