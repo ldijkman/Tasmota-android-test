@@ -591,6 +591,7 @@ T = [
 ('Claude says it takes about 3 minutes to set up.<br>What the F…. 🤯', 'Claude zegt dat het instellen ongeveer 3 minuten duurt.<br>What the F…. 🤯'),
 ('The setup in the app: Make my copy, paste 2 links. And yes, I pressed Start logging with an empty box 🙈', 'Het instellen in de app: Maak mijn kopie, plak 2 links. En ja, ik drukte op Start logging met een leeg vak 🙈'),
 ('<p class="tlog-swipe">Swipe for more →</p>', '<p class="tlog-swipe">Swipe voor meer →</p>'),
+('Touch the chart for the values: 22:00 · 25.5 °C · target 29.3 · heating on 🔥, and Sensor 2.', 'Raak de grafiek aan voor de waarden: 22:00 · 25,5 °C · doel 29,3 · verwarming aan 🔥, en Sensor 2.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

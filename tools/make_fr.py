@@ -429,6 +429,7 @@ T = [
 ('Claude says it takes about 3 minutes to set up.<br>What the F…. 🤯', 'Claude dit que la configuration prend environ 3 minutes.<br>What the F…. 🤯'),
 ('The setup in the app: Make my copy, paste 2 links. And yes, I pressed Start logging with an empty box 🙈', 'La configuration dans l’app : faire ma copie, coller 2 liens. Et oui, j’ai appuyé sur Start logging avec une case vide 🙈'),
 ('<p class="tlog-swipe">Swipe for more →</p>', '<p class="tlog-swipe">Glissez pour voir plus →</p>'),
+('Touch the chart for the values: 22:00 · 25.5 °C · target 29.3 · heating on 🔥, and Sensor 2.', 'Touchez le graphique pour les valeurs : 22:00 · 25,5 °C · consigne 29,3 · chauffage en marche 🔥, et Capteur 2.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

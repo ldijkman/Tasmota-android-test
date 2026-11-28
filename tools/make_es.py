@@ -569,6 +569,7 @@ T = [
 ('Claude says it takes about 3 minutes to set up.<br>What the F…. 🤯', 'Claude dice que configurarlo lleva unos 3 minutos.<br>What the F…. 🤯'),
 ('The setup in the app: Make my copy, paste 2 links. And yes, I pressed Start logging with an empty box 🙈', 'La configuración en la app: hacer mi copia, pegar 2 enlaces. Y sí, pulsé Start logging con la casilla vacía 🙈'),
 ('<p class="tlog-swipe">Swipe for more →</p>', '<p class="tlog-swipe">Desliza para ver más →</p>'),
+('Touch the chart for the values: 22:00 · 25.5 °C · target 29.3 · heating on 🔥, and Sensor 2.', 'Toca el gráfico para ver los valores: 22:00 · 25,5 °C · objetivo 29,3 · calefacción encendida 🔥, y Sensor 2.'),
 ]
 
 

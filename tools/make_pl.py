@@ -570,6 +570,7 @@ T = [
 ('Claude says it takes about 3 minutes to set up.<br>What the F…. 🤯', 'Claude mówi, że konfiguracja zajmuje około 3 minut.<br>What the F…. 🤯'),
 ('The setup in the app: Make my copy, paste 2 links. And yes, I pressed Start logging with an empty box 🙈', 'Konfiguracja w aplikacji: zrób kopię, wklej 2 linki. I tak, nacisnąłem Start logging przy pustym polu 🙈'),
 ('<p class="tlog-swipe">Swipe for more →</p>', '<p class="tlog-swipe">Przesuń, aby zobaczyć więcej →</p>'),
+('Touch the chart for the values: 22:00 · 25.5 °C · target 29.3 · heating on 🔥, and Sensor 2.', 'Dotknij wykresu, aby zobaczyć wartości: 22:00 · 25,5 °C · cel 29,3 · ogrzewanie wł. 🔥 i Czujnik 2.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
