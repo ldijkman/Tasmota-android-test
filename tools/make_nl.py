@@ -589,6 +589,8 @@ T = [
 ('Version 27.9: a 📈 History button on the Heating screen.', 'Versie 27.9: een 📈 Geschiedenis-knop op het Verwarming-scherm.'),
 ('The chart in the app, from my own Google Sheet. I think it works… but it’s Hell to set up 😅', 'De grafiek in de app, uit mijn eigen Google Spreadsheet. Ik denk dat het werkt… maar het instellen is een Hel 😅'),
 ('Claude says it takes about 3 minutes to set up.<br>What the F…. 🤯', 'Claude zegt dat het instellen ongeveer 3 minuten duurt.<br>What the F…. 🤯'),
+('The setup in the app: Make my copy, paste 2 links. And yes, I pressed Start logging with an empty box 🙈', 'Het instellen in de app: Maak mijn kopie, plak 2 links. En ja, ik drukte op Start logging met een leeg vak 🙈'),
+('<p class="tlog-swipe">Swipe for more →</p>', '<p class="tlog-swipe">Swipe voor meer →</p>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

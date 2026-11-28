@@ -567,6 +567,8 @@ T = [
 ('Version 27.9: a 📈 History button on the Heating screen.', 'Versión 27.9: un botón 📈 Historial en la pantalla Calefacción.'),
 ('The chart in the app, from my own Google Sheet. I think it works… but it’s Hell to set up 😅', 'El gráfico en la app, desde mi propia Hoja de Google. Creo que funciona… pero configurarlo es un Infierno 😅'),
 ('Claude says it takes about 3 minutes to set up.<br>What the F…. 🤯', 'Claude dice que configurarlo lleva unos 3 minutos.<br>What the F…. 🤯'),
+('The setup in the app: Make my copy, paste 2 links. And yes, I pressed Start logging with an empty box 🙈', 'La configuración en la app: hacer mi copia, pegar 2 enlaces. Y sí, pulsé Start logging con la casilla vacía 🙈'),
+('<p class="tlog-swipe">Swipe for more →</p>', '<p class="tlog-swipe">Desliza para ver más →</p>'),
 ]
 
 

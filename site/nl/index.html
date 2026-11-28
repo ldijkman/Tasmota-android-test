@@ -204,7 +204,8 @@ dialog button{background:none;border:1.5px solid #3a4a70;color:#fff;border-radiu
 .tlog-rng{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.tlog-rng button{font:inherit;font-size:.9rem;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}.tlog-rng button.on{border-color:var(--amber);color:var(--amber);font-weight:700}
 .tlog-box{position:relative}.tlog-box svg{display:block;width:100%;height:260px;touch-action:pan-y}
 .tlog-tip{position:absolute;top:4px;pointer-events:none;background:#0b1120;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:.85rem;color:var(--ink);white-space:nowrap;transform:translateX(-50%)}
-.tlog-shots{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:680px;margin:18px auto 0}.tlog-shots figure{margin:0}.tlog-shots img{width:100%;height:auto;border-radius:18px;border:1.5px solid var(--line)}.tlog-shots figcaption{margin-top:6px;font-size:.85rem;color:var(--muted);text-align:center}
+.tlog-shots{display:flex;gap:14px;max-width:680px;margin:18px auto 0;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:6px}.tlog-shots figure{margin:0;flex:none;width:min(300px,64%);scroll-snap-align:start}.tlog-shots img{width:100%;height:auto;border-radius:18px;border:1.5px solid var(--line)}.tlog-shots figcaption{margin-top:6px;font-size:.85rem;color:var(--muted);text-align:center}
+.tlog-swipe{text-align:center;margin:6px 0 0;font-size:.85rem;color:var(--muted)}
 .tlog-wtf{text-align:center;margin:18px 0 0;font:700 1.25rem/1.4 var(--display);color:var(--amber)}
 .tlog-hint{margin:6px 0 0;text-align:center;color:var(--muted);font-size:.85rem;transition:color .2s}.tlog-hint.dizzy{color:var(--amber);font-weight:700;animation:tlogShake .4s 2}
 @keyframes tlogShake{25%{transform:translateX(-4px) rotate(-1deg)}75%{transform:translateX(4px) rotate(1deg)}}@media (prefers-reduced-motion:reduce){.tlog-hint.dizzy{animation:none}}
@@ -1167,10 +1168,12 @@ loadSettings(<span class="jk">function</span> () {   <span class="jc">// first t
 11/28/2026 19:45:04,Living room,26.6,30,1,comfort
 11/28/2026 19:50:03,Living room,26.8,30,1,comfort</script>
     </div>
-    <div class="tlog-shots">
+    <div class="tlog-shots" tabindex="0" aria-label="App screenshots, swipe sideways">
       <figure><img src="../img/thermostat-history-button.jpg" alt="Versie 27.9: een 📈 Geschiedenis-knop op het Verwarming-scherm." loading="lazy" width="540" height="1200"><figcaption>Versie 27.9: een 📈 Geschiedenis-knop op het Verwarming-scherm.</figcaption></figure>
       <figure><img src="../img/thermostat-history-chart.jpg" alt="De grafiek in de app, uit mijn eigen Google Spreadsheet. Ik denk dat het werkt… maar het instellen is een Hel 😅" loading="lazy" width="540" height="1200"><figcaption>De grafiek in de app, uit mijn eigen Google Spreadsheet. Ik denk dat het werkt… maar het instellen is een Hel 😅</figcaption></figure>
+      <figure><img src="../img/thermostat-history-setup.jpg" alt="Het instellen in de app: Maak mijn kopie, plak 2 links. En ja, ik drukte op Start logging met een leeg vak 🙈" loading="lazy" width="540" height="1200"><figcaption>Het instellen in de app: Maak mijn kopie, plak 2 links. En ja, ik drukte op Start logging met een leeg vak 🙈</figcaption></figure>
     </div>
+    <p class="tlog-swipe">Swipe voor meer →</p>
     <p class="tlog-wtf">Claude zegt dat het instellen ongeveer 3 minuten duurt.<br>What the F…. 🤯</p>
   </div>
 </section>
