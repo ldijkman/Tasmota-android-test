@@ -566,6 +566,7 @@ T = [
 ('aria-label="Show or hide lines"', 'aria-label="Mostrar u ocultar líneas"'),
 ('Version 27.9: a 📈 History button on the Heating screen.', 'Versión 27.9: un botón 📈 Historial en la pantalla Calefacción.'),
 ('The chart in the app, from my own Google Sheet. I think it works… but it’s Hell to set up 😅', 'El gráfico en la app, desde mi propia Hoja de Google. Creo que funciona… pero configurarlo es un Infierno 😅'),
+('Claude says it takes about 3 minutes to set up.<br>What the F…. 🤯', 'Claude dice que configurarlo lleva unos 3 minutos.<br>What the F…. 🤯'),
 ]
 
 

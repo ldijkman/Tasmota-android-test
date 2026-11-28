@@ -426,6 +426,7 @@ T = [
 ('aria-label="Show or hide lines"', 'aria-label="Afficher ou masquer les lignes"'),
 ('Version 27.9: a 📈 History button on the Heating screen.', 'Version 27.9 : un bouton 📈 Historique sur l’écran Chauffage.'),
 ('The chart in the app, from my own Google Sheet. I think it works… but it’s Hell to set up 😅', 'Le graphique dans l’app, depuis mon propre Google Sheet. Je crois que ça marche… mais la configuration, c’est l’Enfer 😅'),
+('Claude says it takes about 3 minutes to set up.<br>What the F…. 🤯', 'Claude dit que la configuration prend environ 3 minutes.<br>What the F…. 🤯'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
