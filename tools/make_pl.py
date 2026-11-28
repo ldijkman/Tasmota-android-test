@@ -566,7 +566,7 @@ T = [
 (' hidden>Volt</button>', ' hidden>Wolt</button>'),
 ('aria-label="Show or hide lines"', 'aria-label="Pokaż lub ukryj linie"'),
 ('Version 27.9: a 📈 History button on the Heating screen.', 'Wersja 27.9: przycisk 📈 Historia na ekranie Ogrzewanie.'),
-('The chart in the app, from my own Google Sheet. I think it works… but it’s Hell to set up', 'Wykres w aplikacji, z mojego własnego Arkusza Google. Chyba działa… ale konfiguracja to Piekło'),
+('The chart in the app, from my own Google Sheet. I think it works… but it’s Hell to set up 😅', 'Wykres w aplikacji, z mojego własnego Arkusza Google. Chyba działa… ale konfiguracja to Piekło 😅'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
