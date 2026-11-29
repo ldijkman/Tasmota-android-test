@@ -581,8 +581,8 @@ T = [
 ('>📈 Open History in the app</a>', '>📈 Otwórz historię w aplikacji</a>'),
 ('>📈 Try the History chart in the live demo</a>', '>📈 Wypróbuj wykres historii w demo na żywo</a>'),
 ('>📈 Live chart demo</a>', '>📈 Demo wykresu na żywo</a>'),
-('Share this chart</button>', 'Udostępnij ten wykres</button>'),
-('Share this wiring</button>', 'Udostępnij ten schemat</button>'),
+('aria-label="Share this chart" title="Share this chart"', 'aria-label="Udostępnij ten wykres" title="Udostępnij ten wykres"'),
+('aria-label="Share this wiring" title="Share this wiring"', 'aria-label="Udostępnij ten schemat" title="Udostępnij ten schemat"'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

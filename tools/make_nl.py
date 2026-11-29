@@ -602,8 +602,8 @@ T = [
 ('>📈 Open History in the app</a>', '>📈 Open Geschiedenis in de app</a>'),
 ('>📈 Try the History chart in the live demo</a>', '>📈 Probeer de Geschiedenis-grafiek in de live demo</a>'),
 ('>📈 Live chart demo</a>', '>📈 Live grafiek-demo</a>'),
-('Share this chart</button>', 'Deel deze grafiek</button>'),
-('Share this wiring</button>', 'Deel dit aansluitschema</button>'),
+('aria-label="Share this chart" title="Share this chart"', 'aria-label="Deel deze grafiek" title="Deel deze grafiek"'),
+('aria-label="Share this wiring" title="Share this wiring"', 'aria-label="Deel dit aansluitschema" title="Deel dit aansluitschema"'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

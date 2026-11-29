@@ -580,8 +580,8 @@ T = [
 ('>📈 Open History in the app</a>', '>📈 Abrir el historial en la app</a>'),
 ('>📈 Try the History chart in the live demo</a>', '>📈 Prueba el gráfico del historial en la demo en vivo</a>'),
 ('>📈 Live chart demo</a>', '>📈 Demo del gráfico en vivo</a>'),
-('Share this chart</button>', 'Compartir este gráfico</button>'),
-('Share this wiring</button>', 'Compartir este esquema</button>'),
+('aria-label="Share this chart" title="Share this chart"', 'aria-label="Compartir este gráfico" title="Compartir este gráfico"'),
+('aria-label="Share this wiring" title="Share this wiring"', 'aria-label="Compartir este esquema" title="Compartir este esquema"'),
 ]
 
 
