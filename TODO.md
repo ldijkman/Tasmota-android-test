@@ -64,3 +64,9 @@ Ideas we talked about and want to build later. Nothing here is in the app yet.
 - Temperature history graph (hourly min/max kept by the script, longer history on the phone or wall panel).
 - Wall panel mode for an old tablet.
 - Text, link and hashtags when sharing a video from the website.
+
+## History: two Shellys in one Sheet (seen 29 November 2026)
+- When no rows match this Shelly's name/id, the app now shows ALL rows (another Shelly's data). Show "No data yet for this Shelly" instead (hvChart: `if (mine.length) HV.rows = mine`).
+- Renaming a Shelly (Thermostaat → Garage) leaves the old rows under the old name. Option: remember earlier names per Shelly (local), or match by id as well.
+- Website live chart: filter on the LivingRoom device ("Living room"), so a second Shelly in the same Sheet does not mix in.
+- Garage Shelly logged at :41:15, :51:21, :01:28 (drifting, not round times): probably no SNTP time yet on the new Shelly. Check; maybe the log script should wait for valid time before planning round times.
