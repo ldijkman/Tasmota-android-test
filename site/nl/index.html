@@ -325,7 +325,7 @@ footer a{color:var(--muted)}
 .sh-grp{margin:26px 0 -6px;color:var(--amber);font-weight:700;font-size:.95rem}
 .sh-grp + .sh-row{margin-top:14px}
 .kit-sh-row{margin:-6px 0 26px}.kit-sh{display:inline-flex;align-items:center;gap:10px;color:var(--amber);border-color:var(--amber);background:none;cursor:pointer;font:inherit;font-weight:700}.kit-sh svg{width:20px;height:20px}
-#thermostat-kit,#temp-history,#heating-wiring{scroll-margin-top:70px}
+#thermostat-kit,#temp-history,#heating-wiring,#garden-schedules{scroll-margin-top:70px}
 .sh-grp.sh-big{font:700 1.6rem/1.2 var(--display);margin-top:40px}
 .sh-btns{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-bottom:30px}.sh-btn{margin:0}.rb-btn{color:var(--amber);border-color:var(--amber)}.rb-logo{height:30px;width:auto;border-radius:5px}
 .pl img.pl-robb,.sh-row .pl img.pl-robb{height:28px;width:67px;aspect-ratio:auto;object-fit:contain;padding:0;border:0;border-radius:4px;background:none;align-self:flex-start;margin-top:4px}
@@ -586,8 +586,9 @@ body:has(#dlbar:not([hidden])){padding-bottom:72px}
       <p class="lead">Een makkelijk, overzichtelijk voorbeeld toont elk schema op een tijdlijn van 24 uur: de gele lijn is daglicht, van zonsopkomst tot zonsondergang, en het oranje blok is wanneer de schakelaar aan is. Je ziet meteen of het klopt. <a class="sidenote" id="cpLink" href="https://codepen.io/ldijkman/full/dPXPGwo" rel="noopener">Geobsedeerd: verspilde tijd aan tijd instellen</a> 😉</p>
       <p class="lead sidenote2">Nou ja, meer dan 1 miljoen gebruikers van de Shelly-app<br>verspillen meer tijd aan moeilijk in te stellen schema’s. <img class="wow" src="../img/wow.svg" alt="😮" width="24" height="24"></p>
     </div>
-    <figure class="bar" aria-labelledby="bar-cap" style="margin:0" lang="en" translate="no">
-      <div class="bh"><h3>Garden lights</h3><span>☀↑ 07:41&nbsp;&nbsp; ☀↓ 17:02</span></div>
+    <figure class="bar" id="garden-schedules" aria-labelledby="bar-cap" style="margin:0;position:relative" lang="en" translate="no">
+      <button type="button" class="rshare" id="schedShare" data-img="https://ldijkman.github.io/Tasmota-android-test/img/og-schedules.jpg" data-title="Schedules you can see at a glance" data-text="Sunrise, sunset or a fixed time on a 24-hour timeline. Runs in the switch itself." aria-label="Share these schedules" title="Share these schedules"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/></g><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4" stroke="currentColor" stroke-width="2"/></svg></button>
+      <div class="bh" style="padding-right:46px"><h3>Garden lights</h3><span>☀↑ 07:41&nbsp;&nbsp; ☀↓ 17:02</span></div>
       <p class="sr" id="bar-cap">Two schedules of the garden lights. Schedule 1: on at 06:30, off at sunrise 07:41, on weekdays. Schedule 2: on 15 minutes before sunset at 16:47, off at 23:00, every day.</p>
       <div class="sc">
         <div class="sc-h"><b>Schedule 1</b><span class="act">active</span></div>
@@ -1695,13 +1696,13 @@ document.querySelectorAll('#thermo-shots figure, #shots .strip figure, .sh-strip
   fig.appendChild(x);
 });
 // Deel de thermostaat-set: plaatje met de 3 onderdelen + tekst + link (kit.html geeft een mooi voorbeeld in WhatsApp e.d.)
-[['kitShare', 'kit.html'], ['chartShare', 'chart.html'], ['wiringShare', 'wiring.html']].forEach(([bid, page]) => { const b = document.getElementById(bid); if (!b) return;
+[['kitShare', 'kit.html'], ['chartShare', 'chart.html'], ['wiringShare', 'wiring.html'], ['schedShare', 'schedules.html']].forEach(([bid, page]) => { const b = document.getElementById(bid); if (!b) return;
   b.addEventListener('click', async () => {
     const link = 'https://ldijkman.github.io/Tasmota-android-test/' + page, title = b.dataset.title, text = b.dataset.text;
     try {
       if (navigator.canShare){
         const blob = await (await fetch(b.dataset.img)).blob();
-        const f = new File([blob], ({'kit.html': 'thermostat-30-euro.jpg', 'chart.html': 'live-temperature-chart.jpg', 'wiring.html': 'heating-thermostat-wiring.jpg'})[page], {type: 'image/jpeg'});
+        const f = new File([blob], ({'kit.html': 'thermostat-30-euro.jpg', 'chart.html': 'live-temperature-chart.jpg', 'wiring.html': 'heating-thermostat-wiring.jpg', 'schedules.html': 'schedules-at-a-glance.jpg'})[page], {type: 'image/jpeg'});
         if (navigator.canShare({files: [f]})){ await navigator.share({files: [f], title, text: title + '\n' + text + '\n' + link}); return; }
       }
       if (navigator.share){ await navigator.share({title, text: title + '\n' + text, url: link}); return; }
@@ -1712,6 +1713,7 @@ document.querySelectorAll('#thermo-shots figure, #shots .strip figure, .sh-strip
 });
 if (location.hash === '#thermostat-kit') setTimeout(() => document.getElementById('thermostat-kit').scrollIntoView({block: 'start'}), 400);
 if (location.hash === '#temp-history') setTimeout(() => document.getElementById('temp-history').scrollIntoView({block: 'start'}), 400);
+if (location.hash === '#garden-schedules') setTimeout(() => document.getElementById('garden-schedules').scrollIntoView({block: 'start'}), 400);
 if (location.hash === '#heating-wiring') setTimeout(() => document.getElementById('heating-wiring').scrollIntoView({block: 'start'}), 400);
 // Temperature history: read the Google Sheet as CSV and draw the chart here (no library)
 (() => {

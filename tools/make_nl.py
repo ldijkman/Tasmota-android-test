@@ -606,6 +606,7 @@ T = [
 ('aria-label="Share this wiring" title="Share this wiring"', 'aria-label="Deel dit aansluitschema" title="Deel dit aansluitschema"'),
 ('<b>The log script on the Shelly</b>', '<b>Het log-script op de Shelly</b>'),
 ('The app installs it for you (📈 History). By hand: Shelly web page → Scripts → Create script, paste it and put the link of your own form at FORM. No personal data in it: the field numbers are those of the template, the same for everyone.', 'De app installeert het voor je (📈 Geschiedenis). Met de hand: webpagina van de Shelly → Scripts → Create script, plakken en de link van je eigen formulier bij FORM zetten. Er staan geen persoonlijke gegevens in: de veldnummers zijn die van de sjabloon, voor iedereen gelijk.'),
+('aria-label="Share these schedules" title="Share these schedules"', 'aria-label="Deel deze schema’s" title="Deel deze schema’s"'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
