@@ -504,7 +504,7 @@ body:has(#dlbar:not([hidden])){padding-bottom:72px}
 @media (prefers-reduced-motion:reduce){#dlbar{transition:none}}
 </style>
 <script data-goatcounter="https://tasmota-scan-control.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-<script>addEventListener('load',function(){var e=document.getElementById('gcCount');if(!e)return;fetch('https://tasmota-scan-control.goatcounter.com/counter/'+encodeURIComponent(location.pathname)+'.json').then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.count)e.textContent=e.dataset.l+' '+j.count}).catch(function(){})})</script>
+<script>addEventListener('load',function(){var e=document.getElementById('gcCount');if(!e)return;var g=window.goatcounter,pa=location.pathname;try{if(g&&g.get_data)pa=g.get_data().p||pa}catch(x){}fetch('https://tasmota-scan-control.goatcounter.com/counter/'+encodeURIComponent(pa)+'.json').then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.count)e.textContent=e.dataset.l+' '+j.count}).catch(function(){})})</script>
 </head>
 <body>
 <nav aria-label="Hoofdmenu">
