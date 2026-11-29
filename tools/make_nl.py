@@ -618,6 +618,14 @@ T = [
 ('The built-in 10 kΩ and the NTC make a voltage divider; a script turns the % into °C.', 'De ingebouwde 10 kΩ en de NTC vormen een spanningsdeler; een script maakt van de % een °C.'),
 ('The Add-on can’t run a temp/humidity sensor (DHT22) and DS18B20s at the same time, so the NTC gives you a second temperature.', 'De Add-on kan geen temp/vochtsensor (DHT22) en DS18B20’s tegelijk, dus de NTC geeft je een tweede temperatuur.'),
 ('Pity there’s no I2C on the Add-on: I would have wanted a BME280. Tasmota on an ESP can do that.', 'Jammer dat er geen I2C op de Add-on zit: ik had graag een BME280 gewild. Tasmota op een ESP kan dat wel.'),
+('DHT22: temperature + humidity. Pin 3 (NC) stays free. Only one DHT22, and no DS18B20s with it.', 'DHT22: temperatuur + vocht. Pin 3 (NC) blijft vrij. Maar één DHT22, en geen DS18B20’s erbij.'),
+('Up to 5 DS18B20s share VCC, DATA and GND. Not together with a DHT22.', 'Tot 5 DS18B20’s delen VCC, DATA en GND. Niet samen met een DHT22.'),
+('A 10 kΩ potentiometer on ANALOG IN, and a switch on DIGITAL IN.', 'Een 10 kΩ potmeter op ANALOG IN, en een schakelaar op DIGITAL IN.'),
+('A 10 kΩ NTC (β=4000) for temperature: the official way, same as my drawing.', 'Een 10 kΩ NTC (β=4000) voor temperatuur: de officiële manier, net als mijn tekening.'),
+('On the analog input: a potentiometer, an NTC or a photoresistor (light).', 'Op de analoge ingang: een potmeter, een NTC of een lichtgevoelige weerstand (licht).'),
+('Drawings from the', 'Tekeningen uit de'),
+('Shelly Plus Add-on user guide', 'Shelly Plus Add-on handleiding'),
+('<p class="ao-note">Swipe for more →<br>', '<p class="ao-note">Swipe voor meer →<br>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

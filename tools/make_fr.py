@@ -456,6 +456,14 @@ T = [
 ('The built-in 10 kΩ and the NTC make a voltage divider; a script turns the % into °C.', 'La 10 kΩ intégrée et la NTC forment un pont diviseur ; un script convertit le % en °C.'),
 ('The Add-on can’t run a temp/humidity sensor (DHT22) and DS18B20s at the same time, so the NTC gives you a second temperature.', 'L’Add-on ne peut pas gérer un capteur temp/humidité (DHT22) et des DS18B20 en même temps : la NTC vous donne une deuxième température.'),
 ('Pity there’s no I2C on the Add-on: I would have wanted a BME280. Tasmota on an ESP can do that.', 'Dommage qu’il n’y ait pas d’I2C sur l’Add-on : j’aurais voulu un BME280. Tasmota sur un ESP sait le faire.'),
+('DHT22: temperature + humidity. Pin 3 (NC) stays free. Only one DHT22, and no DS18B20s with it.', 'DHT22 : température + humidité. La broche 3 (NC) reste libre. Un seul DHT22, et pas de DS18B20 avec.'),
+('Up to 5 DS18B20s share VCC, DATA and GND. Not together with a DHT22.', 'Jusqu’à 5 DS18B20 partagent VCC, DATA et GND. Pas avec un DHT22.'),
+('A 10 kΩ potentiometer on ANALOG IN, and a switch on DIGITAL IN.', 'Un potentiomètre 10 kΩ sur ANALOG IN, et un interrupteur sur DIGITAL IN.'),
+('A 10 kΩ NTC (β=4000) for temperature: the official way, same as my drawing.', 'Une NTC 10 kΩ (β=4000) pour la température : la méthode officielle, comme mon dessin.'),
+('On the analog input: a potentiometer, an NTC or a photoresistor (light).', 'Sur l’entrée analogique : un potentiomètre, une NTC ou une photorésistance (lumière).'),
+('Drawings from the', 'Dessins tirés du'),
+('Shelly Plus Add-on user guide', 'guide Shelly Plus Add-on'),
+('<p class="ao-note">Swipe for more →<br>', '<p class="ao-note">Glissez pour voir plus →<br>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
