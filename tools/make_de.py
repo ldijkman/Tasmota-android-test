@@ -450,11 +450,10 @@ T = [
 ('Visitor counts with', 'Besucher gezählt mit'),
 (': no cookies, no personal data.', ': keine Cookies, keine persönlichen Daten.'),
 ('Views for this page:', 'Aufrufe dieser Seite:'),
-('Nerd stuff, next idea: a 10 kΩ NTC on the Add-on’s analog input. Bridge VREF+R1 OUT to ANALOG IN, NTC between VREF+R1 OUT and GND. The built-in 10 kΩ and the NTC make a voltage divider; a script turns the % into °C. For the woodstove pipe: a glass NTC goes hotter than a DS18B20 (max 125 °C).', 'Nerd-Kram, nächste Idee: ein 10-kΩ-NTC am Analogeingang des Add-ons. VREF+R1 OUT mit ANALOG IN brücken, NTC zwischen VREF+R1 OUT und GND. Die eingebauten 10 kΩ und der NTC bilden einen Spannungsteiler; ein Skript macht aus % dann °C. Für das Ofenrohr: ein Glas-NTC verträgt mehr Hitze als ein DS18B20 (max. 125 °C).'),
+('Nerd stuff, next idea: a 10 kΩ NTC on the Add-on’s analog input. Bridge VREF+R1 OUT to ANALOG IN, NTC between VREF+R1 OUT and GND. The built-in 10 kΩ and the NTC make a voltage divider; a script turns the % into °C.', 'Nerd-Kram, nächste Idee: ein 10-kΩ-NTC am Analogeingang des Add-ons. VREF+R1 OUT mit ANALOG IN brücken, NTC zwischen VREF+R1 OUT und GND. Die eingebauten 10 kΩ und der NTC bilden einen Spannungsteiler; ein Skript macht aus % dann °C.'),
 ('Nerd stuff, next idea: a 10 kΩ NTC on the Add-on’s analog input.', 'Nerd-Kram, nächste Idee: ein 10-kΩ-NTC am Analogeingang des Add-ons.'),
 ('Bridge VREF+R1 OUT to ANALOG IN, NTC between VREF+R1 OUT and GND.', 'VREF+R1 OUT mit ANALOG IN brücken, NTC zwischen VREF+R1 OUT und GND.'),
 ('The built-in 10 kΩ and the NTC make a voltage divider; a script turns the % into °C.', 'Die eingebauten 10 kΩ und der NTC bilden einen Spannungsteiler; ein Skript macht aus % dann °C.'),
-('For the woodstove pipe: a glass NTC goes hotter than a DS18B20 (max 125 °C).', 'Für das Ofenrohr: ein Glas-NTC verträgt mehr Hitze als ein DS18B20 (max. 125 °C).'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

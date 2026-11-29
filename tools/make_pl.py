@@ -592,11 +592,10 @@ T = [
 ('Visitor counts with', 'Odwiedziny liczone przez'),
 (': no cookies, no personal data.', ': bez ciasteczek, bez danych osobowych.'),
 ('Views for this page:', 'Wyświetlenia tej strony:'),
-('Nerd stuff, next idea: a 10 kΩ NTC on the Add-on’s analog input. Bridge VREF+R1 OUT to ANALOG IN, NTC between VREF+R1 OUT and GND. The built-in 10 kΩ and the NTC make a voltage divider; a script turns the % into °C. For the woodstove pipe: a glass NTC goes hotter than a DS18B20 (max 125 °C).', 'Dla nerdów, kolejny pomysł: termistor NTC 10 kΩ na wejściu analogowym Add-on. Zmostkuj VREF+R1 OUT z ANALOG IN, NTC między VREF+R1 OUT a GND. Wbudowany 10 kΩ i NTC tworzą dzielnik napięcia; skrypt zamienia % na °C. Do rury kominka: szklany NTC wytrzyma więcej niż DS18B20 (maks. 125 °C).'),
+('Nerd stuff, next idea: a 10 kΩ NTC on the Add-on’s analog input. Bridge VREF+R1 OUT to ANALOG IN, NTC between VREF+R1 OUT and GND. The built-in 10 kΩ and the NTC make a voltage divider; a script turns the % into °C.', 'Dla nerdów, kolejny pomysł: termistor NTC 10 kΩ na wejściu analogowym Add-on. Zmostkuj VREF+R1 OUT z ANALOG IN, NTC między VREF+R1 OUT a GND. Wbudowany 10 kΩ i NTC tworzą dzielnik napięcia; skrypt zamienia % na °C.'),
 ('Nerd stuff, next idea: a 10 kΩ NTC on the Add-on’s analog input.', 'Dla nerdów, kolejny pomysł: termistor NTC 10 kΩ na wejściu analogowym Add-on.'),
 ('Bridge VREF+R1 OUT to ANALOG IN, NTC between VREF+R1 OUT and GND.', 'Zmostkuj VREF+R1 OUT z ANALOG IN, NTC między VREF+R1 OUT a GND.'),
 ('The built-in 10 kΩ and the NTC make a voltage divider; a script turns the % into °C.', 'Wbudowany 10 kΩ i NTC tworzą dzielnik napięcia; skrypt zamienia % na °C.'),
-('For the woodstove pipe: a glass NTC goes hotter than a DS18B20 (max 125 °C).', 'Do rury kominka: szklany NTC wytrzyma więcej niż DS18B20 (maks. 125 °C).'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
