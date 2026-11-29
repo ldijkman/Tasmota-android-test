@@ -70,3 +70,4 @@ Ideas we talked about and want to build later. Nothing here is in the app yet.
 - Renaming a Shelly (Thermostaat → Garage) leaves the old rows under the old name. Option: remember earlier names per Shelly (local), or match by id as well.
 - Website live chart: filter on the LivingRoom device ("Living room"), so a second Shelly in the same Sheet does not mix in.
 - Garage Shelly logged at :41:15, :51:21, :01:28 (drifting, not round times): probably no SNTP time yet on the new Shelly. Check; maybe the log script should wait for valid time before planning round times.
+- Log script reads the device name once at start (`let NAME = ...`). After renaming a Shelly, rows keep the old name until the script restarts, and the app chart shows all Shellys (Living chart got the Garage zigzag). Read the name on every send; and/or send the id in an extra column.
