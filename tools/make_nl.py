@@ -602,6 +602,7 @@ T = [
 ('>📈 Open History in the app</a>', '>📈 Open Geschiedenis in de app</a>'),
 ('>📈 Try the History chart in the live demo</a>', '>📈 Probeer de Geschiedenis-grafiek in de live demo</a>'),
 ('>📈 Live chart demo</a>', '>📈 Live grafiek-demo</a>'),
+('Share this chart</button>', 'Deel deze grafiek</button>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

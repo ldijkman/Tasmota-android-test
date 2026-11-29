@@ -580,6 +580,7 @@ T = [
 ('>📈 Open History in the app</a>', '>📈 Abrir el historial en la app</a>'),
 ('>📈 Try the History chart in the live demo</a>', '>📈 Prueba el gráfico del historial en la demo en vivo</a>'),
 ('>📈 Live chart demo</a>', '>📈 Demo del gráfico en vivo</a>'),
+('Share this chart</button>', 'Compartir este gráfico</button>'),
 ]
 
 

@@ -581,6 +581,7 @@ T = [
 ('>📈 Open History in the app</a>', '>📈 Otwórz historię w aplikacji</a>'),
 ('>📈 Try the History chart in the live demo</a>', '>📈 Wypróbuj wykres historii w demo na żywo</a>'),
 ('>📈 Live chart demo</a>', '>📈 Demo wykresu na żywo</a>'),
+('Share this chart</button>', 'Udostępnij ten wykres</button>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

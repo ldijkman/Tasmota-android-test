@@ -440,6 +440,7 @@ T = [
 ('>📈 Open History in the app</a>', '>📈 Ouvrir l’historique dans l’app</a>'),
 ('>📈 Try the History chart in the live demo</a>', '>📈 Essayer le graphique historique dans la démo en direct</a>'),
 ('>📈 Live chart demo</a>', '>📈 Démo graphique en direct</a>'),
+('Share this chart</button>', 'Partager ce graphique</button>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
