@@ -610,6 +610,7 @@ T = [
 ('⚠️ The Shelly 1 Gen3 I bought had pretty old firmware on it (1.4). Update it first, to 2.2: the app shows “update to …” on the device card.', '⚠️ Kupiony przeze mnie Shelly 1 Gen3 miał dość stary firmware (1.4). Najpierw go zaktualizuj, do 2.2: aplikacja pokazuje „update to …” na karcie urządzenia.'),
 ('Heating for 87 minutes, but the room does not get warmer: the app warns you. Check the sensor or the boiler. Silence it for 1 hour, or until it is fixed.', '87 minut grzania, a w pokoju nie robi się cieplej: aplikacja ostrzega. Sprawdź czujnik lub kocioł. Wycisz na 1 godzinę albo do naprawy.'),
 ('Version 27.18: two Shellys log to one Google Sheet. Each chart shows only its own rows: “this Shelly” is found by the end of its MAC address, also after a rename.', 'Wersja 27.18: dwa Shelly zapisują do jednego Arkusza Google. Każdy wykres pokazuje tylko swoje wiersze: „this Shelly” rozpoznaje się po końcówce adresu MAC, także po zmianie nazwy.'),
+('🌡️ See the +/- 30 euro thermostat kit', '🌡️ Zobacz zestaw termostatu za +/- 30 euro'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

@@ -469,6 +469,7 @@ T = [
 ('⚠️ The Shelly 1 Gen3 I bought had pretty old firmware on it (1.4). Update it first, to 2.2: the app shows “update to …” on the device card.', '⚠️ Le Shelly 1 Gen3 que j’ai acheté avait un firmware assez ancien (1.4). Mettez-le d’abord à jour, en 2.2 : l’appli affiche « update to … » sur la carte de l’appareil.'),
 ('Heating for 87 minutes, but the room does not get warmer: the app warns you. Check the sensor or the boiler. Silence it for 1 hour, or until it is fixed.', '87 minutes de chauffe, mais la pièce ne se réchauffe pas : l’appli vous prévient. Vérifiez le capteur ou la chaudière. Silence pendant 1 heure, ou jusqu’à la réparation.'),
 ('Version 27.18: two Shellys log to one Google Sheet. Each chart shows only its own rows: “this Shelly” is found by the end of its MAC address, also after a rename.', 'Version 27.18 : deux Shelly enregistrent dans une seule Google Sheet. Chaque graphique n’affiche que ses propres lignes : « this Shelly » est reconnu par la fin de son adresse MAC, même après un renommage.'),
+('🌡️ See the +/- 30 euro thermostat kit', '🌡️ Voir le kit thermostat à +/- 30 euros'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
