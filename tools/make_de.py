@@ -465,6 +465,7 @@ T = [
 ('<p class="ao-note">Swipe for more →<br>', '<p class="ao-note">Wischen für mehr →<br>'),
 ('✌️ Two fingers: drag to move through time, pinch to zoom. Mouse: drag and scroll wheel. Double tap: back to now.', '✌️ Zwei Finger: ziehen, um durch die Zeit zu gehen, zusammenziehen zum Zoomen. Maus: ziehen und Mausrad. Doppeltippen: zurück zu jetzt.'),
 ('Two thermostats now: Living in Eco (10 °C) and Garage heating 🔥 to 20 °C, each with its own Shelly + Add-on + DS18B20.', 'Jetzt zwei Thermostate: Living auf Eco (10 °C) und Garage heizt 🔥 auf 20 °C, jedes mit eigenem Shelly + Add-on + DS18B20.'),
+('⚠️ The Shelly 1 Gen3 I bought had pretty old firmware on it (1.4). Update it first, to 2.2: the app shows “update to …” on the device card.', '⚠️ Der Shelly 1 Gen3, den ich gekauft habe, hatte ziemlich alte Firmware (1.4). Zuerst aktualisieren, auf 2.2: die App zeigt „update to …“ auf der Gerätekarte.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
