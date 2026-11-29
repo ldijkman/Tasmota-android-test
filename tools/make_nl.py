@@ -577,7 +577,6 @@ T = [
 ('The page reads the Google Sheet as comma-separated values (CSV) and draws the chart itself. For now: the evening of 28 November.', 'De pagina leest de Google Spreadsheet als kommagescheiden waarden (CSV) en tekent de grafiek zelf. Voor nu: de avond van 28 november.'),
 ('data-h="168">7 days</button><button type="button" data-h="0" class="on">All</button>', 'data-h="168">7 dagen</button><button type="button" data-h="0" class="on">Alles</button>'),
 ('Live from my LivingRoom Shelly, through my own Google Sheet (CSV): {n} readings, the last one at {t}. Updates every 10 minutes.', 'Live van mijn LivingRoom Shelly, via mijn eigen Google Spreadsheet (CSV): {n} metingen, de laatste om {t}. Ververst elke 10 minuten.'),
-('👆 Move your mouse or finger over the chart to see the values.', '👆 Beweeg je muis of vinger over de grafiek om de waarden te zien.'),
 ('data-stop="😵 Stop it! I can\'t take it anymore!"', 'data-stop="😵 Hou op! Ik kan er niet meer tegen!"'),
 (' hidden>Room temperature</button>', ' hidden>Kamertemperatuur</button>'),
 (' hidden>Target</button>', ' hidden>Doel</button>'),
@@ -626,13 +625,17 @@ T = [
 ('Drawings from the', 'Tekeningen uit de'),
 ('Shelly Plus Add-on user guide', 'Shelly Plus Add-on handleiding'),
 ('<p class="ao-note">Swipe for more →<br>', '<p class="ao-note">Swipe voor meer →<br>'),
-('✌️ Two fingers: drag to move through time, pinch to zoom. Mouse: drag and scroll wheel. Double tap: back to now.', '✌️ Twee vingers: slepen om door de tijd te gaan, knijpen om te zoomen. Muis: slepen en scrollwiel. Dubbeltik: terug naar nu.'),
 ('Two thermostats now: Living in Eco (10 °C) and Garage heating 🔥 to 20 °C, each with its own Shelly + Add-on + DS18B20.', 'Nu twee thermostaten: Living op Eco (10 °C) en Garage verwarmt 🔥 naar 20 °C, elk met een eigen Shelly + Add-on + DS18B20.'),
 ('⚠️ The Shelly 1 Gen3 I bought had pretty old firmware on it (1.4). Update it first, to 2.2: the app shows “update to …” on the device card.', '⚠️ De Shelly 1 Gen3 die ik kocht had best oude firmware (1.4). Werk hem eerst bij, naar 2.2: de app toont “update to …” op de apparaatkaart.'),
 ('Heating for 87 minutes, but the room does not get warmer: the app warns you. Check the sensor or the boiler. Silence it for 1 hour, or until it is fixed.', '87 minuten verwarmen, maar de kamer wordt niet warmer: de app waarschuwt. Controleer de sensor of de ketel. Zet het 1 uur stil, of tot het opgelost is.'),
 ('Version 27.18: two Shellys log to one Google Sheet. Each chart shows only its own rows: “this Shelly” is found by the end of its MAC address, also after a rename.', 'Versie 27.18: twee Shellys loggen naar één Google Sheet. Elke grafiek toont alleen zijn eigen rijen: “this Shelly” wordt gevonden aan het eind van zijn MAC-adres, ook na een nieuwe naam.'),
 ('🌡️ See the +/- 30 euro thermostat kit', '🌡️ Bekijk de thermostaat-kit van +/- 30 euro'),
 (' Potential-free contact.', ' Potentiaalvrij contact.'),
+('👆 Touch the chart, or move the mouse over it: see the values.', '👆 Raak de grafiek aan, of beweeg de muis erover: zie de waarden.'),
+('✌️ Two fingers, drag: move through time.', '✌️ Twee vingers, slepen: door de tijd gaan.'),
+('🤏 Pinch: zoom in or out. Mouse: drag and scroll wheel.', '🤏 Knijpen: in- of uitzoomen. Muis: slepen en scrollwiel.'),
+('👆👆 Double tap: back to now.', '👆👆 Dubbeltik: terug naar nu.'),
+('Tap anywhere to close.', 'Tik ergens om te sluiten.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

@@ -411,7 +411,6 @@ T = [
 ('The page reads the Google Sheet as comma-separated values (CSV) and draws the chart itself. For now: the evening of 28 November.', 'La page lit le Google Sheet en valeurs séparées par des virgules (CSV) et dessine le graphique elle-même. Pour l’instant : la soirée du 28 novembre.'),
 ('data-h="168">7 days</button><button type="button" data-h="0" class="on">All</button>', 'data-h="168">7 jours</button><button type="button" data-h="0" class="on">Tout</button>'),
 ('Live from my LivingRoom Shelly, through my own Google Sheet (CSV): {n} readings, the last one at {t}. Updates every 10 minutes.', 'En direct de mon Shelly LivingRoom, via mon propre Google Sheet (CSV) : {n} mesures, la dernière à {t}. Mise à jour toutes les 10 minutes.'),
-('👆 Move your mouse or finger over the chart to see the values.', '👆 Passez la souris ou le doigt sur le graphique pour voir les valeurs.'),
 ('data-stop="😵 Stop it! I can\'t take it anymore!"', 'data-stop="😵 Arrête ! Je n’en peux plus !"'),
 (' hidden>Room temperature</button>', ' hidden>Température de la pièce</button>'),
 (' hidden>Target</button>', ' hidden>Consigne</button>'),
@@ -464,13 +463,17 @@ T = [
 ('Drawings from the', 'Dessins tirés du'),
 ('Shelly Plus Add-on user guide', 'guide Shelly Plus Add-on'),
 ('<p class="ao-note">Swipe for more →<br>', '<p class="ao-note">Glissez pour voir plus →<br>'),
-('✌️ Two fingers: drag to move through time, pinch to zoom. Mouse: drag and scroll wheel. Double tap: back to now.', '✌️ Deux doigts : glissez pour parcourir le temps, pincez pour zoomer. Souris : glisser et molette. Double appui : retour à maintenant.'),
 ('Two thermostats now: Living in Eco (10 °C) and Garage heating 🔥 to 20 °C, each with its own Shelly + Add-on + DS18B20.', 'Deux thermostats maintenant : Living en Eco (10 °C) et Garage qui chauffe 🔥 à 20 °C, chacun avec son Shelly + Add-on + DS18B20.'),
 ('⚠️ The Shelly 1 Gen3 I bought had pretty old firmware on it (1.4). Update it first, to 2.2: the app shows “update to …” on the device card.', '⚠️ Le Shelly 1 Gen3 que j’ai acheté avait un firmware assez ancien (1.4). Mettez-le d’abord à jour, en 2.2 : l’appli affiche « update to … » sur la carte de l’appareil.'),
 ('Heating for 87 minutes, but the room does not get warmer: the app warns you. Check the sensor or the boiler. Silence it for 1 hour, or until it is fixed.', '87 minutes de chauffe, mais la pièce ne se réchauffe pas : l’appli vous prévient. Vérifiez le capteur ou la chaudière. Silence pendant 1 heure, ou jusqu’à la réparation.'),
 ('Version 27.18: two Shellys log to one Google Sheet. Each chart shows only its own rows: “this Shelly” is found by the end of its MAC address, also after a rename.', 'Version 27.18 : deux Shelly enregistrent dans une seule Google Sheet. Chaque graphique n’affiche que ses propres lignes : « this Shelly » est reconnu par la fin de son adresse MAC, même après un renommage.'),
 ('🌡️ See the +/- 30 euro thermostat kit', '🌡️ Voir le kit thermostat à +/- 30 euros'),
 (' Potential-free contact.', ' Contact sec (libre de potentiel).'),
+('👆 Touch the chart, or move the mouse over it: see the values.', '👆 Touchez le graphique, ou passez la souris dessus : voyez les valeurs.'),
+('✌️ Two fingers, drag: move through time.', '✌️ Deux doigts, glisser : parcourir le temps.'),
+('🤏 Pinch: zoom in or out. Mouse: drag and scroll wheel.', '🤏 Pincer : zoomer ou dézoomer. Souris : glisser et molette.'),
+('👆👆 Double tap: back to now.', '👆👆 Double appui : retour à maintenant.'),
+('Tap anywhere to close.', 'Touchez n’importe où pour fermer.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
