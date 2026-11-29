@@ -6,7 +6,7 @@ To paste into GitHub Discussions:
 
 You can also open a screen directly:
 
-https://ldijkman.github.io/Tasmota-android-test/open.html#thermostat opens the Heating screen https://ldijkman.github.io/Tasmota-android-test/open.html#tiles opens Tiles https://ldijkman.github.io/Tasmota-android-test/open.html#scenes opens Scenes 
+https://ldijkman.github.io/Tasmota-android-test/open.html#thermostat opens the Heating screen https://ldijkman.github.io/Tasmota-android-test/open.html#tiles opens Tiles https://ldijkman.github.io/Tasmota-android-test/open.html#scenes opens Scenes https://ldijkman.github.io/Tasmota-android-test/open.html#history opens 📈 History (the temperature chart; since app version 27.14) 
 
 When someone taps the link in GitHub, Chrome may only show the button instead of opening the app at once. One more tap on the button opens it.
 
@@ -24,3 +24,13 @@ The demo links work for other screens too, so you can also share these:
 * https://ldijkman.github.io/Tasmota-android-test/demo/#thermostat
 * https://ldijkman.github.io/Tasmota-android-test/demo/#tiles
 * https://ldijkman.github.io/Tasmota-android-test/demo/#scenes
+* https://ldijkman.github.io/Tasmota-android-test/demo/#history (📈 the History chart, with 3 days of made-up readings)
+
+---
+
+## 📈 Temperature history: links
+
+* [Open History in the app](https://ldijkman.github.io/Tasmota-android-test/open.html#history): opens the chart in the app (with one thermostat), or the Heating screen to choose. Needs app version 27.14 or newer.
+* [Live chart demo](https://ldijkman.github.io/Tasmota-android-test/demo/#history): the History chart in the browser demo, no app or Google account needed.
+* [My live living-room chart on the website](https://ldijkman.github.io/Tasmota-android-test/#temp-history): real readings from my own Shelly, every 10 minutes.
+* [Hall of Fame](https://github.com/ldijkman/Tasmota-android-test/discussions/3): for everyone who made it through the setup. 🏆
