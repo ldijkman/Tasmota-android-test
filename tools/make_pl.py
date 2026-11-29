@@ -577,7 +577,7 @@ T = [
 ('Version 27.13: ◀ ▶ or swipe to go back in time. Here the last 6 h: the room cools down overnight, at 05:00 Comfort and the heating 🔥 brings it back up.', 'Wersja 27.13: ◀ ▶ lub przesunięcie, aby cofnąć się w czasie. Tu ostatnie 6 h: pokój stygnie w nocy, o 05:00 Komfort i ogrzewanie 🔥 znów go ogrzewa.'),
 ('📈 Charts are nice to check how the schedule is doing its job.', '📈 Wykresy są przydatne, żeby sprawdzić, czy harmonogram robi swoje.'),
 ('Everyone with an Android phone most likely already has a Google account, so the Google Sheet costs nothing extra.', 'Każdy z telefonem z Androidem najpewniej ma już konto Google, więc Arkusz Google nic dodatkowo nie kosztuje.'),
-('My Claude usage is abnormal:<br>Claude sucks me empty before the end of the week 😅<br>But the subscription step from Pro to Max is too much for me.<br>', 'Moje zużycie Claude jest nienormalne:<br>Claude wysysa mnie do zera przed końcem tygodnia 😅<br>Ale przejście z abonamentu Pro na Max to dla mnie za dużo.<br>'),
+('My Claude usage is abnormal:<br>Claude sucks me empty before the end of the week 😅<br>But the subscription from Pro to Max is too much for me.<br>', 'Moje zużycie Claude jest nienormalne:<br>Claude wysysa mnie do zera przed końcem tygodnia 😅<br>Ale przejście z abonamentu Pro na Max to dla mnie za dużo.<br>'),
 ('>📈 Open History in the app</a>', '>📈 Otwórz historię w aplikacji</a>'),
 ('>📈 Try the History chart in the live demo</a>', '>📈 Wypróbuj wykres historii w demo na żywo</a>'),
 ]
