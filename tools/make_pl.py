@@ -586,6 +586,7 @@ T = [
 ('<b>The log script on the Shelly</b>', '<b>Skrypt logu na Shelly</b>'),
 ('The app installs it for you (📈 History). By hand: Shelly web page → Scripts → Create script, paste it and put the link of your own form at FORM. No personal data in it: the field numbers are those of the template, the same for everyone.', 'Aplikacja instaluje go za ciebie (📈 Historia). Ręcznie: strona Shelly → Scripts → Create script, wklej i wpisz link do własnego formularza przy FORM. Bez danych osobowych: numery pól pochodzą z szablonu, takie same dla wszystkich.'),
 ('aria-label="Share these schedules" title="Share these schedules"', 'aria-label="Udostępnij te harmonogramy" title="Udostępnij te harmonogramy"'),
+('<b>Temperature history chart</b>', '<b>Wykres historii temperatury</b>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

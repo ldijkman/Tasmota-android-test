@@ -445,6 +445,7 @@ T = [
 ('<b>The log script on the Shelly</b>', '<b>Le script de journal sur le Shelly</b>'),
 ('The app installs it for you (📈 History). By hand: Shelly web page → Scripts → Create script, paste it and put the link of your own form at FORM. No personal data in it: the field numbers are those of the template, the same for everyone.', 'L’app l’installe pour vous (📈 Historique). À la main : page web du Shelly → Scripts → Create script, coller et mettre le lien de votre propre formulaire à FORM. Aucune donnée personnelle : les numéros de champ sont ceux du modèle, les mêmes pour tous.'),
 ('aria-label="Share these schedules" title="Share these schedules"', 'aria-label="Partager ces programmes" title="Partager ces programmes"'),
+('<b>Temperature history chart</b>', '<b>Graphique de l’historique des températures</b>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

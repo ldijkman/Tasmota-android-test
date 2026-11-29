@@ -585,6 +585,7 @@ T = [
 ('<b>The log script on the Shelly</b>', '<b>El script de registro en el Shelly</b>'),
 ('The app installs it for you (📈 History). By hand: Shelly web page → Scripts → Create script, paste it and put the link of your own form at FORM. No personal data in it: the field numbers are those of the template, the same for everyone.', 'La app lo instala por ti (📈 Historial). A mano: página web del Shelly → Scripts → Create script, pégalo y pon el enlace de tu propio formulario en FORM. Sin datos personales: los números de campo son los de la plantilla, iguales para todos.'),
 ('aria-label="Share these schedules" title="Share these schedules"', 'aria-label="Compartir estos horarios" title="Compartir estos horarios"'),
+('<b>Temperature history chart</b>', '<b>Gráfico del historial de temperatura</b>'),
 ]
 
 
