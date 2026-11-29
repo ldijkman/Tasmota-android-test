@@ -598,6 +598,7 @@ T = [
 ('Version 27.13: ◀ ▶ or swipe to go back in time. Here the last 6 h: the room cools down overnight, at 05:00 Comfort and the heating 🔥 brings it back up.', "Versie 27.13: ◀ ▶ of vegen om terug te gaan in de tijd. Hier de laatste 6 uur: de kamer koelt 's nachts af, om 05:00 Comfort en de verwarming 🔥 warmt hem weer op."),
 ('📈 Charts are nice to check how the schedule is doing its job.', '📈 Grafieken zijn handig om te zien of het schema zijn werk doet.'),
 ('Everyone with an Android phone most likely already has a Google account, so the Google Sheet costs nothing extra.', 'Iedereen met een Android-telefoon heeft waarschijnlijk al een Google-account, dus de Google Spreadsheet kost niets extra.'),
+('My Claude usage is abnormal: Claude sucks me empty before the end of the week 😅<br>But the step from Pro to Max is too much for me. ', 'Mijn Claude-gebruik is abnormaal: Claude zuigt me leeg vóór het eind van de week 😅<br>Maar de stap van Pro naar Max is me te veel. '),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
