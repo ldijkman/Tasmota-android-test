@@ -1842,12 +1842,11 @@ if (location.hash === '#heating-wiring') setTimeout(() => document.getElementByI
     svg.onpointerleave = () => { cur.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); tip.hidden = true; };
   }
   // keep wiggling over the chart for a while and it protests
-  // ⓘ: how to use the chart; opens by itself the first time the chart comes into view
+  // ⓘ: how to use the chart (closed until tapped)
   { const ib = document.getElementById('tlogInfo'), pop = document.getElementById('tlogPop');
     const show = v => { pop.hidden = !v; try { localStorage.setItem('tlog_info_seen', '1'); } catch(e){} };
     ib.onclick = e => { e.stopPropagation(); show(pop.hidden); }; pop.onclick = () => show(false);
-    let seen = false; try { seen = !!localStorage.getItem('tlog_info_seen'); } catch(e){}
-    if (!seen && 'IntersectionObserver' in window){ const io = new IntersectionObserver(es => { if (es[0].isIntersecting){ io.disconnect(); setTimeout(() => show(true), 600); } }, {threshold: .7}); io.observe(svg); } }
+  }
   const hint = document.getElementById('tlogHint'), calm = hint.textContent; let busy = 0, lastMove = 0, rest;
   function tickle(){ const now = Date.now(); busy = now - lastMove < 400 ? busy + (now - lastMove) : 0; lastMove = now;
     if (busy > 7000 && !hint.classList.contains('dizzy')){ hint.textContent = hint.dataset.stop; hint.classList.add('dizzy'); }
