@@ -1772,6 +1772,9 @@ if (location.hash === '#heating-wiring') setTimeout(() => document.getElementByI
       r.heat = r.heating === 1; r.inp = r.input === 1; return r; })
       .filter(r => r.t && !isNaN(r.temp) && r.dev !== 'test').sort((a, b) => a.t - b.t);
   }
+  // my Sheet also gets rows from other Shellys (the Garage): this chart shows only the living room
+  const MINE = ['Living room', 'Living'];
+  const only = rs => { const m = rs.filter(r => MINE.includes(r.dev)); return new Set(rs.map(r => r.dev)).size > 1 && m.length ? m : rs; };
   function setupChips(){   // show a chip for every column that has data; the first time only
     KEYS.forEach(k => { const b = chip(k); if (!b) return; const has = rows.some(r => !isNaN(r[k]));
       b.hidden = !has; if (!b.dataset.def) b.dataset.def = b.textContent; b.textContent = NAMES[k] || b.dataset.def; if (!chipsDone){ on[k] = has && !OFF_FIRST[k]; b.setAttribute('aria-pressed', on[k]); } });
@@ -1893,7 +1896,7 @@ if (location.hash === '#heating-wiring') setTimeout(() => document.getElementByI
     if (CSV_URL){ let why = ''; try { let txt = '';
       if (CSV_URL.includes('/gviz/')) try { txt = await gviz(CSV_URL); } catch(e){ why = 'gviz ' + e; }
       if (!txt) try { txt = await (await fetch(CSV_URL, {cache: 'no-store'})).text(); } catch(e){ why += ' · csv ' + e; }
-      if (why) console.warn('temperature history:', why); { const x = parse(txt); if (x.length > 1){ rows = x; setupChips(); const src = document.getElementById('tlogSrc'); src.textContent = src.dataset.live.replace('{n}', x.length).replace('{t}', new Date(x[x.length - 1].t).toLocaleString([], {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false})); draw(); return; } } } catch(e){} }
+      if (why) console.warn('temperature history:', why); { const x = parse(txt); if (x.length > 1){ rows = only(x); setupChips(); const src = document.getElementById('tlogSrc'); src.textContent = src.dataset.live.replace('{n}', x.length).replace('{t}', new Date(x[x.length - 1].t).toLocaleString([], {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false})); draw(); return; } } } catch(e){} }
     rows = parse(document.getElementById('tlogSample').textContent); setupChips(); draw();
   }
   load(); if (CSV_URL) setInterval(load, 10 * 60e3);
