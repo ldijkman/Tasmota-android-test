@@ -433,6 +433,7 @@ T = [
 ('🏆 Made it through? Then you belong in the <a href="https://github.com/ldijkman/Tasmota-android-test/discussions/3" rel="noopener">Hall of Fame</a>. Tell us in GitHub Discussions, with a screenshot of your chart as proof.', '🏆 Durchgehalten? Dann gehörst du in die <a href="https://github.com/ldijkman/Tasmota-android-test/discussions/3" rel="noopener">Hall of Fame</a>. Erzähl es uns in GitHub Discussions, mit einem Screenshot deines Diagramms als Beweis.'),
 ('id="tlogNow">Now</button>', 'id="tlogNow">Jetzt</button>'),
 ('Version 27.13: ◀ ▶ or swipe to go back in time. Here the last 6 h: the room cools down overnight, at 05:00 Comfort and the heating 🔥 brings it back up.', 'Version 27.13: ◀ ▶ oder wischen, um in der Zeit zurückzugehen. Hier die letzten 6 Std.: der Raum kühlt nachts ab, um 05:00 Komfort und die Heizung 🔥 wärmt ihn wieder auf.'),
+('📈 Charts are nice to check how the schedule is doing its job.', '📈 Diagramme sind praktisch, um zu sehen, ob der Zeitplan seinen Job macht.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

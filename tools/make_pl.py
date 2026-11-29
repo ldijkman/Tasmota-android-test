@@ -575,6 +575,7 @@ T = [
 ('🏆 Made it through? Then you belong in the <a href="https://github.com/ldijkman/Tasmota-android-test/discussions/3" rel="noopener">Hall of Fame</a>. Tell us in GitHub Discussions, with a screenshot of your chart as proof.', '🏆 Udało ci się? To należysz do <a href="https://github.com/ldijkman/Tasmota-android-test/discussions/3" rel="noopener">Hall of Fame</a>. Napisz w GitHub Discussions, ze zrzutem ekranu swojego wykresu jako dowodem.'),
 ('id="tlogNow">Now</button>', 'id="tlogNow">Teraz</button>'),
 ('Version 27.13: ◀ ▶ or swipe to go back in time. Here the last 6 h: the room cools down overnight, at 05:00 Comfort and the heating 🔥 brings it back up.', 'Wersja 27.13: ◀ ▶ lub przesunięcie, aby cofnąć się w czasie. Tu ostatnie 6 h: pokój stygnie w nocy, o 05:00 Komfort i ogrzewanie 🔥 znów go ogrzewa.'),
+('📈 Charts are nice to check how the schedule is doing its job.', '📈 Wykresy są przydatne, żeby sprawdzić, czy harmonogram robi swoje.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

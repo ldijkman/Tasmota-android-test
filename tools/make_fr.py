@@ -434,6 +434,7 @@ T = [
 ('🏆 Made it through? Then you belong in the <a href="https://github.com/ldijkman/Tasmota-android-test/discussions/3" rel="noopener">Hall of Fame</a>. Tell us in GitHub Discussions, with a screenshot of your chart as proof.', '🏆 Vous avez tenu jusqu’au bout ? Alors vous avez votre place au <a href="https://github.com/ldijkman/Tasmota-android-test/discussions/3" rel="noopener">Hall of Fame</a>. Dites-le-nous dans GitHub Discussions, avec une capture de votre graphique comme preuve.'),
 ('id="tlogNow">Now</button>', 'id="tlogNow">Maintenant</button>'),
 ('Version 27.13: ◀ ▶ or swipe to go back in time. Here the last 6 h: the room cools down overnight, at 05:00 Comfort and the heating 🔥 brings it back up.', 'Version 27.13 : ◀ ▶ ou glisser pour remonter le temps. Ici les 6 dernières heures : la pièce refroidit la nuit, à 05:00 Confort et le chauffage 🔥 la réchauffe.'),
+('📈 Charts are nice to check how the schedule is doing its job.', '📈 Les graphiques sont pratiques pour voir si le programme fait son travail.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

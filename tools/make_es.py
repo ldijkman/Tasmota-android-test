@@ -574,6 +574,7 @@ T = [
 ('🏆 Made it through? Then you belong in the <a href="https://github.com/ldijkman/Tasmota-android-test/discussions/3" rel="noopener">Hall of Fame</a>. Tell us in GitHub Discussions, with a screenshot of your chart as proof.', '🏆 ¿Lo lograste? Entonces mereces estar en el <a href="https://github.com/ldijkman/Tasmota-android-test/discussions/3" rel="noopener">Hall of Fame</a>. Cuéntalo en GitHub Discussions, con una captura de tu gráfico como prueba.'),
 ('id="tlogNow">Now</button>', 'id="tlogNow">Ahora</button>'),
 ('Version 27.13: ◀ ▶ or swipe to go back in time. Here the last 6 h: the room cools down overnight, at 05:00 Comfort and the heating 🔥 brings it back up.', 'Versión 27.13: ◀ ▶ o desliza para volver atrás en el tiempo. Aquí las últimas 6 h: la sala se enfría por la noche, a las 05:00 Confort y la calefacción 🔥 la vuelve a calentar.'),
+('📈 Charts are nice to check how the schedule is doing its job.', '📈 Los gráficos son útiles para ver si el horario hace su trabajo.'),
 ]
 
 
