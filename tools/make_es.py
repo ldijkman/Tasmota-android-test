@@ -582,6 +582,8 @@ T = [
 ('>📈 Live chart demo</a>', '>📈 Demo del gráfico en vivo</a>'),
 ('aria-label="Share this chart" title="Share this chart"', 'aria-label="Compartir este gráfico" title="Compartir este gráfico"'),
 ('aria-label="Share this wiring" title="Share this wiring"', 'aria-label="Compartir este esquema" title="Compartir este esquema"'),
+('<b>The log script on the Shelly</b>', '<b>El script de registro en el Shelly</b>'),
+('The app installs it for you (📈 History). By hand: Shelly web page → Scripts → Create script, paste it and put the link of your own form at FORM. No personal data in it: the field numbers are those of the template, the same for everyone.', 'La app lo instala por ti (📈 Historial). A mano: página web del Shelly → Scripts → Create script, pégalo y pon el enlace de tu propio formulario en FORM. Sin datos personales: los números de campo son los de la plantilla, iguales para todos.'),
 ]
 
 

@@ -441,6 +441,8 @@ T = [
 ('>📈 Live chart demo</a>', '>📈 Live-Diagramm-Demo</a>'),
 ('aria-label="Share this chart" title="Share this chart"', 'aria-label="Dieses Diagramm teilen" title="Dieses Diagramm teilen"'),
 ('aria-label="Share this wiring" title="Share this wiring"', 'aria-label="Diesen Schaltplan teilen" title="Diesen Schaltplan teilen"'),
+('<b>The log script on the Shelly</b>', '<b>Das Log-Skript auf dem Shelly</b>'),
+('The app installs it for you (📈 History). By hand: Shelly web page → Scripts → Create script, paste it and put the link of your own form at FORM. No personal data in it: the field numbers are those of the template, the same for everyone.', 'Die App installiert es für dich (📈 Verlauf). Von Hand: Webseite des Shelly → Scripts → Create script, einfügen und den Link deines eigenen Formulars bei FORM eintragen. Keine persönlichen Daten darin: die Feldnummern sind die der Vorlage, für alle gleich.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

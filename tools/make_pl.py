@@ -583,6 +583,8 @@ T = [
 ('>📈 Live chart demo</a>', '>📈 Demo wykresu na żywo</a>'),
 ('aria-label="Share this chart" title="Share this chart"', 'aria-label="Udostępnij ten wykres" title="Udostępnij ten wykres"'),
 ('aria-label="Share this wiring" title="Share this wiring"', 'aria-label="Udostępnij ten schemat" title="Udostępnij ten schemat"'),
+('<b>The log script on the Shelly</b>', '<b>Skrypt logu na Shelly</b>'),
+('The app installs it for you (📈 History). By hand: Shelly web page → Scripts → Create script, paste it and put the link of your own form at FORM. No personal data in it: the field numbers are those of the template, the same for everyone.', 'Aplikacja instaluje go za ciebie (📈 Historia). Ręcznie: strona Shelly → Scripts → Create script, wklej i wpisz link do własnego formularza przy FORM. Bez danych osobowych: numery pól pochodzą z szablonu, takie same dla wszystkich.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
