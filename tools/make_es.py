@@ -579,6 +579,7 @@ T = [
 ('My Claude usage is abnormal:<br>Claude sucks me empty before the end of the week 😅<br>But the subscription from Pro to Max is too much for me.<br>', 'Mi uso de Claude es anormal:<br>Claude me deja seco antes de que acabe la semana 😅<br>Pero pasar de la suscripción Pro a Max es demasiado para mí.<br>'),
 ('>📈 Open History in the app</a>', '>📈 Abrir el historial en la app</a>'),
 ('>📈 Try the History chart in the live demo</a>', '>📈 Prueba el gráfico del historial en la demo en vivo</a>'),
+('>📈 Live chart demo</a>', '>📈 Demo del gráfico en vivo</a>'),
 ]
 
 

@@ -580,6 +580,7 @@ T = [
 ('My Claude usage is abnormal:<br>Claude sucks me empty before the end of the week 😅<br>But the subscription from Pro to Max is too much for me.<br>', 'Moje zużycie Claude jest nienormalne:<br>Claude wysysa mnie do zera przed końcem tygodnia 😅<br>Ale przejście z abonamentu Pro na Max to dla mnie za dużo.<br>'),
 ('>📈 Open History in the app</a>', '>📈 Otwórz historię w aplikacji</a>'),
 ('>📈 Try the History chart in the live demo</a>', '>📈 Wypróbuj wykres historii w demo na żywo</a>'),
+('>📈 Live chart demo</a>', '>📈 Demo wykresu na żywo</a>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

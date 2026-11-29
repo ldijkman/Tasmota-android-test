@@ -438,6 +438,7 @@ T = [
 ('My Claude usage is abnormal:<br>Claude sucks me empty before the end of the week 😅<br>But the subscription from Pro to Max is too much for me.<br>', 'Mein Claude-Verbrauch ist abnormal:<br>Claude saugt mich vor Ende der Woche leer 😅<br>Aber das Abo von Pro zu Max ist mir zu viel.<br>'),
 ('>📈 Open History in the app</a>', '>📈 Verlauf in der App öffnen</a>'),
 ('>📈 Try the History chart in the live demo</a>', '>📈 Verlauf-Diagramm in der Live-Demo ausprobieren</a>'),
+('>📈 Live chart demo</a>', '>📈 Live-Diagramm-Demo</a>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
