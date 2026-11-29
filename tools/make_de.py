@@ -430,7 +430,7 @@ T = [
 ('<p class="tlog-swipe">Swipe for more →</p>', '<p class="tlog-swipe">Wischen für mehr →</p>'),
 ('Touch the chart for the values: 22:00 · 25.5 °C · target 29.3 · heating on 🔥, and Sensor 2.', 'Diagramm berühren für die Werte: 22:00 · 25,5 °C · Ziel 29,3 · Heizung an 🔥, und Sensor 2.'),
 ('The schedule does its job: Eco 10 °C for the night, Comfort at 05:00 and the heating 🔥 starts. Meanwhile the woodstove warmth slowly fades from 30 to 20 °C.', 'Der Zeitplan macht seinen Job: Eco 10 °C für die Nacht, um 05:00 Komfort und die Heizung 🔥 startet. Inzwischen sinkt die Wärme vom Holzofen langsam von 30 auf 20 °C.'),
-('🏆 Made it through? Then you belong in the <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">Hall of Fame</a>. Tell us in GitHub Discussions, with a screenshot of your chart as proof.', '🏆 Durchgehalten? Dann gehörst du in die <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">Hall of Fame</a>. Erzähl es uns in GitHub Discussions, mit einem Screenshot deines Diagramms als Beweis.'),
+('🏆 Made it through? Then you belong in the <a href="https://github.com/ldijkman/Tasmota-android-test/discussions/3" rel="noopener">Hall of Fame</a>. Tell us in GitHub Discussions, with a screenshot of your chart as proof.', '🏆 Durchgehalten? Dann gehörst du in die <a href="https://github.com/ldijkman/Tasmota-android-test/discussions/3" rel="noopener">Hall of Fame</a>. Erzähl es uns in GitHub Discussions, mit einem Screenshot deines Diagramms als Beweis.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
