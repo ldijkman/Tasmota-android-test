@@ -2927,8 +2927,11 @@ window.__openLink = () => { try {
   else if (h === 'tiles'){ if (typeof closeScenes === 'function') closeScenes(); openTiles(); }
   else if (h === 'thermostat'){ closeTiles(); closeScenes(); openThermo(); }
   else if (h === 'history'){   // "Open History in the app" on the website: the chart of the only thermostat, else the Heating screen to choose
-    closeTiles(); closeScenes(); const th = Object.keys(devThermo || {}).filter(ip => devThermo[ip]);
-    if (th.length === 1) openHist(th[0]); else { openThermo(); if (!th.length) showToast('📈 History: tap 📈 History on a thermostat, or under the sensors of a Shelly with an Add-on'); }
+    closeTiles(); closeScenes();
+    const go = n => { const th = Object.keys(devThermo || {}).filter(ip => devThermo[ip]);   // right after start the thermostats are still loading: wait a little
+      if (!th.length && n < 20) return setTimeout(() => go(n + 1), 500);
+      if (th.length === 1) openHist(th[0]); else { openThermo(); if (!th.length) showToast('📈 History: tap 📈 History on a thermostat, or under the sensors of a Shelly with an Add-on'); } };
+    go(0);
   }
   else if (h === 'update'){   // "Update the app" op de website: Over-scherm openen en meteen zoeken
     if (typeof closeTiles === 'function') closeTiles(); if (typeof closeScenes === 'function') closeScenes();

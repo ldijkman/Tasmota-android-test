@@ -204,11 +204,11 @@
   }
   document.addEventListener('DOMContentLoaded', () => Object.values(shellies).forEach(ensureThermo));
   // a link to a screen: wait until the app (and for the Heating screen the thermostat) is ready, then open it
-  if (/^#(thermostat|tiles|scenes)$/i.test(location.hash || '')) window.addEventListener('load', () => {
+  if (/^#(thermostat|tiles|scenes|history)$/i.test(location.hash || '')) window.addEventListener('load', () => {
     const want = location.hash.slice(1).toLowerCase(); let n = 0;
     const t = setInterval(() => {
       n++;
-      const ready = typeof window.__openLink === 'function' && (want !== 'thermostat' ||
+      const ready = typeof window.__openLink === 'function' && ((want !== 'thermostat' && want !== 'history') ||
         (typeof devThermo === 'object' && Object.values(devThermo).some(x => x && !x.err)));
       if (!ready && n < 40) return;
       clearInterval(t);
@@ -356,9 +356,9 @@
         return reply(id, false, 'HTTP 401 {"WARNING":"Need user=<username>&password=<password>"}');
       reply(id, true, JSON.stringify(command(d, u.searchParams.get('cmnd') || '')));
     },
-    pendingLink() {   // demo/#thermostat, #tiles, #scenes: open that screen (like tasmotascan:// in the app)
+    pendingLink() {   // demo/#thermostat, #tiles, #scenes, #history: open that screen (like tasmotascan:// in the app)
       const h = (location.hash || '').slice(1).toLowerCase();
-      if (!['thermostat', 'tiles', 'scenes'].includes(h)) return '';
+      if (!['thermostat', 'tiles', 'scenes', 'history'].includes(h)) return '';
       try { history.replaceState(null, '', location.pathname); } catch (e) {}
       return h;
     },

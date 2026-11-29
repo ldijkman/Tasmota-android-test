@@ -437,6 +437,7 @@ T = [
 ('Everyone with an Android phone most likely already has a Google account, so the Google Sheet costs nothing extra.', 'Jeder mit einem Android-Handy hat höchstwahrscheinlich schon ein Google-Konto, die Google Tabelle kostet also nichts extra.'),
 ('My Claude usage is abnormal:<br>Claude sucks me empty before the end of the week 😅<br>But the step from Pro to Max is too much for me.<br>', 'Mein Claude-Verbrauch ist abnormal:<br>Claude saugt mich vor Ende der Woche leer 😅<br>Aber der Schritt von Pro zu Max ist mir zu viel.<br>'),
 ('>📈 Open History in the app</a>', '>📈 Verlauf in der App öffnen</a>'),
+('>📈 Try the History chart in the live demo</a>', '>📈 Verlauf-Diagramm in der Live-Demo ausprobieren</a>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
