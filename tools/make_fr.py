@@ -432,6 +432,7 @@ T = [
 ('Touch the chart for the values: 22:00 · 25.5 °C · target 29.3 · heating on 🔥, and Sensor 2.', 'Touchez le graphique pour les valeurs : 22:00 · 25,5 °C · consigne 29,3 · chauffage en marche 🔥, et Capteur 2.'),
 ('The schedule does its job: Eco 10 °C for the night, Comfort at 05:00 and the heating 🔥 starts. Meanwhile the woodstove warmth slowly fades from 30 to 20 °C.', 'Le programme fait son travail : Éco 10 °C pour la nuit, Confort à 05:00 et le chauffage 🔥 démarre. Pendant ce temps la chaleur du poêle à bois baisse lentement de 30 à 20 °C.'),
 ('🏆 Made it through? Then you belong in the <a href="https://github.com/ldijkman/Tasmota-android-test/discussions/3" rel="noopener">Hall of Fame</a>. Tell us in GitHub Discussions, with a screenshot of your chart as proof.', '🏆 Vous avez tenu jusqu’au bout ? Alors vous avez votre place au <a href="https://github.com/ldijkman/Tasmota-android-test/discussions/3" rel="noopener">Hall of Fame</a>. Dites-le-nous dans GitHub Discussions, avec une capture de votre graphique comme preuve.'),
+('id="tlogNow">Now</button>', 'id="tlogNow">Maintenant</button>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

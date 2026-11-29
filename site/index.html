@@ -207,6 +207,7 @@ dialog button{background:none;border:1.5px solid #3a4a70;color:#fff;border-radiu
 .tlog-swipe{text-align:center;margin:6px 0 0;font-size:.85rem;color:var(--muted)}
 .tlog-wtf{text-align:center;margin:18px 0 0;font:700 1.25rem/1.4 var(--display);color:var(--amber)}
 .tlog-fame{text-align:center;margin:10px auto 0;max-width:560px;color:var(--ink);font-size:.98rem;line-height:1.5}.tlog-fame a{color:var(--amber);font-weight:700}
+.tlog-nav{display:flex;align-items:center;gap:8px;margin:0 0 8px}.tlog-nav span{flex:1;text-align:center;font-size:.82rem;color:var(--muted)}.tlog-nav button{min-width:44px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer}.tlog-nav button:disabled{opacity:.35;cursor:default}.tlog-nav[hidden]{display:none}
 .tlog-hint{margin:6px 0 0;text-align:center;color:var(--muted);font-size:.85rem;transition:color .2s}.tlog-hint.dizzy{color:var(--amber);font-weight:700;animation:tlogShake .4s 2}
 @keyframes tlogShake{25%{transform:translateX(-4px) rotate(-1deg)}75%{transform:translateX(4px) rotate(1deg)}}@media (prefers-reduced-motion:reduce){.tlog-hint.dizzy{animation:none}}
 .tlog-leg{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}.tlog-leg button{font:inherit;font-size:.85rem;color:var(--ink);background:none;border:1.5px solid var(--line);border-radius:999px;padding:4px 12px 4px 10px;cursor:pointer}
@@ -1141,6 +1142,7 @@ loadSettings(<span class="jk">function</span> () {   <span class="jc">// first t
       <h3 class="tlog-h">📈 Temperature history, drawn right here on the page</h3>
       <p class="tlog-sub" id="tlogSrc" data-live="Live from my LivingRoom Shelly, through my own Google Sheet (CSV): {n} readings, the last one at {t}. Updates every 10 minutes.">The page reads the Google Sheet as comma-separated values (CSV) and draws the chart itself. For now: the evening of 28 November.</p>
       <div class="tlog-rng" role="group" aria-label="Time range"><button type="button" data-h="6">6 h</button><button type="button" data-h="24">24 h</button><button type="button" data-h="168">7 days</button><button type="button" data-h="0" class="on">All</button></div>
+      <div class="tlog-nav" id="tlogNav"><button type="button" id="tlogPrev" aria-label="Previous period">◀</button><span id="tlogWin"></span><button type="button" id="tlogNext" aria-label="Next period">▶</button><button type="button" id="tlogNow">Now</button></div>
       <div class="tlog-box"><svg id="tlogSvg" role="img" aria-label="Room temperature, target and heating over time"></svg><div class="tlog-tip" id="tlogTip" hidden></div></div>
       <p class="tlog-hint" id="tlogHint" data-stop="😵 Stop it! I can't take it anymore!">👆 Move your mouse or finger over the chart to see the values.</p>
       <p class="tlog-leg" id="tlogLeg" role="group" aria-label="Show or hide lines"><button type="button" data-k="temp" data-kind="line" style="--c:#5b9bff" aria-pressed="true" hidden>Room temperature</button><button type="button" data-k="target" data-kind="line" style="--c:#6cc36c" aria-pressed="true" hidden>Target</button><button type="button" data-k="heating" data-kind="bar" style="--c:#f0a630" aria-pressed="true" hidden>Heating on 🔥</button><button type="button" data-k="t2" data-kind="line" style="--c:#e46fd0" aria-pressed="true" hidden>Sensor 2</button><button type="button" data-k="t3" data-kind="line" style="--c:#39c5c8" aria-pressed="true" hidden>Sensor 3</button><button type="button" data-k="t4" data-kind="line" style="--c:#ff8a65" aria-pressed="true" hidden>Sensor 4</button><button type="button" data-k="t5" data-kind="line" style="--c:#b39ddb" aria-pressed="true" hidden>Sensor 5</button><button type="button" data-k="humidity" data-kind="line" style="--c:#7fd3ff" aria-pressed="true" hidden>Humidity %</button><button type="button" data-k="input" data-kind="bar" style="--c:#ffe066" aria-pressed="true" hidden>Input on</button><button type="button" data-k="analog" data-kind="line" style="--c:#c5e1a5" aria-pressed="true" hidden>Analog %</button><button type="button" data-k="volt" data-kind="line" style="--c:#ef9a9a" aria-pressed="true" hidden>Volt</button><button type="button" data-k="shelly_c" data-kind="line" style="--c:#9aa3b5" aria-pressed="true" hidden>Shelly °C</button></p>
@@ -1399,6 +1401,8 @@ loadSettings(<span class="jk">function</span> () {   <span class="jc">// first t
   <h3 id="chg-h">Latest app changes</h3>
   <div class="chg-body">
   <p class="chg-yt"><a href="https://youtu.be/G8GUp2YWL64" target="_blank" rel="noopener" data-yt="G8GUp2YWL64">Purple Rain</a></p>
+  <h4>29 November <span>· 27.13</span></h4>
+  <ul><li>📈 History: go back in time. ◀ ▶ (or swipe the chart) shows the previous or next 6 h, 24 h, 7 or 30 days; Now jumps back to the latest readings. The same on the website's live chart.</li></ul>
   <h4>28 November <span>· 27.4 – 27.12</span></h4>
   <ul><li>📈 History for every Shelly with a sensor Add-on (also without thermostat): tap 📈 History under its sensors. Several Shellys can log to the same Google Sheet; each chart shows only its own Shelly.</li><li>History setup: Make my copy opens in Chrome (not the Google Sheets app, which misses the menus), so you can switch between the app and Chrome. Tip: tick Desktop site in Chrome.</li><li>History setup: a short forms.gle link or the form's edit link works too, and an empty box gets a clear message.</li><li>📈 Temperature history on the Heating screen: the Shelly writes its temperatures every 10 minutes to your own Google Sheet (Make my copy, paste 2 links), and the app draws the chart: 6 h to 30 days, touch for the values, every Add-on sensor with the names from the Shelly. Try it in the live demo.</li><li>Thermostat warning sound: beep beep every 30 seconds while the app is open and a thermostat shows a warning (sensor fails, or it heats but the room does not get warmer). 🔕 Silence 1 h or 🔕 Until fixed on the warning; switch the sound off in Edit.</li><li>Thermostat script version 6: a ❄️ Cooling (airco) mode in Edit. The relay switches on when it is too warm, and waits at least 3 minutes between switching to rest the compressor. The screens show a snowflake and “cooling to”.</li><li>Today and Coming up: a thermostat gets a small thermometer and shows ☀️ Comfort / 🌙 Eco instead of on / off.</li><li>Thermostat script version 5 (Edit → Update script): set the switch margin yourself (± 0.1 – 1.0 °C), a warning when it heats a long time but the room does not get warmer (check sensor / boiler), and a warning when the sensor fails. The Heating screen shows “heats below … · stops above …”.</li><li>“Update the app” button on the website: opens the app and starts Check for update right away.</li></ul>
   <h4>27 November <span>· 26.1 – 27.3</span></h4>
@@ -1573,7 +1577,7 @@ document.querySelectorAll('#thermo-shots figure, #shots .strip figure, .sh-strip
   const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ0xRcyimhWlcoSK00VF9a_-Nf19SUaQW2YGK9AIdz61mD_RkmGeHIiH2jUb_L85weH8bKiWLg5n4d7/pub?output=csv';   // published CSV link of my Google Sheet; if it fails: the sample below
   const box = document.getElementById('temp-history'); if (!box) return;
   const svg = document.getElementById('tlogSvg'), tip = document.getElementById('tlogTip'), NS = 'http://www.w3.org/2000/svg';
-  let rows = [], hours = 0;
+  let rows = [], hours = 0, end = null;   // end = right edge of the window (null = the latest reading)
   const num = v => { v = String(v == null ? '' : v).trim().replace(',', '.'); return v === '' ? NaN : Number(v); };
   // every column the Shelly can send; a chip under the chart shows only for columns that hold data
   const KEYS = ['temp', 'target', 't2', 't3', 't4', 't5', 'humidity', 'analog', 'volt', 'shelly_c', 'heating', 'input'];
@@ -1620,18 +1624,26 @@ document.querySelectorAll('#thermo-shots figure, #shots .strip figure, .sh-strip
   function draw(){
     svg.innerHTML = ''; tip.hidden = true;
     const W = svg.clientWidth || 600, H = 260, L = 34, R = 10, T = 12, B = 28; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    let d = rows; if (hours && d.length){ const from = d[d.length - 1].t - hours * 3600e3; d = d.filter(r => r.t >= from); }
-    if (d.length < 2){ el('text', {x: W / 2, y: H / 2, 'text-anchor': 'middle', fill: '#a3abbd', 'font-size': 14}).textContent = 'Not enough data yet'; return; }
+    const last = rows.length ? rows[rows.length - 1].t : Date.now(), first = rows.length ? rows[0].t : last;
+    let d = rows, t0, t1;
+    if (hours){ t1 = end == null ? last : end; t0 = t1 - hours * 3600e3; d = rows.filter((r, i) => (r.t >= t0 && r.t <= t1) || (rows[i + 1] && rows[i + 1].t >= t0 && r.t < t0)); }
+    else { t0 = first; t1 = last; }
+    const nav = document.getElementById('tlogNav'), fmt = t => new Date(t).toLocaleString([], {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false});
+    nav.hidden = !hours; document.getElementById('tlogWin').textContent = hours ? `${fmt(t0)} – ${fmt(t1)}` : '';
+    document.getElementById('tlogPrev').disabled = !!hours && t0 <= first; document.getElementById('tlogNext').disabled = document.getElementById('tlogNow').disabled = end == null || end >= last;
+    if (d.filter(r => r.t >= t0).length < 2){ el('text', {x: W / 2, y: H / 2, 'text-anchor': 'middle', fill: '#a3abbd', 'font-size': 14}).textContent = rows.length < 2 ? 'Not enough data yet' : 'No readings in this period'; return; }
     const lines = KEYS.filter(k => on[k] && k !== 'heating' && k !== 'input');
-    const t0 = d[0].t, t1 = d[d.length - 1].t, vals = d.flatMap(r => lines.map(k => r[k]).filter(v => !isNaN(v)));
+    const vals = d.flatMap(r => lines.map(k => r[k]).filter(v => !isNaN(v)));
     let lo = Math.min(0, ...vals.map(v => Math.floor(v / 5) * 5)), hi = Math.ceil(((vals.length ? Math.max(...vals) : 20) + 1) / 5) * 5; if (hi - lo < 10) hi = lo + 10;
     const X = t => L + (t - t0) / (t1 - t0) * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+    const cp = el('clipPath', {id: 'tlogClip'}); el('rect', {x: L, y: 0, width: W - L - R, height: H}, cp);
+    const plot = el('g', {'clip-path': 'url(#tlogClip)'});
     const stepV = (hi - lo) > 60 ? 10 : 5;
     for (let v = lo; v <= hi; v += stepV){ el('line', {x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: '#243150'}); el('text', {x: L - 6, y: Y(v) + 4, 'text-anchor': 'end', fill: '#a3abbd', 'font-size': 11}).textContent = v; }
     const bar = (key, from, to, fill) => { for (let i = 0; i < d.length; i++) if (d[i][key]){   // a bar per run of "on", no seams
       let j = i; while (j + 1 < d.length && d[j + 1][key]) j++;
       const x0 = X(d[i].t), x1 = j < d.length - 1 ? X(d[j + 1].t) : W - R;
-      el('rect', {x: x0, y: Y(to), width: Math.max(2, Math.min(x1, W - R) - x0), height: Y(from) - Y(to), fill}); i = j; } };
+      el('rect', {x: x0, y: Y(to), width: Math.max(2, Math.min(x1, W - R) - x0), height: Y(from) - Y(to), fill}, plot); i = j; } };
     if (on.heating) bar('heat', 0, 5, color('heating'));              // heating: amber bar, 5 = on, 0 = off
     if (on.input) bar('inp', 5, 10, color('input'));                  // digital input: bar from 5 to 10
     const span = t1 - t0, n = Math.min(6, Math.max(2, Math.floor((W - L - R) / 90)));
@@ -1641,11 +1653,11 @@ document.querySelectorAll('#thermo-shots figure, #shots .strip figure, .sh-strip
       d.forEach(r => { const v = r[k]; if (isNaN(v)){ prev = NaN; return; }
         g += isNaN(prev) ? `M${X(r.t)} ${Y(v)} ` : (k === 'target' ? `L${X(r.t)} ${Y(prev)} ` : '') + `L${X(r.t)} ${Y(v)} `; prev = v; });
       if (g) el('path', {d: g, fill: 'none', stroke: color(k), 'stroke-width': k === 'temp' ? 2.6 : 2, 'stroke-linejoin': 'round',
-        'stroke-dasharray': OFF_FIRST[k] ? '5 4' : 'none'});
+        'stroke-dasharray': OFF_FIRST[k] ? '5 4' : 'none'}, plot);
     });
     const cur = el('line', {y1: T, y2: H - B, stroke: '#e8e4da', 'stroke-dasharray': '3 3', visibility: 'hidden'}), dot = el('circle', {r: 4.5, fill: '#5b9bff', stroke: '#0e1525', 'stroke-width': 2, visibility: 'hidden'});
     const show = ev => { const b = svg.getBoundingClientRect(), x = (ev.clientX - b.left) * W / b.width; let k = 0, best = 1e9;
-      d.forEach((r, i) => { const dd = Math.abs(X(r.t) - x); if (dd < best){ best = dd; k = i; } }); const r = d[k];
+      d.forEach((r, i) => { if (r.t < t0) return; const dd = Math.abs(X(r.t) - x); if (dd < best){ best = dd; k = i; } }); const r = d[k];
       cur.setAttribute('x1', X(r.t)); cur.setAttribute('x2', X(r.t)); cur.setAttribute('visibility', 'visible');
       dot.setAttribute('cx', X(r.t)); dot.setAttribute('cy', Y(r.temp)); dot.setAttribute('visibility', on.temp ? 'visible' : 'hidden');
       let h = `${hm(r.t)} · <b>${r.temp.toFixed(1)} °C</b> · 🎯 ${isNaN(r.target) ? '–' : r.target} · ${r.heat ? '🔥' : 'off'}`;
@@ -1653,7 +1665,9 @@ document.querySelectorAll('#thermo-shots figure, #shots .strip figure, .sh-strip
       if (on.input && !isNaN(r.input)) h += `<br><span style="color:${color('input')}">●</span> ${chip('input').textContent}: ${r.inp ? '1' : '0'}`;
       tip.hidden = false; tip.innerHTML = h;
       const hw = tip.offsetWidth / 2 + 2; tip.style.left = Math.min(Math.max(X(r.t) * b.width / W, hw), b.width - hw) + 'px'; };
-    svg.onpointermove = ev => { show(ev); tickle(); }; svg.onpointerdown = show;
+    let sx = null;
+    svg.onpointermove = ev => { show(ev); tickle(); }; svg.onpointerdown = ev => { sx = ev.clientX; show(ev); };
+    svg.onpointerup = ev => { if (sx != null && hours && Math.abs(ev.clientX - sx) > 60) shift(ev.clientX > sx ? -1 : 1); sx = null; };   // swipe: right = back in time
     svg.onpointerleave = () => { cur.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); tip.hidden = true; };
   }
   // keep wiggling over the chart for a while and it protests
@@ -1662,7 +1676,11 @@ document.querySelectorAll('#thermo-shots figure, #shots .strip figure, .sh-strip
     if (busy > 7000 && !hint.classList.contains('dizzy')){ hint.textContent = hint.dataset.stop; hint.classList.add('dizzy'); }
     clearTimeout(rest); rest = setTimeout(() => { busy = 0; hint.textContent = calm; hint.classList.remove('dizzy'); }, 2500); }
   box.querySelectorAll('.tlog-rng button').forEach(b => b.addEventListener('click', () => {
-    box.querySelectorAll('.tlog-rng button').forEach(x => x.classList.toggle('on', x === b)); hours = +b.dataset.h; draw(); }));
+    box.querySelectorAll('.tlog-rng button').forEach(x => x.classList.toggle('on', x === b)); hours = +b.dataset.h; end = null; draw(); }));
+  function shift(dir){ if (!hours || !rows.length) return; const last = rows[rows.length - 1].t, first = rows[0].t;
+    let e = (end == null ? last : end) + dir * hours * 3600e3; if (e >= last) e = null; else if (e < first) return; end = e; draw(); }
+  document.getElementById('tlogPrev').onclick = () => shift(-1); document.getElementById('tlogNext').onclick = () => shift(1);
+  document.getElementById('tlogNow').onclick = () => { end = null; draw(); };
   // Google's gviz answer as a script (JSONP): needs no CORS, works for any Sheet shared "anyone with the link"
   function gviz(url){ return new Promise((ok, no) => {
     const cb = 'tlogCb' + Date.now(), sc = document.createElement('script'), tm = setTimeout(() => { done(); no('timeout'); }, 15000);
