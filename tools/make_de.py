@@ -464,6 +464,7 @@ T = [
 ('Shelly Plus Add-on user guide', 'Shelly Plus Add-on Anleitung'),
 ('<p class="ao-note">Swipe for more →<br>', '<p class="ao-note">Wischen für mehr →<br>'),
 ('✌️ Two fingers: drag to move through time, pinch to zoom. Mouse: drag and scroll wheel. Double tap: back to now.', '✌️ Zwei Finger: ziehen, um durch die Zeit zu gehen, zusammenziehen zum Zoomen. Maus: ziehen und Mausrad. Doppeltippen: zurück zu jetzt.'),
+('Two thermostats now: Living in Eco (10 °C) and Garage heating 🔥 to 20 °C, each with its own Shelly + Add-on + DS18B20.', 'Jetzt zwei Thermostate: Living auf Eco (10 °C) und Garage heizt 🔥 auf 20 °C, jedes mit eigenem Shelly + Add-on + DS18B20.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

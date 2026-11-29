@@ -605,6 +605,7 @@ T = [
 ('Shelly Plus Add-on user guide', 'guía del Shelly Plus Add-on'),
 ('<p class="ao-note">Swipe for more →<br>', '<p class="ao-note">Desliza para ver más →<br>'),
 ('✌️ Two fingers: drag to move through time, pinch to zoom. Mouse: drag and scroll wheel. Double tap: back to now.', '✌️ Dos dedos: arrastra para moverte en el tiempo, pellizca para hacer zoom. Ratón: arrastrar y rueda. Doble toque: volver a ahora.'),
+('Two thermostats now: Living in Eco (10 °C) and Garage heating 🔥 to 20 °C, each with its own Shelly + Add-on + DS18B20.', 'Ahora dos termostatos: Living en Eco (10 °C) y Garage calentando 🔥 a 20 °C, cada uno con su Shelly + Add-on + DS18B20.'),
 ]
 
 

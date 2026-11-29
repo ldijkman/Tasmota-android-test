@@ -465,6 +465,7 @@ T = [
 ('Shelly Plus Add-on user guide', 'guide Shelly Plus Add-on'),
 ('<p class="ao-note">Swipe for more →<br>', '<p class="ao-note">Glissez pour voir plus →<br>'),
 ('✌️ Two fingers: drag to move through time, pinch to zoom. Mouse: drag and scroll wheel. Double tap: back to now.', '✌️ Deux doigts : glissez pour parcourir le temps, pincez pour zoomer. Souris : glisser et molette. Double appui : retour à maintenant.'),
+('Two thermostats now: Living in Eco (10 °C) and Garage heating 🔥 to 20 °C, each with its own Shelly + Add-on + DS18B20.', 'Deux thermostats maintenant : Living en Eco (10 °C) et Garage qui chauffe 🔥 à 20 °C, chacun avec son Shelly + Add-on + DS18B20.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
