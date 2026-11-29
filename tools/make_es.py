@@ -570,6 +570,7 @@ T = [
 ('The setup in the app: Make my copy, paste 2 links. And yes, I pressed Start logging with an empty box 🙈', 'La configuración en la app: hacer mi copia, pegar 2 enlaces. Y sí, pulsé Start logging con la casilla vacía 🙈'),
 ('<p class="tlog-swipe">Swipe for more →</p>', '<p class="tlog-swipe">Desliza para ver más →</p>'),
 ('Touch the chart for the values: 22:00 · 25.5 °C · target 29.3 · heating on 🔥, and Sensor 2.', 'Toca el gráfico para ver los valores: 22:00 · 25,5 °C · objetivo 29,3 · calefacción encendida 🔥, y Sensor 2.'),
+('The schedule does its job: Eco 10 °C for the night, Comfort at 05:00 and the heating 🔥 starts. Meanwhile the woodstove warmth slowly fades from 30 to 20 °C.', 'El horario hace su trabajo: Eco 10 °C para la noche, Confort a las 05:00 y la calefacción 🔥 arranca. Mientras tanto el calor de la estufa de leña baja despacio de 30 a 20 °C.'),
 ]
 
 

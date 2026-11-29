@@ -430,6 +430,7 @@ T = [
 ('The setup in the app: Make my copy, paste 2 links. And yes, I pressed Start logging with an empty box 🙈', 'La configuration dans l’app : faire ma copie, coller 2 liens. Et oui, j’ai appuyé sur Start logging avec une case vide 🙈'),
 ('<p class="tlog-swipe">Swipe for more →</p>', '<p class="tlog-swipe">Glissez pour voir plus →</p>'),
 ('Touch the chart for the values: 22:00 · 25.5 °C · target 29.3 · heating on 🔥, and Sensor 2.', 'Touchez le graphique pour les valeurs : 22:00 · 25,5 °C · consigne 29,3 · chauffage en marche 🔥, et Capteur 2.'),
+('The schedule does its job: Eco 10 °C for the night, Comfort at 05:00 and the heating 🔥 starts. Meanwhile the woodstove warmth slowly fades from 30 to 20 °C.', 'Le programme fait son travail : Éco 10 °C pour la nuit, Confort à 05:00 et le chauffage 🔥 démarre. Pendant ce temps la chaleur du poêle à bois baisse lentement de 30 à 20 °C.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
