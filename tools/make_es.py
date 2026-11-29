@@ -607,6 +607,7 @@ T = [
 ('✌️ Two fingers: drag to move through time, pinch to zoom. Mouse: drag and scroll wheel. Double tap: back to now.', '✌️ Dos dedos: arrastra para moverte en el tiempo, pellizca para hacer zoom. Ratón: arrastrar y rueda. Doble toque: volver a ahora.'),
 ('Two thermostats now: Living in Eco (10 °C) and Garage heating 🔥 to 20 °C, each with its own Shelly + Add-on + DS18B20.', 'Ahora dos termostatos: Living en Eco (10 °C) y Garage calentando 🔥 a 20 °C, cada uno con su Shelly + Add-on + DS18B20.'),
 ('⚠️ The Shelly 1 Gen3 I bought had pretty old firmware on it (1.4). Update it first, to 2.2: the app shows “update to …” on the device card.', '⚠️ El Shelly 1 Gen3 que compré tenía un firmware bastante viejo (1.4). Actualízalo primero, a 2.2: la app muestra “update to …” en la tarjeta del dispositivo.'),
+('Heating for 87 minutes, but the room does not get warmer: the app warns you. Check the sensor or the boiler. Silence it for 1 hour, or until it is fixed.', '87 minutos calentando, pero la habitación no se calienta: la app te avisa. Revisa el sensor o la caldera. Silénciala 1 hora, o hasta que se arregle.'),
 ]
 
 

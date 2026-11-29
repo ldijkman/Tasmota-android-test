@@ -467,6 +467,7 @@ T = [
 ('✌️ Two fingers: drag to move through time, pinch to zoom. Mouse: drag and scroll wheel. Double tap: back to now.', '✌️ Deux doigts : glissez pour parcourir le temps, pincez pour zoomer. Souris : glisser et molette. Double appui : retour à maintenant.'),
 ('Two thermostats now: Living in Eco (10 °C) and Garage heating 🔥 to 20 °C, each with its own Shelly + Add-on + DS18B20.', 'Deux thermostats maintenant : Living en Eco (10 °C) et Garage qui chauffe 🔥 à 20 °C, chacun avec son Shelly + Add-on + DS18B20.'),
 ('⚠️ The Shelly 1 Gen3 I bought had pretty old firmware on it (1.4). Update it first, to 2.2: the app shows “update to …” on the device card.', '⚠️ Le Shelly 1 Gen3 que j’ai acheté avait un firmware assez ancien (1.4). Mettez-le d’abord à jour, en 2.2 : l’appli affiche « update to … » sur la carte de l’appareil.'),
+('Heating for 87 minutes, but the room does not get warmer: the app warns you. Check the sensor or the boiler. Silence it for 1 hour, or until it is fixed.', '87 minutes de chauffe, mais la pièce ne se réchauffe pas : l’appli vous prévient. Vérifiez le capteur ou la chaudière. Silence pendant 1 heure, ou jusqu’à la réparation.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

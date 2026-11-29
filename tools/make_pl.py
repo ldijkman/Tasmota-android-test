@@ -608,6 +608,7 @@ T = [
 ('✌️ Two fingers: drag to move through time, pinch to zoom. Mouse: drag and scroll wheel. Double tap: back to now.', '✌️ Dwa palce: przeciągnij, aby przesuwać w czasie, uszczypnij, aby powiększyć. Mysz: przeciąganie i kółko. Podwójne dotknięcie: powrót do teraz.'),
 ('Two thermostats now: Living in Eco (10 °C) and Garage heating 🔥 to 20 °C, each with its own Shelly + Add-on + DS18B20.', 'Teraz dwa termostaty: Living na Eco (10 °C) i Garage grzeje 🔥 do 20 °C, każdy z własnym Shelly + Add-on + DS18B20.'),
 ('⚠️ The Shelly 1 Gen3 I bought had pretty old firmware on it (1.4). Update it first, to 2.2: the app shows “update to …” on the device card.', '⚠️ Kupiony przeze mnie Shelly 1 Gen3 miał dość stary firmware (1.4). Najpierw go zaktualizuj, do 2.2: aplikacja pokazuje „update to …” na karcie urządzenia.'),
+('Heating for 87 minutes, but the room does not get warmer: the app warns you. Check the sensor or the boiler. Silence it for 1 hour, or until it is fixed.', '87 minut grzania, a w pokoju nie robi się cieplej: aplikacja ostrzega. Sprawdź czujnik lub kocioł. Wycisz na 1 godzinę albo do naprawy.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
