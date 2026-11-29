@@ -462,6 +462,13 @@
       w.innerHTML = '<a href="https://ldijkman.github.io/Tasmota-android-test/" style="color:#f0a630;font-weight:700">Shelly &amp; Tasmota Scan &amp; Control: website, videos and download</a>';
       body.insertAdjacentElement('afterend', w);
     }
+    // at the bottom of the History chart: the real chart on the website
+    const hb = document.getElementById('histBody');
+    if (hb && !document.getElementById('demoSiteHist')) {
+      const w = document.createElement('p'); w.id = 'demoSiteHist'; w.style.cssText = 'text-align:center;margin:6px 16px 28px;line-height:1.5';
+      w.innerHTML = 'These are made-up demo readings.<br><a href="https://ldijkman.github.io/Tasmota-android-test/#temp-history" style="color:#f0a630;font-weight:700">📈 See my real living-room chart on the website</a>';
+      hb.insertAdjacentElement('afterend', w);
+    }
   });
 
   // "Why free?" (same text as on the website)
