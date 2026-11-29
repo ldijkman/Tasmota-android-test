@@ -1238,7 +1238,8 @@ loadSettings(<span class="jk">function</span> () {   <span class="jc">// first t
     <span class="jk">if</span> (ok.indexOf(c) &gt;= <span class="jn">0</span>) o += c; <span class="jk">else</span> { <span class="jk">let</span> h = s.charCodeAt(i) &amp; <span class="jn">255</span>; o += <span class="js">&quot;%&quot;</span> + (h &lt; <span class="jn">16</span> ? <span class="js">&quot;0&quot;</span> : <span class="js">&quot;&quot;</span>) + h.toString(<span class="jn">16</span>).toUpperCase(); } }
   <span class="jk">return</span> o; }
 
-<span class="jk">let</span> NAME = <span class="jf">Shelly</span>.getDeviceInfo().name || <span class="jf">Shelly</span>.getDeviceInfo().id;
+<span class="jc">// the Shelly&#x27;s name, read again on every send (so renaming the Shelly needs no restart)</span>
+<span class="jk">function</span> devName() { <span class="jk">let</span> d = <span class="jf">Shelly</span>.getDeviceInfo(); <span class="jk">return</span> d.name || d.id; }
 
 <span class="jk">function</span> st(c) { <span class="jk">return</span> <span class="jf">Shelly</span>.getComponentStatus(c); }        <span class="jc">// null when the Shelly does not have it</span>
 
@@ -1292,7 +1293,7 @@ loadSettings(<span class="jk">function</span> () {   <span class="jc">// first t
       <span class="jk">if</span> (target !== <span class="jk">undefined</span>) v.target = target;
       v.level = kv.th_mode === <span class="js">&quot;off&quot;</span> ? <span class="js">&quot;off&quot;</span> : level;
     }
-    v.device = NAME;
+    v.device = devName();
 
     <span class="jc">// build the link: only fields that are in ENTRY and have a value</span>
     <span class="jk">let</span> form = formUrl(kv.th_glog ? kv.th_glog : FORM);

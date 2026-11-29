@@ -30,7 +30,8 @@ function enc(s) { s = String(s); let o = "", ok = "ABCDEFGHIJKLMNOPQRSTUVWXYZabc
     if (ok.indexOf(c) >= 0) o += c; else { let h = s.charCodeAt(i) & 255; o += "%" + (h < 16 ? "0" : "") + h.toString(16).toUpperCase(); } }
   return o; }
 
-let NAME = Shelly.getDeviceInfo().name || Shelly.getDeviceInfo().id;
+// the Shelly's name, read again on every send (so renaming the Shelly needs no restart)
+function devName() { let d = Shelly.getDeviceInfo(); return d.name || d.id; }
 
 function st(c) { return Shelly.getComponentStatus(c); }        // null when the Shelly does not have it
 
@@ -84,7 +85,7 @@ function send() {
       if (target !== undefined) v.target = target;
       v.level = kv.th_mode === "off" ? "off" : level;
     }
-    v.device = NAME;
+    v.device = devName();
 
     // build the link: only fields that are in ENTRY and have a value
     let form = formUrl(kv.th_glog ? kv.th_glog : FORM);

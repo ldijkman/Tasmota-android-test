@@ -254,7 +254,7 @@
   .hv-rng button.on{border-color:var(--on);color:var(--on);font-weight:600}
   .hv-box{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:8px 6px 4px}.hv-box svg{display:block;width:100%;height:280px;touch-action:pan-y}
   .hv-tip{position:absolute;top:6px;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:.82rem;white-space:nowrap;transform:translateX(-50%);line-height:1.5}
-  .hv-leg{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.hv-leg button::before{content:"";display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
+  .hv-leg{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.hv-devs{align-items:center}.hv-devs button::before{display:none!important}.hv-leg button::before{content:"";display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
   .hv-leg button[data-kind=bar]::before{height:10px}.hv-leg button[aria-pressed=false]{opacity:.5;text-decoration:line-through}
   .hv-src{font-size:.85rem;color:var(--muted);margin:2px 0 6px}
   .hv-nav{display:flex;align-items:center;gap:8px;margin:0 0 8px}.hv-nav span{flex:1;text-align:center;font-size:.82rem;color:var(--muted)}
@@ -4112,9 +4112,10 @@ const HV_SER = {temp: ['#5b9bff', 'Room temperature'], target: ['#6cc36c', 'Targ
   humidity: ['#7fd3ff', 'Humidity %'], input: ['#ffe066', 'Input on', 'bar'], analog: ['#c5e1a5', 'Analog %'], volt: ['#ef9a9a', 'Volt'], shelly_c: ['#9aa3b5', 'Shelly °C']};
 const HV_OFF = {humidity: 1, analog: 1, volt: 1, shelly_c: 1};
 async function logFind(h){ const r = await thRpc(h, 'Script.List'); return ((r && r.scripts) || []).find(x => x.name === LOG_NAME) || null; }
+const LOG_VER = 2;   // raise when site/shelly-temperature-log.js changes: the app then updates the script on the Shelly
 async function logInstall(h, form){
   if (!window.SH_LOG_CODE) throw new Error('log script missing in the app');
-  await thKvs(h, {th_glog: form});
+  await thKvs(h, {th_glog: form, th_glogv: LOG_VER});
   let s = await logFind(h), id;
   if (s){ id = s.id; if (s.running) await thRpc(h, 'Script.Stop', {id}); }
   else id = (await thRpc(h, 'Script.Create', {name: LOG_NAME})).id;
@@ -4159,6 +4160,7 @@ async function hvLoad(){
   let kv = {}, script = null;
   try { [kv, script] = await Promise.all([logKvs(h), logFind(h)]); }
   catch(e){ body.innerHTML = `<p class="hint" style="color:var(--err)">⚠ Could not reach the Shelly (${esc(e.message)}).</p>`; return; }
+  if (script && kv.th_glog && kv.th_glogv !== String(LOG_VER)) await logInstall(h, kv.th_glog).catch(() => {});   // older log script: update it
   if (kv.th_gcsv && script) return hvChart(kv);
   hvSetup(kv, script);
 }
@@ -4249,6 +4251,7 @@ async function hvChart(kv){
     <div class="hv-rng">${[[6, '6 h'], [24, '24 h'], [168, '7 days'], [720, '30 days'], [0, 'All']].map(([v, l]) => `<button data-h="${v}"${v === HV.hours ? ' class="on"' : ''}>${l}</button>`).join('')}</div>
     <div class="hv-nav" id="hvNav"><button id="hvPrev" aria-label="Previous period">◀</button><span id="hvWin"></span><button id="hvNext" aria-label="Next period">▶</button><button id="hvNow">Now</button></div>
     <div class="hv-box"><svg id="hvSvg" role="img" aria-label="Temperature history"></svg><div class="hv-tip" id="hvTip" hidden></div></div>
+    <div class="hv-leg hv-devs" id="hvDevs" hidden></div>
     <div class="hv-leg" id="hvLeg">${HV_KEYS.map(k => `<button data-k="${k}" data-kind="${HV_SER[k][2] || 'line'}" style="--c:${HV_SER[k][0]}" aria-pressed="true" hidden>${HV_SER[k][1]}</button>`).join('')}</div>
     <p class="hint" style="margin-top:12px">Touch the chart to see the values. Two fingers: drag to move through time, pinch to zoom. Double tap: back to now. Sensor names come from the Shelly (Add-on settings).</p>
     <button class="hv-btn sec" id="hvRe">⟳ Reload</button><button class="hv-btn sec" id="hvSet">Settings: links, stop logging</button>`;
@@ -4265,12 +4268,27 @@ async function hvChart(kv){
   const src = document.getElementById('hvSrc');
   try { HV.rows = hvParse(await appGetText(kv.th_gcsv, 30000)); }
   catch(e){ src.innerHTML = `<span style="color:var(--err)">⚠ Could not read your Google Sheet (${esc(e.message)}).</span>`; return; }
-  // several Shellys can log to the same Sheet: keep only this Shelly's rows (the log script sends its name, or its id)
-  if (new Set(HV.rows.map(r => r.dev)).size > 1) try {
-    const di = await thRpc(HV.h, 'Shelly.GetDeviceInfo'), me = [di && di.name, di && di.id].filter(Boolean);
-    const mine = HV.rows.filter(r => me.includes(r.dev)); if (mine.length) HV.rows = mine;
-  } catch(e){}
-  if (HV.rows.length < 2){ src.textContent = 'No data yet: the first rows arrive every 10 minutes (Google publishes with up to 5 minutes delay).'; return; }
+  // several Shellys can log to the same Sheet: show only this Shelly's rows. The log script sends the Shelly's name
+  // (or id). After a rename the old rows carry the old name: tap that name under the chart once, the app remembers it.
+  HV.all = HV.rows; HV.devs = [...new Set(HV.all.map(r => r.dev))]; HV.me = [];
+  if (HV.devs.length > 1){
+    try { const di = await thRpc(HV.h, 'Shelly.GetDeviceInfo'); HV.me = [di && di.name, di && di.id].filter(Boolean); } catch(e){}
+    let saved = null; try { saved = JSON.parse(localStorage.getItem('hv_devs_' + HV.ip)); } catch(e){}
+    HV.pick = new Set((Array.isArray(saved) ? saved : []).concat(HV.me).filter(n => HV.devs.includes(n)));
+  }
+  hvShow();
+}
+function hvShow(){
+  const src = document.getElementById('hvSrc'), box = document.getElementById('hvDevs'); if (!src) return;
+  const multi = HV.devs && HV.devs.length > 1;
+  HV.rows = multi ? HV.all.filter(r => HV.pick.has(r.dev)) : HV.all;
+  if (box){ box.hidden = !multi;
+    if (multi){ box.innerHTML = '<span class="hint">Rows in the Sheet from:</span>' + HV.devs.map(n => `<button data-n="${esc(n)}" aria-pressed="${HV.pick.has(n)}">${esc(n)}${HV.me.includes(n) ? ' (this Shelly)' : ''}</button>`).join('');
+      box.querySelectorAll('button').forEach(b => b.onclick = () => { const n = b.dataset.n; HV.pick.has(n) ? HV.pick.delete(n) : HV.pick.add(n);
+        try { localStorage.setItem('hv_devs_' + HV.ip, JSON.stringify([...HV.pick].filter(x => !HV.me.includes(x)))); } catch(e){} hvShow(); }); } }
+  if (HV.rows.length < 2){
+    src.textContent = multi ? 'No rows from this Shelly yet. Did it have another name before? Tap that name below.' : 'No data yet: the first rows arrive every 10 minutes (Google publishes with up to 5 minutes delay).';
+    const svg = document.getElementById('hvSvg'); if (svg) svg.innerHTML = ''; return; }
   const last = HV.rows[HV.rows.length - 1].t;
   src.textContent = `${HV.rows.length} readings · last one ${new Date(last).toLocaleString([], {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false})}`;
   HV_KEYS.forEach(k => { const b = document.querySelector(`#hvLeg [data-k="${k}"]`), has = HV.rows.some(r => !isNaN(r[k]));
