@@ -441,6 +441,7 @@ T = [
 ('>📈 Try the History chart in the live demo</a>', '>📈 Essayer le graphique historique dans la démo en direct</a>'),
 ('>📈 Live chart demo</a>', '>📈 Démo graphique en direct</a>'),
 ('Share this chart</button>', 'Partager ce graphique</button>'),
+('Share this wiring</button>', 'Partager ce schéma</button>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

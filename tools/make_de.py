@@ -440,6 +440,7 @@ T = [
 ('>📈 Try the History chart in the live demo</a>', '>📈 Verlauf-Diagramm in der Live-Demo ausprobieren</a>'),
 ('>📈 Live chart demo</a>', '>📈 Live-Diagramm-Demo</a>'),
 ('Share this chart</button>', 'Dieses Diagramm teilen</button>'),
+('Share this wiring</button>', 'Diesen Schaltplan teilen</button>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

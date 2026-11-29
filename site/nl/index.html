@@ -213,6 +213,7 @@ dialog button{background:none;border:1.5px solid #3a4a70;color:#fff;border-radiu
 .tlog-nav{display:flex;align-items:center;gap:8px;margin:0 0 8px}.tlog-nav span{flex:1;text-align:center;font-size:.82rem;color:var(--muted)}.tlog-nav button{min-width:44px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer}.tlog-nav button:disabled{opacity:.35;cursor:default}.tlog-nav[hidden]{display:none}
 .tlog-openp{text-align:center;margin:14px 0 0}.tlog-open{color:var(--amber);border-color:var(--amber)}
 .tlog-shr{margin:6px 0 10px}
+.wir-shr{margin:0 0 10px}
 .tlog-hint{margin:6px 0 0;text-align:center;color:var(--muted);font-size:.85rem;transition:color .2s}.tlog-hint.dizzy{color:var(--amber);font-weight:700;animation:tlogShake .4s 2}
 @keyframes tlogShake{25%{transform:translateX(-4px) rotate(-1deg)}75%{transform:translateX(4px) rotate(1deg)}}@media (prefers-reduced-motion:reduce){.tlog-hint.dizzy{animation:none}}
 .tlog-leg{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}.tlog-leg button{font:inherit;font-size:.85rem;color:var(--ink);background:none;border:1.5px solid var(--line);border-radius:999px;padding:4px 12px 4px 10px;cursor:pointer}
@@ -323,7 +324,7 @@ footer a{color:var(--muted)}
 .sh-grp{margin:26px 0 -6px;color:var(--amber);font-weight:700;font-size:.95rem}
 .sh-grp + .sh-row{margin-top:14px}
 .kit-sh-row{margin:-6px 0 26px}.kit-sh{display:inline-flex;align-items:center;gap:10px;color:var(--amber);border-color:var(--amber);background:none;cursor:pointer;font:inherit;font-weight:700}.kit-sh svg{width:20px;height:20px}
-#thermostat-kit,#temp-history{scroll-margin-top:40px}
+#thermostat-kit,#temp-history,#heating-wiring{scroll-margin-top:70px}
 .sh-grp.sh-big{font:700 1.6rem/1.2 var(--display);margin-top:40px}
 .sh-btns{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-bottom:30px}.sh-btn{margin:0}.rb-btn{color:var(--amber);border-color:var(--amber)}.rb-logo{height:30px;width:auto;border-radius:5px}
 .pl img.pl-robb,.sh-row .pl img.pl-robb{height:28px;width:67px;aspect-ratio:auto;object-fit:contain;padding:0;border:0;border-radius:4px;background:none;align-self:flex-start;margin-top:4px}
@@ -715,6 +716,7 @@ body:has(#dlbar:not([hidden])){padding-bottom:72px}
     <div class="jsbox">
       <p class="jsbox-h"><b>Voorbeeld: de thermostaat als script in de Shelly</b><br><span>Getest op een Shelly 1 Gen3. Nu ingebouwd in de app: Bewerken → Use as thermostat installeert hem voor je. Versie 6: verwarming of ❄️ airco (koelen).</span></p>
       <p class="jsfrost">❄️ Geen vorstbeveiliging in het script: een script kan stoppen. Gebruik voor vorstbeveiliging mechanische hardware: een bimetaal-vorstthermostaat parallel aan het Shelly-relais, plus de eigen vorstbeveiliging van de ketel. 🔥 Tegen oververhitting: een normaal gesloten (NC) maximaalthermostaat, bijvoorbeeld 30 °C, in serie met het relais.</p>
+      <p class="kit-sh-row wir-shr" id="heating-wiring"><button type="button" class="btn kit-sh" id="wiringShare" data-img="https://ldijkman.github.io/Tasmota-android-test/img/og-heating-wiring.jpg" data-title="Heating on/off thermostat: the wiring" data-text="Shelly 1 Gen3 potential-free contact, max 30 °C bimetal in series, frost 5 °C in parallel."><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/></g><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4" stroke="currentColor" stroke-width="2"/></svg>Deel dit aansluitschema</button></p>
       <figure class="wiring" lang="en" translate="no"><svg viewBox="20 -34 640 384" role="img" aria-label="Heating on/off thermostat wiring: boiler on/off contact through a normally closed bimetal max switch in series, then the potential-free relay contact of a Shelly 1 Gen3 and a normally open bimetal frost switch in parallel. A DS18B20 sensor on the Shelly Sensor Add-on measures the room temperature.">
 <text x="40" y="-12" fill="#f5b301" font-size="17" font-weight="700" dominant-baseline="central">Heating on/off thermostat</text>
 <g fill="none" stroke="#c792ea" stroke-width="1.5" stroke-dasharray="5 4"><line x1="485" y1="62" x2="485" y2="100"/><line x1="355" y1="38" x2="400" y2="38"/></g>
@@ -1568,13 +1570,13 @@ document.querySelectorAll('#thermo-shots figure, #shots .strip figure, .sh-strip
   fig.appendChild(x);
 });
 // Deel de thermostaat-set: plaatje met de 3 onderdelen + tekst + link (kit.html geeft een mooi voorbeeld in WhatsApp e.d.)
-[['kitShare', 'kit.html'], ['chartShare', 'chart.html']].forEach(([bid, page]) => { const b = document.getElementById(bid); if (!b) return;
+[['kitShare', 'kit.html'], ['chartShare', 'chart.html'], ['wiringShare', 'wiring.html']].forEach(([bid, page]) => { const b = document.getElementById(bid); if (!b) return;
   b.addEventListener('click', async () => {
     const link = 'https://ldijkman.github.io/Tasmota-android-test/' + page, title = b.dataset.title, text = b.dataset.text;
     try {
       if (navigator.canShare){
         const blob = await (await fetch(b.dataset.img)).blob();
-        const f = new File([blob], page === 'kit.html' ? 'thermostat-30-euro.jpg' : 'live-temperature-chart.jpg', {type: 'image/jpeg'});
+        const f = new File([blob], ({'kit.html': 'thermostat-30-euro.jpg', 'chart.html': 'live-temperature-chart.jpg', 'wiring.html': 'heating-thermostat-wiring.jpg'})[page], {type: 'image/jpeg'});
         if (navigator.canShare({files: [f]})){ await navigator.share({files: [f], title, text: title + '\n' + text + '\n' + link}); return; }
       }
       if (navigator.share){ await navigator.share({title, text: title + '\n' + text, url: link}); return; }
@@ -1585,6 +1587,7 @@ document.querySelectorAll('#thermo-shots figure, #shots .strip figure, .sh-strip
 });
 if (location.hash === '#thermostat-kit') setTimeout(() => document.getElementById('thermostat-kit').scrollIntoView({block: 'start'}), 400);
 if (location.hash === '#temp-history') setTimeout(() => document.getElementById('temp-history').scrollIntoView({block: 'start'}), 400);
+if (location.hash === '#heating-wiring') setTimeout(() => document.getElementById('heating-wiring').scrollIntoView({block: 'start'}), 400);
 // Temperature history: read the Google Sheet as CSV and draw the chart here (no library)
 (() => {
   const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ0xRcyimhWlcoSK00VF9a_-Nf19SUaQW2YGK9AIdz61mD_RkmGeHIiH2jUb_L85weH8bKiWLg5n4d7/pub?output=csv';   // published CSV link of my Google Sheet; if it fails: the sample below
