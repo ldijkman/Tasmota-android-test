@@ -589,6 +589,8 @@ T = [
 ('<b>Temperature history chart</b>', '<b>Wykres historii temperatury</b>'),
 ('>🌡️ 30 euro thermostat</a>', '>🌡️ Termostat za 30 euro</a>'),
 ('On the Shelly: two scripts. The blue toggle means: start the script again by itself after a reboot or power cut. The button right of it starts or stops it now. The thermostat controls the heating, the temperature log writes a row every 10 minutes.', 'Na Shelly: dwa skrypty. Niebieski przełącznik oznacza: uruchom skrypt sam ponownie po restarcie lub zaniku zasilania. Przycisk obok uruchamia lub zatrzymuje go teraz. Termostat steruje ogrzewaniem, log temperatury zapisuje wiersz co 10 minut.'),
+('Visitor counts with', 'Odwiedziny liczone przez'),
+(': no cookies, no personal data.', ': bez ciasteczek, bez danych osobowych.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
