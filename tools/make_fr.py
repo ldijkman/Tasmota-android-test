@@ -433,6 +433,7 @@ T = [
 ('The schedule does its job: Eco 10 °C for the night, Comfort at 05:00 and the heating 🔥 starts. Meanwhile the woodstove warmth slowly fades from 30 to 20 °C.', 'Le programme fait son travail : Éco 10 °C pour la nuit, Confort à 05:00 et le chauffage 🔥 démarre. Pendant ce temps la chaleur du poêle à bois baisse lentement de 30 à 20 °C.'),
 ('🏆 Made it through? Then you belong in the <a href="https://github.com/ldijkman/Tasmota-android-test/discussions/3" rel="noopener">Hall of Fame</a>. Tell us in GitHub Discussions, with a screenshot of your chart as proof.', '🏆 Vous avez tenu jusqu’au bout ? Alors vous avez votre place au <a href="https://github.com/ldijkman/Tasmota-android-test/discussions/3" rel="noopener">Hall of Fame</a>. Dites-le-nous dans GitHub Discussions, avec une capture de votre graphique comme preuve.'),
 ('id="tlogNow">Now</button>', 'id="tlogNow">Maintenant</button>'),
+('Version 27.13: ◀ ▶ or swipe to go back in time. Here the last 6 h: the room cools down overnight, at 05:00 Comfort and the heating 🔥 brings it back up.', 'Version 27.13 : ◀ ▶ ou glisser pour remonter le temps. Ici les 6 dernières heures : la pièce refroidit la nuit, à 05:00 Confort et le chauffage 🔥 la réchauffe.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

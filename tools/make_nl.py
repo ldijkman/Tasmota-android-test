@@ -595,6 +595,7 @@ T = [
 ('The schedule does its job: Eco 10 °C for the night, Comfort at 05:00 and the heating 🔥 starts. Meanwhile the woodstove warmth slowly fades from 30 to 20 °C.', 'Het schema doet zijn werk: Eco 10 °C voor de nacht, om 05:00 Comfort en de verwarming 🔥 gaat aan. Ondertussen zakt de warmte van de houtkachel langzaam van 30 naar 20 °C.'),
 ('🏆 Made it through? Then you belong in the <a href="https://github.com/ldijkman/Tasmota-android-test/discussions/3" rel="noopener">Hall of Fame</a>. Tell us in GitHub Discussions, with a screenshot of your chart as proof.', '🏆 Ben je erdoorheen gekomen? Dan hoor je in de <a href="https://github.com/ldijkman/Tasmota-android-test/discussions/3" rel="noopener">Hall of Fame</a>. Laat het weten in GitHub Discussions, met een schermafdruk van je grafiek als bewijs.'),
 ('id="tlogNow">Now</button>', 'id="tlogNow">Nu</button>'),
+('Version 27.13: ◀ ▶ or swipe to go back in time. Here the last 6 h: the room cools down overnight, at 05:00 Comfort and the heating 🔥 brings it back up.', "Versie 27.13: ◀ ▶ of vegen om terug te gaan in de tijd. Hier de laatste 6 uur: de kamer koelt 's nachts af, om 05:00 Comfort en de verwarming 🔥 warmt hem weer op."),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
