@@ -59,7 +59,7 @@ None,  # Deutsch-vlag blijft gelijk
 '>Do<',
 '>Zo<',
 'Alles voor je Tasmota- en Shelly-apparaten, in één kleine app.',
-'Kleiner dan 250 KB, start in een oogwenk, en praat direct met je apparaten via je eigen wifi.',
+'Kleiner dan 300 KB, start in een oogwenk, en praat direct met je apparaten via je eigen wifi.',
 '<h3>Vindt ze in seconden</h3><p>Scant je netwerk en toont elk Tasmota- en Shelly-apparaat met naam en adres. Herkent ze aan hun MAC-adres als hun adres verandert.</p>',
 '<h3>Timers met zonsopkomst en zonsondergang</h3><p>Tot 8 aan/uit-schema’s per schakelaar, opgeslagen in de schakelaar. Zie in één oogopslag alles wat vandaag schakelt.</p>',
 '<h3>Groepen en scènes</h3><p>Schakel een hele kamer tegelijk, of kies een sfeer zoals Filmavond met één tik: sommige lampen aan, andere uit.</p>',
