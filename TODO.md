@@ -48,6 +48,17 @@ Ideas we talked about and want to build later. Nothing here is in the app yet.
 - C: the Shelly script itself sends a push (ntfy.sh, Pushover or Telegram) when the alarm starts; works with the phone off,
   but needs internet and a topic/token set in Edit (KVS e.g. `th_push`).
 
+## History: download only the period on screen (when the Sheet gets big)
+- Now the app and the website download the whole CSV every time: about 80 KB a week, 350 KB a month, 4 MB a year (144 rows a day).
+- Google can filter the Sheet itself (Sheet shared "Anyone with the link", gviz):
+  `https://docs.google.com/spreadsheets/d/<id>/gviz/tq?tqx=out:csv&gid=<gid>&tq=select * where A >= datetime '2026-10-30 00:00:00'`
+  (column A = Timestamp; URL-encode the query).
+- App: fetch only the window on screen (6 h / 24 h / 7 days / 30 days), ◀ fetches the previous period. The app's native GET has no
+  Google login cookies, so no login redirect (the website ran into that in a logged-in browser).
+- Website: keep the full published CSV for now (only my own Sheet), or start a new Sheet each year.
+- Test first: Lubèrth's test link for the rows since 29 Nov 06:00 (his copy 1q9Gce…, gid 412549564).
+- Optional extra: a "last 24 hours" ring buffer in the Shelly's script RAM (~25 KB, lost on restart) for History without Google.
+
 ## Other ideas from earlier
 - Thermostat: Boost (warm for an hour) and Away (one low temperature until you are back).
 - Temperature history graph (hourly min/max kept by the script, longer history on the phone or wall panel).
