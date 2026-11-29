@@ -435,6 +435,7 @@ T = [
 ('id="tlogNow">Now</button>', 'id="tlogNow">Maintenant</button>'),
 ('Version 27.13: ◀ ▶ or swipe to go back in time. Here the last 6 h: the room cools down overnight, at 05:00 Comfort and the heating 🔥 brings it back up.', 'Version 27.13 : ◀ ▶ ou glisser pour remonter le temps. Ici les 6 dernières heures : la pièce refroidit la nuit, à 05:00 Confort et le chauffage 🔥 la réchauffe.'),
 ('📈 Charts are nice to check how the schedule is doing its job.', '📈 Les graphiques sont pratiques pour voir si le programme fait son travail.'),
+('Everyone with an Android phone most likely already has a Google account, so the Google Sheet costs nothing extra.', 'Toute personne avec un téléphone Android a très probablement déjà un compte Google, le Google Sheet ne coûte donc rien de plus.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

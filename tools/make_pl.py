@@ -576,6 +576,7 @@ T = [
 ('id="tlogNow">Now</button>', 'id="tlogNow">Teraz</button>'),
 ('Version 27.13: ◀ ▶ or swipe to go back in time. Here the last 6 h: the room cools down overnight, at 05:00 Comfort and the heating 🔥 brings it back up.', 'Wersja 27.13: ◀ ▶ lub przesunięcie, aby cofnąć się w czasie. Tu ostatnie 6 h: pokój stygnie w nocy, o 05:00 Komfort i ogrzewanie 🔥 znów go ogrzewa.'),
 ('📈 Charts are nice to check how the schedule is doing its job.', '📈 Wykresy są przydatne, żeby sprawdzić, czy harmonogram robi swoje.'),
+('Everyone with an Android phone most likely already has a Google account, so the Google Sheet costs nothing extra.', 'Każdy z telefonem z Androidem najpewniej ma już konto Google, więc Arkusz Google nic dodatkowo nie kosztuje.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
