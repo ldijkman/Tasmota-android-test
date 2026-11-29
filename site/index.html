@@ -1158,6 +1158,7 @@ loadSettings(<span class="jk">function</span> () {   <span class="jc">// first t
       <div class="tlog-nav" id="tlogNav"><button type="button" id="tlogPrev" aria-label="Previous period">◀</button><span id="tlogWin"></span><button type="button" id="tlogNext" aria-label="Next period">▶</button><button type="button" id="tlogNow">Now</button></div>
       <div class="tlog-box"><svg id="tlogSvg" role="img" aria-label="Room temperature, target and heating over time"></svg><div class="tlog-tip" id="tlogTip" hidden></div></div>
       <p class="tlog-hint" id="tlogHint" data-stop="😵 Stop it! I can't take it anymore!">👆 Move your mouse or finger over the chart to see the values.</p>
+      <p class="tlog-hint">✌️ Two fingers: drag to move through time, pinch to zoom. Mouse: drag and scroll wheel. Double tap: back to now.</p>
       <p class="tlog-leg" id="tlogLeg" role="group" aria-label="Show or hide lines"><button type="button" data-k="temp" data-kind="line" style="--c:#5b9bff" aria-pressed="true" hidden>Room temperature</button><button type="button" data-k="target" data-kind="line" style="--c:#6cc36c" aria-pressed="true" hidden>Target</button><button type="button" data-k="heating" data-kind="bar" style="--c:#f0a630" aria-pressed="true" hidden>Heating on 🔥</button><button type="button" data-k="t2" data-kind="line" style="--c:#e46fd0" aria-pressed="true" hidden>Sensor 2</button><button type="button" data-k="t3" data-kind="line" style="--c:#39c5c8" aria-pressed="true" hidden>Sensor 3</button><button type="button" data-k="t4" data-kind="line" style="--c:#ff8a65" aria-pressed="true" hidden>Sensor 4</button><button type="button" data-k="t5" data-kind="line" style="--c:#b39ddb" aria-pressed="true" hidden>Sensor 5</button><button type="button" data-k="humidity" data-kind="line" style="--c:#7fd3ff" aria-pressed="true" hidden>Humidity %</button><button type="button" data-k="input" data-kind="bar" style="--c:#ffe066" aria-pressed="true" hidden>Input on</button><button type="button" data-k="analog" data-kind="line" style="--c:#c5e1a5" aria-pressed="true" hidden>Analog %</button><button type="button" data-k="volt" data-kind="line" style="--c:#ef9a9a" aria-pressed="true" hidden>Volt</button><button type="button" data-k="shelly_c" data-kind="line" style="--c:#9aa3b5" aria-pressed="true" hidden>Shelly °C</button></p>
       <script type="text/csv" id="tlogSample">Timestamp,device,temp,target,heating,level
 11/28/2026 18:06:16,Living room,29.7,21,0,comfort
@@ -1827,7 +1828,7 @@ if (location.hash === '#heating-wiring') setTimeout(() => document.getElementByI
       const hw = tip.offsetWidth / 2 + 2; tip.style.left = Math.min(Math.max(X(r.t) * b.width / W, hw), b.width - hw) + 'px'; };
     let sx = null;
     svg.onpointermove = ev => { show(ev); tickle(); }; svg.onpointerdown = ev => { sx = ev.clientX; show(ev); };
-    svg.onpointerup = ev => { if (sx != null && hours && Math.abs(ev.clientX - sx) > 60) shift(ev.clientX > sx ? -1 : 1); sx = null; };   // swipe: right = back in time
+    svg.onpointerup = ev => { if (sx != null && hours && ev.pointerType !== 'mouse' && !multi && Math.abs(ev.clientX - sx) > 60) shift(ev.clientX > sx ? -1 : 1); sx = null; };   // swipe: right = back in time
     svg.onpointerleave = () => { cur.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); tip.hidden = true; };
   }
   // keep wiggling over the chart for a while and it protests
@@ -1841,6 +1842,37 @@ if (location.hash === '#heating-wiring') setTimeout(() => document.getElementByI
     let e = (end == null ? last : end) + dir * hours * 3600e3; if (e >= last) e = null; else if (e < first) return; end = e; draw(); }
   document.getElementById('tlogPrev').onclick = () => shift(-1); document.getElementById('tlogNext').onclick = () => shift(1);
   document.getElementById('tlogNow').onclick = () => { end = null; draw(); };
+  // 2 fingers: drag = move through time, pinch = zoom; double tap = back to Now. Mouse: drag = move, wheel = zoom
+  const MINH = 1, rngBtns = [...box.querySelectorAll('.tlog-rng button')];
+  function win(){ const last = rows[rows.length - 1].t, first = rows[0].t; if (!hours) return [first, last]; const t1 = end == null ? last : end; return [t1 - hours * 3600e3, t1]; }
+  let raf = 0; function setWin(t0, span){ if (rows.length < 2) return; const last = rows[rows.length - 1].t, first = rows[0].t, all = last - first;
+    span = Math.max(MINH * 3600e3, span);
+    if (span >= all){ hours = 0; end = null; }
+    else { let t1 = t0 + span; if (t1 >= last) t1 = last; if (t1 - span < first) t1 = first + span; hours = span / 3600e3; end = t1 >= last ? null : t1; }
+    rngBtns.forEach(b => { const h = +b.dataset.h; b.classList.toggle('on', h ? !!hours && Math.abs(hours - h) / h < .08 : !hours); });
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); }
+  const frac = x => { const b = svg.getBoundingClientRect(), W = b.width, L = 34 * W / (svg.clientWidth || W), R = 10 * W / (svg.clientWidth || W);
+    return Math.min(1, Math.max(0, (x - b.left - L) / (W - L - R))); };
+  const pxSpan = () => { const b = svg.getBoundingClientRect(); return b.width - 44; };
+  let g2 = null, multi = false, lastTap = 0;
+  svg.addEventListener('touchstart', e => { if (e.touches.length === 2 && rows.length > 1){ e.preventDefault(); multi = true;
+      const [a, b] = e.touches, [t0, t1] = win(), mx = (a.clientX + b.clientX) / 2;
+      g2 = {t0, span: t1 - t0, d: Math.abs(a.clientX - b.clientX) || 1, tm: t0 + frac(mx) * (t1 - t0)}; tip.hidden = true; } }, {passive: false});
+  svg.addEventListener('touchmove', e => { if (g2 && e.touches.length === 2){ e.preventDefault();
+      const [a, b] = e.touches, mx = (a.clientX + b.clientX) / 2, d = Math.abs(a.clientX - b.clientX) || 1;
+      const span = g2.span * g2.d / d; setWin(g2.tm - frac(mx) * span, span); } }, {passive: false});
+  svg.addEventListener('touchend', e => { if (e.touches.length < 2) g2 = null;
+    if (!e.touches.length){ if (!multi && e.changedTouches.length === 1){ const now = Date.now();
+        if (now - lastTap < 320){ end = null; draw(); lastTap = 0; } else lastTap = now; }
+      setTimeout(() => { multi = false; }, 50); } });
+  svg.addEventListener('dblclick', () => { end = null; draw(); });
+  svg.addEventListener('wheel', e => { if (rows.length < 2) return; e.preventDefault(); const [t0, t1] = win(), span = t1 - t0, f = frac(e.clientX), tm = t0 + f * span;
+    const ns = span * Math.pow(1.0015, e.deltaY); setWin(tm - f * ns, ns); }, {passive: false});
+  let md = null;
+  svg.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0 && rows.length > 1){ const [t0, t1] = win(); md = {x: e.clientX, t0, span: t1 - t0, moved: false}; } });
+  addEventListener('pointermove', e => { if (!md) return; const dx = e.clientX - md.x; if (Math.abs(dx) > 3) md.moved = true;
+    if (md.moved) setWin(md.t0 - dx / pxSpan() * md.span, md.span); });
+  addEventListener('pointerup', () => { md = null; });
   // Google's gviz answer as a script (JSONP): needs no CORS, works for any Sheet shared "anyone with the link"
   function gviz(url){ return new Promise((ok, no) => {
     const cb = 'tlogCb' + Date.now(), sc = document.createElement('script'), tm = setTimeout(() => { done(); no('timeout'); }, 15000);

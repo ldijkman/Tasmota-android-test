@@ -605,6 +605,7 @@ T = [
 ('Drawings from the', 'Rysunki z'),
 ('Shelly Plus Add-on user guide', 'instrukcji Shelly Plus Add-on'),
 ('<p class="ao-note">Swipe for more →<br>', '<p class="ao-note">Przesuń, aby zobaczyć więcej →<br>'),
+('✌️ Two fingers: drag to move through time, pinch to zoom. Mouse: drag and scroll wheel. Double tap: back to now.', '✌️ Dwa palce: przeciągnij, aby przesuwać w czasie, uszczypnij, aby powiększyć. Mysz: przeciąganie i kółko. Podwójne dotknięcie: powrót do teraz.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

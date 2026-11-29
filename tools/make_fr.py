@@ -464,6 +464,7 @@ T = [
 ('Drawings from the', 'Dessins tirés du'),
 ('Shelly Plus Add-on user guide', 'guide Shelly Plus Add-on'),
 ('<p class="ao-note">Swipe for more →<br>', '<p class="ao-note">Glissez pour voir plus →<br>'),
+('✌️ Two fingers: drag to move through time, pinch to zoom. Mouse: drag and scroll wheel. Double tap: back to now.', '✌️ Deux doigts : glissez pour parcourir le temps, pincez pour zoomer. Souris : glisser et molette. Double appui : retour à maintenant.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

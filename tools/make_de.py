@@ -463,6 +463,7 @@ T = [
 ('Drawings from the', 'Zeichnungen aus der'),
 ('Shelly Plus Add-on user guide', 'Shelly Plus Add-on Anleitung'),
 ('<p class="ao-note">Swipe for more →<br>', '<p class="ao-note">Wischen für mehr →<br>'),
+('✌️ Two fingers: drag to move through time, pinch to zoom. Mouse: drag and scroll wheel. Double tap: back to now.', '✌️ Zwei Finger: ziehen, um durch die Zeit zu gehen, zusammenziehen zum Zoomen. Maus: ziehen und Mausrad. Doppeltippen: zurück zu jetzt.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

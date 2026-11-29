@@ -604,6 +604,7 @@ T = [
 ('Drawings from the', 'Dibujos de la'),
 ('Shelly Plus Add-on user guide', 'guía del Shelly Plus Add-on'),
 ('<p class="ao-note">Swipe for more →<br>', '<p class="ao-note">Desliza para ver más →<br>'),
+('✌️ Two fingers: drag to move through time, pinch to zoom. Mouse: drag and scroll wheel. Double tap: back to now.', '✌️ Dos dedos: arrastra para moverte en el tiempo, pellizca para hacer zoom. Ratón: arrastrar y rueda. Doble toque: volver a ahora.'),
 ]
 
 
