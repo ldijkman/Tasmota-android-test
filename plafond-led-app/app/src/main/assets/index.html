@@ -254,7 +254,7 @@
   .hv-rng button.on{border-color:var(--on);color:var(--on);font-weight:600}
   .hv-box{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:8px 6px 4px}.hv-box svg{display:block;width:100%;height:280px;touch-action:pan-y}
   .hv-tip{position:absolute;top:6px;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:.82rem;white-space:nowrap;transform:translateX(-50%);line-height:1.5}
-  .hv-leg{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.hv-devs{align-items:center}.hv-devs button::before{display:none!important}.hv-leg button::before{content:"";display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
+  .hv-leg{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.hv-devs{align-items:center}.hv-devs button::before{display:none!important}.hv-devs .hv-dv-h{flex-basis:100%;text-align:left;border:0;background:none;padding:2px 0;color:var(--muted);font-size:.9rem;text-decoration:none;opacity:1}.hv-devs .hv-dv-h b{color:inherit}.hv-devs button.hv-dv[aria-pressed]{opacity:.75;text-decoration:none}.hv-devs button.hv-dv.on[aria-pressed]{opacity:1;border-color:#f0a830;color:#f0a830;font-weight:700}.hv-leg button::before{content:"";display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
   .hv-leg button[data-kind=bar]::before{height:10px}.hv-leg button[aria-pressed=false]{opacity:.5;text-decoration:line-through}
   .hv-src{font-size:.85rem;color:var(--muted);margin:2px 0 6px}
   .hv-nav{display:flex;align-items:center;gap:8px;margin:0 0 8px}.hv-nav span{flex:1;text-align:center;font-size:.82rem;color:var(--muted)}
@@ -4285,8 +4285,21 @@ function hvShow(){
   const multi = HV.devs && HV.devs.length > 1;
   HV.rows = multi ? HV.all.filter(r => HV.pick.has(r.dev)) : HV.all;
   if (box){ box.hidden = !multi;
-    if (multi){ box.innerHTML = '<span class="hint">Rows in the Sheet from:</span>' + HV.devs.map(n => `<button data-n="${esc(n)}" aria-pressed="${HV.pick.has(n)}">${esc(n)}${HV.me.includes(n) ? ' (this Shelly)' : ''}</button>`).join('');
-      box.querySelectorAll('button').forEach(b => b.onclick = () => { const n = b.dataset.n; HV.pick.has(n) ? HV.pick.delete(n) : HV.pick.add(n);
+    if (multi){
+      // one chip per Shelly: "Living room" and "Living room 043f98" are the same Shelly (name + end of its MAC)
+      const G = {}, keyOf = {};
+      HV.devs.forEach(n => { const m = n.match(/^(.*\S)\s([0-9a-f]{6})$/); const base = m ? m[1] : n;
+        const k = m ? 'm' + m[2] : 'n' + n; (G[k] = G[k] || {base, names: []}).names.push(n); keyOf[n] = k; });
+      Object.keys(G).filter(k => k[0] === 'n').forEach(k => { const mk = Object.keys(G).find(x => x[0] === 'm' && G[x].base === G[k].base);
+        if (mk){ G[mk].names.push(...G[k].names); delete G[k]; } });
+      const groups = Object.values(G), on = g => g.names.some(n => HV.pick.has(n)), mine = g => g.names.some(n => HV.me.includes(n));
+      let open = true; try { open = localStorage.getItem('hv_devs_open') !== '0'; } catch(e){}
+      const sel = groups.filter(on).map(g => esc(g.base)).join(', ') || 'none';
+      box.innerHTML = `<button class="hv-dv-h" aria-expanded="${open}">Rows in the Sheet from: <b>${sel}</b> <span>${open ? '▴' : '▾'}</span></button>` + (open ? groups.map((g, i) =>
+        `<button class="hv-dv${on(g) ? ' on' : ''}" data-g="${i}" aria-pressed="${on(g)}">${on(g) ? '✓ ' : ''}${esc(g.base)}${mine(g) ? ' · this Shelly' : ''}</button>`).join('') : '');
+      box.querySelector('.hv-dv-h').onclick = () => { try { localStorage.setItem('hv_devs_open', open ? '0' : '1'); } catch(e){} hvShow(); };
+      box.querySelectorAll('.hv-dv').forEach(b => b.onclick = () => { const g = groups[+b.dataset.g], was = on(g);
+        g.names.forEach(n => was ? HV.pick.delete(n) : HV.pick.add(n));
         try { localStorage.setItem('hv_devs_' + HV.ip, JSON.stringify([...HV.pick].filter(x => !HV.me.includes(x)))); } catch(e){} hvShow(); }); } }
   if (HV.rows.length < 2){
     src.textContent = multi ? 'No rows from this Shelly yet. Did it have another name before? Tap that name below.' : 'No data yet: the first rows arrive every 10 minutes (Google publishes with up to 5 minutes delay).';
