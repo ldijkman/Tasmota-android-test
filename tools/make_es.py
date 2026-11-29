@@ -610,6 +610,7 @@ T = [
 ('Heating for 87 minutes, but the room does not get warmer: the app warns you. Check the sensor or the boiler. Silence it for 1 hour, or until it is fixed.', '87 minutos calentando, pero la habitación no se calienta: la app te avisa. Revisa el sensor o la caldera. Silénciala 1 hora, o hasta que se arregle.'),
 ('Version 27.18: two Shellys log to one Google Sheet. Each chart shows only its own rows: “this Shelly” is found by the end of its MAC address, also after a rename.', 'Versión 27.18: dos Shelly registran en una sola Hoja de Google. Cada gráfico muestra solo sus filas: “this Shelly” se reconoce por el final de su dirección MAC, también tras cambiar el nombre.'),
 ('🌡️ See the +/- 30 euro thermostat kit', '🌡️ Ver el kit de termostato de +/- 30 euros'),
+(' Potential-free contact.', ' Contacto libre de potencial.'),
 ]
 
 

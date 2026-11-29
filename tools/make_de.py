@@ -469,6 +469,7 @@ T = [
 ('Heating for 87 minutes, but the room does not get warmer: the app warns you. Check the sensor or the boiler. Silence it for 1 hour, or until it is fixed.', '87 Minuten Heizen, aber der Raum wird nicht wärmer: die App warnt dich. Prüfe den Sensor oder den Kessel. Stummschalten für 1 Stunde oder bis es behoben ist.'),
 ('Version 27.18: two Shellys log to one Google Sheet. Each chart shows only its own rows: “this Shelly” is found by the end of its MAC address, also after a rename.', 'Version 27.18: zwei Shellys loggen in ein Google Sheet. Jedes Diagramm zeigt nur seine eigenen Zeilen: „this Shelly“ wird am Ende seiner MAC-Adresse erkannt, auch nach einer Umbenennung.'),
 ('🌡️ See the +/- 30 euro thermostat kit', '🌡️ Zum Thermostat-Set für +/- 30 Euro'),
+(' Potential-free contact.', ' Potenzialfreier Kontakt.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
