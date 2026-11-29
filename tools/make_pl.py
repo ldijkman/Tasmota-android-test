@@ -592,10 +592,11 @@ T = [
 ('Visitor counts with', 'Odwiedziny liczone przez'),
 (': no cookies, no personal data.', ': bez ciasteczek, bez danych osobowych.'),
 ('Views for this page:', 'Wyświetlenia tej strony:'),
-('Nerd stuff, next idea: a 10 kΩ NTC on the Add-on’s analog input. Bridge VREF+R1 OUT to ANALOG IN, NTC between VREF+R1 OUT and GND. The built-in 10 kΩ and the NTC make a voltage divider; a script turns the % into °C.', 'Dla nerdów, kolejny pomysł: termistor NTC 10 kΩ na wejściu analogowym Add-on. Zmostkuj VREF+R1 OUT z ANALOG IN, NTC między VREF+R1 OUT a GND. Wbudowany 10 kΩ i NTC tworzą dzielnik napięcia; skrypt zamienia % na °C.'),
+('Nerd stuff, next idea: a 10 kΩ NTC on the Add-on’s analog input. Bridge VREF+R1 OUT to ANALOG IN, NTC between VREF+R1 OUT and GND. The built-in 10 kΩ and the NTC make a voltage divider; a script turns the % into °C. The Add-on can’t run a temp/humidity sensor (DHT22) and DS18B20s at the same time, so the NTC gives you a second temperature.', 'Dla nerdów, kolejny pomysł: termistor NTC 10 kΩ na wejściu analogowym Add-on. Zmostkuj VREF+R1 OUT z ANALOG IN, NTC między VREF+R1 OUT a GND. Wbudowany 10 kΩ i NTC tworzą dzielnik napięcia; skrypt zamienia % na °C. Add-on nie obsłuży jednocześnie czujnika temp./wilgotności (DHT22) i DS18B20, więc NTC daje drugą temperaturę.'),
 ('Nerd stuff, next idea: a 10 kΩ NTC on the Add-on’s analog input.', 'Dla nerdów, kolejny pomysł: termistor NTC 10 kΩ na wejściu analogowym Add-on.'),
 ('Bridge VREF+R1 OUT to ANALOG IN, NTC between VREF+R1 OUT and GND.', 'Zmostkuj VREF+R1 OUT z ANALOG IN, NTC między VREF+R1 OUT a GND.'),
 ('The built-in 10 kΩ and the NTC make a voltage divider; a script turns the % into °C.', 'Wbudowany 10 kΩ i NTC tworzą dzielnik napięcia; skrypt zamienia % na °C.'),
+('The Add-on can’t run a temp/humidity sensor (DHT22) and DS18B20s at the same time, so the NTC gives you a second temperature.', 'Add-on nie obsłuży jednocześnie czujnika temp./wilgotności (DHT22) i DS18B20, więc NTC daje drugą temperaturę.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

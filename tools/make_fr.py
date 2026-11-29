@@ -451,10 +451,11 @@ T = [
 ('Visitor counts with', 'Visites comptées avec'),
 (': no cookies, no personal data.', ' : sans cookies, sans données personnelles.'),
 ('Views for this page:', 'Vues de cette page :'),
-('Nerd stuff, next idea: a 10 kΩ NTC on the Add-on’s analog input. Bridge VREF+R1 OUT to ANALOG IN, NTC between VREF+R1 OUT and GND. The built-in 10 kΩ and the NTC make a voltage divider; a script turns the % into °C.', 'Trucs de geek, prochaine idée : une NTC 10 kΩ sur l’entrée analogique de l’Add-on. Pontez VREF+R1 OUT vers ANALOG IN, NTC entre VREF+R1 OUT et GND. La 10 kΩ intégrée et la NTC forment un pont diviseur ; un script convertit le % en °C.'),
+('Nerd stuff, next idea: a 10 kΩ NTC on the Add-on’s analog input. Bridge VREF+R1 OUT to ANALOG IN, NTC between VREF+R1 OUT and GND. The built-in 10 kΩ and the NTC make a voltage divider; a script turns the % into °C. The Add-on can’t run a temp/humidity sensor (DHT22) and DS18B20s at the same time, so the NTC gives you a second temperature.', 'Trucs de geek, prochaine idée : une NTC 10 kΩ sur l’entrée analogique de l’Add-on. Pontez VREF+R1 OUT vers ANALOG IN, NTC entre VREF+R1 OUT et GND. La 10 kΩ intégrée et la NTC forment un pont diviseur ; un script convertit le % en °C. L’Add-on ne peut pas gérer un capteur temp/humidité (DHT22) et des DS18B20 en même temps : la NTC vous donne une deuxième température.'),
 ('Nerd stuff, next idea: a 10 kΩ NTC on the Add-on’s analog input.', 'Trucs de geek, prochaine idée : une NTC 10 kΩ sur l’entrée analogique de l’Add-on.'),
 ('Bridge VREF+R1 OUT to ANALOG IN, NTC between VREF+R1 OUT and GND.', 'Pontez VREF+R1 OUT vers ANALOG IN, NTC entre VREF+R1 OUT et GND.'),
 ('The built-in 10 kΩ and the NTC make a voltage divider; a script turns the % into °C.', 'La 10 kΩ intégrée et la NTC forment un pont diviseur ; un script convertit le % en °C.'),
+('The Add-on can’t run a temp/humidity sensor (DHT22) and DS18B20s at the same time, so the NTC gives you a second temperature.', 'L’Add-on ne peut pas gérer un capteur temp/humidité (DHT22) et des DS18B20 en même temps : la NTC vous donne une deuxième température.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

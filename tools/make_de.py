@@ -450,10 +450,11 @@ T = [
 ('Visitor counts with', 'Besucher gezählt mit'),
 (': no cookies, no personal data.', ': keine Cookies, keine persönlichen Daten.'),
 ('Views for this page:', 'Aufrufe dieser Seite:'),
-('Nerd stuff, next idea: a 10 kΩ NTC on the Add-on’s analog input. Bridge VREF+R1 OUT to ANALOG IN, NTC between VREF+R1 OUT and GND. The built-in 10 kΩ and the NTC make a voltage divider; a script turns the % into °C.', 'Nerd-Kram, nächste Idee: ein 10-kΩ-NTC am Analogeingang des Add-ons. VREF+R1 OUT mit ANALOG IN brücken, NTC zwischen VREF+R1 OUT und GND. Die eingebauten 10 kΩ und der NTC bilden einen Spannungsteiler; ein Skript macht aus % dann °C.'),
+('Nerd stuff, next idea: a 10 kΩ NTC on the Add-on’s analog input. Bridge VREF+R1 OUT to ANALOG IN, NTC between VREF+R1 OUT and GND. The built-in 10 kΩ and the NTC make a voltage divider; a script turns the % into °C. The Add-on can’t run a temp/humidity sensor (DHT22) and DS18B20s at the same time, so the NTC gives you a second temperature.', 'Nerd-Kram, nächste Idee: ein 10-kΩ-NTC am Analogeingang des Add-ons. VREF+R1 OUT mit ANALOG IN brücken, NTC zwischen VREF+R1 OUT und GND. Die eingebauten 10 kΩ und der NTC bilden einen Spannungsteiler; ein Skript macht aus % dann °C. Das Add-on kann keinen Temp-/Feuchtesensor (DHT22) und DS18B20 gleichzeitig, daher gibt dir der NTC eine zweite Temperatur.'),
 ('Nerd stuff, next idea: a 10 kΩ NTC on the Add-on’s analog input.', 'Nerd-Kram, nächste Idee: ein 10-kΩ-NTC am Analogeingang des Add-ons.'),
 ('Bridge VREF+R1 OUT to ANALOG IN, NTC between VREF+R1 OUT and GND.', 'VREF+R1 OUT mit ANALOG IN brücken, NTC zwischen VREF+R1 OUT und GND.'),
 ('The built-in 10 kΩ and the NTC make a voltage divider; a script turns the % into °C.', 'Die eingebauten 10 kΩ und der NTC bilden einen Spannungsteiler; ein Skript macht aus % dann °C.'),
+('The Add-on can’t run a temp/humidity sensor (DHT22) and DS18B20s at the same time, so the NTC gives you a second temperature.', 'Das Add-on kann keinen Temp-/Feuchtesensor (DHT22) und DS18B20 gleichzeitig, daher gibt dir der NTC eine zweite Temperatur.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

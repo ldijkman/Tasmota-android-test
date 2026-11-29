@@ -591,10 +591,11 @@ T = [
 ('Visitor counts with', 'Visitas contadas con'),
 (': no cookies, no personal data.', ': sin cookies, sin datos personales.'),
 ('Views for this page:', 'Visitas a esta página:'),
-('Nerd stuff, next idea: a 10 kΩ NTC on the Add-on’s analog input. Bridge VREF+R1 OUT to ANALOG IN, NTC between VREF+R1 OUT and GND. The built-in 10 kΩ and the NTC make a voltage divider; a script turns the % into °C.', 'Cosas de frikis, siguiente idea: un NTC de 10 kΩ en la entrada analógica del Add-on. Puentea VREF+R1 OUT con ANALOG IN, NTC entre VREF+R1 OUT y GND. La 10 kΩ integrada y el NTC forman un divisor de tensión; un script convierte el % en °C.'),
+('Nerd stuff, next idea: a 10 kΩ NTC on the Add-on’s analog input. Bridge VREF+R1 OUT to ANALOG IN, NTC between VREF+R1 OUT and GND. The built-in 10 kΩ and the NTC make a voltage divider; a script turns the % into °C. The Add-on can’t run a temp/humidity sensor (DHT22) and DS18B20s at the same time, so the NTC gives you a second temperature.', 'Cosas de frikis, siguiente idea: un NTC de 10 kΩ en la entrada analógica del Add-on. Puentea VREF+R1 OUT con ANALOG IN, NTC entre VREF+R1 OUT y GND. La 10 kΩ integrada y el NTC forman un divisor de tensión; un script convierte el % en °C. El Add-on no puede usar un sensor de temp/humedad (DHT22) y DS18B20 a la vez, así que el NTC te da una segunda temperatura.'),
 ('Nerd stuff, next idea: a 10 kΩ NTC on the Add-on’s analog input.', 'Cosas de frikis, siguiente idea: un NTC de 10 kΩ en la entrada analógica del Add-on.'),
 ('Bridge VREF+R1 OUT to ANALOG IN, NTC between VREF+R1 OUT and GND.', 'Puentea VREF+R1 OUT con ANALOG IN, NTC entre VREF+R1 OUT y GND.'),
 ('The built-in 10 kΩ and the NTC make a voltage divider; a script turns the % into °C.', 'La 10 kΩ integrada y el NTC forman un divisor de tensión; un script convierte el % en °C.'),
+('The Add-on can’t run a temp/humidity sensor (DHT22) and DS18B20s at the same time, so the NTC gives you a second temperature.', 'El Add-on no puede usar un sensor de temp/humedad (DHT22) y DS18B20 a la vez, así que el NTC te da una segunda temperatura.'),
 ]
 
 

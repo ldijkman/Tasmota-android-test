@@ -613,10 +613,11 @@ T = [
 ('Visitor counts with', 'Bezoekers geteld met'),
 (': no cookies, no personal data.', ': geen cookies, geen persoonsgegevens.'),
 ('Views for this page:', 'Weergaven van deze pagina:'),
-('Nerd stuff, next idea: a 10 kΩ NTC on the Add-on’s analog input. Bridge VREF+R1 OUT to ANALOG IN, NTC between VREF+R1 OUT and GND. The built-in 10 kΩ and the NTC make a voltage divider; a script turns the % into °C.', 'Nerd-dingen, volgend idee: een 10 kΩ NTC op de analoge ingang van de Add-on. Brug VREF+R1 OUT naar ANALOG IN, NTC tussen VREF+R1 OUT en GND. De ingebouwde 10 kΩ en de NTC vormen een spanningsdeler; een script maakt van de % een °C.'),
+('Nerd stuff, next idea: a 10 kΩ NTC on the Add-on’s analog input. Bridge VREF+R1 OUT to ANALOG IN, NTC between VREF+R1 OUT and GND. The built-in 10 kΩ and the NTC make a voltage divider; a script turns the % into °C. The Add-on can’t run a temp/humidity sensor (DHT22) and DS18B20s at the same time, so the NTC gives you a second temperature.', 'Nerd-dingen, volgend idee: een 10 kΩ NTC op de analoge ingang van de Add-on. Brug VREF+R1 OUT naar ANALOG IN, NTC tussen VREF+R1 OUT en GND. De ingebouwde 10 kΩ en de NTC vormen een spanningsdeler; een script maakt van de % een °C. De Add-on kan geen temp/vochtsensor (DHT22) en DS18B20’s tegelijk, dus de NTC geeft je een tweede temperatuur.'),
 ('Nerd stuff, next idea: a 10 kΩ NTC on the Add-on’s analog input.', 'Nerd-dingen, volgend idee: een 10 kΩ NTC op de analoge ingang van de Add-on.'),
 ('Bridge VREF+R1 OUT to ANALOG IN, NTC between VREF+R1 OUT and GND.', 'Brug VREF+R1 OUT naar ANALOG IN, NTC tussen VREF+R1 OUT en GND.'),
 ('The built-in 10 kΩ and the NTC make a voltage divider; a script turns the % into °C.', 'De ingebouwde 10 kΩ en de NTC vormen een spanningsdeler; een script maakt van de % een °C.'),
+('The Add-on can’t run a temp/humidity sensor (DHT22) and DS18B20s at the same time, so the NTC gives you a second temperature.', 'De Add-on kan geen temp/vochtsensor (DHT22) en DS18B20’s tegelijk, dus de NTC geeft je een tweede temperatuur.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
