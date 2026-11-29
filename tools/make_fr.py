@@ -447,6 +447,7 @@ T = [
 ('aria-label="Share these schedules" title="Share these schedules"', 'aria-label="Partager ces programmes" title="Partager ces programmes"'),
 ('<b>Temperature history chart</b>', '<b>Graphique de l’historique des températures</b>'),
 ('>🌡️ 30 euro thermostat</a>', '>🌡️ Thermostat à 30 euros</a>'),
+('On the Shelly: two scripts, both running and both starting after a power cut. The thermostat controls the heating, the temperature log writes a row every 10 minutes.', 'Sur le Shelly : deux scripts, tous deux actifs et relancés après une coupure de courant. Le thermostat pilote le chauffage, le journal de température écrit une ligne toutes les 10 minutes.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

@@ -446,6 +446,7 @@ T = [
 ('aria-label="Share these schedules" title="Share these schedules"', 'aria-label="Diese Zeitpläne teilen" title="Diese Zeitpläne teilen"'),
 ('<b>Temperature history chart</b>', '<b>Diagramm des Temperaturverlaufs</b>'),
 ('>🌡️ 30 euro thermostat</a>', '>🌡️ Thermostat für 30 Euro</a>'),
+('On the Shelly: two scripts, both running and both starting after a power cut. The thermostat controls the heating, the temperature log writes a row every 10 minutes.', 'Auf dem Shelly: zwei Skripte, beide laufen und beide starten nach einem Stromausfall. Der Thermostat regelt die Heizung, das Temperatur-Log schreibt alle 10 Minuten eine Zeile.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

@@ -588,6 +588,7 @@ T = [
 ('aria-label="Share these schedules" title="Share these schedules"', 'aria-label="Udostępnij te harmonogramy" title="Udostępnij te harmonogramy"'),
 ('<b>Temperature history chart</b>', '<b>Wykres historii temperatury</b>'),
 ('>🌡️ 30 euro thermostat</a>', '>🌡️ Termostat za 30 euro</a>'),
+('On the Shelly: two scripts, both running and both starting after a power cut. The thermostat controls the heating, the temperature log writes a row every 10 minutes.', 'Na Shelly: dwa skrypty, oba działają i oba startują po zaniku zasilania. Termostat steruje ogrzewaniem, log temperatury zapisuje wiersz co 10 minut.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

@@ -587,6 +587,7 @@ T = [
 ('aria-label="Share these schedules" title="Share these schedules"', 'aria-label="Compartir estos horarios" title="Compartir estos horarios"'),
 ('<b>Temperature history chart</b>', '<b>Gráfico del historial de temperatura</b>'),
 ('>🌡️ 30 euro thermostat</a>', '>🌡️ Termostato de 30 euros</a>'),
+('On the Shelly: two scripts, both running and both starting after a power cut. The thermostat controls the heating, the temperature log writes a row every 10 minutes.', 'En el Shelly: dos scripts, ambos en marcha y ambos arrancan tras un corte de luz. El termostato controla la calefacción, el registro de temperatura escribe una fila cada 10 minutos.'),
 ]
 
 
