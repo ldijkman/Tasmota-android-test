@@ -90,7 +90,7 @@ public class MainActivity extends Activity {
         if (i == null) return;
         android.net.Uri u = null;
         if (android.content.Intent.ACTION_VIEW.equals(i.getAction())) u = i.getData();
-        // link vanaf de website: tasmotascan://open, ://scenes, ://tiles, ://thermostat, ://update
+        // link vanaf de website: tasmotascan://open, ://scenes, ://tiles, ://thermostat, ://update, ://history
         if (u != null && "tasmotascan".equals(u.getScheme())) {
             String h = String.valueOf(u.getHost()).toLowerCase(java.util.Locale.ROOT);
             if (!h.matches("[a-z]{1,20}")) h = "open";

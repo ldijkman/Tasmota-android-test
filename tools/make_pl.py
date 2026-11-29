@@ -578,6 +578,7 @@ T = [
 ('📈 Charts are nice to check how the schedule is doing its job.', '📈 Wykresy są przydatne, żeby sprawdzić, czy harmonogram robi swoje.'),
 ('Everyone with an Android phone most likely already has a Google account, so the Google Sheet costs nothing extra.', 'Każdy z telefonem z Androidem najpewniej ma już konto Google, więc Arkusz Google nic dodatkowo nie kosztuje.'),
 ('My Claude usage is abnormal:<br>Claude sucks me empty before the end of the week 😅<br>But the step from Pro to Max is too much for me.<br>', 'Moje zużycie Claude jest nienormalne:<br>Claude wysysa mnie do zera przed końcem tygodnia 😅<br>Ale przejście z Pro na Max to dla mnie za dużo.<br>'),
+('>📈 Open History in the app</a>', '>📈 Otwórz historię w aplikacji</a>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

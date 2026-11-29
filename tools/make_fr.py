@@ -437,6 +437,7 @@ T = [
 ('📈 Charts are nice to check how the schedule is doing its job.', '📈 Les graphiques sont pratiques pour voir si le programme fait son travail.'),
 ('Everyone with an Android phone most likely already has a Google account, so the Google Sheet costs nothing extra.', 'Toute personne avec un téléphone Android a très probablement déjà un compte Google, le Google Sheet ne coûte donc rien de plus.'),
 ('My Claude usage is abnormal:<br>Claude sucks me empty before the end of the week 😅<br>But the step from Pro to Max is too much for me.<br>', 'Mon usage de Claude est anormal :<br>Claude me vide avant la fin de la semaine 😅<br>Mais passer de Pro à Max, c’est trop pour moi.<br>'),
+('>📈 Open History in the app</a>', '>📈 Ouvrir l’historique dans l’app</a>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

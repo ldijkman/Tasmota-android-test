@@ -577,6 +577,7 @@ T = [
 ('📈 Charts are nice to check how the schedule is doing its job.', '📈 Los gráficos son útiles para ver si el horario hace su trabajo.'),
 ('Everyone with an Android phone most likely already has a Google account, so the Google Sheet costs nothing extra.', 'Cualquiera con un móvil Android probablemente ya tiene una cuenta de Google, así que la Hoja de Google no cuesta nada extra.'),
 ('My Claude usage is abnormal:<br>Claude sucks me empty before the end of the week 😅<br>But the step from Pro to Max is too much for me.<br>', 'Mi uso de Claude es anormal:<br>Claude me deja seco antes de que acabe la semana 😅<br>Pero pasar de Pro a Max es demasiado para mí.<br>'),
+('>📈 Open History in the app</a>', '>📈 Abrir el historial en la app</a>'),
 ]
 
 

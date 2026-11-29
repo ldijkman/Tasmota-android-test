@@ -599,6 +599,7 @@ T = [
 ('📈 Charts are nice to check how the schedule is doing its job.', '📈 Grafieken zijn handig om te zien of het schema zijn werk doet.'),
 ('Everyone with an Android phone most likely already has a Google account, so the Google Sheet costs nothing extra.', 'Iedereen met een Android-telefoon heeft waarschijnlijk al een Google-account, dus de Google Spreadsheet kost niets extra.'),
 ('My Claude usage is abnormal:<br>Claude sucks me empty before the end of the week 😅<br>But the step from Pro to Max is too much for me.<br>', 'Mijn Claude-gebruik is abnormaal:<br>Claude zuigt me leeg vóór het eind van de week 😅<br>Maar de stap van Pro naar Max is me te veel.<br>'),
+('>📈 Open History in the app</a>', '>📈 Open Geschiedenis in de app</a>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
