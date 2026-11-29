@@ -4164,7 +4164,7 @@ async function hvLoad(){
 }
 function hvSetup(kv, script){
   const body = document.getElementById('histBody'), logging = !!(kv.th_glog && script);
-  body.innerHTML = `<p class="hint">Every 10 minutes the Shelly writes its temperatures to <b>your own</b> Google Sheet. The app draws the chart from it. You need a Google account; it takes about 3 minutes, once.</p>
+  body.innerHTML = `<div id="hvSame" hidden></div><p class="hint">Every 10 minutes the Shelly writes its temperatures to <b>your own</b> Google Sheet. The app draws the chart from it. You need a Google account; it takes about 3 minutes, once.</p>
     <div class="hv-step"><b class="n">1</b><b>Make your own copy</b><p>Chrome opens (not the Sheets app: that one misses the menus below). In Chrome's ⋮ menu tick <b>Desktop site</b>, then tap <b>Make a copy</b>. You get your own Sheet with a Form, in your own Google account: nobody else sees your data. <i>Keep Chrome open and switch between the app and Chrome to read the next steps.</i></p>
       <button class="hv-btn" onclick="hvOpenUrl(LOG_COPY)">Make my copy</button></div>
     <div class="hv-step"><b class="n">2</b><b>Form link → Shelly</b><p>In your copy: <b>Tools → Manage form → Go to live form</b>. Copy the address of that page and paste it here.</p>
@@ -4176,6 +4176,17 @@ function hvSetup(kv, script){
     <p class="hint">Steps 2 and 3 are done in your copy in Chrome (Desktop site). The Google Sheets app does not have these menus.</p>
     ${logging ? '<button class="hv-btn sec" id="hvStop">Stop logging and remove the log script</button>' : ''}`;
   const fm = document.getElementById('hvFormM'), cm = document.getElementById('hvCsvM');
+  // another Shelly already logs to a Sheet: offer the same one with one tap (both links are read from that Shelly)
+  if (!kv.th_glog) hvDonor().then(dn => { const box = document.getElementById('hvSame'); if (!dn || !box) return;
+    const nm = esc(dn.name); box.hidden = false;
+    box.innerHTML = `<div class="hv-step"><b>Same Sheet as ${nm}?</b><p>${nm} already logs to your Google Sheet. One tap and this Shelly logs there too; each chart shows only its own Shelly.</p>
+      <button class="hv-btn" id="hvSameB">Use the same Sheet as ${nm}</button><div class="hv-msg" id="hvSameM"></div></div><p class="hint">Or use a different Sheet: steps 1 to 3 below.</p>`;
+    document.getElementById('hvSameB').onclick = async () => { const m = document.getElementById('hvSameM'); m.textContent = 'Installing the log script on the Shelly…';
+      try { await logInstall(HV.h, dn.kv.th_glog); if (dn.kv.th_gcsv) await thKvs(HV.h, {th_gcsv: dn.kv.th_gcsv});
+        if (dn.kv.th_gcsv){ m.textContent = '✓ Logging is on. The first row arrives within 10 minutes.'; setTimeout(hvLoad, 1500); }
+        else m.textContent = '✓ Logging is on. Now paste the CSV link (step 3).'; }
+      catch(e){ m.innerHTML = `<span style="color:var(--err)">Could not install: ${esc(e.message)}</span>`; } };
+  }).catch(() => {});
   const msg = (el, t, err) => { el.innerHTML = err ? `<span style="color:var(--err)">${esc(t)}</span>` : esc(t); };
   document.getElementById('hvFormB').onclick = async () => {
     const t = document.getElementById('hvForm').value.trim();
@@ -4204,6 +4215,12 @@ function hvSetup(kv, script){
   const st = document.getElementById('hvStop');
   if (st) st.onclick = () => askConfirm('Stop logging?<br><span style="opacity:.75">The log script is removed from the Shelly. Your Google Sheet stays as it is.</span>', async () => {
     try { await logRemove(HV.h); hvSetup({}, null); } catch(e){ showToast('Could not remove: ' + esc(e.message)); } }, 'Yes, stop');
+}
+async function hvDonor(){
+  const devs = loadDevs().filter(d => d.kind === 'shelly' && (d.gen || 1) >= 2 && d.ip !== HV.ip && (devLive[d.ip] || {}).state !== 'offline');
+  const all = await Promise.all(devs.map(d => logKvs('http://' + hostOf(d.ip)).then(kv => ({kv, name: d.friendly || d.name || d.ip})).catch(() => null)));
+  const ok = all.filter(x => x && x.kv.th_glog);
+  return ok.find(x => x.kv.th_gcsv) || ok[0] || null;
 }
 function hvTime(t){
   const m = t.match(/^(\d{1,4})[\/.-](\d{1,2})[\/.-](\d{1,4})[ T]+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
