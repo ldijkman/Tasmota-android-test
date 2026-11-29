@@ -451,6 +451,11 @@ T = [
 ('Visitor counts with', 'Visites comptées avec'),
 (': no cookies, no personal data.', ' : sans cookies, sans données personnelles.'),
 ('Views for this page:', 'Vues de cette page :'),
+('Nerd stuff, next idea: a 10 kΩ NTC on the Add-on’s analog input. Bridge VREF+R1 OUT to ANALOG IN, NTC between VREF+R1 OUT and GND. The built-in 10 kΩ and the NTC make a voltage divider; a script turns the % into °C. For the woodstove pipe: a glass NTC goes hotter than a DS18B20 (max 125 °C).', 'Trucs de geek, prochaine idée : une NTC 10 kΩ sur l’entrée analogique de l’Add-on. Pontez VREF+R1 OUT vers ANALOG IN, NTC entre VREF+R1 OUT et GND. La 10 kΩ intégrée et la NTC forment un pont diviseur ; un script convertit le % en °C. Pour le conduit du poêle : une NTC en verre supporte plus que un DS18B20 (max 125 °C).'),
+('Nerd stuff, next idea: a 10 kΩ NTC on the Add-on’s analog input.', 'Trucs de geek, prochaine idée : une NTC 10 kΩ sur l’entrée analogique de l’Add-on.'),
+('Bridge VREF+R1 OUT to ANALOG IN, NTC between VREF+R1 OUT and GND.', 'Pontez VREF+R1 OUT vers ANALOG IN, NTC entre VREF+R1 OUT et GND.'),
+('The built-in 10 kΩ and the NTC make a voltage divider; a script turns the % into °C.', 'La 10 kΩ intégrée et la NTC forment un pont diviseur ; un script convertit le % en °C.'),
+('For the woodstove pipe: a glass NTC goes hotter than a DS18B20 (max 125 °C).', 'Pour le conduit du poêle : une NTC en verre supporte plus que un DS18B20 (max 125 °C).'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

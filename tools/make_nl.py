@@ -613,6 +613,11 @@ T = [
 ('Visitor counts with', 'Bezoekers geteld met'),
 (': no cookies, no personal data.', ': geen cookies, geen persoonsgegevens.'),
 ('Views for this page:', 'Weergaven van deze pagina:'),
+('Nerd stuff, next idea: a 10 kΩ NTC on the Add-on’s analog input. Bridge VREF+R1 OUT to ANALOG IN, NTC between VREF+R1 OUT and GND. The built-in 10 kΩ and the NTC make a voltage divider; a script turns the % into °C. For the woodstove pipe: a glass NTC goes hotter than a DS18B20 (max 125 °C).', 'Nerd-dingen, volgend idee: een 10 kΩ NTC op de analoge ingang van de Add-on. Brug VREF+R1 OUT naar ANALOG IN, NTC tussen VREF+R1 OUT en GND. De ingebouwde 10 kΩ en de NTC vormen een spanningsdeler; een script maakt van de % een °C. Voor de houtkachelpijp: een glazen NTC kan heter dan een DS18B20 (max 125 °C).'),
+('Nerd stuff, next idea: a 10 kΩ NTC on the Add-on’s analog input.', 'Nerd-dingen, volgend idee: een 10 kΩ NTC op de analoge ingang van de Add-on.'),
+('Bridge VREF+R1 OUT to ANALOG IN, NTC between VREF+R1 OUT and GND.', 'Brug VREF+R1 OUT naar ANALOG IN, NTC tussen VREF+R1 OUT en GND.'),
+('The built-in 10 kΩ and the NTC make a voltage divider; a script turns the % into °C.', 'De ingebouwde 10 kΩ en de NTC vormen een spanningsdeler; een script maakt van de % een °C.'),
+('For the woodstove pipe: a glass NTC goes hotter than a DS18B20 (max 125 °C).', 'Voor de houtkachelpijp: een glazen NTC kan heter dan een DS18B20 (max 125 °C).'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
