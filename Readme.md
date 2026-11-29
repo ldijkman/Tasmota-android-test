@@ -49,7 +49,7 @@ website
 - Your settings and devices stay on your phone
 - Your location is only sent to your own Tasmota switches, for sunrise and sunset
 - Open source: all code is in the [`plafond-led-app`](plafond-led-app) folder
-- Small (about 170 KB) and starts fast
+- Small (about 280 KB) and starts fast
 - Android 7.0 or newer
 
 ---
