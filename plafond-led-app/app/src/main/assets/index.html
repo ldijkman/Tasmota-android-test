@@ -4112,7 +4112,7 @@ const HV_SER = {temp: ['#5b9bff', 'Room temperature'], target: ['#6cc36c', 'Targ
   humidity: ['#7fd3ff', 'Humidity %'], input: ['#ffe066', 'Input on', 'bar'], analog: ['#c5e1a5', 'Analog %'], volt: ['#ef9a9a', 'Volt'], shelly_c: ['#9aa3b5', 'Shelly °C']};
 const HV_OFF = {humidity: 1, analog: 1, volt: 1, shelly_c: 1};
 async function logFind(h){ const r = await thRpc(h, 'Script.List'); return ((r && r.scripts) || []).find(x => x.name === LOG_NAME) || null; }
-const LOG_VER = 2;   // raise when site/shelly-temperature-log.js changes: the app then updates the script on the Shelly
+const LOG_VER = 3;   // raise when site/shelly-temperature-log.js changes: the app then updates the script on the Shelly
 async function logInstall(h, form){
   if (!window.SH_LOG_CODE) throw new Error('log script missing in the app');
   await thKvs(h, {th_glog: form, th_glogv: LOG_VER});
@@ -4272,7 +4272,9 @@ async function hvChart(kv){
   // (or id). After a rename the old rows carry the old name: tap that name under the chart once, the app remembers it.
   HV.all = HV.rows; HV.devs = [...new Set(HV.all.map(r => r.dev))]; HV.me = [];
   if (HV.devs.length > 1){
-    try { const di = await thRpc(HV.h, 'Shelly.GetDeviceInfo'); HV.me = [di && di.name, di && di.id].filter(Boolean); } catch(e){}
+    try { const di = await thRpc(HV.h, 'Shelly.GetDeviceInfo'), mac = String(di && di.mac || '').toLowerCase().slice(-6);
+      // the log script sends "name mac6": every name with this Shelly's MAC is this Shelly, also after a rename
+      HV.me = [di && di.name, di && di.id].filter(Boolean).concat(mac.length === 6 ? HV.devs.filter(n => n.toLowerCase().endsWith(' ' + mac)) : []); } catch(e){}
     let saved = null; try { saved = JSON.parse(localStorage.getItem('hv_devs_' + HV.ip)); } catch(e){}
     HV.pick = new Set((Array.isArray(saved) ? saved : []).concat(HV.me).filter(n => HV.devs.includes(n)));
   }

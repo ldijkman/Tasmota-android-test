@@ -30,8 +30,10 @@ function enc(s) { s = String(s); let o = "", ok = "ABCDEFGHIJKLMNOPQRSTUVWXYZabc
     if (ok.indexOf(c) >= 0) o += c; else { let h = s.charCodeAt(i) & 255; o += "%" + (h < 16 ? "0" : "") + h.toString(16).toUpperCase(); } }
   return o; }
 
-// the Shelly's name, read again on every send (so renaming the Shelly needs no restart)
-function devName() { let d = Shelly.getDeviceInfo(); return d.name || d.id; }
+// device column: the Shelly's name + the last 6 characters of its MAC, e.g. "Garage 1ae708".
+// The MAC never changes, so the chart still finds its rows after you rename the Shelly. Read on every send.
+function devName() { let d = Shelly.getDeviceInfo(); if (!d.name) return d.id;
+  let m = d.mac ? String(d.mac).toLowerCase() : ""; return m.length >= 6 ? d.name + " " + m.substring(m.length - 6) : d.name; }
 
 function st(c) { return Shelly.getComponentStatus(c); }        // null when the Shelly does not have it
 

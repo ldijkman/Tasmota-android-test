@@ -66,7 +66,7 @@ Ideas we talked about and want to build later. Nothing here is in the app yet.
 - Text, link and hashtags when sharing a video from the website.
 
 ## History: two Shellys in one Sheet (seen 29 November 2026)
-DONE (app, not yet released): no fallback to all rows; chips "Rows in the Sheet from:" to add an old name (remembered per Shelly); log script reads the name on every send and the app updates older log scripts (LOG_VER 2, KVS th_glogv). Website chart filter done (Living room / Living). Still open: time drift.
+DONE (app, not yet released): no fallback to all rows; chips "Rows in the Sheet from:" to add an old name (remembered per Shelly); log script reads the name on every send and the app updates older log scripts (LOG_VER 2, KVS th_glogv). Website chart filter done (Living room / Living). Since 27.18 the device column is "name mac6" and the app matches on the MAC. Garage time drift: the Shelly (firmware 1.4.0) rebooted every 10 min, probably on Google's big reply; update firmware.
 - When no rows match this Shelly's name/id, the app now shows ALL rows (another Shelly's data). Show "No data yet for this Shelly" instead (hvChart: `if (mine.length) HV.rows = mine`).
 - Renaming a Shelly (Thermostaat → Garage) leaves the old rows under the old name. Option: remember earlier names per Shelly (local), or match by id as well.
 - Website live chart: filter on the LivingRoom device ("Living room"), so a second Shelly in the same Sheet does not mix in.
