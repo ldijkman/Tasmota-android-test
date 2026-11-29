@@ -572,6 +572,7 @@ T = [
 ('<p class="tlog-swipe">Swipe for more →</p>', '<p class="tlog-swipe">Przesuń, aby zobaczyć więcej →</p>'),
 ('Touch the chart for the values: 22:00 · 25.5 °C · target 29.3 · heating on 🔥, and Sensor 2.', 'Dotknij wykresu, aby zobaczyć wartości: 22:00 · 25,5 °C · cel 29,3 · ogrzewanie wł. 🔥 i Czujnik 2.'),
 ('The schedule does its job: Eco 10 °C for the night, Comfort at 05:00 and the heating 🔥 starts. Meanwhile the woodstove warmth slowly fades from 30 to 20 °C.', 'Harmonogram robi swoje: Eko 10 °C na noc, o 05:00 Komfort i ogrzewanie 🔥 rusza. W międzyczasie ciepło z pieca na drewno powoli spada z 30 do 20 °C.'),
+('🏆 Made it through? Then you belong in the <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">Hall of Fame</a>. Tell us in GitHub Discussions, with a screenshot of your chart as proof.', '🏆 Udało ci się? To należysz do <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">Hall of Fame</a>. Napisz w GitHub Discussions, ze zrzutem ekranu swojego wykresu jako dowodem.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
