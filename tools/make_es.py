@@ -590,6 +590,7 @@ T = [
 ('On the Shelly: two scripts. The blue toggle means: start the script again by itself after a reboot or power cut. The button right of it starts or stops it now. The thermostat controls the heating, the temperature log writes a row every 10 minutes.', 'En el Shelly: dos scripts. El interruptor azul significa: volver a arrancar el script solo tras un reinicio o un corte de luz. El botón de al lado lo arranca o lo para ahora. El termostato controla la calefacción, el registro de temperatura escribe una fila cada 10 minutos.'),
 ('Visitor counts with', 'Visitas contadas con'),
 (': no cookies, no personal data.', ': sin cookies, sin datos personales.'),
+('Views for this page:', 'Visitas a esta página:'),
 ]
 
 

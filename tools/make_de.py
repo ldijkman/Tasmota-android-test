@@ -449,6 +449,7 @@ T = [
 ('On the Shelly: two scripts. The blue toggle means: start the script again by itself after a reboot or power cut. The button right of it starts or stops it now. The thermostat controls the heating, the temperature log writes a row every 10 minutes.', 'Auf dem Shelly: zwei Skripte. Der blaue Schalter bedeutet: das Skript nach einem Neustart oder Stromausfall von selbst wieder starten. Der Knopf daneben startet oder stoppt es jetzt. Der Thermostat regelt die Heizung, das Temperatur-Log schreibt alle 10 Minuten eine Zeile.'),
 ('Visitor counts with', 'Besucher gezählt mit'),
 (': no cookies, no personal data.', ': keine Cookies, keine persönlichen Daten.'),
+('Views for this page:', 'Aufrufe dieser Seite:'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
