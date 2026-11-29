@@ -622,7 +622,7 @@ T = [
 ('Up to 5 DS18B20s share VCC, DATA and GND. Not together with a DHT22.', 'Tot 5 DS18B20’s delen VCC, DATA en GND. Niet samen met een DHT22.'),
 ('A 10 kΩ potentiometer on ANALOG IN, and a switch on DIGITAL IN.', 'Een 10 kΩ potmeter op ANALOG IN, en een schakelaar op DIGITAL IN.'),
 ('A 10 kΩ NTC (β=4000) for temperature: the official way, same as my drawing.', 'Een 10 kΩ NTC (β=4000) voor temperatuur: de officiële manier, net als mijn tekening.'),
-('On the analog input: a potentiometer, an NTC or a photoresistor (light).', 'Op de analoge ingang: een potmeter, een NTC of een lichtgevoelige weerstand (licht).'),
+('A photoresistor (LDR) on ANALOG IN: it measures light.', 'Een lichtgevoelige weerstand (LDR) op ANALOG IN: die meet licht.'),
 ('Drawings from the', 'Tekeningen uit de'),
 ('Shelly Plus Add-on user guide', 'Shelly Plus Add-on handleiding'),
 ('<p class="ao-note">Swipe for more →<br>', '<p class="ao-note">Swipe voor meer →<br>'),
