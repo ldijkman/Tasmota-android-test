@@ -447,7 +447,7 @@ T = [
 ('aria-label="Share these schedules" title="Share these schedules"', 'aria-label="Partager ces programmes" title="Partager ces programmes"'),
 ('<b>Temperature history chart</b>', '<b>Graphique de l’historique des températures</b>'),
 ('>🌡️ 30 euro thermostat</a>', '>🌡️ Thermostat à 30 euros</a>'),
-('On the Shelly: two scripts, both running and both starting after a power cut. The thermostat controls the heating, the temperature log writes a row every 10 minutes.', 'Sur le Shelly : deux scripts, tous deux actifs et relancés après une coupure de courant. Le thermostat pilote le chauffage, le journal de température écrit une ligne toutes les 10 minutes.'),
+('On the Shelly: two scripts. The blue toggle means: start the script again by itself after a reboot or power cut. The button right of it starts or stops it now. The thermostat controls the heating, the temperature log writes a row every 10 minutes.', 'Sur le Shelly : deux scripts. L’interrupteur bleu signifie : relancer le script tout seul après un redémarrage ou une coupure de courant. Le bouton à côté le démarre ou l’arrête maintenant. Le thermostat pilote le chauffage, le journal de température écrit une ligne toutes les 10 minutes.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
