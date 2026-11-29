@@ -204,6 +204,14 @@
   }
   document.addEventListener('DOMContentLoaded', () => Object.values(shellies).forEach(ensureThermo));
   // a link to a screen: wait until the app (and for the Heating screen the thermostat) is ready, then open it
+  if (/^#schedules$/i.test(location.hash || '')) window.addEventListener('load', () => {   // demo/#schedules: the thermostat's schedules
+    let n = 0; const t = setInterval(() => { n++;
+      const ready = typeof openSchedView === 'function' && typeof devThermo === 'object' && Object.values(devThermo).some(x => x && !x.err);
+      if (!ready && n < 40) return; clearInterval(t);
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      try { if (typeof closeSheet === 'function') closeSheet(true); } catch (e) {}
+      setTimeout(() => openSchedView(SUBNET + '153'), 1200); }, 300);   // a moment more: the device list must be complete too
+  });
   if (/^#(thermostat|tiles|scenes|history)$/i.test(location.hash || '')) window.addEventListener('load', () => {
     const want = location.hash.slice(1).toLowerCase(); let n = 0;
     const t = setInterval(() => {
@@ -448,6 +456,28 @@
     const ok = () => { if (typeof showToast === 'function') showToast('Link copied'); };
     (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(ok, () => { window.prompt('Copy this link:', url); });
   };
+  // a Share button in the top bar of a demo screen
+  async function demoShare(url, title, text, img, file) {
+    if (navigator.share) {
+      try {
+        const r = await fetch(img); const f = new File([await r.blob()], file, { type: 'image/jpeg' });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ title, text: text + ' ' + url, files: [f] }); return; }
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+      navigator.share({ title, text, url }).catch(() => {}); return;
+    }
+    const ok = () => { if (typeof showToast === 'function') showToast('Link copied'); };
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(ok, () => { window.prompt('Copy this link:', url); });
+  }
+  window.demoShareSched = () => demoShare('https://ldijkman.github.io/Tasmota-android-test/demo/schedules.html', 'Live demo: thermostat schedules',
+    'Try the thermostat schedules in your browser: Comfort and Eco by the clock, run by the Shelly itself. Free Android app, no cloud.', '../img/og-schedules-demo.jpg', 'live-demo-schedules.jpg');
+  document.addEventListener('DOMContentLoaded', () => {
+    const head = document.querySelector('#schedView .sv-head'); if (!head || document.getElementById('demoShareSched')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'demoShareSched'; b.onclick = () => demoShareSched();
+    b.setAttribute('aria-label', 'Share this demo');
+    b.style.cssText = 'margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:12px;border:1.5px solid #f0a630;background:transparent;color:#f0a630;font:inherit;font-weight:700';
+    b.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 16.1c-.8 0-1.5.3-2 .8l-7.1-4.2c.1-.2.1-.5.1-.7s0-.5-.1-.7L16 7.2c.5.5 1.2.8 2 .8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7L8 9.8C7.5 9.3 6.8 9 6 9c-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.2-2.9-2.8-2.9z"/></svg>Share';
+    head.appendChild(b);
+  });
   // Share button in the top bar of the History chart (demo only)
   window.demoShareHist = async function () {
     const url = 'https://ldijkman.github.io/Tasmota-android-test/demo/chart.html';   // has a preview picture
