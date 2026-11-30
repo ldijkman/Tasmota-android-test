@@ -476,6 +476,7 @@ T = [
 ('Version 27.21: touch the chart and every line gets its own label with its value, and the time on the time axis. Here 19:10: heating 🔥 to 21 °C, room 19.0 °C, sensor 2 18.3 °C.', 'Version 27.21: Diagramm berühren, und jede Linie bekommt ein eigenes Label mit ihrem Wert, dazu die Zeit auf der Zeitachse. Hier 19:10: Heizen 🔥 auf 21 °C, Raum 19.0 °C, Sensor 2 18.3 °C.'),
 ('🖥️ Easier on a PC: the Google links, step by step', '🖥️ Einfacher am PC: die Google-Links, Schritt für Schritt'),
 ('🖥️ Chart setup on a PC', '🖥️ Diagramm am PC einrichten'),
+('Some info about the Shelly Sensor Add-on', 'Etwas Info zum Shelly Sensor Add-on'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

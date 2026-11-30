@@ -617,6 +617,7 @@ T = [
 ('Version 27.21: touch the chart and every line gets its own label with its value, and the time on the time axis. Here 19:10: heating 🔥 to 21 °C, room 19.0 °C, sensor 2 18.3 °C.', 'Versión 27.21: toca el gráfico y cada línea recibe su propia etiqueta con su valor, y la hora en el eje del tiempo. Aquí 19:10: calentando 🔥 a 21 °C, habitación 19.0 °C, sensor 2 18.3 °C.'),
 ('🖥️ Easier on a PC: the Google links, step by step', '🖥️ Más fácil en un PC: los enlaces de Google, paso a paso'),
 ('🖥️ Chart setup on a PC', '🖥️ Configurar el gráfico en un PC'),
+('Some info about the Shelly Sensor Add-on', 'Algo de información sobre el Shelly Sensor Add-on'),
 ]
 
 
