@@ -56,6 +56,7 @@
   .lk input{width:100%;padding:12px 14px;border-radius:12px;border:2.5px solid var(--amber);background:#0b1120;color:var(--ink);font:inherit;font-size:.95rem}
   .lk input.ok{border-color:var(--green);box-shadow:0 0 0 3px rgba(61,220,132,.2)}.lk input:focus{outline:none;box-shadow:0 0 0 3px rgba(240,166,48,.3)}.lk input.bad{border-color:#ff6b6b}
   .lkm{margin:4px 0 0;font-size:.92rem;min-height:1.3em}.lkm.ok{color:var(--green)}.lkm.bad{color:#ff8a8a}
+  .wait{margin:16px 0 0;padding:14px 18px;border-radius:14px;background:#2a2110;border:2px solid var(--amber);color:var(--amber);font-size:1.15rem;font-weight:700;line-height:1.5}.wait b{color:#fff}
   .lkst{font-weight:700;margin:10px 0 0}
   .lkb{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.lkb .btn{margin:0;border:0;cursor:pointer;font:inherit;font-weight:800}.btn.sec{background:transparent;color:var(--amber);border:2px solid var(--amber)}
 </style>
@@ -127,7 +128,7 @@
       <div class="path"><span>CSV link</span><i>▸</i><span>Show the chart</span></div>
       <div class="phones"><figure><img src="img/setup-5-app-links.jpg" alt="In the app: History setup with the form link (Logging is on) and the CSV link pasted, button Show chart." width="540" height="1085" loading="lazy"><figcaption>Paste the Form link (step 2) and the CSV link (step 3), then <b>Show chart</b>.</figcaption></figure><figure><img src="img/setup-5-app-chart.jpg" alt="The History chart of the Garage Shelly: room temperature, target, Shelly temperature and heating bars." width="540" height="1085" loading="lazy"><figcaption>Your chart. This one is from my Garage Shelly.</figcaption></figure></div>
       <p>The app puts the log script on the Shelly. <span class="ok">Every 10 minutes</span>, on round times, a row arrives in your Sheet.</p>
-      <p class="tip">The first chart needs 2 rows, so give it 10–20 minutes. Google publishes the CSV with up to 5 minutes delay.</p>
+      <p class="wait">⏳ The first chart needs 2 rows, so give it <b>10–20 minutes</b>.<br>Google publishes the CSV with up to 5 minutes delay.</p>
     </li>
     <li>
       <h2>A second Shelly? One tap</h2>
