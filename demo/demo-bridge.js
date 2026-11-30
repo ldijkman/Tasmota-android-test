@@ -436,6 +436,29 @@
       '<br><button type="button" class="b-tog" style="margin-top:10px" onclick="demoReset()">Reset demo</button></div>' +
       '<button type="button" onclick="demoShareMain()" aria-label="Share this demo" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 14px;height:46px;border-radius:12px;border:1.5px solid #f0a630;background:transparent;color:#f0a630;font:inherit;font-weight:700">' +
       '<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 16.1c-.8 0-1.5.3-2 .8l-7.1-4.2c.1-.2.1-.5.1-.7s0-.5-.1-.7L16 7.2c.5.5 1.2.8 2 .8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7L8 9.8C7.5 9.3 6.8 9 6 9c-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.3-2.9-2.9-2.9z"/></svg>Share this demo</button>');
+    // floating menu with handy links (bottom left, so it does not cover the app's own buttons)
+    document.body.insertAdjacentHTML('beforeend',
+      '<style>.dm-btn{position:fixed;left:14px;bottom:18px;width:52px;height:52px;border-radius:50%;border:2px solid #f0a630;background:#111;color:#f0a630;display:grid;place-items:center;z-index:9000;box-shadow:0 4px 14px rgba(0,0,0,.5);cursor:pointer}' +
+      '.dm-pan{position:fixed;left:14px;bottom:80px;z-index:9000;background:#1b1b1b;border:1.5px solid #f0a630;border-radius:16px;padding:8px;min-width:250px;max-height:70vh;overflow:auto;box-shadow:0 8px 28px rgba(0,0,0,.6)}' +
+      '.dm-pan a{display:block;padding:11px 14px;border-radius:10px;color:#eee;text-decoration:none;font-weight:600}.dm-pan a:hover,.dm-pan a:focus{background:#111;color:#f0a630}</style>' +
+      '<button type="button" class="dm-btn" id="dmBtn" aria-label="Handy links" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>' +
+      '<nav class="dm-pan" id="dmPan" hidden>' +
+      '<a href="../">🏠 Website</a>' +
+      '<a href="https://github.com/ldijkman/Tasmota-android-test/releases/latest">📲 Download the app</a>' +
+      '<a href="thermostat.html">🔥 Live thermostat demo</a>' +
+      '<a href="chart.html">📈 Live chart demo</a>' +
+      '<a href="../chart-setup.html">🖥️ Chart setup on a PC</a>' +
+      '<a href="../#temp-history">🌡️ My live chart</a>' +
+      '<a href="../#thermostat-kit">🧰 30 euro thermostat</a>' +
+      '<a href="../#videos">🎬 Videos</a>' +
+      '<a href="https://github.com/ldijkman/Tasmota-android-test/discussions/3">🏆 Hall of Fame</a>' +
+      '<a href="../#cmt">💬 Comments</a>' +
+      '<a href="https://github.com/ldijkman/Tasmota-android-test/discussions">🗣️ Discussions</a>' +
+      '<a href="https://github.com/ldijkman/Tasmota-android-test/issues">🐞 Issues</a></nav>');
+    { const b = document.getElementById('dmBtn'), pn = document.getElementById('dmPan');
+      b.onclick = e => { e.stopPropagation(); pn.hidden = !pn.hidden; b.setAttribute('aria-expanded', String(!pn.hidden)); };
+      document.addEventListener('click', e => { if (!pn.hidden && !pn.contains(e.target)){ pn.hidden = true; b.setAttribute('aria-expanded', 'false'); } });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape'){ pn.hidden = true; b.setAttribute('aria-expanded', 'false'); } }); }
     // also in the hamburger menu
     const menu = document.getElementById('menu');
     if (menu) menu.insertAdjacentHTML('beforeend',
