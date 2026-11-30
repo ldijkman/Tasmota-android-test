@@ -476,6 +476,7 @@ T = [
 ('Tap anywhere to close.', 'Touchez n’importe où pour fermer.'),
 ('Version 27.21: touch the chart and every line gets its own label with its value, and the time on the time axis. Here 19:10: heating 🔥 to 21 °C, room 19.0 °C, sensor 2 18.3 °C.', 'Version 27.21 : touchez le graphique et chaque ligne reçoit son étiquette avec sa valeur, et l’heure sur l’axe du temps. Ici 19:10 : chauffe 🔥 à 21 °C, pièce 19.0 °C, capteur 2 18.3 °C.'),
 ('🖥️ Easier on a PC: the Google links, step by step', '🖥️ Plus simple sur un PC : les liens Google, étape par étape'),
+('🖥️ Chart setup on a PC', '🖥️ Configurer le graphique sur PC'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
