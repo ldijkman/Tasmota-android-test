@@ -69,6 +69,9 @@
   @keyframes beat{0%,60%,100%{transform:scale(1)}15%{transform:scale(1.07)}30%{transform:scale(.98)}45%{transform:scale(1.05)}}
   .beat:hover,.beat:focus{animation-play-state:paused}
   @media (prefers-reduced-motion:reduce){.beat{animation:none}}
+  .lk input:not(.ok):not(.bad):not(:focus){animation:beatS 1.6s ease-in-out infinite}
+  @keyframes beatS{0%,60%,100%{transform:scale(1)}15%{transform:scale(1.025)}30%{transform:scale(.995)}45%{transform:scale(1.018)}}
+  @media (prefers-reduced-motion:reduce){.lk input{animation:none!important}}
 </style>
 </head>
 <body>
