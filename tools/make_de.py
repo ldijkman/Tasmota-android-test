@@ -479,6 +479,7 @@ T = [
 ('Some info about the Shelly Sensor Add-on', 'Etwas Info zum Shelly Sensor Add-on'),
 ('<b>Chart setup on a PC</b>', '<b>Diagramm am PC einrichten</b>'),
 ('📖 Step-by-step guide with screenshots', '📖 Schritt für Schritt, mit Screenshots'),
+('📊 A Google Sheet stores your sensor readings: every 10 minutes the Shelly adds a row. Over time that gives the history the charts are made from.<br>This guide shows how to set it up:', '📊 Ein Google Sheet speichert deine Sensorwerte: alle 10 Minuten fügt der Shelly eine Zeile hinzu. So entsteht der Verlauf, aus dem die Diagramme gemacht werden.<br>Diese Anleitung zeigt, wie du es einrichtest:'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

@@ -480,6 +480,7 @@ T = [
 ('Some info about the Shelly Sensor Add-on', 'Quelques infos sur le Shelly Sensor Add-on'),
 ('<b>Chart setup on a PC</b>', '<b>Configurer le graphique sur PC</b>'),
 ('📖 Step-by-step guide with screenshots', '📖 Étape par étape, avec captures d’écran'),
+('📊 A Google Sheet stores your sensor readings: every 10 minutes the Shelly adds a row. Over time that gives the history the charts are made from.<br>This guide shows how to set it up:', '📊 Une Google Sheet enregistre les mesures de vos capteurs : toutes les 10 minutes, le Shelly ajoute une ligne. Avec le temps, cela donne l’historique dont sont faits les graphiques.<br>Ce guide montre comment le configurer :'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

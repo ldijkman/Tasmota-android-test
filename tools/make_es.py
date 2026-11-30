@@ -620,6 +620,7 @@ T = [
 ('Some info about the Shelly Sensor Add-on', 'Algo de información sobre el Shelly Sensor Add-on'),
 ('<b>Chart setup on a PC</b>', '<b>Configurar el gráfico en un PC</b>'),
 ('📖 Step-by-step guide with screenshots', '📖 Paso a paso, con capturas de pantalla'),
+('📊 A Google Sheet stores your sensor readings: every 10 minutes the Shelly adds a row. Over time that gives the history the charts are made from.<br>This guide shows how to set it up:', '📊 Una Hoja de Google guarda las lecturas de tus sensores: cada 10 minutos el Shelly añade una fila. Con el tiempo eso da el historial con el que se hacen los gráficos.<br>Esta guía muestra cómo configurarlo:'),
 ]
 
 
