@@ -430,6 +430,7 @@
       '<b>Some options only show in the app with real Tasmota devices. <br>' +
       'in App Tap <i>Scan network</i> to find Tasmota Devices. <br>The protected one uses password <code>demo</code>. <br>' +
       '<a href="https://github.com/ldijkman/Tasmota-android-test/releases/latest" style="display:block;text-align:center;margin-top:8px;color:#3ddc84;font-weight:700">Get the Android app</a>' +
+      '<a href="../" style="display:block;text-align:center;margin-top:6px;color:#6fb8ff;font-weight:700">🌐 The website</a>' +
       '<a href="../#videos" style="display:block;text-align:center;margin-top:6px;color:#f0a630;font-weight:700">A video says more than a thousand words ▶</a>' +
       '<a href="#" onclick="event.preventDefault();demoWhy()" style="display:block;text-align:center;margin-top:6px;color:#b48cff;font-weight:700">Why free?</a>' +
       '<br><button type="button" class="b-tog" style="margin-top:10px" onclick="demoReset()">Reset demo</button></div>' +
