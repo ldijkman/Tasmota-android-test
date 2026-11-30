@@ -4104,6 +4104,7 @@ function thOpen(ip, what){
 // ---- Temperature history: the Shelly logs to the user's own Google Sheet, the app draws the chart ----
 // Setup: Make my copy (template Sheet + Form) → form link in KVS th_glog + log script on the Shelly → CSV link in KVS th_gcsv.
 const LOG_NAME = 'Temperature log (Scan & Control)';
+const LOG_PC = 'https://ldijkman.github.io/Tasmota-android-test/chart-setup.html';   // step-by-step guide for a PC
 const LOG_COPY = 'https://docs.google.com/spreadsheets/d/1HCsWZXrQn0fVuhQW6h_RPt0pYqiIyfdxY6s1mQtsV7g/copy';
 const HV = {ip: null, h: null, rows: [], hours: 24, end: null, on: {}, names: {}, chips: false};   // end = right edge of the window (null = the latest reading)
 const HV_KEYS = ['temp', 'target', 't2', 't3', 't4', 't5', 'humidity', 'analog', 'volt', 'shelly_c', 'heating', 'input'];
@@ -4167,7 +4168,7 @@ async function hvLoad(){
 }
 function hvSetup(kv, script){
   const body = document.getElementById('histBody'), logging = !!(kv.th_glog && script);
-  body.innerHTML = `<div id="hvSame" hidden></div><p class="hint">Every 10 minutes the Shelly writes its temperatures to <b>your own</b> Google Sheet. The app draws the chart from it. You need a Google account; it takes about 3 minutes, once.</p>
+  body.innerHTML = `<div id="hvSame" hidden></div><div class="hv-step hv-pc"><b>🖥️ Easier on a PC</b><p>Switching between Sheets, Forms and the app is fiddly on a phone. On a PC it takes about 3 minutes, step by step:</p><button class="hv-btn sec" onclick="hvOpenUrl(LOG_PC)">Open the PC guide</button><p class="hint" style="margin:8px 0 0">Or type on your PC: <b>ldijkman.github.io/Tasmota-android-test/chart-setup.html</b></p></div><p class="hint">Every 10 minutes the Shelly writes its temperatures to <b>your own</b> Google Sheet. The app draws the chart from it. You need a Google account; it takes about 3 minutes, once.</p>
     <div class="hv-step"><b class="n">1</b><b>Make your own copy</b><p>Chrome opens (not the Sheets app: that one misses the menus below). In Chrome's ⋮ menu tick <b>Desktop site</b>, then tap <b>Make a copy</b>. You get your own Sheet with a Form, in your own Google account: nobody else sees your data. <i>Keep Chrome open and switch between the app and Chrome to read the next steps.</i></p>
       <button class="hv-btn" onclick="hvOpenUrl(LOG_COPY)">Make my copy</button></div>
     <div class="hv-step"><b class="n">2</b><b>Form link → Shelly</b><p>In your copy: <b>Tools → Manage form → Go to live form</b>. Copy the address of that page and paste it here.</p>
