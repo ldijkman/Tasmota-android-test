@@ -38,6 +38,9 @@
   .send div{background:#0b1120;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.92rem}
   .foot{text-align:center;color:var(--muted);margin-top:30px}
   @media (max-width:560px){ol.steps>li{padding:62px 16px 18px}ol.steps>li::before{left:16px;top:14px}h1{font-size:1.6rem}}
+  .rsh{position:fixed;right:16px;top:16px;width:52px;height:52px;border-radius:50%;border:0;background:var(--amber);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45);z-index:9}
+  .rsh svg g{fill:#111}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:12px}
 </style>
 </head>
 <body>
@@ -97,5 +100,14 @@
   <p class="foot">🏆 Made it? You belong in the <a href="https://github.com/ldijkman/Tasmota-android-test/discussions/3" rel="noopener">Hall of Fame</a>.<br>
   <a href="demo/#history">📈 Try the chart in the live demo</a> · <a href="./#temp-history">My live chart</a></p>
 </main>
+<button class="rsh" id="share" type="button" aria-label="Share this guide"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><g><path d="M18 16.1c-.8 0-1.5.3-2 .8l-7.1-4.2c.1-.2.1-.5.1-.7s0-.5-.1-.7L16 7.2c.5.5 1.2.8 2 .8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7L8 9.8C7.5 9.3 6.8 9 6 9c-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.3-2.9-2.9-2.9z"/></g></svg></button>
+<script>
+document.getElementById('share').onclick = () => {
+  const url = 'https://ldijkman.github.io/Tasmota-android-test/chart-setup.html', title = 'Temperature chart: the Google links, step by step on a PC';
+  if (navigator.share){ navigator.share({title, text: 'Set up the temperature chart of the free Shelly & Tasmota app in about 3 minutes:', url}).catch(() => {}); return; }
+  const t = () => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = 'Link copied'; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); };
+  (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(t, () => prompt('Copy this link:', url));
+};
+</script>
 </body>
 </html>
