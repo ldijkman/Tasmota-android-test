@@ -39,6 +39,7 @@
   figure{margin:14px 0 4px}
   figure img{display:block;width:100%;border-radius:12px;border:1px solid var(--line);background:#fff}
   figcaption{color:var(--muted);font-size:.85rem;margin-top:6px}
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.phones img{background:#000}
   .send{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}
   .send div{background:#0b1120;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.92rem}
   .foot{text-align:center;color:var(--muted);margin-top:30px}
@@ -54,7 +55,7 @@
   <h1>📈 Temperature chart: the Google links, on a PC</h1>
   <p class="lead">On a phone, switching between Sheets, Forms and the app is fiddly. On a PC it takes about 3 minutes: you make your own copy of the Sheet, copy two links, and paste them in the app.</p>
 
-  <p class="soon">📸 Screenshots and a 🎬 video of every step are coming later this week.</p>
+  <p class="soon">🎬 A video of every step is coming later this week.</p>
   <div class="need">You need: a PC with Chrome (or another browser), <b>signed in to your Google account</b>, and the app on your phone with a Shelly + Add-on + DS18B20.</div>
 
   <ol class="steps">
@@ -104,6 +105,7 @@
       <p>On your phone, in the app: open the Shelly's <b>📈 History</b>.</p>
       <div class="path"><span>Form link</span><i>▸</i><span>Install the log script</span></div>
       <div class="path"><span>CSV link</span><i>▸</i><span>Show the chart</span></div>
+      <div class="phones"><figure><img src="img/setup-5-app-links.jpg" alt="In the app: History setup with the form link (Logging is on) and the CSV link pasted, button Show chart." width="540" height="1085" loading="lazy"><figcaption>Paste the Form link (step 2) and the CSV link (step 3), then <b>Show chart</b>.</figcaption></figure><figure><img src="img/setup-5-app-chart.jpg" alt="The History chart of the Garage Shelly: room temperature, target, Shelly temperature and heating bars." width="540" height="1085" loading="lazy"><figcaption>Your chart. This one is from my Garage Shelly.</figcaption></figure></div>
       <p>The app puts the log script on the Shelly. <span class="ok">Every 10 minutes</span>, on round times, a row arrives in your Sheet.</p>
       <p class="tip">The first chart needs 2 rows, so give it 10–20 minutes. Google publishes the CSV with up to 5 minutes delay.</p>
     </li>
