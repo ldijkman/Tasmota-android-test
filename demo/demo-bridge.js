@@ -423,16 +423,18 @@
     });
     const main = document.querySelector('main');
     if (main) main.insertAdjacentHTML('afterbegin',
-      '<div class="card" style="border-color:var(--ok, #2a7);">' +
+      '<button type="button" id="demoInfoBtn" aria-expanded="false" aria-controls="demoInfo" onclick="demoInfoToggle()" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 10px;height:46px;border-radius:12px;border:1.5px solid #3ddc84;background:transparent;color:#3ddc84;font:inherit;font-weight:700">' +
+      '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.2v.1" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Info <span id="demoInfoAr">▾</span></button>' +
+      '<div class="card" id="demoInfo" hidden style="border-color:var(--ok, #2a7);">' +
       'Demo</b> — simulated switches, nothing is sent to a real network. <br>' +                               
       '<b>Some options only show in the app with real Tasmota devices. <br>' +
       'in App Tap <i>Scan network</i> to find Tasmota Devices. <br>The protected one uses password <code>demo</code>. <br>' +
       '<a href="https://github.com/ldijkman/Tasmota-android-test/releases/latest" style="display:block;text-align:center;margin-top:8px;color:#3ddc84;font-weight:700">Get the Android app</a>' +
       '<a href="../#videos" style="display:block;text-align:center;margin-top:6px;color:#f0a630;font-weight:700">A video says more than a thousand words ▶</a>' +
       '<a href="#" onclick="event.preventDefault();demoWhy()" style="display:block;text-align:center;margin-top:6px;color:#b48cff;font-weight:700">Why free?</a>' +
-      '<br><button type="button" class="b-tog" style="margin-top:10px" onclick="demoReset()">Reset demo</button>' +
-      '<button type="button" onclick="demoShareMain()" aria-label="Share this demo" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;height:44px;border-radius:12px;border:1.5px solid #f0a630;background:transparent;color:#f0a630;font:inherit;font-weight:700">' +
-      '<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 16.1c-.8 0-1.5.3-2 .8l-7.1-4.2c.1-.2.1-.5.1-.7s0-.5-.1-.7L16 7.2c.5.5 1.2.8 2 .8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7L8 9.8C7.5 9.3 6.8 9 6 9c-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.3-2.9-2.9-2.9z"/></svg>Share this demo</button></div>');
+      '<br><button type="button" class="b-tog" style="margin-top:10px" onclick="demoReset()">Reset demo</button></div>' +
+      '<button type="button" onclick="demoShareMain()" aria-label="Share this demo" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 14px;height:46px;border-radius:12px;border:1.5px solid #f0a630;background:transparent;color:#f0a630;font:inherit;font-weight:700">' +
+      '<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 16.1c-.8 0-1.5.3-2 .8l-7.1-4.2c.1-.2.1-.5.1-.7s0-.5-.1-.7L16 7.2c.5.5 1.2.8 2 .8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7L8 9.8C7.5 9.3 6.8 9 6 9c-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.3-2.9-2.9-2.9z"/></svg>Share this demo</button>');
     // also in the hamburger menu
     const menu = document.getElementById('menu');
     if (menu) menu.insertAdjacentHTML('beforeend',
@@ -473,6 +475,8 @@
     const ok = () => { if (typeof showToast === 'function') showToast('Link copied'); };
     (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(ok, () => { window.prompt('Copy this link:', url); });
   }
+  window.demoInfoToggle = () => { const c = document.getElementById('demoInfo'), b = document.getElementById('demoInfoBtn'); if (!c) return;
+    c.hidden = !c.hidden; b.setAttribute('aria-expanded', String(!c.hidden)); document.getElementById('demoInfoAr').textContent = c.hidden ? '▾' : '▴'; };
   window.demoShareMain = () => demoShare('https://ldijkman.github.io/Tasmota-android-test/demo/live.html', 'Live demo: Shelly & Tasmota Scan & Control',
     'Try the whole app in your browser: switches, tiles, scenes, thermostat, schedules and temperature history. Free Android app, no cloud.', '../img/og-live-demo.jpg', 'live-demo.jpg');
   window.demoShareSched = () => demoShare('https://ldijkman.github.io/Tasmota-android-test/demo/schedules.html', 'Live demo: thermostat schedules',
