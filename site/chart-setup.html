@@ -52,6 +52,11 @@
   .mpanel{position:fixed;right:16px;top:144px;z-index:9;background:var(--card);border:1.5px solid var(--amber);border-radius:16px;padding:6px;min-width:240px;max-height:calc(100vh - 160px);max-height:calc(100dvh - 160px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-shadow:0 8px 28px rgba(0,0,0,.55)}
   .mpanel a{display:block;padding:8px 14px;font-size:.95rem;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600}
   .mpanel a:hover,.mpanel a:focus{background:#0b1120;color:var(--amber)}
+  .lk{display:block;margin:14px 0 4px}.lk span{display:block;font-weight:700;margin-bottom:6px}.lk small{color:var(--muted);font-weight:400}
+  .lk input{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:#0b1120;color:var(--ink);font:inherit;font-size:.95rem}
+  .lk input.ok{border-color:var(--green)}.lk input.bad{border-color:#ff6b6b}
+  .lkm{margin:4px 0 0;font-size:.92rem;min-height:1.3em}.lkm.ok{color:var(--green)}.lkm.bad{color:#ff8a8a}
+  .lkb{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.lkb .btn{margin:0;border:0;cursor:pointer;font:inherit;font-weight:800}.btn.sec{background:transparent;color:var(--amber);border:2px solid var(--amber)}
 </style>
 </head>
 <body>
@@ -98,12 +103,20 @@
     </li>
     <li>
       <h2>Get both links to your phone</h2>
-      <p>Pick whatever is easiest for you:</p>
-      <div class="send">
-        <div>✉️ <b>Email</b> both links to yourself.</div>
-        <div>💬 <b>WhatsApp Web</b>: send them to yourself (“Message yourself”).</div>
-        <div>📝 <b>Google Keep</b>: paste them in a note; it shows up on your phone.</div>
+      <p>Paste both links here. The page checks them and makes a message you can send to yourself. Your links stay in this browser: nothing is sent anywhere until you tap Email or WhatsApp.</p>
+      <label class="lk"><span>Form link <small>(step 2, ends in /viewform)</small></span>
+        <input id="lkForm" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://docs.google.com/forms/d/e/…/viewform"></label>
+      <p class="lkm" id="lkFormM" aria-live="polite"></p>
+      <label class="lk"><span>CSV link <small>(step 3, ends in output=csv)</small></span>
+        <input id="lkCsv" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://docs.google.com/spreadsheets/d/e/…/pub?…output=csv"></label>
+      <p class="lkm" id="lkCsvM" aria-live="polite"></p>
+      <div class="lkb" id="lkBtns" hidden>
+        <a class="btn" id="lkMail" href="#">✉️ Email</a>
+        <a class="btn" id="lkWa" href="#" target="_blank" rel="noopener">💬 WhatsApp</a>
+        <button class="btn sec" id="lkCopy" type="button">📋 Copy</button>
       </div>
+      <p class="tip" id="lkTip">The buttons appear when both links are ✓.</p>
+      <p class="tip">Or the old way: email, WhatsApp Web (“Message yourself”) or a Google Keep note.</p>
     </li>
     <li>
       <h2>Paste them in the app</h2>
@@ -125,6 +138,40 @@
   <a href="./#temp-history">🌡️ My live chart</a></p>
 </main>
 <button class="rsh" id="share" type="button" aria-label="Share this guide"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><g><path d="M18 16.1c-.8 0-1.5.3-2 .8l-7.1-4.2c.1-.2.1-.5.1-.7s0-.5-.1-.7L16 7.2c.5.5 1.2.8 2 .8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7L8 9.8C7.5 9.3 6.8 9 6 9c-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.3-2.9-2.9-2.9z"/></g></svg></button>
+<script>
+{ const F = document.getElementById('lkForm'), C = document.getElementById('lkCsv'), FM = document.getElementById('lkFormM'), CM = document.getElementById('lkCsvM');
+  const B = document.getElementById('lkBtns'), tip = document.getElementById('lkTip');
+  let form = '', csv = '';
+  const checkForm = v => { v = v.trim(); if (!v) return [null, ''];
+    let m = v.match(/^https:\/\/docs\.google\.com\/forms\/(?:u\/\d+\/)?d\/e\/([\w-]{20,})\/(viewform|formResponse)/);
+    if (m) return m[2] === 'viewform' ? [true, '✓ Form link OK', `https://docs.google.com/forms/d/e/${m[1]}/viewform`]
+      : [true, '✓ OK (that was the page after Submit; fixed to /viewform)', `https://docs.google.com/forms/d/e/${m[1]}/viewform`];
+    if (/docs\.google\.com\/forms\/d\/[\w-]+\/edit/.test(v)) return [false, '✗ This is the form editor (the pencil). Use Tools ▸ Manage form ▸ Go to live form.'];
+    if (/docs\.google\.com\/spreadsheets/.test(v)) return [false, '✗ This is a Sheet link. The Form link starts with docs.google.com/forms/d/e/…'];
+    return [false, '✗ Not a Google Form link. It starts with https://docs.google.com/forms/d/e/…'];
+  };
+  const checkCsv = v => { v = v.trim(); if (!v) return [null, ''];
+    if (/^https:\/\/docs\.google\.com\/spreadsheets\/d\/e\/[\w-]{20,}\/pub\?/.test(v))
+      return /output=csv/.test(v) ? [true, '✓ CSV link OK', v] : [false, '✗ Published, but not as CSV. Choose “Comma-separated values (.csv)” and publish again.'];
+    if (/^https:\/\/docs\.google\.com\/spreadsheets\/d\/[\w-]{20,}/.test(v)) return [true, '✓ OK: a shared Sheet link works too (only if “Anyone with the link” can view)', v];
+    if (/docs\.google\.com\/forms/.test(v)) return [false, '✗ This is the Form link. Paste it in the box above.'];
+    return [false, '✗ Not a published Sheet link. It starts with https://docs.google.com/spreadsheets/d/e/…'];
+  };
+  const show = (inp, msg, r) => { inp.classList.toggle('ok', r[0] === true); inp.classList.toggle('bad', r[0] === false);
+    msg.textContent = r[1]; msg.className = 'lkm' + (r[0] === true ? ' ok' : r[0] === false ? ' bad' : ''); };
+  const text = () => 'My temperature chart links for the app Shelly & Tasmota Scan & Control.\n\n' +
+    'In the app: open the Shelly, tap History.\n1. Paste the Form link, then tap Save (the app puts the log script on the Shelly).\n2. Paste the CSV link, then tap Show chart.\n\n' +
+    'Form link:\n' + form + '\n\nCSV link:\n' + csv + '\n\nGuide: https://ldijkman.github.io/Tasmota-android-test/chart-setup.html';
+  const upd = () => { const f = checkForm(F.value), c = checkCsv(C.value); show(F, FM, f); show(C, CM, c);
+    form = f[0] ? f[2] : ''; csv = c[0] ? c[2] : ''; const ok = !!(form && csv); B.hidden = !ok; tip.hidden = ok;
+    if (ok){ const t = text();
+      document.getElementById('lkMail').href = 'mailto:?subject=' + encodeURIComponent('Temperature chart links') + '&body=' + encodeURIComponent(t);
+      document.getElementById('lkWa').href = 'https://wa.me/?text=' + encodeURIComponent(t); } };
+  F.addEventListener('input', upd); C.addEventListener('input', upd);
+  document.getElementById('lkCopy').onclick = () => { const t = text(), b = document.getElementById('lkCopy');
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { b.textContent = '✓ Copied'; setTimeout(() => b.textContent = '📋 Copy', 1800); }, () => prompt('Copy this:', t)); };
+}
+</script>
 <button class="rmenu" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menuPanel"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
 <nav class="mpanel" id="menuPanel" hidden>
   <a href="./">🏠 Website</a>
