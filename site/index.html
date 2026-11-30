@@ -1159,7 +1159,7 @@ loadSettings(<span class="jk">function</span> () {   <span class="jc">// first t
       <p class="tlog-stove">🔥 My woodstove f*cks up the data 😅</p>
       <div class="tlog-rng" role="group" aria-label="Time range"><button type="button" data-h="6">6 h</button><button type="button" data-h="24">24 h</button><button type="button" data-h="168">7 days</button><button type="button" data-h="0" class="on">All</button></div>
       <div class="tlog-nav" id="tlogNav"><button type="button" id="tlogPrev" aria-label="Previous period">◀</button><span id="tlogWin"></span><button type="button" id="tlogNext" aria-label="Next period">▶</button><button type="button" id="tlogNow">Now</button></div>
-      <div class="tlog-box"><svg id="tlogSvg" role="img" aria-label="Room temperature, target and heating over time"></svg><div class="tlog-tip" id="tlogTip" hidden></div><button type="button" class="tlog-info" id="tlogInfo" aria-label="How to use the chart">i</button><div class="tlog-pop" id="tlogPop" hidden><p>👆 Touch the chart, or move the mouse over it: see the values.</p><p>✌️ Two fingers, drag: move through time.</p><p>🤏 Pinch: zoom in or out. Mouse: drag and scroll wheel.</p><p>👆👆 Double tap: back to now.</p><p class="tlog-pop-x">Tap anywhere to close.</p></div></div>
+      <div class="tlog-box"><svg id="tlogSvg" role="img" aria-label="Room temperature, target and heating over time"><text x="50%" y="50%" text-anchor="middle" fill="#a3abbd" font-size="14">⏳ Loading the Google Sheet…</text></svg><div class="tlog-tip" id="tlogTip" hidden></div><button type="button" class="tlog-info" id="tlogInfo" aria-label="How to use the chart">i</button><div class="tlog-pop" id="tlogPop" hidden><p>👆 Touch the chart, or move the mouse over it: see the values.</p><p>✌️ Two fingers, drag: move through time.</p><p>🤏 Pinch: zoom in or out. Mouse: drag and scroll wheel.</p><p>👆👆 Double tap: back to now.</p><p class="tlog-pop-x">Tap anywhere to close.</p></div></div>
       <p class="tlog-hint" id="tlogHint" data-stop="😵 Stop it! I can't take it anymore!"></p>
       <p class="tlog-leg" id="tlogLeg" role="group" aria-label="Show or hide lines"><button type="button" data-k="temp" data-kind="line" style="--c:#5b9bff" aria-pressed="true" hidden>Room temperature</button><button type="button" data-k="target" data-kind="line" style="--c:#6cc36c" aria-pressed="true" hidden>Target</button><button type="button" data-k="heating" data-kind="bar" style="--c:#f0a630" aria-pressed="true" hidden>Heating on 🔥</button><button type="button" data-k="t2" data-kind="line" style="--c:#e46fd0" aria-pressed="true" hidden>Sensor 2</button><button type="button" data-k="t3" data-kind="line" style="--c:#39c5c8" aria-pressed="true" hidden>Sensor 3</button><button type="button" data-k="t4" data-kind="line" style="--c:#ff8a65" aria-pressed="true" hidden>Sensor 4</button><button type="button" data-k="t5" data-kind="line" style="--c:#b39ddb" aria-pressed="true" hidden>Sensor 5</button><button type="button" data-k="humidity" data-kind="line" style="--c:#7fd3ff" aria-pressed="true" hidden>Humidity %</button><button type="button" data-k="input" data-kind="bar" style="--c:#ffe066" aria-pressed="true" hidden>Input on</button><button type="button" data-k="analog" data-kind="line" style="--c:#c5e1a5" aria-pressed="true" hidden>Analog %</button><button type="button" data-k="volt" data-kind="line" style="--c:#ef9a9a" aria-pressed="true" hidden>Volt</button><button type="button" data-k="shelly_c" data-kind="line" style="--c:#9aa3b5" aria-pressed="true" hidden>Shelly °C</button></p>
       <script type="text/csv" id="tlogSample">Timestamp,device,temp,target,heating,level
@@ -1826,19 +1826,27 @@ if (location.hash === '#heating-wiring') setTimeout(() => document.getElementByI
         'stroke-dasharray': OFF_FIRST[k] ? '5 4' : 'none'}, plot);
     });
     const cur = el('line', {y1: T, y2: H - B, stroke: '#e8e4da', 'stroke-dasharray': '3 3', visibility: 'hidden'}), dot = el('circle', {r: 4.5, fill: '#5b9bff', stroke: '#0e1525', 'stroke-width': 2, visibility: 'hidden'});
+    let lg = null;
     const show = ev => { const b = svg.getBoundingClientRect(), x = (ev.clientX - b.left) * W / b.width; let k = 0, best = 1e9;
       d.forEach((r, i) => { if (r.t < t0) return; const dd = Math.abs(X(r.t) - x); if (dd < best){ best = dd; k = i; } }); const r = d[k];
       cur.setAttribute('x1', X(r.t)); cur.setAttribute('x2', X(r.t)); cur.setAttribute('visibility', 'visible');
       dot.setAttribute('cx', X(r.t)); dot.setAttribute('cy', Y(r.temp)); dot.setAttribute('visibility', on.temp ? 'visible' : 'hidden');
-      let h = `${hm(r.t)} · <b>${r.temp.toFixed(1)} °C</b> · 🎯 ${isNaN(r.target) ? '–' : r.target} · ${r.heat ? '🔥' : 'off'}`;
-      lines.filter(q => q !== 'temp' && q !== 'target' && !isNaN(r[q])).forEach(q => { h += `<br><span style="color:${color(q)}">●</span> ${chip(q).textContent}: ${r[q]}${UNIT[q] || (q === 'volt' ? '' : ' °C')}`.replace(' %:', ':').replace(' °C:', ':'); });
-      if (on.input && !isNaN(r.input)) h += `<br><span style="color:${color('input')}">●</span> ${chip('input').textContent}: ${r.inp ? '1' : '0'}`;
-      tip.hidden = false; tip.innerHTML = h;
-      const hw = tip.offsetWidth / 2 + 2; tip.style.left = Math.min(Math.max(X(r.t) * b.width / W, hw), b.width - hw) + 'px'; };
+      // like the old amCharts viewer: a coloured label at every line, plus the time (and 🔥) on the time axis
+      if (lg) lg.remove(); lg = el('g', {'pointer-events': 'none'}); tip.hidden = true;
+      const xr = X(r.t), right = xr < (W - L - R) * .62 + L, items = lines.filter(q => !isNaN(r[q])).map(q => ({q, y: Y(r[q]),
+        t: (q === 'temp' ? '' : (q === 'target' ? '🎯 ' : chip(q).textContent.replace(/ (%|°C)$/, '') + ': ')) + (q === 'temp' ? r[q].toFixed(1) + ' °C' : r[q] + (UNIT[q] || (q === 'volt' ? ' V' : ' °C')))}));
+      items.sort((a, b) => a.y - b.y); for (let n = 1; n < items.length; n++) if (items[n].y < items[n - 1].y + 19) items[n].y = items[n - 1].y + 19;
+      const over = items.length ? items[items.length - 1].y - (H - B - 10) : 0; if (over > 0) items.forEach(it => it.y -= over);
+      items.forEach(it => { const g = el('g', {}, lg), tx = el('text', {x: 0, y: 0, 'font-size': 12, 'font-weight': 700, fill: '#111'}, g); tx.textContent = it.t;
+        const w = tx.getComputedTextLength() + 12, x0 = right ? xr + 9 : xr - 9 - w;
+        const bx = el('rect', {x: x0, y: it.y - 9, width: w, height: 18, rx: 5, fill: color(it.q)}, g); g.insertBefore(bx, tx); tx.setAttribute('x', x0 + 6); tx.setAttribute('y', it.y + 4); });
+      const tg = el('g', {}, lg), tt = el('text', {x: 0, y: H - 9, 'font-size': 11.5, 'font-weight': 700, fill: '#fff'}, tg); tt.textContent = (span > 36 * 3600e3 ? dm(r.t) + ' ' : '') + hm(r.t) + (r.heat ? ' 🔥' : '');
+      const tw = tt.getComputedTextLength() + 12, tx0 = Math.min(Math.max(xr - tw / 2, L), W - R - tw);
+      tg.insertBefore(el('rect', {x: tx0, y: H - B + 4, width: tw, height: 20, rx: 4, fill: '#000', stroke: '#e8e4da', 'stroke-width': .8}, tg), tt); tt.setAttribute('x', tx0 + 6); };
     let sx = null;
     svg.onpointermove = ev => { show(ev); tickle(); }; svg.onpointerdown = ev => { sx = ev.clientX; show(ev); };
     svg.onpointerup = ev => { if (sx != null && hours && ev.pointerType !== 'mouse' && !multi && Math.abs(ev.clientX - sx) > 60) shift(ev.clientX > sx ? -1 : 1); sx = null; };   // swipe: right = back in time
-    svg.onpointerleave = () => { cur.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); tip.hidden = true; };
+    svg.onpointerleave = () => { cur.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); tip.hidden = true; if (lg){ lg.remove(); lg = null; } };
   }
   // keep wiggling over the chart for a while and it protests
   // ⓘ: how to use the chart (closed until tapped)

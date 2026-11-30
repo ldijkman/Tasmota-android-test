@@ -4251,7 +4251,7 @@ async function hvChart(kv){
   body.innerHTML = `<p class="hv-src" id="hvSrc">Reading your Google Sheet…</p>
     <div class="hv-rng">${[[6, '6 h'], [24, '24 h'], [168, '7 days'], [720, '30 days'], [0, 'All']].map(([v, l]) => `<button data-h="${v}"${v === HV.hours ? ' class="on"' : ''}>${l}</button>`).join('')}</div>
     <div class="hv-nav" id="hvNav"><button id="hvPrev" aria-label="Previous period">◀</button><span id="hvWin"></span><button id="hvNext" aria-label="Next period">▶</button><button id="hvNow">Now</button></div>
-    <div class="hv-box"><svg id="hvSvg" role="img" aria-label="Temperature history"></svg><div class="hv-tip" id="hvTip" hidden></div><button class="hv-info" id="hvInfo" aria-label="How to use the chart">i</button><div class="hv-pop" id="hvPop" hidden><p>👆 Touch: see the values</p><p>✌️ Two fingers, drag: move through time</p><p>🤏 Pinch: zoom in or out</p><p>👆👆 Double tap: back to now</p><p>🏷️ Sensor names come from the Shelly (Add-on settings)</p><p class="hv-pop-x">Tap anywhere to close</p></div></div>
+    <div class="hv-box"><svg id="hvSvg" role="img" aria-label="Temperature history"><text x="50%" y="50%" text-anchor="middle" fill="currentColor" opacity=".6" font-size="14">⏳ Loading your Google Sheet…</text></svg><div class="hv-tip" id="hvTip" hidden></div><button class="hv-info" id="hvInfo" aria-label="How to use the chart">i</button><div class="hv-pop" id="hvPop" hidden><p>👆 Touch: see the values</p><p>✌️ Two fingers, drag: move through time</p><p>🤏 Pinch: zoom in or out</p><p>👆👆 Double tap: back to now</p><p>🏷️ Sensor names come from the Shelly (Add-on settings)</p><p class="hv-pop-x">Tap anywhere to close</p></div></div>
     <div class="hv-leg hv-devs" id="hvDevs" hidden></div>
     <div class="hv-leg" id="hvLeg">${HV_KEYS.map(k => `<button data-k="${k}" data-kind="${HV_SER[k][2] || 'line'}" style="--c:${HV_SER[k][0]}" aria-pressed="true" hidden>${HV_SER[k][1]}</button>`).join('')}</div>
     <button class="hv-btn sec" id="hvRe">⟳ Reload</button><button class="hv-btn sec" id="hvSet">Settings: links, stop logging</button>`;
@@ -4350,18 +4350,29 @@ function hvDraw(){
     if (g) pel('path', {d: g, fill: 'none', stroke: HV_SER[k][0], 'stroke-width': k === 'temp' ? 2.6 : 2, 'stroke-linejoin': 'round', 'stroke-dasharray': HV_OFF[k] ? '5 4' : 'none'}); });
   const cur = el('line', {y1: T, y2: H - B, stroke: mut, 'stroke-dasharray': '3 3', visibility: 'hidden'}), dot = el('circle', {r: 4.5, fill: HV_SER.temp[0], visibility: 'hidden'});
   const lab = k => HV.names[k] || HV_SER[k][1], unit = k => ({humidity: '%', analog: '%', volt: ' V'})[k] || ' °C';
+  let lg = null;
   const show = ev => { const b = svg.getBoundingClientRect(), x = (ev.clientX - b.left) * W / b.width; let k = 0, best = 1e9;
     d.forEach((r, i) => { if (r.t < t0) return; const dd = Math.abs(X(r.t) - x); if (dd < best){ best = dd; k = i; } }); const r = d[k];
     cur.setAttribute('x1', X(r.t)); cur.setAttribute('x2', X(r.t)); cur.setAttribute('visibility', 'visible');
     dot.setAttribute('cx', X(r.t)); dot.setAttribute('cy', Y(r.temp)); dot.setAttribute('visibility', HV.on.temp ? 'visible' : 'hidden');
-    let h = `${span > 36 * 3600e3 ? dm(r.t) + ' ' : ''}${hm(r.t)} · <b>${r.temp.toFixed(1)} °C</b> · 🎯 ${isNaN(r.target) ? '–' : r.target} · ${r.heat ? '🔥' : 'off'}`;
-    lines.filter(q => q !== 'temp' && q !== 'target' && !isNaN(r[q])).forEach(q => { h += `<br><span style="color:${HV_SER[q][0]}">●</span> ${esc(lab(q).replace(/ %$/, ''))}: ${r[q]}${unit(q)}`; });
-    if (HV.on.input && !isNaN(r.input)) h += `<br><span style="color:${HV_SER.input[0]}">●</span> Input: ${r.inp ? 'on' : 'off'}`;
-    tip.hidden = false; tip.innerHTML = h; const hw = tip.offsetWidth / 2 + 2; tip.style.left = Math.min(Math.max(X(r.t) * b.width / W, hw), b.width - hw) + 'px'; };
+    // like the old amCharts viewer: a coloured label at every line, plus the time (and 🔥) on the time axis
+    if (lg) lg.remove(); lg = el('g', {'pointer-events': 'none'}); tip.hidden = true;
+    const ge = (n, a, p) => { const e = document.createElementNS(NS, n); for (const q in a) e.setAttribute(q, a[q]); p.appendChild(e); return e; };
+    const xr = X(r.t), right = xr < (W - L - R) * .62 + L, items = lines.filter(q => !isNaN(r[q])).map(q => ({q, y: Y(r[q]),
+      t: q === 'temp' ? r[q].toFixed(1) + ' °C' : (q === 'target' ? '🎯 ' : lab(q).replace(/ (%|°C)$/, '') + ': ') + r[q] + unit(q)}));
+    items.sort((a, b) => a.y - b.y); for (let n = 1; n < items.length; n++) if (items[n].y < items[n - 1].y + 19) items[n].y = items[n - 1].y + 19;
+    const over = items.length ? items[items.length - 1].y - (H - B - 10) : 0; if (over > 0) items.forEach(it => it.y -= over);
+    items.forEach(it => { const g = ge('g', {}, lg), tx = ge('text', {x: 0, y: 0, 'font-size': 12, 'font-weight': 700, fill: '#111'}, g); tx.textContent = it.t;
+      const w = tx.getComputedTextLength() + 12, x0 = right ? xr + 9 : xr - 9 - w;
+      g.insertBefore(ge('rect', {x: x0, y: it.y - 9, width: w, height: 18, rx: 5, fill: HV_SER[it.q][0]}, g), tx); tx.setAttribute('x', x0 + 6); tx.setAttribute('y', it.y + 4); });
+    const tg = ge('g', {}, lg), tt = ge('text', {x: 0, y: H - 8, 'font-size': 11.5, 'font-weight': 700, fill: '#fff'}, tg);
+    tt.textContent = (span > 36 * 3600e3 ? dm(r.t) + ' ' : '') + hm(r.t) + (r.heat ? ' 🔥' : '');
+    const tw = tt.getComputedTextLength() + 12, tx0 = Math.min(Math.max(xr - tw / 2, L), W - R - tw);
+    tg.insertBefore(ge('rect', {x: tx0, y: H - B + 3, width: tw, height: 20, rx: 4, fill: '#000', stroke: mut, 'stroke-width': .8}, tg), tt); tt.setAttribute('x', tx0 + 6); };
   let sx = null;
   svg.onpointermove = show; svg.onpointerdown = ev => { sx = ev.clientX; show(ev); };
   svg.onpointerup = ev => { if (sx != null && HV.hours && ev.pointerType !== 'mouse' && !HV.multi && Math.abs(ev.clientX - sx) > 60) hvShift(ev.clientX > sx ? -1 : 1); sx = null; };   // swipe: right = back in time
-  svg.onpointerleave = () => { cur.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); tip.hidden = true; };
+  svg.onpointerleave = () => { cur.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); tip.hidden = true; if (lg){ lg.remove(); lg = null; } };
 }
 // 2 fingers: drag = move through time, pinch = zoom; double tap = back to now. Mouse: drag = move, wheel = zoom
 function hvWin(){ const r = HV.rows, last = r[r.length - 1].t, first = r[0].t; if (!HV.hours) return [first, last]; const t1 = HV.end == null ? last : HV.end; return [t1 - HV.hours * 3600e3, t1]; }
