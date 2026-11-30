@@ -96,6 +96,66 @@ The app compares build numbers, so 27.10 counts as newer than 27.9.
 - End every video with the website, the live demo, and "Built together with Claude, by Anthropic".
 - Add new videos to the website video list (`<button class="vcard" data-v="…mp4">`) and to `pages.yml`.
 
+## Website features (know these before changing things)
+
+- **Visitor counts: GoatCounter**, code `tasmota-scan-control` (one script line before `</head>`). Counting only, no visible counter (Lubèrth chose that). Footer note: "Visitor counts with GoatCounter: no cookies, no personal data." The app itself has no tracking at all.
+- **Share circles**: round amber circle with a **black** icon (`.rshare`; `.vsh.fsh` is added automatically to figures in the screenshot strips). Big figures have their own share page with a preview picture:
+  - `kit.html` → `img/og-thermostat-kit.jpg`, anchor `#thermostat-kit`
+  - `chart.html` → `og-live-chart.jpg`, anchor `#temp-history`
+  - `wiring.html` → `og-heating-wiring.jpg`, anchor `#heating-wiring`
+  - `schedules.html` → `og-schedules.jpg`, anchor `#garden-schedules`
+  - demo share pages → `og-thermostat-demo.jpg`, `og-history-demo.jpg`, `og-schedules-demo.jpg`, `og-live-demo.jpg`; PC guide → `og-chart-setup.jpg`
+  - On phones the share sends the picture file too (`navigator.share` with `files`), otherwise the link.
+- **Videos**: list in `<section id="videos">`, cards `<button class="vcard" data-v="name.mp4">`, player `<dialog id="player">`. Link straight to a video: `…/#video-name` (e.g. `#video-chart-setup-on-a-pc`). A card with `data-guide="url"` shows a floating guide link over the video.
+- **Three hamburger menus with the same handy links**:
+  - website `#fmList`
+  - PC guide `#menuPanel` (top right, under the share circle)
+  - live demo `#dmPan` (floating, bottom left)
+
+  Last items: 💜 Why free? and the Facebook icon + "Lubèrth" (https://m.facebook.com/luberth.dijkman/). Menus must fit the screen and scroll (`max-height: calc(100dvh - …)`).
+- **Why free?**: each page has its own pop-up (website `#why`, PC guide `#why`, demo `demoWhy()`). `…/#why` opens it on the website. Donations: PayPal https://paypal.me/ldijkman, text "☕ I like coffee" (not "Buy me a coffee"). In the footer and the FAQ it's only a ☕ cup.
+- **Comments**: section `#cmt` on the website, its own Google Form + published CSV (`const CMT` in `site/index.html`); comments show after Lubèrth checks them.
+- **Hall of Fame**: https://github.com/ldijkman/Tasmota-android-test/discussions/3 (people who got the chart working). Discussions and Issues are linked in the menus.
+- **Live chart** (`#temp-history`): reads Lubèrth's published CSV, shows only "Living room" rows. Gestures: two fingers drag/pinch, mouse drag/wheel, double tap = now, ⓘ pop-up (closed by default on the website), a label per line at the cursor that stays after letting go. Under it: screenshot strip, the "Do not try to set it up on a phone: it's Hell 😈" line, and a bordered box explaining the Google Sheet with the big amber PC-guide button.
+- **Thermostat kit** (`#thermostat-kit`): Shelly 1 Gen3 (potential-free contact), Plus Add-on, DS18B20, robbshop.nl links; the firmware note (update 1.4 → 2.x) above "Share this thermostat".
+- **Nerd stuff**: Add-on drawings (NTC on VREF+R1 OUT bridged to ANALOG IN; DHT22; "do not connect a DHT22 and DS18B20s at the same time"; no I2C so no BME280 — Tasmota on an ESP can) and the Shelly Add-on manual swipe strip.
+- **Latest app changes**: dialog `#chg` on the website, newest date first.
+- Text on the site can say "Claude says it takes about 3 minutes… What the F…. 🤯" and "My woodstove f*cks up the data 😅": Lubèrth's humour, keep it.
+
+## PC guide (`site/chart-setup.html`)
+
+- Steps 1–6 with Lubèrth's PC screenshots (`img/setup-*.jpg`, private parts blurred), the 2-min video at the top (big ▶ overlay, tap to play), a green "a bit different from the video" box.
+- **Paste boxes** in steps 2 and 3 (amber border, heartbeat while empty, ✓ green / ✗ red with the reason; `/formResponse` is fixed to `/viewform`). Step 4 shows ✅/⬜ and, when both are OK, ✉️ Email, 💬 WhatsApp, 📋 Copy with a ready message. Links never leave the browser except through those buttons.
+- "Make my copy" button has a heartbeat animation (off with reduced motion).
+
+## Live demo details
+
+- An **Info** button (green) opens the demo explanation (links to the app, the website, videos, Why free?, Reset demo); **Share this demo** (amber) under it.
+- Share buttons on the Heating, History and Schedules screens.
+- `demoCsv()` makes 3 days of fake readings for History.
+
+## App features to keep in mind
+
+- Thermostat script on the Shelly: name **"Thermostat (Scan & Control)"** (`TH_NAME`, `TH_VERSION = 6`). Log script: **"Temperature log (Scan & Control)"** (`LOG_NAME`, `LOG_VER`; older log scripts are updated by the app when History opens). Both need "run on startup" on.
+- 🔒 **Thermostat lock** (on by default, per phone): tap 🔒 to unlock, 10 s without a tap locks again; locked buttons make the lock blink; off in Edit → Thermostat.
+- Warnings: "heating X min, temperature does not rise", with a beep (per phone) and Silence 1 h / Until fixed.
+- 📈 **History**:
+  - range buttons, remembered; loads only that period, loads more on demand
+  - ◀ ▶ Now, swipe, two-finger drag, pinch
+  - labels per line and a time box; ⓘ pop-up
+  - "Rows in the Sheet from" chips: grouped per Shelly, active one amber ✓, foldable
+  - "Use the same Sheet as …" for a second Shelly
+  - "🖥️ Easier on a PC" box linking the guide
+- Deep links: `tasmotascan://history` etc., or `open.html#history`.
+- Ideas not done yet: see `TODO.md` (e.g. warning when the app is closed, a 24 h buffer on the Shelly, a one-tap link that fills both Google links in the app).
+
+## Lubèrth's own setup
+
+- Google Sheet "Shelly thermostat log" with Living room (`…043f98`) and Garage (`…1ae708`) rows; the Garage was called "Thermostaat" before.
+- He works on the website a lot from his phone; screenshots come as `NN.jpg` or `Screenshot_…`.
+- Facebook: https://m.facebook.com/luberth.dijkman/ · YouTube videos are uploaded by him (Claude writes title + description).
+- His Claude usage runs out before the end of the week: keep answers short, and suggest a new chat for a new topic.
+
 ## Hardware Lubèrth uses
 
 - Shelly 1 Gen3 + Shelly Plus Add-on + DS18B20 (the "30 euro thermostat"); a wood stove often makes the readings odd.
