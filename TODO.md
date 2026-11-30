@@ -48,7 +48,8 @@ Ideas we talked about and want to build later. Nothing here is in the app yet.
 - C: the Shelly script itself sends a push (ntfy.sh, Pushover or Telegram) when the alarm starts; works with the phone off,
   but needs internet and a topic/token set in Edit (KVS e.g. `th_push`).
 
-## History: download only the period on screen (when the Sheet gets big)
+## History: download only the period on screen
+DONE in the app (not yet released): the last range is remembered and only that period is loaded (gviz link: Google sends only those rows; published CSV: app keeps only the period). ◀ past the start, zooming out or a bigger range loads everything once. (when the Sheet gets big)
 - Now the app and the website download the whole CSV every time: about 80 KB a week, 350 KB a month, 4 MB a year (144 rows a day).
 - Google can filter the Sheet itself (Sheet shared "Anyone with the link", gviz):
   `https://docs.google.com/spreadsheets/d/<id>/gviz/tq?tqx=out:csv&gid=<gid>&tq=select * where A >= datetime '2026-10-30 00:00:00'`
