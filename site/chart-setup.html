@@ -49,8 +49,8 @@
   .rsh svg g{fill:#111}
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:12px}
   .rmenu{position:fixed;right:16px;top:80px;width:52px;height:52px;border-radius:50%;border:2px solid var(--amber);background:var(--bg);color:var(--amber);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45);z-index:9}
-  .mpanel{position:fixed;right:16px;top:144px;z-index:9;background:var(--card);border:1.5px solid var(--amber);border-radius:16px;padding:8px;min-width:250px;box-shadow:0 8px 28px rgba(0,0,0,.55)}
-  .mpanel a{display:block;padding:11px 14px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600}
+  .mpanel{position:fixed;right:16px;top:144px;z-index:9;background:var(--card);border:1.5px solid var(--amber);border-radius:16px;padding:6px;min-width:240px;max-height:calc(100vh - 160px);max-height:calc(100dvh - 160px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-shadow:0 8px 28px rgba(0,0,0,.55)}
+  .mpanel a{display:block;padding:8px 14px;font-size:.95rem;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600}
   .mpanel a:hover,.mpanel a:focus{background:#0b1120;color:var(--amber)}
 </style>
 </head>
