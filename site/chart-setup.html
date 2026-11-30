@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temperature chart: set up the Google links on a PC · Shelly & Tasmota Scan & Control</title>
+<meta name="description" content="Step by step, on a PC: make your own copy of the Google Sheet, copy the two links, and paste them in the app. About 3 minutes.">
+<meta property="og:title" content="Temperature chart: set up the Google links on a PC">
+<meta property="og:description" content="Step by step: your own Google Sheet, two links, paste them in the app. About 3 minutes.">
+<meta property="og:image" content="https://ldijkman.github.io/Tasmota-android-test/img/og-history-demo.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://ldijkman.github.io/Tasmota-android-test/chart-setup.html">
+<style>
+  :root{--bg:#0e1525;--card:#151f36;--line:#2a3757;--ink:#ecebe6;--muted:#a3abbd;--amber:#f0a630;--green:#3ddc84}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:860px;margin:0 auto;padding:28px 20px 60px}
+  a{color:var(--amber)}
+  h1{font-size:2rem;line-height:1.2;margin:8px 0 6px}
+  .lead{color:var(--muted);margin:0 0 26px}
+  .need{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:28px}
+  .need b{color:var(--amber)}
+  ol.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+  ol.steps>li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px 22px 74px;margin:0 0 18px;position:relative}
+  ol.steps>li::before{content:counter(s);position:absolute;left:20px;top:18px;width:38px;height:38px;border-radius:50%;background:var(--amber);color:#111;font-weight:800;display:grid;place-items:center}
+  h2{font-size:1.25rem;margin:2px 0 8px}
+  .path{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+  .path span{background:#0b1120;border:1.5px solid var(--line);border-radius:9px;padding:4px 12px;font-weight:700;font-size:.95rem}
+  .path i{color:var(--amber);font-style:normal;font-weight:800}
+  .btn{display:inline-block;margin:10px 0 4px;padding:13px 20px;border-radius:14px;background:var(--amber);color:#111;font-weight:800;text-decoration:none}
+  .tip{color:var(--muted);font-size:.92rem;margin:8px 0 0}
+  .ok{color:var(--green);font-weight:700}
+  code{background:#0b1120;border:1px solid var(--line);border-radius:7px;padding:1px 7px;font-size:.86rem;white-space:nowrap}
+  figure{margin:14px 0 4px}
+  figure img{display:block;width:100%;border-radius:12px;border:1px solid var(--line);background:#fff}
+  figcaption{color:var(--muted);font-size:.85rem;margin-top:6px}
+  .send{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}
+  .send div{background:#0b1120;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.92rem}
+  .foot{text-align:center;color:var(--muted);margin-top:30px}
+  @media (max-width:560px){ol.steps>li{padding:62px 16px 18px}ol.steps>li::before{left:16px;top:14px}h1{font-size:1.6rem}}
+</style>
+</head>
+<body>
+<main>
+  <p><a href="./#temp-history">← Back to the website</a></p>
+  <h1>📈 Temperature chart: the Google links, on a PC</h1>
+  <p class="lead">On a phone, switching between Sheets, Forms and the app is fiddly. On a PC it takes about 3 minutes: you make your own copy of the Sheet, copy two links, and paste them in the app.</p>
+
+  <div class="need">You need: a PC with Chrome (or another browser), <b>signed in to your Google account</b>, and the app on your phone with a Shelly + Add-on + DS18B20.</div>
+
+  <ol class="steps">
+    <li>
+      <h2>Make your own copy of the Sheet</h2>
+      <p>Click the button. Google asks “Copy document?”: click <b>Make a copy</b>. The copy comes <b>with its own Form</b>: that's where the Shelly will send its readings.</p>
+      <a class="btn" href="https://docs.google.com/spreadsheets/d/1HCsWZXrQn0fVuhQW6h_RPt0pYqiIyfdxY6s1mQtsV7g/copy" target="_blank" rel="noopener">Make my copy</a>
+      <p class="tip">The copy is yours: nobody else can see it, not even me.</p>
+    </li>
+    <li>
+      <h2>Link 1: the Form link</h2>
+      <p>In your copy of the Sheet, open the menu:</p>
+      <div class="path"><span>Form</span><i>▸</i><span>Go to live form</span></div>
+      <p>A new tab opens with the form. Copy the address from the address bar. It ends in <code>/viewform</code>.</p>
+      <p class="tip">No “Form” menu? Reload the Sheet once (F5); Google adds it after a few seconds.</p>
+    </li>
+    <li>
+      <h2>Link 2: the chart (CSV) link</h2>
+      <p>Back in the Sheet, open:</p>
+      <div class="path"><span>File</span><i>▸</i><span>Share</span><i>▸</i><span>Publish to web</span></div>
+      <p>In the window, choose:</p>
+      <div class="path"><span>Form Responses 1</span><span>Comma-separated values (.csv)</span><i>▸</i><span>Publish</span></div>
+      <p>Click <b>OK</b> when Google asks if you're sure, then copy the link it shows. It ends in <code>output=csv</code>.</p>
+      <p class="tip">Published means: anyone with this long link can read the temperatures. Nobody can change anything.</p>
+    </li>
+    <li>
+      <h2>Get both links to your phone</h2>
+      <p>Pick whatever is easiest for you:</p>
+      <div class="send">
+        <div>✉️ <b>Email</b> both links to yourself.</div>
+        <div>💬 <b>WhatsApp Web</b>: send them to yourself (“Message yourself”).</div>
+        <div>📝 <b>Google Keep</b>: paste them in a note; it shows up on your phone.</div>
+      </div>
+    </li>
+    <li>
+      <h2>Paste them in the app</h2>
+      <p>On your phone, in the app: open the Shelly's <b>📈 History</b>.</p>
+      <div class="path"><span>Form link</span><i>▸</i><span>Install the log script</span></div>
+      <div class="path"><span>CSV link</span><i>▸</i><span>Show the chart</span></div>
+      <p>The app puts the log script on the Shelly. <span class="ok">Every 10 minutes</span>, on round times, a row arrives in your Sheet.</p>
+      <p class="tip">The first chart needs 2 rows, so give it 10–20 minutes. Google publishes the CSV with up to 5 minutes delay.</p>
+    </li>
+    <li>
+      <h2>A second Shelly? One tap</h2>
+      <p>Open 📈 History on the second Shelly: the app offers <b>“Use the same Sheet as …”</b>. One tap, no links. Each chart shows only its own Shelly.</p>
+    </li>
+  </ol>
+
+  <p class="foot">🏆 Made it? You belong in the <a href="https://github.com/ldijkman/Tasmota-android-test/discussions/3" rel="noopener">Hall of Fame</a>.<br>
+  <a href="demo/#history">📈 Try the chart in the live demo</a> · <a href="./#temp-history">My live chart</a></p>
+</main>
+</body>
+</html>
