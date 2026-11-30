@@ -620,6 +620,7 @@ T = [
 ('🖥️ Chart setup on a PC', '🖥️ Konfiguracja wykresu na komputerze'),
 ('Some info about the Shelly Sensor Add-on', 'Trochę informacji o Shelly Sensor Add-on'),
 ('<b>Chart setup on a PC</b>', '<b>Konfiguracja wykresu na komputerze</b>'),
+('📖 Step-by-step guide with screenshots', '📖 Krok po kroku, ze zrzutami ekranu'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

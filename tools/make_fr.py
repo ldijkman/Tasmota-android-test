@@ -479,6 +479,7 @@ T = [
 ('🖥️ Chart setup on a PC', '🖥️ Configurer le graphique sur PC'),
 ('Some info about the Shelly Sensor Add-on', 'Quelques infos sur le Shelly Sensor Add-on'),
 ('<b>Chart setup on a PC</b>', '<b>Configurer le graphique sur PC</b>'),
+('📖 Step-by-step guide with screenshots', '📖 Étape par étape, avec captures d’écran'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

@@ -619,6 +619,7 @@ T = [
 ('🖥️ Chart setup on a PC', '🖥️ Configurar el gráfico en un PC'),
 ('Some info about the Shelly Sensor Add-on', 'Algo de información sobre el Shelly Sensor Add-on'),
 ('<b>Chart setup on a PC</b>', '<b>Configurar el gráfico en un PC</b>'),
+('📖 Step-by-step guide with screenshots', '📖 Paso a paso, con capturas de pantalla'),
 ]
 
 
