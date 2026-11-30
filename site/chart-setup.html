@@ -7,8 +7,12 @@
 <meta name="description" content="Step by step, on a PC: make your own copy of the Google Sheet, copy the two links, and paste them in the app. About 3 minutes.">
 <meta property="og:title" content="Temperature chart: set up the Google links on a PC">
 <meta property="og:description" content="Step by step: your own Google Sheet, two links, paste them in the app. About 3 minutes.">
-<meta property="og:image" content="https://ldijkman.github.io/Tasmota-android-test/img/og-history-demo.jpg">
+<meta property="og:image" content="https://ldijkman.github.io/Tasmota-android-test/img/og-chart-setup.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://ldijkman.github.io/Tasmota-android-test/chart-setup.html">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ldijkman.github.io/Tasmota-android-test/img/og-chart-setup.jpg">
 <link rel="canonical" href="https://ldijkman.github.io/Tasmota-android-test/chart-setup.html">
 <style>
   :root{--bg:#0e1525;--card:#151f36;--line:#2a3757;--ink:#ecebe6;--muted:#a3abbd;--amber:#f0a630;--green:#3ddc84}
@@ -104,7 +108,12 @@
 <script>
 document.getElementById('share').onclick = () => {
   const url = 'https://ldijkman.github.io/Tasmota-android-test/chart-setup.html', title = 'Temperature chart: the Google links, step by step on a PC';
-  if (navigator.share){ navigator.share({title, text: 'Set up the temperature chart of the free Shelly & Tasmota app in about 3 minutes:', url}).catch(() => {}); return; }
+  const text = 'Set up the temperature chart of the free Shelly & Tasmota app in about 3 minutes:';
+  if (navigator.share){ (async () => {
+    try { const r = await fetch('img/og-chart-setup.jpg'), f = new File([await r.blob()], 'chart-setup-on-a-pc.jpg', {type: 'image/jpeg'});   // with the picture, if the phone can share files
+      if (navigator.canShare && navigator.canShare({files: [f]})){ await navigator.share({title, text: text + ' ' + url, files: [f]}); return; } }
+    catch(e){ if (e && e.name === 'AbortError') return; }
+    navigator.share({title, text, url}).catch(() => {}); })(); return; }
   const t = () => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = 'Link copied'; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); };
   (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(t, () => prompt('Copy this link:', url));
 };
