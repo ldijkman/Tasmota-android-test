@@ -615,6 +615,7 @@ T = [
 ('🤏 Pinch: zoom in or out. Mouse: drag and scroll wheel.', '🤏 Uszczypnij: powiększ lub pomniejsz. Mysz: przeciąganie i kółko.'),
 ('👆👆 Double tap: back to now.', '👆👆 Podwójne dotknięcie: powrót do teraz.'),
 ('Tap anywhere to close.', 'Dotknij gdziekolwiek, aby zamknąć.'),
+('Version 27.21: touch the chart and every line gets its own label with its value, and the time on the time axis. Here 19:10: heating 🔥 to 21 °C, room 19.0 °C, sensor 2 18.3 °C.', 'Wersja 27.21: dotknij wykresu, a każda linia dostaje własną etykietę z wartością, a czas pojawia się na osi czasu. Tu 19:10: grzanie 🔥 do 21 °C, pokój 19.0 °C, czujnik 2 18.3 °C.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

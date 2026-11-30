@@ -636,6 +636,7 @@ T = [
 ('🤏 Pinch: zoom in or out. Mouse: drag and scroll wheel.', '🤏 Knijpen: in- of uitzoomen. Muis: slepen en scrollwiel.'),
 ('👆👆 Double tap: back to now.', '👆👆 Dubbeltik: terug naar nu.'),
 ('Tap anywhere to close.', 'Tik ergens om te sluiten.'),
+('Version 27.21: touch the chart and every line gets its own label with its value, and the time on the time axis. Here 19:10: heating 🔥 to 21 °C, room 19.0 °C, sensor 2 18.3 °C.', 'Versie 27.21: raak de grafiek aan en elke lijn krijgt een eigen label met zijn waarde, en de tijd op de tijdas. Hier 19:10: verwarmen 🔥 naar 21 °C, kamer 19.0 °C, sensor 2 18.3 °C.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
