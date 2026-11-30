@@ -65,6 +65,10 @@
   #why{padding:18px 20px 14px;border:1.5px solid var(--amber);border-radius:16px;background:#0e1525;color:var(--ink);width:min(92vw,460px);max-width:92vw;line-height:1.5}
   #why::backdrop{background:rgba(0,0,0,.75)}#why h3{margin:0 0 8px;color:var(--amber);font-size:1.25rem}#why h4{margin:14px 0 4px;color:var(--amber);font-size:1rem}#why p{margin:0;font-size:.95rem}
   #why .gdc-x{position:absolute;right:10px;top:8px;border:0;background:none;color:var(--ink);font-size:1.2rem;cursor:pointer}#why .why-cof,#why .why-yt,#why .why-sig{margin-top:14px}#why .why-sig{text-align:right;font-style:italic;color:var(--amber)}
+  .beat{animation:beat 1.6s ease-in-out infinite;transform-origin:center}
+  @keyframes beat{0%,60%,100%{transform:scale(1)}15%{transform:scale(1.07)}30%{transform:scale(.98)}45%{transform:scale(1.05)}}
+  .beat:hover,.beat:focus{animation-play-state:paused}
+  @media (prefers-reduced-motion:reduce){.beat{animation:none}}
 </style>
 </head>
 <body>
@@ -82,7 +86,7 @@
     <li>
       <h2>Make your own copy of the Sheet</h2>
       <p>Click the button. Google asks “Copy document?”: click <b>Make a copy</b>. The copy comes <b>with its own Form</b>: that's where the Shelly will send its readings.</p>
-      <a class="btn" href="https://docs.google.com/spreadsheets/d/1HCsWZXrQn0fVuhQW6h_RPt0pYqiIyfdxY6s1mQtsV7g/copy" target="_blank" rel="noopener">Make my copy</a>
+      <a class="btn beat" href="https://docs.google.com/spreadsheets/d/1HCsWZXrQn0fVuhQW6h_RPt0pYqiIyfdxY6s1mQtsV7g/copy" target="_blank" rel="noopener">Make my copy</a>
       <figure><img src="img/setup-1-copy.jpg" alt="Google Sheets asks: Copy document? Would you like to make a copy of Shelly thermostat log (data)? Button: Make a copy." width="1024" height="360" loading="lazy"><figcaption>Click the blue <b>Make a copy</b> button.</figcaption></figure>
       <figure><img src="img/setup-1b-your-copy.jpg" alt="Your copy opens: Copy of Shelly thermostat log (data), with the tab Form Responses 1 at the bottom." width="1024" height="319" loading="lazy"><figcaption>Your copy opens: “Copy of Shelly thermostat log (data)”, with the purple tab <b>Form Responses 1</b> at the bottom.</figcaption></figure>
       <p class="tip">The copy is yours: nobody else can see it, not even me.</p>
