@@ -34,3 +34,4 @@ The demo links work for other screens too, so you can also share these:
 * [Live chart demo](https://ldijkman.github.io/Tasmota-android-test/demo/#history): the History chart in the browser demo, no app or Google account needed.
 * [My live living-room chart on the website](https://ldijkman.github.io/Tasmota-android-test/#temp-history): real readings from my own Shelly, every 10 minutes.
 * [Hall of Fame](https://github.com/ldijkman/Tasmota-android-test/discussions/3): for everyone who made it through the setup. 🏆
+- Chart setup on a PC (step by step): https://ldijkman.github.io/Tasmota-android-test/chart-setup.html
