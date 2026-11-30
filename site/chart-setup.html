@@ -48,6 +48,10 @@
   .rsh{position:fixed;right:16px;top:16px;width:52px;height:52px;border-radius:50%;border:0;background:var(--amber);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45);z-index:9}
   .rsh svg g{fill:#111}
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:12px}
+  .rmenu{position:fixed;right:16px;top:80px;width:52px;height:52px;border-radius:50%;border:2px solid var(--amber);background:var(--bg);color:var(--amber);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45);z-index:9}
+  .mpanel{position:fixed;right:16px;top:144px;z-index:9;background:var(--card);border:1.5px solid var(--amber);border-radius:16px;padding:8px;min-width:250px;box-shadow:0 8px 28px rgba(0,0,0,.55)}
+  .mpanel a{display:block;padding:11px 14px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600}
+  .mpanel a:hover,.mpanel a:focus{background:#0b1120;color:var(--amber)}
 </style>
 </head>
 <body>
@@ -121,6 +125,24 @@
   <a href="./#temp-history">🌡️ My live chart</a></p>
 </main>
 <button class="rsh" id="share" type="button" aria-label="Share this guide"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><g><path d="M18 16.1c-.8 0-1.5.3-2 .8l-7.1-4.2c.1-.2.1-.5.1-.7s0-.5-.1-.7L16 7.2c.5.5 1.2.8 2 .8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7L8 9.8C7.5 9.3 6.8 9 6 9c-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.3-2.9-2.9-2.9z"/></g></svg></button>
+<button class="rmenu" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menuPanel"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+<nav class="mpanel" id="menuPanel" hidden>
+  <a href="./">🏠 Website</a>
+  <a href="https://github.com/ldijkman/Tasmota-android-test/releases/latest">📲 Download the app</a>
+  <a href="demo/">▶ Live demo</a>
+  <a href="demo/#thermostat">🔥 Live thermostat demo</a>
+  <a href="demo/#history">📈 Live chart demo</a>
+  <a href="./#temp-history">🌡️ My live chart</a>
+  <a href="./#thermostat-kit">🧰 30 euro thermostat</a>
+  <a href="./#videos">🎬 Videos</a>
+  <a href="https://github.com/ldijkman/Tasmota-android-test/discussions/3">🏆 Hall of Fame</a>
+</nav>
+<script>
+{ const b = document.getElementById('menuBtn'), p = document.getElementById('menuPanel');
+  b.onclick = e => { e.stopPropagation(); p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden)); };
+  document.addEventListener('click', e => { if (!p.hidden && !p.contains(e.target)){ p.hidden = true; b.setAttribute('aria-expanded', 'false'); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape'){ p.hidden = true; b.setAttribute('aria-expanded', 'false'); } }); }
+</script>
 <script>
 document.getElementById('share').onclick = () => {
   const url = 'https://ldijkman.github.io/Tasmota-android-test/chart-setup.html', title = 'Temperature chart: the Google links, step by step on a PC';
