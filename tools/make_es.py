@@ -621,6 +621,7 @@ T = [
 ('<b>Chart setup on a PC</b>', '<b>Configurar el gráfico en un PC</b>'),
 ('📖 Step-by-step guide with screenshots', '📖 Paso a paso, con capturas de pantalla'),
 ('📊 A Google Sheet stores your sensor readings: every 10 minutes the Shelly adds a row. Over time that gives the history the charts are made from.<br>This guide shows how to set it up:', '📊 Una Hoja de Google guarda las lecturas de tus sensores: cada 10 minutos el Shelly añade una fila. Con el tiempo eso da el historial con el que se hacen los gráficos.<br>Esta guía muestra cómo configurarlo:'),
+('Do not try to set it up on a phone: it’s Hell 😈', 'No intentes configurarlo en un móvil: es un infierno 😈'),
 ]
 
 
