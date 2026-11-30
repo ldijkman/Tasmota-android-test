@@ -640,6 +640,7 @@ T = [
 ('🖥️ Easier on a PC: the Google links, step by step', '🖥️ Makkelijker op een pc: de Google-links, stap voor stap'),
 ('🖥️ Chart setup on a PC', '🖥️ Grafiek instellen op een pc'),
 ('Some info about the Shelly Sensor Add-on', 'Wat info over de Shelly Sensor Add-on'),
+('<b>Chart setup on a PC</b>', '<b>Grafiek instellen op een pc</b>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

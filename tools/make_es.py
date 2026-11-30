@@ -618,6 +618,7 @@ T = [
 ('🖥️ Easier on a PC: the Google links, step by step', '🖥️ Más fácil en un PC: los enlaces de Google, paso a paso'),
 ('🖥️ Chart setup on a PC', '🖥️ Configurar el gráfico en un PC'),
 ('Some info about the Shelly Sensor Add-on', 'Algo de información sobre el Shelly Sensor Add-on'),
+('<b>Chart setup on a PC</b>', '<b>Configurar el gráfico en un PC</b>'),
 ]
 
 
