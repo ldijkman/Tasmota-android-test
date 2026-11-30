@@ -252,6 +252,7 @@
   .hv-msg{font-size:.88rem;margin-top:6px;min-height:1.2em}
   .hv-rng{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}.hv-rng button,.hv-leg button{font:inherit;font-size:.85rem;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:none;color:inherit}
   .hv-rng button.on{border-color:var(--on);color:var(--on);font-weight:600}
+.th-lock{float:right;margin:-4px -4px 0 8px;width:36px;height:36px;border-radius:50%;border:1.5px solid #f0a830;background:transparent;font-size:17px;line-height:1;display:inline-grid;place-items:center;cursor:pointer;padding:0}.thv-n .th-lock{float:right}span.th-lock{position:absolute;top:10px;right:10px;float:none;margin:0;z-index:2}.th-locked :is(.th-line .th-m,.th-line .th-b,.th-line .th-sw,.thv .pm,.thv .thv-chip,.thv .lvb,.thv .thv-sw,[data-thl],[data-th],[data-thw],[data-thm],.t-thb){opacity:.45}.th-unl{margin-left:10px;padding:6px 12px;border-radius:10px;border:1.5px solid #f0a830;background:transparent;color:#f0a830;font:inherit;font-weight:700}
   .hv-info{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:50%;border:1.5px solid #f0a830;background:var(--card);color:#f0a830;font:700 italic 17px/1 Georgia,serif;z-index:3;padding:0}.hv-pop{position:absolute;inset:8px 8px auto 8px;z-index:4;background:var(--card);border:1.5px solid #f0a830;border-radius:14px;padding:12px 14px;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.45)}.hv-pop p{margin:5px 0}.hv-pop .hv-pop-x{opacity:.65;font-size:13px;margin-top:8px}
   .hv-box{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:8px 6px 4px}.hv-box svg{display:block;width:100%;height:280px;touch-action:pan-y}
   .hv-tip{position:absolute;top:6px;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:.82rem;white-space:nowrap;transform:translateX(-50%);line-height:1.5}
@@ -4031,6 +4032,27 @@ function thAlarm(T){
 const thMargin = T => (T && +T.margin) || 0.3;
 // ---- waarschuwingsgeluid: zolang er een thermostaat-waarschuwing is "piep piep" elke 30 s (alleen als de app open is) ----
 const thBeepOn = () => localStorage.getItem('tas_thbeep') !== '0';
+// 🔒 thermostat lock (on by default, per phone): controls only work after tapping 🔒; 10 s without a tap locks again
+const thLockOn = () => localStorage.getItem('tas_thlock') !== '0';
+let thOpenUntil = 0;
+const thLocked = () => thLockOn() && Date.now() > thOpenUntil;
+const TH_CTRL = '.th-line .th-m, .th-line .th-b, .th-line .th-sw, .thv .pm, .thv .thv-chip, .thv .lvb, .thv .thv-sw, [data-thl], [data-th], [data-thw], [data-thm], .t-thb';
+function thLockShow(){ const L = thLocked();
+  document.body.classList.toggle('th-locked', L);
+  document.querySelectorAll('[data-thlock]').forEach(b => { b.textContent = L ? '🔒' : '🔓'; b.hidden = !thLockOn(); b.setAttribute('aria-label', L ? 'Unlock the thermostat' : 'Lock the thermostat'); }); }
+function thUnlock(){ thOpenUntil = Date.now() + 10000; thLockShow(); }
+setInterval(() => { if (thLockOn() && thOpenUntil && Date.now() > thOpenUntil){ thOpenUntil = 0; thLockShow(); } }, 1000);
+['pointerdown', 'click'].forEach(ev => document.addEventListener(ev, e => {
+  const lk = e.target.closest('[data-thlock]');
+  if (lk){ e.preventDefault(); e.stopImmediatePropagation(); if (ev === 'click'){ if (thLocked()) thUnlock(); else { thOpenUntil = 0; thLockShow(); } } return; }
+  if (!e.target.closest(TH_CTRL)) return;
+  if (thLocked()){ e.preventDefault(); e.stopImmediatePropagation();
+    if (ev === 'click') showToast('🔒 The thermostat is locked. <button type="button" class="th-unl" onclick="thUnlock();document.getElementById(\'toast\').classList.remove(\'show\')">🔓 Unlock</button>', 4000); }
+  else if (thLockOn()) thOpenUntil = Date.now() + 10000;   // every tap keeps it open another 10 s
+}, true));
+new MutationObserver(() => { if (document.querySelector('[data-thlock]:not([data-lk-done])')){ document.querySelectorAll('[data-thlock]').forEach(b => b.dataset.lkDone = 1); thLockShow(); } })
+  .observe(document.documentElement, {childList: true, subtree: true});
+
 const thSil = JSON.parse(localStorage.getItem('tas_thsil') || '{}');   // ip -> tot wanneer stil (ms), of -1 = tot de waarschuwing weg is
 const thSilSave = () => localStorage.setItem('tas_thsil', JSON.stringify(thSil));
 function thSilence(ip, until){ thSil[ip] = until; thSilSave(); thRedraw(); showToast(until === -1 ? 'Warning sound off until the warning is gone' : 'Warning sound off for 1 hour', 3000); }
@@ -4078,7 +4100,7 @@ function renderThermo(){
     if (T.err) return `<div class="thv"><div class="thv-n">${name}</div><div class="thv-s" style="color:var(--err)">⚠ Thermostat script is not answering</div></div>`;
     const off = T.mode === 'off', heat = T.heating && !off, eco = T.level === 'eco', nx = nextLabel(ip);
     return `<div class="thv${heat && !T.test ? (thCool(T) ? ' cool' : ' heat') : ''}${off ? ' off' : ''}">
-      <div class="thv-n">${name}${T.test ? ' <i class="th-test">test</i>' : ''}</div>
+      <div class="thv-n">${name}${T.test ? ' <i class="th-test">test</i>' : ''}<button type="button" class="th-lock" data-thlock aria-label="Unlock the thermostat">🔒</button></div>
       <div class="thv-s">${off ? 'Thermostat off – no ' + thW(T) : thSt(T, heat, true)}${nx && !off ? ' · ' + esc(nx) : ''}</div>
       ${thAlarm(T) ? `<div class="th-alarm">${thAlarm(T)}${thBeepOn() ? thSilBtns(ip) : ''}</div>` : ''}
       <div class="thv-big thv-dim"><div class="thv-tw"><div class="thv-lbl">Actual Temp.</div><b>${T.temp != null ? (+T.temp).toFixed(1) : '–'}</b><span>°C</span></div>${heat ? `<span class="thv-fl${T.test ? ' test' : ''}" aria-label="${thSt(T, true)}">${thFx(T)}</span>` : `<span class="thv-fl thv-nofl" aria-hidden="true">${thFx(T)}</span>`}</div>
@@ -4457,6 +4479,7 @@ function thermoLine(ip){
   const sub = thAlarm(T) ? thAlarm(T) : old ? 'update the script in Edit' : off ? 'thermostat off – no ' + thW(T) : heat && !T.test ? thSt(T, heat) + ' · watchdog OK' : thSt(T, heat);
   const eco = T.level === 'eco';
   return `<div class="th-line${heat && !T.test ? (thCool(T) ? ' cool' : ' heat') : ''}${off ? ' off' : ''}" onclick="event.stopPropagation()">
+    <button type="button" class="th-lock" data-thlock aria-label="Unlock the thermostat">🔒</button>
     <span class="th-t th-dim">${heat ? thFx(T) : '🌡️'} ${T.temp != null ? (+T.temp).toFixed(1) : '–'} °C → <b>${(+T.set).toFixed(1)} °C</b>${T.test ? '<i class="th-test">test</i>' : ''}</span>
     <span class="th-sub${thAlarm(T) ? ' th-sub-al' : ''}">${sub}${thAlarm(T) && thBeepOn() ? ' ' + thSilBtns(ip, true) : ''}</span>
     ${T.level ? `<span class="th-btns th-dim"><button class="th-m${!eco ? ' on' : ''}" onclick="event.stopPropagation();thLevel('${ip}','comfort')">☀️ Comfort</button><button class="th-m${eco ? ' on' : ''}" onclick="event.stopPropagation();thLevel('${ip}','eco')">🌙 Eco</button></span>` : ''}
@@ -4468,7 +4491,7 @@ const thWideOk = d => { const T = devThermo[d.ip]; return !!(thermoOf(d.ip) && T
 function thWide(ip){
   const T = devThermo[ip], off = T.mode === 'off', heat = T.heating && !off, eco = T.level === 'eco';
   const sub = thAlarm(T) ? thAlarm(T) : off ? 'Thermostat off – no ' + thW(T) : (eco ? 'Eco' : 'Comfort') + ' · ' + (heat && !T.test ? thSt(T, heat) + ' · watchdog OK' : thSt(T, heat));
-  return `<span class="w-big w-dim"><b>${T.temp != null ? (+T.temp).toFixed(1) : '–'}</b><span class="u">°C</span><span class="ar">→</span><span class="tg">${off ? 'off' : (eco ? '🌙 ' : '☀️ ') + (+T.set).toFixed(1) + ' °C'}</span>${heat ? `<span class="w-fl${T.test ? ' test' : ''}">${thFx(T)}</span>` : ''}</span>
+  return `<span class="th-lock" data-thlock role="button" aria-label="Unlock the thermostat">🔒</span><span class="w-big w-dim"><b>${T.temp != null ? (+T.temp).toFixed(1) : '–'}</b><span class="u">°C</span><span class="ar">→</span><span class="tg">${off ? 'off' : (eco ? '🌙 ' : '☀️ ') + (+T.set).toFixed(1) + ' °C'}</span>${heat ? `<span class="w-fl${T.test ? ' test' : ''}">${thFx(T)}</span>` : ''}</span>
     <span class="w-sub${thAlarm(T) ? ' w-alarm' : ''}">${sub}${thAlarm(T) && thBeepOn() ? ' ' + thSilBtns(ip, true) : ''}</span>
     ${T.level ? `<span class="w-row w-dim"><span class="wb${!eco ? ' on' : ''}" data-thl="comfort" role="button">☀️ Comfort</span><span class="wb${eco ? ' on' : ''}" data-thl="eco" role="button">🌙 Eco</span></span>` : ''}
     <span class="w-row3 w-dim"><span class="wb pm" data-th="-0.1" data-hold="${ip}|t-" role="button" aria-label="Lower">−</span><span class="wb val" data-thw="1" role="button" aria-label="Set the temperature with a wheel">${(+T.set).toFixed(1)} °C</span><span class="wb pm" data-th="0.1" data-hold="${ip}|t+" role="button" aria-label="Higher">+</span></span>
@@ -4509,6 +4532,10 @@ function thEdit(ip, sh){
   kindEl.onchange = () => { if (!script) return; const k = kindEl.value; kindShow(k);
     thSetting(h, script.id, {th_kind: k}).then(() => { say(k === 'cool' ? 'Now cooling (airco): on when too warm.' : 'Now heating: on when too cold.'); fetchThermo(ip).then(renderDevs); showState(); })
       .catch(() => say('Could not set the mode.', true)); };
+  const lockEl = document.getElementById('edThLock');
+  if (lockEl){ const ls = v => { lockEl.classList.toggle('on', v); lockEl.setAttribute('aria-checked', String(v)); }; ls(thLockOn());
+    lockEl.onclick = () => { const v = !thLockOn(); localStorage.setItem('tas_thlock', v ? '1' : '0'); ls(v); thLockShow();
+      say(v ? 'Lock on (this phone): tap 🔒 before changing the thermostat; it locks again after 10 s.' : 'Lock off (this phone).'); }; }
   const beepEl = document.getElementById('edThBeep');
   const beepShow = v => { beepEl.classList.toggle('on', v); beepEl.setAttribute('aria-checked', String(v)); };
   beepShow(thBeepOn());
@@ -4661,6 +4688,7 @@ function editDev(ip){
         <div class="hint" id="edThMgHint" style="margin:2px 2px 6px">Heats below target − 0.3, stops above target + 0.3. Smaller = steadier, but the boiler switches more often.</div>
         <div class="detrow"><span>Sensor</span><select class="sel" id="edThSen" style="max-width:62%"></select></div>
         <div class="detrow"><span id="edThStuckL">Warn if not getting warmer <span style="opacity:.7">(heating, but the room does not rise 0.2 °C)</span></span><select class="sel" id="edThStuck" style="max-width:38%"><option value="0">Off</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="90">90 min</option><option value="120">2 h</option></select></div>
+        <div class="detrow"><span>Lock 🔒 <span style="opacity:.7">(tap 🔒 to change; locks again after 10 s)</span></span><button type="button" class="tgl" id="edThLock" role="switch" aria-checked="true" aria-label="Thermostat lock"><span></span></button></div>
         <div class="detrow"><span>Warning sound <span style="opacity:.7">(beep beep every 30 s while the app is open)</span></span><button type="button" class="tgl" id="edThBeep" role="switch" aria-checked="true" aria-label="Warning sound"><span></span></button></div>
         <div class="detrow"><span>Test mode <span style="opacity:.7">(only the log, the relay never switches)</span></span><button type="button" class="tgl" id="edThTest" role="switch" aria-checked="false" aria-label="Test mode"><span></span></button></div>
         <div class="detrow"><span id="edThState"></span><button type="button" class="b-tog edbtn" id="edThLog" style="flex:none;width:auto;padding:8px 16px">Open log</button></div>
