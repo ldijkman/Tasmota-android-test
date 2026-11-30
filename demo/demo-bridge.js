@@ -454,7 +454,8 @@
       '<a href="https://github.com/ldijkman/Tasmota-android-test/discussions/3">🏆 Hall of Fame</a>' +
       '<a href="../#cmt">💬 Comments</a>' +
       '<a href="https://github.com/ldijkman/Tasmota-android-test/discussions">🗣️ Discussions</a>' +
-      '<a href="https://github.com/ldijkman/Tasmota-android-test/issues">🐞 Issues</a></nav>');
+      '<a href="https://github.com/ldijkman/Tasmota-android-test/issues">🐞 Issues</a>' +
+      '<a href="#" onclick="event.preventDefault();document.getElementById(\'dmPan\').hidden=true;demoWhy()">💜 Why free?</a></nav>');
     { const b = document.getElementById('dmBtn'), pn = document.getElementById('dmPan');
       b.onclick = e => { e.stopPropagation(); pn.hidden = !pn.hidden; b.setAttribute('aria-expanded', String(!pn.hidden)); };
       document.addEventListener('click', e => { if (!pn.hidden && !pn.contains(e.target)){ pn.hidden = true; b.setAttribute('aria-expanded', 'false'); } });

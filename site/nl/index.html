@@ -2128,6 +2128,7 @@ if (/Android/i.test(navigator.userAgent)) document.querySelectorAll('#fmList .op
 document.getElementById('fmChg').addEventListener('click', e => { e.preventDefault(); document.getElementById('chg').showModal(); });
 document.getElementById('footWhy').addEventListener('click', e => { e.preventDefault(); document.getElementById('why').showModal(); });
 document.getElementById('fmWhy').addEventListener('click', e => { e.preventDefault(); document.getElementById('why').showModal(); });
+if (location.hash === '#why') setTimeout(() => { const w = document.getElementById('why'); if (w && !w.open) w.showModal(); }, 300);   // link from other pages: …/#why
 (() => { const box = document.getElementById('fmShare'); if (!box) return;
   const u = location.origin + location.pathname, t = box.dataset.t, U = encodeURIComponent(u), T = encodeURIComponent(t);
   const L = {wa: 'https://wa.me/?text=' + T + '%20' + U, fb: 'https://www.facebook.com/sharer/sharer.php?u=' + U,
