@@ -24,6 +24,7 @@
   .lead{color:var(--muted);margin:0 0 26px}
   .soon{background:#2a2110;border:1.5px dashed var(--amber);color:var(--amber);border-radius:14px;padding:10px 16px;margin:0 0 18px;font-weight:700}
   .vid{max-width:380px;margin:0 auto 22px}.vid video{width:100%;border-radius:16px;border:1px solid var(--line);background:#000;display:block}
+  .vwrap{position:relative}.vplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;border:0;background:var(--amber);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.55)}.vplay svg{margin-left:6px}.vplay[hidden]{display:none}
   .need{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:28px}
   .need b{color:var(--amber)}
   ol.steps{list-style:none;padding:0;margin:0;counter-reset:s}
@@ -67,7 +68,7 @@
   <h1>📈 Temperature chart: the Google links, on a PC</h1>
   <p class="lead">On a phone, switching between Sheets, Forms and the app is fiddly. On a PC it takes about 3 minutes: you make your own copy of the Sheet, copy two links, and paste them in the app.</p>
 
-  <figure class="vid"><video controls preload="none" playsinline poster="img/poster-chart-setup-full.jpg" src="chart-setup-on-a-pc.mp4"></video><figcaption>🎬 The whole setup in 2 minutes, with sound.</figcaption></figure>
+  <figure class="vid"><div class="vwrap"><video id="gv" controls preload="none" playsinline poster="img/poster-chart-setup-full.jpg" src="chart-setup-on-a-pc.mp4"></video><button type="button" class="vplay" id="gvPlay" aria-label="Play the video"><svg width="38" height="38" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="#111"/></svg></button></div><figcaption>🎬 The whole setup in 2 minutes, with sound.</figcaption></figure>
   <div class="need">You need: a PC with Chrome (or another browser), <b>signed in to your Google account</b>, and the app on your phone with a Shelly + Add-on + DS18B20.</div>
 
   <ol class="steps">
@@ -175,6 +176,13 @@
   document.getElementById('lkCopy').onclick = () => { const t = text(), b = document.getElementById('lkCopy');
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { b.textContent = '✓ Copied'; setTimeout(() => b.textContent = '📋 Copy', 1800); }, () => prompt('Copy this:', t)); };
 }
+</script>
+<script>
+{ const v = document.getElementById('gv'), b = document.getElementById('gvPlay');   // tap anywhere on the video: play / pause
+  b.onclick = () => v.play();
+  v.addEventListener('play', () => b.hidden = true); v.addEventListener('pause', () => { if (!v.ended && v.currentTime < 0.2) b.hidden = false; });
+  v.addEventListener('ended', () => b.hidden = false);
+  v.addEventListener('click', e => { if (v.paused){ e.preventDefault(); v.play(); } }); }
 </script>
 <button class="rmenu" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menuPanel"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
 <nav class="mpanel" id="menuPanel" hidden>
