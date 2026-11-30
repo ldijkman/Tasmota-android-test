@@ -62,6 +62,9 @@
   .wait{margin:16px 0 0;padding:14px 18px;border-radius:14px;background:#2a2110;border:2px solid var(--amber);color:var(--amber);font-size:1.15rem;font-weight:700;line-height:1.5}.wait b{color:#fff}
   .lkst{font-weight:700;margin:10px 0 0}
   .lkb{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.lkb .btn{margin:0;border:0;cursor:pointer;font:inherit;font-weight:800}.btn.sec{background:transparent;color:var(--amber);border:2px solid var(--amber)}
+  #why{padding:18px 20px 14px;border:1.5px solid var(--amber);border-radius:16px;background:#0e1525;color:var(--ink);width:min(92vw,460px);max-width:92vw;line-height:1.5}
+  #why::backdrop{background:rgba(0,0,0,.75)}#why h3{margin:0 0 8px;color:var(--amber);font-size:1.25rem}#why h4{margin:14px 0 4px;color:var(--amber);font-size:1rem}#why p{margin:0;font-size:.95rem}
+  #why .gdc-x{position:absolute;right:10px;top:8px;border:0;background:none;color:var(--ink);font-size:1.2rem;cursor:pointer}#why .why-cof,#why .why-yt,#why .why-sig{margin-top:14px}#why .why-sig{text-align:right;font-style:italic;color:var(--amber)}
 </style>
 </head>
 <body>
@@ -202,13 +205,28 @@
   <a href="./#cmt">💬 Comments</a>
   <a href="https://github.com/ldijkman/Tasmota-android-test/discussions">🗣️ Discussions</a>
   <a href="https://github.com/ldijkman/Tasmota-android-test/issues">🐞 Issues</a>
-  <a href="./#why">💜 Why free?</a>
+  <a href="#" id="whyLink">💜 Why free?</a>
 </nav>
+<dialog id="why" aria-labelledby="why-h" onclick="if(event.target===this)this.close()">
+  <button type="button" class="gdc-x" aria-label="Close" onclick="this.closest('dialog').close()">✕</button>
+  <h3 id="why-h">Why free?</h3>
+  <p>I made this app for my own home, for fun. I’m a handy guy with the lowest possible education, and I like home automation that just works. If it helps you too, that makes me happy.</p>
+  <h4>Why no tracking?</h4>
+  <p>The app talks to your own switches on your own Wi-Fi. No analytics: nothing about you or your home is sent anywhere. It only goes online to check GitHub for a new version, and for icon search if you use it.</p>
+  <h4>Why no account?</h4>
+  <p>There is no server to log in to. Your switches, your phone, your home.</p>
+  <h4>Why no ads?</h4>
+  <p>Ads bring tracking and clutter. The app stays small and quiet.</p>
+  <p class="why-cof">Like the app? <a href="https://paypal.me/ldijkman" target="_blank" rel="noopener">☕ Buy me a coffee</a><br><small>Never required, always appreciated.</small></p>
+  <p class="why-yt"><a href="https://youtu.be/AmGVAu9lk6I" target="_blank" rel="noopener">Money didn’t matter yesterday</a></p>
+  <p class="why-sig">Lubèrth</p>
+</dialog>
 <script>
 { const b = document.getElementById('menuBtn'), p = document.getElementById('menuPanel');
   b.onclick = e => { e.stopPropagation(); p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden)); };
   document.addEventListener('click', e => { if (!p.hidden && !p.contains(e.target)){ p.hidden = true; b.setAttribute('aria-expanded', 'false'); } });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape'){ p.hidden = true; b.setAttribute('aria-expanded', 'false'); } }); }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape'){ p.hidden = true; b.setAttribute('aria-expanded', 'false'); } });
+  document.getElementById('whyLink').onclick = e => { e.preventDefault(); p.hidden = true; document.getElementById('why').showModal(); }; }
 </script>
 <script>
 document.getElementById('share').onclick = () => {
