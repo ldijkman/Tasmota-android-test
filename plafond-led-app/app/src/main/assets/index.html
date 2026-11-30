@@ -4372,7 +4372,7 @@ function hvDraw(){
   let sx = null;
   svg.onpointermove = show; svg.onpointerdown = ev => { sx = ev.clientX; show(ev); };
   svg.onpointerup = ev => { if (sx != null && HV.hours && ev.pointerType !== 'mouse' && !HV.multi && Math.abs(ev.clientX - sx) > 60) hvShift(ev.clientX > sx ? -1 : 1); sx = null; };   // swipe: right = back in time
-  svg.onpointerleave = () => { cur.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); tip.hidden = true; if (lg){ lg.remove(); lg = null; } };
+  // letting go keeps the time line and labels where they are (until the next touch or a new period)
 }
 // 2 fingers: drag = move through time, pinch = zoom; double tap = back to now. Mouse: drag = move, wheel = zoom
 function hvWin(){ const r = HV.rows, last = r[r.length - 1].t, first = r[0].t; if (!HV.hours) return [first, last]; const t1 = HV.end == null ? last : HV.end; return [t1 - HV.hours * 3600e3, t1]; }

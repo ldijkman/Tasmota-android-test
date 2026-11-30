@@ -1568,8 +1568,8 @@ plan();</code></pre>
   <h3 id="chg-h">Neueste App-Änderungen</h3>
   <div class="chg-body">
   <p class="chg-yt"><a href="https://youtu.be/G8GUp2YWL64" target="_blank" rel="noopener" data-yt="G8GUp2YWL64">Purple Rain</a></p>
-  <h4>30 November <span>· 27.21</span></h4>
-  <ul><li>📈 History: touch the chart and every line gets its own coloured label with its value, plus the time on the time axis. And “Loading your Google Sheet…” while it loads. The same on the website’s live chart.</li></ul>
+  <h4>30 November <span>· 27.21 – 27.22</span></h4>
+  <ul><li>📈 History: let go of the chart and the time line with its labels stays where it is, so you can read it calmly.</li><li>📈 History: touch the chart and every line gets its own coloured label with its value, plus the time on the time axis. And “Loading your Google Sheet…” while it loads. The same on the website’s live chart.</li></ul>
   <h4>29 November <span>· 27.13 – 27.20</span></h4>
   <ul><li>📈 History: the how-to text moved behind an ⓘ in the corner of the chart. It opens by itself the first time. The same on the website’s live chart.</li><li>📈 History: “Rows in the Sheet from” shows one chip per Shelly, the active one in amber with ✓. Tap the line to fold it closed; the app remembers.</li><li>📈 History: the Sheet’s device column now also holds the end of the Shelly’s MAC address (e.g. “Garage 1ae708”), so renaming a Shelly keeps its whole chart.</li><li>📈 History with two Shellys in one Sheet: each chart shows only its own Shelly. Renamed a Shelly? Tap its old name under the chart to add those rows.</li><li>📈 History on a second Shelly: “Use the same Sheet as …” sets it up with one tap. No copying of links.</li><li>📈 History: two fingers drag through time, pinch to zoom (1 hour up to all), double tap goes back to now. With a mouse: drag and scroll wheel. The same on the website’s live chart and in the web demo.</li><li>“📈 Open History in the app” on the website opens the History chart straight away (with one thermostat), or the Heating screen to choose.</li><li>📈 History: go back in time. ◀ ▶ (or swipe the chart) shows the previous or next 6 h, 24 h, 7 or 30 days; Now jumps back to the latest readings. The same on the website's live chart.</li></ul>
   <h4>28 November <span>· 27.4 – 27.12</span></h4>
@@ -1851,7 +1851,7 @@ if (location.hash === '#heating-wiring') setTimeout(() => document.getElementByI
     let sx = null;
     svg.onpointermove = ev => { show(ev); tickle(); }; svg.onpointerdown = ev => { sx = ev.clientX; show(ev); };
     svg.onpointerup = ev => { if (sx != null && hours && ev.pointerType !== 'mouse' && !multi && Math.abs(ev.clientX - sx) > 60) shift(ev.clientX > sx ? -1 : 1); sx = null; };   // swipe: right = back in time
-    svg.onpointerleave = () => { cur.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); tip.hidden = true; if (lg){ lg.remove(); lg = null; } };
+    // letting go keeps the time line and labels where they are (until the next touch or a new period)
   }
   // keep wiggling over the chart for a while and it protests
   // ⓘ: how to use the chart (closed until tapped)
