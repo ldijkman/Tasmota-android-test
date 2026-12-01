@@ -648,6 +648,7 @@ T = [
 ('Linux Mint: the PC version with my own Tasmotas, next to the terminal it runs in.', 'Linux Mint: wersja na PC z moimi Tasmotami, obok terminala, w którym działa.'),
 ('The Garage thermostat (Shelly), on the PC.', 'Termostat w garażu (Shelly) na PC.'),
 ('<p class="pcv-tested">✅ Works on: Linux Mint 21.2 Cinnamon · an old Intel Core i3-4130T · 3.7 GB RAM · Python 3.10, with my own Tasmotas and the Shelly thermostat.<br>Windows: not tested yet.</p>', '<p class="pcv-tested">✅ Działa na: Linux Mint 21.2 Cinnamon · stary Intel Core i3-4130T · 3,7 GB RAM · Python 3.10, z moimi Tasmotami i termostatem Shelly.<br>Windows: jeszcze nie testowane.</p>'),
+('📈 History on the PC: the Garage chart straight from the Google Sheet.', '📈 History na PC: wykres z garażu prosto z Arkusza Google.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
