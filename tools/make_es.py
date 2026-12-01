@@ -633,6 +633,7 @@ T = [
 ('<li>If the script stops or crashes, the heating <b>turns off by itself</b> within 10 minutes.</li>', '<li>Si el script se para o se cuelga, la calefacción <b>se apaga sola</b> en menos de 10 minutos.</li>'),
 ('<li>If the temperature sensor stops giving a reading, the heating also <b>turns off</b>.</li>', '<li>Si el sensor de temperatura deja de dar lectura, la calefacción también <b>se apaga</b>.</li>'),
 ('<p><b>⚠️ Keep in mind:</b> These safety features always switch the heating <i>off</i>, never <i>on</i>. That stops overheating, but it doesn’t protect against frost. Only the frost thermostat and the boiler can do that.</p>', '<p><b>⚠️ Ten en cuenta:</b> estas seguridades siempre <i>apagan</i> la calefacción, nunca la <i>encienden</i>. Eso evita el sobrecalentamiento, pero no protege contra las heladas. Solo el termostato antiheladas y la caldera pueden hacerlo.</p>'),
+('🆕 Updated: step 3 now just shares the Sheet (Share › Copy link). Easier!', '🆕 Actualizado: el paso 3 ahora solo comparte la Hoja (Compartir › Copiar enlace). ¡Más fácil!'),
 ]
 
 
