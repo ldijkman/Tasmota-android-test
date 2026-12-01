@@ -1,5 +1,7 @@
 # Shelly & Tasmota Scan & Control: PC version
 
+New nerd item: the app on your PC (untested) https://ldijkman.github.io/Tasmota-android-test/#pc-version
+
 The same screen as the Android app, on your PC (Windows, Linux, Mac).
 A small program scans your network and talks to your Shellys and Tasmotas; the app opens in an app window of Chrome, Chromium or Edge (or your normal browser).
 
