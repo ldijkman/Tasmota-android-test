@@ -2118,7 +2118,8 @@ async function refreshAllDevs(){
   await Promise.all(devs.filter(d => (devLive[d.ip] || {}).state === 'on' && devPulse[d.ip] && devPulse[d.ip].set).map(d => fetchPulse(d.ip)));
   // energiemeters: elke ronde bijwerken (alleen apparaten waarvan we weten dat ze meten)
   await Promise.all(devs.filter(d => (devEnergy[d.ip] || devSens[d.ip]) && (devLive[d.ip] || {}).state !== 'offline').map(d => fetchEnergy(d.ip)));
-  await Promise.all(devs.filter(d => d.thermo && (devLive[d.ip] || {}).state !== 'offline').map(d => fetchThermo(d.ip)));
+  await thDetect(devs);
+  await Promise.all(loadDevs().filter(d => d.thermo && (devLive[d.ip] || {}).state !== 'offline').map(d => fetchThermo(d.ip)));
   refreshingAll = false;
   renderDevs();
   checkMacs();
@@ -3925,7 +3926,18 @@ async function fetchThermo(ip){
   const id = thermoOf(ip); if (!id) return;
   try { const st = await appCall('get', [`http://${hostOf(ip)}/script/${id}/state`], 6000);
     devThermo[ip] = Object.assign({}, st, {at: Date.now()}); }
-  catch(e){ devThermo[ip] = {err: true, at: Date.now()}; }
+  catch(e){ devThermo[ip] = {err: true, at: Date.now()};
+    // script removed and installed again (new id), or set up on another phone: look it up again (at most once a minute)
+    if (Date.now() - (thRecheck[ip] || 0) > 60000){ thRecheck[ip] = Date.now();
+      try { const sc = await thFind('http://' + hostOf(ip));
+        if (sc && sc.id !== id){ thermoSave(ip, sc.id); return fetchThermo(ip); }
+        if (!sc) thermoSave(ip, 0); } catch(e2){} } }
+}
+// a Shelly that already runs the thermostat script (set up on another phone): found once per app start, no Edit needed
+var thRecheck = {}, thLooked = {};
+async function thDetect(devs){
+  await Promise.all(devs.filter(d => d.kind === 'shelly' && (d.gen || 1) >= 2 && !d.thermo && !thLooked[d.ip] && (devLive[d.ip] || {}).state && (devLive[d.ip] || {}).state !== 'offline')
+    .map(async d => { thLooked[d.ip] = 1; try { const sc = await thFind('http://' + hostOf(d.ip)); if (sc){ thermoSave(d.ip, sc.id); fetchThermo(d.ip).then(thRedraw); } } catch(e){ delete thLooked[d.ip]; } }));
 }
 // thermostaat-status vaker verversen (elke 10 s) zolang de app open is
 setInterval(() => {
