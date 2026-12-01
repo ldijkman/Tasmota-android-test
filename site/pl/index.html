@@ -222,7 +222,7 @@ dialog button{background:none;border:1.5px solid #3a4a70;color:#fff;border-radiu
 .tlog-leg button::before{content:"";display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}.tlog-leg button[data-kind=bar]::before{height:10px}
 .tlog-leg button[aria-pressed=false]{color:var(--muted);opacity:.55;text-decoration:line-through}
 .pcv{max-width:680px;margin:14px auto 0;border:1.5px dashed var(--amber);border-radius:16px;padding:14px 18px}.pcv p{margin:0 0 10px}.pcv ul{margin:0 0 10px;padding-left:20px}.pcv li{margin:6px 0}.pcv a{color:var(--amber)}.pcv code{font-size:.9em;overflow-wrap:anywhere}.pcv-warn{color:#ffcf7a}.pcv-links{text-align:center;font-weight:700}.pcv-shot{max-width:300px}
-.pcnew{color:#ff4d4d!important;font-weight:700;animation:pcflash 1s steps(2,jump-none) infinite}@keyframes pcflash{50%{opacity:.25}}@media (prefers-reduced-motion:reduce){.pcnew{animation:none}}
+.pcnew{color:#ff4d4d!important;font-weight:700;transform-origin:left center;animation:pcbeat 1.3s ease-in-out infinite}@keyframes pcbeat{0%,40%,100%{transform:scale(1)}10%,30%{transform:scale(1.09)}20%{transform:scale(1.02)}}@media (prefers-reduced-motion:reduce){.pcnew{animation:none}}
 .nerd-shot{margin:18px auto 0;max-width:620px}.nerd-shot img{width:100%;height:auto;border-radius:14px;border:1.5px solid var(--line)}.nerd-shot figcaption{text-align:center;margin-top:8px;font-size:.9rem;color:var(--muted,#aab)}
 .strip img{border-radius:22px;border:1.5px solid var(--line)}
 .strip-wrap{position:relative}

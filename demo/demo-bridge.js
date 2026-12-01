@@ -448,7 +448,7 @@
       '<a href="thermostat.html">🔥 Live thermostat demo</a>' +
       '<a href="chart.html">📈 Live chart demo</a>' +
       '<a href="../chart-setup.html">🖥️ Chart setup on a PC</a>' +
-      '<style>.pcnew{color:#ff4d4d!important;font-weight:700;animation:pcflash 1s steps(2,jump-none) infinite}@keyframes pcflash{50%{opacity:.25}}@media (prefers-reduced-motion:reduce){.pcnew{animation:none}}</style><a class="pcnew" href="../#pc-version">💻 PC version (untested)</a>' +
+      '<style>.pcnew{color:#ff4d4d!important;font-weight:700;transform-origin:left center;animation:pcbeat 1.3s ease-in-out infinite}@keyframes pcbeat{0%,40%,100%{transform:scale(1)}10%,30%{transform:scale(1.09)}20%{transform:scale(1.02)}}@media (prefers-reduced-motion:reduce){.pcnew{animation:none}}</style><a class="pcnew" href="../#pc-version">💻 PC version (untested)</a>' +
       '<a href="../#temp-history">🌡️ My live chart</a>' +
       '<a href="../#thermostat-kit">🧰 30 euro thermostat</a>' +
       '<a href="../#videos">🎬 Videos</a>' +
