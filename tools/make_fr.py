@@ -482,8 +482,7 @@ T = [
 ('📖 Step-by-step guide with screenshots', '📖 Étape par étape, avec captures d’écran'),
 ('📊 A Google Sheet stores your sensor readings: every 10 minutes the Shelly adds a row. Over time that gives the history the charts are made from.<br>This guide shows how to set it up:', '📊 Une Google Sheet enregistre les mesures de vos capteurs : toutes les 10 minutes, le Shelly ajoute une ligne. Avec le temps, cela donne l’historique dont sont faits les graphiques.<br>Ce guide montre comment le configurer :'),
 ('Do not try to set it up on a phone: it’s Hell 😈', 'N’essayez pas de le configurer sur un téléphone : c’est l’enfer 😈'),
-('❄️ No frost guard in the script: a script can stop.', '❄️ Pas de hors-gel dans le script : un script peut s’arrêter.'),
-('Read why, and what to use instead', 'Pourquoi, et quoi utiliser à la place'),
+('⚠️ Read this first: safety notes for the thermostat kit', '⚠️ À lire d’abord : consignes de sécurité du kit thermostat'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
