@@ -510,6 +510,8 @@ T = [
 ('🕒 The thermostat schedules (Comfort and Eco), on the PC.', '🕒 Die Thermostat-Zeitpläne (Comfort und Eco), auf dem PC.'),
 ('📅 Today: every switch and schedule of the day on one timeline.', '📅 Heute: jeder Schalter und jeder Zeitplan des Tages auf einer Zeitleiste.'),
 ('title="The app on Windows, Linux or Mac">💻 PC version<small>', 'title="Die App auf Windows, Linux oder Mac">💻 PC-Version<small>'),
+('Swipe for more screenshots →', 'Wische für mehr Screenshots →'),
+('The PC version on Linux Mint, swipe sideways', 'Linux Mint'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

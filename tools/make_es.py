@@ -651,6 +651,8 @@ T = [
 ('🕒 The thermostat schedules (Comfort and Eco), on the PC.', '🕒 Los horarios del termostato (Comfort y Eco), en el PC.'),
 ('📅 Today: every switch and schedule of the day on one timeline.', '📅 Hoy: cada interruptor y cada horario del día en una sola línea de tiempo.'),
 ('title="The app on Windows, Linux or Mac">💻 PC version<small>', 'title="La app en Windows, Linux o Mac">💻 Versión para PC<small>'),
+('Swipe for more screenshots →', 'Desliza para ver más capturas →'),
+('The PC version on Linux Mint, swipe sideways', 'Linux Mint'),
 ]
 
 

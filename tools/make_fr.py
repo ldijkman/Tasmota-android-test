@@ -511,6 +511,8 @@ T = [
 ('🕒 The thermostat schedules (Comfort and Eco), on the PC.', '🕒 Les horaires du thermostat (Comfort et Eco), sur le PC.'),
 ('📅 Today: every switch and schedule of the day on one timeline.', '📅 Aujourd’hui : chaque interrupteur et chaque horaire de la journée sur une seule ligne de temps.'),
 ('title="The app on Windows, Linux or Mac">💻 PC version<small>', 'title="L’appli sur Windows, Linux ou Mac">💻 Version PC<small>'),
+('Swipe for more screenshots →', 'Glisse pour plus de captures →'),
+('The PC version on Linux Mint, swipe sideways', 'Linux Mint'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

@@ -652,6 +652,8 @@ T = [
 ('🕒 The thermostat schedules (Comfort and Eco), on the PC.', '🕒 Harmonogramy termostatu (Comfort i Eco) na PC.'),
 ('📅 Today: every switch and schedule of the day on one timeline.', '📅 Dziś: każdy przełącznik i harmonogram dnia na jednej osi czasu.'),
 ('title="The app on Windows, Linux or Mac">💻 PC version<small>', 'title="Aplikacja na Windows, Linux lub Mac">💻 Wersja na PC<small>'),
+('Swipe for more screenshots →', 'Przesuń, aby zobaczyć więcej zrzutów →'),
+('The PC version on Linux Mint, swipe sideways', 'Linux Mint'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
