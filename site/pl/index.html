@@ -1779,8 +1779,8 @@ document.querySelectorAll('#thermo-shots figure, #shots .strip figure, .sh-strip
   });
 });
 // Share the app (from the floating download bar / button): picture + text + link to the website
-(() => { const b = document.getElementById('dlShare'); if (!b) return;
-  b.addEventListener('click', async () => {
+(() => {   // the bar comes later in the page, so listen on the document
+  document.addEventListener('click', async ev => { if (!ev.target.closest || !ev.target.closest('#dlShare')) return;
     const link = 'https://ldijkman.github.io/Tasmota-android-test/', title = 'Shelly & Tasmota Scan & Control',
       text = 'Free Android app for Shelly and Tasmota on your own Wi-Fi. No cloud, no ads, no account. Live demo and download:';
     try {
