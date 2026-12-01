@@ -624,6 +624,7 @@ T = [
 ('📊 A Google Sheet stores your sensor readings: every 10 minutes the Shelly adds a row. Over time that gives the history the charts are made from.<br>This guide shows how to set it up:', '📊 Arkusz Google przechowuje odczyty czujników: co 10 minut Shelly dodaje wiersz. Z czasem powstaje historia, z której rysowane są wykresy.<br>Ten poradnik pokazuje, jak to skonfigurować:'),
 ('Do not try to set it up on a phone: it’s Hell 😈', 'Nie próbuj konfigurować tego na telefonie: to piekło 😈'),
 ('⚠️ Read this first: safety notes for the thermostat kit', '⚠️ Przeczytaj najpierw: uwagi bezpieczeństwa do zestawu termostatu'),
+('🛡️ The script does have a safety off-delay: the relay switches on with a 10-minute timer, renewed while the script runs. If the script stops, the relay turns off by itself after 10 minutes. If the sensor gives no temperature, heating goes off too. That is safety for all, but no frost guard: with the relay off, nothing heats.', '🛡️ Skrypt ma jednak opóźnione wyłączenie bezpieczeństwa: przekaźnik włącza się z 10-minutowym timerem, odnawianym, dopóki skrypt działa. Gdy skrypt się zatrzyma, przekaźnik sam wyłączy się po 10 minutach. Gdy czujnik nie podaje temperatury, ogrzewanie też się wyłącza. To bezpieczeństwo dla wszystkich, ale nie ochrona przed mrozem: przy wyłączonym przekaźniku nic nie grzeje.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

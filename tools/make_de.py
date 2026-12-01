@@ -482,6 +482,7 @@ T = [
 ('📊 A Google Sheet stores your sensor readings: every 10 minutes the Shelly adds a row. Over time that gives the history the charts are made from.<br>This guide shows how to set it up:', '📊 Ein Google Sheet speichert deine Sensorwerte: alle 10 Minuten fügt der Shelly eine Zeile hinzu. So entsteht der Verlauf, aus dem die Diagramme gemacht werden.<br>Diese Anleitung zeigt, wie du es einrichtest:'),
 ('Do not try to set it up on a phone: it’s Hell 😈', 'Versuch es nicht am Handy einzurichten: das ist die Hölle 😈'),
 ('⚠️ Read this first: safety notes for the thermostat kit', '⚠️ Zuerst lesen: Sicherheitshinweise zum Thermostat-Set'),
+('🛡️ The script does have a safety off-delay: the relay switches on with a 10-minute timer, renewed while the script runs. If the script stops, the relay turns off by itself after 10 minutes. If the sensor gives no temperature, heating goes off too. That is safety for all, but no frost guard: with the relay off, nothing heats.', '🛡️ Das Skript hat aber eine Sicherheits-Ausschaltverzögerung: das Relais schaltet mit einem 10-Minuten-Timer ein, der erneuert wird, solange das Skript läuft. Stoppt das Skript, schaltet das Relais nach 10 Minuten von selbst ab. Liefert der Sensor keine Temperatur, geht die Heizung ebenfalls aus. Das ist Sicherheit für alle, aber kein Frostschutz: mit ausgeschaltetem Relais heizt nichts.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
