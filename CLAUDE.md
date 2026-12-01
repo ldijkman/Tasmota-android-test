@@ -150,6 +150,17 @@ The app compares build numbers, so 27.10 counts as newer than 27.9.
 - Deep links: `tasmotascan://history` etc., or `open.html#history`.
 - Ideas not done yet: see `TODO.md` (e.g. warning when the app is closed, a 24 h buffer on the Shelly, a one-tap link that fills both Google links in the app).
 
+## PC version (since 1 December 2026)
+
+- `pc/scan-control.py` (one file, Python standard library only, GPL-3.0 header with Lubèrth's name + "Written together with Claude"). `VERSION` at the top (now 1.3).
+- Serves the app's index.html (downloaded from GitHub raw main at start, cached in `~/.scan-control/`; `--local DIR` for testing) at http://127.0.0.1:8800 with an injected `pc-bridge.js` (inside the .py) that implements `window.Tasmota`: get/post/scan/scanRange via `/api/*`, wifiInfo, tailscaleInfo/tailscale (via the `tailscale` CLI), location (browser geolocation), keepScreenOn (Wake Lock).
+- Security: only 127.0.0.1, a random token header (X-PC-Token), Host check, http only to private/Tailscale addresses.
+- Opens Chrome/Chromium/Edge with `--app=`. Linux needs `sudo tailscale up --accept-routes`, and once `sudo tailscale set --operator=$USER` for the on/off switch.
+- `.github/workflows/pc.yml` builds `ScanControl.exe` (PyInstaller, windows-latest) and uploads it + the .py to the release tag **`pc`** (pre-release, never "latest": the app's update check must keep pointing to the APK).
+- Tested by Lubèrth on Linux Mint 21.2 with his real switches. Windows and Mac: not tested yet (testers wanted on the website).
+- Website: nerd item `#pc-version` at the end of the chart section (Linux screenshot slide `.pcv-shots`, testers line), red heartbeat "💻 PC version (untested)" in all three menus, floating "💻 PC version" button left of Download on PC (Windows ? red · Linux ✓ green · Mac ? red).
+- Test locally: fake devices on 127.0.0.2/.3 port 80 and scan range `127.0.0.1-5`.
+
 ## Lubèrth's own setup
 
 - Google Sheet "Shelly thermostat log" with Living room (`…043f98`) and Garage (`…1ae708`) rows; the Garage was called "Thermostaat" before.
