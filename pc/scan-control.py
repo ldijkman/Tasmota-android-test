@@ -1,0 +1,378 @@
+#!/usr/bin/env python3
+"""
+Shelly & Tasmota Scan & Control, for the PC (Windows, Linux, Mac).
+
+The same screen as the Android app, in your browser. This small program does what a
+browser may not do by itself: scan your network for Shellys and Tasmotas, and pass
+the commands to them. Only the Python standard library is used: nothing to install.
+
+    python3 scan-control.py            opens the app in your browser
+    python3 scan-control.py --no-open  only starts it (open http://127.0.0.1:8800 yourself)
+    python3 scan-control.py --port 8801
+
+The app itself (index.html) comes from GitHub and is kept in a cache folder, so you
+always get the newest version; without internet the cached copy is used.
+Free, no cloud, no account. https://ldijkman.github.io/Tasmota-android-test/
+"""
+import argparse, concurrent.futures as cf, ipaddress, json, os, platform, re, secrets, shutil, socket
+import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+VERSION = '1.0'
+RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
+APP_FILES = ['index.html', 'thermostat-script.js']
+UA = 'TasmotaScanControl/PC-' + VERSION
+TOKEN = secrets.token_urlsafe(24)          # only the page we serve knows it: other web pages can't use this program
+HERE = os.path.dirname(os.path.abspath(sys.argv[0]))
+CACHE = os.path.join(os.path.expanduser('~'), '.scan-control')
+FILES = {}                                  # name -> bytes
+APP_DATE = ''
+
+
+# ---------- the app files ----------
+def load_app():
+    """Newest index.html from GitHub (cached); a copy next to this program wins (handy for testing)."""
+    global APP_DATE
+    os.makedirs(CACHE, exist_ok=True)
+    for name in APP_FILES:
+        local = os.path.join(HERE, name)
+        if os.path.isfile(local):
+            FILES[name] = open(local, 'rb').read(); APP_DATE = 'local copy'; continue
+        cached = os.path.join(CACHE, name)
+        try:
+            req = urllib.request.Request(RAW + name + '?t=' + str(int(time.time())), headers={'User-Agent': UA})
+            data = urllib.request.urlopen(req, timeout=15).read()
+            open(cached, 'wb').write(data); FILES[name] = data; APP_DATE = APP_DATE or time.strftime('%Y-%m-%d')
+        except Exception as e:
+            if os.path.isfile(cached):
+                FILES[name] = open(cached, 'rb').read()
+                APP_DATE = APP_DATE or time.strftime('%Y-%m-%d', time.localtime(os.path.getmtime(cached))) + ' (offline copy)'
+            elif name == 'index.html':
+                sys.exit('Could not download the app (%s) and there is no copy yet. Check the internet connection.' % e)
+    html = FILES['index.html'].decode('utf-8')
+    # served over http://, the app would think it runs on the Termux mini-server: use the bridge instead
+    html = html.replace("if (location.protocol === 'http:') return `/cm?", "if (!APP && location.protocol === 'http:') return `/cm?")
+    boot = ('<script>window.__PC=%s</script><script src="/pc-bridge.js"></script>\n<script>'
+            % json.dumps({'token': TOKEN, 'version': 'PC ' + VERSION, 'date': APP_DATE or '?'}))
+    html = html.replace('<script>', boot, 1)
+    html = html.replace('<title>', '<title>PC · ', 1)
+    FILES['index.html'] = html.encode('utf-8')
+
+
+BRIDGE_JS = r"""
+// PC bridge: stands in for the Android app (window.Tasmota) and asks the Python program to talk to the switches
+(function () {
+  const PC = window.__PC || {}, T = PC.token;
+  const reply = (id, ok, txt) => { const b = new TextEncoder().encode(String(txt)); let s = ''; b.forEach(c => s += String.fromCharCode(c));
+    if (window.__tasCb) window.__tasCb(id, ok, btoa(s)); };
+  async function api(path, obj, id) {
+    try {
+      const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify(obj) });
+      const j = await r.json(); reply(id, !!j.ok, j.body == null ? '' : j.body);
+    } catch (e) { reply(id, false, 'PC program not reachable: ' + e); }
+  }
+  let hints = '', wifi = null, wifiT = 0, lock = null;
+  window.Tasmota = {
+    get(url, id) { api('/api/get', { url }, id); },
+    post(url, body, id) { api('/api/post', { url, body }, id); },
+    scan(id) { this.scanRange('', id); },
+    scanRange(range, id) { api('/api/scan', { range, hints }, id); },
+    scanHints(csv) { hints = csv || ''; },
+    wifiInfo() {
+      if (!wifi || Date.now() - wifiT > 4000) {
+        try { const x = new XMLHttpRequest(); x.open('GET', '/api/wifi', false); x.setRequestHeader('X-PC-Token', T); x.send(); wifi = x.responseText; } catch (e) { wifi = wifi || '{}'; }
+        wifiT = Date.now();
+      }
+      return wifi;
+    },
+    appInfo() { return JSON.stringify({ version: PC.version, code: 0, date: PC.date }); },
+    location(id) {
+      if (!navigator.geolocation) return reply(id, false, 'off');
+      navigator.geolocation.getCurrentPosition(p => reply(id, true, JSON.stringify({ lat: p.coords.latitude, lon: p.coords.longitude, acc: Math.round(p.coords.accuracy) })),
+        e => reply(id, false, e && e.code === 1 ? 'noperm' : 'off'), { timeout: 20000, maximumAge: 1800000 });
+    },
+    openUrl(url) { window.open(url, '_blank', 'noopener'); },
+    openWifi() {}, fixName() {},
+    pendingLink() {
+      const h = (location.hash || '').slice(1).toLowerCase();
+      if (!['thermostat', 'tiles', 'scenes', 'history'].includes(h)) return '';
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      return h;
+    },
+    keepScreenOn(on) {
+      try { if (on && navigator.wakeLock) navigator.wakeLock.request('screen').then(l => lock = l).catch(() => {}); else if (lock) { lock.release(); lock = null; } } catch (e) {}
+    },
+    fullscreen(on) { try { if (on) document.documentElement.requestFullscreen().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} },
+    isHomeApp() { return false; }
+  };
+})();
+"""
+
+
+# ---------- talking to the switches ----------
+def allowed(url):
+    """http only to addresses in the home network (and Tailscale); https anywhere (Google Sheets, GitHub, icons)."""
+    m = re.match(r'^(https?)://(\[[^\]]+\]|[^/:?#]+)', url or '', re.I)
+    if not m: return False
+    if m.group(1).lower() == 'https': return True
+    host = m.group(2).strip('[]')
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        return host.endswith('.local') or '.' not in host          # mDNS or a plain hostname on the LAN
+    return ip.is_private or ip.is_loopback or ip.is_link_local or ip in ipaddress.ip_network('100.64.0.0/10')
+
+
+def http(url, body=None, connect=4.0, read=6.0):
+    """Returns (status, text). Errors are raised, like the Android app reports them."""
+    data = None if body is None else body.encode('utf-8')
+    req = urllib.request.Request(url, data=data, headers={'User-Agent': UA, **({'Content-Type': 'application/json'} if data else {})})
+    try:
+        with urllib.request.urlopen(req, timeout=max(connect, read)) as r:
+            return r.status, r.read().decode('utf-8', 'replace')
+    except urllib.error.HTTPError as e:
+        return e.code, e.read().decode('utf-8', 'replace')
+
+
+def do_get(url, body=None):
+    if not allowed(url): return {'ok': False, 'body': 'Blocked: only addresses in your own network (or https)'}
+    try:
+        web = url.lower().startswith('https://')
+        code, txt = http(url, body, *( (10, 30) if web else (4, 15 if body is not None else 6) ))
+        return {'ok': code < 400, 'body': txt if code < 400 else 'HTTP %d %s' % (code, txt)}
+    except Exception as e:
+        return {'ok': False, 'body': exc_text(e)}
+
+
+def exc_text(e):
+    r = getattr(e, 'reason', None)
+    if isinstance(r, socket.timeout) or isinstance(e, socket.timeout): return 'java.net.SocketTimeoutException: ' + str(e)
+    return '%s: %s' % (type(r or e).__name__, r or e)
+
+
+# ---------- scanning ----------
+def local_ip():
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.connect(('10.255.255.255', 1)); ip = s.getsockname()[0]; s.close(); return ip
+    except Exception:
+        return '127.0.0.1'
+
+
+def parse_range(r):
+    r = (r or '').strip().lower()
+    if not r or r == 'auto':
+        ip = local_ip(); return ip[:ip.rfind('.') + 1], 1, 254
+    m = re.match(r'^(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?:\.(?:x|\*|0/24|(\d{1,3})(?:\s*-\s*(\d{1,3}))?))?(?:/24)?$', r)
+    if not m or any(int(m.group(g)) > 255 for g in (1, 2, 3)): return None
+    a, b = 1, 254
+    if m.group(4):
+        a = int(m.group(4)); b = int(m.group(5)) if m.group(5) else a
+        if a < 1 or b > 254 or a > b: return None
+    return '%s.%s.%s.' % m.group(1, 2, 3), a, b
+
+
+SLOW = object()
+
+
+def port_open(ip, t):
+    try:
+        with socket.create_connection((ip, 80), timeout=t): return True
+    except socket.timeout:
+        return None                      # no answer in time
+    except OSError:
+        return False                     # refused / unreachable: nothing there
+
+
+def probe(ip, connect, read, hints):
+    po = port_open(ip, connect)
+    if not po: return SLOW if (po is None and ip in hints) else None
+    try:
+        code, txt = http('http://%s/cm?cmnd=Status' % ip, None, connect, read)
+    except Exception as e:
+        return SLOW if 'timed out' in str(e).lower() else None
+    o = {'ip': ip, 'kind': 'tasmota'}
+    if code == 401:
+        if 'password' not in txt: return None
+        o['protected'] = True; return o
+    st = None
+    try: st = json.loads(txt).get('Status')
+    except Exception: pass
+    if not isinstance(st, dict): return shelly_probe(ip, connect, read)
+    fn = st.get('FriendlyName') or []
+    o.update(name=st.get('DeviceName', ''), topic=st.get('Topic', ''), friendly=fn[0] if fn else '',
+             power='' if st.get('Power') is None else str(st.get('Power')))
+    return o
+
+
+def shelly_probe(ip, connect, read):
+    try:
+        code, txt = http('http://%s/shelly' % ip, None, connect, read)
+        if code != 200: return None
+        j = json.loads(txt)
+        if 'mac' not in j or not ('type' in j or 'gen' in j): return None
+        gen = int(j.get('gen', 1) or 1)
+        model = (j.get('app') or j.get('model') or 'Shelly') if gen >= 2 else j.get('type', 'Shelly')
+        mac = re.sub(r'[^0-9A-Fa-f]', '', str(j.get('mac', ''))).upper()
+        o = {'ip': ip, 'kind': 'shelly', 'gen': gen, 'model': model, 'name': j.get('id', model) if gen >= 2 else model,
+             'friendly': '' if j.get('name') in (None, 'null') else j.get('name'),
+             'protected': bool(j.get('auth') or j.get('auth_en')), 'comp': shelly_comp(ip, gen, model, connect, read)}
+        if len(mac) == 12: o['mac'] = ':'.join(mac[i:i + 2] for i in range(0, 12, 2))
+        return o
+    except Exception:
+        return None
+
+
+def shelly_comp(ip, gen, model, connect, read):
+    if gen < 2:
+        t = model.upper(); return 'g1light' if t.startswith(('SHBDUO', 'SHVIN')) else 'switch'
+    try:
+        code, txt = http('http://%s/rpc/Shelly.GetStatus' % ip, None, connect, max(read, 1.5))
+        s = json.loads(txt) if code == 200 else {}
+        for c in ('switch', 'rgbcct', 'cct', 'rgbw', 'rgb', 'light'):
+            if c + ':0' in s: return c
+    except Exception:
+        pass
+    return 'switch'
+
+
+def do_scan(rng, hints):
+    p = parse_range(rng)
+    if not p: return {'ok': False, 'body': 'Invalid range: ' + str(rng)}
+    prefix, a, b = p
+    hints = set(h.strip() for h in (hints or '').split(',') if h.strip())
+    found, ips = [], [prefix + str(i) for i in range(a, b + 1)]
+    for rnd in (1, 2):
+        if not ips: break
+        connect, read = (1.5, 3) if rnd == 1 else (3, 5)
+        with cf.ThreadPoolExecutor(64 if rnd == 1 else 24) as pool:
+            res = list(pool.map(lambda ip: probe(ip, connect, read, hints), ips))
+        slow = []
+        for ip, r in zip(ips, res):
+            if isinstance(r, dict): found.append(r)
+            elif r is SLOW: slow.append(ip)
+        ips = slow
+    label = prefix + '0/24' if (a, b) == (1, 254) else prefix + str(a) if a == b else '%s%d–%d' % (prefix, a, b)
+    return {'ok': True, 'body': json.dumps({'subnet': label, 'devices': found})}
+
+
+# ---------- Wi-Fi name (best effort) ----------
+_wifi = {'t': 0, 'ssid': ''}
+
+
+def ssid():
+    if time.time() - _wifi['t'] < 30: return _wifi['ssid']
+    s = ''
+    try:
+        sysname = platform.system()
+        if sysname == 'Windows':
+            out = subprocess.run(['netsh', 'wlan', 'show', 'interfaces'], capture_output=True, text=True, timeout=5,
+                                 creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0)).stdout
+            m = re.search(r'^\s*SSID\s*:\s*(.+)$', out, re.M); s = m.group(1).strip() if m else ''
+        elif sysname == 'Darwin':
+            out = subprocess.run(['networksetup', '-getairportnetwork', 'en0'], capture_output=True, text=True, timeout=5).stdout
+            s = out.split(':', 1)[1].strip() if 'Network:' in out else ''
+        elif shutil.which('nmcli'):
+            out = subprocess.run(['nmcli', '-t', '-f', 'active,ssid', 'dev', 'wifi'], capture_output=True, text=True, timeout=5).stdout
+            s = next((l.split(':', 1)[1] for l in out.splitlines() if l.startswith('yes:')), '')
+        elif shutil.which('iwgetid'):
+            s = subprocess.run(['iwgetid', '-r'], capture_output=True, text=True, timeout=5).stdout.strip()
+    except Exception:
+        pass
+    _wifi.update(t=time.time(), ssid=s)
+    return s
+
+
+def wifi_info():
+    s = ssid()
+    return json.dumps({'ssid': s or 'Network of this PC', 'ip': local_ip(), 'status': 'ok', 'perm': True, 'loc': True})
+
+
+# ---------- the little web server ----------
+class Handler(BaseHTTPRequestHandler):
+    server_version = 'ScanControlPC/' + VERSION
+
+    def log_message(self, *a): pass
+
+    def send(self, code, body, ctype='application/json; charset=utf-8'):
+        if isinstance(body, str): body = body.encode('utf-8')
+        self.send_response(code)
+        self.send_header('Content-Type', ctype); self.send_header('Content-Length', str(len(body)))
+        self.send_header('Cache-Control', 'no-store'); self.send_header('X-Content-Type-Options', 'nosniff')
+        self.end_headers(); self.wfile.write(body)
+
+    def okhost(self):   # only this PC, by its own name (guards against DNS tricks)
+        return (self.headers.get('Host', '').split(':')[0] in ('127.0.0.1', 'localhost'))
+
+    def do_GET(self):
+        if not self.okhost(): return self.send(403, 'Forbidden', 'text/plain')
+        path = self.path.split('?')[0].split('#')[0]
+        if path in ('/', '/index.html'): return self.send(200, FILES['index.html'], 'text/html; charset=utf-8')
+        if path == '/pc-bridge.js': return self.send(200, BRIDGE_JS, 'text/javascript; charset=utf-8')
+        if path == '/thermostat-script.js' and 'thermostat-script.js' in FILES:
+            return self.send(200, FILES['thermostat-script.js'], 'text/javascript; charset=utf-8')
+        if path == '/api/wifi':
+            if self.headers.get('X-PC-Token') != TOKEN: return self.send(403, '{}')
+            return self.send(200, wifi_info())
+        if path.startswith('/img/'):   # pictures the app links to: from the website
+            return self.redirect('https://ldijkman.github.io/Tasmota-android-test' + path)
+        self.send(404, 'Not found', 'text/plain')
+
+    def redirect(self, url):
+        self.send_response(302); self.send_header('Location', url); self.send_header('Content-Length', '0'); self.end_headers()
+
+    def do_POST(self):
+        if not self.okhost() or self.headers.get('X-PC-Token') != TOKEN: return self.send(403, '{"ok":false,"body":"forbidden"}')
+        try:
+            n = int(self.headers.get('Content-Length') or 0)
+            q = json.loads(self.rfile.read(n) or b'{}')
+        except Exception:
+            return self.send(400, '{"ok":false,"body":"bad request"}')
+        if self.path == '/api/get': r = do_get(str(q.get('url', '')))
+        elif self.path == '/api/post': r = do_get(str(q.get('url', '')), str(q.get('body') or '{}'))
+        elif self.path == '/api/scan': r = do_scan(q.get('range', ''), q.get('hints', ''))
+        else: return self.send(404, '{"ok":false,"body":"unknown"}')
+        self.send(200, json.dumps(r))
+
+
+def open_window(url):
+    """An app-like window (Chrome/Chromium/Edge --app) if available, else the normal browser."""
+    cands = ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge', 'msedge', 'brave-browser']
+    if platform.system() == 'Windows':
+        for base in (os.environ.get('PROGRAMFILES(X86)', ''), os.environ.get('PROGRAMFILES', ''), os.environ.get('LOCALAPPDATA', '')):
+            cands += [os.path.join(base, 'Microsoft', 'Edge', 'Application', 'msedge.exe'), os.path.join(base, 'Google', 'Chrome', 'Application', 'chrome.exe')]
+    for c in cands:
+        exe = shutil.which(c) or (c if os.path.isfile(c) else None)
+        if exe:
+            try:
+                subprocess.Popen([exe, '--app=' + url, '--window-size=460,900'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                return
+            except Exception:
+                pass
+    webbrowser.open(url)
+
+
+def main():
+    ap = argparse.ArgumentParser(description='Shelly & Tasmota Scan & Control for the PC')
+    ap.add_argument('--port', type=int, default=8800)
+    ap.add_argument('--no-open', action='store_true', help='do not open a browser window')
+    ap.add_argument('--browser', action='store_true', help='open in the normal browser, not as an app window')
+    a = ap.parse_args()
+    url = 'http://127.0.0.1:%d/' % a.port
+    print('Shelly & Tasmota Scan & Control · PC %s' % VERSION)
+    try:
+        srv = ThreadingHTTPServer(('127.0.0.1', a.port), Handler)
+    except OSError:
+        print('Already running (port %d is in use): opening it.' % a.port)
+        if not a.no_open: (webbrowser.open if a.browser else open_window)(url)
+        return
+    load_app()
+    print('App: %s · open %s · stop with Ctrl+C or by closing this window' % (APP_DATE, url))
+    if not a.no_open: threading.Timer(0.6, lambda: (webbrowser.open if a.browser else open_window)(url)).start()
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        print('Stopped.')
+
+
+if __name__ == '__main__':
+    main()

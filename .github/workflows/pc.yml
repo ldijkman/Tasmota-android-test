@@ -1,0 +1,39 @@
+name: Build PC version
+
+# pc/scan-control.py -> ScanControl.exe (Windows, no Python needed), published in the release "pc".
+# That release is a pre-release and never "latest", so the app's update check and the APK links are not affected.
+on:
+  push:
+    paths:
+      - 'pc/**'
+      - '.github/workflows/pc.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build ScanControl.exe
+        run: |
+          python -m pip install --upgrade pyinstaller
+          pyinstaller --onefile --name ScanControl pc/scan-control.py
+      - name: Publish in the release "pc"
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp pc/scan-control.py dist/scan-control.py
+          notes="Shelly & Tasmota Scan & Control for the PC. Windows: download ScanControl.exe and double-click it. Linux / Mac: download scan-control.py and run: python3 scan-control.py. Built $(date -u +%Y-%m-%d)."
+          if gh release view pc >/dev/null 2>&1; then
+            gh release edit pc --title "PC version (Windows, Linux, Mac)" --notes "$notes" --prerelease --latest=false
+          else
+            gh release create pc --title "PC version (Windows, Linux, Mac)" --notes "$notes" --prerelease --latest=false --target "$GITHUB_SHA"
+          fi
+          gh release upload pc dist/ScanControl.exe dist/scan-control.py --clobber
