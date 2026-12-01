@@ -501,6 +501,15 @@ body:has(#dlbar:not([hidden])){padding-bottom:72px}
 #dlbar .dlb-btn{flex:none;display:flex;flex-direction:column;align-items:center;background:transparent;color:#3a4560;border:1.5px solid #3a4868;font-weight:700;text-decoration:none;padding:6px 15px;border-radius:12px;line-height:1.2}
 #dlbar .dlb-btn small{font-weight:600;font-size:.72rem;color:#323c54}
 #dlbar .dlb-btn:hover,#dlbar .dlb-btn:active{border-color:var(--amber)}
+@media (min-width:901px){   /* PC: a floating amber Download button, bottom right, once the big button is out of view */
+#dlbar{display:block;position:fixed;right:24px;bottom:24px;z-index:50;transform:translateY(130px);opacity:0;transition:transform .35s ease,opacity .35s ease}
+#dlbar[hidden]{display:none}#dlbar.show{transform:none;opacity:1}
+#dlbar .dlb-t{display:none}
+#dlbar .dlb-btn{background:var(--amber);color:#111;border-color:var(--amber);padding:10px 24px;border-radius:14px;font-size:1.05rem;box-shadow:0 8px 26px rgba(0,0,0,.5)}
+#dlbar .dlb-btn small{color:#4a3500}
+#dlbar .dlb-btn:hover{filter:brightness(1.08)}
+}
+@media (min-width:901px) and (prefers-reduced-motion:reduce){#dlbar{transition:none}}
 #dlbar .dlb-btn small:empty{display:none}
 @media (prefers-reduced-motion:reduce){#dlbar{transition:none}}
 </style>
