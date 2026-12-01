@@ -1,4 +1,12 @@
 #!/usr/bin/env python3
+# Shelly & Tasmota Scan & Control, PC version
+# Copyright (C) 2026 Dirk Lubèrth Dijkman (https://github.com/ldijkman/Tasmota-android-test)
+# Written together with Claude, by Anthropic.
+#
+# This program is free software: you can redistribute it and/or modify it under the terms of the
+# GNU General Public License version 3, as published by the Free Software Foundation (see LICENSE).
+# It is distributed WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+# FITNESS FOR A PARTICULAR PURPOSE. See https://www.gnu.org/licenses/gpl-3.0.html
 """
 Shelly & Tasmota Scan & Control, for the PC (Windows, Linux, Mac).
 
@@ -374,7 +382,7 @@ def main():
     global LOCAL
     LOCAL = a.local or ''
     url = 'http://127.0.0.1:%d/' % a.port
-    print('Shelly & Tasmota Scan & Control · PC %s' % VERSION)
+    print('Shelly & Tasmota Scan & Control · PC %s · GPL-3.0 · Dirk Lubèrth Dijkman, with Claude' % VERSION)
     try:
         srv = ThreadingHTTPServer(('127.0.0.1', a.port), Handler)
     except OSError:

@@ -653,6 +653,7 @@ T = [
 ('title="The app on Windows, Linux or Mac">💻 PC version<small>', 'title="La app en Windows, Linux o Mac">💻 Versión para PC<small>'),
 ('Swipe for more screenshots →', 'Desliza para ver más capturas →'),
 ('The PC version on Linux Mint, swipe sideways', 'Linux Mint'),
+('<p class="foot-pc">💻 <a href="#pc-version">PC version</a>: Windows and Mac testers wanted! Does it work for you? Tell me in <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>', '<p class="foot-pc">💻 <a href="#pc-version">Versión para PC</a>: ¡se buscan probadores en Windows y Mac! ¿Te funciona? Cuéntamelo en <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>'),
 ]
 
 
