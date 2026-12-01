@@ -483,6 +483,7 @@ T = [
 ('Do not try to set it up on a phone: it’s Hell 😈', 'Versuch es nicht am Handy einzurichten: das ist die Hölle 😈'),
 ('⚠️ Read this first: safety notes for the thermostat kit', '⚠️ Zuerst lesen: Sicherheitshinweise zum Thermostat-Set'),
 ('🛡️ The script does have a safety off-delay: the relay switches on with a 10-minute timer, renewed while the script runs. If the script stops, the relay turns off by itself after 10 minutes. If the sensor gives no temperature, heating goes off too. That is safety for all, but no frost guard: with the relay off, nothing heats.', '🛡️ Das Skript hat aber eine Sicherheits-Ausschaltverzögerung: das Relais schaltet mit einem 10-Minuten-Timer ein, der erneuert wird, solange das Skript läuft. Stoppt das Skript, schaltet das Relais nach 10 Minuten von selbst ab. Liefert der Sensor keine Temperatur, geht die Heizung ebenfalls aus. Das ist Sicherheit für alle, aber kein Frostschutz: mit ausgeschaltetem Relais heizt nichts.'),
+('Today: every schedule on one timeline, with daylight on top and a red line for now. The two thermostats, Living and Garage 🌡️, show their Comfort times; below, what is still to come.', 'Heute: alle Zeitpläne auf einer Zeitleiste, oben das Tageslicht und eine rote Linie für jetzt. Die zwei Thermostate, Living und Garage 🌡️, zeigen ihre Comfort-Zeiten; darunter, was noch kommt.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

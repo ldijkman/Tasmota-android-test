@@ -625,6 +625,7 @@ T = [
 ('Do not try to set it up on a phone: it’s Hell 😈', 'Nie próbuj konfigurować tego na telefonie: to piekło 😈'),
 ('⚠️ Read this first: safety notes for the thermostat kit', '⚠️ Przeczytaj najpierw: uwagi bezpieczeństwa do zestawu termostatu'),
 ('🛡️ The script does have a safety off-delay: the relay switches on with a 10-minute timer, renewed while the script runs. If the script stops, the relay turns off by itself after 10 minutes. If the sensor gives no temperature, heating goes off too. That is safety for all, but no frost guard: with the relay off, nothing heats.', '🛡️ Skrypt ma jednak opóźnione wyłączenie bezpieczeństwa: przekaźnik włącza się z 10-minutowym timerem, odnawianym, dopóki skrypt działa. Gdy skrypt się zatrzyma, przekaźnik sam wyłączy się po 10 minutach. Gdy czujnik nie podaje temperatury, ogrzewanie też się wyłącza. To bezpieczeństwo dla wszystkich, ale nie ochrona przed mrozem: przy wyłączonym przekaźniku nic nie grzeje.'),
+('Today: every schedule on one timeline, with daylight on top and a red line for now. The two thermostats, Living and Garage 🌡️, show their Comfort times; below, what is still to come.', 'Dziś: wszystkie harmonogramy na jednej osi czasu, u góry pora dnia i czerwona linia „teraz”. Dwa termostaty, Living i Garage 🌡️, pokazują czasy Comfort; poniżej to, co jeszcze nastąpi.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

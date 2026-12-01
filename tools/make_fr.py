@@ -484,6 +484,7 @@ T = [
 ('Do not try to set it up on a phone: it’s Hell 😈', 'N’essayez pas de le configurer sur un téléphone : c’est l’enfer 😈'),
 ('⚠️ Read this first: safety notes for the thermostat kit', '⚠️ À lire d’abord : consignes de sécurité du kit thermostat'),
 ('🛡️ The script does have a safety off-delay: the relay switches on with a 10-minute timer, renewed while the script runs. If the script stops, the relay turns off by itself after 10 minutes. If the sensor gives no temperature, heating goes off too. That is safety for all, but no frost guard: with the relay off, nothing heats.', '🛡️ Le script a bien une temporisation d’arrêt de sécurité : le relais s’allume avec une minuterie de 10 minutes, renouvelée tant que le script tourne. Si le script s’arrête, le relais s’éteint tout seul après 10 minutes. Si le capteur ne donne pas de température, le chauffage s’arrête aussi. C’est une sécurité pour tous, mais pas un hors-gel : relais coupé, rien ne chauffe.'),
+('Today: every schedule on one timeline, with daylight on top and a red line for now. The two thermostats, Living and Garage 🌡️, show their Comfort times; below, what is still to come.', 'Aujourd’hui : tous les programmes sur une seule frise, la lumière du jour en haut et une ligne rouge pour maintenant. Les deux thermostats, Living et Garage 🌡️, montrent leurs heures Confort ; en dessous, ce qui reste à venir.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

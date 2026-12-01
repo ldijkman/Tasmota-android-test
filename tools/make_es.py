@@ -624,6 +624,7 @@ T = [
 ('Do not try to set it up on a phone: it’s Hell 😈', 'No intentes configurarlo en un móvil: es un infierno 😈'),
 ('⚠️ Read this first: safety notes for the thermostat kit', '⚠️ Lee esto primero: notas de seguridad del kit de termostato'),
 ('🛡️ The script does have a safety off-delay: the relay switches on with a 10-minute timer, renewed while the script runs. If the script stops, the relay turns off by itself after 10 minutes. If the sensor gives no temperature, heating goes off too. That is safety for all, but no frost guard: with the relay off, nothing heats.', '🛡️ El script sí tiene un retardo de apagado de seguridad: el relé se enciende con un temporizador de 10 minutos, que se renueva mientras el script funciona. Si el script se para, el relé se apaga solo tras 10 minutos. Si el sensor no da temperatura, la calefacción también se apaga. Es seguridad para todos, pero no protección antiheladas: con el relé apagado, nada calienta.'),
+('Today: every schedule on one timeline, with daylight on top and a red line for now. The two thermostats, Living and Garage 🌡️, show their Comfort times; below, what is still to come.', 'Hoy: todos los horarios en una sola línea de tiempo, con la luz del día arriba y una línea roja para ahora. Los dos termostatos, Living y Garage 🌡️, muestran sus horas Comfort; debajo, lo que falta.'),
 ]
 
 
