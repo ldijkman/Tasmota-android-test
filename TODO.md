@@ -73,3 +73,7 @@ DONE (app, not yet released): no fallback to all rows; chips "Rows in the Sheet 
 - Website live chart: filter on the LivingRoom device ("Living room"), so a second Shelly in the same Sheet does not mix in.
 - Garage Shelly logged at :41:15, :51:21, :01:28 (drifting, not round times): probably no SNTP time yet on the new Shelly. Check; maybe the log script should wait for valid time before planning round times.
 - Log script reads the device name once at start (`let NAME = ...`). After renaming a Shelly, rows keep the old name until the script restarts, and the app chart shows all Shellys (Living chart got the Garage zigzag). Read the name on every send; and/or send the id in an extra column.
+
+## Chart setup: use the Share link instead of Publish to web (Lubèrth is thinking about it)
+- App users only need the Sheet's Share link ("Anyone with the link → Viewer", copied on the Form Responses 1 tab): easier, and the app loads only the chosen period. Publish to web is only needed for a chart on a website (browser CORS).
+- Plan: guide step 3 → Share way (Publish to web folded as "only for a chart on your own website"); paste-box message; app setup text step 3 (release); note under the video; later new screenshots (Share button, General access, Anyone with the link + Viewer, Copy link) and remake step 3 of the video.
