@@ -18,7 +18,7 @@ import argparse, concurrent.futures as cf, ipaddress, json, os, platform, re, se
 import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.0'
+VERSION = '1.1'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -26,6 +26,7 @@ TOKEN = secrets.token_urlsafe(24)          # only the page we serve knows it: ot
 HERE = os.path.dirname(os.path.abspath(sys.argv[0]))
 CACHE = os.path.join(os.path.expanduser('~'), '.scan-control')
 FILES = {}                                  # name -> bytes
+LOCAL = ''                                  # --local DIR
 APP_DATE = ''
 
 
@@ -35,9 +36,10 @@ def load_app():
     global APP_DATE
     os.makedirs(CACHE, exist_ok=True)
     for name in APP_FILES:
-        local = os.path.join(HERE, name)
-        if os.path.isfile(local):
-            FILES[name] = open(local, 'rb').read(); APP_DATE = 'local copy'; continue
+        if LOCAL:   # --local DIR: use the app files from that folder (for testing)
+            local = os.path.join(LOCAL, name)
+            if os.path.isfile(local):
+                FILES[name] = open(local, 'rb').read(); APP_DATE = 'local copy'; continue
         cached = os.path.join(CACHE, name)
         try:
             req = urllib.request.Request(RAW + name + '?t=' + str(int(time.time())), headers={'User-Agent': UA})
@@ -49,7 +51,9 @@ def load_app():
                 APP_DATE = APP_DATE or time.strftime('%Y-%m-%d', time.localtime(os.path.getmtime(cached))) + ' (offline copy)'
             elif name == 'index.html':
                 sys.exit('Could not download the app (%s) and there is no copy yet. Check the internet connection.' % e)
-    html = FILES['index.html'].decode('utf-8')
+    html = FILES['index.html'].decode('utf-8', 'replace')
+    if 'window.Tasmota' not in html or 'Scan' not in html:
+        sys.exit('The app file is not the Scan & Control app. Delete the folder %s and start again.' % CACHE)
     # served over http://, the app would think it runs on the Termux mini-server: use the bridge instead
     html = html.replace("if (location.protocol === 'http:') return `/cm?", "if (!APP && location.protocol === 'http:') return `/cm?")
     boot = ('<script>window.__PC=%s</script><script src="/pc-bridge.js"></script>\n<script>'
@@ -356,7 +360,10 @@ def main():
     ap.add_argument('--port', type=int, default=8800)
     ap.add_argument('--no-open', action='store_true', help='do not open a browser window')
     ap.add_argument('--browser', action='store_true', help='open in the normal browser, not as an app window')
+    ap.add_argument('--local', metavar='DIR', help='use index.html from this folder instead of GitHub (testing)')
     a = ap.parse_args()
+    global LOCAL
+    LOCAL = a.local or ''
     url = 'http://127.0.0.1:%d/' % a.port
     print('Shelly & Tasmota Scan & Control · PC %s' % VERSION)
     try:
