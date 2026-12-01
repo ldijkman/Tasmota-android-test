@@ -60,6 +60,7 @@
   .lk input.ok{border-color:var(--green);box-shadow:0 0 0 3px rgba(61,220,132,.2)}.lk input:focus{outline:none;box-shadow:0 0 0 3px rgba(240,166,48,.3)}.lk input.bad{border-color:#ff6b6b}
   .lkm{margin:4px 0 0;font-size:.92rem;min-height:1.3em}.lkm.ok{color:var(--green)}.lkm.bad{color:#ff8a8a}
   .wait{margin:16px 0 0;padding:14px 18px;border-radius:14px;background:#2a2110;border:2px solid var(--amber);color:var(--amber);font-size:1.15rem;font-weight:700;line-height:1.5}.wait b{color:#fff}
+  .pubweb{margin-top:18px;border:1px dashed var(--line);border-radius:14px;padding:10px 14px}.pubweb summary{cursor:pointer;font-weight:700;color:var(--muted)}
   .lkst{font-weight:700;margin:10px 0 0}
   .lkb{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.lkb .btn{margin:0;border:0;cursor:pointer;font:inherit;font-weight:800}.btn.sec{background:transparent;color:var(--amber);border:2px solid var(--amber)}
   #why{padding:18px 20px 14px;border:1.5px solid var(--amber);border-radius:16px;background:#0e1525;color:var(--ink);width:min(92vw,460px);max-width:92vw;line-height:1.5}
@@ -80,10 +81,10 @@
   <h1>📈 Temperature chart: the Google links, on a PC</h1>
   <p class="lead">On a phone, switching between Sheets, Forms and the app is fiddly. On a PC it takes about 3 minutes: you make your own copy of the Sheet, copy two links, and paste them in the app.</p>
 
-  <figure class="vid"><div class="vwrap"><video id="gv" controls preload="none" playsinline poster="img/poster-chart-setup-full.jpg" src="chart-setup-on-a-pc.mp4"></video><button type="button" class="vsh2" id="gvShare" aria-label="Share this video"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#111" d="M18 16.1c-.8 0-1.5.3-2 .8l-7.1-4.2c.1-.2.1-.5.1-.7s0-.5-.1-.7L16 7.2c.5.5 1.2.8 2 .8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7L8 9.8C7.5 9.3 6.8 9 6 9c-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.3-2.9-2.9-2.9z"/></svg></button><button type="button" class="vplay" id="gvPlay" aria-label="Play the video"><svg width="38" height="38" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="#111"/></svg></button></div><figcaption>🎬 The whole setup in 2 minutes, with sound.</figcaption></figure>
+  <figure class="vid"><div class="vwrap"><video id="gv" controls preload="none" playsinline poster="img/poster-chart-setup-full.jpg" src="chart-setup-on-a-pc.mp4?v=2"></video><button type="button" class="vsh2" id="gvShare" aria-label="Share this video"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#111" d="M18 16.1c-.8 0-1.5.3-2 .8l-7.1-4.2c.1-.2.1-.5.1-.7s0-.5-.1-.7L16 7.2c.5.5 1.2.8 2 .8 1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3c0 .2 0 .5.1.7L8 9.8C7.5 9.3 6.8 9 6 9c-1.7 0-3 1.3-3 3s1.3 3 3 3c.8 0 1.5-.3 2-.8l7.1 4.2c-.1.2-.1.4-.1.6 0 1.6 1.3 2.9 2.9 2.9s2.9-1.3 2.9-2.9-1.3-2.9-2.9-2.9z"/></svg></button><button type="button" class="vplay" id="gvPlay" aria-label="Play the video"><svg width="38" height="38" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="#111"/></svg></button></div><figcaption>🎬 The whole setup in 2 minutes, with sound.</figcaption></figure>
   <div class="need">You need: a PC with Chrome (or another browser), <b>signed in to your Google account</b>, and the app on your phone with a Shelly + Add-on + DS18B20.<br><a href="./#thermostat-kit" target="_blank" rel="noopener" class="kitl">🌡️ See the +/- 30 euro thermostat kit ↗</a></div>
 
-  <div class="newer">✨ <b>A bit different from the video:</b> this page now checks your links along the way.<br>Step 2: copy the <b>https address from the address bar</b> of the form tab, and paste it in the box under step 2.<br>Step 3: copy the published CSV link and paste it in the box under step 3.<br>Each box turns ✓ green when the link is right, or ✗ red with what to fix.<br>In step 4 you send both links to your phone with one tap: ✉️ Email, 💬 WhatsApp or 📋 Copy.<br>No more copying by hand, with the chance of a wrong https address.</div>
+  <div class="newer">✨ <b>Handy:</b> this page checks your links along the way.<br>Step 2: copy the <b>https address from the address bar</b> of the form tab, and paste it in the box under step 2.<br>Step 3: share the Sheet (Share ▾ ▸ Copy link) and paste that link in the box under step 3.<br>Each box turns ✓ green when the link is right, or ✗ red with what to fix.<br>In step 4 you send both links to your phone with one tap: ✉️ Email, 💬 WhatsApp or 📋 Copy.<br>No more copying by hand, with the chance of a wrong https address.</div>
 
   <ol class="steps">
     <li>
@@ -109,8 +110,19 @@
       <p class="tip">Don’t see “Manage form”? Reload the Sheet once (F5); Google adds it after a few seconds.</p>
     </li>
     <li>
-      <h2>Link 2: the chart (CSV) link</h2>
-      <p>Go back to the <b>Sheet tab</b> (the first tab, with the <b>green</b> icon). The form tab has no File menu. In the Sheet, open:</p>
+      <h2>Link 2: the chart link (share the Sheet)</h2>
+      <p>Go back to the <b>Sheet tab</b> (the first tab, with the <b>green</b> icon). Click the small <b>▾</b> next to the blue <b>Share</b> button, top right:</p>
+      <div class="path"><span>Share ▾</span><i>▸</i><span>Copy link</span></div>
+      <figure><img src="img/setup-3-share-button.jpg" alt="The Share button with its small arrow, and Copy link." width="1024" height="330" loading="lazy"><figcaption><b>Share ▾ ▸ Copy link</b></figcaption></figure>
+      <p>Under it, it must say <b>Anyone with the link</b>. Says it <b>Restricted</b>? Click <b>Share</b> itself, set General access to <b>Anyone with the link</b> and <b>Viewer</b>, then <b>Copy link</b>.</p>
+      <div class="phones"><figure><img src="img/setup-3-share-access.jpg" alt="Share window: General access set to Anyone with the link, Viewer." width="335" height="292" loading="lazy"><figcaption><b>Anyone with the link</b> · <b>Viewer</b></figcaption></figure><figure><img src="img/setup-3-share-copied.jpg" alt="Copy link, with the message Link copied." width="335" height="292" loading="lazy"><figcaption><b>Copy link</b> ▸ “Link copied”</figcaption></figure></div>
+      <p class="tip">Viewer means: anyone with this long link can read the temperatures. Nobody can change anything. The app then loads only the period you look at.</p>
+      <label class="lk"><span>📋 Paste it here</span>
+        <input id="lkCsv" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://docs.google.com/spreadsheets/d/…/edit?usp=sharing"></label>
+      <p class="lkm" id="lkCsvM" aria-live="polite"></p>
+      <details class="pubweb"><summary>Only for a chart on your own website: “Publish to web”</summary>
+      <p class="tip">A web page in a browser can’t read a shared Sheet (browser rules), so a website chart like mine needs a published CSV link. The app works with both. Both can be on at the same time.</p>
+      <p>In the Sheet, open:</p>
       <div class="path"><span>File</span><i>▸</i><span>Share</span><i>▸</i><span>Publish to web</span></div>
       <figure><img src="img/setup-3-publish-menu.jpg" alt="File menu, Share, Publish to web highlighted." width="1024" height="386" loading="lazy"><figcaption><b>File ▸ Share ▸ Publish to web</b></figcaption></figure>
       <p>In the window, choose:</p>
@@ -119,10 +131,7 @@
       <p>Click <b>OK</b> when Google asks if you're sure, then copy the link it shows. It ends in <code>output=csv</code>.</p>
       <figure><img src="img/setup-3c-ok.jpg" alt="Are you sure you want to publish this document? OK." width="381" height="156" loading="lazy" style="max-width:420px"><figcaption>Click <b>OK</b>.</figcaption></figure>
       <figure><img src="img/setup-3d-csv-link.jpg" alt="Published: the link in the box ends in output=csv." width="381" height="468" loading="lazy" style="max-width:420px"><figcaption>Copy the whole link in the box (it ends in <b>output=csv</b>). Then <b>Close</b>.</figcaption></figure>
-      <label class="lk"><span>📋 Paste it here</span>
-        <input id="lkCsv" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://docs.google.com/spreadsheets/d/e/…/pub?…output=csv"></label>
-      <p class="lkm" id="lkCsvM" aria-live="polite"></p>
-      <p class="tip">Published means: anyone with this long link can read the temperatures. Nobody can change anything.</p>
+      </details>
     </li>
     <li>
       <h2>Get both links to your phone</h2>
@@ -134,16 +143,16 @@
         <button class="btn sec" id="lkCopy" type="button">📋 Copy</button>
       </div>
       <p class="tip" id="lkTip">The buttons appear when both links are ✓ (paste them in steps 2 and 3).</p>
-      <p class="tip">Or the old way: email, WhatsApp Web (“Message yourself”) or a Google Keep note.</p>
+      <p class="tip">😉 Lubèrth’s trick: paste both links in a <b>Claude chat</b> on the PC, then open the same chat on your phone and copy them from there. Easy! Email, WhatsApp Web (“Message yourself”) or a Google Keep note work too.</p>
     </li>
     <li>
       <h2>Paste them in the app</h2>
       <p>On your phone, in the app: open the Shelly's <b>📈 History</b>.</p>
       <div class="path"><span>Form link</span><i>▸</i><span>App installs the log script on the Shelly (Scripts: run on startup on, and running)</span></div>
-      <div class="path"><span>CSV link</span><i>▸</i><span>App shows the chart</span></div>
+      <div class="path"><span>Chart link</span><i>▸</i><span>App shows the chart</span></div>
       <div class="phones"><figure><img src="img/setup-5-app-links.jpg" alt="In the app: History setup with the form link (Logging is on) and the CSV link pasted, button Show chart." width="540" height="1085" loading="lazy"><figcaption>Paste the Form link (step 2) and the CSV link (step 3), then <b>Show chart</b>.</figcaption></figure><figure><img src="img/setup-5-app-chart.jpg" alt="The History chart of the Garage Shelly: room temperature, target, Shelly temperature and heating bars." width="540" height="1085" loading="lazy"><figcaption>Your chart. This one is from my Garage Shelly.</figcaption></figure></div>
       <p>The app puts the log script on the Shelly. <span class="ok">Every 10 minutes</span>, on round times, a row arrives in your Sheet.</p>
-      <p class="wait">⏳ The first chart needs 2 rows, so give it <b>10–20 minutes</b>.<br>Google publishes the CSV with up to 5 minutes delay.</p>
+      <p class="wait">⏳ The first chart needs 2 rows, so give it <b>10–20 minutes</b>.<br>With a published link, Google adds up to 5 minutes delay.</p>
     </li>
     <li>
       <h2>A second Shelly? One tap</h2>
@@ -170,19 +179,19 @@
   };
   const checkCsv = v => { v = v.trim(); if (!v) return [null, ''];
     if (/^https:\/\/docs\.google\.com\/spreadsheets\/d\/e\/[\w-]{20,}\/pub\?/.test(v))
-      return /output=csv/.test(v) ? [true, '✓ CSV link OK', v] : [false, '✗ Published, but not as CSV. Choose “Comma-separated values (.csv)” and publish again.'];
-    if (/^https:\/\/docs\.google\.com\/spreadsheets\/d\/[\w-]{20,}/.test(v)) return [true, '✓ OK: a shared Sheet link works too (only if “Anyone with the link” can view)', v];
+      return /output=csv/.test(v) ? [true, '✓ Published CSV link OK (works too; the share link is lighter)', v] : [false, '✗ Published, but not as CSV. Choose “Comma-separated values (.csv)” and publish again.'];
+    if (/^https:\/\/docs\.google\.com\/spreadsheets\/d\/[\w-]{20,}/.test(v)) return [true, '✓ Shared Sheet link OK: the app loads only your period (General access must be “Anyone with the link”)', v];
     if (/docs\.google\.com\/forms/.test(v)) return [false, '✗ This is the Form link. Paste it in the box above.'];
-    return [false, '✗ Not a published Sheet link. It starts with https://docs.google.com/spreadsheets/d/e/…'];
+    return [false, '✗ Not a Sheet link. Use Share ▾ ▸ Copy link in your Sheet (it starts with https://docs.google.com/spreadsheets/d/…)'];
   };
   const show = (inp, msg, r) => { inp.classList.toggle('ok', r[0] === true); inp.classList.toggle('bad', r[0] === false);
     msg.textContent = r[1]; msg.className = 'lkm' + (r[0] === true ? ' ok' : r[0] === false ? ' bad' : ''); };
   const text = () => 'My temperature chart links for the app Shelly & Tasmota Scan & Control.\n\n' +
-    'In the app: open the Shelly, tap History.\n1. Paste the Form link, then tap Save (the app puts the log script on the Shelly).\n2. Paste the CSV link, then tap Show chart.\n\n' +
-    'Form link:\n' + form + '\n\nCSV link:\n' + csv + '\n\nGuide: https://ldijkman.github.io/Tasmota-android-test/chart-setup.html';
+    'In the app: open the Shelly, tap History.\n1. Paste the Form link, then tap Save (the app puts the log script on the Shelly).\n2. Paste the chart link (the shared Sheet link), then tap Show chart.\n\n' +
+    'Form link:\n' + form + '\n\nChart link (paste it as the CSV link):\n' + csv + '\n\nGuide: https://ldijkman.github.io/Tasmota-android-test/chart-setup.html';
   const upd = () => { const f = checkForm(F.value), c = checkCsv(C.value); show(F, FM, f); show(C, CM, c);
     form = f[0] ? f[2] : ''; csv = c[0] ? c[2] : ''; const ok = !!(form && csv); B.hidden = !ok; tip.hidden = ok;
-    document.getElementById('lkSt').innerHTML = (form ? '✅' : '⬜') + ' Form link &nbsp; ' + (csv ? '✅' : '⬜') + ' CSV link';
+    document.getElementById('lkSt').innerHTML = (form ? '✅' : '⬜') + ' Form link &nbsp; ' + (csv ? '✅' : '⬜') + ' Chart link';
     if (ok){ const t = text();
       document.getElementById('lkMail').href = 'mailto:?subject=' + encodeURIComponent('Temperature chart links') + '&body=' + encodeURIComponent(t);
       document.getElementById('lkWa').href = 'https://wa.me/?text=' + encodeURIComponent(t); } };

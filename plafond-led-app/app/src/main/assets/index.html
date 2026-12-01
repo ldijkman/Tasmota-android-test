@@ -4217,8 +4217,8 @@ function hvSetup(kv, script){
     <div class="hv-step"><b class="n">2</b><b>Form link → Shelly</b><p>In your copy: <b>Tools → Manage form → Go to live form</b>. Copy the address of that page and paste it here.</p>
       <input id="hvForm" inputmode="url" autocomplete="off" placeholder="https://docs.google.com/forms/d/e/…/viewform" value="${esc(kv.th_glog || '')}">
       <button class="hv-btn" id="hvFormB">${logging ? 'Logging is on ✓ · save again' : 'Start logging'}</button><div class="hv-msg" id="hvFormM"></div></div>
-    <div class="hv-step"><b class="n">3</b><b>CSV link → chart</b><p>In your copy: <b>File → Share → Publish to web</b>. Choose <b>Form Responses 1</b> and <b>Comma-separated values (.csv)</b>, then <b>Publish</b>. Copy the link and paste it here. <i>Or easier, in the Drive app: ⋮ next to your copy → Share → <b>Anyone with the link</b>, then ⋮ → <b>Copy link</b>. Anyone with this link can read the temperatures.</i></p>
-      <input id="hvCsv" inputmode="url" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/d/e/…/pub?output=csv" value="${esc(kv.th_gcsv || '')}">
+    <div class="hv-step"><b class="n">3</b><b>Chart link → chart</b><p>Share your copy: in the Sheet, the small <b>▾</b> next to <b>Share</b> → <b>Copy link</b>. It must say <b>Anyone with the link</b> (Viewer); if it says Restricted, tap Share and change it. Paste the link here. The app then loads only the period you look at. Anyone with this link can read the temperatures, nobody can change them. <i>A “Publish to web” CSV link works too.</i></p>
+      <input id="hvCsv" inputmode="url" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/d/…/edit?usp=sharing" value="${esc(kv.th_gcsv || '')}">
       <button class="hv-btn" id="hvCsvB">Show chart</button><div class="hv-msg" id="hvCsvM"></div></div>
     <p class="hint">Steps 2 and 3 are done in your copy in Chrome (Desktop site). The Google Sheets app does not have these menus.</p>
     ${logging ? '<button class="hv-btn sec" id="hvStop">Stop logging and remove the log script</button>' : ''}`;
@@ -4231,7 +4231,7 @@ function hvSetup(kv, script){
     document.getElementById('hvSameB').onclick = async () => { const m = document.getElementById('hvSameM'); m.textContent = 'Installing the log script on the Shelly…';
       try { await logInstall(HV.h, dn.kv.th_glog); if (dn.kv.th_gcsv) await thKvs(HV.h, {th_gcsv: dn.kv.th_gcsv});
         if (dn.kv.th_gcsv){ m.textContent = '✓ Logging is on. The first row arrives within 10 minutes.'; setTimeout(hvLoad, 1500); }
-        else m.textContent = '✓ Logging is on. Now paste the CSV link (step 3).'; }
+        else m.textContent = '✓ Logging is on. Now paste the chart link (step 3).'; }
       catch(e){ m.innerHTML = `<span style="color:var(--err)">Could not install: ${esc(e.message)}</span>`; } };
   }).catch(() => {});
   const msg = (el, t, err) => { el.innerHTML = err ? `<span style="color:var(--err)">${esc(t)}</span>` : esc(t); };
@@ -4251,9 +4251,11 @@ function hvSetup(kv, script){
   };
   document.getElementById('hvCsvB').onclick = async () => {
     const c = hvCsv(document.getElementById('hvCsv').value);
-    if (!c) return msg(cm, 'That is not a Sheet link. Use the "Publish to web" link (…/pub?output=csv).', true);
+    if (!c) return msg(cm, 'That is not a Sheet link. In your Sheet: Share ▾ → Copy link (…/spreadsheets/d/…).', true);
     msg(cm, 'Reading your Sheet…');
-    try { const rows = hvParse(await appGetText(c, 30000));
+    try { const txt = await appGetText(c, 30000);
+      if (/^\s*</.test(txt)) return msg(cm, 'Google asks to sign in: the Sheet is not shared. Tap Share in the Sheet, set General access to “Anyone with the link” (Viewer), copy the link again.', true);
+      const rows = hvParse(txt);
       if (!rows.length) msg(cm, 'The Sheet was read, but it has no temperatures yet. Wait for the first row (step 2) and try again. Google can take 5 minutes to publish.', true);
       await thKvs(HV.h, {th_gcsv: c});
       if (rows.length && await logFind(HV.h)) hvLoad(); else if (rows.length) msg(cm, '✓ Saved. Now do step 2 as well.');

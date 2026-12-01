@@ -82,7 +82,7 @@ The app compares build numbers, so 27.10 counts as newer than 27.9.
 
 - Template to copy: https://docs.google.com/spreadsheets/d/1HCsWZXrQn0fVuhQW6h_RPt0pYqiIyfdxY6s1mQtsV7g/copy (copies keep the same form ENTRY numbers).
 - Form link: **Tools › Manage form › Go to live form** (ends in `/viewform`).
-- CSV link: **File › Share › Publish to web** › Form Responses 1 + CSV (ends in `output=csv`).
+- Chart link (since 27.30): the Sheet's **share link** (Share ▾ › Copy link, "Anyone with the link", Viewer). The app turns it into a gviz query and loads only the chosen period. **Publish to web** (CSV, `output=csv`) still works and is only needed for a chart on a website (browser CORS); both can be on at once. Lubèrth shares links between PC and phone through a Claude chat.
 - Stored on the Shelly in KVS: `th_glog` (form link), `th_gcsv` (CSV link), `th_glogv` (log script version, `LOG_VER` in the app).
 - The device column is "name + last 6 characters of the MAC" (e.g. `Garage 1ae708`). The app matches rows on the MAC, so renaming a Shelly keeps its chart.
 - Lubèrth's own published CSV (the website's live chart filters on "Living room"): see `site/index.html` (`tlog`).
