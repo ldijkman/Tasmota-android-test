@@ -177,7 +177,7 @@
   const checkForm = v => { v = v.trim(); if (!v) return [null, ''];
     let m = v.match(/^https:\/\/docs\.google\.com\/forms\/(?:u\/\d+\/)?d\/e\/([\w-]{20,})\/(viewform|formResponse)/);
     if (m) return m[2] === 'viewform' ? [true, '✓ Form link OK', `https://docs.google.com/forms/d/e/${m[1]}/viewform`]
-      : [true, '✓ OK (a /formResponse link; changed to /viewform)', `https://docs.google.com/forms/d/e/${m[1]}/viewform`];
+      : [true, '✓ Form link OK', `https://docs.google.com/forms/d/e/${m[1]}/viewform`];
     if (/docs\.google\.com\/forms\/d\/[\w-]+\/edit/.test(v)) return [false, '✗ This is the form editor (the pencil). Use Tools ▸ Manage form ▸ Go to live form.'];
     if (/docs\.google\.com\/spreadsheets/.test(v)) return [false, '✗ This is a Sheet link. The Form link starts with docs.google.com/forms/d/e/…'];
     return [false, '✗ Not a Google Form link. It starts with https://docs.google.com/forms/d/e/…'];
