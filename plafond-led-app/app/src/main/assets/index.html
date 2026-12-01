@@ -273,7 +273,7 @@
   .thv-adj .pm{flex:none;width:58px;height:58px;border-radius:50%;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:1.8rem;line-height:1;touch-action:manipulation;-webkit-user-select:none;user-select:none}
   .thv-chip{display:flex;align-items:center;gap:6px;height:58px;padding:0 18px;border-radius:29px;border:2px solid var(--on);background:transparent;color:var(--on);font:inherit;font-size:1.05rem;white-space:nowrap}
   .thv-chip b{font-size:1.7rem;font-variant-numeric:tabular-nums}
-  .thv-hint{text-align:center;font-size:.78rem;color:var(--muted);margin-top:6px}
+  .thv-hint{text-align:center;font-size:.78rem;color:var(--muted);margin-top:6px;position:relative;padding:0 26px}.thv-tri{position:absolute;left:0;top:-2px;width:26px;height:26px;border:0;background:none;color:var(--muted);font-size:15px;line-height:1;padding:0;cursor:pointer}.thv-hint.shut .thv-ht{visibility:hidden}
   .edth-v{min-width:76px;align-self:stretch;padding:0 10px;line-height:1;border-radius:22px;border:1.5px solid var(--on);background:transparent;color:var(--ink);font:inherit;font-weight:700;font-variant-numeric:tabular-nums}
   #edThRow{border:1px solid var(--line);border-radius:14px;padding:10px 12px}
   #whBox{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.5)}
@@ -4045,6 +4045,11 @@ const thMargin = T => (T && +T.margin) || 0.3;
 // ---- waarschuwingsgeluid: zolang er een thermostaat-waarschuwing is "piep piep" elke 30 s (alleen als de app open is) ----
 const thBeepOn = () => localStorage.getItem('tas_thbeep') !== '0';
 // 🔒 thermostat lock (on by default, per phone): controls only work after tapping 🔒; 10 s without a tap locks again
+// info line under the set temperature: fold in / out with the triangle, remembered per phone; the space stays the same
+const thHintOpen = () => localStorage.getItem('tas_thhint') !== '0';
+function thHintToggle(e){ e.stopPropagation(); localStorage.setItem('tas_thhint', thHintOpen() ? '0' : '1');
+  document.querySelectorAll('.thv-hint').forEach(h => { const o = thHintOpen(); h.classList.toggle('shut', !o);
+    const b = h.querySelector('.thv-tri'); if (b){ b.textContent = o ? '▾' : '▸'; b.setAttribute('aria-expanded', String(o)); } }); }
 const thLockOn = () => localStorage.getItem('tas_thlock') !== '0';
 let thOpenUntil = 0;
 const thLocked = () => thLockOn() && Date.now() > thOpenUntil;
@@ -4123,7 +4128,7 @@ function renderThermo(){
       <div class="thv-adj thv-dim"><button class="pm" aria-label="Lower" data-hold="${ip}|-" onclick="thAdj('${ip}',-0.1)">−</button>
         <button class="thv-chip" aria-label="Set the temperature with a wheel" onclick="thWheel('${ip}')">${eco ? '🌙' : '☀️'} <b>${(+T.set).toFixed(1)}</b> °C</button>
         <button class="pm" aria-label="Higher" data-hold="${ip}|+" onclick="thAdj('${ip}',0.1)">+</button></div>
-      <div class="thv-hint">${thCool(T) ? `cools above ${(+T.set + thMargin(T)).toFixed(1)} · stops below ${(+T.set - thMargin(T)).toFixed(1)}` : `heats below ${(+T.set - thMargin(T)).toFixed(1)} · stops above ${(+T.set + thMargin(T)).toFixed(1)}`} · tap the number for the wheel</div>
+      <div class="thv-hint${thHintOpen() ? '' : ' shut'}"><button type="button" class="thv-tri" onclick="thHintToggle(event)" aria-label="Show or hide the info" aria-expanded="${thHintOpen()}">${thHintOpen() ? '▾' : '▸'}</button><span class="thv-ht">${thCool(T) ? `cools above ${(+T.set + thMargin(T)).toFixed(1)} · stops below ${(+T.set - thMargin(T)).toFixed(1)}` : `heats below ${(+T.set - thMargin(T)).toFixed(1)} · stops above ${(+T.set + thMargin(T)).toFixed(1)}`} · tap the number for the wheel</span></div>
       <div class="thv-row thv-dim"><button class="lvb${!eco ? ' on' : ''}" onclick="thLevel('${ip}','comfort')">☀️ Comfort${T.comfort != null ? ' ' + (+T.comfort).toFixed(1) + '°' : ''}</button>
         <button class="lvb${eco ? ' on' : ''}" onclick="thLevel('${ip}','eco')">🌙 Eco${T.eco != null ? ' ' + (+T.eco).toFixed(1) + '°' : ''}</button></div>
       <button class="thv-sw" role="switch" aria-checked="${!off}" onclick="thMode('${ip}')"><span>Thermostat</span><span class="tgl${off ? '' : ' on'}"><span></span></span></button>
