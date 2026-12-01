@@ -644,6 +644,8 @@ T = [
 ('📖 Step-by-step guide with screenshots', '📖 Stap voor stap, met schermafbeeldingen'),
 ('📊 A Google Sheet stores your sensor readings: every 10 minutes the Shelly adds a row. Over time that gives the history the charts are made from.<br>This guide shows how to set it up:', '📊 Een Google Sheet bewaart je sensorwaarden: elke 10 minuten voegt de Shelly een rij toe. Zo ontstaat de geschiedenis waar de grafieken van gemaakt worden.<br>Deze handleiding laat zien hoe je het instelt:'),
 ('Do not try to set it up on a phone: it’s Hell 😈', 'Probeer het niet op een telefoon in te stellen: dat is de hel 😈'),
+('❄️ No frost guard in the script: a script can stop.', '❄️ Geen vorstbeveiliging in het script: een script kan stoppen.'),
+('Read why, and what to use instead', 'Lees waarom, en wat je in plaats daarvan gebruikt'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

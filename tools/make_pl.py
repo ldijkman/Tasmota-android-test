@@ -623,6 +623,8 @@ T = [
 ('📖 Step-by-step guide with screenshots', '📖 Krok po kroku, ze zrzutami ekranu'),
 ('📊 A Google Sheet stores your sensor readings: every 10 minutes the Shelly adds a row. Over time that gives the history the charts are made from.<br>This guide shows how to set it up:', '📊 Arkusz Google przechowuje odczyty czujników: co 10 minut Shelly dodaje wiersz. Z czasem powstaje historia, z której rysowane są wykresy.<br>Ten poradnik pokazuje, jak to skonfigurować:'),
 ('Do not try to set it up on a phone: it’s Hell 😈', 'Nie próbuj konfigurować tego na telefonie: to piekło 😈'),
+('❄️ No frost guard in the script: a script can stop.', '❄️ Brak ochrony przed mrozem w skrypcie: skrypt może się zatrzymać.'),
+('Read why, and what to use instead', 'Przeczytaj dlaczego i czego użyć zamiast tego'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
