@@ -654,7 +654,7 @@ T = [
 ('title="The app on Windows, Linux or Mac">💻 PC version<small>', 'title="Aplikacja na Windows, Linux lub Mac">💻 Wersja na PC<small>'),
 ('Swipe for more screenshots →', 'Przesuń, aby zobaczyć więcej zrzutów →'),
 ('The PC version on Linux Mint, swipe sideways', 'Linux Mint'),
-('<p class="pcv-testers">💻 <a href="#pc-version">PC version</a>: Windows and Mac testers wanted!<br>Does it work for you?<br>Tell me in <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>', '<p class="pcv-testers">💻 <a href="#pc-version">Wersja na PC</a>: szukam testerów na Windows i Mac!<br>Działa u ciebie?<br>Napisz w <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>'),
+('<p class="pcv-testers">💻 <a href="#pc-version">PC version</a>: Windows and Mac testers wanted!<br>Does it work for you?<br>Tell me in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a> / <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>', '<p class="pcv-testers">💻 <a href="#pc-version">Wersja na PC</a>: szukam testerów na Windows i Mac!<br>Działa u ciebie?<br>Napisz w <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a> / <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

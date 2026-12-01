@@ -513,7 +513,7 @@ T = [
 ('title="The app on Windows, Linux or Mac">💻 PC version<small>', 'title="L’appli sur Windows, Linux ou Mac">💻 Version PC<small>'),
 ('Swipe for more screenshots →', 'Glisse pour plus de captures →'),
 ('The PC version on Linux Mint, swipe sideways', 'Linux Mint'),
-('<p class="pcv-testers">💻 <a href="#pc-version">PC version</a>: Windows and Mac testers wanted!<br>Does it work for you?<br>Tell me in <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>', '<p class="pcv-testers">💻 <a href="#pc-version">Version PC</a> : testeurs Windows et Mac recherchés !<br>Ça marche chez toi ?<br>Dis-le-moi dans <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>'),
+('<p class="pcv-testers">💻 <a href="#pc-version">PC version</a>: Windows and Mac testers wanted!<br>Does it work for you?<br>Tell me in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a> / <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>', '<p class="pcv-testers">💻 <a href="#pc-version">Version PC</a> : testeurs Windows et Mac recherchés !<br>Ça marche chez toi ?<br>Dis-le-moi dans <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a> / <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

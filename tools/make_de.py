@@ -512,7 +512,7 @@ T = [
 ('title="The app on Windows, Linux or Mac">💻 PC version<small>', 'title="Die App auf Windows, Linux oder Mac">💻 PC-Version<small>'),
 ('Swipe for more screenshots →', 'Wische für mehr Screenshots →'),
 ('The PC version on Linux Mint, swipe sideways', 'Linux Mint'),
-('<p class="pcv-testers">💻 <a href="#pc-version">PC version</a>: Windows and Mac testers wanted!<br>Does it work for you?<br>Tell me in <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>', '<p class="pcv-testers">💻 <a href="#pc-version">PC-Version</a>: Tester für Windows und Mac gesucht!<br>Funktioniert es bei dir?<br>Sag es mir in <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>'),
+('<p class="pcv-testers">💻 <a href="#pc-version">PC version</a>: Windows and Mac testers wanted!<br>Does it work for you?<br>Tell me in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a> / <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>', '<p class="pcv-testers">💻 <a href="#pc-version">PC-Version</a>: Tester für Windows und Mac gesucht!<br>Funktioniert es bei dir?<br>Sag es mir in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a> / <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
