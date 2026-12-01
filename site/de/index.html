@@ -222,6 +222,7 @@ dialog button{background:none;border:1.5px solid #3a4a70;color:#fff;border-radiu
 .tlog-leg button::before{content:"";display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}.tlog-leg button[data-kind=bar]::before{height:10px}
 .tlog-leg button[aria-pressed=false]{color:var(--muted);opacity:.55;text-decoration:line-through}
 .pcv{max-width:680px;margin:14px auto 0;border:1.5px dashed var(--amber);border-radius:16px;padding:14px 18px}.pcv p{margin:0 0 10px}.pcv ul{margin:0 0 10px;padding-left:20px}.pcv li{margin:6px 0}.pcv a{color:var(--amber)}.pcv code{font-size:.9em;overflow-wrap:anywhere}.pcv-warn{color:#ffcf7a}.pcv-links{text-align:center;font-weight:700}.pcv-shot{max-width:300px}
+.pcnew{color:#ff4d4d!important;font-weight:700;animation:pcflash 1s steps(2,jump-none) infinite}@keyframes pcflash{50%{opacity:.25}}@media (prefers-reduced-motion:reduce){.pcnew{animation:none}}
 .nerd-shot{margin:18px auto 0;max-width:620px}.nerd-shot img{width:100%;height:auto;border-radius:14px;border:1.5px solid var(--line)}.nerd-shot figcaption{text-align:center;margin-top:8px;font-size:.9rem;color:var(--muted,#aab)}
 .strip img{border-radius:22px;border:1.5px solid var(--line)}
 .strip-wrap{position:relative}
@@ -2176,6 +2177,7 @@ ghJson('https://api.github.com/repos/ldijkman/Tasmota-android-test/releases/late
     <li class="fm-demo"><a href="../demo/#thermostat">🔥 Live-Demo Thermostat</a></li>
     <li class="fm-demo"><a href="../demo/#history">📈 Live-Diagramm-Demo</a></li>
     <li class="fm-demo"><a href="/Tasmota-android-test/chart-setup.html">🖥️ Diagramm am PC einrichten</a></li>
+    <li class="fm-demo"><a class="pcnew" href="#pc-version">💻 PC-Version (ungetestet)</a></li>
     <li class="fm-demo"><a href="#thermostat-kit">🌡️ Thermostat für 30 Euro</a></li>
     <li class="fm-demo"><a href="#dl">Herunterladen</a></li>
     <li class="fm-demo openapp" hidden><a href="intent://open#Intent;scheme=tasmotascan;package=nl.dijkman.plafondled;S.browser_fallback_url=https%3A%2F%2Fgithub.com%2Fldijkman%2FTasmota-android-test%2Freleases%2Flatest%2Fdownload%2FPlafondLED.apk;end">App öffnen</a></li>

@@ -76,6 +76,7 @@
   .lk input:not(.ok):not(.bad):not(:focus){animation:beatS 1.6s ease-in-out infinite}
   @keyframes beatS{0%,60%,100%{transform:scale(1)}15%{transform:scale(1.025)}30%{transform:scale(.995)}45%{transform:scale(1.018)}}
   @media (prefers-reduced-motion:reduce){.lk input{animation:none!important}}
+.pcnew{color:#ff4d4d!important;font-weight:700;animation:pcflash 1s steps(2,jump-none) infinite}@keyframes pcflash{50%{opacity:.25}}@media (prefers-reduced-motion:reduce){.pcnew{animation:none}}
 </style>
 </head>
 <body>
@@ -234,6 +235,7 @@ document.getElementById('gvShare').onclick = async e => { e.stopPropagation();
   <a href="demo/">▶ Live demo</a>
   <a href="demo/#thermostat">🔥 Live thermostat demo</a>
   <a href="demo/#history">📈 Live chart demo</a>
+  <a class="pcnew" href="./#pc-version">💻 PC version (untested)</a>
   <a href="./#temp-history">🌡️ My live chart</a>
   <a href="./#thermostat-kit">🧰 30 euro thermostat</a>
   <a href="./#videos">🎬 Videos</a>
