@@ -191,7 +191,7 @@
   const show = (inp, msg, r) => { inp.classList.toggle('ok', r[0] === true); inp.classList.toggle('bad', r[0] === false);
     msg.textContent = r[1]; msg.className = 'lkm' + (r[0] === true ? ' ok' : r[0] === false ? ' bad' : ''); };
   const text = () => 'My temperature chart links for the app Shelly & Tasmota Scan & Control.\n\n' +
-    'In the app: open the Shelly, tap History.\n1. Paste the Form link, then tap Save (the app puts the log script on the Shelly).\n2. Paste the chart link (the shared Sheet link), then tap Show chart.\n\n' +
+    'In the app: open the Shelly, tap History.\n1. Paste the Form link, then tap Start logging (the app puts the log script on the Shelly).\n2. Paste the chart link (the shared Sheet link), then tap Show chart.\n\n' +
     'Form link:\n' + form + '\n\nChart link (paste it as the CSV link):\n' + csv + '\n\nGuide: https://ldijkman.github.io/Tasmota-android-test/chart-setup.html';
   const aiText = () => 'Please put each of the two links below in its own code box, so I can copy them on my phone. Nothing else is needed.\n\n' + text();
   const upd = () => { const f = checkForm(F.value), c = checkCsv(C.value); show(F, FM, f); show(C, CM, c);
