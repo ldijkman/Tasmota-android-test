@@ -675,7 +675,7 @@ T = [
 ('title="The app on Windows, Linux or Mac">💻 PC version<small>', 'title="De app op Windows, Linux of Mac">💻 Pc-versie<small>'),
 ('Swipe for more screenshots →', 'Swipe voor meer schermafbeeldingen →'),
 ('The PC version on Linux Mint, swipe sideways', 'Linux Mint'),
-('<p class="foot-pc">💻 <a href="#pc-version">PC version</a>: Windows and Mac testers wanted! Does it work for you? Tell me in <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>', '<p class="foot-pc">💻 <a href="#pc-version">Pc-versie</a>: testers voor Windows en Mac gezocht! Werkt het bij jou? Laat het weten in <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>'),
+('<p class="pcv-testers">💻 <a href="#pc-version">PC version</a>: Windows and Mac testers wanted!<br>Does it work for you?<br>Tell me in <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>', '<p class="pcv-testers">💻 <a href="#pc-version">Pc-versie</a>: testers voor Windows en Mac gezocht!<br>Werkt het bij jou?<br>Laat het weten in <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
