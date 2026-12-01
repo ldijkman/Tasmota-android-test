@@ -502,10 +502,11 @@ body:has(#dlbar:not([hidden])){padding-bottom:72px}
 #dlbar .dlb-btn{flex:none;display:flex;flex-direction:column;align-items:center;background:transparent;color:#3a4560;border:1.5px solid #3a4868;font-weight:700;text-decoration:none;padding:6px 15px;border-radius:12px;line-height:1.2}
 #dlbar .dlb-btn small{font-weight:600;font-size:.72rem;color:#323c54}
 #dlbar .dlb-btn:hover,#dlbar .dlb-btn:active{border-color:var(--amber)}
+#dlbar .dlb-sh{flex:none;width:42px;height:42px;padding:0;border-radius:50%;border:0;background:var(--amber);color:#111;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)}#dlbar .dlb-sh:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media (min-width:901px){   /* PC: a floating amber Download button, bottom right, once the big button is out of view */
 #dlbar{display:block;position:fixed;right:24px;bottom:24px;z-index:50;transform:translateY(130px);opacity:0;transition:transform .35s ease,opacity .35s ease}
 #dlbar[hidden]{display:none}#dlbar.show{transform:none;opacity:1}
-#dlbar .dlb-t{display:none}
+#dlbar .dlb-t{display:none}#dlbar.show{display:flex}#dlbar{display:flex;align-items:center;gap:10px}
 #dlbar .dlb-btn{background:var(--amber);color:#111;border-color:var(--amber);padding:10px 24px;border-radius:14px;font-size:1.05rem;box-shadow:0 8px 26px rgba(0,0,0,.5)}
 #dlbar .dlb-btn small{color:#4a3500}
 #dlbar .dlb-btn:hover{filter:brightness(1.08)}
@@ -1777,6 +1778,22 @@ document.querySelectorAll('#thermo-shots figure, #shots .strip figure, .sh-strip
     toast(pSh.dataset.ok);
   });
 });
+// Share the app (from the floating download bar / button): picture + text + link to the website
+(() => { const b = document.getElementById('dlShare'); if (!b) return;
+  b.addEventListener('click', async () => {
+    const link = 'https://ldijkman.github.io/Tasmota-android-test/', title = 'Shelly & Tasmota Scan & Control',
+      text = 'Free Android app for Shelly and Tasmota on your own Wi-Fi. No cloud, no ads, no account. Live demo and download:';
+    try {
+      if (navigator.canShare){
+        const f = new File([await (await fetch('img/og.jpg?v=5')).blob()], 'shelly-tasmota-scan-control.jpg', {type: 'image/jpeg'});
+        if (navigator.canShare({files: [f]})){ await navigator.share({files: [f], title, text: title + '\n' + text + '\n' + link}); return; }
+      }
+      if (navigator.share){ await navigator.share({title, text: title + '\n' + text, url: link}); return; }
+    } catch(e){ if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(link); } catch(e){}
+    toast(pSh.dataset.ok);
+  });
+})();
 if (location.hash === '#thermostat-kit') setTimeout(() => document.getElementById('thermostat-kit').scrollIntoView({block: 'start'}), 400);
 if (location.hash === '#temp-history') setTimeout(() => document.getElementById('temp-history').scrollIntoView({block: 'start'}), 400);
 if (location.hash === '#garden-schedules') setTimeout(() => document.getElementById('garden-schedules').scrollIntoView({block: 'start'}), 400);
@@ -2067,7 +2084,7 @@ ghJson('https://api.github.com/repos/ldijkman/Tasmota-android-test/releases/late
   d.addEventListener('cancel', e => { e.preventDefault(); close(); });
 })();
 </script>
-<div id="dlbar" hidden><span class="dlb-t"><b>Shelly &amp; Tasmota</b><b>Scan &amp; Control</b><small>Gratuit, pour Android 7 et plus</small></span><a class="dlb-btn" href="https://github.com/ldijkman/Tasmota-android-test/releases/latest/download/PlafondLED.apk">Télécharger<small class="dlv"></small><svg class="xtree dlx" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path fill="#3fae5a" d="M10,21V18H3L8,13H5L10,8H7L12,3L17,8H14L19,13H16L21,18H14V21H10Z"/><g class="xl"><circle cx="12" cy="3.7" r="1.4" fill="#ffd23a" style="animation-delay:0s"/><circle cx="10.8" cy="6.7" r="1.2" fill="#ff4d4d" style="animation-delay:0.25s"/><circle cx="13.3" cy="7.2" r="1.2" fill="#4da6ff" style="animation-delay:0.7s"/><circle cx="9.4" cy="10.8" r="1.2" fill="#ffd23a" style="animation-delay:1s"/><circle cx="12.3" cy="11.6" r="1.2" fill="#ff5ad1" style="animation-delay:0.4s"/><circle cx="15" cy="10.6" r="1.2" fill="#ff4d4d" style="animation-delay:0.85s"/><circle cx="7.1" cy="15.9" r="1.2" fill="#4da6ff" style="animation-delay:0.55s"/><circle cx="10.4" cy="16.6" r="1.2" fill="#ffd23a" style="animation-delay:0.15s"/><circle cx="13.6" cy="16.2" r="1.2" fill="#ff5ad1" style="animation-delay:0.95s"/><circle cx="17" cy="16.8" r="1.2" fill="#ff4d4d" style="animation-delay:0.5s"/></g></svg></a></div>
+<div id="dlbar" hidden><span class="dlb-t"><b>Shelly &amp; Tasmota</b><b>Scan &amp; Control</b><small>Gratuit, pour Android 7 et plus</small></span><a class="dlb-btn" href="https://github.com/ldijkman/Tasmota-android-test/releases/latest/download/PlafondLED.apk">Télécharger<small class="dlv"></small><svg class="xtree dlx" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path fill="#3fae5a" d="M10,21V18H3L8,13H5L10,8H7L12,3L17,8H14L19,13H16L21,18H14V21H10Z"/><g class="xl"><circle cx="12" cy="3.7" r="1.4" fill="#ffd23a" style="animation-delay:0s"/><circle cx="10.8" cy="6.7" r="1.2" fill="#ff4d4d" style="animation-delay:0.25s"/><circle cx="13.3" cy="7.2" r="1.2" fill="#4da6ff" style="animation-delay:0.7s"/><circle cx="9.4" cy="10.8" r="1.2" fill="#ffd23a" style="animation-delay:1s"/><circle cx="12.3" cy="11.6" r="1.2" fill="#ff5ad1" style="animation-delay:0.4s"/><circle cx="15" cy="10.6" r="1.2" fill="#ff4d4d" style="animation-delay:0.85s"/><circle cx="7.1" cy="15.9" r="1.2" fill="#4da6ff" style="animation-delay:0.55s"/><circle cx="10.4" cy="16.6" r="1.2" fill="#ffd23a" style="animation-delay:0.15s"/><circle cx="13.6" cy="16.2" r="1.2" fill="#ff5ad1" style="animation-delay:0.95s"/><circle cx="17" cy="16.8" r="1.2" fill="#ff4d4d" style="animation-delay:0.5s"/></g></svg></a><button type="button" class="dlb-sh" id="dlShare" aria-label="Share the app" title="Share the app"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="currentColor"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/></g><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4" stroke="currentColor" stroke-width="2"/></svg></button></div>
 <script>
 // Zwevende downloadbalk op telefoons: verschijnt zodra de grote downloadknop bovenaan uit beeld is
 (() => {
