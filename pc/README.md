@@ -29,6 +29,8 @@ sudo tailscale up --accept-routes
 ```
 Open the link it shows and log in with the same account as on your phone. `--accept-routes` is needed on Linux to reach your home network (Windows and Mac do this by themselves). Test: `ping` one of your switches.
 
+The app shows a **Tailscale card** with its address and an on/off switch. On Linux, allow that switch once with `sudo tailscale set --operator=$USER` (otherwise only `sudo tailscale up` / `down` in the terminal works).
+
 In the app: saved switches just work. For **Scan network**, set the range by hand to your home network (for example `192.168.1.x`), because "automatic" scans the network the PC is on right now.
 
 ## Good to know

@@ -27,7 +27,7 @@ import argparse, concurrent.futures as cf, ipaddress, json, os, platform, re, se
 import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.2'
+VERSION = '1.3'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -84,7 +84,7 @@ BRIDGE_JS = r"""
       const j = await r.json(); reply(id, !!j.ok, j.body == null ? '' : j.body);
     } catch (e) { reply(id, false, 'PC program not reachable: ' + e); }
   }
-  let hints = '', wifi = null, wifiT = 0, lock = null;
+  let hints = '', wifi = null, wifiT = 0, lock = null, ts = null, tsT = 0;
   window.Tasmota = {
     get(url, id) { api('/api/get', { url }, id); },
     post(url, body, id) { api('/api/post', { url, body }, id); },
@@ -116,6 +116,15 @@ BRIDGE_JS = r"""
       try { if (on && navigator.wakeLock) navigator.wakeLock.request('screen').then(l => lock = l).catch(() => {}); else if (lock) { lock.release(); lock = null; } } catch (e) {}
     },
     fullscreen(on) { try { if (on) document.documentElement.requestFullscreen().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} },
+    tailscaleInfo() {
+      if (!ts || Date.now() - tsT > 2500) {
+        try { const x = new XMLHttpRequest(); x.open('GET', '/api/ts', false); x.setRequestHeader('X-PC-Token', T); x.send(); ts = x.responseText; } catch (e) { ts = ts || '{}'; }
+        tsT = Date.now();
+      }
+      return ts;
+    },
+    tailscale(on) { tsT = 0; fetch('/api/tsset', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ on: !!on }) }).then(() => tsT = 0).catch(() => {}); },
+    openTailscale() { window.open('https://login.tailscale.com/admin/machines', '_blank', 'noopener'); },
     isHomeApp() { return false; }
   };
 })();
@@ -300,6 +309,51 @@ def wifi_info():
     return json.dumps({'ssid': s or 'Network of this PC', 'ip': local_ip(), 'status': 'ok', 'perm': True, 'loc': True})
 
 
+# ---------- Tailscale (optional): status for the app's Tailscale card, and on/off ----------
+def ts_exe():
+    exe = shutil.which('tailscale')
+    if not exe and platform.system() == 'Windows':
+        for base in (os.environ.get('PROGRAMFILES', ''), os.environ.get('PROGRAMFILES(X86)', '')):
+            c = os.path.join(base, 'Tailscale', 'tailscale.exe')
+            if os.path.isfile(c): exe = c; break
+    if not exe and platform.system() == 'Darwin' and os.path.isfile('/Applications/Tailscale.app/Contents/MacOS/Tailscale'):
+        exe = '/Applications/Tailscale.app/Contents/MacOS/Tailscale'
+    return exe
+
+
+_ts = {'t': 0, 'v': '{"installed":false}'}
+
+
+def ts_info():
+    if time.time() - _ts['t'] < 2.5: return _ts['v']
+    exe, o = ts_exe(), {'installed': False, 'on': False, 'ip': ''}
+    if exe:
+        o['installed'] = True
+        try:
+            out = subprocess.run([exe, 'status', '--json'], capture_output=True, text=True, timeout=4,
+                                 creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0)).stdout
+            j = json.loads(out or '{}')
+            ips = [i for i in ((j.get('Self') or {}).get('TailscaleIPs') or []) if '.' in i]
+            o['on'] = j.get('BackendState') == 'Running'
+            o['ip'] = ips[0] if (o['on'] and ips) else ''
+        except Exception:
+            pass
+    _ts.update(t=time.time(), v=json.dumps(o))
+    return _ts['v']
+
+
+def ts_set(on):
+    exe = ts_exe()
+    if not exe: return {'ok': False, 'body': 'Tailscale is not installed'}
+    try:
+        r = subprocess.run([exe, 'up' if on else 'down'], capture_output=True, text=True, timeout=20,
+                           creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+        _ts['t'] = 0
+        return {'ok': r.returncode == 0, 'body': (r.stderr or r.stdout or '').strip()}
+    except Exception as e:
+        return {'ok': False, 'body': str(e)}
+
+
 # ---------- the little web server ----------
 class Handler(BaseHTTPRequestHandler):
     server_version = 'ScanControlPC/' + VERSION
@@ -332,6 +386,9 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/pc-bridge.js': return self.send(200, BRIDGE_JS, 'text/javascript; charset=utf-8')
         if path == '/thermostat-script.js' and 'thermostat-script.js' in FILES:
             return self.send(200, FILES['thermostat-script.js'], 'text/javascript; charset=utf-8')
+        if path == '/api/ts':
+            if self.headers.get('X-PC-Token') != TOKEN: return self.send(403, '{}')
+            return self.send(200, ts_info())
         if path == '/api/wifi':
             if self.headers.get('X-PC-Token') != TOKEN: return self.send(403, '{}')
             return self.send(200, wifi_info())
@@ -352,6 +409,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == '/api/get': r = do_get(str(q.get('url', '')))
         elif self.path == '/api/post': r = do_get(str(q.get('url', '')), str(q.get('body') or '{}'))
         elif self.path == '/api/scan': r = do_scan(q.get('range', ''), q.get('hints', ''))
+        elif self.path == '/api/tsset': r = ts_set(bool(q.get('on')))
         else: return self.send(404, '{"ok":false,"body":"unknown"}')
         self.send(200, json.dumps(r))
 
