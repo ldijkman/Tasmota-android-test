@@ -2,6 +2,7 @@
 # Shelly & Tasmota Scan & Control, PC version
 # Copyright (C) 2026 Dirk Lubèrth Dijkman (https://github.com/ldijkman/Tasmota-android-test)
 # Written together with Claude, by Anthropic.
+# New nerd item: the app on your PC (untested) https://ldijkman.github.io/Tasmota-android-test/#pc-version
 #
 # This program is free software: you can redistribute it and/or modify it under the terms of the
 # GNU General Public License version 3, as published by the Free Software Foundation (see LICENSE).
