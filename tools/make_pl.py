@@ -651,6 +651,7 @@ T = [
 ('📈 History on the PC: the Garage chart straight from the Google Sheet.', '📈 History na PC: wykres z garażu prosto z Arkusza Google.'),
 ('🕒 The thermostat schedules (Comfort and Eco), on the PC.', '🕒 Harmonogramy termostatu (Comfort i Eco) na PC.'),
 ('📅 Today: every switch and schedule of the day on one timeline.', '📅 Dziś: każdy przełącznik i harmonogram dnia na jednej osi czasu.'),
+('title="The app on Windows, Linux or Mac">💻 PC version<small>', 'title="Aplikacja na Windows, Linux lub Mac">💻 Wersja na PC<small>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

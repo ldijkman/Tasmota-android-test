@@ -650,6 +650,7 @@ T = [
 ('📈 History on the PC: the Garage chart straight from the Google Sheet.', '📈 History en el PC: el gráfico del garaje directamente desde la Hoja de Google.'),
 ('🕒 The thermostat schedules (Comfort and Eco), on the PC.', '🕒 Los horarios del termostato (Comfort y Eco), en el PC.'),
 ('📅 Today: every switch and schedule of the day on one timeline.', '📅 Hoy: cada interruptor y cada horario del día en una sola línea de tiempo.'),
+('title="The app on Windows, Linux or Mac">💻 PC version<small>', 'title="La app en Windows, Linux o Mac">💻 Versión para PC<small>'),
 ]
 
 
