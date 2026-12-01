@@ -493,6 +493,7 @@ T = [
 ('<li>If the temperature sensor stops giving a reading, the heating also <b>turns off</b>.</li>', '<li>Liefert der Temperatursensor keinen Wert mehr, <b>schaltet die Heizung ebenfalls ab</b>.</li>'),
 ('<p><b>⚠️ Keep in mind:</b> These safety features always switch the heating <i>off</i>, never <i>on</i>. That stops overheating, but it doesn’t protect against frost. Only the frost thermostat and the boiler can do that.</p>', '<p><b>⚠️ Bedenke:</b> Diese Sicherheitsfunktionen schalten die Heizung immer <i>aus</i>, nie <i>ein</i>. Das verhindert Überhitzung, schützt aber nicht vor Frost. Das können nur der Frostschutzthermostat und der Kessel.</p>'),
 ('🆕 Updated: step 3 now just shares the Sheet (Share › Copy link). Easier!', '🆕 Aktualisiert: Schritt 3 teilt jetzt einfach das Sheet (Teilen › Link kopieren). Einfacher!'),
+('<b>The full tour, at a calm pace</b>', '<b>Die ganze Tour, in Ruhe</b>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

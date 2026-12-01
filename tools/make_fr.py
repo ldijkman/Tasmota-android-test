@@ -494,6 +494,7 @@ T = [
 ('<li>If the temperature sensor stops giving a reading, the heating also <b>turns off</b>.</li>', '<li>Si le capteur de température ne donne plus de valeur, le chauffage <b>s’éteint</b> aussi.</li>'),
 ('<p><b>⚠️ Keep in mind:</b> These safety features always switch the heating <i>off</i>, never <i>on</i>. That stops overheating, but it doesn’t protect against frost. Only the frost thermostat and the boiler can do that.</p>', '<p><b>⚠️ À retenir :</b> ces sécurités éteignent toujours le chauffage (<i>arrêt</i>), jamais <i>marche</i>. Cela évite la surchauffe, mais ne protège pas du gel. Seuls le thermostat hors-gel et la chaudière le peuvent.</p>'),
 ('🆕 Updated: step 3 now just shares the Sheet (Share › Copy link). Easier!', '🆕 Mis à jour : l’étape 3 partage simplement la Sheet (Partager › Copier le lien). Plus simple !'),
+('<b>The full tour, at a calm pace</b>', '<b>La visite complète, sans se presser</b>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
