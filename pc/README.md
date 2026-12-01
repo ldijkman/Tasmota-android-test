@@ -20,4 +20,4 @@ Options: `--browser` (normal browser tab), `--no-open`, `--port 8801`.
 ## Good to know
 - The app runs at http://127.0.0.1:8800 : only on this PC. Your switches, groups and scenes are kept in that browser.
 - Phone-only things (beep, vibration, home-screen app, widgets) are not there.
-- Close the black window (or Ctrl+C) to stop it.
+- Close the terminal window (or press Ctrl+C) to stop it.
