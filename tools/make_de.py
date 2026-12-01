@@ -505,7 +505,7 @@ T = [
 ('>💻 PC version (untested)</a></li>', '>💻 PC-Version (ungetestet)</a></li>'),
 ('Linux Mint: the PC version with my own Tasmotas, next to the terminal it runs in.', 'Linux Mint: die PC-Version mit meinen eigenen Tasmotas, neben dem Terminal, in dem sie läuft.'),
 ('The Garage thermostat (Shelly), on the PC.', 'Der Garage-Thermostat (Shelly), auf dem PC.'),
-('<p class="pcv-tested">✅ Works on: Linux Mint 21.2 Cinnamon · an old Intel Core i3-4130T · 3.7 GB RAM · Python 3.10, with my own Tasmotas and the Shelly thermostat.<br>Windows: not tested yet.</p>', '<p class="pcv-tested">✅ Läuft auf: Linux Mint 21.2 Cinnamon · einem alten Intel Core i3-4130T · 3,7 GB RAM · Python 3.10, mit meinen eigenen Tasmotas und dem Shelly-Thermostat.<br>Windows: noch nicht getestet.</p>'),
+('<p class="pcv-tested">✅ Works on: Linux Mint 21.2 Cinnamon · an old Intel Core i3-4130T · 3.7 GB RAM · Python 3.10, with my own Tasmotas and the Shelly thermostat.<br>Windows: not tested yet. Lubèrth has used Linux since Red Hat 5, more or less 🐧</p>', '<p class="pcv-tested">✅ Läuft auf: Linux Mint 21.2 Cinnamon · einem alten Intel Core i3-4130T · 3,7 GB RAM · Python 3.10, mit meinen eigenen Tasmotas und dem Shelly-Thermostat.<br>Windows: noch nicht getestet. Lubèrth nutzt Linux seit Red Hat 5, ungefähr 🐧</p>'),
 ('📈 History on the PC: the Garage chart straight from the Google Sheet.', '📈 History auf dem PC: das Garage-Diagramm direkt aus dem Google Sheet.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
