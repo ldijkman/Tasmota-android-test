@@ -648,6 +648,8 @@ T = [
 ('The Garage thermostat (Shelly), on the PC.', 'El termostato del garaje (Shelly), en el PC.'),
 ('<p class="pcv-tested">✅ Works on: Linux Mint 21.2 Cinnamon · an old Intel Core i3-4130T · 3.7 GB RAM · Python 3.10, with my own Tasmotas and the Shelly thermostat.<br>Windows: not tested yet. Lubèrth has used Linux since Red Hat 5, more or less 🐧</p>', '<p class="pcv-tested">✅ Funciona en: Linux Mint 21.2 Cinnamon · un viejo Intel Core i3-4130T · 3,7 GB de RAM · Python 3.10, con mis propios Tasmota y el termostato Shelly.<br>Windows: aún sin probar. Lubèrth usa Linux desde Red Hat 5, más o menos 🐧</p>'),
 ('📈 History on the PC: the Garage chart straight from the Google Sheet.', '📈 History en el PC: el gráfico del garaje directamente desde la Hoja de Google.'),
+('🕒 The thermostat schedules (Comfort and Eco), on the PC.', '🕒 Los horarios del termostato (Comfort y Eco), en el PC.'),
+('📅 Today: every switch and schedule of the day on one timeline.', '📅 Hoy: cada interruptor y cada horario del día en una sola línea de tiempo.'),
 ]
 
 

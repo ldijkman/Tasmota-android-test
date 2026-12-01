@@ -507,6 +507,8 @@ T = [
 ('The Garage thermostat (Shelly), on the PC.', 'Der Garage-Thermostat (Shelly), auf dem PC.'),
 ('<p class="pcv-tested">✅ Works on: Linux Mint 21.2 Cinnamon · an old Intel Core i3-4130T · 3.7 GB RAM · Python 3.10, with my own Tasmotas and the Shelly thermostat.<br>Windows: not tested yet. Lubèrth has used Linux since Red Hat 5, more or less 🐧</p>', '<p class="pcv-tested">✅ Läuft auf: Linux Mint 21.2 Cinnamon · einem alten Intel Core i3-4130T · 3,7 GB RAM · Python 3.10, mit meinen eigenen Tasmotas und dem Shelly-Thermostat.<br>Windows: noch nicht getestet. Lubèrth nutzt Linux seit Red Hat 5, ungefähr 🐧</p>'),
 ('📈 History on the PC: the Garage chart straight from the Google Sheet.', '📈 History auf dem PC: das Garage-Diagramm direkt aus dem Google Sheet.'),
+('🕒 The thermostat schedules (Comfort and Eco), on the PC.', '🕒 Die Thermostat-Zeitpläne (Comfort und Eco), auf dem PC.'),
+('📅 Today: every switch and schedule of the day on one timeline.', '📅 Heute: jeder Schalter und jeder Zeitplan des Tages auf einer Zeitleiste.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
