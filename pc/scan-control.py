@@ -18,7 +18,7 @@ import argparse, concurrent.futures as cf, ipaddress, json, os, platform, re, se
 import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.1'
+VERSION = '1.2'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -297,12 +297,21 @@ class Handler(BaseHTTPRequestHandler):
 
     def log_message(self, *a): pass
 
+    def handle(self):
+        try:
+            super().handle()
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            pass
+
     def send(self, code, body, ctype='application/json; charset=utf-8'):
         if isinstance(body, str): body = body.encode('utf-8')
         self.send_response(code)
         self.send_header('Content-Type', ctype); self.send_header('Content-Length', str(len(body)))
         self.send_header('Cache-Control', 'no-store'); self.send_header('X-Content-Type-Options', 'nosniff')
-        self.end_headers(); self.wfile.write(body)
+        try:
+            self.end_headers(); self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            pass   # the browser closed the request early (reload, closed window): nothing to do
 
     def okhost(self):   # only this PC, by its own name (guards against DNS tricks)
         return (self.headers.get('Host', '').split(':')[0] in ('127.0.0.1', 'localhost'))
