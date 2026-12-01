@@ -646,6 +646,7 @@ T = [
 ('>💻 PC version (untested)</a></li>', '>💻 Versión para PC (sin probar)</a></li>'),
 ('Linux Mint: the PC version with my own Tasmotas, next to the terminal it runs in.', 'Linux Mint: la versión para PC con mis propios Tasmota, junto al terminal donde se ejecuta.'),
 ('The Garage thermostat (Shelly), on the PC.', 'El termostato del garaje (Shelly), en el PC.'),
+('<p class="pcv-tested">✅ Works on: Linux Mint 21.2 Cinnamon · an old Intel Core i3-4130T · 3.7 GB RAM · Python 3.10, with my own Tasmotas and the Shelly thermostat.<br>Windows: not tested yet.</p>', '<p class="pcv-tested">✅ Funciona en: Linux Mint 21.2 Cinnamon · un viejo Intel Core i3-4130T · 3,7 GB de RAM · Python 3.10, con mis propios Tasmota y el termostato Shelly.<br>Windows: aún sin probar.</p>'),
 ]
 
 

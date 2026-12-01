@@ -506,6 +506,7 @@ T = [
 ('>💻 PC version (untested)</a></li>', '>💻 Version PC (non testée)</a></li>'),
 ('Linux Mint: the PC version with my own Tasmotas, next to the terminal it runs in.', 'Linux Mint : la version PC avec mes propres Tasmota, à côté du terminal où elle tourne.'),
 ('The Garage thermostat (Shelly), on the PC.', 'Le thermostat du garage (Shelly), sur le PC.'),
+('<p class="pcv-tested">✅ Works on: Linux Mint 21.2 Cinnamon · an old Intel Core i3-4130T · 3.7 GB RAM · Python 3.10, with my own Tasmotas and the Shelly thermostat.<br>Windows: not tested yet.</p>', '<p class="pcv-tested">✅ Fonctionne sur : Linux Mint 21.2 Cinnamon · un vieil Intel Core i3-4130T · 3,7 Go de RAM · Python 3.10, avec mes propres Tasmota et le thermostat Shelly.<br>Windows : pas encore testé.</p>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
