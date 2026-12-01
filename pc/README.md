@@ -19,6 +19,18 @@ python3 scan-control.py
 ```
 Options: `--browser` (normal browser tab), `--no-open`, `--port 8801`.
 
+## Away from home (Tailscale)
+The PC must reach your switches: at home that works by itself. Away from home it works through [Tailscale](https://tailscale.com), with a phone or tablet at home as subnet router (see the [Tailscale guide](../tailscale.md)).
+
+Linux Mint / Ubuntu, in the terminal:
+```
+curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up --accept-routes
+```
+Open the link it shows and log in with the same account as on your phone. `--accept-routes` is needed on Linux to reach your home network (Windows and Mac do this by themselves). Test: `ping` one of your switches.
+
+In the app: saved switches just work. For **Scan network**, set the range by hand to your home network (for example `192.168.1.x`), because "automatic" scans the network the PC is on right now.
+
 ## Good to know
 - The app runs at http://127.0.0.1:8800 : only on this PC. Your switches, groups and scenes are kept in that browser.
 - Phone-only things (beep, vibration, home-screen app, widgets) are not there.
