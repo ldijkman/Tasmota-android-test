@@ -2083,7 +2083,7 @@ ghJson('https://api.github.com/repos/ldijkman/Tasmota-android-test/releases/late
 
 // Screenshot strips: the normal (up/down) mouse wheel moves them sideways, one picture per click;
 // at the first or last picture the page scrolls on as usual
-document.querySelectorAll('.tlog-shots, .ao-shots').forEach(st => {
+[...document.querySelectorAll('body *')].filter(el => /x/.test(getComputedStyle(el).scrollSnapType) && /auto|scroll/.test(getComputedStyle(el).overflowX)).forEach(st => {
   let busy = 0;
   st.addEventListener('wheel', e => {
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.ctrlKey) return;      // trackpad sideways / zoom: leave it
@@ -2091,7 +2091,7 @@ document.querySelectorAll('.tlog-shots, .ao-shots').forEach(st => {
     if (!dir || max < 4 || (dir < 0 && st.scrollLeft < 4) || (dir > 0 && st.scrollLeft > max - 4)) return;
     e.preventDefault();
     if (Date.now() < busy) return; busy = Date.now() + 380;
-    const f = st.querySelector('figure'), step = f ? f.getBoundingClientRect().width + 14 : st.clientWidth * .8;
+    const f = st.firstElementChild, step = f ? f.getBoundingClientRect().width + (parseFloat(getComputedStyle(st).columnGap) || 14) : st.clientWidth * .8;
     st.scrollBy({left: dir * step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   }, {passive: false});
 });
