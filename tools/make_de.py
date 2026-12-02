@@ -516,7 +516,7 @@ T = [
 ('<li><b>Away from home:</b> install <a href="https://tailscale.com" rel="noopener">Tailscale</a> on the PC, with a phone or tablet at home as subnet router. On Linux: <code>sudo tailscale up --accept-routes</code>. For Scan network, set the range by hand, e.g. <code>192.168.1.x</code>. The on/off switch in the app needs this once: <code>sudo tailscale set --operator=$USER</code>. <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/pc/README.md#away-from-home-tailscale" rel="noopener">How</a></li>', '<li><b>Unterwegs:</b> installiere <a href="https://tailscale.com" rel="noopener">Tailscale</a> auf dem PC, mit einem Handy oder Tablet zu Hause als Subnet-Router. Unter Linux: <code>sudo tailscale up --accept-routes</code>. Für Scan network den Bereich selbst eintragen, z. B. <code>192.168.1.x</code>. Der Ein/Aus-Schalter in der App braucht einmal: <code>sudo tailscale set --operator=$USER</code>. <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/pc/README.md#away-from-home-tailscale" rel="noopener">Wie</a></li>'),
 ('🔒 Tailscale on the PC: the same card as on the phone, with its address and an on/off switch.', '🔒 Tailscale auf dem PC: dieselbe Karte wie auf dem Handy, mit Adresse und Ein/Aus-Schalter.'),
 ('<b>The app on your PC</b>', '<b>Die App auf deinem PC</b>'),
-('▶ Watch the PC video (2 min)', '▶ Das PC-Video ansehen (2 Min.)'),
+('Watch the PC video (2 min)', 'Das PC-Video ansehen (2 Min.)'),
 ('>🎬 PC version video</a></li>', '>🎬 PC-Version Video</a></li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
