@@ -568,6 +568,7 @@ T = [
 ('<p class="pcv-auto">🤖 Windows and Mac: start, scan and house server pass an <a href="https://github.com/ldijkman/Tasmota-android-test/actions/workflows/pc-test.yml" rel="noopener">automatic test</a> on GitHub’s Windows and Mac machines; not yet tried with real switches. Testers welcome.</p>', '<p class="pcv-auto">🤖 Windows et Mac : le démarrage, la recherche et le serveur de la maison réussissent un <a href="https://github.com/ldijkman/Tasmota-android-test/actions/workflows/pc-test.yml" rel="noopener">test automatique</a> sur les machines Windows et Mac de GitHub ; pas encore essayé avec de vrais interrupteurs. Testeurs bienvenus.</p>'),
 ('16 of 16 checks on Windows, Mac and Linux. Tap to enlarge.', '16 contrôles sur 16 sous Windows, Mac et Linux. Touche pour agrandir.'),
 ('title="Tap to enlarge"', 'title=""'),
+('⬇️ The PC version was downloaded <b id="pcN"></b> times.', '⬇️ La version PC a été téléchargée <b id="pcN"></b> fois.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

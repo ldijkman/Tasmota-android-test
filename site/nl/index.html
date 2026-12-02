@@ -223,7 +223,8 @@ dialog button{background:none;border:1.5px solid #3a4a70;color:#fff;border-radiu
 .tlog-leg button[aria-pressed=false]{color:var(--muted);opacity:.55;text-decoration:line-through}
 .dht-photo{max-width:520px}.dht-photo img{width:50%!important;height:auto;margin:0 auto;display:block}
 .lc-wrap{max-width:900px;margin:12px auto 0;overflow-x:auto}.lc-tab{width:100%;border-collapse:collapse;font-size:.92rem;line-height:1.4}.lc-tab th,.lc-tab td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}.lc-tab th{color:var(--amber);background:rgba(240,166,48,.08)}.lc-tab td:nth-child(3){text-align:center;white-space:nowrap}.lc-tab td:nth-child(4){font-family:ui-monospace,monospace;white-space:nowrap;color:#3ddc84}.lc-shot{max-width:900px}.lc-dl{text-align:center;margin:12px 0 0;font-weight:700}.lc-dl a{color:var(--amber)}@media (max-width:640px){.lc-tab tr:first-child{display:none}.lc-tab,.lc-tab tbody,.lc-tab tr,.lc-tab td{display:block;width:auto}.lc-tab tr{border:1px solid var(--line);border-radius:12px;margin:0 0 10px;padding:8px 4px}.lc-tab td{border:0;padding:2px 10px;text-align:left!important;white-space:normal!important}.lc-tab td:first-child{font-weight:800;color:var(--amber)}.lc-tab td:nth-child(2)::before{content:"📟 "}.lc-tab td:nth-child(3)::before{content:"× "}.lc-tab td:nth-child(4)::before{content:"→ ";color:var(--muted)}.lc-tab td:nth-child(5){color:var(--muted);font-size:.88rem}}
-.pcv{max-width:680px;margin:14px auto 0;border:1.5px dashed var(--amber);border-radius:16px;padding:14px 18px}.pcv p{margin:0 0 10px}.pcv ul{margin:0 0 10px;padding-left:20px}.pcv li{margin:6px 0}.pcv a{color:var(--amber)}.pcv code{font-size:.9em;overflow-wrap:anywhere}.pcv-warn{color:#ffcf7a}.pcv-auto{color:#3ddc84}.pcv-auto a{color:var(--amber)}.pcv-zoom{margin:4px auto 14px;max-width:240px;cursor:zoom-in;transition:max-width .25s}.pcv-zoom img{width:100%;height:auto;border-radius:10px;border:1.5px solid var(--line);display:block}.pcv-zoom figcaption{font-size:.8rem;color:var(--muted);text-align:center;margin-top:4px}.pcv-zoom.big{max-width:100%;cursor:zoom-out}@media (prefers-reduced-motion:reduce){.pcv-zoom{transition:none}}
+.pcv{max-width:680px;margin:14px auto 0;border:1.5px dashed var(--amber);border-radius:16px;padding:14px 18px}.pcv p{margin:0 0 10px}.pcv ul{margin:0 0 10px;padding-left:20px}.pcv li{margin:6px 0}.pcv a{color:var(--amber)}.pcv code{font-size:.9em;overflow-wrap:anywhere}.pcv-warn{color:#ffcf7a}.pcv-count{text-align:center;font-weight:700;color:#3ddc84;margin:0 0 6px}.pcv-count b{font-size:1.2em}
+.pcv-auto{color:#3ddc84}.pcv-auto a{color:var(--amber)}.pcv-zoom{margin:4px auto 14px;max-width:240px;cursor:zoom-in;transition:max-width .25s}.pcv-zoom img{width:100%;height:auto;border-radius:10px;border:1.5px solid var(--line);display:block}.pcv-zoom figcaption{font-size:.8rem;color:var(--muted);text-align:center;margin-top:4px}.pcv-zoom.big{max-width:100%;cursor:zoom-out}@media (prefers-reduced-motion:reduce){.pcv-zoom{transition:none}}
 .pcv-ok{color:#3ddc84;font-weight:700}.pcv-shots figure.pcv-slide.hs-ph{width:min(190px,46%)}
 .hs-thumb{max-width:340px;margin:0 auto}.hs-thumb .pcv-play{left:50%;top:55%}
 .pcv-idea{border-color:#3ddc84}.pcv-idea-q{text-align:center;font-weight:700;color:#3ddc84}
@@ -1422,6 +1423,7 @@ plan();</code></pre>
         <li><b>Poort:</b> hij gebruikt poort 8800, dus hij draait prima naast Home Assistant (poort 8123). Gebruikt een ander programma 8800 al? Start dan met <code>--port 8801</code>.</li>
         <li><b>Niet thuis:</b> installeer <a href="https://tailscale.com" rel="noopener">Tailscale</a> op de pc, met een telefoon of tablet thuis als subnet router. Op Linux: <code>sudo tailscale up --accept-routes</code>. Voor Scan network: stel het bereik zelf in, bijv. <code>192.168.1.x</code>. De aan/uit-schakelaar in de app heeft dit één keer nodig: <code>sudo tailscale set --operator=$USER</code>. <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/pc/README.md#away-from-home-tailscale" rel="noopener">Hoe</a></li>
       </ul>
+      <p class="pcv-count" id="pcCount" hidden>⬇️ De pc-versie is <b id="pcN"></b> keer gedownload.</p>
       <p class="pcv-links"><a href="https://github.com/ldijkman/Tasmota-android-test/releases/tag/pc" rel="noopener">Alle pc-bestanden</a> · <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/pc/README.md" rel="noopener">Zo gebruik je het</a> · <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/pc/scan-control.py" rel="noopener">De code</a></p>
       <p class="pcv-vid"><a class="pcv-thumb" href="#video-shelly-tasmota-pc-version"><img src="../img/pc-video-thumb.jpg?v=2" alt="" loading="lazy" width="960" height="540"><span class="pcv-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg></span><span class="pcv-cap">Bekijk de pc-video (2 min)</span></a></p>
     </div>
@@ -2158,6 +2160,15 @@ ghJson('https://api.github.com/repos/ldijkman/Tasmota-android-test/releases/late
 
 // tap a small picture to make it big (and back)
 document.querySelectorAll('.pcv-zoom').forEach(f => { const t = () => f.classList.toggle('big'); f.addEventListener('click', t); f.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } }); });
+
+// PC version download count: the running total kept in the release notes + the current files
+fetch('https://api.github.com/repos/ldijkman/Tasmota-android-test/releases/tags/pc').then(r => r.ok ? r.json() : null).then(rel => {
+  if (!rel) return;
+  const m = /Earlier downloads: (\d+)/.exec(rel.body || ''); let n = m ? +m[1] : 0;
+  (rel.assets || []).forEach(a => n += a.download_count || 0);
+  const b = document.getElementById('pcN'), p = document.getElementById('pcCount');
+  if (b && p && n > 0) { b.textContent = n.toLocaleString(); p.hidden = false; }
+}).catch(() => {});
 
 // 👀 eyes in the footer: the pupils follow the mouse or finger, and blink now and then
 (() => {

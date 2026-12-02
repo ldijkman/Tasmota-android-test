@@ -567,6 +567,7 @@ T = [
 ('<p class="pcv-auto">🤖 Windows and Mac: start, scan and house server pass an <a href="https://github.com/ldijkman/Tasmota-android-test/actions/workflows/pc-test.yml" rel="noopener">automatic test</a> on GitHub’s Windows and Mac machines; not yet tried with real switches. Testers welcome.</p>', '<p class="pcv-auto">🤖 Windows und Mac: Start, Scan und Hausserver bestehen einen <a href="https://github.com/ldijkman/Tasmota-android-test/actions/workflows/pc-test.yml" rel="noopener">automatischen Test</a> auf den Windows- und Mac-Rechnern von GitHub; noch nicht mit echten Schaltern ausprobiert. Tester willkommen.</p>'),
 ('16 of 16 checks on Windows, Mac and Linux. Tap to enlarge.', '16 von 16 Prüfungen auf Windows, Mac und Linux. Tippen zum Vergrößern.'),
 ('title="Tap to enlarge"', 'title=""'),
+('⬇️ The PC version was downloaded <b id="pcN"></b> times.', '⬇️ Die PC-Version wurde <b id="pcN"></b> Mal heruntergeladen.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

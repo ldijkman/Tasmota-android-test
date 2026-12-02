@@ -30,7 +30,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp pc/scan-control.py dist/scan-control.py
-          notes="Shelly & Tasmota Scan & Control for the PC. Windows: download ScanControl.exe and double-click it. Linux / Mac: download scan-control.py and run: python3 scan-control.py. Built $(date -u +%Y-%m-%d)."
+          # GitHub resets an asset's download count when it is replaced: keep a running total in the notes
+          prev=$(gh release view pc --json body -q .body 2>/dev/null | grep -o 'Earlier downloads: [0-9]*' | grep -o '[0-9]*' || true)
+          now=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/pc" -q '[.assets[].download_count] | add // 0' 2>/dev/null || echo 0)
+          total=$(( ${prev:-0} + ${now:-0} ))
+          notes="Shelly & Tasmota Scan & Control for the PC. Windows: download ScanControl.exe and double-click it. Linux / Mac: download scan-control.py and run: python3 scan-control.py. Built $(date -u +%Y-%m-%d). Earlier downloads: $total"
           if gh release view pc >/dev/null 2>&1; then
             gh release edit pc --title "PC version (Windows, Linux, Mac)" --notes "$notes" --prerelease --latest=false
           else
