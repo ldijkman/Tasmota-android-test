@@ -373,15 +373,16 @@ footer a{color:var(--muted)}
 .lang{display:flex;gap:8px;margin-left:22px;flex:none}
 .lang a{display:block;line-height:0;border-radius:4px;opacity:.5;transition:opacity .2s}
 .lang a:hover,.lang a[aria-current]{opacity:1}
-.lang a[aria-current]{box-shadow:0 0 0 2px var(--amber)}
+.lang a[aria-current]{box-shadow:0 0 0 2px var(--amber)}@media (max-width:480px){.lang a[aria-current]{box-shadow:none}.lang a[aria-current] svg{box-shadow:0 0 0 2px var(--amber);border-radius:3px}}
 .lang svg{width:30px;height:20px;border-radius:3px;display:block}
 
 @media (max-width:760px){.lang{margin-left:14px}}
 .brand{white-space:nowrap}
 @media (max-width:960px){nav ul{display:none}.lang{margin-left:auto}nav .wrap{gap:12px}}
-@media (max-width:480px){.lang{gap:4px}.lang svg{width:21px;height:14px}.brand{font-size:.92rem;gap:8px}.brand svg{width:28px;height:28px}nav .wrap{gap:10px}}
-@media (max-width:400px){nav .wrap{gap:6px}.brand{font-size:.8rem;gap:6px}.brand svg{width:24px;height:24px}.lang{gap:3px}.lang svg{width:18px;height:12px}}
-@media (max-width:340px){.brand{font-size:.7rem}.brand svg{width:22px;height:22px}.lang{gap:2px}.lang svg{width:15px;height:10px}}
+@media (max-width:600px){#dlFloat{top:70px}}
+@media (max-width:480px){.lang a{padding:10px 2px;margin:-10px 0}.lang{gap:0}.lang svg{width:21px;height:14px}.brand{font-size:.92rem;gap:8px}.brand svg{width:28px;height:28px}nav .wrap{gap:10px}}
+@media (max-width:400px){nav .wrap{gap:6px}.brand{font-size:.8rem;gap:6px}.brand svg{width:24px;height:24px}.lang{gap:0}.lang a{padding:10px 1.5px}.lang svg{width:18px;height:12px}}
+@media (max-width:340px){.brand{font-size:.7rem}.brand svg{width:22px;height:22px}.lang{gap:0}.lang a{padding:10px 1px}.lang svg{width:15px;height:10px}}
 
 .flds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:4px 0 14px}
 .flds .fl{display:block;color:var(--muted);font-size:.85rem;margin-bottom:5px}
@@ -1410,7 +1411,7 @@ plan();</code></pre>
         </table></div>
     <p class="lc-dl"><a href="/Tasmota-android-test/shelly-addon-log-columns.csv" download>⬇️ Download als CSV</a> (opent in Excel, LibreOffice of Google Sheets)</p>
     <figure class="nerd-shot lc-shot"><img src="../img/addon-log-columns.jpg" alt="Dezelfde tabel als spreadsheet." loading="lazy" width="1460" height="372"><figcaption>Dezelfde tabel als spreadsheet.</figcaption></figure>
-    <h3 class="ao-head" id="pc-version">🖥️ Nieuw nerd-item: de app op je pc (niet getest)</h3>
+    <h3 class="ao-head" id="pc-version">🖥️ Nieuw nerd-item: de app op je pc (getest op Linux)</h3>
     <div class="pcv">
       <p>Hetzelfde app-scherm, op Windows, Linux of Mac. Een klein Python-programma scant je netwerk en praat met je Shellys en Tasmota’s; de app opent in een Chrome-, Chromium- of Edge-venster.</p>
       <p class="pcv-warn">⚠️ <span class="pcv-ok">Getest op Linux met echte schakelaars.</span> Windows en Mac: nog niet getest. Werkt het bij jou? Laat het weten in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a> / <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>
@@ -1615,7 +1616,7 @@ plan();</code></pre>
     <div>
       <details><summary>Welke apparaten werken?</summary><p>Elk apparaat met Tasmota-firmware: Sonoff, Athom en andere stekkers, relais, wandschakelaars, lampen en ledstrips met een ESP8266- of ESP32-chip.</p><p>Shelly-apparaten met hun eigen firmware: Gen2 en nieuwer (Plus, Pro, Mini, Gen3, Gen4) met schakelen, lampen, schema’s en automatisch uit; Gen1 deels.</p><p>Apparaten met andere firmware, zoals eWeLink of Tuya, hebben eerst Tasmota nodig.</p></details>
       <details><summary>Gaat mijn lamp via een server in China?</summary><p>Nee, je lamp blijft thuis. Als je op een schakelaar tikt, gaat het signaal een paar meter over je eigen wifi, direct van je telefoon naar de schakelaar. Veel slimme-huis-apps sturen het eerst naar een cloudserver, soms aan de andere kant van de wereld, en dan weer terug, alleen om de lamp naast je aan te zetten. Met deze app is de reis naar de lamp korter dan de reis naar de koelkast.</p></details>
-      <details><summary>Op welke telefoons werkt het?</summary><p>Android 7 of nieuwer. Een nieuw apparaat toevoegen vanuit de app vraagt Android 10 of nieuwer. Er is geen iPhone-versie, maar je kunt de live demo in elke browser proberen. iPhone of iPad: je kunt de <a href="#pc-house-server">huisserver</a> op een pc thuis proberen (nieuw, niet getest).</p></details>
+      <details><summary>Op welke telefoons werkt het?</summary><p>Android 7 of nieuwer. Een nieuw apparaat toevoegen vanuit de app vraagt Android 10 of nieuwer. Er is geen iPhone-versie, maar je kunt de live demo in elke browser proberen. iPhone of iPad: je kunt de <a href="#pc-house-server">huisserver</a> op een pc thuis proberen (getest op Android; iPhone- en iPad-testers gezocht).</p></details>
       <details><summary>Waarom staat hij niet in de Play Store?</summary><p>Ik maak deze app alleen, in mijn vrije tijd. Een nieuwe app in de Play Store krijgen betekent: betalen, een identiteitscontrole, en eerst 12 testers vinden die hem 14 dagen geïnstalleerd houden. Dat is veel gedoe voor een gratis hobby-app. Daarom download je hem direct van GitHub.</p></details>
       <details><summary>Android waarschuwt bij het installeren. Is het veilig?</summary><p>De app staat niet in de Play Store, dus Google Play Protect kent hem nog niet. Je kunt Play Protect hem eerst laten scannen, of installeren zonder scan. De volledige broncode staat openbaar op GitHub, en GitHub bouwt de download zelf van die broncode. Sinds 21 november 2026 ben ik een bij Google geregistreerde ontwikkelaar, en de app is geregistreerd bij Googles Android-ontwikkelaarsverificatie. Op de meeste telefoons vraagt Android niet meer om hem te scannen.</p><p><a href="../tasmota-install.mp4" onclick="const b=document.querySelector('.vcard[data-v=&quot;../tasmota-install.mp4&quot;]'); if (b){ event.preventDefault(); b.click(); }">Bekijk de installatievideo (1,5 min)</a></p></details>
       <details><summary>Werkt het met OpenBeken of Shelly?</summary><p>OpenBeken-apparaten werken deels: schakelen wel, schema’s niet. Shelly-apparaten werken volledig als ze Tasmota-firmware hebben.</p><p><b>Nieuw en nog niet getest:</b> de app kan nu ook Shelly-apparaten met hun eigen firmware vinden, aan- en uitzetten, helderheid, wit en kleur instellen op Shelly-lampen, ze hernoemen en hun automatisch uit instellen, en een nieuwe Shelly aan je wifi toevoegen (Gen1 tot Gen4). Getest op een echte Shelly 1 Gen3. Schema’s werken ook op Gen2 en nieuwer (dezelfde schemakaarten, met zonsopkomst en zonsondergang), opgeslagen in de Shelly zelf. Stroomverbruik voor Shelly zit er nog niet in.</p></details>
@@ -2177,7 +2178,7 @@ fetch('https://api.github.com/repos/ldijkman/Tasmota-android-test/releases/tags/
   const m = /Earlier downloads: (\d+)/.exec(rel.body || ''); let n = m ? +m[1] : 0;
   (rel.assets || []).forEach(a => n += a.download_count || 0);
   const b = document.getElementById('pcN'), p = document.getElementById('pcCount');
-  if (b && p && n > 0) { b.textContent = n.toLocaleString(); p.hidden = false; }
+  if (b && p && n > 0) { b.textContent = n.toLocaleString(); if (n === 1 && document.documentElement.lang === 'en') p.lastChild.textContent = ' time.'; p.hidden = false; }
 }).catch(() => {});
 
 // 👀 eyes in the footer: the pupils follow the mouse or finger, and blink now and then

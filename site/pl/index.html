@@ -373,15 +373,16 @@ footer a{color:var(--muted)}
 .lang{display:flex;gap:8px;margin-left:22px;flex:none}
 .lang a{display:block;line-height:0;border-radius:4px;opacity:.5;transition:opacity .2s}
 .lang a:hover,.lang a[aria-current]{opacity:1}
-.lang a[aria-current]{box-shadow:0 0 0 2px var(--amber)}
+.lang a[aria-current]{box-shadow:0 0 0 2px var(--amber)}@media (max-width:480px){.lang a[aria-current]{box-shadow:none}.lang a[aria-current] svg{box-shadow:0 0 0 2px var(--amber);border-radius:3px}}
 .lang svg{width:30px;height:20px;border-radius:3px;display:block}
 
 @media (max-width:760px){.lang{margin-left:14px}}
 .brand{white-space:nowrap}
 @media (max-width:960px){nav ul{display:none}.lang{margin-left:auto}nav .wrap{gap:12px}}
-@media (max-width:480px){.lang{gap:4px}.lang svg{width:21px;height:14px}.brand{font-size:.92rem;gap:8px}.brand svg{width:28px;height:28px}nav .wrap{gap:10px}}
-@media (max-width:400px){nav .wrap{gap:6px}.brand{font-size:.8rem;gap:6px}.brand svg{width:24px;height:24px}.lang{gap:3px}.lang svg{width:18px;height:12px}}
-@media (max-width:340px){.brand{font-size:.7rem}.brand svg{width:22px;height:22px}.lang{gap:2px}.lang svg{width:15px;height:10px}}
+@media (max-width:600px){#dlFloat{top:70px}}
+@media (max-width:480px){.lang a{padding:10px 2px;margin:-10px 0}.lang{gap:0}.lang svg{width:21px;height:14px}.brand{font-size:.92rem;gap:8px}.brand svg{width:28px;height:28px}nav .wrap{gap:10px}}
+@media (max-width:400px){nav .wrap{gap:6px}.brand{font-size:.8rem;gap:6px}.brand svg{width:24px;height:24px}.lang{gap:0}.lang a{padding:10px 1.5px}.lang svg{width:18px;height:12px}}
+@media (max-width:340px){.brand{font-size:.7rem}.brand svg{width:22px;height:22px}.lang{gap:0}.lang a{padding:10px 1px}.lang svg{width:15px;height:10px}}
 
 .flds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:4px 0 14px}
 .flds .fl{display:block;color:var(--muted);font-size:.85rem;margin-bottom:5px}
@@ -1410,7 +1411,7 @@ plan();</code></pre>
         </table></div>
     <p class="lc-dl"><a href="/Tasmota-android-test/shelly-addon-log-columns.csv" download>⬇️ Pobierz jako CSV</a> (otwiera się w Excelu, LibreOffice lub Arkuszach Google)</p>
     <figure class="nerd-shot lc-shot"><img src="../img/addon-log-columns.jpg" alt="Ta sama tabela jako arkusz." loading="lazy" width="1460" height="372"><figcaption>Ta sama tabela jako arkusz.</figcaption></figure>
-    <h3 class="ao-head" id="pc-version">🖥️ Nowy temat dla nerdów: aplikacja na PC (nieprzetestowana)</h3>
+    <h3 class="ao-head" id="pc-version">🖥️ Nowy temat dla nerdów: aplikacja na PC (przetestowana na Linuksie)</h3>
     <div class="pcv">
       <p>Ten sam ekran aplikacji, na Windows, Linux lub Mac. Mały program w Pythonie skanuje twoją sieć i rozmawia z twoimi Shelly i Tasmotami; aplikacja otwiera się w oknie Chrome, Chromium lub Edge.</p>
       <p class="pcv-warn">⚠️ <span class="pcv-ok">Przetestowane na Linuksie z prawdziwymi przełącznikami.</span> Windows i Mac: jeszcze nie testowane. Działa u ciebie? Napisz w <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a> / <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>
@@ -1615,7 +1616,7 @@ plan();</code></pre>
     <div>
       <details><summary>Które urządzenia działają?</summary><p>Każde urządzenie z firmware Tasmota: Sonoff, Athom i inne gniazdka, przekaźniki, łączniki ścienne, lampy i taśmy LED z chipem ESP8266 lub ESP32.</p><p>Urządzenia Shelly z własnym firmware: od Gen2 (Plus, Pro, Mini, Gen3, Gen4) z przełączaniem, żarówkami, harmonogramami i auto-wyłączaniem; Gen1 częściowo.</p><p>Urządzenia z innym firmware, np. eWeLink lub Tuya, najpierw potrzebują Tasmoty.</p></details>
       <details><summary>Czy moja lampa łączy się przez serwer w Chinach?</summary><p>Nie, Twoja lampa zostaje w domu. Gdy dotkniesz przełącznika, sygnał pokonuje kilka metrów przez Twoje Wi-Fi, prosto z telefonu do przełącznika. Wiele aplikacji smart home wysyła go najpierw do serwera w chmurze, czasem na drugim końcu świata, i z powrotem, tylko po to, żeby włączyć lampę tuż obok Ciebie. Z tą aplikacją droga do lampy jest krótsza niż do lodówki.</p></details>
-      <details><summary>Na jakich telefonach działa?</summary><p>Android 7 lub nowszy. Dodawanie nowego urządzenia z aplikacji wymaga Androida 10 lub nowszego. Wersji na iPhone’a nie ma, ale demo na żywo działa w każdej przeglądarce. iPhone lub iPad: możesz wypróbować <a href="#pc-house-server">serwer domowy</a> na PC w domu (nowość, nieprzetestowane).</p></details>
+      <details><summary>Na jakich telefonach działa?</summary><p>Android 7 lub nowszy. Dodawanie nowego urządzenia z aplikacji wymaga Androida 10 lub nowszego. Wersji na iPhone’a nie ma, ale demo na żywo działa w każdej przeglądarce. iPhone lub iPad: możesz wypróbować <a href="#pc-house-server">serwer domowy</a> na PC w domu (przetestowane na Androidzie; szukamy testerów z iPhone i iPad).</p></details>
       <details><summary>Dlaczego aplikacji nie ma w Sklepie Play?</summary><p>Tworzę tę aplikację sam, w wolnym czasie. Wprowadzenie nowej aplikacji do Sklepu Play oznacza opłatę, weryfikację tożsamości i najpierw znalezienie 12 testerów, którzy trzymają ją zainstalowaną przez 14 dni. To dużo zachodu jak na darmową aplikację hobbystyczną. Dlatego pobierasz ją prosto z GitHuba.</p></details>
       <details><summary>Android ostrzega przy instalacji. Czy to bezpieczne?</summary><p>Aplikacji nie ma w Sklepie Play, więc Google Play Protect jeszcze jej nie zna. Możesz najpierw pozwolić Play Protect ją sprawdzić albo zainstalować bez skanowania. Cały kod źródłowy jest publiczny na GitHubie, a sam GitHub buduje plik do pobrania z tego kodu. Od 21 listopada 2026 jestem deweloperem zarejestrowanym w Google, a aplikacja jest zarejestrowana w weryfikacji deweloperów Androida. Na większości telefonów Android nie prosi już o jej skanowanie.</p><p><a href="../tasmota-install.mp4" onclick="const b=document.querySelector('.vcard[data-v=&quot;../tasmota-install.mp4&quot;]'); if (b){ event.preventDefault(); b.click(); }">Zobacz film o instalacji (1,5 min)</a></p></details>
       <details><summary>Czy działa z OpenBeken lub Shelly?</summary><p>Urządzenia OpenBeken działają częściowo: przełączanie tak, harmonogramy nie. Urządzenia Shelly działają w pełni, gdy mają firmware Tasmota.</p><p><b>Nowość:</b> aplikacja znajduje teraz także Shelly z ich własnym firmware, włącza je i wyłącza, ustawia jasność, biel i kolor żarówek Shelly, zmienia nazwy, ustawia auto-wyłączanie i dodaje nowe Shelly do Twojego Wi-Fi (Gen1 do Gen4). Przetestowane na prawdziwym Shelly 1 Gen3. Harmonogramy też działają od Gen2 (te same karty, ze wschodem i zachodem słońca), zapisane w samym Shelly. Pomiaru energii dla Shelly jeszcze nie ma.</p></details>
@@ -2177,7 +2178,7 @@ fetch('https://api.github.com/repos/ldijkman/Tasmota-android-test/releases/tags/
   const m = /Earlier downloads: (\d+)/.exec(rel.body || ''); let n = m ? +m[1] : 0;
   (rel.assets || []).forEach(a => n += a.download_count || 0);
   const b = document.getElementById('pcN'), p = document.getElementById('pcCount');
-  if (b && p && n > 0) { b.textContent = n.toLocaleString(); p.hidden = false; }
+  if (b && p && n > 0) { b.textContent = n.toLocaleString(); if (n === 1 && document.documentElement.lang === 'en') p.lastChild.textContent = ' time.'; p.hidden = false; }
 }).catch(() => {});
 
 // 👀 eyes in the footer: the pupils follow the mouse or finger, and blink now and then
