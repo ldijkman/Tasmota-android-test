@@ -533,6 +533,7 @@ T = [
 ('<b>iPhone and iPad: the house server</b>', '<b>iPhone et iPad : le serveur de la maison</b>'),
 ('Watch the iPhone and iPad video (2.5 min)', 'Voir la vidéo iPhone et iPad (2,5 min)'),
 ('>📱 iPhone &amp; iPad video</a></li>', '>📱 Vidéo iPhone &amp; iPad</a></li>'),
+('<li><b>Linux in the terminal</b> (also to update): <code>wget -O scan-control.py https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py</code> then <code>python3 scan-control.py</code> (house server: <code>python3 scan-control.py --lan</code>).</li>', '<li><b>Linux dans le terminal</b> (aussi pour mettre à jour) : <code>wget -O scan-control.py https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py</code> puis <code>python3 scan-control.py</code> (serveur de la maison: <code>python3 scan-control.py --lan</code>).</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

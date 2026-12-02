@@ -673,6 +673,7 @@ T = [
 ('<b>iPhone and iPad: the house server</b>', '<b>iPhone y iPad: el servidor de casa</b>'),
 ('Watch the iPhone and iPad video (2.5 min)', 'Ver el vídeo de iPhone y iPad (2,5 min)'),
 ('>📱 iPhone &amp; iPad video</a></li>', '>📱 Vídeo iPhone &amp; iPad</a></li>'),
+('<li><b>Linux in the terminal</b> (also to update): <code>wget -O scan-control.py https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py</code> then <code>python3 scan-control.py</code> (house server: <code>python3 scan-control.py --lan</code>).</li>', '<li><b>Linux en el terminal</b> (también para actualizar): <code>wget -O scan-control.py https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py</code> luego <code>python3 scan-control.py</code> (servidor de casa: <code>python3 scan-control.py --lan</code>).</li>'),
 ]
 
 

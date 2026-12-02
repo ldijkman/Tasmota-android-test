@@ -589,9 +589,9 @@ def main():
     global LOCAL, LAN
     LOCAL = a.local or ''
     LAN = a.lan
+    print('Shelly & Tasmota Scan & Control · PC %s · GPL-3.0 · Dirk Lubèrth Dijkman, with Claude' % VERSION)
     if LAN: lan_load((a.pin or '').strip())
     url = 'http://127.0.0.1:%d/' % a.port
-    print('Shelly & Tasmota Scan & Control · PC %s · GPL-3.0 · Dirk Lubèrth Dijkman, with Claude' % VERSION)
     try:
         srv = ThreadingHTTPServer(('0.0.0.0' if LAN else '127.0.0.1', a.port), Handler)
     except OSError:

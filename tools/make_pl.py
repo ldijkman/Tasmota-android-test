@@ -674,6 +674,7 @@ T = [
 ('<b>iPhone and iPad: the house server</b>', '<b>iPhone i iPad: serwer domowy</b>'),
 ('Watch the iPhone and iPad video (2.5 min)', 'Obejrzyj film o iPhone i iPad (2,5 min)'),
 ('>📱 iPhone &amp; iPad video</a></li>', '>📱 Film iPhone &amp; iPad</a></li>'),
+('<li><b>Linux in the terminal</b> (also to update): <code>wget -O scan-control.py https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py</code> then <code>python3 scan-control.py</code> (house server: <code>python3 scan-control.py --lan</code>).</li>', '<li><b>Linux w terminalu</b> (też do aktualizacji): <code>wget -O scan-control.py https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py</code> potem <code>python3 scan-control.py</code> (serwer domowy: <code>python3 scan-control.py --lan</code>).</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

@@ -16,10 +16,12 @@ Free, no cloud, no account. Nothing leaves your home network, except loading the
 Have Python 3.7+ from python.org (tick "Add python.exe to PATH")? Then `scan-control.py` should work too: double-click it, or run `py scan-control.py`. No SmartScreen warning this way. Not tested yet.
 
 ## Linux (Mint, Ubuntu, Raspberry Pi OS) and Mac
-Python 3 is already there.
+Python 3 is already there. In the terminal (the same two lines also update it to the newest version):
 ```
+wget -O scan-control.py https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py
 python3 scan-control.py
 ```
+Mac without wget: `curl -L -o scan-control.py https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py`
 Options: `--browser` (normal browser tab), `--no-open`, `--port 8801`.
 
 ## House server: every device at home, iPhone and iPad too (PC 1.4, new)
@@ -27,6 +29,7 @@ Options: `--browser` (normal browser tab), `--no-open`, `--port 8801`.
 python3 scan-control.py --lan
 ```
 - The first time it asks for a **PIN** (4 to 8 digits). Change it later with `--pin 1234` (every device then asks again).
+- Phone can't reach it on Linux? The firewall may block it: `sudo ufw allow 8800/tcp`
 - It shows the address for the other devices, e.g. `http://192.168.1.20:8800`. Open it on a phone, tablet or other PC at home (iPhone and iPad too), enter the PIN once. On an iPhone: Share › Add to Home Screen.
 - Switches, groups, scenes and icons are **shared** by every device (kept in `~/.scan-control/shared-setup.json`). View settings (dark mode, details, tips) stay per device.
 - On Windows the firewall asks once: allow it on your **private** network.

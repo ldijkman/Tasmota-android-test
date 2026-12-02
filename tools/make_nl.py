@@ -695,6 +695,7 @@ T = [
 ('<b>iPhone and iPad: the house server</b>', '<b>iPhone en iPad: de huisserver</b>'),
 ('Watch the iPhone and iPad video (2.5 min)', 'Bekijk de iPhone- en iPad-video (2,5 min)'),
 ('>📱 iPhone &amp; iPad video</a></li>', '>📱 iPhone- &amp; iPad-video</a></li>'),
+('<li><b>Linux in the terminal</b> (also to update): <code>wget -O scan-control.py https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py</code> then <code>python3 scan-control.py</code> (house server: <code>python3 scan-control.py --lan</code>).</li>', '<li><b>Linux in de terminal</b> (ook om bij te werken): <code>wget -O scan-control.py https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py</code> dan <code>python3 scan-control.py</code> (huisserver: <code>python3 scan-control.py --lan</code>).</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
