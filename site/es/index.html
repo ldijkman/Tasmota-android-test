@@ -1414,9 +1414,9 @@ plan();</code></pre>
     </div>
     <p class="ao-note pcv-swipe">Desliza para ver más capturas →</p>
     <p class="pcv-testers">💻 <a href="#pc-version">Versión para PC</a>:<br>¡se buscan probadores en Windows y Mac!<br>¿Te funciona?<br>Cuéntamelo en<br><a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a> / <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>
-    <h3 class="ao-head" id="pc-house-server">🏠 Nuevo: el PC como servidor de casa (PC 1.4, sin probar)</h3>
+    <h3 class="ao-head" id="pc-house-server">🏠 Nuevo: el PC como servidor de casa (PC 1.4, probado en Linux)</h3>
     <div class="pcv pcv-idea">
-      <p>Nuevo en PC 1.4, aún no probado en una casa real. Un PC o Raspberry Pi siempre encendido ejecuta la versión PC para toda la casa. Cada móvil, tablet o portátil abre entonces la app en su navegador: <b>también iPhone y iPad</b>, y aparatos viejos.</p>
+      <p>Nuevo en PC 1.4. Probado en Linux con un segundo navegador e interruptores reales; móvil e iPhone aún no. Un PC o Raspberry Pi siempre encendido ejecuta la versión PC para toda la casa. Cada móvil, tablet o portátil abre entonces la app en su navegador: <b>también iPhone y iPad</b>, y aparatos viejos.</p>
       <ul>
         <li>Arráncalo con <code>python3 scan-control.py --lan</code>: pide un PIN una vez y muestra la dirección que abrir, p. ej. <code>http://192.168.1.20:8800</code>. En iPhone: Compartir › Añadir a pantalla de inicio.</li>
         <li>Una configuración compartida: cambia un interruptor en el iPad y el móvil también lo ve.</li>
@@ -1424,6 +1424,12 @@ plan();</code></pre>
         <li>Fuera de casa: la app Tailscale en el móvil y la dirección del PC. No hace falta un móvil como router de subred.</li>
         <li>Solo mientras ese PC o Pi esté encendido. Sin widgets, vibración ni pitido.</li>
       </ul>
+      <div class="tlog-shots pcv-shots" tabindex="0" aria-label="The house server">
+      <figure class="pcv-slide"><img src="../img/hs-pin-empty.jpg" alt="🏠 Otro navegador abre el servidor de casa: primero la página del PIN." loading="lazy" width="1024" height="768"><figcaption>🏠 Otro navegador abre el servidor de casa: primero la página del PIN.</figcaption></figure>
+      <figure class="pcv-slide"><img src="../img/hs-pin.jpg" alt="🔢 Escribe el PIN una vez." loading="lazy" width="1024" height="768"><figcaption>🔢 Escribe el PIN una vez.</figcaption></figure>
+      <figure class="pcv-slide"><img src="../img/hs-switches.jpg" alt="✅ Los mismos interruptores que en el PC: la configuración es compartida." loading="lazy" width="1024" height="768"><figcaption>✅ Los mismos interruptores que en el PC: la configuración es compartida.</figcaption></figure>
+      <figure class="pcv-slide"><img src="../img/hs-thermostat.jpg" alt="🔥 Los dos termostatos también funcionan." loading="lazy" width="1024" height="768"><figcaption>🔥 Los dos termostatos también funcionan.</figcaption></figure>
+      </div>
       <p class="pcv-vid"><a class="pcv-thumb hs-thumb" href="#video-shelly-tasmota-iphone-ipad"><img src="../img/poster-iphone-ipad.jpg" alt="" loading="lazy" width="432" height="540"><span class="pcv-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg></span><span class="pcv-cap">Ver el vídeo de iPhone y iPad (2,5 min)</span></a></p>
       <p class="pcv-idea-q">¿Lo has probado? Cuéntamelo en <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a>.</p>
     </div>

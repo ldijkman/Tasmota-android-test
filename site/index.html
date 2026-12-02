@@ -1413,9 +1413,9 @@ plan();</code></pre>
     </div>
     <p class="ao-note pcv-swipe">Swipe for more screenshots →</p>
     <p class="pcv-testers">💻 <a href="#pc-version">PC version</a>:<br>Windows and Mac testers wanted!<br>Does it work for you?<br>Tell me in<br><a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a> / <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>
-    <h3 class="ao-head" id="pc-house-server">🏠 New: the PC as house server (PC 1.4, untested)</h3>
+    <h3 class="ao-head" id="pc-house-server">🏠 New: the PC as house server (PC 1.4, tested on Linux)</h3>
     <div class="pcv pcv-idea">
-      <p>New in PC 1.4, not tried in a real house yet. A PC or Raspberry Pi that is always on runs the PC version for the whole house. Every phone, tablet or laptop then opens the app in its browser: <b>also iPhone and iPad</b>, and old devices.</p>
+      <p>New in PC 1.4. Tested on Linux with a second browser and real switches; phone and iPhone not yet. A PC or Raspberry Pi that is always on runs the PC version for the whole house. Every phone, tablet or laptop then opens the app in its browser: <b>also iPhone and iPad</b>, and old devices.</p>
       <ul>
         <li>Start it with <code>python3 scan-control.py --lan</code>: it asks for a PIN once and shows the address to open, e.g. <code>http://192.168.1.20:8800</code>. On an iPhone: Share › Add to Home Screen.</li>
         <li>One shared setup: change a switch on the iPad, and the phone sees it too.</li>
@@ -1423,6 +1423,12 @@ plan();</code></pre>
         <li>Away from home: the Tailscale app on the phone, and the PC address. No phone as subnet router needed.</li>
         <li>Only while that PC or Pi is on. No widgets, vibration or beep.</li>
       </ul>
+      <div class="tlog-shots pcv-shots" tabindex="0" aria-label="The house server, swipe sideways">
+      <figure class="pcv-slide"><img src="img/hs-pin-empty.jpg" alt="🏠 Another browser opens the house server: first the PIN page." loading="lazy" width="1024" height="768"><figcaption>🏠 Another browser opens the house server: first the PIN page.</figcaption></figure>
+      <figure class="pcv-slide"><img src="img/hs-pin.jpg" alt="🔢 Enter the PIN once." loading="lazy" width="1024" height="768"><figcaption>🔢 Enter the PIN once.</figcaption></figure>
+      <figure class="pcv-slide"><img src="img/hs-switches.jpg" alt="✅ The same switches as on the PC: the setup is shared." loading="lazy" width="1024" height="768"><figcaption>✅ The same switches as on the PC: the setup is shared.</figcaption></figure>
+      <figure class="pcv-slide"><img src="img/hs-thermostat.jpg" alt="🔥 Both thermostats work too." loading="lazy" width="1024" height="768"><figcaption>🔥 Both thermostats work too.</figcaption></figure>
+      </div>
       <p class="pcv-vid"><a class="pcv-thumb hs-thumb" href="#video-shelly-tasmota-iphone-ipad"><img src="img/poster-iphone-ipad.jpg" alt="" loading="lazy" width="432" height="540"><span class="pcv-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg></span><span class="pcv-cap">Watch the iPhone and iPad video (2.5 min)</span></a></p>
       <p class="pcv-idea-q">Tried it? Tell me in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a>.</p>
     </div>

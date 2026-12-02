@@ -1414,9 +1414,9 @@ plan();</code></pre>
     </div>
     <p class="ao-note pcv-swipe">Swipe voor meer schermafbeeldingen →</p>
     <p class="pcv-testers">💻 <a href="#pc-version">Pc-versie</a>:<br>testers voor Windows en Mac gezocht!<br>Werkt het bij jou?<br>Laat het weten in<br><a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a> / <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>
-    <h3 class="ao-head" id="pc-house-server">🏠 Nieuw: de pc als huisserver (PC 1.4, niet getest)</h3>
+    <h3 class="ao-head" id="pc-house-server">🏠 Nieuw: de pc als huisserver (PC 1.4, getest op Linux)</h3>
     <div class="pcv pcv-idea">
-      <p>Nieuw in PC 1.4, nog niet in een echt huis geprobeerd. Een pc of Raspberry Pi die altijd aan staat draait de pc-versie voor het hele huis. Elke telefoon, tablet of laptop opent de app dan in de browser: <b>ook iPhone en iPad</b>, en oude apparaten.</p>
+      <p>Nieuw in PC 1.4. Getest op Linux met een tweede browser en echte schakelaars; telefoon en iPhone nog niet. Een pc of Raspberry Pi die altijd aan staat draait de pc-versie voor het hele huis. Elke telefoon, tablet of laptop opent de app dan in de browser: <b>ook iPhone en iPad</b>, en oude apparaten.</p>
       <ul>
         <li>Start met <code>python3 scan-control.py --lan</code>: hij vraagt één keer een pincode en toont het adres om te openen, bijv. <code>http://192.168.1.20:8800</code>. Op een iPhone: Deel › Zet op beginscherm.</li>
         <li>Eén gedeelde instelling: verander een schakelaar op de iPad en de telefoon ziet het ook.</li>
@@ -1424,6 +1424,12 @@ plan();</code></pre>
         <li>Niet thuis: de Tailscale-app op de telefoon en het adres van de pc. Geen telefoon als subnet router nodig.</li>
         <li>Alleen zolang die pc of Pi aan staat. Geen widgets, trillen of pieptoon.</li>
       </ul>
+      <div class="tlog-shots pcv-shots" tabindex="0" aria-label="The house server">
+      <figure class="pcv-slide"><img src="../img/hs-pin-empty.jpg" alt="🏠 Een andere browser opent de huisserver: eerst de pincode." loading="lazy" width="1024" height="768"><figcaption>🏠 Een andere browser opent de huisserver: eerst de pincode.</figcaption></figure>
+      <figure class="pcv-slide"><img src="../img/hs-pin.jpg" alt="🔢 Eén keer de pincode invullen." loading="lazy" width="1024" height="768"><figcaption>🔢 Eén keer de pincode invullen.</figcaption></figure>
+      <figure class="pcv-slide"><img src="../img/hs-switches.jpg" alt="✅ Dezelfde schakelaars als op de pc: de instelling wordt gedeeld." loading="lazy" width="1024" height="768"><figcaption>✅ Dezelfde schakelaars als op de pc: de instelling wordt gedeeld.</figcaption></figure>
+      <figure class="pcv-slide"><img src="../img/hs-thermostat.jpg" alt="🔥 Beide thermostaten werken ook." loading="lazy" width="1024" height="768"><figcaption>🔥 Beide thermostaten werken ook.</figcaption></figure>
+      </div>
       <p class="pcv-vid"><a class="pcv-thumb hs-thumb" href="#video-shelly-tasmota-iphone-ipad"><img src="../img/poster-iphone-ipad.jpg" alt="" loading="lazy" width="432" height="540"><span class="pcv-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg></span><span class="pcv-cap">Bekijk de iPhone- en iPad-video (2,5 min)</span></a></p>
       <p class="pcv-idea-q">Geprobeerd? Laat het weten in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a>.</p>
     </div>

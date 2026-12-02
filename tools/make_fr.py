@@ -519,8 +519,8 @@ T = [
 ('<b>The app on your PC</b>', '<b>L’appli sur ton PC</b>'),
 ('Watch the PC video (2 min)', 'Voir la vidéo PC (2 min)'),
 ('>🎬 PC version video</a></li>', '>🎬 Vidéo version PC</a></li>'),
-('<h3 class="ao-head" id="pc-house-server">🏠 New: the PC as house server (PC 1.4, untested)</h3>', '<h3 class="ao-head" id="pc-house-server">🏠 Nouveau : le PC comme serveur de la maison (PC 1.4, non testé)</h3>'),
-('<p>New in PC 1.4, not tried in a real house yet. A PC or Raspberry Pi that is always on runs the PC version for the whole house. Every phone, tablet or laptop then opens the app in its browser: <b>also iPhone and iPad</b>, and old devices.</p>', '<p>Nouveau dans PC 1.4, pas encore essayé dans une vraie maison. Un PC ou un Raspberry Pi toujours allumé fait tourner la version PC pour toute la maison. Chaque téléphone, tablette ou portable ouvre alors l’appli dans son navigateur : <b>aussi iPhone et iPad</b>, et les vieux appareils.</p>'),
+('<h3 class="ao-head" id="pc-house-server">🏠 New: the PC as house server (PC 1.4, tested on Linux)</h3>', '<h3 class="ao-head" id="pc-house-server">🏠 Nouveau : le PC comme serveur de la maison (PC 1.4, testé sous Linux)</h3>'),
+('<p>New in PC 1.4. Tested on Linux with a second browser and real switches; phone and iPhone not yet. A PC or Raspberry Pi that is always on runs the PC version for the whole house. Every phone, tablet or laptop then opens the app in its browser: <b>also iPhone and iPad</b>, and old devices.</p>', '<p>Nouveau dans PC 1.4. Testé sous Linux avec un second navigateur et de vrais interrupteurs ; téléphone et iPhone pas encore. Un PC ou un Raspberry Pi toujours allumé fait tourner la version PC pour toute la maison. Chaque téléphone, tablette ou portable ouvre alors l’appli dans son navigateur : <b>aussi iPhone et iPad</b>, et les vieux appareils.</p>'),
 ('<li>Start it with <code>python3 scan-control.py --lan</code>: it asks for a PIN once and shows the address to open, e.g. <code>http://192.168.1.20:8800</code>. On an iPhone: Share › Add to Home Screen.</li>', '<li>Lance-le avec <code>python3 scan-control.py --lan</code> : il demande une fois un code PIN et affiche l’adresse à ouvrir, p. ex. <code>http://192.168.1.20:8800</code>. Sur iPhone : Partager › Sur l’écran d’accueil.</li>'),
 ('<li>One shared setup: change a switch on the iPad, and the phone sees it too.</li>', '<li>Une seule configuration partagée : change un interrupteur sur l’iPad, et le téléphone le voit aussi.</li>'),
 ('<li>A PIN for every new device; only your home network.</li>', '<li>Un code PIN pour chaque nouvel appareil ; seulement ton réseau à la maison.</li>'),
@@ -534,6 +534,11 @@ T = [
 ('Watch the iPhone and iPad video (2.5 min)', 'Voir la vidéo iPhone et iPad (2,5 min)'),
 ('>📱 iPhone &amp; iPad video</a></li>', '>📱 Vidéo iPhone &amp; iPad</a></li>'),
 ('<li><b>Linux in the terminal</b> (also to update): <code>wget -O scan-control.py https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py</code> then <code>python3 scan-control.py</code> (house server: <code>python3 scan-control.py --lan</code>).</li>', '<li><b>Linux dans le terminal</b> (aussi pour mettre à jour) : <code>wget -O scan-control.py https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py</code> puis <code>python3 scan-control.py</code> (serveur de la maison: <code>python3 scan-control.py --lan</code>).</li>'),
+('🏠 Another browser opens the house server: first the PIN page.', '🏠 Un autre navigateur ouvre le serveur de la maison : d’abord la page du code PIN.'),
+('🔢 Enter the PIN once.', '🔢 Saisir le code PIN une fois.'),
+('✅ The same switches as on the PC: the setup is shared.', '✅ Les mêmes interrupteurs que sur le PC : la configuration est partagée.'),
+('🔥 Both thermostats work too.', '🔥 Les deux thermostats marchent aussi.'),
+('The house server, swipe sideways', 'The house server'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
