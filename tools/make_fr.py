@@ -564,6 +564,7 @@ T = [
 ('🏠 Running as house server: the addresses for the other devices, and Today in the app window.', '🏠 En serveur de la maison : les adresses pour les autres appareils, et Aujourd’hui dans la fenêtre de l’appli.'),
 ('🕒 Schedules of a switch, on the PC.', '🕒 Horaires d’un interrupteur, sur le PC.'),
 ('<b>Update: iPhone, iPad and the house server, tested</b>', '<b>Mise à jour : iPhone, iPad et le serveur de la maison, testé</b>'),
+('My DHT22s from <a href="https://www.otronic.nl/en/temperature-and-humidity-sensor-in-one-dht22" rel="noopener">Otronic</a> (about € 4.30, bare sensor with 4 pins). To the Add-on: pin 1 → VCC, pin 2 → DATA, pin 3 not used, pin 4 → GND (grid towards you, pins down, from the left). Remove the DS18B20s first. Then in the Shelly page: Add-on › Add peripheral › DHT22.', 'Mes DHT22 de chez <a href="https://www.otronic.nl/en/temperature-and-humidity-sensor-in-one-dht22" rel="noopener">Otronic</a> (environ 4,30 €, capteur nu à 4 broches). Vers l’Add-on : broche 1 → VCC, broche 2 → DATA, broche 3 inutilisée, broche 4 → GND (grille vers toi, broches en bas, depuis la gauche). Retire d’abord les DS18B20. Puis sur la page du Shelly : Add-on › Add peripheral › DHT22.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

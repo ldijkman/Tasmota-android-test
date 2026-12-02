@@ -726,6 +726,7 @@ T = [
 ('🏠 Running as house server: the addresses for the other devices, and Today in the app window.', '🏠 Draait als huisserver: de adressen voor de andere apparaten, en Vandaag in het app-venster.'),
 ('🕒 Schedules of a switch, on the PC.', '🕒 Schema’s van een schakelaar, op de pc.'),
 ('<b>Update: iPhone, iPad and the house server, tested</b>', '<b>Update: iPhone, iPad en de huisserver, getest</b>'),
+('My DHT22s from <a href="https://www.otronic.nl/en/temperature-and-humidity-sensor-in-one-dht22" rel="noopener">Otronic</a> (about € 4.30, bare sensor with 4 pins). To the Add-on: pin 1 → VCC, pin 2 → DATA, pin 3 not used, pin 4 → GND (grid towards you, pins down, from the left). Remove the DS18B20s first. Then in the Shelly page: Add-on › Add peripheral › DHT22.', 'Mijn DHT22’s van <a href="https://www.otronic.nl/en/temperature-and-humidity-sensor-in-one-dht22" rel="noopener">Otronic</a> (ongeveer € 4,30, losse sensor met 4 pootjes). Naar de Add-on: pin 1 → VCC, pin 2 → DATA, pin 3 niet gebruikt, pin 4 → GND (rooster naar je toe, pootjes omlaag, van links). Haal eerst de DS18B20’s eraf. Daarna op de Shelly-pagina: Add-on › Add peripheral › DHT22.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
