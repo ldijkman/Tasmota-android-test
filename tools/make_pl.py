@@ -660,8 +660,8 @@ T = [
 ('<b>The app on your PC</b>', '<b>Aplikacja na twoim PC</b>'),
 ('Watch the PC video (2 min)', 'Obejrzyj film o wersji PC (2 min)'),
 ('>🎬 PC version video</a></li>', '>🎬 Film o wersji PC</a></li>'),
-('<h3 class="ao-head" id="pc-house-server">🏠 New: the PC as house server (PC 1.4, tested on Linux)</h3>', '<h3 class="ao-head" id="pc-house-server">🏠 Nowość: PC jako serwer domowy (PC 1.4, przetestowane na Linuksie)</h3>'),
-('<p>New in PC 1.4. Tested on Linux with a second browser and real switches; phone and iPhone not yet. A PC or Raspberry Pi that is always on runs the PC version for the whole house. Every phone, tablet or laptop then opens the app in its browser: <b>also iPhone and iPad</b>, and old devices.</p>', '<p>Nowość w PC 1.4. Przetestowane na Linuksie z drugą przeglądarką i prawdziwymi przełącznikami; telefon i iPhone jeszcze nie. PC lub Raspberry Pi, który jest zawsze włączony, uruchamia wersję PC dla całego domu. Każdy telefon, tablet lub laptop otwiera wtedy aplikację w przeglądarce: <b>także iPhone i iPad</b>, i stare urządzenia.</p>'),
+('<h3 class="ao-head" id="pc-house-server">🏠 New: the PC as house server (PC 1.4, tested on Linux and Android)</h3>', '<h3 class="ao-head" id="pc-house-server">🏠 Nowość: PC jako serwer domowy (PC 1.4, przetestowane na Linuksie i Androidzie)</h3>'),
+('<p>New in PC 1.4. Tested on Linux and on an Android phone in Chrome, with real switches; iPhone and iPad not yet. A PC or Raspberry Pi that is always on runs the PC version for the whole house. Every phone, tablet or laptop then opens the app in its browser: <b>also iPhone and iPad</b>, and old devices.</p>', '<p>Nowość w PC 1.4. Przetestowane na Linuksie i na telefonie z Androidem w Chrome, z prawdziwymi przełącznikami; iPhone i iPad jeszcze nie. PC lub Raspberry Pi, który jest zawsze włączony, uruchamia wersję PC dla całego domu. Każdy telefon, tablet lub laptop otwiera wtedy aplikację w przeglądarce: <b>także iPhone i iPad</b>, i stare urządzenia.</p>'),
 ('<li>Start it with <code>python3 scan-control.py --lan</code>: it asks for a PIN once and shows the address to open, e.g. <code>http://192.168.1.20:8800</code>. On an iPhone: Share › Add to Home Screen.</li>', '<li>Uruchom <code>python3 scan-control.py --lan</code>: raz zapyta o PIN i pokaże adres do otwarcia, np. <code>http://192.168.1.20:8800</code>. Na iPhonie: Udostępnij › Do ekranu początkowego.</li>'),
 ('<li>One shared setup: change a switch on the iPad, and the phone sees it too.</li>', '<li>Jedna wspólna konfiguracja: zmień przełącznik na iPadzie, a telefon też to zobaczy.</li>'),
 ('<li>A PIN for every new device; only your home network.</li>', '<li>PIN dla każdego nowego urządzenia; tylko twoja sieć domowa.</li>'),
@@ -692,6 +692,14 @@ T = [
 ('The Shelly’s own temperature, no Add-on needed.', 'Własna temperatura Shelly, bez Add-on.'),
 ('1 = heating on, 0 = off.', '1 = ogrzewanie wł., 0 = wył.'),
 ('The same table as a spreadsheet.', 'Ta sama tabela jako arkusz.'),
+('📱 The phone (Chrome): the PIN page.', '📱 Telefon (Chrome): strona z PIN-em.'),
+('📱 The same switches, with details.', '📱 Te same przełączniki, ze szczegółami.'),
+('📱 Thermostat on the phone.', '📱 Termostat na telefonie.'),
+('📱 Scan through the house server: 12 found.', '📱 Skan przez serwer domowy: znaleziono 12.'),
+('📱 Tiles: both thermostats.', '📱 Kafelki: oba termostaty.'),
+('📱 Tiles: all switches.', '📱 Kafelki: wszystkie przełączniki.'),
+('📱 Thermostat schedules.', '📱 Harmonogramy termostatu.'),
+('📱 History: 632 readings from the Google Sheet.', '📱 History: 632 odczyty z Arkusza Google.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

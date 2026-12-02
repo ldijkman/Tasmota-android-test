@@ -681,8 +681,8 @@ T = [
 ('<b>The app on your PC</b>', '<b>De app op je pc</b>'),
 ('Watch the PC video (2 min)', 'Bekijk de pc-video (2 min)'),
 ('>🎬 PC version video</a></li>', '>🎬 Pc-versie video</a></li>'),
-('<h3 class="ao-head" id="pc-house-server">🏠 New: the PC as house server (PC 1.4, tested on Linux)</h3>', '<h3 class="ao-head" id="pc-house-server">🏠 Nieuw: de pc als huisserver (PC 1.4, getest op Linux)</h3>'),
-('<p>New in PC 1.4. Tested on Linux with a second browser and real switches; phone and iPhone not yet. A PC or Raspberry Pi that is always on runs the PC version for the whole house. Every phone, tablet or laptop then opens the app in its browser: <b>also iPhone and iPad</b>, and old devices.</p>', '<p>Nieuw in PC 1.4. Getest op Linux met een tweede browser en echte schakelaars; telefoon en iPhone nog niet. Een pc of Raspberry Pi die altijd aan staat draait de pc-versie voor het hele huis. Elke telefoon, tablet of laptop opent de app dan in de browser: <b>ook iPhone en iPad</b>, en oude apparaten.</p>'),
+('<h3 class="ao-head" id="pc-house-server">🏠 New: the PC as house server (PC 1.4, tested on Linux and Android)</h3>', '<h3 class="ao-head" id="pc-house-server">🏠 Nieuw: de pc als huisserver (PC 1.4, getest op Linux en Android)</h3>'),
+('<p>New in PC 1.4. Tested on Linux and on an Android phone in Chrome, with real switches; iPhone and iPad not yet. A PC or Raspberry Pi that is always on runs the PC version for the whole house. Every phone, tablet or laptop then opens the app in its browser: <b>also iPhone and iPad</b>, and old devices.</p>', '<p>Nieuw in PC 1.4. Getest op Linux en op een Android-telefoon in Chrome, met echte schakelaars; iPhone en iPad nog niet. Een pc of Raspberry Pi die altijd aan staat draait de pc-versie voor het hele huis. Elke telefoon, tablet of laptop opent de app dan in de browser: <b>ook iPhone en iPad</b>, en oude apparaten.</p>'),
 ('<li>Start it with <code>python3 scan-control.py --lan</code>: it asks for a PIN once and shows the address to open, e.g. <code>http://192.168.1.20:8800</code>. On an iPhone: Share › Add to Home Screen.</li>', '<li>Start met <code>python3 scan-control.py --lan</code>: hij vraagt één keer een pincode en toont het adres om te openen, bijv. <code>http://192.168.1.20:8800</code>. Op een iPhone: Deel › Zet op beginscherm.</li>'),
 ('<li>One shared setup: change a switch on the iPad, and the phone sees it too.</li>', '<li>Eén gedeelde instelling: verander een schakelaar op de iPad en de telefoon ziet het ook.</li>'),
 ('<li>A PIN for every new device; only your home network.</li>', '<li>Een pincode voor elk nieuw apparaat; alleen je eigen thuisnetwerk.</li>'),
@@ -713,6 +713,14 @@ T = [
 ('The Shelly’s own temperature, no Add-on needed.', 'De eigen temperatuur van de Shelly, geen Add-on nodig.'),
 ('1 = heating on, 0 = off.', '1 = verwarming aan, 0 = uit.'),
 ('The same table as a spreadsheet.', 'Dezelfde tabel als spreadsheet.'),
+('📱 The phone (Chrome): the PIN page.', '📱 De telefoon (Chrome): de pincode.'),
+('📱 The same switches, with details.', '📱 Dezelfde schakelaars, met details.'),
+('📱 Thermostat on the phone.', '📱 Thermostaat op de telefoon.'),
+('📱 Scan through the house server: 12 found.', '📱 Scannen via de huisserver: 12 gevonden.'),
+('📱 Tiles: both thermostats.', '📱 Tegels: beide thermostaten.'),
+('📱 Tiles: all switches.', '📱 Tegels: alle schakelaars.'),
+('📱 Thermostat schedules.', '📱 Thermostaat-schema’s.'),
+('📱 History: 632 readings from the Google Sheet.', '📱 History: 632 metingen uit de Google Sheet.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
