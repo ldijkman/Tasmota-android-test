@@ -722,6 +722,9 @@ T = [
 ('📱 Thermostat schedules.', '📱 Thermostaat-schema’s.'),
 ('📱 History: 632 readings from the Google Sheet.', '📱 History: 632 metingen uit de Google Sheet.'),
 ('⬇️ Download as CSV</a> (opens in Excel, LibreOffice or Google Sheets)', '⬇️ Download als CSV</a> (opent in Excel, LibreOffice of Google Sheets)'),
+('💻 In the terminal: wget gets the newest version, then python3 scan-control.py --lan.', '💻 In de terminal: wget haalt de nieuwste versie, daarna python3 scan-control.py --lan.'),
+('🏠 Running as house server: the addresses for the other devices, and Today in the app window.', '🏠 Draait als huisserver: de adressen voor de andere apparaten, en Vandaag in het app-venster.'),
+('🕒 Schedules of a switch, on the PC.', '🕒 Schema’s van een schakelaar, op de pc.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

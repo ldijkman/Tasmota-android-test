@@ -560,6 +560,9 @@ T = [
 ('📱 Thermostat schedules.', '📱 Horaires du thermostat.'),
 ('📱 History: 632 readings from the Google Sheet.', '📱 History : 632 mesures depuis la Google Sheet.'),
 ('⬇️ Download as CSV</a> (opens in Excel, LibreOffice or Google Sheets)', '⬇️ Télécharger en CSV</a> (s’ouvre dans Excel, LibreOffice ou Google Sheets)'),
+('💻 In the terminal: wget gets the newest version, then python3 scan-control.py --lan.', '💻 Dans le terminal : wget récupère la dernière version, puis python3 scan-control.py --lan.'),
+('🏠 Running as house server: the addresses for the other devices, and Today in the app window.', '🏠 En serveur de la maison : les adresses pour les autres appareils, et Aujourd’hui dans la fenêtre de l’appli.'),
+('🕒 Schedules of a switch, on the PC.', '🕒 Horaires d’un interrupteur, sur le PC.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

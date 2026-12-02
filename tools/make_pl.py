@@ -701,6 +701,9 @@ T = [
 ('📱 Thermostat schedules.', '📱 Harmonogramy termostatu.'),
 ('📱 History: 632 readings from the Google Sheet.', '📱 History: 632 odczyty z Arkusza Google.'),
 ('⬇️ Download as CSV</a> (opens in Excel, LibreOffice or Google Sheets)', '⬇️ Pobierz jako CSV</a> (otwiera się w Excelu, LibreOffice lub Arkuszach Google)'),
+('💻 In the terminal: wget gets the newest version, then python3 scan-control.py --lan.', '💻 W terminalu: wget pobiera najnowszą wersję, potem python3 scan-control.py --lan.'),
+('🏠 Running as house server: the addresses for the other devices, and Today in the app window.', '🏠 Działa jako serwer domowy: adresy dla innych urządzeń i Dziś w oknie aplikacji.'),
+('🕒 Schedules of a switch, on the PC.', '🕒 Harmonogramy przełącznika na PC.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

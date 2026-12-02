@@ -700,6 +700,9 @@ T = [
 ('📱 Thermostat schedules.', '📱 Horarios del termostato.'),
 ('📱 History: 632 readings from the Google Sheet.', '📱 History: 632 lecturas de la Hoja de Google.'),
 ('⬇️ Download as CSV</a> (opens in Excel, LibreOffice or Google Sheets)', '⬇️ Descargar como CSV</a> (se abre en Excel, LibreOffice o Google Sheets)'),
+('💻 In the terminal: wget gets the newest version, then python3 scan-control.py --lan.', '💻 En el terminal: wget trae la versión más nueva, luego python3 scan-control.py --lan.'),
+('🏠 Running as house server: the addresses for the other devices, and Today in the app window.', '🏠 Funcionando como servidor de casa: las direcciones para los otros aparatos, y Hoy en la ventana de la app.'),
+('🕒 Schedules of a switch, on the PC.', '🕒 Horarios de un interruptor, en el PC.'),
 ]
 
 
