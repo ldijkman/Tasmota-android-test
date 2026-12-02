@@ -22,7 +22,7 @@ python3 scan-control.py
 ```
 Options: `--browser` (normal browser tab), `--no-open`, `--port 8801`.
 
-## House server: every device at home (PC 1.4, new)
+## House server: every device at home, iPhone and iPad too (PC 1.4, new)
 ```
 python3 scan-control.py --lan
 ```
