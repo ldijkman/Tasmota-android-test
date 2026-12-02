@@ -450,7 +450,7 @@
       '<a href="../chart-setup.html">🖥️ Chart setup on a PC</a>' +
       '<style>#fmList,#menuPanel,#dmPan{overflow-x:hidden}.pcnew{color:#ff4d4d!important;font-weight:700;transform-origin:left center;animation:pcbeat 1.3s ease-in-out infinite}@keyframes pcbeat{0%,40%,100%{transform:scale(1)}10%,30%{transform:scale(1.09)}20%{transform:scale(1.02)}}@media (prefers-reduced-motion:reduce){.pcnew{animation:none}}</style><a class="pcnew" href="../#pc-version">💻 PC version</a>' +
       '<a class="pcnew" href="../#video-shelly-tasmota-pc-version">🎬 PC version video</a>' +
-      '<a class="pcnew" href="../#video-shelly-tasmota-iphone-ipad">📱 iPhone &amp; iPad video</a>' +
+      '<a class="pcnew" href="../#video-shelly-tasmota-iphone-ipad-tested">📱 iPhone &amp; iPad video</a>' +
       '<a href="../#temp-history">🌡️ My live chart</a>' +
       '<a href="../#thermostat-kit">🧰 30 euro thermostat</a>' +
       '<a href="../#videos">🎬 Videos</a>' +

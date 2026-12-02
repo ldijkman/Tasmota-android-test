@@ -55,6 +55,7 @@ Features:
 
 ## Videos
 
+- [Update: iPhone, iPad and the house server, tested (3.5 min): the same story plus real proof: my own PC (Linux Mint, wget, --lan), my own Android phone with real switches (PIN, thermostat, History, scan of 12 switches through Tailscale); iPhone and iPad testers wanted](https://ldijkman.github.io/Tasmota-android-test/shelly-tasmota-iphone-ipad-tested.mp4)
 - [iPhone and iPad with the house server (2.5 min): one PC at home runs the PC version with --lan; Safari, PIN, Add to Home Screen, the shared setup, thermostat and History, Tailscale; new and untested](https://ldijkman.github.io/Tasmota-android-test/shelly-tasmota-iphone-ipad.mp4)
 - [The app on your PC (2 min, landscape): switches, thermostat, History, schedules, Today and Tailscale on Linux Mint; how to get it on Linux, Mac and Windows](https://ldijkman.github.io/Tasmota-android-test/shelly-tasmota-pc-version.mp4)
 - [The full tour, at a calm pace (5 min): scan, switching, groups, details, edit icon and colour, auto-off, drag, schedules, dimmer, sensors, tiles, scenes, thermostat, wheel, History, menu and tips](https://ldijkman.github.io/Tasmota-android-test/shelly-tasmota-full-tour.mp4)

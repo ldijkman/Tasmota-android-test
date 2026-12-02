@@ -531,7 +531,7 @@ T = [
 ('<li><b>Windows with Python:</b> the <a href="https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py">scan-control.py</a> file should work too. Double-click it, or run <code>py scan-control.py</code>. Needs Python 3.7 or newer from python.org (tick "Add python.exe to PATH"). No "Windows protected your PC" warning this way.</li>', '<li><b>Windows avec Python:</b> le fichier <a href="https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py">scan-control.py</a> devrait marcher aussi. Double-clique dessus, ou lance <code>py scan-control.py</code>. Il faut Python 3.7 ou plus récent depuis python.org (coche "Add python.exe to PATH"). Ainsi, pas d’avertissement « Windows a protégé votre ordinateur ».</li>'),
 ('<li><b>Port:</b> it uses port 8800, so it runs fine next to Home Assistant (port 8123). Is 8800 already used by another program? Start it with <code>--port 8801</code>.</li>', '<li><b>Port :</b> il utilise le port 8800, donc il tourne sans souci à côté de Home Assistant (port 8123). Le 8800 est déjà pris par un autre programme ? Lance-le avec <code>--port 8801</code>.</li>'),
 ('<b>iPhone and iPad: the house server</b>', '<b>iPhone et iPad : le serveur de la maison</b>'),
-('Watch the iPhone and iPad video (2.5 min)', 'Voir la vidéo iPhone et iPad (2,5 min)'),
+('Watch the iPhone and iPad video (3.5 min)', 'Voir la vidéo iPhone et iPad (3,5 min)'),
 ('>📱 iPhone &amp; iPad video</a></li>', '>📱 Vidéo iPhone &amp; iPad</a></li>'),
 ('<li><b>Linux in the terminal</b> (also to update): <code>wget -O scan-control.py https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py</code> then <code>python3 scan-control.py</code> (house server: <code>python3 scan-control.py --lan</code>).</li>', '<li><b>Linux dans le terminal</b> (aussi pour mettre à jour) : <code>wget -O scan-control.py https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py</code> puis <code>python3 scan-control.py</code> (serveur de la maison: <code>python3 scan-control.py --lan</code>).</li>'),
 ('🏠 Another browser opens the house server: first the PIN page.', '🏠 Un autre navigateur ouvre le serveur de la maison : d’abord la page du code PIN.'),
@@ -563,6 +563,7 @@ T = [
 ('💻 In the terminal: wget gets the newest version, then python3 scan-control.py --lan.', '💻 Dans le terminal : wget récupère la dernière version, puis python3 scan-control.py --lan.'),
 ('🏠 Running as house server: the addresses for the other devices, and Today in the app window.', '🏠 En serveur de la maison : les adresses pour les autres appareils, et Aujourd’hui dans la fenêtre de l’appli.'),
 ('🕒 Schedules of a switch, on the PC.', '🕒 Horaires d’un interrupteur, sur le PC.'),
+('<b>Update: iPhone, iPad and the house server, tested</b>', '<b>Mise à jour : iPhone, iPad et le serveur de la maison, testé</b>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

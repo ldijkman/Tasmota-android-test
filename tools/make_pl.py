@@ -672,7 +672,7 @@ T = [
 ('<li><b>Windows with Python:</b> the <a href="https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py">scan-control.py</a> file should work too. Double-click it, or run <code>py scan-control.py</code>. Needs Python 3.7 or newer from python.org (tick "Add python.exe to PATH"). No "Windows protected your PC" warning this way.</li>', '<li><b>Windows z Pythonem:</b> plik <a href="https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py">scan-control.py</a> też powinien działać. Kliknij go dwukrotnie lub uruchom <code>py scan-control.py</code>. Potrzebny Python 3.7 lub nowszy z python.org (zaznacz "Add python.exe to PATH"). Tak nie ma ostrzeżenia „System Windows ochronił ten komputer”.</li>'),
 ('<li><b>Port:</b> it uses port 8800, so it runs fine next to Home Assistant (port 8123). Is 8800 already used by another program? Start it with <code>--port 8801</code>.</li>', '<li><b>Port:</b> używa portu 8800, więc działa bez problemu obok Home Assistant (port 8123). Port 8800 zajęty przez inny program? Uruchom z <code>--port 8801</code>.</li>'),
 ('<b>iPhone and iPad: the house server</b>', '<b>iPhone i iPad: serwer domowy</b>'),
-('Watch the iPhone and iPad video (2.5 min)', 'Obejrzyj film o iPhone i iPad (2,5 min)'),
+('Watch the iPhone and iPad video (3.5 min)', 'Obejrzyj film o iPhone i iPad (3,5 min)'),
 ('>📱 iPhone &amp; iPad video</a></li>', '>📱 Film iPhone &amp; iPad</a></li>'),
 ('<li><b>Linux in the terminal</b> (also to update): <code>wget -O scan-control.py https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py</code> then <code>python3 scan-control.py</code> (house server: <code>python3 scan-control.py --lan</code>).</li>', '<li><b>Linux w terminalu</b> (też do aktualizacji): <code>wget -O scan-control.py https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py</code> potem <code>python3 scan-control.py</code> (serwer domowy: <code>python3 scan-control.py --lan</code>).</li>'),
 ('🏠 Another browser opens the house server: first the PIN page.', '🏠 Inna przeglądarka otwiera serwer domowy: najpierw strona z PIN-em.'),
@@ -704,6 +704,7 @@ T = [
 ('💻 In the terminal: wget gets the newest version, then python3 scan-control.py --lan.', '💻 W terminalu: wget pobiera najnowszą wersję, potem python3 scan-control.py --lan.'),
 ('🏠 Running as house server: the addresses for the other devices, and Today in the app window.', '🏠 Działa jako serwer domowy: adresy dla innych urządzeń i Dziś w oknie aplikacji.'),
 ('🕒 Schedules of a switch, on the PC.', '🕒 Harmonogramy przełącznika na PC.'),
+('<b>Update: iPhone, iPad and the house server, tested</b>', '<b>Aktualizacja: iPhone, iPad i serwer domowy, przetestowane</b>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
