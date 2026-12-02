@@ -527,6 +527,7 @@ T = [
 ('<li>Away from home: the Tailscale app on the phone, and the PC address. No phone as subnet router needed.</li>', '<li>Hors de chez toi : l’appli Tailscale sur le téléphone, et l’adresse du PC. Pas besoin d’un téléphone comme routeur de sous-réseau.</li>'),
 ('<li>Only while that PC or Pi is on. No widgets, vibration or beep.</li>', '<li>Seulement quand ce PC ou ce Pi est allumé. Pas de widgets, vibration ni bip.</li>'),
 ('<p class="pcv-idea-q">Would you use it? Tell me in', '<p class="pcv-idea-q">Tu l’utiliserais ? Dis-le-moi dans'),
+('<li><b>Temperature chart:</b> you could try pasting both Google links right here on the PC, in 📈 History. They are stored on the Shelly, so your phone should get them too. No sending to the phone needed.</li>', '<li><b>Graphique de température :</b> tu peux essayer de coller les deux liens Google directement ici sur le PC, dans 📈 History. Ils sont enregistrés sur le Shelly, donc ton téléphone devrait les recevoir aussi. Rien à envoyer au téléphone.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

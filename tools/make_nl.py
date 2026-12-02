@@ -689,6 +689,7 @@ T = [
 ('<li>Away from home: the Tailscale app on the phone, and the PC address. No phone as subnet router needed.</li>', '<li>Niet thuis: de Tailscale-app op de telefoon en het adres van de pc. Geen telefoon als subnet router nodig.</li>'),
 ('<li>Only while that PC or Pi is on. No widgets, vibration or beep.</li>', '<li>Alleen zolang die pc of Pi aan staat. Geen widgets, trillen of pieptoon.</li>'),
 ('<p class="pcv-idea-q">Would you use it? Tell me in', '<p class="pcv-idea-q">Zou je het gebruiken? Laat het weten in'),
+('<li><b>Temperature chart:</b> you could try pasting both Google links right here on the PC, in 📈 History. They are stored on the Shelly, so your phone should get them too. No sending to the phone needed.</li>', '<li><b>Temperatuurgrafiek:</b> je kunt proberen beide Google-links hier op de pc te plakken, in 📈 History. Ze worden op de Shelly bewaard, dus je telefoon zou ze ook moeten krijgen. Niets naar de telefoon sturen.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

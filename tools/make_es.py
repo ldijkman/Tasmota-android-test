@@ -667,6 +667,7 @@ T = [
 ('<li>Away from home: the Tailscale app on the phone, and the PC address. No phone as subnet router needed.</li>', '<li>Fuera de casa: la app Tailscale en el móvil y la dirección del PC. No hace falta un móvil como router de subred.</li>'),
 ('<li>Only while that PC or Pi is on. No widgets, vibration or beep.</li>', '<li>Solo mientras ese PC o Pi esté encendido. Sin widgets, vibración ni pitido.</li>'),
 ('<p class="pcv-idea-q">Would you use it? Tell me in', '<p class="pcv-idea-q">¿Lo usarías? Cuéntamelo en'),
+('<li><b>Temperature chart:</b> you could try pasting both Google links right here on the PC, in 📈 History. They are stored on the Shelly, so your phone should get them too. No sending to the phone needed.</li>', '<li><b>Gráfico de temperatura:</b> puedes probar a pegar los dos enlaces de Google aquí mismo en el PC, en 📈 History. Se guardan en el Shelly, así que tu móvil también debería recibirlos. Sin enviar nada al móvil.</li>'),
 ]
 
 

@@ -668,6 +668,7 @@ T = [
 ('<li>Away from home: the Tailscale app on the phone, and the PC address. No phone as subnet router needed.</li>', '<li>Poza domem: aplikacja Tailscale na telefonie i adres PC. Telefon jako router podsieci nie jest potrzebny.</li>'),
 ('<li>Only while that PC or Pi is on. No widgets, vibration or beep.</li>', '<li>Tylko gdy ten PC lub Pi jest włączony. Bez widżetów, wibracji i sygnału.</li>'),
 ('<p class="pcv-idea-q">Would you use it? Tell me in', '<p class="pcv-idea-q">Używałbyś tego? Napisz w'),
+('<li><b>Temperature chart:</b> you could try pasting both Google links right here on the PC, in 📈 History. They are stored on the Shelly, so your phone should get them too. No sending to the phone needed.</li>', '<li><b>Wykres temperatury:</b> możesz spróbować wkleić oba linki Google od razu tutaj na PC, w 📈 History. Są zapisywane na Shelly, więc telefon też powinien je dostać. Nie trzeba nic wysyłać na telefon.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
