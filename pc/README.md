@@ -12,6 +12,9 @@ Free, no cloud, no account. Nothing leaves your home network, except loading the
 2. Double-click it. Windows may warn ("Windows protected your PC"): click **More info › Run anyway** (the program is not signed).
 3. The firewall asks once: allow it on your **private** network.
 
+## Windows with Python (also possible)
+Have Python 3.7+ from python.org (tick "Add python.exe to PATH")? Then `scan-control.py` should work too: double-click it, or run `py scan-control.py`. No SmartScreen warning this way. Not tested yet.
+
 ## Linux (Mint, Ubuntu, Raspberry Pi OS) and Mac
 Python 3 is already there.
 ```

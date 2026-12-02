@@ -669,6 +669,7 @@ T = [
 ('<li>Only while that PC or Pi is on. No widgets, vibration or beep.</li>', '<li>Tylko gdy ten PC lub Pi jest włączony. Bez widżetów, wibracji i sygnału.</li>'),
 ('<p class="pcv-idea-q">Would you use it? Tell me in', '<p class="pcv-idea-q">Używałbyś tego? Napisz w'),
 ('<li><b>Temperature chart:</b> you could try pasting both Google links right here on the PC, in 📈 History. They are stored on the Shelly, so your phone should get them too. No sending to the phone needed.</li>', '<li><b>Wykres temperatury:</b> możesz spróbować wkleić oba linki Google od razu tutaj na PC, w 📈 History. Są zapisywane na Shelly, więc telefon też powinien je dostać. Nie trzeba nic wysyłać na telefon.</li>'),
+('<li><b>Windows with Python:</b> the <a href="https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py">scan-control.py</a> file should work too. Double-click it, or run <code>py scan-control.py</code>. Needs Python 3.7 or newer from python.org (tick "Add python.exe to PATH"). No "Windows protected your PC" warning this way.</li>', '<li><b>Windows z Pythonem:</b> plik <a href="https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py">scan-control.py</a> też powinien działać. Kliknij go dwukrotnie lub uruchom <code>py scan-control.py</code>. Potrzebny Python 3.7 lub nowszy z python.org (zaznacz "Add python.exe to PATH"). Tak nie ma ostrzeżenia „System Windows ochronił ten komputer”.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

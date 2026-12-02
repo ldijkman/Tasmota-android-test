@@ -668,6 +668,7 @@ T = [
 ('<li>Only while that PC or Pi is on. No widgets, vibration or beep.</li>', '<li>Solo mientras ese PC o Pi esté encendido. Sin widgets, vibración ni pitido.</li>'),
 ('<p class="pcv-idea-q">Would you use it? Tell me in', '<p class="pcv-idea-q">¿Lo usarías? Cuéntamelo en'),
 ('<li><b>Temperature chart:</b> you could try pasting both Google links right here on the PC, in 📈 History. They are stored on the Shelly, so your phone should get them too. No sending to the phone needed.</li>', '<li><b>Gráfico de temperatura:</b> puedes probar a pegar los dos enlaces de Google aquí mismo en el PC, en 📈 History. Se guardan en el Shelly, así que tu móvil también debería recibirlos. Sin enviar nada al móvil.</li>'),
+('<li><b>Windows with Python:</b> the <a href="https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py">scan-control.py</a> file should work too. Double-click it, or run <code>py scan-control.py</code>. Needs Python 3.7 or newer from python.org (tick "Add python.exe to PATH"). No "Windows protected your PC" warning this way.</li>', '<li><b>Windows con Python:</b> el archivo <a href="https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py">scan-control.py</a> también debería funcionar. Haz doble clic o ejecuta <code>py scan-control.py</code>. Necesita Python 3.7 o más nuevo de python.org (marca "Add python.exe to PATH"). Así no aparece el aviso «Windows protegió su PC».</li>'),
 ]
 
 
