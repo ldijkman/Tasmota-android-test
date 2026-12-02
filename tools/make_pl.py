@@ -660,7 +660,7 @@ T = [
 ('<b>The app on your PC</b>', '<b>Aplikacja na twoim PC</b>'),
 ('Watch the PC video (2 min)', 'Obejrzyj film o wersji PC (2 min)'),
 ('>🎬 PC version video</a></li>', '>🎬 Film o wersji PC</a></li>'),
-('<h3 class="ao-head" id="pc-house-server">🏠 New: the PC as house server (PC 1.4, tested on Linux and Android)</h3>', '<h3 class="ao-head" id="pc-house-server">🏠 Nowość: PC jako serwer domowy (PC 1.4, przetestowane na Linuksie i Androidzie)</h3>'),
+('<h3 class="ao-head" id="pc-house-server">🏠 New: the PC as house server (PC 1.5, tested on Linux and Android)</h3>', '<h3 class="ao-head" id="pc-house-server">🏠 Nowość: PC jako serwer domowy (PC 1.5, przetestowane na Linuksie i Androidzie)</h3>'),
 ('<p>New in PC 1.4. Tested on Linux and on an Android phone in Chrome, with real switches; iPhone and iPad not yet. A PC or Raspberry Pi that is always on runs the PC version for the whole house. Every phone, tablet or laptop then opens the app in its browser: <b>also iPhone and iPad</b>, and old devices.</p>', '<p>Nowość w PC 1.4. Przetestowane na Linuksie i na telefonie z Androidem w Chrome, z prawdziwymi przełącznikami; iPhone i iPad jeszcze nie. PC lub Raspberry Pi, który jest zawsze włączony, uruchamia wersję PC dla całego domu. Każdy telefon, tablet lub laptop otwiera wtedy aplikację w przeglądarce: <b>także iPhone i iPad</b>, i stare urządzenia.</p>'),
 ('<li>Start it with <code>python3 scan-control.py --lan</code>: it asks for a PIN once and shows the address to open, e.g. <code>http://192.168.1.20:8800</code>. On an iPhone: Share › Add to Home Screen.</li>', '<li>Uruchom <code>python3 scan-control.py --lan</code>: raz zapyta o PIN i pokaże adres do otwarcia, np. <code>http://192.168.1.20:8800</code>. Na iPhonie: Udostępnij › Do ekranu początkowego.</li>'),
 ('<li>One shared setup: change a switch on the iPad, and the phone sees it too.</li>', '<li>Jedna wspólna konfiguracja: zmień przełącznik na iPadzie, a telefon też to zobaczy.</li>'),
@@ -712,6 +712,8 @@ T = [
 ('⬇️ The PC version was downloaded <b id="pcN"></b> times.', '⬇️ Wersję na PC pobrano <b id="pcN"></b> razy.'),
 ("' Android downloads'", "' pobrań na Androida'"),
 ('<li>📷 Or scan the <b>QR code</b> with the phone camera: it is in the terminal, and behind the 📱 Open on phone button in the app window on the PC.</li>', '<li>📷 Albo zeskanuj <b>kod QR</b> aparatem telefonu: jest w terminalu i pod przyciskiem 📱 Open on phone w oknie aplikacji na PC.</li>'),
+('📷 The QR code in the terminal: scan it with the phone camera.', '📷 Kod QR w terminalu: zeskanuj go aparatem telefonu.'),
+('📱 Open on phone: the QR codes for home and for Tailscale, in the app window on the PC.', '📱 Open on phone: kody QR dla domu i dla Tailscale, w oknie aplikacji na PC.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

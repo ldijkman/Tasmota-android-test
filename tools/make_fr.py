@@ -519,7 +519,7 @@ T = [
 ('<b>The app on your PC</b>', '<b>L’appli sur ton PC</b>'),
 ('Watch the PC video (2 min)', 'Voir la vidéo PC (2 min)'),
 ('>🎬 PC version video</a></li>', '>🎬 Vidéo version PC</a></li>'),
-('<h3 class="ao-head" id="pc-house-server">🏠 New: the PC as house server (PC 1.4, tested on Linux and Android)</h3>', '<h3 class="ao-head" id="pc-house-server">🏠 Nouveau : le PC comme serveur de la maison (PC 1.4, testé sous Linux et Android)</h3>'),
+('<h3 class="ao-head" id="pc-house-server">🏠 New: the PC as house server (PC 1.5, tested on Linux and Android)</h3>', '<h3 class="ao-head" id="pc-house-server">🏠 Nouveau : le PC comme serveur de la maison (PC 1.5, testé sous Linux et Android)</h3>'),
 ('<p>New in PC 1.4. Tested on Linux and on an Android phone in Chrome, with real switches; iPhone and iPad not yet. A PC or Raspberry Pi that is always on runs the PC version for the whole house. Every phone, tablet or laptop then opens the app in its browser: <b>also iPhone and iPad</b>, and old devices.</p>', '<p>Nouveau dans PC 1.4. Testé sous Linux et sur un téléphone Android dans Chrome, avec de vrais interrupteurs ; iPhone et iPad pas encore. Un PC ou un Raspberry Pi toujours allumé fait tourner la version PC pour toute la maison. Chaque téléphone, tablette ou portable ouvre alors l’appli dans son navigateur : <b>aussi iPhone et iPad</b>, et les vieux appareils.</p>'),
 ('<li>Start it with <code>python3 scan-control.py --lan</code>: it asks for a PIN once and shows the address to open, e.g. <code>http://192.168.1.20:8800</code>. On an iPhone: Share › Add to Home Screen.</li>', '<li>Lance-le avec <code>python3 scan-control.py --lan</code> : il demande une fois un code PIN et affiche l’adresse à ouvrir, p. ex. <code>http://192.168.1.20:8800</code>. Sur iPhone : Partager › Sur l’écran d’accueil.</li>'),
 ('<li>One shared setup: change a switch on the iPad, and the phone sees it too.</li>', '<li>Une seule configuration partagée : change un interrupteur sur l’iPad, et le téléphone le voit aussi.</li>'),
@@ -571,6 +571,8 @@ T = [
 ('⬇️ The PC version was downloaded <b id="pcN"></b> times.', '⬇️ La version PC a été téléchargée <b id="pcN"></b> fois.'),
 ("' Android downloads'", "' téléchargements Android'"),
 ('<li>📷 Or scan the <b>QR code</b> with the phone camera: it is in the terminal, and behind the 📱 Open on phone button in the app window on the PC.</li>', '<li>📷 Ou scanne le <b>QR code</b> avec l’appareil photo du téléphone : il est dans le terminal, et derrière le bouton 📱 Open on phone dans la fenêtre de l’appli sur le PC.</li>'),
+('📷 The QR code in the terminal: scan it with the phone camera.', '📷 Le QR code dans le terminal : scanne-le avec l’appareil photo du téléphone.'),
+('📱 Open on phone: the QR codes for home and for Tailscale, in the app window on the PC.', '📱 Open on phone : les QR codes pour la maison et pour Tailscale, dans la fenêtre de l’appli sur le PC.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

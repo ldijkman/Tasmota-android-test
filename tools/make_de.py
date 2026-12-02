@@ -518,7 +518,7 @@ T = [
 ('<b>The app on your PC</b>', '<b>Die App auf deinem PC</b>'),
 ('Watch the PC video (2 min)', 'Das PC-Video ansehen (2 Min.)'),
 ('>🎬 PC version video</a></li>', '>🎬 PC-Version Video</a></li>'),
-('<h3 class="ao-head" id="pc-house-server">🏠 New: the PC as house server (PC 1.4, tested on Linux and Android)</h3>', '<h3 class="ao-head" id="pc-house-server">🏠 Neu: der PC als Hausserver (PC 1.4, unter Linux und Android getestet)</h3>'),
+('<h3 class="ao-head" id="pc-house-server">🏠 New: the PC as house server (PC 1.5, tested on Linux and Android)</h3>', '<h3 class="ao-head" id="pc-house-server">🏠 Neu: der PC als Hausserver (PC 1.5, unter Linux und Android getestet)</h3>'),
 ('<p>New in PC 1.4. Tested on Linux and on an Android phone in Chrome, with real switches; iPhone and iPad not yet. A PC or Raspberry Pi that is always on runs the PC version for the whole house. Every phone, tablet or laptop then opens the app in its browser: <b>also iPhone and iPad</b>, and old devices.</p>', '<p>Neu in PC 1.4. Unter Linux und auf einem Android-Handy in Chrome mit echten Schaltern getestet; iPhone und iPad noch nicht. Ein PC oder Raspberry Pi, der immer läuft, betreibt die PC-Version für das ganze Haus. Jedes Handy, Tablet oder Laptop öffnet die App dann im Browser: <b>auch iPhone und iPad</b>, und alte Geräte.</p>'),
 ('<li>Start it with <code>python3 scan-control.py --lan</code>: it asks for a PIN once and shows the address to open, e.g. <code>http://192.168.1.20:8800</code>. On an iPhone: Share › Add to Home Screen.</li>', '<li>Mit <code>python3 scan-control.py --lan</code> starten: es fragt einmal nach einer PIN und zeigt die Adresse zum Öffnen, z. B. <code>http://192.168.1.20:8800</code>. Auf dem iPhone: Teilen › Zum Home-Bildschirm.</li>'),
 ('<li>One shared setup: change a switch on the iPad, and the phone sees it too.</li>', '<li>Eine gemeinsame Einrichtung: ändere einen Schalter auf dem iPad, und das Handy sieht es auch.</li>'),
@@ -570,6 +570,8 @@ T = [
 ('⬇️ The PC version was downloaded <b id="pcN"></b> times.', '⬇️ Die PC-Version wurde <b id="pcN"></b> Mal heruntergeladen.'),
 ("' Android downloads'", "' Android-Downloads'"),
 ('<li>📷 Or scan the <b>QR code</b> with the phone camera: it is in the terminal, and behind the 📱 Open on phone button in the app window on the PC.</li>', '<li>📷 Oder den <b>QR-Code</b> mit der Handykamera scannen: er steht im Terminal und hinter dem Knopf 📱 Open on phone im App-Fenster auf dem PC.</li>'),
+('📷 The QR code in the terminal: scan it with the phone camera.', '📷 Der QR-Code im Terminal: mit der Handykamera scannen.'),
+('📱 Open on phone: the QR codes for home and for Tailscale, in the app window on the PC.', '📱 Open on phone: die QR-Codes für zu Hause und für Tailscale, im App-Fenster auf dem PC.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

@@ -659,7 +659,7 @@ T = [
 ('<b>The app on your PC</b>', '<b>La app en tu PC</b>'),
 ('Watch the PC video (2 min)', 'Ver el vídeo del PC (2 min)'),
 ('>🎬 PC version video</a></li>', '>🎬 Vídeo de la versión PC</a></li>'),
-('<h3 class="ao-head" id="pc-house-server">🏠 New: the PC as house server (PC 1.4, tested on Linux and Android)</h3>', '<h3 class="ao-head" id="pc-house-server">🏠 Nuevo: el PC como servidor de casa (PC 1.4, probado en Linux y Android)</h3>'),
+('<h3 class="ao-head" id="pc-house-server">🏠 New: the PC as house server (PC 1.5, tested on Linux and Android)</h3>', '<h3 class="ao-head" id="pc-house-server">🏠 Nuevo: el PC como servidor de casa (PC 1.5, probado en Linux y Android)</h3>'),
 ('<p>New in PC 1.4. Tested on Linux and on an Android phone in Chrome, with real switches; iPhone and iPad not yet. A PC or Raspberry Pi that is always on runs the PC version for the whole house. Every phone, tablet or laptop then opens the app in its browser: <b>also iPhone and iPad</b>, and old devices.</p>', '<p>Nuevo en PC 1.4. Probado en Linux y en un móvil Android en Chrome, con interruptores reales; iPhone e iPad aún no. Un PC o Raspberry Pi siempre encendido ejecuta la versión PC para toda la casa. Cada móvil, tablet o portátil abre entonces la app en su navegador: <b>también iPhone y iPad</b>, y aparatos viejos.</p>'),
 ('<li>Start it with <code>python3 scan-control.py --lan</code>: it asks for a PIN once and shows the address to open, e.g. <code>http://192.168.1.20:8800</code>. On an iPhone: Share › Add to Home Screen.</li>', '<li>Arráncalo con <code>python3 scan-control.py --lan</code>: pide un PIN una vez y muestra la dirección que abrir, p. ej. <code>http://192.168.1.20:8800</code>. En iPhone: Compartir › Añadir a pantalla de inicio.</li>'),
 ('<li>One shared setup: change a switch on the iPad, and the phone sees it too.</li>', '<li>Una configuración compartida: cambia un interruptor en el iPad y el móvil también lo ve.</li>'),
@@ -711,6 +711,8 @@ T = [
 ('⬇️ The PC version was downloaded <b id="pcN"></b> times.', '⬇️ La versión para PC se ha descargado <b id="pcN"></b> veces.'),
 ("' Android downloads'", "' descargas de Android'"),
 ('<li>📷 Or scan the <b>QR code</b> with the phone camera: it is in the terminal, and behind the 📱 Open on phone button in the app window on the PC.</li>', '<li>📷 O escanea el <b>código QR</b> con la cámara del móvil: está en el terminal y detrás del botón 📱 Open on phone en la ventana de la app en el PC.</li>'),
+('📷 The QR code in the terminal: scan it with the phone camera.', '📷 El código QR en el terminal: escanéalo con la cámara del móvil.'),
+('📱 Open on phone: the QR codes for home and for Tailscale, in the app window on the PC.', '📱 Open on phone: los códigos QR para casa y para Tailscale, en la ventana de la app en el PC.'),
 ]
 
 
