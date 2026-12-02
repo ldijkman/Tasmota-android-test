@@ -175,7 +175,7 @@ nav ul a:hover{color:#fff}
 .vcard:focus-visible{outline:3px solid var(--amber);outline-offset:4px;border-radius:16px}
 @media (max-width:1000px){.vgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:560px){.vgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-dialog{border:0;padding:0;background:transparent;max-width:min(94vw,440px)}
+dialog{border:0;padding:0;background:transparent;max-width:min(94vw,440px)}#player.wide{max-width:min(96vw,1280px);width:min(96vw,1280px)}
 dialog::backdrop{background:rgba(5,8,15,.86)}
 dialog video{width:100%;max-height:86vh;border-radius:18px;background:#000;display:block}
 dialog.wide{max-width:min(94vw,1100px)}
@@ -221,7 +221,8 @@ dialog button{background:none;border:1.5px solid #3a4a70;color:#fff;border-radiu
 .tlog-info{position:absolute;right:6px;top:6px;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--amber);background:var(--night2);color:var(--amber);font:700 italic 1rem/1 Georgia,serif;cursor:pointer;z-index:3}.tlog-pop{position:absolute;inset:8px 8px auto 8px;z-index:4;background:#0b1120;border:1.5px solid var(--amber);border-radius:14px;padding:12px 14px;font-size:.95rem;color:var(--ink);cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.5)}.tlog-pop p{margin:4px 0}.tlog-pop .tlog-pop-x{color:var(--muted);font-size:.85rem;margin-top:8px}.tlog-hint:empty{margin:0}.tlog-leg{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}.tlog-leg button{font:inherit;font-size:.85rem;color:var(--ink);background:none;border:1.5px solid var(--line);border-radius:999px;padding:4px 12px 4px 10px;cursor:pointer}
 .tlog-leg button::before{content:"";display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}.tlog-leg button[data-kind=bar]::before{height:10px}
 .tlog-leg button[aria-pressed=false]{color:var(--muted);opacity:.55;text-decoration:line-through}
-.pcv{max-width:680px;margin:14px auto 0;border:1.5px dashed var(--amber);border-radius:16px;padding:14px 18px}.pcv p{margin:0 0 10px}.pcv ul{margin:0 0 10px;padding-left:20px}.pcv li{margin:6px 0}.pcv a{color:var(--amber)}.pcv code{font-size:.9em;overflow-wrap:anywhere}.pcv-warn{color:#ffcf7a}.pcv-ok{color:#3ddc84;font-weight:700}.pcv-testers{max-width:680px;margin:14px auto 0;text-align:center;color:#ff8a8a;font-weight:700;line-height:1.5}.pcv-testers a{color:var(--amber)}.pcv-links{text-align:center;font-weight:700}.pcv-shot{max-width:300px}.pcv-shots{max-width:900px}.pcv-shots figure.pcv-slide{width:min(820px,90%)}.pcv-shots .pcv-slide img{width:100%;height:auto;border-radius:12px;border:1.5px solid var(--line)}.pcv-shots figcaption{font-size:.9rem;color:var(--muted);margin-top:6px;text-align:center}.pcv-tested{max-width:680px;margin:16px auto 0;text-align:center;color:#3ddc84;font-weight:700}
+.pcv{max-width:680px;margin:14px auto 0;border:1.5px dashed var(--amber);border-radius:16px;padding:14px 18px}.pcv p{margin:0 0 10px}.pcv ul{margin:0 0 10px;padding-left:20px}.pcv li{margin:6px 0}.pcv a{color:var(--amber)}.pcv code{font-size:.9em;overflow-wrap:anywhere}.pcv-warn{color:#ffcf7a}.pcv-ok{color:#3ddc84;font-weight:700}.pcv-testers{max-width:680px;margin:14px auto 0;text-align:center;color:#ff8a8a;font-weight:700;line-height:1.5}.pcv-testers a{color:var(--amber)}.pcv-vid{text-align:center;margin:6px 0 12px}.pcv-vbtn{display:inline-block;background:var(--amber);color:#111!important;font-weight:800;padding:10px 22px;border-radius:14px;text-decoration:none}
+.pcv-links{text-align:center;font-weight:700}.pcv-shot{max-width:300px}.pcv-shots{max-width:900px}.pcv-shots figure.pcv-slide{width:min(820px,90%)}.pcv-shots .pcv-slide img{width:100%;height:auto;border-radius:12px;border:1.5px solid var(--line)}.pcv-shots figcaption{font-size:.9rem;color:var(--muted);margin-top:6px;text-align:center}.pcv-tested{max-width:680px;margin:16px auto 0;text-align:center;color:#3ddc84;font-weight:700}
 .pcnew{color:#ff4d4d!important;font-weight:700;transform-origin:left center;animation:pcbeat 1.3s ease-in-out infinite}@keyframes pcbeat{0%,40%,100%{transform:scale(1)}10%,30%{transform:scale(1.09)}20%{transform:scale(1.02)}}@media (prefers-reduced-motion:reduce){.pcnew{animation:none}}
 .nerd-shot{margin:18px auto 0;max-width:620px}.nerd-shot img{width:100%;height:auto;border-radius:14px;border:1.5px solid var(--line)}.nerd-shot figcaption{text-align:center;margin-top:8px;font-size:.9rem;color:var(--muted,#aab)}
 .strip img{border-radius:22px;border:1.5px solid var(--line)}
@@ -670,6 +671,7 @@ body:has(#dlbar:not([hidden])){padding-bottom:72px}
     <p class="lead" style="margin-top:14px">Film mówi więcej niż tysiąc słów. Krótkie filmy z komentarzem (po angielsku), nagrane w demo na żywo.</p>
     <div class="vgrid">
       <button class="vcard" data-v="../shelly-tasmota-full-tour.mp4"><span class="fr"><img src="../img/poster-full-tour.jpg" alt="" loading="lazy" width="432" height="540"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></span></span><b>Pełna wycieczka, spokojnie</b><span class="len">5 min</span></button>
+      <button class="vcard" data-v="../shelly-tasmota-pc-version.mp4" data-wide="1"><span class="fr"><img src="../img/poster-pc-version.jpg" alt="" loading="lazy" width="432" height="540"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></span></span><b>Aplikacja na twoim PC</b><span class="len">2 min</span></button>
       <button class="vcard" data-v="../tasmota-install.mp4"><span class="fr"><img src="../img/poster-install.jpg" alt="" loading="lazy" width="432" height="540"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></span></span><b>Instalacja i pierwsze skanowanie</b><span class="len">1,5 min</span></button>
       <button class="vcard" data-v="../tasmota-demo.mp4"><span class="fr"><img src="../img/poster-demo.jpg" alt="" loading="lazy" width="432" height="540"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></span></span><b>Aplikacja w minutę</b><span class="len">1 min</span></button>
       <button class="vcard" data-v="../tasmota-add-device.mp4"><span class="fr"><img src="../img/poster-add-device.jpg" alt="" loading="lazy" width="432" height="540"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></span></span><b>Dodawanie nowego urządzenia</b><span class="len">1 min</span></button>
@@ -1391,6 +1393,7 @@ plan();</code></pre>
         <li>Nie na PC: sygnał dźwiękowy, wibracje, widżety i aplikacja ekranu głównego.</li>
         <li><b>Poza domem:</b> zainstaluj <a href="https://tailscale.com" rel="noopener">Tailscale</a> na PC, z telefonem lub tabletem w domu jako routerem podsieci. Na Linuksie: <code>sudo tailscale up --accept-routes</code>. Do Scan network wpisz zakres ręcznie, np. <code>192.168.1.x</code>. Przełącznik wł./wył. w aplikacji wymaga raz: <code>sudo tailscale set --operator=$USER</code>. <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/pc/README.md#away-from-home-tailscale" rel="noopener">Jak</a></li>
       </ul>
+      <p class="pcv-vid"><a class="pcv-vbtn" href="#video-shelly-tasmota-pc-version">▶ Obejrzyj film o wersji PC (2 min)</a></p>
       <p class="pcv-links"><a href="https://github.com/ldijkman/Tasmota-android-test/releases/tag/pc" rel="noopener">Wszystkie pliki PC</a> · <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/pc/README.md" rel="noopener">Jak używać</a> · <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/pc/scan-control.py" rel="noopener">Kod</a></p>
     </div>
     <p class="pcv-tested">✅ Działa na: Linux Mint 21.2 Cinnamon · stary Intel Core i3-4130T · 3,7 GB RAM · Python 3.10, z moimi Tasmotami i termostatem Shelly.<br>Windows: jeszcze nie testowane. Lubèrth używa Linuksa mniej więcej od Red Hat 5 🐧</p>
@@ -2021,7 +2024,7 @@ const openHash = () => { const h = location.hash.slice(1); if (!h.startsWith('vi
   const i = vcards.findIndex(b => vSlug(b) === h); if (i < 0) return; vcards[i].scrollIntoView({block: 'center'}); dlg.showModal(); playAt(i); };
 openHash(); addEventListener('hashchange', openHash);
 // adres bijwerken tijdens het kijken, zodat delen of kopiëren altijd naar deze video wijst
-const _play = playAt; playAt = i => { _play(i); history.replaceState(null, '', '#' + vSlug(vcards[vi])); };
+const _play = playAt; playAt = i => { _play(i); dlg.classList.toggle('wide', !!vcards[vi].dataset.wide); history.replaceState(null, '', '#' + vSlug(vcards[vi])); };
 dlg.addEventListener('close', () => { if (location.hash.startsWith('#video-')) history.replaceState(null, '', location.pathname); });
 // "Open the app" alleen op Android (opent de app als die er is, anders de download)
 if (/Android/i.test(navigator.userAgent)) document.querySelectorAll('.openapp').forEach(a => a.hidden = false);
@@ -2191,6 +2194,7 @@ ghJson('https://api.github.com/repos/ldijkman/Tasmota-android-test/releases/late
     <li class="fm-demo"><a href="../demo/#history">📈 Demo wykresu na żywo</a></li>
     <li class="fm-demo"><a href="/Tasmota-android-test/chart-setup.html">🖥️ Konfiguracja wykresu na komputerze</a></li>
     <li class="fm-demo"><a class="pcnew" href="#pc-version">💻 Wersja na PC (nieprzetestowana)</a></li>
+    <li class="fm-demo"><a href="#video-shelly-tasmota-pc-version">🎬 Film o wersji PC</a></li>
     <li class="fm-demo"><a href="#thermostat-kit">🌡️ Termostat za 30 euro</a></li>
     <li class="fm-demo"><a href="#dl">Pobierz</a></li>
     <li class="fm-demo openapp" hidden><a href="intent://open#Intent;scheme=tasmotascan;package=nl.dijkman.plafondled;S.browser_fallback_url=https%3A%2F%2Fgithub.com%2Fldijkman%2FTasmota-android-test%2Freleases%2Flatest%2Fdownload%2FPlafondLED.apk;end">Otwórz aplikację</a></li>
