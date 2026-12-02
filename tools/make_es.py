@@ -710,6 +710,7 @@ T = [
 ('title="Tap to enlarge"', 'title=""'),
 ('⬇️ The PC version was downloaded <b id="pcN"></b> times.', '⬇️ La versión para PC se ha descargado <b id="pcN"></b> veces.'),
 ("' Android downloads'", "' descargas de Android'"),
+('<li>📷 Or scan the <b>QR code</b> with the phone camera: it is in the terminal, and behind the 📱 Open on phone button in the app window on the PC.</li>', '<li>📷 O escanea el <b>código QR</b> con la cámara del móvil: está en el terminal y detrás del botón 📱 Open on phone en la ventana de la app en el PC.</li>'),
 ]
 
 

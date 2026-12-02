@@ -732,6 +732,7 @@ T = [
 ('title="Tap to enlarge"', 'title=""'),
 ('⬇️ The PC version was downloaded <b id="pcN"></b> times.', '⬇️ De pc-versie is <b id="pcN"></b> keer gedownload.'),
 ("' Android downloads'", "' Android-downloads'"),
+('<li>📷 Or scan the <b>QR code</b> with the phone camera: it is in the terminal, and behind the 📱 Open on phone button in the app window on the PC.</li>', '<li>📷 Of scan de <b>QR-code</b> met de camera van de telefoon: hij staat in de terminal, en achter de knop 📱 Open on phone in het app-venster op de pc.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

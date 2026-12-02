@@ -711,6 +711,7 @@ T = [
 ('title="Tap to enlarge"', 'title=""'),
 ('⬇️ The PC version was downloaded <b id="pcN"></b> times.', '⬇️ Wersję na PC pobrano <b id="pcN"></b> razy.'),
 ("' Android downloads'", "' pobrań na Androida'"),
+('<li>📷 Or scan the <b>QR code</b> with the phone camera: it is in the terminal, and behind the 📱 Open on phone button in the app window on the PC.</li>', '<li>📷 Albo zeskanuj <b>kod QR</b> aparatem telefonu: jest w terminalu i pod przyciskiem 📱 Open on phone w oknie aplikacji na PC.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

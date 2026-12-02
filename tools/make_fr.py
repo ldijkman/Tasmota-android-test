@@ -570,6 +570,7 @@ T = [
 ('title="Tap to enlarge"', 'title=""'),
 ('⬇️ The PC version was downloaded <b id="pcN"></b> times.', '⬇️ La version PC a été téléchargée <b id="pcN"></b> fois.'),
 ("' Android downloads'", "' téléchargements Android'"),
+('<li>📷 Or scan the <b>QR code</b> with the phone camera: it is in the terminal, and behind the 📱 Open on phone button in the app window on the PC.</li>', '<li>📷 Ou scanne le <b>QR code</b> avec l’appareil photo du téléphone : il est dans le terminal, et derrière le bouton 📱 Open on phone dans la fenêtre de l’appli sur le PC.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

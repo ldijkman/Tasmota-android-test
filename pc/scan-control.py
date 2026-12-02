@@ -28,7 +28,7 @@ import urllib.parse
 import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.4'
+VERSION = '1.5'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -112,6 +112,34 @@ BRIDGE_JS = r"""
       const s2 = getStore(), m = mine(); if (!s2) return;
       const ks = new Set([...Object.keys(s2), ...Object.keys(m)]);
       for (const k of ks) if (SHARE(k) && s2[k] !== m[k]) { location.reload(); return; }
+    });
+  }
+  if (PC.lan && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) {
+    // On the PC itself: a button that shows a QR code to open the house server on a phone
+    addEventListener('DOMContentLoaded', () => {
+      const st = document.createElement('style');
+      st.textContent = '#pcQrBtn{position:fixed;right:14px;bottom:14px;z-index:9000;border:0;border-radius:22px;padding:10px 16px;background:#f0a630;color:#111;font:800 15px system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer}'
+        + '#pcQr{position:fixed;inset:0;z-index:9001;background:rgba(5,10,20,.75);display:flex;align-items:center;justify-content:center;padding:14px}'
+        + '#pcQr .b{background:#fff;color:#111;border-radius:18px;padding:18px;max-width:360px;width:100%;max-height:calc(100dvh - 28px);overflow:auto;text-align:center;font:15px/1.45 system-ui,sans-serif}'
+        + '#pcQr img{width:100%;max-width:280px;height:auto;display:block;margin:8px auto}#pcQr code{font-size:15px;font-weight:700;word-break:break-all}'
+        + '#pcQr button{margin-top:10px;border:0;border-radius:18px;padding:10px 22px;background:#f0a630;font-weight:800;cursor:pointer}';
+      document.head.appendChild(st);
+      const b = document.createElement('button'); b.id = 'pcQrBtn'; b.type = 'button'; b.textContent = '📱 Open on phone';
+      b.onclick = async () => {
+        let list = [];
+        try { list = await (await fetch('/api/lan', { headers: { 'X-PC-Token': T } })).json(); } catch (e) {}
+        const d = document.createElement('div'); d.id = 'pcQr';
+        d.innerHTML = '<div class="b"><b style="font-size:18px">Open the app on your phone</b><p style="margin:6px 0">Scan with the phone camera, then enter the PIN once.</p></div>';
+        const box = d.firstChild;
+        list.forEach((u, i) => {
+          const h = document.createElement('div'); const im = document.createElement('img'); im.src = '/qr.svg?i=' + i; im.alt = 'QR code';
+          const c = document.createElement('code'); c.textContent = u; h.append(im, c); box.appendChild(h);
+        });
+        const x = document.createElement('button'); x.textContent = 'Close'; x.onclick = () => d.remove(); box.appendChild(x);
+        d.onclick = e => { if (e.target === d) d.remove(); };
+        document.body.appendChild(d);
+      };
+      document.body.appendChild(b);
     });
   }
   window.Tasmota = {
@@ -460,6 +488,143 @@ button{margin-top:14px;width:100%;padding:13px;border:0;border-radius:14px;backg
 <button>Open the app</button><div class="err">%ERR%</div></form></body></html>"""
 
 
+# ---------- QR code (for the house server address) ----------
+def qr_matrix(text):
+    """Small QR Code encoder (byte mode, error correction M, versions 1-10). Returns rows of booleans (True = dark)."""
+    ECC = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26]
+    BLK = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5]
+    data = text.encode('utf-8')
+
+    def raw_modules(v):
+        r = (16 * v + 128) * v + 64
+        if v >= 2:
+            n = v // 7 + 2; r -= (25 * n - 10) * n - 55
+            if v >= 7: r -= 36
+        return r
+
+    for ver in range(1, 11):
+        cap = raw_modules(ver) // 8 - ECC[ver] * BLK[ver]
+        cc = 8 if ver < 10 else 16
+        if 4 + cc + 8 * len(data) <= cap * 8: break
+    else:
+        raise ValueError('text too long for this small QR encoder')
+    bits = []
+    def put(val, n): bits.extend((val >> i) & 1 for i in range(n - 1, -1, -1))
+    put(4, 4); put(len(data), cc)
+    for b in data: put(b, 8)
+    put(0, min(4, cap * 8 - len(bits)))
+    while len(bits) % 8: bits.append(0)
+    cw = [int(''.join(map(str, bits[i:i + 8])), 2) for i in range(0, len(bits), 8)]
+    pad = 0xEC
+    while len(cw) < cap: cw.append(pad); pad ^= 0xEC ^ 0x11
+
+    def mul(x, y):
+        z = 0
+        for i in range(7, -1, -1):
+            z = (z << 1) ^ ((z >> 7) * 0x11D); z ^= ((y >> i) & 1) * x
+        return z
+    deg = ECC[ver]; div = [0] * (deg - 1) + [1]; root = 1
+    for _ in range(deg):
+        for j in range(deg):
+            div[j] = mul(div[j], root)
+            if j + 1 < deg: div[j] ^= div[j + 1]
+        root = mul(root, 2)
+    def rem(dat):
+        r = [0] * deg
+        for b in dat:
+            f = b ^ r.pop(0); r.append(0)
+            for i, c in enumerate(div): r[i] ^= mul(c, f)
+        return r
+    nb = BLK[ver]; raw = raw_modules(ver) // 8; nshort = nb - raw % nb; slen = raw // nb
+    blocks, k = [], 0
+    for i in range(nb):
+        dat = cw[k:k + slen - deg + (0 if i < nshort else 1)]; k += len(dat)
+        e = rem(dat)
+        if i < nshort: dat = dat + [0]
+        blocks.append(dat + e)
+    final = []
+    for i in range(len(blocks[0])):
+        for j, b in enumerate(blocks):
+            if i != slen - deg or j >= nshort: final.append(b[i])
+
+    size = ver * 4 + 17
+    M = [[False] * size for _ in range(size)]; F = [[False] * size for _ in range(size)]
+    def setf(x, y, d): M[y][x] = d; F[y][x] = True
+    for i in range(size): setf(6, i, i % 2 == 0); setf(i, 6, i % 2 == 0)
+    for cx, cy in ((3, 3), (size - 4, 3), (3, size - 4)):
+        for dy in range(-4, 5):
+            for dx in range(-4, 5):
+                x, y = cx + dx, cy + dy
+                if 0 <= x < size and 0 <= y < size: setf(x, y, max(abs(dx), abs(dy)) not in (2, 4))
+    if ver > 1:
+        n = ver // 7 + 2; step = (ver * 4 + n * 2 + 1) // (n * 2 - 2) * 2
+        pos = [6]; p = size - 7
+        for _ in range(n - 1): pos.insert(1, p); p -= step
+        for i in pos:
+            for j in pos:
+                if (i == 6 and j == 6) or (i == 6 and j == pos[-1]) or (i == pos[-1] and j == 6): continue
+                for dy in range(-2, 3):
+                    for dx in range(-2, 3): setf(i + dx, j + dy, max(abs(dx), abs(dy)) != 1)
+    def fmt(mask):
+        d = (0 << 3) | mask; r = d                       # error correction M = 0
+        for _ in range(10): r = (r << 1) ^ ((r >> 9) * 0x537)
+        b = ((d << 10) | r) ^ 0x5412; bit = lambda i: (b >> i) & 1 == 1
+        for i in range(6): setf(8, i, bit(i))
+        setf(8, 7, bit(6)); setf(8, 8, bit(7)); setf(7, 8, bit(8))
+        for i in range(9, 15): setf(14 - i, 8, bit(i))
+        for i in range(8): setf(size - 1 - i, 8, bit(i))
+        for i in range(8, 15): setf(8, size - 15 + i, bit(i))
+        setf(8, size - 8, True)
+    fmt(0)
+    if ver >= 7:
+        r = ver
+        for _ in range(12): r = (r << 1) ^ ((r >> 11) * 0x1F25)
+        b = (ver << 12) | r
+        for i in range(18):
+            d = (b >> i) & 1 == 1; a = size - 11 + i % 3; c = i // 3
+            setf(a, c, d); setf(c, a, d)
+    i = 0; right = size - 1
+    while right >= 1:
+        if right == 6: right = 5
+        for vert in range(size):
+            for j in range(2):
+                x = right - j; up = ((right + 1) & 2) == 0; y = size - 1 - vert if up else vert
+                if not F[y][x] and i < len(final) * 8:
+                    M[y][x] = (final[i >> 3] >> (7 - (i & 7))) & 1 == 1; i += 1
+        right -= 2
+    mask = 0
+    for y in range(size):
+        for x in range(size):
+            if not F[y][x] and (x + y) % 2 == 0: M[y][x] = not M[y][x]
+    fmt(mask)
+    return M
+
+
+def qr_terminal(text):
+    """The QR code with half blocks, black on white (ANSI colours), so it scans on dark and light terminals."""
+    m = qr_matrix(text); n = len(m); q = 2
+    g = [[False] * (n + 2 * q) for _ in range(n + 2 * q)]
+    for y in range(n):
+        for x in range(n): g[y + q][x + q] = m[y][x]
+    if len(g) % 2: g.append([False] * len(g[0]))
+    out = []
+    for y in range(0, len(g), 2):
+        line = ''
+        for x in range(len(g[0])):
+            top, bot = g[y][x], g[y + 1][x]                # dark = printed (black on a white background)
+            line += '█' if top and bot else '▀' if top else '▄' if bot else ' '
+        out.append('\033[30;47m' + line + '\033[0m')
+    return '\n'.join(out)
+
+
+def qr_svg(text, px=8):
+    m = qr_matrix(text); n = len(m); q = 4; s = (n + 2 * q) * px
+    rects = ''.join('<rect x="%d" y="%d" width="%d" height="%d"/>' % ((x + q) * px, (y + q) * px, px, px)
+                    for y in range(n) for x in range(n) if m[y][x])
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d" shape-rendering="crispEdges">'
+            '<rect width="100%%" height="100%%" fill="#fff"/><g fill="#000">%s</g></svg>' % (s, s, s, s, rects))
+
+
 # ---------- the little web server ----------
 class Handler(BaseHTTPRequestHandler):
     server_version = 'ScanControlPC/' + VERSION
@@ -497,6 +662,16 @@ class Handler(BaseHTTPRequestHandler):
         if not self.okhost():
             if LAN and not self.local() and path in ('/', '/index.html'): return self.pin_page()
             return self.send(403, 'Forbidden', 'text/plain')
+        if path == '/qr.svg' and LAN and self.local():
+            try:
+                i = int((urllib.parse.parse_qs(self.path.split('?', 1)[1] if '?' in self.path else '').get('i') or ['0'])[0])
+                u = lan_addresses(self.server.server_address[1])[i].split()[0]
+                return self.send(200, qr_svg(u), 'image/svg+xml')
+            except Exception:
+                return self.send(404, 'Not found', 'text/plain')
+        if path == '/api/lan' and LAN and self.local():
+            if self.headers.get('X-PC-Token') != TOKEN: return self.send(403, '{}')
+            return self.send(200, json.dumps(lan_addresses(self.server.server_address[1])))
         if path == '/api/store':
             if not LAN or self.headers.get('X-PC-Token') != TOKEN: return self.send(403, '{}')
             with _slock: return self.send(200, json.dumps(_store))
@@ -604,6 +779,13 @@ def main():
         print('House server is on. On a phone, tablet or other PC at home, open:')
         for u in lan_addresses(a.port): print('   ', u)
         print('  and enter the PIN once. Change the PIN: --pin 1234 (every device then asks again).')
+        try:
+            if os.name == 'nt': os.system('')          # lets the Windows console show colours
+            print('\n  Or scan this with the phone camera:\n')
+            print(qr_terminal(lan_addresses(a.port)[0]))
+            print('\n  (The app window on this PC has the same code: the 📱 button.)')
+        except Exception as e:
+            print('  (QR code not available: %s)' % e)
     if not a.no_open: threading.Timer(0.6, lambda: (webbrowser.open if a.browser else open_window)(url)).start()
     try:
         srv.serve_forever()

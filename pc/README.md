@@ -30,6 +30,7 @@ python3 scan-control.py --lan
 ```
 - The first time it asks for a **PIN** (4 to 8 digits). Change it later with `--pin 1234` (every device then asks again).
 - Phone can't reach it on Linux? The firewall may block it: `sudo ufw allow 8800/tcp`
+- It shows a **QR code** in the terminal, and the app window on the PC gets a **📱 Open on phone** button with the same code: scan it with the phone camera, no typing.
 - It shows the address for the other devices, e.g. `http://192.168.1.20:8800`. Open it on a phone, tablet or other PC at home (iPhone and iPad too), enter the PIN once. On an iPhone: Share › Add to Home Screen.
 - Switches, groups, scenes and icons are **shared** by every device (kept in `~/.scan-control/shared-setup.json`). View settings (dark mode, details, tips) stay per device.
 - On Windows the firewall asks once: allow it on your **private** network.
