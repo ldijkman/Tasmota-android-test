@@ -710,6 +710,7 @@ T = [
 ('16 of 16 checks on Windows, Mac and Linux. Tap to enlarge.', '16 z 16 testów na Windows, Mac i Linux. Dotknij, aby powiększyć.'),
 ('title="Tap to enlarge"', 'title=""'),
 ('⬇️ The PC version was downloaded <b id="pcN"></b> times.', '⬇️ Wersję na PC pobrano <b id="pcN"></b> razy.'),
+("' Android downloads'", "' pobrań na Androida'"),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

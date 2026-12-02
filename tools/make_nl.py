@@ -731,6 +731,7 @@ T = [
 ('16 of 16 checks on Windows, Mac and Linux. Tap to enlarge.', '16 van 16 controles op Windows, Mac en Linux. Tik om te vergroten.'),
 ('title="Tap to enlarge"', 'title=""'),
 ('⬇️ The PC version was downloaded <b id="pcN"></b> times.', '⬇️ De pc-versie is <b id="pcN"></b> keer gedownload.'),
+("' Android downloads'", "' Android-downloads'"),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

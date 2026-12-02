@@ -709,6 +709,7 @@ T = [
 ('16 of 16 checks on Windows, Mac and Linux. Tap to enlarge.', '16 de 16 comprobaciones en Windows, Mac y Linux. Toca para ampliar.'),
 ('title="Tap to enlarge"', 'title=""'),
 ('⬇️ The PC version was downloaded <b id="pcN"></b> times.', '⬇️ La versión para PC se ha descargado <b id="pcN"></b> veces.'),
+("' Android downloads'", "' descargas de Android'"),
 ]
 
 

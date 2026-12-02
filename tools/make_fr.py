@@ -569,6 +569,7 @@ T = [
 ('16 of 16 checks on Windows, Mac and Linux. Tap to enlarge.', '16 contrôles sur 16 sous Windows, Mac et Linux. Touche pour agrandir.'),
 ('title="Tap to enlarge"', 'title=""'),
 ('⬇️ The PC version was downloaded <b id="pcN"></b> times.', '⬇️ La version PC a été téléchargée <b id="pcN"></b> fois.'),
+("' Android downloads'", "' téléchargements Android'"),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
