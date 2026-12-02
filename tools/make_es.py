@@ -670,6 +670,9 @@ T = [
 ('<li><b>Temperature chart:</b> you could try pasting both Google links right here on the PC, in 📈 History. They are stored on the Shelly, so your phone should get them too. No sending to the phone needed.</li>', '<li><b>Gráfico de temperatura:</b> puedes probar a pegar los dos enlaces de Google aquí mismo en el PC, en 📈 History. Se guardan en el Shelly, así que tu móvil también debería recibirlos. Sin enviar nada al móvil.</li>'),
 ('<li><b>Windows with Python:</b> the <a href="https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py">scan-control.py</a> file should work too. Double-click it, or run <code>py scan-control.py</code>. Needs Python 3.7 or newer from python.org (tick "Add python.exe to PATH"). No "Windows protected your PC" warning this way.</li>', '<li><b>Windows con Python:</b> el archivo <a href="https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py">scan-control.py</a> también debería funcionar. Haz doble clic o ejecuta <code>py scan-control.py</code>. Necesita Python 3.7 o más nuevo de python.org (marca "Add python.exe to PATH"). Así no aparece el aviso «Windows protegió su PC».</li>'),
 ('<li><b>Port:</b> it uses port 8800, so it runs fine next to Home Assistant (port 8123). Is 8800 already used by another program? Start it with <code>--port 8801</code>.</li>', '<li><b>Puerto:</b> usa el puerto 8800, así que funciona sin problema junto a Home Assistant (puerto 8123). ¿Otro programa ya usa el 8800? Arráncalo con <code>--port 8801</code>.</li>'),
+('<b>iPhone and iPad: the house server</b>', '<b>iPhone y iPad: el servidor de casa</b>'),
+('Watch the iPhone and iPad video (2.5 min)', 'Ver el vídeo de iPhone y iPad (2,5 min)'),
+('>📱 iPhone &amp; iPad video</a></li>', '>📱 Vídeo iPhone &amp; iPad</a></li>'),
 ]
 
 
