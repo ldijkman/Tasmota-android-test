@@ -1444,12 +1444,13 @@ plan();</code></pre>
     </div>
     <p class="ao-note pcv-swipe">Glisse pour plus de captures →</p>
     <p class="pcv-testers">💻 <a href="#pc-version">Version PC</a>:<br>testeurs Windows et Mac recherchés !<br>Ça marche chez toi ?<br>Dis-le-moi dans<br><a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a> / <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>
-    <h3 class="ao-head" id="pc-house-server">🏠 Nouveau : le PC comme serveur de la maison (PC 1.5, testé sous Linux et Android)</h3>
+    <h3 class="ao-head" id="pc-house-server">🏠 Nouveau : le PC comme serveur de la maison (PC 1.6, testé sous Linux et Android)</h3>
     <div class="pcv pcv-idea">
       <p>Nouveau dans PC 1.4. Testé sous Linux et sur un téléphone Android dans Chrome, avec de vrais interrupteurs ; iPhone et iPad pas encore. Un PC ou un Raspberry Pi toujours allumé fait tourner la version PC pour toute la maison. Chaque téléphone, tablette ou portable ouvre alors l’appli dans son navigateur : <b>aussi iPhone et iPad</b>, et les vieux appareils.</p>
       <ul>
         <li>Lance-le avec <code>python3 scan-control.py --lan</code> : il demande une fois un code PIN et affiche l’adresse à ouvrir, p. ex. <code>http://192.168.1.20:8800</code>. Sur iPhone : Partager › Sur l’écran d’accueil.</li>
         <li>📷 Ou scanne le <b>QR code</b> avec l’appareil photo du téléphone : il est dans le terminal, et derrière le bouton 📱 Open on phone dans la fenêtre de l’appli sur le PC.</li>
+        <li>📲 <b>Sa propre icône d'appli</b> (PC 1.6) : sur iPhone et iPad, touchez Partager › Sur l'écran d'accueil, et elle s'ouvre en plein écran. Android Chrome : ⋮ › Ajouter à l'écran d'accueil ; pour une vraie appli plein écran, ouvrez d'abord <code>chrome://flags</code>, ajoutez l'adresse sous "Insecure origins treated as secure", puis ⋮ › Installer l'appli.</li>
         <li>Une seule configuration partagée : change un interrupteur sur l’iPad, et le téléphone le voit aussi.</li>
         <li>Un code PIN pour chaque nouvel appareil ; seulement ton réseau à la maison.</li>
         <li>Hors de chez toi : l’appli Tailscale sur le téléphone, et l’adresse du PC. Pas besoin d’un téléphone comme routeur de sous-réseau.</li>

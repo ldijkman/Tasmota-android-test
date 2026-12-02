@@ -24,11 +24,11 @@ always get the newest version; without internet the cached copy is used.
 Free, no cloud, no account. https://ldijkman.github.io/Tasmota-android-test/
 """
 import argparse, concurrent.futures as cf, hashlib, hmac, ipaddress, json, os, platform, re, secrets, shutil, socket
-import urllib.parse
+import struct, urllib.parse, zlib
 import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.5'
+VERSION = '1.6'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -71,6 +71,11 @@ def load_app():
             % json.dumps({'token': TOKEN, 'version': 'PC ' + VERSION, 'date': APP_DATE or '?', 'lan': LAN}))
     html = html.replace('<script>', boot, 1)
     html = html.replace('<title>', '<title>PC · ', 1)
+    # installable web app: own icon, full screen (iPhone/iPad: Add to Home Screen; Chrome: Install app, needs https)
+    html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/icon-180.png">'
+                        '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
+                        '<meta name="apple-mobile-web-app-title" content="Scan & Control"><meta name="theme-color" content="#0e1525">'
+                        "<script>if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('/sw.js').catch(function(){});</script>", 1)
     FILES['index.html'] = html.encode('utf-8')
 
 
@@ -617,6 +622,37 @@ def qr_terminal(text):
     return '\n'.join(out)
 
 
+MANIFEST = json.dumps({
+    'name': 'Shelly & Tasmota Scan & Control', 'short_name': 'Scan & Control', 'start_url': '/', 'scope': '/',
+    'display': 'standalone', 'background_color': '#0e1525', 'theme_color': '#0e1525',
+    'icons': [{'src': '/icon-%d.png' % n, 'sizes': '%dx%d' % (n, n), 'type': 'image/png', 'purpose': 'any'} for n in (180, 192, 512)]})
+SW_JS = "self.addEventListener('install', e => self.skipWaiting());\nself.addEventListener('fetch', e => {});\n"
+_icons = {}
+
+
+def icon_png(n):
+    """The app icon (amber bulb on dark blue) as a PNG, drawn here: no picture files needed."""
+    if n in _icons: return _icons[n]
+    k = n / 64.0; rows = []
+    def inside(x, y):   # x, y in 0..64
+        if (x - 32) ** 2 + (y - 26) ** 2 <= 14 ** 2: return 1       # bulb
+        if 24 <= x <= 40 and 34 <= y <= 43: return 1                 # neck
+        if 25 <= x <= 39 and 46 <= y <= 51: return 1                 # base
+        return 0
+    sub = (0.25, 0.75)
+    for py in range(n):
+        row = bytearray(b'\0')
+        for px in range(n):
+            c = sum(inside((px + a) / k, (py + b) / k) for a in sub for b in sub) / 4.0
+            row += bytes((int(14 + (240 - 14) * c), int(21 + (166 - 21) * c), int(37 + (48 - 37) * c)))
+        rows.append(bytes(row))
+    def chunk(t, d): return struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
+    png = (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', n, n, 8, 2, 0, 0, 0))
+           + chunk(b'IDAT', zlib.compress(b''.join(rows), 9)) + chunk(b'IEND', b''))
+    _icons[n] = png
+    return png
+
+
 def qr_svg(text, px=8):
     m = qr_matrix(text); n = len(m); q = 4; s = (n + 2 * q) * px
     rects = ''.join('<rect x="%d" y="%d" width="%d" height="%d"/>' % ((x + q) * px, (y + q) * px, px, px)
@@ -659,6 +695,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split('?')[0].split('#')[0]
+        if path == '/manifest.json': return self.send(200, MANIFEST, 'application/manifest+json')   # browsers fetch these without the PIN cookie
+        if path in ('/icon-180.png', '/icon-192.png', '/icon-512.png'): return self.send(200, icon_png(int(path[6:9])), 'image/png')
+        if path == '/sw.js': return self.send(200, SW_JS, 'text/javascript; charset=utf-8')
         if not self.okhost():
             if LAN and not self.local() and path in ('/', '/index.html'): return self.pin_page()
             return self.send(403, 'Forbidden', 'text/plain')

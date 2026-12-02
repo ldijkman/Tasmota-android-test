@@ -32,6 +32,9 @@ python3 scan-control.py --lan
 - Phone can't reach it on Linux? The firewall may block it: `sudo ufw allow 8800/tcp`
 - It shows a **QR code** in the terminal, and the app window on the PC gets a **📱 Open on phone** button with the same code: scan it with the phone camera, no typing.
 - It shows the address for the other devices, e.g. `http://192.168.1.20:8800`. Open it on a phone, tablet or other PC at home (iPhone and iPad too), enter the PIN once. On an iPhone: Share › Add to Home Screen.
+- **As an app with its own icon** (since PC 1.6):
+  - iPhone and iPad (Safari): Share › Add to Home Screen. Opens full screen.
+  - Android (Chrome): ⋮ › Add to Home screen gives a shortcut. Chrome installs it as a real app (full screen) only over https, or after this: `chrome://flags` › "Insecure origins treated as secure" › add `http://192.168.1.20:8800` (your address) › Relaunch. Then ⋮ › Install app.
 - Switches, groups, scenes and icons are **shared** by every device (kept in `~/.scan-control/shared-setup.json`). View settings (dark mode, details, tips) stay per device.
 - On Windows the firewall asks once: allow it on your **private** network.
 - Plain http on your home network: browsers on other devices don't allow location or "keep the screen on" there.

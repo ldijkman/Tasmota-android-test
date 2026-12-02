@@ -1444,12 +1444,13 @@ plan();</code></pre>
     </div>
     <p class="ao-note pcv-swipe">Wische für mehr Screenshots →</p>
     <p class="pcv-testers">💻 <a href="#pc-version">PC-Version</a>:<br>Tester für Windows und Mac gesucht!<br>Funktioniert es bei dir?<br>Sag es mir in<br><a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a> / <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>
-    <h3 class="ao-head" id="pc-house-server">🏠 Neu: der PC als Hausserver (PC 1.5, unter Linux und Android getestet)</h3>
+    <h3 class="ao-head" id="pc-house-server">🏠 Neu: der PC als Hausserver (PC 1.6, unter Linux und Android getestet)</h3>
     <div class="pcv pcv-idea">
       <p>Neu in PC 1.4. Unter Linux und auf einem Android-Handy in Chrome mit echten Schaltern getestet; iPhone und iPad noch nicht. Ein PC oder Raspberry Pi, der immer läuft, betreibt die PC-Version für das ganze Haus. Jedes Handy, Tablet oder Laptop öffnet die App dann im Browser: <b>auch iPhone und iPad</b>, und alte Geräte.</p>
       <ul>
         <li>Mit <code>python3 scan-control.py --lan</code> starten: es fragt einmal nach einer PIN und zeigt die Adresse zum Öffnen, z. B. <code>http://192.168.1.20:8800</code>. Auf dem iPhone: Teilen › Zum Home-Bildschirm.</li>
         <li>📷 Oder den <b>QR-Code</b> mit der Handykamera scannen: er steht im Terminal und hinter dem Knopf 📱 Open on phone im App-Fenster auf dem PC.</li>
+        <li>📲 <b>Ein eigenes App-Symbol</b> (PC 1.6): auf iPhone und iPad Teilen › Zum Home-Bildschirm, dann öffnet es im Vollbild. Android Chrome: ⋮ › Zum Startbildschirm hinzufügen; für eine echte Vollbild-App zuerst <code>chrome://flags</code> öffnen, die Adresse bei "Insecure origins treated as secure" eintragen, dann ⋮ › App installieren.</li>
         <li>Eine gemeinsame Einrichtung: ändere einen Schalter auf dem iPad, und das Handy sieht es auch.</li>
         <li>Eine PIN für jedes neue Gerät; nur dein Heimnetz.</li>
         <li>Unterwegs: die Tailscale-App auf dem Handy und die Adresse des PCs. Kein Handy als Subnet-Router nötig.</li>

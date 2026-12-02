@@ -1444,12 +1444,13 @@ plan();</code></pre>
     </div>
     <p class="ao-note pcv-swipe">Swipe voor meer schermafbeeldingen →</p>
     <p class="pcv-testers">💻 <a href="#pc-version">Pc-versie</a>:<br>testers voor Windows en Mac gezocht!<br>Werkt het bij jou?<br>Laat het weten in<br><a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a> / <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>
-    <h3 class="ao-head" id="pc-house-server">🏠 Nieuw: de pc als huisserver (PC 1.5, getest op Linux en Android)</h3>
+    <h3 class="ao-head" id="pc-house-server">🏠 Nieuw: de pc als huisserver (PC 1.6, getest op Linux en Android)</h3>
     <div class="pcv pcv-idea">
       <p>Nieuw in PC 1.4. Getest op Linux en op een Android-telefoon in Chrome, met echte schakelaars; iPhone en iPad nog niet. Een pc of Raspberry Pi die altijd aan staat draait de pc-versie voor het hele huis. Elke telefoon, tablet of laptop opent de app dan in de browser: <b>ook iPhone en iPad</b>, en oude apparaten.</p>
       <ul>
         <li>Start met <code>python3 scan-control.py --lan</code>: hij vraagt één keer een pincode en toont het adres om te openen, bijv. <code>http://192.168.1.20:8800</code>. Op een iPhone: Deel › Zet op beginscherm.</li>
         <li>📷 Of scan de <b>QR-code</b> met de camera van de telefoon: hij staat in de terminal, en achter de knop 📱 Open on phone in het app-venster op de pc.</li>
+        <li>📲 <b>Een eigen app-icoon</b> (PC 1.6): op iPhone en iPad tik je Delen › Zet op beginscherm, en hij opent schermvullend. Android Chrome: ⋮ › Toevoegen aan startscherm; voor een echte schermvullende app open je eerst <code>chrome://flags</code>, zet je het adres bij "Insecure origins treated as secure", en dan ⋮ › App installeren.</li>
         <li>Eén gedeelde instelling: verander een schakelaar op de iPad en de telefoon ziet het ook.</li>
         <li>Een pincode voor elk nieuw apparaat; alleen je eigen thuisnetwerk.</li>
         <li>Niet thuis: de Tailscale-app op de telefoon en het adres van de pc. Geen telefoon als subnet router nodig.</li>

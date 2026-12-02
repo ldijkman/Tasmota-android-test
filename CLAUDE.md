@@ -152,7 +152,7 @@ The app compares build numbers, so 27.10 counts as newer than 27.9.
 
 ## PC version (since 1 December 2026)
 
-- `pc/scan-control.py` (one file, Python standard library only, GPL-3.0 header with Lubèrth's name + "Written together with Claude"). `VERSION` at the top (now 1.5).
+- `pc/scan-control.py` (one file, Python standard library only, GPL-3.0 header with Lubèrth's name + "Written together with Claude"). `VERSION` at the top (now 1.6). Since 1.6: `/manifest.json`, `/icon-{180,192,512}.png` (drawn by `icon_png`, no files), `/sw.js`, served without the PIN; Android Chrome installs only over https or with the `chrome://flags` insecure-origins flag. No `tailscale serve`: it would arrive as 127.0.0.1 and skip the PIN.
 - Serves the app's index.html (downloaded from GitHub raw main at start, cached in `~/.scan-control/`; `--local DIR` for testing) at http://127.0.0.1:8800 with an injected `pc-bridge.js` (inside the .py) that implements `window.Tasmota`: get/post/scan/scanRange via `/api/*`, wifiInfo, tailscaleInfo/tailscale (via the `tailscale` CLI), location (browser geolocation), keepScreenOn (Wake Lock).
 - Security: only 127.0.0.1, a random token header (X-PC-Token), Host check, http only to private/Tailscale addresses.
 - Opens Chrome/Chromium/Edge with `--app=`. Linux needs `sudo tailscale up --accept-routes`, and once `sudo tailscale set --operator=$USER` for the on/off switch.
