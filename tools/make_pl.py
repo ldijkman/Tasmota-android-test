@@ -706,6 +706,9 @@ T = [
 ('🕒 Schedules of a switch, on the PC.', '🕒 Harmonogramy przełącznika na PC.'),
 ('<b>Update: iPhone, iPad and the house server, tested</b>', '<b>Aktualizacja: iPhone, iPad i serwer domowy, przetestowane</b>'),
 ('My DHT22s from <a href="https://www.otronic.nl/en/temperature-and-humidity-sensor-in-one-dht22" rel="noopener">Otronic</a> (about € 4.30, bare sensor with 4 pins). To the Add-on: pin 1 → VCC, pin 2 → DATA, pin 3 not used, pin 4 → GND (grid towards you, pins down, from the left). Remove the DS18B20s first. Then in the Shelly page: Add-on › Add peripheral › DHT22.', 'Moje DHT22 z <a href="https://www.otronic.nl/en/temperature-and-humidity-sensor-in-one-dht22" rel="noopener">Otronic</a> (ok. 4,30 €, goły czujnik z 4 nóżkami). Do Add-on: pin 1 → VCC, pin 2 → DATA, pin 3 nieużywany, pin 4 → GND (kratką do ciebie, nóżki w dół, od lewej). Najpierw odłącz DS18B20. Potem na stronie Shelly: Add-on › Add peripheral › DHT22.'),
+('<p class="pcv-auto">🤖 Windows and Mac: start, scan and house server pass an <a href="https://github.com/ldijkman/Tasmota-android-test/actions/workflows/pc-test.yml" rel="noopener">automatic test</a> on GitHub’s Windows and Mac machines; not yet tried with real switches. Testers welcome.</p>', '<p class="pcv-auto">🤖 Windows i Mac: start, skan i serwer domowy przechodzą <a href="https://github.com/ldijkman/Tasmota-android-test/actions/workflows/pc-test.yml" rel="noopener">automatyczny test</a> na maszynach Windows i Mac w GitHubie; jeszcze nie wypróbowane z prawdziwymi przełącznikami. Testerzy mile widziani.</p>'),
+('16 of 16 checks on Windows, Mac and Linux. Tap to enlarge.', '16 z 16 testów na Windows, Mac i Linux. Dotknij, aby powiększyć.'),
+('title="Tap to enlarge"', 'title=""'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

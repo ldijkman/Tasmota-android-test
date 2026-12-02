@@ -727,6 +727,9 @@ T = [
 ('🕒 Schedules of a switch, on the PC.', '🕒 Schema’s van een schakelaar, op de pc.'),
 ('<b>Update: iPhone, iPad and the house server, tested</b>', '<b>Update: iPhone, iPad en de huisserver, getest</b>'),
 ('My DHT22s from <a href="https://www.otronic.nl/en/temperature-and-humidity-sensor-in-one-dht22" rel="noopener">Otronic</a> (about € 4.30, bare sensor with 4 pins). To the Add-on: pin 1 → VCC, pin 2 → DATA, pin 3 not used, pin 4 → GND (grid towards you, pins down, from the left). Remove the DS18B20s first. Then in the Shelly page: Add-on › Add peripheral › DHT22.', 'Mijn DHT22’s van <a href="https://www.otronic.nl/en/temperature-and-humidity-sensor-in-one-dht22" rel="noopener">Otronic</a> (ongeveer € 4,30, losse sensor met 4 pootjes). Naar de Add-on: pin 1 → VCC, pin 2 → DATA, pin 3 niet gebruikt, pin 4 → GND (rooster naar je toe, pootjes omlaag, van links). Haal eerst de DS18B20’s eraf. Daarna op de Shelly-pagina: Add-on › Add peripheral › DHT22.'),
+('<p class="pcv-auto">🤖 Windows and Mac: start, scan and house server pass an <a href="https://github.com/ldijkman/Tasmota-android-test/actions/workflows/pc-test.yml" rel="noopener">automatic test</a> on GitHub’s Windows and Mac machines; not yet tried with real switches. Testers welcome.</p>', '<p class="pcv-auto">🤖 Windows en Mac: starten, scannen en de huisserver slagen voor een <a href="https://github.com/ldijkman/Tasmota-android-test/actions/workflows/pc-test.yml" rel="noopener">automatische test</a> op de Windows- en Mac-machines van GitHub; nog niet geprobeerd met echte schakelaars. Testers welkom.</p>'),
+('16 of 16 checks on Windows, Mac and Linux. Tap to enlarge.', '16 van 16 controles op Windows, Mac en Linux. Tik om te vergroten.'),
+('title="Tap to enlarge"', 'title=""'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
