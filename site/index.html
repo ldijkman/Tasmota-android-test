@@ -1393,6 +1393,7 @@ plan();</code></pre>
         <li>Free, no cloud, no account. It only answers on this PC, and loads the newest app screen from GitHub when it starts.</li>
         <li><b>Temperature chart:</b> you could try pasting both Google links right here on the PC, in 📈 History. They are stored on the Shelly, so your phone should get them too. No sending to the phone needed.</li>
         <li>Not on a PC: the beep, vibration, widgets and the home-screen app.</li>
+        <li><b>Port:</b> it uses port 8800, so it runs fine next to Home Assistant (port 8123). Is 8800 already used by another program? Start it with <code>--port 8801</code>.</li>
         <li><b>Away from home:</b> install <a href="https://tailscale.com" rel="noopener">Tailscale</a> on the PC, with a phone or tablet at home as subnet router. On Linux: <code>sudo tailscale up --accept-routes</code>. For Scan network, set the range by hand, e.g. <code>192.168.1.x</code>. The on/off switch in the app needs this once: <code>sudo tailscale set --operator=$USER</code>. <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/pc/README.md#away-from-home-tailscale" rel="noopener">How</a></li>
       </ul>
       <p class="pcv-links"><a href="https://github.com/ldijkman/Tasmota-android-test/releases/tag/pc" rel="noopener">All PC files</a> · <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/pc/README.md" rel="noopener">How to use it</a> · <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/pc/scan-control.py" rel="noopener">The code</a></p>

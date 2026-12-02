@@ -39,4 +39,5 @@ In the app: saved switches just work. For **Scan network**, set the range by han
 ## Good to know
 - The app runs at http://127.0.0.1:8800 : only on this PC. Your switches, groups and scenes are kept in that browser.
 - Phone-only things (beep, vibration, home-screen app, widgets) are not there.
+- Port 8800: fine next to Home Assistant (port 8123). If another program already uses 8800, start with `--port 8801`.
 - Close the terminal window (or press Ctrl+C) to stop it.

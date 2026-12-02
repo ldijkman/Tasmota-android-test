@@ -1394,6 +1394,7 @@ plan();</code></pre>
         <li>Za darmo, bez chmury, bez konta. Odpowiada tylko na tym PC i przy starcie wczytuje najnowszy ekran aplikacji z GitHuba.</li>
         <li><b>Wykres temperatury:</b> możesz spróbować wkleić oba linki Google od razu tutaj na PC, w 📈 History. Są zapisywane na Shelly, więc telefon też powinien je dostać. Nie trzeba nic wysyłać na telefon.</li>
         <li>Nie na PC: sygnał dźwiękowy, wibracje, widżety i aplikacja ekranu głównego.</li>
+        <li><b>Port:</b> używa portu 8800, więc działa bez problemu obok Home Assistant (port 8123). Port 8800 zajęty przez inny program? Uruchom z <code>--port 8801</code>.</li>
         <li><b>Poza domem:</b> zainstaluj <a href="https://tailscale.com" rel="noopener">Tailscale</a> na PC, z telefonem lub tabletem w domu jako routerem podsieci. Na Linuksie: <code>sudo tailscale up --accept-routes</code>. Do Scan network wpisz zakres ręcznie, np. <code>192.168.1.x</code>. Przełącznik wł./wył. w aplikacji wymaga raz: <code>sudo tailscale set --operator=$USER</code>. <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/pc/README.md#away-from-home-tailscale" rel="noopener">Jak</a></li>
       </ul>
       <p class="pcv-links"><a href="https://github.com/ldijkman/Tasmota-android-test/releases/tag/pc" rel="noopener">Wszystkie pliki PC</a> · <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/pc/README.md" rel="noopener">Jak używać</a> · <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/pc/scan-control.py" rel="noopener">Kod</a></p>
