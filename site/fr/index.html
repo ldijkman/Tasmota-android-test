@@ -2082,6 +2082,21 @@ ghJson('https://api.github.com/repos/ldijkman/Tasmota-android-test/releases/late
   d.addEventListener('cancel', e => { e.preventDefault(); close(); });
 })();
 
+// Screenshot strips: the normal (up/down) mouse wheel moves them sideways, one picture per click;
+// at the first or last picture the page scrolls on as usual
+document.querySelectorAll('.tlog-shots, .ao-shots').forEach(st => {
+  let busy = 0;
+  st.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.ctrlKey) return;      // trackpad sideways / zoom: leave it
+    const dir = Math.sign(e.deltaY), max = st.scrollWidth - st.clientWidth;
+    if (!dir || max < 4 || (dir < 0 && st.scrollLeft < 4) || (dir > 0 && st.scrollLeft > max - 4)) return;
+    e.preventDefault();
+    if (Date.now() < busy) return; busy = Date.now() + 380;
+    const f = st.querySelector('figure'), step = f ? f.getBoundingClientRect().width + 14 : st.clientWidth * .8;
+    st.scrollBy({left: dir * step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  }, {passive: false});
+});
+
 // 👀 eyes in the footer: the pupils follow the mouse or finger, and blink now and then
 (() => {
   const a = document.getElementById('eyes'); if (!a) return;
