@@ -681,6 +681,14 @@ T = [
 ('<b>The app on your PC</b>', '<b>De app op je pc</b>'),
 ('Watch the PC video (2 min)', 'Bekijk de pc-video (2 min)'),
 ('>🎬 PC version video</a></li>', '>🎬 Pc-versie video</a></li>'),
+('<h3 class="ao-head" id="pc-house-server">💡 Next idea: the PC as house server</h3>', '<h3 class="ao-head" id="pc-house-server">💡 Volgend idee: de pc als huisserver</h3>'),
+('<p>Not built yet. A PC or Raspberry Pi that is always on runs the PC version for the whole house. Every phone, tablet or laptop then opens the app in its browser: <b>also iPhone and iPad</b>, and old devices.</p>', '<p>Nog niet gebouwd. Een pc of Raspberry Pi die altijd aan staat draait de pc-versie voor het hele huis. Elke telefoon, tablet of laptop opent de app dan in de browser: <b>ook iPhone en iPad</b>, en oude apparaten.</p>'),
+('<li>Start it with <code>--lan</code>: it shows an address and a QR code. Scan it, and the app opens. On an iPhone: Share › Add to Home Screen.</li>', '<li>Start met <code>--lan</code>: je ziet een adres en een QR-code. Scan hem en de app opent. Op een iPhone: Deel › Zet op beginscherm.</li>'),
+('<li>One shared setup: change a switch on the iPad, and the phone sees it too.</li>', '<li>Eén gedeelde instelling: verander een schakelaar op de iPad en de telefoon ziet het ook.</li>'),
+('<li>A PIN for every new device; only your home network.</li>', '<li>Een pincode voor elk nieuw apparaat; alleen je eigen thuisnetwerk.</li>'),
+('<li>Away from home: the Tailscale app on the phone, and the PC address. No phone as subnet router needed.</li>', '<li>Niet thuis: de Tailscale-app op de telefoon en het adres van de pc. Geen telefoon als subnet router nodig.</li>'),
+('<li>Only while that PC or Pi is on. No widgets, vibration or beep.</li>', '<li>Alleen zolang die pc of Pi aan staat. Geen widgets, trillen of pieptoon.</li>'),
+('<p class="pcv-idea-q">Would you use it? Tell me in', '<p class="pcv-idea-q">Zou je het gebruiken? Laat het weten in'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

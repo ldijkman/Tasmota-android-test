@@ -519,6 +519,14 @@ T = [
 ('<b>The app on your PC</b>', '<b>L’appli sur ton PC</b>'),
 ('Watch the PC video (2 min)', 'Voir la vidéo PC (2 min)'),
 ('>🎬 PC version video</a></li>', '>🎬 Vidéo version PC</a></li>'),
+('<h3 class="ao-head" id="pc-house-server">💡 Next idea: the PC as house server</h3>', '<h3 class="ao-head" id="pc-house-server">💡 Prochaine idée : le PC comme serveur de la maison</h3>'),
+('<p>Not built yet. A PC or Raspberry Pi that is always on runs the PC version for the whole house. Every phone, tablet or laptop then opens the app in its browser: <b>also iPhone and iPad</b>, and old devices.</p>', '<p>Pas encore construit. Un PC ou un Raspberry Pi toujours allumé fait tourner la version PC pour toute la maison. Chaque téléphone, tablette ou portable ouvre alors l’appli dans son navigateur : <b>aussi iPhone et iPad</b>, et les vieux appareils.</p>'),
+('<li>Start it with <code>--lan</code>: it shows an address and a QR code. Scan it, and the app opens. On an iPhone: Share › Add to Home Screen.</li>', '<li>Lance-le avec <code>--lan</code> : il affiche une adresse et un QR code. Scanne-le, et l’appli s’ouvre. Sur iPhone : Partager › Sur l’écran d’accueil.</li>'),
+('<li>One shared setup: change a switch on the iPad, and the phone sees it too.</li>', '<li>Une seule configuration partagée : change un interrupteur sur l’iPad, et le téléphone le voit aussi.</li>'),
+('<li>A PIN for every new device; only your home network.</li>', '<li>Un code PIN pour chaque nouvel appareil ; seulement ton réseau à la maison.</li>'),
+('<li>Away from home: the Tailscale app on the phone, and the PC address. No phone as subnet router needed.</li>', '<li>Hors de chez toi : l’appli Tailscale sur le téléphone, et l’adresse du PC. Pas besoin d’un téléphone comme routeur de sous-réseau.</li>'),
+('<li>Only while that PC or Pi is on. No widgets, vibration or beep.</li>', '<li>Seulement quand ce PC ou ce Pi est allumé. Pas de widgets, vibration ni bip.</li>'),
+('<p class="pcv-idea-q">Would you use it? Tell me in', '<p class="pcv-idea-q">Tu l’utiliserais ? Dis-le-moi dans'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

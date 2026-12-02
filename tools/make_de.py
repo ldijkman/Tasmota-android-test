@@ -518,6 +518,14 @@ T = [
 ('<b>The app on your PC</b>', '<b>Die App auf deinem PC</b>'),
 ('Watch the PC video (2 min)', 'Das PC-Video ansehen (2 Min.)'),
 ('>🎬 PC version video</a></li>', '>🎬 PC-Version Video</a></li>'),
+('<h3 class="ao-head" id="pc-house-server">💡 Next idea: the PC as house server</h3>', '<h3 class="ao-head" id="pc-house-server">💡 Nächste Idee: der PC als Hausserver</h3>'),
+('<p>Not built yet. A PC or Raspberry Pi that is always on runs the PC version for the whole house. Every phone, tablet or laptop then opens the app in its browser: <b>also iPhone and iPad</b>, and old devices.</p>', '<p>Noch nicht gebaut. Ein PC oder Raspberry Pi, der immer läuft, betreibt die PC-Version für das ganze Haus. Jedes Handy, Tablet oder Laptop öffnet die App dann im Browser: <b>auch iPhone und iPad</b>, und alte Geräte.</p>'),
+('<li>Start it with <code>--lan</code>: it shows an address and a QR code. Scan it, and the app opens. On an iPhone: Share › Add to Home Screen.</li>', '<li>Mit <code>--lan</code> starten: es zeigt eine Adresse und einen QR-Code. Scannen, und die App öffnet sich. Auf dem iPhone: Teilen › Zum Home-Bildschirm.</li>'),
+('<li>One shared setup: change a switch on the iPad, and the phone sees it too.</li>', '<li>Eine gemeinsame Einrichtung: ändere einen Schalter auf dem iPad, und das Handy sieht es auch.</li>'),
+('<li>A PIN for every new device; only your home network.</li>', '<li>Eine PIN für jedes neue Gerät; nur dein Heimnetz.</li>'),
+('<li>Away from home: the Tailscale app on the phone, and the PC address. No phone as subnet router needed.</li>', '<li>Unterwegs: die Tailscale-App auf dem Handy und die Adresse des PCs. Kein Handy als Subnet-Router nötig.</li>'),
+('<li>Only while that PC or Pi is on. No widgets, vibration or beep.</li>', '<li>Nur solange der PC oder Pi läuft. Keine Widgets, Vibration oder Piepton.</li>'),
+('<p class="pcv-idea-q">Would you use it? Tell me in', '<p class="pcv-idea-q">Würdest du es nutzen? Sag es mir in'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

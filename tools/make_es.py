@@ -659,6 +659,14 @@ T = [
 ('<b>The app on your PC</b>', '<b>La app en tu PC</b>'),
 ('Watch the PC video (2 min)', 'Ver el vídeo del PC (2 min)'),
 ('>🎬 PC version video</a></li>', '>🎬 Vídeo de la versión PC</a></li>'),
+('<h3 class="ao-head" id="pc-house-server">💡 Next idea: the PC as house server</h3>', '<h3 class="ao-head" id="pc-house-server">💡 Próxima idea: el PC como servidor de casa</h3>'),
+('<p>Not built yet. A PC or Raspberry Pi that is always on runs the PC version for the whole house. Every phone, tablet or laptop then opens the app in its browser: <b>also iPhone and iPad</b>, and old devices.</p>', '<p>Aún no construido. Un PC o Raspberry Pi siempre encendido ejecuta la versión PC para toda la casa. Cada móvil, tablet o portátil abre entonces la app en su navegador: <b>también iPhone y iPad</b>, y aparatos viejos.</p>'),
+('<li>Start it with <code>--lan</code>: it shows an address and a QR code. Scan it, and the app opens. On an iPhone: Share › Add to Home Screen.</li>', '<li>Arráncalo con <code>--lan</code>: muestra una dirección y un código QR. Escanéalo y la app se abre. En iPhone: Compartir › Añadir a pantalla de inicio.</li>'),
+('<li>One shared setup: change a switch on the iPad, and the phone sees it too.</li>', '<li>Una configuración compartida: cambia un interruptor en el iPad y el móvil también lo ve.</li>'),
+('<li>A PIN for every new device; only your home network.</li>', '<li>Un PIN para cada aparato nuevo; solo tu red de casa.</li>'),
+('<li>Away from home: the Tailscale app on the phone, and the PC address. No phone as subnet router needed.</li>', '<li>Fuera de casa: la app Tailscale en el móvil y la dirección del PC. No hace falta un móvil como router de subred.</li>'),
+('<li>Only while that PC or Pi is on. No widgets, vibration or beep.</li>', '<li>Solo mientras ese PC o Pi esté encendido. Sin widgets, vibración ni pitido.</li>'),
+('<p class="pcv-idea-q">Would you use it? Tell me in', '<p class="pcv-idea-q">¿Lo usarías? Cuéntamelo en'),
 ]
 
 
