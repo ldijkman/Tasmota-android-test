@@ -700,6 +700,7 @@ T = [
 ('📱 Tiles: all switches.', '📱 Kafelki: wszystkie przełączniki.'),
 ('📱 Thermostat schedules.', '📱 Harmonogramy termostatu.'),
 ('📱 History: 632 readings from the Google Sheet.', '📱 History: 632 odczyty z Arkusza Google.'),
+('⬇️ Download as CSV</a> (opens in Excel, LibreOffice or Google Sheets)', '⬇️ Pobierz jako CSV</a> (otwiera się w Excelu, LibreOffice lub Arkuszach Google)'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

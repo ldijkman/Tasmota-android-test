@@ -558,6 +558,7 @@ T = [
 ('📱 Tiles: all switches.', '📱 Kacheln: alle Schalter.'),
 ('📱 Thermostat schedules.', '📱 Thermostat-Zeitpläne.'),
 ('📱 History: 632 readings from the Google Sheet.', '📱 History: 632 Messwerte aus dem Google Sheet.'),
+('⬇️ Download as CSV</a> (opens in Excel, LibreOffice or Google Sheets)', '⬇️ Als CSV herunterladen</a> (öffnet in Excel, LibreOffice oder Google Sheets)'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

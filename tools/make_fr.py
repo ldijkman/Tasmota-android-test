@@ -559,6 +559,7 @@ T = [
 ('📱 Tiles: all switches.', '📱 Tuiles : tous les interrupteurs.'),
 ('📱 Thermostat schedules.', '📱 Horaires du thermostat.'),
 ('📱 History: 632 readings from the Google Sheet.', '📱 History : 632 mesures depuis la Google Sheet.'),
+('⬇️ Download as CSV</a> (opens in Excel, LibreOffice or Google Sheets)', '⬇️ Télécharger en CSV</a> (s’ouvre dans Excel, LibreOffice ou Google Sheets)'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

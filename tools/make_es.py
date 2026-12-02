@@ -699,6 +699,7 @@ T = [
 ('📱 Tiles: all switches.', '📱 Mosaicos: todos los interruptores.'),
 ('📱 Thermostat schedules.', '📱 Horarios del termostato.'),
 ('📱 History: 632 readings from the Google Sheet.', '📱 History: 632 lecturas de la Hoja de Google.'),
+('⬇️ Download as CSV</a> (opens in Excel, LibreOffice or Google Sheets)', '⬇️ Descargar como CSV</a> (se abre en Excel, LibreOffice o Google Sheets)'),
 ]
 
 

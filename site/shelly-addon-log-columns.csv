@@ -1,0 +1,8 @@
+﻿Sensor,On the Shelly page,How many,Logged in column,Notes
+DS18B20 temperature,Temperature (100) to (104),up to 5,"temp, t2, t3, t4, t5","Waterproof probe on a cable. temp = the thermostat sensor (th_sensor); t2–t5 e.g. outside, boiler supply and return, woodstove room."
+DHT22 temperature + humidity,Temperature (100) + Humidity (100),1,"temp, humidity","Instead of the DS18B20s, not together with them."
+Digital input,"Input (100), on/off",1,input,"Door contact, button, float switch."
+Analog input,"Input (100), in %",1,analog,"0–10 V, potentiometer, light sensor."
+Voltmeter,"Voltmeter (100), volts",1,volt,Measures a voltage on the Add-on.
+Shelly internal temperature,"Switch 0, device temperature",1,shelly °C,"The Shelly's own temperature, no Add-on needed."
+Relay,"Switch 0, on/off",1,heating,"1 = heating on, 0 = off."
