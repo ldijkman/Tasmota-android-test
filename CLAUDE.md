@@ -158,7 +158,7 @@ The app compares build numbers, so 27.10 counts as newer than 27.9.
 - Opens Chrome/Chromium/Edge with `--app=`. Linux needs `sudo tailscale up --accept-routes`, and once `sudo tailscale set --operator=$USER` for the on/off switch.
 - `.github/workflows/pc.yml` builds `ScanControl.exe` (PyInstaller, windows-latest) and uploads it + the .py to the release tag **`pc`** (pre-release, never "latest": the app's update check must keep pointing to the APK).
 - Tested by Lubèrth on Linux Mint 21.2 with his real switches. Windows and Mac: not tested yet (testers wanted on the website).
-- Website: nerd item `#pc-version` at the end of the chart section (Linux screenshot slide `.pcv-shots`, testers line), red heartbeat "💻 PC version (untested)" in all three menus, floating "💻 PC version" button left of Download on PC (Windows ? red · Linux ✓ green · Mac ? red).
+- Website: nerd item `#pc-version` at the end of the chart section (Linux screenshot slide `.pcv-shots`, testers line), red heartbeat "💻 PC version" and "🎬 PC version video" in all three menus, floating "💻 PC version" button left of Download on PC (Windows ? red · Linux ✓ green · Mac ? red).
 - Test locally: fake devices on 127.0.0.2/.3 port 80 and scan range `127.0.0.1-5`.
 
 ## Lubèrth's own setup
