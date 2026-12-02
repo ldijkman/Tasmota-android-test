@@ -23,11 +23,12 @@ The app itself (index.html) comes from GitHub and is kept in a cache folder, so 
 always get the newest version; without internet the cached copy is used.
 Free, no cloud, no account. https://ldijkman.github.io/Tasmota-android-test/
 """
-import argparse, concurrent.futures as cf, ipaddress, json, os, platform, re, secrets, shutil, socket
+import argparse, concurrent.futures as cf, hashlib, hmac, ipaddress, json, os, platform, re, secrets, shutil, socket
+import urllib.parse
 import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.3'
+VERSION = '1.4'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -36,6 +37,7 @@ HERE = os.path.dirname(os.path.abspath(sys.argv[0]))
 CACHE = os.path.join(os.path.expanduser('~'), '.scan-control')
 FILES = {}                                  # name -> bytes
 LOCAL = ''                                  # --local DIR
+LAN = False                                 # --lan: the house server
 APP_DATE = ''
 
 
@@ -66,7 +68,7 @@ def load_app():
     # served over http://, the app would think it runs on the Termux mini-server: use the bridge instead
     html = html.replace("if (location.protocol === 'http:') return `/cm?", "if (!APP && location.protocol === 'http:') return `/cm?")
     boot = ('<script>window.__PC=%s</script><script src="/pc-bridge.js"></script>\n<script>'
-            % json.dumps({'token': TOKEN, 'version': 'PC ' + VERSION, 'date': APP_DATE or '?'}))
+            % json.dumps({'token': TOKEN, 'version': 'PC ' + VERSION, 'date': APP_DATE or '?', 'lan': LAN}))
     html = html.replace('<script>', boot, 1)
     html = html.replace('<title>', '<title>PC · ', 1)
     FILES['index.html'] = html.encode('utf-8')
@@ -85,6 +87,33 @@ BRIDGE_JS = r"""
     } catch (e) { reply(id, false, 'PC program not reachable: ' + e); }
   }
   let hints = '', wifi = null, wifiT = 0, lock = null, ts = null, tsT = 0;
+  if (PC.lan) {
+    // House server: switches, groups, scenes and icons are shared by every device; view settings stay per device
+    const SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock)|hv_devs_(?!open$).+)$/.test(k);
+    const ls = window.localStorage, P = Storage.prototype, oSet = P.setItem, oRem = P.removeItem;
+    let pend = {}, tmr = 0;
+    const push = (o, all) => fetch('/api/store', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ set: o, all: !!all }) }).catch(() => {});
+    const getStore = () => { try { const x = new XMLHttpRequest(); x.open('GET', '/api/store', false); x.setRequestHeader('X-PC-Token', T); x.send(); return x.status === 200 ? JSON.parse(x.responseText || '{}') : null; } catch (e) { return null; } };
+    const mine = () => { const o = {}; for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (SHARE(k)) o[k] = ls.getItem(k); } return o; };
+    const st = getStore();
+    if (st) {
+      if (!Object.keys(st).length) push(mine(), true);                    // first device: its setup becomes the shared one
+      else {
+        Object.keys(mine()).forEach(k => { if (!(k in st)) oRem.call(ls, k); });
+        Object.keys(st).forEach(k => { if (SHARE(k)) oSet.call(ls, k, st[k]); });
+      }
+    }
+    const q = (k, v) => { pend[k] = v; clearTimeout(tmr); tmr = setTimeout(() => { const o = pend; pend = {}; push(o); }, 400); };
+    P.setItem = function (k, v) { oSet.call(this, k, v); if (this === ls && SHARE(k)) q(k, String(v)); };
+    P.removeItem = function (k) { oRem.call(this, k); if (this === ls && SHARE(k)) q(k, null); };
+    // back to this tab: changed on another device? then reload
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible' || Object.keys(pend).length) return;
+      const s2 = getStore(), m = mine(); if (!s2) return;
+      const ks = new Set([...Object.keys(s2), ...Object.keys(m)]);
+      for (const k of ks) if (SHARE(k) && s2[k] !== m[k]) { location.reload(); return; }
+    });
+  }
   window.Tasmota = {
     get(url, id) { api('/api/get', { url }, id); },
     post(url, body, id) { api('/api/post', { url, body }, id); },
@@ -354,6 +383,83 @@ def ts_set(on):
         return {'ok': False, 'body': str(e)}
 
 
+# ---------- house server (--lan): PIN, remembered devices, one shared setup ----------
+LANF = os.path.join(CACHE, 'lan.json')          # PIN (salted hash) and the devices that entered it
+STOREF = os.path.join(CACHE, 'shared-setup.json')
+_lan = {'salt': '', 'pin': '', 'sessions': []}
+_store, _slock, _fails = {}, threading.Lock(), {}
+
+
+def _h(x): return hashlib.sha256(x.encode('utf-8')).hexdigest()
+
+
+def lan_load(pin_arg):
+    global _lan, _store
+    os.makedirs(CACHE, exist_ok=True)
+    try: _lan.update(json.load(open(LANF)))
+    except Exception: pass
+    try: _store = json.load(open(STOREF))
+    except Exception: _store = {}
+    pin = pin_arg
+    while not pin and not _lan['pin']:
+        try: pin = input('Choose a PIN (4 to 8 digits) for the other devices at home: ').strip()
+        except EOFError: sys.exit('Start it with --pin 1234 to choose a PIN.')
+        if not re.fullmatch(r'\d{4,8}', pin): print('  4 to 8 digits, please.'); pin = ''
+    if pin:
+        if not re.fullmatch(r'\d{4,8}', pin): sys.exit('The PIN must be 4 to 8 digits.')
+        _lan['salt'] = secrets.token_hex(16); _lan['pin'] = _h(_lan['salt'] + pin); _lan['sessions'] = []   # new PIN: every device asks again
+    lan_save()
+
+
+def lan_save():
+    try:
+        with open(LANF, 'w') as f: json.dump(_lan, f)
+        if os.name != 'nt': os.chmod(LANF, 0o600)
+    except Exception as e: print('Could not save', LANF, e)
+
+
+def store_save():
+    try:
+        tmp = STOREF + '.tmp'
+        with open(tmp, 'w', encoding='utf-8') as f: json.dump(_store, f)
+        os.replace(tmp, STOREF)
+        if os.name != 'nt': os.chmod(STOREF, 0o600)
+    except Exception as e: print('Could not save', STOREF, e)
+
+
+def pin_ok(pin): return bool(_lan['pin']) and hmac.compare_digest(_h(_lan['salt'] + pin), _lan['pin'])
+
+
+def new_session():
+    t = secrets.token_urlsafe(32); _lan['sessions'] = (_lan['sessions'] + [_h(t)])[-50:]; lan_save(); return t
+
+
+def session_ok(cookie):
+    m = re.search(r'(?:^|;\s*)sc_lan=([A-Za-z0-9_\-]+)', cookie or '')
+    return bool(m) and _h(m.group(1)) in _lan['sessions']
+
+
+def lan_addresses(port):
+    out = ['http://%s:%d/' % (local_ip(), port)]
+    try:
+        t = json.loads(ts_info())
+        if t.get('ip'): out.append('http://%s:%d/  (Tailscale)' % (t['ip'], port))
+    except Exception: pass
+    return out
+
+
+PIN_PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scan & Control · PIN</title><meta name="theme-color" content="#0e1525"><style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0e1525;color:#e8e4da;font:17px/1.5 system-ui,sans-serif}
+form{width:min(340px,90vw);text-align:center}h1{font-size:1.35rem;margin:0 0 4px}p{color:#a3abbd;margin:0 0 18px}
+input{width:100%;box-sizing:border-box;font:700 2rem system-ui;letter-spacing:.4em;text-align:center;padding:12px;border-radius:14px;border:2px solid #f0a630;background:#16203a;color:#fff}
+button{margin-top:14px;width:100%;padding:13px;border:0;border-radius:14px;background:#f0a630;color:#111;font:800 1.05rem system-ui;cursor:pointer}
+.err{color:#ff8a8a;font-weight:700;min-height:1.5em;margin-top:10px}</style></head><body>
+<form method="post" action="/login"><h1>Shelly &amp; Tasmota Scan &amp; Control</h1><p>Enter the PIN of the house server (the PC that runs it).</p>
+<input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="8" autofocus required>
+<button>Open the app</button><div class="err">%ERR%</div></form></body></html>"""
+
+
 # ---------- the little web server ----------
 class Handler(BaseHTTPRequestHandler):
     server_version = 'ScanControlPC/' + VERSION
@@ -376,12 +482,24 @@ class Handler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
             pass   # the browser closed the request early (reload, closed window): nothing to do
 
-    def okhost(self):   # only this PC, by its own name (guards against DNS tricks)
-        return (self.headers.get('Host', '').split(':')[0] in ('127.0.0.1', 'localhost'))
+    def local(self): return self.client_address[0] in ('127.0.0.1', '::1', '::ffff:127.0.0.1')
+
+    def okhost(self):
+        """This PC: only by its own name (guards against DNS tricks). Other devices (--lan): only with the PIN cookie."""
+        if self.local(): return self.headers.get('Host', '').split(':')[0] in ('127.0.0.1', 'localhost')
+        return LAN and session_ok(self.headers.get('Cookie'))
+
+    def pin_page(self, err=''):
+        self.send(200, PIN_PAGE.replace('%ERR%', err), 'text/html; charset=utf-8')
 
     def do_GET(self):
-        if not self.okhost(): return self.send(403, 'Forbidden', 'text/plain')
         path = self.path.split('?')[0].split('#')[0]
+        if not self.okhost():
+            if LAN and not self.local() and path in ('/', '/index.html'): return self.pin_page()
+            return self.send(403, 'Forbidden', 'text/plain')
+        if path == '/api/store':
+            if not LAN or self.headers.get('X-PC-Token') != TOKEN: return self.send(403, '{}')
+            with _slock: return self.send(200, json.dumps(_store))
         if path in ('/', '/index.html'): return self.send(200, FILES['index.html'], 'text/html; charset=utf-8')
         if path == '/pc-bridge.js': return self.send(200, BRIDGE_JS, 'text/javascript; charset=utf-8')
         if path == '/thermostat-script.js' and 'thermostat-script.js' in FILES:
@@ -396,10 +514,30 @@ class Handler(BaseHTTPRequestHandler):
             return self.redirect('https://ldijkman.github.io/Tasmota-android-test' + path)
         self.send(404, 'Not found', 'text/plain')
 
+    def login(self):
+        ip = self.client_address[0]; f = _fails.get(ip, [0, 0])
+        if time.time() < f[1]: return self.pin_page('Too many tries. Wait a minute.')
+        try:
+            n = min(int(self.headers.get('Content-Length') or 0), 200)
+            pin = (urllib.parse.parse_qs(self.rfile.read(n).decode('utf-8', 'replace')).get('pin') or [''])[0].strip()
+        except Exception:
+            pin = ''
+        if not pin_ok(pin):
+            f[0] += 1
+            if f[0] >= 5: f[:] = [0, time.time() + 60]
+            _fails[ip] = f
+            return self.pin_page('Wrong PIN.')
+        _fails.pop(ip, None)
+        self.send_response(303)
+        self.send_header('Set-Cookie', 'sc_lan=%s; Max-Age=31536000; Path=/; HttpOnly; SameSite=Strict' % new_session())
+        self.send_header('Location', '/'); self.send_header('Content-Length', '0'); self.end_headers()
+        print('A new device entered the PIN:', ip)
+
     def redirect(self, url):
         self.send_response(302); self.send_header('Location', url); self.send_header('Content-Length', '0'); self.end_headers()
 
     def do_POST(self):
+        if self.path == '/login' and LAN and not self.local(): return self.login()
         if not self.okhost() or self.headers.get('X-PC-Token') != TOKEN: return self.send(403, '{"ok":false,"body":"forbidden"}')
         try:
             n = int(self.headers.get('Content-Length') or 0)
@@ -410,6 +548,14 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == '/api/post': r = do_get(str(q.get('url', '')), str(q.get('body') or '{}'))
         elif self.path == '/api/scan': r = do_scan(q.get('range', ''), q.get('hints', ''))
         elif self.path == '/api/tsset': r = ts_set(bool(q.get('on')))
+        elif self.path == '/api/store' and LAN:
+            with _slock:
+                if q.get('all'): _store.clear()
+                for k, v in (q.get('set') or {}).items():
+                    if v is None: _store.pop(str(k), None)
+                    else: _store[str(k)] = str(v)
+                store_save()
+            r = {'ok': True, 'body': ''}
         else: return self.send(404, '{"ok":false,"body":"unknown"}')
         self.send(200, json.dumps(r))
 
@@ -437,19 +583,27 @@ def main():
     ap.add_argument('--no-open', action='store_true', help='do not open a browser window')
     ap.add_argument('--browser', action='store_true', help='open in the normal browser, not as an app window')
     ap.add_argument('--local', metavar='DIR', help='use index.html from this folder instead of GitHub (testing)')
+    ap.add_argument('--lan', action='store_true', help='house server: every phone, tablet or PC at home can open the app (with a PIN)')
+    ap.add_argument('--pin', metavar='PIN', help='with --lan: set a new PIN (4 to 8 digits)')
     a = ap.parse_args()
-    global LOCAL
+    global LOCAL, LAN
     LOCAL = a.local or ''
+    LAN = a.lan
+    if LAN: lan_load((a.pin or '').strip())
     url = 'http://127.0.0.1:%d/' % a.port
     print('Shelly & Tasmota Scan & Control · PC %s · GPL-3.0 · Dirk Lubèrth Dijkman, with Claude' % VERSION)
     try:
-        srv = ThreadingHTTPServer(('127.0.0.1', a.port), Handler)
+        srv = ThreadingHTTPServer(('0.0.0.0' if LAN else '127.0.0.1', a.port), Handler)
     except OSError:
         print('Already running (port %d is in use): opening it.' % a.port)
         if not a.no_open: (webbrowser.open if a.browser else open_window)(url)
         return
     load_app()
     print('App: %s · open %s · stop with Ctrl+C or by closing this window' % (APP_DATE, url))
+    if LAN:
+        print('House server is on. On a phone, tablet or other PC at home, open:')
+        for u in lan_addresses(a.port): print('   ', u)
+        print('  and enter the PIN once. Change the PIN: --pin 1234 (every device then asks again).')
     if not a.no_open: threading.Timer(0.6, lambda: (webbrowser.open if a.browser else open_window)(url)).start()
     try:
         srv.serve_forever()

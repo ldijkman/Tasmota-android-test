@@ -22,6 +22,16 @@ python3 scan-control.py
 ```
 Options: `--browser` (normal browser tab), `--no-open`, `--port 8801`.
 
+## House server: every device at home (PC 1.4, new)
+```
+python3 scan-control.py --lan
+```
+- The first time it asks for a **PIN** (4 to 8 digits). Change it later with `--pin 1234` (every device then asks again).
+- It shows the address for the other devices, e.g. `http://192.168.1.20:8800`. Open it on a phone, tablet or other PC at home (iPhone and iPad too), enter the PIN once. On an iPhone: Share › Add to Home Screen.
+- Switches, groups, scenes and icons are **shared** by every device (kept in `~/.scan-control/shared-setup.json`). View settings (dark mode, details, tips) stay per device.
+- On Windows the firewall asks once: allow it on your **private** network.
+- Plain http on your home network: browsers on other devices don't allow location or "keep the screen on" there.
+
 ## Away from home (Tailscale)
 The PC must reach your switches: at home that works by itself. Away from home it works through [Tailscale](https://tailscale.com), with a phone or tablet at home as subnet router (see the [Tailscale guide](../tailscale.md)).
 
