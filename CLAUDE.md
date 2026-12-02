@@ -160,6 +160,8 @@ The app compares build numbers, so 27.10 counts as newer than 27.9.
 - Tested by Lubèrth on Linux Mint 21.2 with his real switches. Windows and Mac: not tested yet (testers wanted on the website).
 - Website: nerd item `#pc-version` at the end of the chart section (Linux screenshot slide `.pcv-shots`, testers line), red heartbeat "💻 PC version" and "🎬 PC version video" in all three menus, floating "💻 PC version" button left of Download on PC (Windows ? red · Linux ✓ green · Mac ? red).
 - **House server** (`--lan`, since 1.4): binds 0.0.0.0; other devices get a PIN page (salted hash in `~/.scan-control/lan.json`, 5 wrong = 1 min wait), then a `sc_lan` cookie (1 year). This PC (127.0.0.1) needs no PIN. Shared setup: `/api/store` ↔ `~/.scan-control/shared-setup.json`; the bridge syncs only these localStorage keys: `tas_devs`, `tas_devs_ordered`, `tas_groups`, `tas_my_icons`, `tas_pw`, `tas_scenes`, `tas_kwh_price`, `tas_range`, `tas_name`, `tas_ip`, `tas_show_off`, `tas_thlock`, `hv_devs_*` (not `hv_devs_open`). No QR code yet.
+- Download count: GitHub resets an asset's count when `pc.yml` replaces it, so `pc.yml` keeps a running total in the release notes (`Earlier downloads: N`); the website (`#pcCount`) shows that total + the current counts (hidden while 0).
+- `.github/workflows/pc-test.yml` + `pc/test_pc.py`: automatic test on Windows (.py and .exe), macOS and Linux runners, 16 checks incl. the house server (all passed 2 Dec 2026). Humans must still test with real switches.
 - Test locally: fake devices on 127.0.0.2/.3 port 80 and scan range `127.0.0.1-5`; a second "device" = Playwright on the container's own IP.
 
 ## Lubèrth's own setup
