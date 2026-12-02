@@ -538,6 +538,18 @@ T = [
 ('✅ The same switches as on the PC: the setup is shared.', '✅ Dieselben Schalter wie auf dem PC: die Einrichtung wird geteilt.'),
 ('🔥 Both thermostats work too.', '🔥 Beide Thermostate funktionieren auch.'),
 ('The house server, swipe sideways', 'The house server'),
+('📊 Which sensor ends up in which Google Sheet column', '📊 Welcher Sensor landet in welcher Spalte des Google Sheets'),
+('The log script sends a row every 10 minutes. This is what each Add-on sensor becomes in the Sheet (and in the History chart).', 'Das Log-Skript sendet alle 10 Minuten eine Zeile. Das wird aus jedem Add-on-Sensor im Sheet (und im History-Diagramm).'),
+('<th>Sensor</th><th>On the Shelly page</th><th>How many</th><th>Logged in column</th><th>Notes</th>', '<th>Sensor</th><th>Auf der Shelly-Seite</th><th>Wie viele</th><th>Spalte im Log</th><th>Hinweise</th>'),
+('<td>up to 5</td>', '<td>bis 5</td>'),
+('Waterproof probe on a cable. temp = the thermostat sensor (th_sensor); t2–t5 e.g. outside, boiler supply and return, woodstove room.', 'Wasserdichter Fühler am Kabel. temp = der Thermostat-Sensor (th_sensor); t2–t5 z. B. außen, Heizungsvorlauf und -rücklauf, Kaminofen-Raum.'),
+('Instead of the DS18B20s, not together with them.', 'Statt der DS18B20, nicht zusammen mit ihnen.'),
+('Door contact, button, float switch.', 'Türkontakt, Taster, Schwimmerschalter.'),
+('0–10 V, potentiometer, light sensor.', '0–10 V, Potentiometer, Lichtsensor.'),
+('Measures a voltage on the Add-on.', 'Misst eine Spannung am Add-on.'),
+('The Shelly’s own temperature, no Add-on needed.', 'Die eigene Temperatur des Shelly, kein Add-on nötig.'),
+('1 = heating on, 0 = off.', '1 = Heizung an, 0 = aus.'),
+('The same table as a spreadsheet.', 'Dieselbe Tabelle als Tabellenblatt.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

@@ -679,6 +679,18 @@ T = [
 ('✅ The same switches as on the PC: the setup is shared.', '✅ Los mismos interruptores que en el PC: la configuración es compartida.'),
 ('🔥 Both thermostats work too.', '🔥 Los dos termostatos también funcionan.'),
 ('The house server, swipe sideways', 'The house server'),
+('📊 Which sensor ends up in which Google Sheet column', '📊 Qué sensor va a qué columna de la Hoja de Google'),
+('The log script sends a row every 10 minutes. This is what each Add-on sensor becomes in the Sheet (and in the History chart).', 'El script de registro envía una fila cada 10 minutos. Esto es lo que cada sensor del Add-on es en la Hoja (y en el gráfico History).'),
+('<th>Sensor</th><th>On the Shelly page</th><th>How many</th><th>Logged in column</th><th>Notes</th>', '<th>Sensor</th><th>En la página del Shelly</th><th>Cuántos</th><th>Columna del registro</th><th>Notas</th>'),
+('<td>up to 5</td>', '<td>hasta 5</td>'),
+('Waterproof probe on a cable. temp = the thermostat sensor (th_sensor); t2–t5 e.g. outside, boiler supply and return, woodstove room.', 'Sonda estanca con cable. temp = el sensor del termostato (th_sensor); t2–t5 p. ej. exterior, ida y retorno de la caldera, sala de la estufa.'),
+('Instead of the DS18B20s, not together with them.', 'En lugar de los DS18B20, no junto con ellos.'),
+('Door contact, button, float switch.', 'Contacto de puerta, pulsador, flotador.'),
+('0–10 V, potentiometer, light sensor.', '0–10 V, potenciómetro, sensor de luz.'),
+('Measures a voltage on the Add-on.', 'Mide una tensión en el Add-on.'),
+('The Shelly’s own temperature, no Add-on needed.', 'La temperatura propia del Shelly, sin Add-on.'),
+('1 = heating on, 0 = off.', '1 = calefacción encendida, 0 = apagada.'),
+('The same table as a spreadsheet.', 'La misma tabla como hoja de cálculo.'),
 ]
 
 
