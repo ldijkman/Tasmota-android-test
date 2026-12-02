@@ -1,0 +1,41 @@
+name: Test PC version
+
+# Starts the PC version on real Windows, macOS and Linux machines (GitHub runners) and checks
+# the app page, the protected API, a scan and the house server with PIN. See pc/test_pc.py.
+on:
+  push:
+    paths:
+      - 'pc/**'
+      - '.github/workflows/pc-test.yml'
+  workflow_dispatch:
+
+jobs:
+  py:
+    name: scan-control.py on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test
+        run: python pc/test_pc.py python pc/scan-control.py
+
+  exe:
+    name: ScanControl.exe on Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build
+        run: |
+          python -m pip install --upgrade pyinstaller
+          pyinstaller --onefile --name ScanControl pc/scan-control.py
+      - name: Test the exe
+        run: python pc/test_pc.py dist/ScanControl.exe
