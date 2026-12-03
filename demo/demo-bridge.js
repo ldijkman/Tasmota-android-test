@@ -462,7 +462,8 @@
       '<a href="https://github.com/ldijkman/Tasmota-android-test/discussions">🗣️ Discussions</a>' +
       '<a href="https://github.com/ldijkman/Tasmota-android-test/issues">🐞 Issues</a>' +
       '<a href="#" onclick="event.preventDefault();document.getElementById(\'dmPan\').hidden=true;demoWhy()">💜 Why free?</a>' +
-      '<a href="https://m.facebook.com/luberth.dijkman/" target="_blank" rel="noopener"><img src="../img/facebook.png" alt="Facebook" width="20" height="20" style="vertical-align:-4px;margin-right:8px;border-radius:50%">Lubèrth</a></nav>');
+      '<a href="https://m.facebook.com/luberth.dijkman/" target="_blank" rel="noopener"><img src="../img/facebook.png" alt="Facebook" width="20" height="20" style="vertical-align:-4px;margin-right:8px;border-radius:50%">Lubèrth</a>' +
+      '<a href="https://youtube.com/@luberthdijkman" target="_blank" rel="noopener"><span style="margin-right:8px" aria-hidden="true">📺</span>YouTube</a></nav>');
     { const b = document.getElementById('dmBtn'), pn = document.getElementById('dmPan');
       b.onclick = e => { e.stopPropagation(); pn.hidden = !pn.hidden; b.setAttribute('aria-expanded', String(!pn.hidden)); };
       document.addEventListener('click', e => { if (!pn.hidden && !pn.contains(e.target)){ pn.hidden = true; b.setAttribute('aria-expanded', 'false'); } });
