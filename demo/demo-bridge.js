@@ -451,11 +451,11 @@
       '<a href="thermostat.html">🔥 Live thermostat demo</a>' +
       '<a href="chart.html">📈 Live chart demo</a>' +
       '<a href="../chart-setup.html">🖥️ Chart setup on a PC</a>' +
-      '<style>#fmList,#menuPanel,#dmPan{overflow-x:hidden}.pcnew{color:#ff4d4d!important;font-weight:700;transform-origin:left center;animation:pcbeat 1.3s ease-in-out infinite}@keyframes pcbeat{0%,40%,100%{transform:scale(1)}10%,30%{transform:scale(1.09)}20%{transform:scale(1.02)}}@media (prefers-reduced-motion:reduce){.pcnew{animation:none}}</style><a class="pcnew" href="../#pc-version">💻 PC version</a>' +
+      '<style>#fmList,#menuPanel,#dmPan{overflow-x:hidden}.pcnew{color:#ff4d4d!important;font-weight:700;transform-origin:left center;animation:pcbeat 1.3s ease-in-out infinite}@keyframes pcbeat{0%,40%,100%{transform:scale(1)}10%,30%{transform:scale(1.09)}20%{transform:scale(1.02)}}.kitnew{color:#ffb020!important;font-weight:700;transform-origin:left center;animation:pcbeat 1.3s ease-in-out infinite .65s}@media (prefers-reduced-motion:reduce){.pcnew,.kitnew{animation:none}}</style><a class="pcnew" href="../#pc-version">💻 PC version</a>' +
       '<a class="pcnew" href="../#video-shelly-tasmota-pc-version">🎬 PC version video</a>' +
       '<a class="pcnew" href="../#video-shelly-tasmota-iphone-ipad-explained">📱 iPhone &amp; iPad video</a>' +
       '<a href="../#temp-history">🌡️ My live chart</a>' +
-      '<a href="../#thermostat-kit">🧰 30 euro thermostat</a>' +
+      '<a class="kitnew" href="../#thermostat-kit">🧰 30 euro thermostat</a>' +
       '<a href="../#videos">🎬 Videos</a>' +
       '<a href="https://github.com/ldijkman/Tasmota-android-test/discussions/3">🏆 Hall of Fame</a>' +
       '<a href="../#cmt">💬 Comments</a>' +
