@@ -510,7 +510,7 @@ T = [
 ('📈 History on the PC: the Garage chart straight from the Google Sheet.', '📈 History sur le PC : le graphique du garage directement depuis la Google Sheet.'),
 ('🕒 The thermostat schedules (Comfort and Eco), on the PC.', '🕒 Les horaires du thermostat (Comfort et Eco), sur le PC.'),
 ('📅 Today: every switch and schedule of the day on one timeline.', '📅 Aujourd’hui : chaque interrupteur et chaque horaire de la journée sur une seule ligne de temps.'),
-('title="The app on Windows, Linux or Mac">💻 PC version<small>', 'title="L’appli sur Windows, Linux ou Mac">💻 Version PC<small>'),
+('title="The app on Windows, Linux or Mac"><span class="dlb-leg">Make history: be the first to test it on a Mac or Windows 🏆</span>💻 PC version<small>', 'title="L’appli sur Windows, Linux ou Mac"><span class="dlb-leg">Make history: be the first to test it on a Mac or Windows 🏆</span>💻 Version PC<small>'),
 ('Swipe for more screenshots →', 'Glisse pour plus de captures →'),
 ('The PC version on Linux Mint, swipe sideways', 'Linux Mint'),
 ('<p class="pcv-testers">💻 <a href="#pc-version">PC version</a>:<br>Windows and Mac testers wanted!<br>Does it work for you?<br>Tell me in<br><a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a> / <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>', '<p class="pcv-testers">💻 <a href="#pc-version">Version PC</a>:<br>testeurs Windows et Mac recherchés !<br>Ça marche chez toi ?<br>Dis-le-moi dans<br><a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a> / <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>'),
@@ -625,6 +625,7 @@ T = [
 ('<span id="nfTap" hidden>Tap to open</span>', '<span id="nfTap" hidden>Touchez pour ouvrir</span>'),
 ('And the developer: identity verified by Google (private details blurred).', 'Et le développeur : identité vérifiée par Google (données privées floutées).'),
 ('😵 Overkill? The page was getting overwhelming, so I folded some items. Tap one to open it.', '😵 Trop, c’est trop ? La page devenait écrasante, alors j’ai replié certaines parties. Touchez-en une pour l’ouvrir.'),
+('<span class="dlb-leg">Make history: be the first to test it on a Mac or Windows 🏆</span>', '<span class="dlb-leg">Entrez dans l’histoire : soyez le premier à le tester sur Mac ou Windows 🏆</span>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

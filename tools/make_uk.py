@@ -906,8 +906,8 @@ T = [
  '🕒 Розклади термостата (Comfort і Eco) на ПК.'),
 ('📅 Today: every switch and schedule of the day on one timeline.',
  '📅 Сьогодні: кожен перемикач і розклад дня на одній шкалі часу.'),
-('title="The app on Windows, Linux or Mac">💻 PC version<small>',
- 'title="Застосунок на Windows, Linux чи Mac">💻 Версія для ПК<small>'),
+('title="The app on Windows, Linux or Mac"><span class="dlb-leg">Make history: be the first to test it on a Mac or Windows 🏆</span>💻 PC version<small>',
+ 'title="Застосунок на Windows, Linux чи Mac"><span class="dlb-leg">Make history: be the first to test it on a Mac or Windows 🏆</span>💻 Версія для ПК<small>'),
 ('Swipe for more screenshots →',
  'Проведіть, щоб побачити більше знімків →'),
 ('The PC version on Linux Mint, swipe sideways',
@@ -1140,6 +1140,7 @@ T = [
  '<main id="top">\n<p class="slava" style="text-align:center;margin:74px 12px -40px;position:relative;z-index:2;font-size:clamp(1.4rem,6vw,2.1rem);font-weight:800;line-height:1.2;color:#FFD700;text-shadow:0 2px 0 #0057B7">🇺🇦 Слава Україні! 🇺🇦</p>\n<section class="hero"'),
 ('And the developer: identity verified by Google (private details blurred).', 'І розробник: особу підтверджено Google (приватні дані розмито).'),
 ('😵 Overkill? The page was getting overwhelming, so I folded some items. Tap one to open it.', '😵 Забагато? Сторінка ставала перевантаженою, тож я згорнув деякі розділи. Торкніться, щоб відкрити.'),
+('<span class="dlb-leg">Make history: be the first to test it on a Mac or Windows 🏆</span>', '<span class="dlb-leg">Увійдіть в історію: протестуйте першим на Mac або Windows 🏆</span>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

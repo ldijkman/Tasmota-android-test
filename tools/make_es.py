@@ -650,7 +650,7 @@ T = [
 ('📈 History on the PC: the Garage chart straight from the Google Sheet.', '📈 History en el PC: el gráfico del garaje directamente desde la Hoja de Google.'),
 ('🕒 The thermostat schedules (Comfort and Eco), on the PC.', '🕒 Los horarios del termostato (Comfort y Eco), en el PC.'),
 ('📅 Today: every switch and schedule of the day on one timeline.', '📅 Hoy: cada interruptor y cada horario del día en una sola línea de tiempo.'),
-('title="The app on Windows, Linux or Mac">💻 PC version<small>', 'title="La app en Windows, Linux o Mac">💻 Versión para PC<small>'),
+('title="The app on Windows, Linux or Mac"><span class="dlb-leg">Make history: be the first to test it on a Mac or Windows 🏆</span>💻 PC version<small>', 'title="La app en Windows, Linux o Mac"><span class="dlb-leg">Make history: be the first to test it on a Mac or Windows 🏆</span>💻 Versión para PC<small>'),
 ('Swipe for more screenshots →', 'Desliza para ver más capturas →'),
 ('The PC version on Linux Mint, swipe sideways', 'Linux Mint'),
 ('<p class="pcv-testers">💻 <a href="#pc-version">PC version</a>:<br>Windows and Mac testers wanted!<br>Does it work for you?<br>Tell me in<br><a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a> / <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>', '<p class="pcv-testers">💻 <a href="#pc-version">Versión para PC</a>:<br>¡se buscan probadores en Windows y Mac!<br>¿Te funciona?<br>Cuéntamelo en<br><a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a> / <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>'),
@@ -765,6 +765,7 @@ T = [
 ('<span id="nfTap" hidden>Tap to open</span>', '<span id="nfTap" hidden>Toca para abrir</span>'),
 ('And the developer: identity verified by Google (private details blurred).', 'Y el desarrollador: identidad verificada por Google (datos privados difuminados).'),
 ('😵 Overkill? The page was getting overwhelming, so I folded some items. Tap one to open it.', '😵 ¿Demasiado? La página se volvía abrumadora, así que plegué algunas partes. Toca una para abrirla.'),
+('<span class="dlb-leg">Make history: be the first to test it on a Mac or Windows 🏆</span>', '<span class="dlb-leg">Haz historia: sé el primero en probarlo en Mac o Windows 🏆</span>'),
 ]
 
 

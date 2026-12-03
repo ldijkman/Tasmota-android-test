@@ -509,7 +509,7 @@ T = [
 ('📈 History on the PC: the Garage chart straight from the Google Sheet.', '📈 History auf dem PC: das Garage-Diagramm direkt aus dem Google Sheet.'),
 ('🕒 The thermostat schedules (Comfort and Eco), on the PC.', '🕒 Die Thermostat-Zeitpläne (Comfort und Eco), auf dem PC.'),
 ('📅 Today: every switch and schedule of the day on one timeline.', '📅 Heute: jeder Schalter und jeder Zeitplan des Tages auf einer Zeitleiste.'),
-('title="The app on Windows, Linux or Mac">💻 PC version<small>', 'title="Die App auf Windows, Linux oder Mac">💻 PC-Version<small>'),
+('title="The app on Windows, Linux or Mac"><span class="dlb-leg">Make history: be the first to test it on a Mac or Windows 🏆</span>💻 PC version<small>', 'title="Die App auf Windows, Linux oder Mac"><span class="dlb-leg">Make history: be the first to test it on a Mac or Windows 🏆</span>💻 PC-Version<small>'),
 ('Swipe for more screenshots →', 'Wische für mehr Screenshots →'),
 ('The PC version on Linux Mint, swipe sideways', 'Linux Mint'),
 ('<p class="pcv-testers">💻 <a href="#pc-version">PC version</a>:<br>Windows and Mac testers wanted!<br>Does it work for you?<br>Tell me in<br><a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a> / <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>', '<p class="pcv-testers">💻 <a href="#pc-version">PC-Version</a>:<br>Tester für Windows und Mac gesucht!<br>Funktioniert es bei dir?<br>Sag es mir in<br><a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a> / <a href="https://github.com/ldijkman/Tasmota-android-test/issues" rel="noopener">GitHub Issues</a>.</p>'),
@@ -624,6 +624,7 @@ T = [
 ('<span id="nfTap" hidden>Tap to open</span>', '<span id="nfTap" hidden>Zum Öffnen tippen</span>'),
 ('And the developer: identity verified by Google (private details blurred).', 'Und der Entwickler: Identität von Google bestätigt (private Angaben unkenntlich gemacht).'),
 ('😵 Overkill? The page was getting overwhelming, so I folded some items. Tap one to open it.', '😵 Overkill? Die Seite wurde überwältigend, darum habe ich einige Teile eingeklappt. Tippe darauf, um sie zu öffnen.'),
+('<span class="dlb-leg">Make history: be the first to test it on a Mac or Windows 🏆</span>', '<span class="dlb-leg">Schreib Geschichte: teste es als Erster auf einem Mac oder unter Windows 🏆</span>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
