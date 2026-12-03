@@ -619,6 +619,7 @@ T = [
 ('. A new PC version: the <code>wget</code> line of step 4 again, then restart.', '. Nouvelle version PC : refaites la ligne <code>wget</code> de l’étape 4, puis redémarrez.'),
 ('Is something else using port 8800? Add <code>', 'Le port 8800 est déjà pris ? Ajoutez <code>'),
 ('Not tested on a Pi yet: the PC version is tested on Linux Mint, which is Debian like Raspberry Pi OS. Tried it? Tell me in <a', 'Pas encore testé sur un Pi : la version PC est testée sur Linux Mint, basé sur Debian comme Raspberry Pi OS. Essayé ? Dites-le dans <a'),
+('>🍓 Pi house server + Tailscale</a>', '>🍓 Pi serveur maison + Tailscale</a>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

@@ -781,6 +781,7 @@ T = [
 ('. A new PC version: the <code>wget</code> line of step 4 again, then restart.', '. Een nieuwe pc-versie: de <code>wget</code>-regel van stap 4 opnieuw, dan herstarten.'),
 ('Is something else using port 8800? Add <code>', 'Gebruikt iets anders poort 8800? Voeg <code>'),
 ('Not tested on a Pi yet: the PC version is tested on Linux Mint, which is Debian like Raspberry Pi OS. Tried it? Tell me in <a', 'Nog niet getest op een Pi: de pc-versie is getest op Linux Mint, dat net als Raspberry Pi OS op Debian draait. Geprobeerd? Vertel het in <a'),
+('>🍓 Pi house server + Tailscale</a>', '>🍓 Pi-huisserver + Tailscale</a>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
