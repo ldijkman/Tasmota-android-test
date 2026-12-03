@@ -623,7 +623,6 @@ T = [
 ('⚠️ <b>Important: switch off key expiry!</b><br>Tailscale asks every device to sign in again after <b>180 days</b>. The Pi can’t do that by itself, so it silently drops off and your switches can’t be reached from outside any more.<br><b>Once:</b> open the', '⚠️ <b>Important : désactivez l’expiration de la clé !</b><br>Tailscale demande à chaque appareil de se reconnecter après <b>180 jours</b>. Le Pi ne peut pas le faire seul : il décroche sans prévenir et vos interrupteurs ne sont plus joignables de l’extérieur.<br><b>Une fois :</b> ouvrez la'),
 ('Works on your phone too.', 'Fonctionne aussi sur votre téléphone.'),
 ('<span id="nfTap" hidden>Tap to open</span>', '<span id="nfTap" hidden>Touchez pour ouvrir</span>'),
-('margin-right:8px">Telegram group</a></li>', 'margin-right:8px">Groupe Telegram</a></li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

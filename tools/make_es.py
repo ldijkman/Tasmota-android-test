@@ -763,7 +763,6 @@ T = [
 ('⚠️ <b>Important: switch off key expiry!</b><br>Tailscale asks every device to sign in again after <b>180 days</b>. The Pi can’t do that by itself, so it silently drops off and your switches can’t be reached from outside any more.<br><b>Once:</b> open the', '⚠️ <b>Importante: ¡desactiva la caducidad de la clave!</b><br>Tailscale pide a cada dispositivo que vuelva a iniciar sesión tras <b>180 días</b>. La Pi no puede hacerlo sola, así que se desconecta sin avisar y tus interruptores dejan de estar accesibles desde fuera.<br><b>Una vez:</b> abre la'),
 ('Works on your phone too.', 'Funciona también en el móvil.'),
 ('<span id="nfTap" hidden>Tap to open</span>', '<span id="nfTap" hidden>Toca para abrir</span>'),
-('margin-right:8px">Telegram group</a></li>', 'margin-right:8px">Grupo de Telegram</a></li>'),
 ]
 
 
