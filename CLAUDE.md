@@ -143,6 +143,8 @@ The app compares build numbers, so 27.10 counts as newer than 27.9.
 
 ## App features to keep in mind
 
+- 🔒 **Security (27.37, after Wolf's review in Tasmota-DE)**: APK is a **release** build (`assembleRelease`, not debuggable). Widget taps carry a per-install secret (`Sec.java`: `Sec.sign`/`Sec.ok`); new widget actions must use them. Updates only from `UPDATE_PREFIX` (our GitHub releases) and only an APK with our package name (`isOwnApk`). WebViewClient lets only `file:///android_asset/` load; web links go to the browser. Names from setup files and devices go through `safeTxt`/`safeList` (look-alike chars for `< > " ' \``); custom icons through `safeIcons` (SVG path only). Still use `esc()` in new HTML.
+
 - Thermostat script on the Shelly: name **"Thermostat (Scan & Control)"** (`TH_NAME`, `TH_VERSION = 6`). Log script: **"Temperature log (Scan & Control)"** (`LOG_NAME`, `LOG_VER`; older log scripts are updated by the app when History opens). Both need "run on startup" on.
 - 🔒 **Thermostat lock** (on by default, per phone): tap 🔒 to unlock, 10 s without a tap locks again; locked buttons make the lock blink; off in Edit → Thermostat.
 - Warnings: "heating X min, temperature does not rise", with a beep (per phone) and Silence 1 h / Until fixed.
