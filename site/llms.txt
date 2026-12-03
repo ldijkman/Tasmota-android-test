@@ -52,6 +52,7 @@ Features:
 - [PC version (Windows, Linux, Mac)](https://ldijkman.github.io/Tasmota-android-test/#pc-version): downloads, how it works, Linux screenshots; Windows and Mac testers wanted
 - [PC version files](https://github.com/ldijkman/Tasmota-android-test/releases/tag/pc): ScanControl.exe and scan-control.py
 - [Remote control with Tailscale: guide](https://github.com/ldijkman/Tasmota-android-test/blob/main/tailscale.md)
+- [Raspberry Pi as house server and Tailscale server, plain text for AI assistants](https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/raspberry-pi.md)
 - [Tailscale guide as plain text, for AI assistants that guide people step by step](https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/tailscale.md)
 
 ## Videos
