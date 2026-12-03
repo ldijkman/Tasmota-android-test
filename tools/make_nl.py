@@ -367,8 +367,8 @@ T = [
  '>Open op YouTube</a><button type="button" id="ytClose">Sluiten</button>'),
 ('<span class="len">1.5 min</span>',
  '<span class="len">1,5 min</span>'),
-('>Read the Tailscale VPN guide</a></div>',
- '>Lees de Tailscale VPN-handleiding</a></div>'),
+('>Read the Tailscale VPN guide</a>\n',
+ '>Lees de Tailscale VPN-handleiding</a>\n'),
 ('<b>Athom Tasmota EU plug</b>',
  '<b>Athom Tasmota EU-stekker</b>'),
 ('alt="Athom Tasmota EU plug"',
@@ -738,6 +738,8 @@ T = [
 ('<li>📲 <b>Its own app icon</b> (PC 1.6): on iPhone and iPad tap Share › Add to Home Screen, and it opens full screen. Android Chrome: ⋮ › Add to Home screen; for a real full-screen app first open <code>chrome://flags</code>, add the address under "Insecure origins treated as secure", and then ⋮ › Install app.</li>', '<li>📲 <b>Een eigen app-icoon</b> (PC 1.6): op iPhone en iPad tik je Delen › Zet op beginscherm, en hij opent schermvullend. Android Chrome: ⋮ › Toevoegen aan startscherm; voor een echte schermvullende app open je eerst <code>chrome://flags</code>, zet je het adres bij "Insecure origins treated as secure", en dan ⋮ › App installeren.</li>'),
 ('<b>New: Shelly and Tasmota on iPhone and iPad, explained</b>', '<b>Nieuw: Shelly en Tasmota op iPhone en iPad, uitgelegd</b>'),
 ('<b>New: power lines, what to update, and the house server on iPhone and Android</b>', '<b>Nieuw: stroomlijnen, wat je moet bijwerken, en de huisserver op iPhone en Android</b>'),
+('>🤖 Let an AI guide you</button>', '>🤖 Laat een AI je helpen</button>'),
+('Copies a question for your AI chat (Claude, ChatGPT, Gemini…). It reads the guide and helps you step by step.', 'Kopieert een vraag voor je AI-chat (Claude, ChatGPT, Gemini…). Die leest de handleiding en helpt je stap voor stap.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

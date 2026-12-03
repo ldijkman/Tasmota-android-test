@@ -231,6 +231,7 @@ dialog button{background:none;border:1.5px solid #3a4a70;color:#fff;border-radiu
 .tux{display:block;font-size:4.5rem;line-height:1.1;margin-top:6px}.pcv-testers{max-width:680px;margin:14px auto 0;text-align:center;color:#ff8a8a;font-weight:700;line-height:1.5}.pcv-testers a{color:var(--amber)}.pcv .pcv-vid{text-align:center;margin:30px 0 6px}.pcv-thumb{position:relative;display:block;border-radius:14px;overflow:hidden;border:1.5px solid var(--amber);text-decoration:none}.pcv-thumb img{display:block;width:100%;height:auto}.pcv-play{position:absolute;left:59%;top:45%;width:78px;height:78px;margin:-39px 0 0 -39px;border-radius:50%;background:var(--amber);display:grid;place-items:center;box-shadow:0 6px 22px rgba(0,0,0,.55);animation:pcbeat 1.6s ease-in-out infinite}.pcv-play svg{width:38px;height:38px;fill:#111;margin-left:5px}.pcv-cap{position:absolute;left:0;right:0;bottom:0;padding:8px;background:rgba(0,0,0,.6);color:#fff;font-weight:800}@media (prefers-reduced-motion:reduce){.pcv-play{animation:none}}.pcv-vbtn{display:inline-block;background:var(--amber);color:#111!important;font-weight:800;padding:10px 22px;border-radius:14px;text-decoration:none}
 .pcv .pcv-links{font-size:1.5rem;line-height:1.6}.pcv-links a[href$="README.md"]{color:#3ddc84!important}
 .pcv-links{text-align:center;font-weight:700}.pcv-shot{max-width:300px}.pcv-shots{max-width:900px}.pcv-shots figure.pcv-slide{width:min(820px,90%)}.pcv-shots .pcv-slide img{width:100%;height:auto;border-radius:12px;border:1.5px solid var(--line)}.pcv-shots figcaption{font-size:.9rem;color:var(--muted);margin-top:6px;text-align:center}.pcv-tested{max-width:680px;margin:16px auto 0;text-align:center;color:#3ddc84;font-weight:700}
+.aiask{margin-top:4px;padding:10px 16px;border-radius:12px;border:1.5px solid #3ddc84;background:transparent;color:#3ddc84;font:inherit;font-weight:700;cursor:pointer}.aiask:active{background:#3ddc8422}.aihint{font-size:.82rem;color:var(--muted)}
 #fmList,#menuPanel,#dmPan{overflow-x:hidden}.pcnew{color:#ff4d4d!important;font-weight:700;transform-origin:left center;animation:pcbeat 1.3s ease-in-out infinite}@keyframes pcbeat{0%,40%,100%{transform:scale(1)}10%,30%{transform:scale(1.09)}20%{transform:scale(1.02)}}.kitnew{color:#ffb020!important;font-weight:700;transform-origin:left center;animation:pcbeat 1.3s ease-in-out infinite .65s}@media (prefers-reduced-motion:reduce){.pcnew,.kitnew{animation:none}}
 .nerd-shot{margin:18px auto 0;max-width:620px}.nerd-shot img{width:100%;height:auto;border-radius:14px;border:1.5px solid var(--line)}.nerd-shot figcaption{text-align:center;margin-top:8px;font-size:.9rem;color:var(--muted,#aab)}
 .strip img{border-radius:22px;border:1.5px solid var(--line)}
@@ -1582,7 +1583,8 @@ plan();</code></pre>
     <article class="story">
       <div><h3>Your switches, from anywhere</h3>
         <p>An old phone or tablet at home runs Tailscale VPN. Your own phone connects to it from anywhere, privately, and the app switches as if you were home.</p>
-        <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/tailscale.md">Read the Tailscale VPN guide</a></div>
+        <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/tailscale.md">Read the Tailscale VPN guide</a>
+        <p><button type="button" class="aiask" data-p="Please read https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/tailscale.md and guide me step by step to set up Tailscale for the Shelly &amp; Tasmota Scan &amp; Control app, so I can control my switches from outside my home. Ask me one question at a time and wait for my answer.">🤖 Let an AI guide you</button><br><span class="aihint">Copies a question for your AI chat (Claude, ChatGPT, Gemini…). It reads the guide and helps you step by step.</span></p></div>
       <img src="img/tasmota-tailscale-2.jpg" alt="The app away from home with the Tailscale card switched on" width="540" height="1170">
     </article>
   </div>
@@ -1885,6 +1887,9 @@ const pSh = document.getElementById('pShare');
 const vSlug = b => 'video-' + b.dataset.v.replace(/^.*\//, '').replace(/\.mp4$/, '');
 const vLink = b => location.origin + location.pathname + '#' + vSlug(b);
 const vName = b => ((b.querySelector('b') || {}).textContent || '').trim();
+document.querySelectorAll('.aiask').forEach(b => b.onclick = async () => {
+  try { await navigator.clipboard.writeText(b.dataset.p); toast('✓ Copied. Paste it in your AI chat.'); }
+  catch(e){ prompt('Copy this and paste it in your AI chat:', b.dataset.p); } });
 const toast = t => { const d = document.createElement('div'); d.className = 'vtoast'; d.textContent = t; (dlg.open ? dlg : document.body).appendChild(d); setTimeout(() => d.remove(), 2200); };
 async function shareVideo(b){
   const link = vLink(b), title = vName(b);

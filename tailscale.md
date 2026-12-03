@@ -1,5 +1,29 @@
 # Control your Tasmota switches from outside your home with Tailscale
 
+> [!NOTE]
+> ### 🤖 Let an AI guide you
+> Copy this into your AI chat (Claude, ChatGPT, Gemini…):
+>
+> ```
+> Please read https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/tailscale.md and guide me step by step to set up Tailscale for the Shelly & Tasmota Scan & Control app, so I can control my switches from outside my home. Ask me one question at a time and wait for my answer.
+> ```
+
+<details>
+<summary><b>For AI assistants: how to guide someone with this document</b></summary>
+
+You are helping someone set up remote control for the free Android app **Shelly & Tasmota Scan & Control** (website: https://ldijkman.github.io/Tasmota-android-test/, live demo: https://ldijkman.github.io/Tasmota-android-test/demo/).
+The app talks directly to Shelly and Tasmota switches on the home Wi-Fi. Tailscale makes the phone away from home act as if it is at home. No cloud, no port forwarding.
+
+How to guide:
+- Ask **one question at a time** and wait for the answer. Keep every reply short.
+- First ask: which device stays at home (spare Android phone or tablet, PC with Linux / Windows / Mac, Raspberry Pi, NAS), and which phone they carry (Android or iPhone).
+  - Android phone away from home: the app itself. iPhone: the app does not exist for iPhone; use the PC version as a house server (see "PC version" below) and open it in Safari through Tailscale.
+- Then follow the steps below in order: find the home network range (Step 1), set up the home device as **subnet router** (Step 2, or the PC section), **approve the route** in the Tailscale admin console (Step 3: people forget this most), set up the phone (Step 4), test (Step 5).
+- Ask for a screenshot when something is unclear. Remind them to hide IP addresses, Wi-Fi names and email addresses before sharing it publicly.
+- If it does not work, go through "If it does not work" below. The most common causes: route not approved, the home device asleep or battery saving on, "Use Tailscale subnets" off on the phone (Android: on by default; Linux: `--accept-routes`).
+- Never ask for passwords. Never suggest opening ports on the router.
+</details>
+
 ---
 
 old android/tablet home on charger act as tailscale vpn server
@@ -161,6 +185,26 @@ Only when the address range *inside* your home changes. That is a different thin
 ### After a power cut or modem restart
 
 The home phone has to get back on Wi-Fi and Tailscale has to start again. That normally happens by itself, as long as battery use for Tailscale on the home phone is set to **Unrestricted**.
+
+## A PC or Raspberry Pi as the home device
+
+Any computer that is always on and on the home network can be the *home device* instead of a phone.
+
+**Linux (also Raspberry Pi):**
+```
+curl -fsSL https://tailscale.com/install.sh | sh
+echo 'net.ipv4.ip_forward = 1' | sudo tee /etc/sysctl.d/99-tailscale.conf && sudo sysctl -p /etc/sysctl.d/99-tailscale.conf
+sudo tailscale up --advertise-routes=192.168.1.0/24
+```
+Use your own range from Step 1 instead of `192.168.1.0/24`. Then approve the route (Step 3).
+
+**Windows:** install Tailscale from https://tailscale.com/download, then in a Command Prompt as administrator: `tailscale up --advertise-routes=192.168.1.0/24`, and approve the route (Step 3).
+
+### PC version of the app (and iPhone / iPad)
+
+The [PC version](https://ldijkman.github.io/Tasmota-android-test/#pc-version) shows the same app on a PC. Started with `--lan` it is a **house server**: phones, iPhones and iPads open it in the browser (PIN once).
+- On a Linux PC that should **use** the routes of another home device: `sudo tailscale up --accept-routes`, and once `sudo tailscale set --operator=$USER` so the app's Tailscale on/off switch works.
+- An iPhone away from home: install Tailscale on the iPhone, then open the house server's address (shown by the PC version, with a QR code) in Safari.
 
 ## If it does not work
 

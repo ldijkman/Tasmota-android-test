@@ -241,8 +241,8 @@ T = [
  '<h3>Tus interruptores, desde cualquier lugar</h3>'),
 ('<p>An old phone or tablet at home runs Tailscale VPN. Your own phone connects to it from anywhere, privately, and the app switches as if you were home.</p>',
  '<p>Un móvil o tableta viejo en casa ejecuta Tailscale VPN. Tu propio móvil se conecta a él desde cualquier lugar, de forma privada, y la app controla como si estuvieras en casa.</p>'),
-('>Read the Tailscale VPN guide</a></div>',
- '>Leer la guía de Tailscale VPN (en inglés)</a></div>'),
+('>Read the Tailscale VPN guide</a>\n',
+ '>Leer la guía de Tailscale VPN (en inglés)</a>'),
 ('alt="The app away from home with the Tailscale card switched on"',
  'alt="La app fuera de casa con la tarjeta de Tailscale activada"'),
 ('Your switches stay yours.',
@@ -716,6 +716,8 @@ T = [
 ('<li>📲 <b>Its own app icon</b> (PC 1.6): on iPhone and iPad tap Share › Add to Home Screen, and it opens full screen. Android Chrome: ⋮ › Add to Home screen; for a real full-screen app first open <code>chrome://flags</code>, add the address under "Insecure origins treated as secure", and then ⋮ › Install app.</li>', '<li>📲 <b>Su propio icono de app</b> (PC 1.6): en iPhone y iPad toca Compartir › Añadir a pantalla de inicio, y se abre a pantalla completa. Android Chrome: ⋮ › Añadir a pantalla de inicio; para una app real a pantalla completa, abre primero <code>chrome://flags</code>, añade la dirección en "Insecure origins treated as secure" y luego ⋮ › Instalar app.</li>'),
 ('<b>New: Shelly and Tasmota on iPhone and iPad, explained</b>', '<b>Nuevo: Shelly y Tasmota en iPhone y iPad, explicado</b>'),
 ('<b>New: power lines, what to update, and the house server on iPhone and Android</b>', '<b>Nuevo: líneas de potencia, qué actualizar y el servidor de casa en iPhone y Android</b>'),
+('>🤖 Let an AI guide you</button>', '>🤖 Deja que una IA te guíe</button>'),
+('Copies a question for your AI chat (Claude, ChatGPT, Gemini…). It reads the guide and helps you step by step.', 'Copia una pregunta para tu chat de IA (Claude, ChatGPT, Gemini…). Lee la guía y te ayuda paso a paso.'),
 ]
 
 

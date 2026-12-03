@@ -241,8 +241,8 @@ T = [
  '<h3>Twoje przełączniki z dowolnego miejsca</h3>'),
 ('<p>An old phone or tablet at home runs Tailscale VPN. Your own phone connects to it from anywhere, privately, and the app switches as if you were home.</p>',
  '<p>Stary telefon lub tablet w domu działa jako Tailscale VPN. Twój telefon łączy się z nim z dowolnego miejsca, prywatnie, a aplikacja przełącza tak, jakbyś był w domu.</p>'),
-('>Read the Tailscale VPN guide</a></div>',
- '>Przeczytaj poradnik Tailscale VPN (po angielsku)</a></div>'),
+('>Read the Tailscale VPN guide</a>\n',
+ '>Przeczytaj poradnik Tailscale VPN (po angielsku)</a>'),
 ('alt="The app away from home with the Tailscale card switched on"',
  'alt="Aplikacja poza domem z włączoną kartą Tailscale"'),
 ('Your switches stay yours.',
@@ -717,6 +717,8 @@ T = [
 ('<li>📲 <b>Its own app icon</b> (PC 1.6): on iPhone and iPad tap Share › Add to Home Screen, and it opens full screen. Android Chrome: ⋮ › Add to Home screen; for a real full-screen app first open <code>chrome://flags</code>, add the address under "Insecure origins treated as secure", and then ⋮ › Install app.</li>', '<li>📲 <b>Własna ikona aplikacji</b> (PC 1.6): na iPhonie i iPadzie stuknij Udostępnij › Do ekranu początkowego, a otworzy się na pełnym ekranie. Android Chrome: ⋮ › Dodaj do ekranu głównego; dla prawdziwej aplikacji na pełnym ekranie najpierw otwórz <code>chrome://flags</code>, dodaj adres w "Insecure origins treated as secure", a potem ⋮ › Zainstaluj aplikację.</li>'),
 ('<b>New: Shelly and Tasmota on iPhone and iPad, explained</b>', '<b>Nowość: Shelly i Tasmota na iPhonie i iPadzie, wyjaśnione</b>'),
 ('<b>New: power lines, what to update, and the house server on iPhone and Android</b>', '<b>Nowość: linie mocy, co zaktualizować i serwer domowy na iPhonie i Androidzie</b>'),
+('>🤖 Let an AI guide you</button>', '>🤖 Niech AI cię poprowadzi</button>'),
+('Copies a question for your AI chat (Claude, ChatGPT, Gemini…). It reads the guide and helps you step by step.', 'Kopiuje pytanie do twojego czatu AI (Claude, ChatGPT, Gemini…). AI czyta przewodnik i pomaga krok po kroku.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
