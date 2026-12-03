@@ -233,7 +233,7 @@ dialog button{background:none;border:1.5px solid #3a4a70;color:#fff;border-radiu
 .pcv .pcv-links{font-size:1.5rem;line-height:1.6}.pcv-links a[href$="README.md"]{color:#3ddc84!important}
 .pcv-links{text-align:center;font-weight:700}.pcv-shot{max-width:300px}.pcv-shots{max-width:900px}.pcv-shots figure.pcv-slide{width:min(820px,90%)}.pcv-shots .pcv-slide img{width:100%;height:auto;border-radius:12px;border:1.5px solid var(--line)}.pcv-shots figcaption{font-size:.9rem;color:var(--muted);margin-top:6px;text-align:center}.pcv-tested{max-width:680px;margin:16px auto 0;text-align:center;color:#3ddc84;font-weight:700}
 .aibox .aigo,.aiask{display:inline-block;margin:6px 6px 0 0;}.aigo{padding:9px 14px;border-radius:12px;border:1.5px solid #3ddc84;color:#3ddc84!important;font-weight:700;text-decoration:none}.aigo:active{background:#3ddc8422}.aiask{padding:10px 16px;border-radius:12px;border:1.5px solid #3ddc84;background:transparent;color:#3ddc84;font:inherit;font-weight:700;cursor:pointer}.aiask:active{background:#3ddc8422}.aihint{font-size:.82rem;color:var(--muted)}
-.tth{max-width:680px;margin:0 auto;line-height:1.55}.tth p{margin:0 0 12px}.tth ul{padding-left:20px}.tth li{margin:4px 0}.tth-code{background:#0b1220;border:1.5px solid var(--line);border-radius:12px;padding:12px;font-size:.8rem;line-height:1.5;white-space:pre-wrap;word-break:break-all;color:#cfe6ff}.tth-copy{text-align:center}.tth-note{color:var(--muted);font-size:.9rem}#tasmota-thermostat{scroll-margin-top:90px}.tth-sens{display:flex;flex-wrap:wrap;gap:8px}.tth-sens button{padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.tth-sens button.on{border-color:var(--amber);color:var(--amber)}.tth-w{color:var(--muted);font-size:.92rem}
+.tth{max-width:680px;margin:0 auto;line-height:1.55}.tth p{margin:0 0 12px}.tth ul{padding-left:20px}.tth li{margin:4px 0}.tth-code{background:#0b1220;border:1.5px solid var(--line);border-radius:12px;padding:12px;font-size:.8rem;line-height:1.5;white-space:pre-wrap;word-break:break-all;color:#cfe6ff}.tth-copy{text-align:center}.tth-note{color:var(--muted);font-size:.9rem}#tasmota-thermostat{scroll-margin-top:90px}#raspberry-pi{scroll-margin-top:90px}.tth-sens{display:flex;flex-wrap:wrap;gap:8px}.tth-sens button{padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.tth-sens button.on{border-color:var(--amber);color:var(--amber)}.tth-w{color:var(--muted);font-size:.92rem}
 #fmList,#menuPanel,#dmPan{overflow-x:hidden}.pcnew{color:#ff4d4d!important;font-weight:700;transform-origin:left center;animation:pcbeat 1.3s ease-in-out infinite}@keyframes pcbeat{0%,40%,100%{transform:scale(1)}10%,30%{transform:scale(1.09)}20%{transform:scale(1.02)}}.kitnew{color:#ffb020!important;font-weight:700;transform-origin:left center;animation:pcbeat 1.3s ease-in-out infinite .65s}@media (prefers-reduced-motion:reduce){.pcnew,.kitnew{animation:none}}
 .nerd-shot{margin:18px auto 0;max-width:620px}.nerd-shot img{width:100%;height:auto;border-radius:14px;border:1.5px solid var(--line)}.nerd-shot figcaption{text-align:center;margin-top:8px;font-size:.9rem;color:var(--muted,#aab)}
 .strip img{border-radius:22px;border:1.5px solid var(--line)}
@@ -1569,6 +1569,69 @@ Rule1 1</pre>
       <p class="pcv-vid"><a class="pcv-thumb hs-thumb" href="#video-shelly-tasmota-iphone-ipad-explained"><img src="../img/poster-iphone-ipad-explained.jpg" alt="" loading="lazy" width="432" height="540"><span class="pcv-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z"/></svg></span><span class="pcv-cap">Obejrzyj film o iPhone i iPad (3 min)</span></a></p>
       <p class="pcv-idea-q">Wypróbowałeś? Napisz w <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a>.</p>
     </div>
+    <h3 class="ao-head" id="raspberry-pi">🍓 Nowy temat dla nerdów: Raspberry Pi jako serwer domowy i serwer Tailscale</h3>
+    <div class="tth">
+      <p>Raspberry Pi zużywa kilka watów, działa dzień i noc i robi dwie rzeczy naraz:</p>
+      <ul>
+        <li><b>Serwer domowy:</b> działa na nim wersja PC aplikacji, więc każdy telefon, iPhone, iPad i komputer w domu otwiera aplikację w przeglądarce (PIN raz). Aplikacja na Androida niepotrzebna.</li>
+        <li><b>Serwer Tailscale:</b> poza domem twój telefon dociera do przełączników przez Pi. Zastępuje stary telefon na ładowarce.</li>
+      </ul>
+      <p><b>Potrzebujesz:</b> Raspberry Pi (Zero 2 W, 3, 4 lub 5), zasilacz, kartę microSD i komputer do przygotowania karty. Bez ekranu i klawiatury przy Pi.</p>
+      <p><b>1. Karta.</b> Za pomocą <a href="https://www.raspberrypi.com/software/" target="_blank" rel="noopener">Raspberry Pi Imager</a> na komputerze: wybierz Raspberry Pi OS Lite, w ustawieniach wpisz Wi-Fi, nazwę użytkownika i hasło oraz włącz SSH. Włóż kartę do Pi i podłącz zasilanie.</p>
+      <p><b>2. Zaloguj się</b> z terminala komputera (swoją nazwą użytkownika):</p>
+      <pre class="tth-code">ssh you@raspberrypi.local</pre>
+      <p class="tth-copy"><button type="button" class="aiask" data-p="ssh you@raspberrypi.local" data-msg="✓ Copied. Paste it in the terminal of the Pi.">📋 Copy</button></p>
+      <p><b>3. Tailscale</b> na Pi. Użyj własnego zakresu sieci zamiast <code>192.168.1.0/24</code> (see the <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/tailscale.md">Poradnik Tailscale</a>, krok 1). Pojawi się link do logowania. Potem raz zatwierdź trasę na stronie admina Tailscale.</p>
+      <pre class="tth-code">curl -fsSL https://tailscale.com/install.sh | sh
+echo &#x27;net.ipv4.ip_forward = 1&#x27; | sudo tee /etc/sysctl.d/99-tailscale.conf &amp;&amp; sudo sysctl -p /etc/sysctl.d/99-tailscale.conf
+sudo tailscale up --advertise-routes=192.168.1.0/24</pre>
+      <p class="tth-copy"><button type="button" class="aiask" data-p="curl -fsSL https://tailscale.com/install.sh | sh
+echo &#x27;net.ipv4.ip_forward = 1&#x27; | sudo tee /etc/sysctl.d/99-tailscale.conf &amp;&amp; sudo sysctl -p /etc/sysctl.d/99-tailscale.conf
+sudo tailscale up --advertise-routes=192.168.1.0/24" data-msg="✓ Copied. Paste it in the terminal of the Pi.">📋 Copy</button></p>
+      <p><b>4. Serwer domowy.</b> Za pierwszym razem pyta o PIN (4 do 8 cyfr) i pokazuje kod QR. Zeskanuj go telefonem, żeby spróbować. Zatrzymaj Ctrl+C.</p>
+      <pre class="tth-code">wget -O scan-control.py https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py
+python3 scan-control.py --lan --no-open</pre>
+      <p class="tth-copy"><button type="button" class="aiask" data-p="wget -O scan-control.py https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py
+python3 scan-control.py --lan --no-open" data-msg="✓ Copied. Paste it in the terminal of the Pi.">📋 Copy</button></p>
+      <p><b>5. Start automatyczny</b> po każdym zaniku prądu:</p>
+      <pre class="tth-code">sudo tee /etc/systemd/system/scan-control.service &gt;/dev/null &lt;&lt;EOF
+[Unit]
+Description=Shelly and Tasmota Scan and Control house server
+After=network-online.target
+Wants=network-online.target
+[Service]
+User=$USER
+WorkingDirectory=$HOME
+ExecStart=/usr/bin/python3 $HOME/scan-control.py --lan --no-open
+Restart=always
+RestartSec=10
+[Install]
+WantedBy=multi-user.target
+EOF
+sudo systemctl enable --now scan-control</pre>
+      <p class="tth-copy"><button type="button" class="aiask" data-p="sudo tee /etc/systemd/system/scan-control.service &gt;/dev/null &lt;&lt;EOF
+[Unit]
+Description=Shelly and Tasmota Scan and Control house server
+After=network-online.target
+Wants=network-online.target
+[Service]
+User=$USER
+WorkingDirectory=$HOME
+ExecStart=/usr/bin/python3 $HOME/scan-control.py --lan --no-open
+Restart=always
+RestartSec=10
+[Install]
+WantedBy=multi-user.target
+EOF
+sudo systemctl enable --now scan-control" data-msg="✓ Copied. Paste it in the terminal of the Pi.">📋 Copy</button></p>
+      <ul>
+        <li><b>W domu:</b> otwórz <code>http://raspberrypi.local:8800</code> (lub adres Pi) na dowolnym telefonie, iPhonie, iPadzie lub komputerze.</li>
+        <li><b>Poza domem:</b> z Tailscale na telefonie otwórz <code>http://</code> + the Pi’s Tailscale address (<code>tailscale ip -4</code>) + <code>:8800</code>. Sama aplikacja na Androida też działa poza domem, przez trasę z kroku 3.</li>
+        <li><b>Aktualizacja:</b> przy każdym starcie ładuje się najnowszy ekran aplikacji: <code>sudo systemctl restart scan-control</code>. Nowa wersja PC: znowu linia <code>wget</code> z kroku 4, potem restart.</li>
+        <li>Coś innego używa portu 8800? Dodaj <code>--port 8801</code> after <code>--lan</code>.</li>
+      </ul>
+      <p class="tth-note">Jeszcze nie testowane na Pi: wersja PC jest przetestowana na Linux Mint, który jak Raspberry Pi OS bazuje na Debianie. Próbowałeś? Napisz w <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a>.</p>
+    </div>
   </div>
 </section>
 <dialog id="player" aria-label="Video">
@@ -1797,7 +1860,8 @@ Rule1 1</pre>
   <h3 id="wchg-h">Latest website changes</h3>
   <div class="chg-body">
   <h4>3 December</h4>
-  <ul><li>🔥 Nerd stuff: a thermostat in Tasmota itself, with Rules. Choose your sensor (DS18B20, DHT22, BME280 or NTC) and the code and wiring change with it (<a href="#tasmota-thermostat" onclick="this.closest('dialog').close()">read</a>).</li>
+  <ul><li>🍓 Nerd stuff: a Raspberry Pi as house server and Tailscale server, step by step with copy buttons (<a href="#raspberry-pi" onclick="this.closest('dialog').close()">read</a>).</li>
+  <li>🔥 Nerd stuff: a thermostat in Tasmota itself, with Rules. Choose your sensor (DS18B20, DHT22, BME280 or NTC) and the code and wiring change with it (<a href="#tasmota-thermostat" onclick="this.closest('dialog').close()">read</a>).</li>
   <li>🤖 Tailscale: “Let an AI guide you” opens Claude, ChatGPT or Grok with the question already in it, or copy it for another AI. The guide got a PC and Raspberry Pi part.</li>
   <li>📰 This list: Latest website changes, in all menus.</li>
   <li>🌡️ 30 euro thermostat in amber with a heartbeat in all menus.</li>
