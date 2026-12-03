@@ -828,6 +828,9 @@
   .foot{text-align:center;margin:22px 0 8px;font-size:.85rem}
   .foot a{color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border-radius:8px}
   .foot a:active{background:var(--line)}
+  #siteLink{color:#3ddc84;font-weight:600}   /* Android green: the website, videos and live demo */
+  :root[data-theme="light"] #siteLink{color:#1e8a4c}
+  @media (prefers-color-scheme: light){ :root:not([data-theme="dark"]):not([data-theme="blue"]):not([data-theme="black"]) #siteLink{color:#1e8a4c} }
   .iplink{color:var(--on);text-decoration:underline;text-underline-offset:3px}
   .iplink:active{opacity:.6}
   .sun{display:flex;gap:16px;margin-top:4px;font-size:.9rem;color:var(--muted)}
