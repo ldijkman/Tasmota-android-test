@@ -767,6 +767,7 @@ T = [
 ('😵 Overkill? The page was getting overwhelming, so I folded some items. Tap one to open it.', '😵 ¿Demasiado? La página se volvía abrumadora, así que plegué algunas partes. Toca una para abrirla.'),
 ('<span class="dlb-leg">Make history: be the first to test it on a Mac or Windows 🏆</span>', '<span class="dlb-leg">Haz historia: sé el primero en probarlo en Mac o Windows 🏆</span>'),
 ('<li>🔒 Safer, after a security review in the Tasmota-DE Telegram group (thanks!): release build, widgets only obey this app, updates only from our own GitHub releases, no HTML in names from setup files or devices.</li>', '<li>🔒 Más seguro, tras un análisis de seguridad en el grupo de Telegram Tasmota-DE (¡gracias!): compilación release, los widgets solo obedecen a esta app, actualizaciones solo desde nuestras propias versiones de GitHub, sin HTML en nombres de archivos de configuración o dispositivos.</li>'),
+('<li>🔒 27.38: more checks on app updates (GitHub only, our own signature), widgets only for your saved switches.</li>', '<li>🔒 27.38: más comprobaciones en las actualizaciones (solo GitHub, nuestra propia firma), widgets solo para tus interruptores guardados.</li>'),
 ]
 
 

@@ -262,7 +262,7 @@ public class DeviceWidget extends AppWidgetProvider {
         if (ACTION_PULSE_END.equals(intent.getAction())) {
             // auto-off afgelopen: echte toestand ophalen
             final String ip = intent.getStringExtra("ip");
-            if (ip == null) return;
+            if (ip == null || device(ctx, ip) == null) return;   // only switches saved in the app
             final Context app = ctx.getApplicationContext();
             final PendingResult pr = goAsync();
             POOL.execute(() -> {

@@ -57,7 +57,7 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, android.webkit.WebResourceRequest req) {
                 String u = req.getUrl().toString();
-                if (u.startsWith("file:///android_asset/")) return false;
+                if (u.equals("file:///android_asset/index.html") || u.startsWith("file:///android_asset/index.html#")) return false;
                 if (req.isForMainFrame() && (u.startsWith("https://") || u.startsWith("http://"))) {
                     try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, req.getUrl())
                             .addCategory(android.content.Intent.CATEGORY_BROWSABLE)); }
@@ -189,11 +189,45 @@ public class MainActivity extends Activity {
     /** Only our own releases: the APK must be this app (same package name). Android itself
      *  refuses an update of the same package that is signed with another key. */
     static final String UPDATE_PREFIX = "https://github.com/ldijkman/Tasmota-android-test/releases/download/";
+    static final java.util.Set<String> UPDATE_HOSTS = new java.util.HashSet<>(java.util.Arrays.asList(
+            "github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com",
+            "github-releases.githubusercontent.com"));
+
+    /** Same package name, and signed with a key of this app (current key or one in its rotation history). */
+    @SuppressWarnings("deprecation")
     private boolean isOwnApk(java.io.File f) {
         try {
-            android.content.pm.PackageInfo pi = getPackageManager().getPackageArchiveInfo(f.getPath(), 0);
-            return pi != null && getPackageName().equals(pi.packageName);
+            android.content.pm.PackageManager pm = getPackageManager();
+            if (android.os.Build.VERSION.SDK_INT >= 28) {
+                int fl = android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES;
+                android.content.pm.PackageInfo a = pm.getPackageArchiveInfo(f.getPath(), fl);
+                if (a == null || !getPackageName().equals(a.packageName)) return false;
+                android.content.pm.PackageInfo me = pm.getPackageInfo(getPackageName(), fl);
+                java.util.Set<String> mine = certs(me.signingInfo);
+                java.util.Set<String> theirs = certs(a.signingInfo);
+                if (theirs.isEmpty()) return true;   // Android gave no certificates: Android itself still checks the key
+                theirs.retainAll(mine);
+                return !theirs.isEmpty();
+            }
+            int fl = android.content.pm.PackageManager.GET_SIGNATURES;
+            android.content.pm.PackageInfo a = pm.getPackageArchiveInfo(f.getPath(), fl);
+            if (a == null || !getPackageName().equals(a.packageName)) return false;
+            if (a.signatures == null || a.signatures.length == 0) return true;
+            android.content.pm.PackageInfo me = pm.getPackageInfo(getPackageName(), fl);
+            java.util.Set<String> mine = new java.util.HashSet<>();
+            for (android.content.pm.Signature s : me.signatures) mine.add(s.toCharsString());
+            for (android.content.pm.Signature s : a.signatures) if (mine.contains(s.toCharsString())) return true;
+            return false;
         } catch (Exception e) { return false; }
+    }
+
+    private static java.util.Set<String> certs(android.content.pm.SigningInfo si) {
+        java.util.Set<String> r = new java.util.HashSet<>();
+        if (si == null) return r;
+        android.content.pm.Signature[] a = si.getApkContentsSigners(), h = si.hasMultipleSigners() ? null : si.getSigningCertificateHistory();
+        if (a != null) for (android.content.pm.Signature s : a) r.add(s.toCharsString());
+        if (h != null) for (android.content.pm.Signature s : h) r.add(s.toCharsString());
+        return r;
     }
 
     private void installApk(java.io.File f, String id) {
@@ -611,12 +645,24 @@ public class MainActivity extends Activity {
             new Thread(() -> {
                 java.io.File f = ApkProvider.apkFile(MainActivity.this);
                 try {
-                    HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-                    c.setConnectTimeout(15000);
-                    c.setReadTimeout(30000);
-                    c.setInstanceFollowRedirects(true);
-                    c.setRequestProperty("User-Agent", "TasmotaScanControl/" + BuildConfig.VERSION_NAME + " (Android)");
-                    int code = c.getResponseCode();
+                    // follow GitHub's redirects by hand: every hop must be https and a GitHub download host
+                    String u = url; HttpURLConnection c = null; int code = 0;
+                    for (int hop = 0; hop < 6; hop++) {
+                        URL uu = new URL(u);
+                        if (!"https".equals(uu.getProtocol()) || !UPDATE_HOSTS.contains(uu.getHost().toLowerCase(java.util.Locale.ROOT)))
+                            throw new Exception("download host not allowed: " + uu.getHost());
+                        c = (HttpURLConnection) uu.openConnection();
+                        c.setConnectTimeout(15000);
+                        c.setReadTimeout(30000);
+                        c.setInstanceFollowRedirects(false);
+                        c.setRequestProperty("User-Agent", "TasmotaScanControl/" + BuildConfig.VERSION_NAME + " (Android)");
+                        code = c.getResponseCode();
+                        if (code >= 300 && code < 400 && c.getHeaderField("Location") != null) {
+                            u = new URL(uu, c.getHeaderField("Location")).toString(); c.disconnect(); c = null; continue;
+                        }
+                        break;
+                    }
+                    if (c == null) throw new Exception("too many redirects");
                     if (code >= 400) throw new Exception("HTTP " + code);
                     long total = c.getContentLengthLong(), done = 0; int last = -1;
                     try (InputStream in = c.getInputStream(); java.io.FileOutputStream out = new java.io.FileOutputStream(f)) {

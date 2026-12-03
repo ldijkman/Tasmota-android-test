@@ -627,6 +627,7 @@ T = [
 ('😵 Overkill? The page was getting overwhelming, so I folded some items. Tap one to open it.', '😵 Trop, c’est trop ? La page devenait écrasante, alors j’ai replié certaines parties. Touchez-en une pour l’ouvrir.'),
 ('<span class="dlb-leg">Make history: be the first to test it on a Mac or Windows 🏆</span>', '<span class="dlb-leg">Entrez dans l’histoire : soyez le premier à le tester sur Mac ou Windows 🏆</span>'),
 ('<li>🔒 Safer, after a security review in the Tasmota-DE Telegram group (thanks!): release build, widgets only obey this app, updates only from our own GitHub releases, no HTML in names from setup files or devices.</li>', '<li>🔒 Plus sûr, après une analyse de sécurité dans le groupe Telegram Tasmota-DE (merci !) : build release, les widgets n’obéissent qu’à cette appli, mises à jour uniquement depuis nos propres releases GitHub, pas de HTML dans les noms venant de fichiers de config ou d’appareils.</li>'),
+('<li>🔒 27.38: more checks on app updates (GitHub only, our own signature), widgets only for your saved switches.</li>', '<li>🔒 27.38 : plus de vérifications pour les mises à jour (GitHub uniquement, notre propre signature), widgets uniquement pour tes interrupteurs enregistrés.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
