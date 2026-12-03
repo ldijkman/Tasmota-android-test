@@ -4227,6 +4227,7 @@ function hvSetup(kv, script){
       <button class="hv-btn" id="hvCsvB">Show chart</button><div class="hv-msg" id="hvCsvM"></div>
       ${kv.th_gold ? '<p class="hint" style="margin:10px 0 0">📚 The chart also shows the older readings from your previous Sheet.</p><button class="hv-btn sec" id="hvOldX">Stop showing the previous Sheet</button>' : ''}</div>
     <p class="hint">Steps 2 and 3 are done in your copy in Chrome (Desktop site). The Google Sheets app does not have these menus.</p>
+    ${logging ? `<button class="hv-btn sec" id="hvUpd" style="height:auto;min-height:46px;padding:6px 10px">⟳ Update log script · Shelly v${esc(kv.th_glogv || '?')}, newest v${LOG_VER}</button><div class="hv-msg" id="hvUpdM"></div>` : ''}
     ${logging ? '<button class="hv-btn sec" id="hvStop">Stop logging and remove the log script</button>' : ''}`;
   const fm = document.getElementById('hvFormM'), cm = document.getElementById('hvCsvM');
   // another Shelly already logs to a Sheet: offer the same one with one tap (both links are read from that Shelly)
@@ -4271,6 +4272,11 @@ function hvSetup(kv, script){
       if (rows.length && await logFind(HV.h)) hvLoad(); else if (rows.length) msg(cm, '✓ Saved. Now do step 2 as well.');
     } catch(e){ msg(cm, 'Could not read that link: ' + e.message, true); }
   };
+  const up = document.getElementById('hvUpd');
+  if (up) up.onclick = async () => { const m = document.getElementById('hvUpdM'); up.disabled = true; m.textContent = 'Putting the newest log script on the Shelly…';
+    try { await logInstall(HV.h, kv.th_glog); kv.th_glogv = String(LOG_VER);
+      up.textContent = `⟳ Update log script · Shelly v${LOG_VER}, newest v${LOG_VER}`; m.textContent = `✓ Log script version ${LOG_VER} is running on the Shelly.`; }
+    catch(e){ m.innerHTML = `<span style="color:var(--err)">Could not update: ${esc(e.message)}</span>`; } up.disabled = false; };
   const ox = document.getElementById('hvOldX');
   if (ox) ox.onclick = () => askConfirm('Stop showing the previous Sheet?<br><span style="opacity:.75">The older readings disappear from the chart. Both Sheets stay as they are.</span>', async () => {
     try { await thRpc(HV.h, 'KVS.Delete', {key: 'th_gold'}); delete kv.th_gold; hvSetup(kv, await logFind(HV.h).catch(() => null)); } catch(e){ showToast('Could not change: ' + esc(e.message)); } }, 'Yes, stop');
