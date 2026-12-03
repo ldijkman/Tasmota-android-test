@@ -623,6 +623,7 @@ T = [
 ('Works on your phone too.', 'Geht auch auf dem Handy.'),
 ('<span id="nfTap" hidden>Tap to open</span>', '<span id="nfTap" hidden>Zum Öffnen tippen</span>'),
 ('And the developer: identity verified by Google (private details blurred).', 'Und der Entwickler: Identität von Google bestätigt (private Angaben unkenntlich gemacht).'),
+('😵 Overkill? The page was getting overwhelming, so I folded some items. Tap one to open it.', '😵 Overkill? Die Seite wurde überwältigend, darum habe ich einige Teile eingeklappt. Tippe darauf, um sie zu öffnen.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

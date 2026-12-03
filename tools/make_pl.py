@@ -765,6 +765,7 @@ T = [
 ('Works on your phone too.', 'Działa też na telefonie.'),
 ('<span id="nfTap" hidden>Tap to open</span>', '<span id="nfTap" hidden>Dotknij, aby otworzyć</span>'),
 ('And the developer: identity verified by Google (private details blurred).', 'A deweloper: tożsamość zweryfikowana przez Google (prywatne dane zamazane).'),
+('😵 Overkill? The page was getting overwhelming, so I folded some items. Tap one to open it.', '😵 Przesada? Strona robiła się przytłaczająca, więc zwinąłem niektóre części. Dotknij, aby otworzyć.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

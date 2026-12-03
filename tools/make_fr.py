@@ -624,6 +624,7 @@ T = [
 ('Works on your phone too.', 'Fonctionne aussi sur votre téléphone.'),
 ('<span id="nfTap" hidden>Tap to open</span>', '<span id="nfTap" hidden>Touchez pour ouvrir</span>'),
 ('And the developer: identity verified by Google (private details blurred).', 'Et le développeur : identité vérifiée par Google (données privées floutées).'),
+('😵 Overkill? The page was getting overwhelming, so I folded some items. Tap one to open it.', '😵 Trop, c’est trop ? La page devenait écrasante, alors j’ai replié certaines parties. Touchez-en une pour l’ouvrir.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

@@ -1139,6 +1139,7 @@ T = [
 ('<main id="top">\n<section class="hero"',
  '<main id="top">\n<p class="slava" style="text-align:center;margin:74px 12px -40px;position:relative;z-index:2;font-size:clamp(1.4rem,6vw,2.1rem);font-weight:800;line-height:1.2;color:#FFD700;text-shadow:0 2px 0 #0057B7">🇺🇦 Слава Україні! 🇺🇦</p>\n<section class="hero"'),
 ('And the developer: identity verified by Google (private details blurred).', 'І розробник: особу підтверджено Google (приватні дані розмито).'),
+('😵 Overkill? The page was getting overwhelming, so I folded some items. Tap one to open it.', '😵 Забагато? Сторінка ставала перевантаженою, тож я згорнув деякі розділи. Торкніться, щоб відкрити.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

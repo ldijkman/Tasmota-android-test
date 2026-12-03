@@ -764,6 +764,7 @@ T = [
 ('Works on your phone too.', 'Funciona también en el móvil.'),
 ('<span id="nfTap" hidden>Tap to open</span>', '<span id="nfTap" hidden>Toca para abrir</span>'),
 ('And the developer: identity verified by Google (private details blurred).', 'Y el desarrollador: identidad verificada por Google (datos privados difuminados).'),
+('😵 Overkill? The page was getting overwhelming, so I folded some items. Tap one to open it.', '😵 ¿Demasiado? La página se volvía abrumadora, así que plegué algunas partes. Toca una para abrirla.'),
 ]
 
 
