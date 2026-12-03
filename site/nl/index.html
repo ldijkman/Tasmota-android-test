@@ -244,6 +244,7 @@ details.nerd-fold>summary h3.ao-head{margin:0!important;font-size:1.15rem!import
 details.nerd-fold>summary .nf-tap{display:block;margin-top:4px;font-size:.82rem;color:var(--muted);font-weight:400}
 details.nerd-fold[open]>summary .nf-tap{display:none}
 details.nerd-fold>.nf-body{padding:0 12px 14px}
+details.js-fold>summary .jsbox-h{margin:0;text-align:center}details.js-fold>summary .jsbox-h b{color:var(--amber);font-size:1.08rem}details.js-fold>.nf-body .jsbox{margin-top:0}
 #fmList,#menuPanel,#dmPan{overflow-x:hidden}.pcnew{color:#ff4d4d!important;font-weight:700;transform-origin:left center;animation:pcbeat 1.3s ease-in-out infinite}@keyframes pcbeat{0%,40%,100%{transform:scale(1)}10%,30%{transform:scale(1.09)}20%{transform:scale(1.02)}}.kitnew{color:#ffb020!important;font-weight:700;transform-origin:left center;animation:pcbeat 1.3s ease-in-out infinite .65s}.pinew{font-weight:800;background:linear-gradient(100deg,#ff5c8a 0%,#ff5c8a 35%,#fff7c2 50%,#ff5c8a 65%,#ff5c8a 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#ff5c8a;animation:pisparkle 2.2s linear infinite}@keyframes pisparkle{0%{background-position:120% 0}100%{background-position:-120% 0}}@media (prefers-reduced-motion:reduce){.pcnew,.kitnew,.pinew{animation:none}}
 .nerd-shot{margin:18px auto 0;max-width:620px}.nerd-shot img{width:100%;height:auto;border-radius:14px;border:1.5px solid var(--line)}.nerd-shot figcaption{text-align:center;margin-top:8px;font-size:.9rem;color:var(--muted,#aab)}
 .strip img{border-radius:22px;border:1.5px solid var(--line)}
@@ -1875,7 +1876,8 @@ sudo systemctl enable --now scan-control" data-msg="✓ Copied. Paste it in the 
   <h3 id="wchg-h">Latest website changes</h3>
   <div class="chg-body">
   <h4>3 December</h4>
-  <ul><li>📂 Nerd stuff is now foldable and closed at the start, so the page stays calm. Tap a title to open it; links from the menus open it by themselves.</li>
+  <ul><li>📂 The long Shelly script boxes (thermostat script, its example log, the log script) are foldable too and closed at the start. The live chart stays open.</li>
+  <li>📂 Nerd stuff is now foldable and closed at the start, so the page stays calm. Tap a title to open it; links from the menus open it by themselves.</li>
   <li>⚠️ Raspberry Pi item: big red note to switch off Tailscale key expiry (otherwise it drops off after 180 days).</li>
   <li>✨ The Pi item in the menus sparkles.</li>
   <li>🍓 Share page for the Raspberry Pi item with its own picture: pi.html.</li>
@@ -2045,6 +2047,15 @@ const vName = b => ((b.querySelector('b') || {}).textContent || '').trim();
     while (n && !(n.nodeType === 1 && n.matches('h3.ao-head'))){ const nx = n.nextSibling; body.appendChild(n); n = nx; }
     sm.appendChild(h); const t = document.createElement('span'); t.className = 'nf-tap'; t.textContent = tap; sm.appendChild(t);
     d.appendChild(sm); d.appendChild(body);
+  });
+  // the long Shelly script boxes too (the live chart between them stays open)
+  document.querySelectorAll('div.jsbox').forEach(box => {
+    const h = box.querySelector(':scope > .jsbox-h'); if (!h) return;
+    const d = document.createElement('details'), sm = document.createElement('summary'), body = document.createElement('div');
+    d.className = 'nerd-fold js-fold'; body.className = 'nf-body';
+    box.parentNode.insertBefore(d, box);
+    sm.appendChild(h); const t = document.createElement('span'); t.className = 'nf-tap'; t.textContent = tap; sm.appendChild(t);
+    body.appendChild(box); d.appendChild(sm); d.appendChild(body);
   });
   const openTo = (hash, smooth) => {
     if (!hash || hash.length < 2) return;
