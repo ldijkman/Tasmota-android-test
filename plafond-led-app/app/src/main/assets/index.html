@@ -4309,9 +4309,11 @@ async function hvPower(){
   if (!HV.xc){ box.innerHTML = '<p class="hint">Reading…</p>'; try { HV.xc = await pwrKvs(HV.h); } catch(e){ HV.xc = {}; } }
   const used = HV.xc, keys = HV_X.filter(x => used[x]);
   const head = `<div class="hv-step"><b>⚡ Power lines</b><p>Every 10 minutes the log script also asks switches that measure power for their watts, and writes them in the Sheet (columns x1–x10). It sends the <b>average of those 10 minutes</b>, so a kettle that ran for 3 minutes still shows. The watts get their own axis on the right.</p>`;
-  const noX = HV.hasX === false ? `<p class="hv-msg" style="color:var(--err)">⚠ Your Sheet has no columns x1–x10 yet: it is a copy made before 3 December 2026. Power lines need a new copy (Settings → step 1 to 3). Your old Sheet stays as it is.</p>` : '';
+  const noX = HV.hasX === false ? `<p class="hv-msg" style="color:var(--err)">⚠ Your Sheet has no columns x1–x10 yet: it is a copy made before 3 December 2026. Power lines need a new copy, then paste its two links again (Settings, steps 2 and 3). Your old Sheet stays as it is.</p>
+    <button class="hv-btn" onclick="hvOpenUrl(LOG_COPY)">Make my new copy</button><button class="hv-btn sec" onclick="hvOpenUrl(LOG_PC)">🖥️ Easier on a PC: open the guide</button><button class="hv-btn sec" id="hvPwSet">Settings: paste the new links</button>` : '';
   const list = keys.map(x => `<div class="hv-pwr"><span><b>${x}</b> · ${esc(used[x].n)}</span><button class="hv-btn sec" data-del="${x}">Remove</button></div>`).join('');
   box.innerHTML = head + noX + (list || '<p class="hint">No power lines yet.</p>') + `<p class="hint" id="hvPwS">🔎 Looking for switches that measure power…</p><div id="hvPwL"></div><div class="hv-msg" id="hvPwM"></div></div>`;
+  { const st = document.getElementById('hvPwSet'); if (st) st.onclick = async () => hvSetup(HV.kv || {}, await logFind(HV.h).catch(() => null)); }
   box.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { const x = b.dataset.del;
     try { await thRpc(HV.h, 'KVS.Delete', {key: 'pwr_' + x}); delete HV.xc[x]; delete HV.names[x]; HV.on[x] = false; hvPower(); hvShow(); }
     catch(e){ showToast('Could not remove: ' + esc(e.message)); } });
@@ -4319,7 +4321,7 @@ async function hvPower(){
   const taken = new Set(keys.map(x => used[x].u || used[x].c && hostOf(HV.ip) + used[x].c));
   const free = found.filter(f => !taken.has(f.u || hostOf(HV.ip) + f.c));
   s.textContent = !found.length ? 'No switches that measure power were found on this Wi-Fi (Tasmota with energy, Shelly PM / Plug).' : free.length ? 'Tap a switch to add its power line:' : 'All switches that measure power are added.';
-  if (HV.hasX === false) return;
+  if (HV.hasX === false){ s.hidden = true; return; }   // no x columns: only the new-copy buttons
   L.innerHTML = free.map((f, i) => `<button class="hv-btn sec" data-i="${i}">+ ${esc(f.n)} <span style="opacity:.7">· ${fmtW(f.w)}</span></button>`).join('');
   L.querySelectorAll('[data-i]').forEach(b => b.onclick = async () => { const f = free[+b.dataset.i], x = HV_X.find(k => !(HV.xc || {})[k]), m = document.getElementById('hvPwM');
     if (!x){ m.innerHTML = '<span style="color:var(--err)">All 10 columns are used. Remove one first.</span>'; return; }
