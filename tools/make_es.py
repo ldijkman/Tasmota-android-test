@@ -759,7 +759,7 @@ T = [
 ('. A new PC version: the <code>wget</code> line of step 4 again, then restart.', '. Nueva versión PC: otra vez la línea <code>wget</code> del paso 4 y reinicia.'),
 ('Is something else using port 8800? Add <code>', '¿Otro programa usa el puerto 8800? Añade <code>'),
 ('Not tested on a Pi yet: the PC version is tested on Linux Mint, which is Debian like Raspberry Pi OS. Tried it? Tell me in <a', 'Aún no probado en una Pi: la versión PC está probada en Linux Mint, que es Debian como Raspberry Pi OS. ¿Lo has probado? Cuéntamelo en <a'),
-('>🍓 Pi house server + Tailscale</a>', '>🍓 Pi servidor de casa + Tailscale</a>'),
+('<span class="pinew">Pi house server + Tailscale</span>', '<span class="pinew">Pi servidor de casa + Tailscale</span>'),
 ]
 
 

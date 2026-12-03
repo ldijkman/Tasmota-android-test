@@ -760,7 +760,7 @@ T = [
 ('. A new PC version: the <code>wget</code> line of step 4 again, then restart.', '. Nowa wersja PC: znowu linia <code>wget</code> z kroku 4, potem restart.'),
 ('Is something else using port 8800? Add <code>', 'Coś innego używa portu 8800? Dodaj <code>'),
 ('Not tested on a Pi yet: the PC version is tested on Linux Mint, which is Debian like Raspberry Pi OS. Tried it? Tell me in <a', 'Jeszcze nie testowane na Pi: wersja PC jest przetestowana na Linux Mint, który jak Raspberry Pi OS bazuje na Debianie. Próbowałeś? Napisz w <a'),
-('>🍓 Pi house server + Tailscale</a>', '>🍓 Pi serwer domowy + Tailscale</a>'),
+('<span class="pinew">Pi house server + Tailscale</span>', '<span class="pinew">Pi serwer domowy + Tailscale</span>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
