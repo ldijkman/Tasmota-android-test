@@ -620,6 +620,8 @@ T = [
 ('Is something else using port 8800? Add <code>', 'Le port 8800 est déjà pris ? Ajoutez <code>'),
 ('Not tested on a Pi yet: the PC version is tested on Linux Mint, which is Debian like Raspberry Pi OS. Tried it? Tell me in <a', 'Pas encore testé sur un Pi : la version PC est testée sur Linux Mint, basé sur Debian comme Raspberry Pi OS. Essayé ? Dites-le dans <a'),
 ('<span class="pinew">Pi house server + Tailscale</span>', '<span class="pinew">Pi serveur maison + Tailscale</span>'),
+('⚠️ <b>Important: switch off key expiry!</b><br>Tailscale asks every device to sign in again after <b>180 days</b>. The Pi can’t do that by itself, so it silently drops off and your switches can’t be reached from outside any more.<br><b>Once:</b> open the', '⚠️ <b>Important : désactivez l’expiration de la clé !</b><br>Tailscale demande à chaque appareil de se reconnecter après <b>180 jours</b>. Le Pi ne peut pas le faire seul : il décroche sans prévenir et vos interrupteurs ne sont plus joignables de l’extérieur.<br><b>Une fois :</b> ouvrez la'),
+('Works on your phone too.', 'Fonctionne aussi sur votre téléphone.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

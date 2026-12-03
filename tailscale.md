@@ -124,6 +124,11 @@ The route does not work until you approve it.
 
 On a phone the page is cramped. If you cannot find the ⋯ menu, turn the phone sideways or choose **Desktop site** in the browser menu.
 
+> [!CAUTION]
+> ### ⚠️ Important: switch off key expiry!
+> Tailscale asks every device to sign in again after **180 days**. The home device (Pi, PC, old phone) can't do that by itself, so it silently drops off and your switches can't be reached from outside any more.
+> **Once:** open the [Tailscale Machines page](https://login.tailscale.com/admin/machines) › the home device › **⋯** › **Disable key expiry**. Works on your phone too.
+
 ## Step 4: set up your phone
 
 1. Install **Tailscale** from [Google Play](https://play.google.com/store/apps/details?id=com.tailscale.ipn) and sign in with the **same account**.

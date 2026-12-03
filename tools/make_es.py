@@ -760,6 +760,8 @@ T = [
 ('Is something else using port 8800? Add <code>', '¿Otro programa usa el puerto 8800? Añade <code>'),
 ('Not tested on a Pi yet: the PC version is tested on Linux Mint, which is Debian like Raspberry Pi OS. Tried it? Tell me in <a', 'Aún no probado en una Pi: la versión PC está probada en Linux Mint, que es Debian como Raspberry Pi OS. ¿Lo has probado? Cuéntamelo en <a'),
 ('<span class="pinew">Pi house server + Tailscale</span>', '<span class="pinew">Pi servidor de casa + Tailscale</span>'),
+('⚠️ <b>Important: switch off key expiry!</b><br>Tailscale asks every device to sign in again after <b>180 days</b>. The Pi can’t do that by itself, so it silently drops off and your switches can’t be reached from outside any more.<br><b>Once:</b> open the', '⚠️ <b>Importante: ¡desactiva la caducidad de la clave!</b><br>Tailscale pide a cada dispositivo que vuelva a iniciar sesión tras <b>180 días</b>. La Pi no puede hacerlo sola, así que se desconecta sin avisar y tus interruptores dejan de estar accesibles desde fuera.<br><b>Una vez:</b> abre la'),
+('Works on your phone too.', 'Funciona también en el móvil.'),
 ]
 
 

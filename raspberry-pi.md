@@ -37,6 +37,11 @@ echo 'net.ipv4.ip_forward = 1' | sudo tee /etc/sysctl.d/99-tailscale.conf && sud
 sudo tailscale up --advertise-routes=192.168.1.0/24
 ```
 
+> [!CAUTION]
+> ### ⚠️ Important: switch off key expiry!
+> Tailscale asks every device to sign in again after **180 days**. The Pi can't do that by itself, so it silently drops off and your switches can't be reached from outside any more.
+> **Once:** open the [Tailscale Machines page](https://login.tailscale.com/admin/machines) › the Pi › **⋯** › **Disable key expiry**. Works on your phone too.
+
 ## 4. The house server
 The first time it asks for a PIN (4 to 8 digits) and shows a QR code. Scan it with your phone to try. Stop it with Ctrl+C.
 ```

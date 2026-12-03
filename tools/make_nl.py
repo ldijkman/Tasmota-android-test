@@ -782,6 +782,8 @@ T = [
 ('Is something else using port 8800? Add <code>', 'Gebruikt iets anders poort 8800? Voeg <code>'),
 ('Not tested on a Pi yet: the PC version is tested on Linux Mint, which is Debian like Raspberry Pi OS. Tried it? Tell me in <a', 'Nog niet getest op een Pi: de pc-versie is getest op Linux Mint, dat net als Raspberry Pi OS op Debian draait. Geprobeerd? Vertel het in <a'),
 ('<span class="pinew">Pi house server + Tailscale</span>', '<span class="pinew">Pi-huisserver + Tailscale</span>'),
+('⚠️ <b>Important: switch off key expiry!</b><br>Tailscale asks every device to sign in again after <b>180 days</b>. The Pi can’t do that by itself, so it silently drops off and your switches can’t be reached from outside any more.<br><b>Once:</b> open the', '⚠️ <b>Belangrijk: zet key expiry uit!</b><br>Tailscale vraagt elk apparaat om na <b>180 dagen</b> opnieuw in te loggen. Dat kan de Pi niet zelf, dus valt hij ongemerkt weg en zijn je schakelaars van buitenaf niet meer bereikbaar.<br><b>Eén keer:</b> open de'),
+('Works on your phone too.', 'Werkt ook op je telefoon.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
