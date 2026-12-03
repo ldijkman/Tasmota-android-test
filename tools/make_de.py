@@ -574,6 +574,7 @@ T = [
 ('📱 Open on phone: the QR codes for home and for Tailscale, in the app window on the PC.', '📱 Open on phone: die QR-Codes für zu Hause und für Tailscale, im App-Fenster auf dem PC.'),
 ('<li>📲 <b>Its own app icon</b> (PC 1.6): on iPhone and iPad tap Share › Add to Home Screen, and it opens full screen. Android Chrome: ⋮ › Add to Home screen; for a real full-screen app first open <code>chrome://flags</code>, add the address under "Insecure origins treated as secure", and then ⋮ › Install app.</li>', '<li>📲 <b>Ein eigenes App-Symbol</b> (PC 1.6): auf iPhone und iPad Teilen › Zum Home-Bildschirm, dann öffnet es im Vollbild. Android Chrome: ⋮ › Zum Startbildschirm hinzufügen; für eine echte Vollbild-App zuerst <code>chrome://flags</code> öffnen, die Adresse bei "Insecure origins treated as secure" eintragen, dann ⋮ › App installieren.</li>'),
 ('<b>New: Shelly and Tasmota on iPhone and iPad, explained</b>', '<b>Neu: Shelly und Tasmota auf iPhone und iPad, erklärt</b>'),
+('<b>New: power lines, what to update, and the house server on iPhone and Android</b>', '<b>Neu: Leistungslinien, was zu aktualisieren ist, und der Hausserver auf iPhone und Android</b>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

@@ -575,6 +575,7 @@ T = [
 ('📱 Open on phone: the QR codes for home and for Tailscale, in the app window on the PC.', '📱 Open on phone : les QR codes pour la maison et pour Tailscale, dans la fenêtre de l’appli sur le PC.'),
 ('<li>📲 <b>Its own app icon</b> (PC 1.6): on iPhone and iPad tap Share › Add to Home Screen, and it opens full screen. Android Chrome: ⋮ › Add to Home screen; for a real full-screen app first open <code>chrome://flags</code>, add the address under "Insecure origins treated as secure", and then ⋮ › Install app.</li>', '<li>📲 <b>Sa propre icône d\'appli</b> (PC 1.6) : sur iPhone et iPad, touchez Partager › Sur l\'écran d\'accueil, et elle s\'ouvre en plein écran. Android Chrome : ⋮ › Ajouter à l\'écran d\'accueil ; pour une vraie appli plein écran, ouvrez d\'abord <code>chrome://flags</code>, ajoutez l\'adresse sous "Insecure origins treated as secure", puis ⋮ › Installer l\'appli.</li>'),
 ('<b>New: Shelly and Tasmota on iPhone and iPad, explained</b>', '<b>Nouveau : Shelly et Tasmota sur iPhone et iPad, expliqué</b>'),
+('<b>New: power lines, what to update, and the house server on iPhone and Android</b>', '<b>Nouveau : courbes de puissance, quoi mettre à jour, et le serveur maison sur iPhone et Android</b>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

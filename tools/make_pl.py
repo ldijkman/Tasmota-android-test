@@ -716,6 +716,7 @@ T = [
 ('📱 Open on phone: the QR codes for home and for Tailscale, in the app window on the PC.', '📱 Open on phone: kody QR dla domu i dla Tailscale, w oknie aplikacji na PC.'),
 ('<li>📲 <b>Its own app icon</b> (PC 1.6): on iPhone and iPad tap Share › Add to Home Screen, and it opens full screen. Android Chrome: ⋮ › Add to Home screen; for a real full-screen app first open <code>chrome://flags</code>, add the address under "Insecure origins treated as secure", and then ⋮ › Install app.</li>', '<li>📲 <b>Własna ikona aplikacji</b> (PC 1.6): na iPhonie i iPadzie stuknij Udostępnij › Do ekranu początkowego, a otworzy się na pełnym ekranie. Android Chrome: ⋮ › Dodaj do ekranu głównego; dla prawdziwej aplikacji na pełnym ekranie najpierw otwórz <code>chrome://flags</code>, dodaj adres w "Insecure origins treated as secure", a potem ⋮ › Zainstaluj aplikację.</li>'),
 ('<b>New: Shelly and Tasmota on iPhone and iPad, explained</b>', '<b>Nowość: Shelly i Tasmota na iPhonie i iPadzie, wyjaśnione</b>'),
+('<b>New: power lines, what to update, and the house server on iPhone and Android</b>', '<b>Nowość: linie mocy, co zaktualizować i serwer domowy na iPhonie i Androidzie</b>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

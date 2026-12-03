@@ -715,6 +715,7 @@ T = [
 ('📱 Open on phone: the QR codes for home and for Tailscale, in the app window on the PC.', '📱 Open on phone: los códigos QR para casa y para Tailscale, en la ventana de la app en el PC.'),
 ('<li>📲 <b>Its own app icon</b> (PC 1.6): on iPhone and iPad tap Share › Add to Home Screen, and it opens full screen. Android Chrome: ⋮ › Add to Home screen; for a real full-screen app first open <code>chrome://flags</code>, add the address under "Insecure origins treated as secure", and then ⋮ › Install app.</li>', '<li>📲 <b>Su propio icono de app</b> (PC 1.6): en iPhone y iPad toca Compartir › Añadir a pantalla de inicio, y se abre a pantalla completa. Android Chrome: ⋮ › Añadir a pantalla de inicio; para una app real a pantalla completa, abre primero <code>chrome://flags</code>, añade la dirección en "Insecure origins treated as secure" y luego ⋮ › Instalar app.</li>'),
 ('<b>New: Shelly and Tasmota on iPhone and iPad, explained</b>', '<b>Nuevo: Shelly y Tasmota en iPhone y iPad, explicado</b>'),
+('<b>New: power lines, what to update, and the house server on iPhone and Android</b>', '<b>Nuevo: líneas de potencia, qué actualizar y el servidor de casa en iPhone y Android</b>'),
 ]
 
 
