@@ -233,7 +233,7 @@ dialog button{background:none;border:1.5px solid #3a4a70;color:#fff;border-radiu
 .pcv .pcv-links{font-size:1.5rem;line-height:1.6}.pcv-links a[href$="README.md"]{color:#3ddc84!important}
 .pcv-links{text-align:center;font-weight:700}.pcv-shot{max-width:300px}.pcv-shots{max-width:900px}.pcv-shots figure.pcv-slide{width:min(820px,90%)}.pcv-shots .pcv-slide img{width:100%;height:auto;border-radius:12px;border:1.5px solid var(--line)}.pcv-shots figcaption{font-size:.9rem;color:var(--muted);margin-top:6px;text-align:center}.pcv-tested{max-width:680px;margin:16px auto 0;text-align:center;color:#3ddc84;font-weight:700}
 .aibox .aigo,.aiask{display:inline-block;margin:6px 6px 0 0;}.aigo{padding:9px 14px;border-radius:12px;border:1.5px solid #3ddc84;color:#3ddc84!important;font-weight:700;text-decoration:none}.aigo:active{background:#3ddc8422}.aiask{padding:10px 16px;border-radius:12px;border:1.5px solid #3ddc84;background:transparent;color:#3ddc84;font:inherit;font-weight:700;cursor:pointer}.aiask:active{background:#3ddc8422}.aihint{font-size:.82rem;color:var(--muted)}
-.tth{max-width:680px;margin:0 auto;line-height:1.55}.tth p{margin:0 0 12px}.tth ul{padding-left:20px}.tth li{margin:4px 0}.tth-code{background:#0b1220;border:1.5px solid var(--line);border-radius:12px;padding:12px;font-size:.8rem;line-height:1.5;white-space:pre-wrap;word-break:break-all;color:#cfe6ff}.tth-copy{text-align:center}.tth-note{color:var(--muted);font-size:.9rem}#tasmota-thermostat{scroll-margin-top:90px}
+.tth{max-width:680px;margin:0 auto;line-height:1.55}.tth p{margin:0 0 12px}.tth ul{padding-left:20px}.tth li{margin:4px 0}.tth-code{background:#0b1220;border:1.5px solid var(--line);border-radius:12px;padding:12px;font-size:.8rem;line-height:1.5;white-space:pre-wrap;word-break:break-all;color:#cfe6ff}.tth-copy{text-align:center}.tth-note{color:var(--muted);font-size:.9rem}#tasmota-thermostat{scroll-margin-top:90px}.tth-sens{display:flex;flex-wrap:wrap;gap:8px}.tth-sens button{padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.tth-sens button.on{border-color:var(--amber);color:var(--amber)}.tth-w{color:var(--muted);font-size:.92rem}
 #fmList,#menuPanel,#dmPan{overflow-x:hidden}.pcnew{color:#ff4d4d!important;font-weight:700;transform-origin:left center;animation:pcbeat 1.3s ease-in-out infinite}@keyframes pcbeat{0%,40%,100%{transform:scale(1)}10%,30%{transform:scale(1.09)}20%{transform:scale(1.02)}}.kitnew{color:#ffb020!important;font-weight:700;transform-origin:left center;animation:pcbeat 1.3s ease-in-out infinite .65s}@media (prefers-reduced-motion:reduce){.pcnew,.kitnew{animation:none}}
 .nerd-shot{margin:18px auto 0;max-width:620px}.nerd-shot img{width:100%;height:auto;border-radius:14px;border:1.5px solid var(--line)}.nerd-shot figcaption{text-align:center;margin-top:8px;font-size:.9rem;color:var(--muted,#aab)}
 .strip img{border-radius:22px;border:1.5px solid var(--line)}
@@ -1480,8 +1480,14 @@ plan();</code></pre>
     <figure class="nerd-shot lc-shot"><img src="../img/addon-log-columns.jpg" alt="Dieselbe Tabelle als Tabellenblatt." loading="lazy" width="1460" height="372"><figcaption>Dieselbe Tabelle als Tabellenblatt.</figcaption></figure>
     <h3 class="ao-head" id="tasmota-thermostat">🔥 Neues Nerd-Thema: ein Thermostat in Tasmota selbst, mit Rules</h3>
     <div class="tth">
-      <p>Ein Tasmota-Schalter mit einem DS18B20 kann selbst das Thermostat sein. Kein Skript, keine App, keine Cloud: ein paar Zeilen in seiner <b>Console</b>, und er arbeitet weiter, auch wenn WLAN oder Handy aus sind.</p>
-      <p><b>Hardware:</b> zum Beispiel ein Sonoff TH Origin oder THR320 mit seinem DS18B20-Fühler, oder jeder ESP8266 / ESP32 mit Relais und DS18B20. Das Standard-Tasmota hat Rules.</p>
+      <p>Ein Tasmota-Schalter mit einem Temperatursensor kann selbst das Thermostat sein. Kein Skript, keine App, keine Cloud: ein paar Zeilen in seiner <b>Console</b>, und er arbeitet weiter, auch wenn WLAN oder Handy aus sind.</p>
+      <p><b>Hardware:</b> zum Beispiel ein Sonoff TH Origin oder THR320 mit seinem DS18B20-Fühler, oder jeder ESP8266 / ESP32 mit Relais und DS18B20, DHT22, BME280 oder NTC. Das Standard-Tasmota hat Rules.</p>
+      <p><b>Dein Sensor:</b></p>
+      <p class="tth-sens"><button type="button" class="on" data-k="DS18B20">DS18B20</button><button type="button" data-k="AM2301">DHT22</button><button type="button" data-k="BME280">BME280</button><button type="button" data-k="ANALOG">NTC</button></p>
+      <p class="tth-w" data-k="DS18B20">Wasserdichter Fühler am Kabel. Configure Module: der Datenpin als <b>DS18x20</b>, mit 4,7 kΩ von Daten nach 3,3 V (ein Sonoff TH hat ihn schon).</p>
+      <p class="tth-w" data-k="AM2301" hidden>Temperatur und Luftfeuchte. Configure Module: der Datenpin als <b>AM2301</b> (Tasmotas Name für den DHT22).</p>
+      <p class="tth-w" data-k="BME280" hidden>Temperatur, Luftfeuchte und Luftdruck, über I2C. Configure Module: zwei Pins als <b>I2C SCL</b> und <b>I2C SDA</b>. Das Shelly Add-on kann das nicht, Tasmota schon.</p>
+      <p class="tth-w" data-k="ANALOG" hidden>Ein 10-kΩ-NTC am Analog-Pin (ESP8266: A0, ESP32: GPIO32–39). Configure Module: <b>ADC Temperature</b>. Tippe <code>Status 10</code> in die Console: steht dort <code>Temperature1</code>, nimm <code>ANALOG#Temperature1</code> in der Rule.</p>
       <p><b>In die Console einfügen</b> (Tasmota-Webseite › Tools › Console), Zeile für Zeile:</p>
       <pre class="tth-code" id="tthCode">Backlog TelePeriod 60; PowerOnState 0; Mem1 20.7; Mem2 21.3
 Rule1 ON Tele-DS18B20#Temperature&lt;%mem1% DO Power1 1 ENDON ON Tele-DS18B20#Temperature&gt;%mem2% DO Power1 0 ENDON ON Tele-DS18B20#Temperature DO RuleTimer1 180 ENDON ON System#Boot DO RuleTimer1 180 ENDON ON Rules#Timer=1 DO Power1 0 ENDON
@@ -1493,6 +1499,7 @@ Rule1 1</pre>
         <li><b>Sicherheit:</b> 3 Minuten keine Temperatur (Fühler kaputt oder lose)? Dann geht die Heizung aus. Nach einem Stromausfall startet er aus (<b>PowerOnState 0</b>).</li>
         <li>Andere Temperatur: <code>Backlog Mem1 19.7; Mem2 20.3</code>. Im Schalter gespeichert, auch nach einem Neustart.</li>
         <li>Mehr als ein DS18B20? Nimm den Namen von der Hauptseite, zum Beispiel <code>DS18B20-1#Temperature</code>.</li>
+        <li>Name unsicher? Tippe <code>Status 10</code> in die Console: der Name vor <code>Temperature</code> ist der richtige.</li>
       </ul>
       <p class="tth-note">Von mir noch nicht getestet: meine Thermostate sind Shellys. Ausprobiert? Erzähl es in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a>. Mehr in der <a href="https://tasmota.github.io/docs/Rules/" target="_blank" rel="noopener">Tasmota-Rules-Doku</a>.</p>
     </div>
@@ -1794,7 +1801,7 @@ Rule1 1</pre>
   <li>🌡️ 30 euro thermostat in amber with a heartbeat in all menus.</li>
   <li>📺 My YouTube channel in all menus, under Facebook.</li>
   <li>🎬 New video: power lines, what to update, and the house server on iPhone and Android.</li>
-  <li>🔥 Nerd stuff: a thermostat in Tasmota itself, with Rules (<a href="#tasmota-thermostat" onclick="this.closest('dialog').close()">read</a>).</li>
+  <li>🔥 Nerd stuff: a thermostat in Tasmota itself, with Rules, for a DS18B20, DHT22, BME280 or NTC (<a href="#tasmota-thermostat" onclick="this.closest('dialog').close()">read</a>).</li>
   <li>📰 This list: Latest website changes.</li>
   <li>🤖 AI guide: Claude, ChatGPT and Grok (Perplexity removed).</li></ul>
   <h4>2 December</h4>
@@ -1936,7 +1943,11 @@ const pSh = document.getElementById('pShare');
 const vSlug = b => 'video-' + b.dataset.v.replace(/^.*\//, '').replace(/\.mp4$/, '');
 const vLink = b => location.origin + location.pathname + '#' + vSlug(b);
 const vName = b => ((b.querySelector('b') || {}).textContent || '').trim();
-{ const tb = document.getElementById('tthCopy'); if (tb) tb.dataset.p = document.getElementById('tthCode').textContent; }
+{ const tb = document.getElementById('tthCopy'), tc = document.getElementById('tthCode');
+  if (tb && tc){ const base = tc.textContent, set = k => { tc.textContent = base.split('DS18B20').join(k); tb.dataset.p = tc.textContent;
+      document.querySelectorAll('.tth-sens button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+      document.querySelectorAll('.tth-w').forEach(w => w.hidden = w.dataset.k !== k); };
+    document.querySelectorAll('.tth-sens button').forEach(b => b.onclick = () => set(b.dataset.k)); set('DS18B20'); } }
 document.querySelectorAll('.aiask').forEach(b => b.onclick = async () => {
   try { await navigator.clipboard.writeText(b.dataset.p); toast(b.dataset.msg || '✓ Copied. Paste it in your AI chat.'); }
   catch(e){ prompt('Copy this and paste it in your AI chat:', b.dataset.p); } });

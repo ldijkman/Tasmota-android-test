@@ -722,8 +722,8 @@ T = [
 ('>📋 Copy the question</button>', '>📋 Skopiuj pytanie</button>'),
 ('style="color:#3ddc84">Latest website changes</a>', 'style="color:#3ddc84">Ostatnie zmiany na stronie</a>'),
 ('🔥 New nerd item: a thermostat in Tasmota itself, with Rules', '🔥 Nowy temat dla nerdów: termostat w samym Tasmocie, z Rules'),
-('A Tasmota switch with a DS18B20 can be its own thermostat. No script, no app, no cloud: a few lines in its <b>Console</b>, and it keeps working when the Wi-Fi or your phone is off.', 'Przełącznik z Tasmotą i DS18B20 może sam być termostatem. Bez skryptu, bez aplikacji, bez chmury: kilka linii w jego <b>Console</b> i działa dalej, gdy Wi-Fi lub telefon są wyłączone.'),
-('<b>Hardware:</b> for example a Sonoff TH Origin or THR320 with its DS18B20 probe, or any ESP8266 / ESP32 with a relay and a DS18B20. The standard Tasmota build has Rules.', '<b>Sprzęt:</b> na przykład Sonoff TH Origin lub THR320 z sondą DS18B20, albo dowolny ESP8266 / ESP32 z przekaźnikiem i DS18B20. Standardowa Tasmota ma Rules.'),
+('A Tasmota switch with a temperature sensor can be its own thermostat. No script, no app, no cloud: a few lines in its <b>Console</b>, and it keeps working when the Wi-Fi or your phone is off.', 'Przełącznik z Tasmotą i czujnikiem temperatury może sam być termostatem. Bez skryptu, bez aplikacji, bez chmury: kilka linii w jego <b>Console</b> i działa dalej, gdy Wi-Fi lub telefon są wyłączone.'),
+('<b>Hardware:</b> for example a Sonoff TH Origin or THR320 with its DS18B20 probe, or any ESP8266 / ESP32 with a relay and a DS18B20, DHT22, BME280 or NTC. The standard Tasmota build has Rules.', '<b>Sprzęt:</b> na przykład Sonoff TH Origin lub THR320 z sondą DS18B20, albo dowolny ESP8266 / ESP32 z przekaźnikiem i DS18B20, DHT22, BME280 lub NTC. Standardowa Tasmota ma Rules.'),
 ('<b>Paste in the Console</b> (Tasmota web page › Tools › Console), line by line:', '<b>Wklej w Console</b> (strona Tasmoty › Tools › Console), linia po linii:'),
 ('>📋 Copy the lines</button>', '>📋 Skopiuj linie</button>'),
 ('<b>Mem1</b> = switch on below (20.7 °C), <b>Mem2</b> = switch off above (21.3 °C): about 21 °C with a margin, so it does not click on and off all the time.', '<b>Mem1</b> = włącz poniżej (20,7 °C), <b>Mem2</b> = wyłącz powyżej (21,3 °C): około 21 °C z marginesem, żeby nie klikał ciągle.'),
@@ -734,6 +734,12 @@ T = [
 ('More than one DS18B20? Use the name from the main page, for example <code>', 'Więcej niż jeden DS18B20? Użyj nazwy ze strony głównej, na przykład <code>'),
 ('Not tested by me yet: my thermostats are Shellys. Tried it? Tell me in <a', 'Jeszcze nie testowałem: moje termostaty to Shelly. Próbowałeś? Napisz w <a'),
 ('. More in the <a href="https://tasmota.github.io/docs/Rules/" target="_blank" rel="noopener">Tasmota Rules docs</a>.', '. Więcej w <a href="https://tasmota.github.io/docs/Rules/" target="_blank" rel="noopener">dokumentacji Tasmota Rules</a>.'),
+('Waterproof probe on a cable. Configure Module: the data pin as <b>DS18x20</b>, with a 4.7 kΩ resistor from data to 3.3 V (a Sonoff TH has it built in).', 'Wodoodporna sonda na kablu. Configure Module: pin danych jako <b>DS18x20</b>, z rezystorem 4,7 kΩ od danych do 3,3 V (Sonoff TH ma go wbudowany).'),
+('Temperature and humidity. Configure Module: the data pin as <b>AM2301</b> (Tasmota’s name for the DHT22).', 'Temperatura i wilgotność. Configure Module: pin danych jako <b>AM2301</b> (nazwa DHT22 w Tasmocie).'),
+('Temperature, humidity and air pressure, on I2C. Configure Module: two pins as <b>I2C SCL</b> and <b>I2C SDA</b>. The Shelly Add-on can’t do this one, Tasmota can.', 'Temperatura, wilgotność i ciśnienie, przez I2C. Configure Module: dwa piny jako <b>I2C SCL</b> i <b>I2C SDA</b>. Shelly Add-on tego nie potrafi, Tasmota tak.'),
+('A 10 kΩ NTC on the analog pin (ESP8266: A0, ESP32: GPIO32–39). Configure Module: <b>ADC Temperature</b>. Type <code>Status 10</code> in the Console: if it shows <code>Temperature1</code>, use <code>ANALOG#Temperature1</code> in the rule.', 'NTC 10 kΩ na pinie analogowym (ESP8266: A0, ESP32: GPIO32–39). Configure Module: <b>ADC Temperature</b>. Wpisz <code>Status 10</code> w Console: jeśli widać <code>Temperature1</code>, użyj w regule <code>ANALOG#Temperature1</code>.'),
+('<p><b>Your sensor:</b></p>', '<p><b>Twój czujnik:</b></p>'),
+('Not sure of the name? Type <code>Status 10</code> in the Console: the name before <code>Temperature</code> is the one to use.', 'Nie znasz nazwy? Wpisz <code>Status 10</code> w Console: nazwa przed <code>Temperature</code> jest właściwa.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
