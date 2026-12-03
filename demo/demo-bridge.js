@@ -465,7 +465,8 @@
       '<a href="../#webchanges" style="color:#3ddc84">📰 Latest website changes</a>' +
       '<a href="#" onclick="event.preventDefault();document.getElementById(\'dmPan\').hidden=true;demoWhy()">💜 Why free?</a>' +
       '<a href="https://m.facebook.com/luberth.dijkman/" target="_blank" rel="noopener"><img src="../img/facebook.png" alt="Facebook" width="20" height="20" style="vertical-align:-4px;margin-right:8px;border-radius:50%">Lubèrth</a>' +
-      '<a href="https://youtube.com/@luberthdijkman" target="_blank" rel="noopener"><img src="../img/youtube.png" alt="" width="20" height="20" style="vertical-align:-4px;margin-right:8px">YouTube</a></nav>');
+      '<a href="https://youtube.com/@luberthdijkman" target="_blank" rel="noopener"><img src="../img/youtube.png" alt="" width="20" height="20" style="vertical-align:-4px;margin-right:8px">YouTube</a>' +
+      '<a href="https://t.me/Tasmota_Shelly" target="_blank" rel="noopener"><img src="../img/telegram.png" alt="" width="20" height="20" style="vertical-align:-4px;margin-right:8px">Telegram group</a></nav>');
     { const b = document.getElementById('dmBtn'), pn = document.getElementById('dmPan');
       b.onclick = e => { e.stopPropagation(); pn.hidden = !pn.hidden; b.setAttribute('aria-expanded', String(!pn.hidden)); };
       document.addEventListener('click', e => { if (!pn.hidden && !pn.contains(e.target)){ pn.hidden = true; b.setAttribute('aria-expanded', 'false'); } });

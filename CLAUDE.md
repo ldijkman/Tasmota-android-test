@@ -19,7 +19,7 @@ Read this first in every new chat. It is the handover from earlier chats with Cl
 - **Blur private data in published screenshots**: IP addresses, Wi-Fi names, MACs, hostnames, email addresses, the middle of Google form and sheet links, and "storage used" bars.
 - **Never commit secrets.** The signing key and password were shredded; never bring them back.
 - No GitHub traffic stats. No YouTube embeds: videos play from the website itself.
-- Don't draw other companies' logos. The Facebook and YouTube icons in the menus are the official ones Lubèrth supplied (`site/img/facebook.png`, `site/img/youtube.png`).
+- Don't draw other companies' logos. The Facebook, YouTube and Telegram icons in the menus are the official ones Lubèrth supplied (`site/img/facebook.png`, `youtube.png`, `telegram.png`).
 
 ## Repo layout
 
@@ -115,7 +115,7 @@ The app compares build numbers, so 27.10 counts as newer than 27.9.
   - PC guide `#menuPanel` (top right, under the share circle)
   - live demo `#dmPan` (floating, bottom left)
 
-  Last items: 💜 Why free?, the Facebook icon + "Lubèrth" (https://m.facebook.com/luberth.dijkman/), and the YouTube icon + "YouTube" (https://youtube.com/@luberthdijkman). Menus must fit the screen and scroll (`max-height: calc(100dvh - …)`).
+  Last items: 💜 Why free?, the Facebook icon + "Lubèrth" (https://m.facebook.com/luberth.dijkman/), the YouTube icon + "YouTube" (https://youtube.com/@luberthdijkman), and the Telegram icon + "Telegram group" (https://t.me/Tasmota_Shelly). Menus must fit the screen and scroll (`max-height: calc(100dvh - …)`).
 - **Why free?**: each page has its own pop-up (website `#why`, PC guide `#why`, demo `demoWhy()`). `…/#why` opens it on the website. Donations: PayPal https://paypal.me/ldijkman, text "☕ I like coffee" (not "Buy me a coffee"). In the footer and the FAQ it's only a ☕ cup.
 - **Comments**: section `#cmt` on the website, its own Google Form + published CSV (`const CMT` in `site/index.html`); comments show after Lubèrth checks them.
 - **Hall of Fame**: https://github.com/ldijkman/Tasmota-android-test/discussions/3 (people who got the chart working). Discussions and Issues are linked in the menus.
