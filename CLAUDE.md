@@ -34,7 +34,7 @@ Read this first in every new chat. It is the handover from earlier chats with Cl
 - `demo/*.mp4`: the videos (copied to the site root on deploy).
 - `site/shelly-temperature-log.js`: the Shelly log script (sends a row to Google every 10 minutes on round times). `site/shelly-thermostat-example.js`: the thermostat script.
 - `tools/`:
-  - `make_{nl,de,fr,pl,es,uk}.py` build the language pages from `site/index.html` (`uk` = Ukrainian, since 3 Dec 2026; flag 🇺🇦 last in the `.lang` row).
+  - `make_{nl,de,fr,pl,es,uk}.py` build the language pages from `site/index.html` (`uk` = Ukrainian, since 3 Dec 2026; flag 🇺🇦 first in the `.lang` row).
   - `make_thermo.py` builds `assets/thermostat-script.js` (`window.SH_THERMO_CODE`, `window.SH_LOG_CODE`).
   - `make_jscode.py` colours the code boxes on the website.
 
