@@ -580,6 +580,19 @@ T = [
 ('Opens your AI chat with the question already in it. The AI reads the guide and helps you step by step.', 'Ouvre votre chat IA avec la question déjà dedans. L’IA lit le guide et vous aide pas à pas.'),
 ('>📋 Copy the question</button>', '>📋 Copier la question</button>'),
 ('style="color:#3ddc84">Latest website changes</a>', 'style="color:#3ddc84">Dernières modifications du site</a>'),
+('🔥 New nerd item: a thermostat in Tasmota itself, with Rules', '🔥 Nouveau sujet geek : un thermostat dans Tasmota lui-même, avec des Rules'),
+('A Tasmota switch with a DS18B20 can be its own thermostat. No script, no app, no cloud: a few lines in its <b>Console</b>, and it keeps working when the Wi-Fi or your phone is off.', 'Un interrupteur Tasmota avec un DS18B20 peut être son propre thermostat. Pas de script, pas d’appli, pas de cloud : quelques lignes dans sa <b>Console</b>, et il continue de fonctionner quand le Wi-Fi ou votre téléphone est éteint.'),
+('<b>Hardware:</b> for example a Sonoff TH Origin or THR320 with its DS18B20 probe, or any ESP8266 / ESP32 with a relay and a DS18B20. The standard Tasmota build has Rules.', '<b>Matériel :</b> par exemple un Sonoff TH Origin ou THR320 avec sa sonde DS18B20, ou n’importe quel ESP8266 / ESP32 avec un relais et un DS18B20. Le Tasmota standard contient les Rules.'),
+('<b>Paste in the Console</b> (Tasmota web page › Tools › Console), line by line:', '<b>Collez dans la Console</b> (page web Tasmota › Tools › Console), ligne par ligne :'),
+('>📋 Copy the lines</button>', '>📋 Copier les lignes</button>'),
+('<b>Mem1</b> = switch on below (20.7 °C), <b>Mem2</b> = switch off above (21.3 °C): about 21 °C with a margin, so it does not click on and off all the time.', '<b>Mem1</b> = marche en dessous de (20,7 °C), <b>Mem2</b> = arrêt au-dessus de (21,3 °C) : environ 21 °C avec une marge, pour qu’il ne claque pas sans arrêt.'),
+('It checks once a minute (<b>TelePeriod 60</b>).', 'Il vérifie une fois par minute (<b>TelePeriod 60</b>).'),
+('<b>Safety:</b> no temperature for 3 minutes (sensor broken or loose)? Then the heating goes off. After a power cut it starts off (<b>PowerOnState 0</b>).', '<b>Sécurité :</b> pas de température pendant 3 minutes (sonde cassée ou débranchée) ? Le chauffage s’arrête. Après une coupure de courant, il démarre éteint (<b>PowerOnState 0</b>).'),
+('Another temperature: <code>', 'Autre température : <code>'),
+('</code>. Stored in the switch, also after a restart.', '</code>. Enregistré dans l’interrupteur, même après un redémarrage.'),
+('More than one DS18B20? Use the name from the main page, for example <code>', 'Plus d’un DS18B20 ? Utilisez le nom de la page principale, par exemple <code>'),
+('Not tested by me yet: my thermostats are Shellys. Tried it? Tell me in <a', 'Pas encore testé par moi : mes thermostats sont des Shelly. Essayé ? Dites-le dans <a'),
+('. More in the <a href="https://tasmota.github.io/docs/Rules/" target="_blank" rel="noopener">Tasmota Rules docs</a>.', '. Plus dans la <a href="https://tasmota.github.io/docs/Rules/" target="_blank" rel="noopener">doc Tasmota Rules</a>.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

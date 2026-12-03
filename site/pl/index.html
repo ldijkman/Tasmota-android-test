@@ -233,6 +233,7 @@ dialog button{background:none;border:1.5px solid #3a4a70;color:#fff;border-radiu
 .pcv .pcv-links{font-size:1.5rem;line-height:1.6}.pcv-links a[href$="README.md"]{color:#3ddc84!important}
 .pcv-links{text-align:center;font-weight:700}.pcv-shot{max-width:300px}.pcv-shots{max-width:900px}.pcv-shots figure.pcv-slide{width:min(820px,90%)}.pcv-shots .pcv-slide img{width:100%;height:auto;border-radius:12px;border:1.5px solid var(--line)}.pcv-shots figcaption{font-size:.9rem;color:var(--muted);margin-top:6px;text-align:center}.pcv-tested{max-width:680px;margin:16px auto 0;text-align:center;color:#3ddc84;font-weight:700}
 .aibox .aigo,.aiask{display:inline-block;margin:6px 6px 0 0;}.aigo{padding:9px 14px;border-radius:12px;border:1.5px solid #3ddc84;color:#3ddc84!important;font-weight:700;text-decoration:none}.aigo:active{background:#3ddc8422}.aiask{padding:10px 16px;border-radius:12px;border:1.5px solid #3ddc84;background:transparent;color:#3ddc84;font:inherit;font-weight:700;cursor:pointer}.aiask:active{background:#3ddc8422}.aihint{font-size:.82rem;color:var(--muted)}
+.tth{max-width:680px;margin:0 auto;line-height:1.55}.tth p{margin:0 0 12px}.tth ul{padding-left:20px}.tth li{margin:4px 0}.tth-code{background:#0b1220;border:1.5px solid var(--line);border-radius:12px;padding:12px;font-size:.8rem;line-height:1.5;white-space:pre-wrap;word-break:break-all;color:#cfe6ff}.tth-copy{text-align:center}.tth-note{color:var(--muted);font-size:.9rem}#tasmota-thermostat{scroll-margin-top:90px}
 #fmList,#menuPanel,#dmPan{overflow-x:hidden}.pcnew{color:#ff4d4d!important;font-weight:700;transform-origin:left center;animation:pcbeat 1.3s ease-in-out infinite}@keyframes pcbeat{0%,40%,100%{transform:scale(1)}10%,30%{transform:scale(1.09)}20%{transform:scale(1.02)}}.kitnew{color:#ffb020!important;font-weight:700;transform-origin:left center;animation:pcbeat 1.3s ease-in-out infinite .65s}@media (prefers-reduced-motion:reduce){.pcnew,.kitnew{animation:none}}
 .nerd-shot{margin:18px auto 0;max-width:620px}.nerd-shot img{width:100%;height:auto;border-radius:14px;border:1.5px solid var(--line)}.nerd-shot figcaption{text-align:center;margin-top:8px;font-size:.9rem;color:var(--muted,#aab)}
 .strip img{border-radius:22px;border:1.5px solid var(--line)}
@@ -1477,6 +1478,24 @@ plan();</code></pre>
         </table></div>
     <p class="lc-dl"><a href="/Tasmota-android-test/shelly-addon-log-columns.csv" download>⬇️ Pobierz jako CSV</a> (otwiera się w Excelu, LibreOffice lub Arkuszach Google)</p>
     <figure class="nerd-shot lc-shot"><img src="../img/addon-log-columns.jpg" alt="Ta sama tabela jako arkusz." loading="lazy" width="1460" height="372"><figcaption>Ta sama tabela jako arkusz.</figcaption></figure>
+    <h3 class="ao-head" id="tasmota-thermostat">🔥 Nowy temat dla nerdów: termostat w samym Tasmocie, z Rules</h3>
+    <div class="tth">
+      <p>Przełącznik z Tasmotą i DS18B20 może sam być termostatem. Bez skryptu, bez aplikacji, bez chmury: kilka linii w jego <b>Console</b> i działa dalej, gdy Wi-Fi lub telefon są wyłączone.</p>
+      <p><b>Sprzęt:</b> na przykład Sonoff TH Origin lub THR320 z sondą DS18B20, albo dowolny ESP8266 / ESP32 z przekaźnikiem i DS18B20. Standardowa Tasmota ma Rules.</p>
+      <p><b>Wklej w Console</b> (strona Tasmoty › Tools › Console), linia po linii:</p>
+      <pre class="tth-code" id="tthCode">Backlog TelePeriod 60; PowerOnState 0; Mem1 20.7; Mem2 21.3
+Rule1 ON Tele-DS18B20#Temperature&lt;%mem1% DO Power1 1 ENDON ON Tele-DS18B20#Temperature&gt;%mem2% DO Power1 0 ENDON ON Tele-DS18B20#Temperature DO RuleTimer1 180 ENDON ON System#Boot DO RuleTimer1 180 ENDON ON Rules#Timer=1 DO Power1 0 ENDON
+Rule1 1</pre>
+      <p class="tth-copy"><button type="button" class="aiask" id="tthCopy" data-msg="✓ Copied. Paste it in the Tasmota Console.">📋 Skopiuj linie</button></p>
+      <ul>
+        <li><b>Mem1</b> = włącz poniżej (20,7 °C), <b>Mem2</b> = wyłącz powyżej (21,3 °C): około 21 °C z marginesem, żeby nie klikał ciągle.</li>
+        <li>Sprawdza raz na minutę (<b>TelePeriod 60</b>).</li>
+        <li><b>Bezpieczeństwo:</b> brak temperatury przez 3 minuty (sonda uszkodzona lub luźna)? Ogrzewanie się wyłącza. Po zaniku prądu startuje wyłączony (<b>PowerOnState 0</b>).</li>
+        <li>Inna temperatura: <code>Backlog Mem1 19.7; Mem2 20.3</code>. Zapisane w przełączniku, także po restarcie.</li>
+        <li>Więcej niż jeden DS18B20? Użyj nazwy ze strony głównej, na przykład <code>DS18B20-1#Temperature</code>.</li>
+      </ul>
+      <p class="tth-note">Jeszcze nie testowałem: moje termostaty to Shelly. Próbowałeś? Napisz w <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a>. Więcej w <a href="https://tasmota.github.io/docs/Rules/" target="_blank" rel="noopener">dokumentacji Tasmota Rules</a>.</p>
+    </div>
     <h3 class="ao-head" id="pc-version">🖥️ Nowy temat dla nerdów: aplikacja na PC (przetestowana na Linuksie)</h3>
     <div class="pcv">
       <p>Ten sam ekran aplikacji, na Windows, Linux lub Mac. Mały program w Pythonie skanuje twoją sieć i rozmawia z twoimi Shelly i Tasmotami; aplikacja otwiera się w oknie Chrome, Chromium lub Edge.</p>
@@ -1775,6 +1794,7 @@ plan();</code></pre>
   <li>🌡️ 30 euro thermostat in amber with a heartbeat in all menus.</li>
   <li>📺 My YouTube channel in all menus, under Facebook.</li>
   <li>🎬 New video: power lines, what to update, and the house server on iPhone and Android.</li>
+  <li>🔥 Nerd stuff: a thermostat in Tasmota itself, with Rules (<a href="#tasmota-thermostat" onclick="this.closest('dialog').close()">read</a>).</li>
   <li>📰 This list: Latest website changes.</li>
   <li>🤖 AI guide: Claude, ChatGPT and Grok (Perplexity removed).</li></ul>
   <h4>2 December</h4>
@@ -1916,8 +1936,9 @@ const pSh = document.getElementById('pShare');
 const vSlug = b => 'video-' + b.dataset.v.replace(/^.*\//, '').replace(/\.mp4$/, '');
 const vLink = b => location.origin + location.pathname + '#' + vSlug(b);
 const vName = b => ((b.querySelector('b') || {}).textContent || '').trim();
+{ const tb = document.getElementById('tthCopy'); if (tb) tb.dataset.p = document.getElementById('tthCode').textContent; }
 document.querySelectorAll('.aiask').forEach(b => b.onclick = async () => {
-  try { await navigator.clipboard.writeText(b.dataset.p); toast('✓ Copied. Paste it in your AI chat.'); }
+  try { await navigator.clipboard.writeText(b.dataset.p); toast(b.dataset.msg || '✓ Copied. Paste it in your AI chat.'); }
   catch(e){ prompt('Copy this and paste it in your AI chat:', b.dataset.p); } });
 const toast = t => { const d = document.createElement('div'); d.className = 'vtoast'; d.textContent = t; (dlg.open ? dlg : document.body).appendChild(d); setTimeout(() => d.remove(), 2200); };
 async function shareVideo(b){

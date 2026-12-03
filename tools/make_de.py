@@ -579,6 +579,19 @@ T = [
 ('Opens your AI chat with the question already in it. The AI reads the guide and helps you step by step.', 'Öffnet deinen KI-Chat mit der Frage schon drin. Die KI liest die Anleitung und hilft dir Schritt für Schritt.'),
 ('>📋 Copy the question</button>', '>📋 Frage kopieren</button>'),
 ('style="color:#3ddc84">Latest website changes</a>', 'style="color:#3ddc84">Neueste Website-Änderungen</a>'),
+('🔥 New nerd item: a thermostat in Tasmota itself, with Rules', '🔥 Neues Nerd-Thema: ein Thermostat in Tasmota selbst, mit Rules'),
+('A Tasmota switch with a DS18B20 can be its own thermostat. No script, no app, no cloud: a few lines in its <b>Console</b>, and it keeps working when the Wi-Fi or your phone is off.', 'Ein Tasmota-Schalter mit einem DS18B20 kann selbst das Thermostat sein. Kein Skript, keine App, keine Cloud: ein paar Zeilen in seiner <b>Console</b>, und er arbeitet weiter, auch wenn WLAN oder Handy aus sind.'),
+('<b>Hardware:</b> for example a Sonoff TH Origin or THR320 with its DS18B20 probe, or any ESP8266 / ESP32 with a relay and a DS18B20. The standard Tasmota build has Rules.', '<b>Hardware:</b> zum Beispiel ein Sonoff TH Origin oder THR320 mit seinem DS18B20-Fühler, oder jeder ESP8266 / ESP32 mit Relais und DS18B20. Das Standard-Tasmota hat Rules.'),
+('<b>Paste in the Console</b> (Tasmota web page › Tools › Console), line by line:', '<b>In die Console einfügen</b> (Tasmota-Webseite › Tools › Console), Zeile für Zeile:'),
+('>📋 Copy the lines</button>', '>📋 Zeilen kopieren</button>'),
+('<b>Mem1</b> = switch on below (20.7 °C), <b>Mem2</b> = switch off above (21.3 °C): about 21 °C with a margin, so it does not click on and off all the time.', '<b>Mem1</b> = ein unter (20,7 °C), <b>Mem2</b> = aus über (21,3 °C): etwa 21 °C mit Spielraum, damit er nicht ständig ein- und ausschaltet.'),
+('It checks once a minute (<b>TelePeriod 60</b>).', 'Er prüft einmal pro Minute (<b>TelePeriod 60</b>).'),
+('<b>Safety:</b> no temperature for 3 minutes (sensor broken or loose)? Then the heating goes off. After a power cut it starts off (<b>PowerOnState 0</b>).', '<b>Sicherheit:</b> 3 Minuten keine Temperatur (Fühler kaputt oder lose)? Dann geht die Heizung aus. Nach einem Stromausfall startet er aus (<b>PowerOnState 0</b>).'),
+('Another temperature: <code>', 'Andere Temperatur: <code>'),
+('</code>. Stored in the switch, also after a restart.', '</code>. Im Schalter gespeichert, auch nach einem Neustart.'),
+('More than one DS18B20? Use the name from the main page, for example <code>', 'Mehr als ein DS18B20? Nimm den Namen von der Hauptseite, zum Beispiel <code>'),
+('Not tested by me yet: my thermostats are Shellys. Tried it? Tell me in <a', 'Von mir noch nicht getestet: meine Thermostate sind Shellys. Ausprobiert? Erzähl es in <a'),
+('. More in the <a href="https://tasmota.github.io/docs/Rules/" target="_blank" rel="noopener">Tasmota Rules docs</a>.', '. Mehr in der <a href="https://tasmota.github.io/docs/Rules/" target="_blank" rel="noopener">Tasmota-Rules-Doku</a>.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
