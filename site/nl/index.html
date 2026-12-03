@@ -1261,12 +1261,14 @@ loadSettings(<span class="jk">function</span> () {   <span class="jc">// first t
     <p class="tlog-openp"><a class="btn tlog-open" href="https://ldijkman.github.io/Tasmota-android-test/open.html#history">📈 Open Geschiedenis in de app</a></p>
     <div class="jsbox jslogsbox">
       <p class="jsbox-h"><b>Het log-script op de Shelly</b><br><span>De app installeert het voor je (📈 Geschiedenis). Met de hand: webpagina van de Shelly → Scripts → Create script, plakken en de link van je eigen formulier bij FORM zetten. Er staan geen persoonlijke gegevens in: de veldnummers zijn die van de sjabloon, voor iedereen gelijk.</span></p>
-      <div class="jswrap"><div class="jsin"><pre class="jscode jslogscript" lang="en" translate="no"><code><span class="jc">// Shelly thermostat log → Google Form → Google Sheet   (version 2: all Add-on sensors)</span>
+      <div class="jswrap"><div class="jsin"><pre class="jscode jslogscript" lang="en" translate="no"><code><span class="jc">// Shelly thermostat log → Google Form → Google Sheet   (version 4: all Add-on sensors + power lines x1–x10)</span>
 <span class="jc">// A SECOND script next to the thermostat script. The app installs it (Heating screen → 📈 History),</span>
 <span class="jc">// or by hand: Shelly web page → Scripts → Create script.</span>
 <span class="jc">// Every 10 minutes, on round times (:00, :10, :20 …), it sends one row with what this Shelly has:</span>
 <span class="jc">//   temp (thermostat sensor), target, heating (1/0), level (comfort/eco/off),</span>
-<span class="jc">//   t2–t5 (more DS18B20), humidity (DHT22), input (digital 1/0), analog (%), volt, shelly_c (own temperature).</span>
+<span class="jc">//   t2–t5 (more DS18B20), humidity (DHT22), input (digital 1/0), analog (%), volt, shelly_c (own temperature),</span>
+<span class="jc">//   x1–x10: power (watts) of other Shellys / Tasmotas on the Wi-Fi, chosen in the app (KVS pwr_x1 … pwr_x10).</span>
+<span class="jc">//   The watts are the AVERAGE of the last 10 minutes (from the device&#x27;s energy counter), so short use is not missed.</span>
 <span class="jc">// Sensors that are not there are left out. Only reads; it never switches anything.</span>
 <span class="jc">// No internet = that row is lost, the thermostat keeps working.</span>
 
@@ -1278,7 +1280,10 @@ loadSettings(<span class="jk">function</span> () {   <span class="jc">// first t
 <span class="jc">// the field numbers of the template form: a copy keeps the same numbers, so these are the same for everyone</span>
 <span class="jk">let</span> ENTRY = { device: <span class="js">&quot;525109377&quot;</span>, temp: <span class="js">&quot;1890615910&quot;</span>, target: <span class="js">&quot;858344194&quot;</span>, heating: <span class="js">&quot;133537199&quot;</span>, level: <span class="js">&quot;247918794&quot;</span>,
               t2: <span class="js">&quot;1879753428&quot;</span>, t3: <span class="js">&quot;955815247&quot;</span>, t4: <span class="js">&quot;1740040625&quot;</span>, t5: <span class="js">&quot;1572772288&quot;</span>, humidity: <span class="js">&quot;944997455&quot;</span>,
-              input: <span class="js">&quot;360241412&quot;</span>, analog: <span class="js">&quot;834668660&quot;</span>, volt: <span class="js">&quot;1369450860&quot;</span>, shelly_c: <span class="js">&quot;1867081969&quot;</span> };
+              input: <span class="js">&quot;360241412&quot;</span>, analog: <span class="js">&quot;834668660&quot;</span>, volt: <span class="js">&quot;1369450860&quot;</span>, shelly_c: <span class="js">&quot;1867081969&quot;</span>,
+              x1: <span class="js">&quot;1693813424&quot;</span>, x2: <span class="js">&quot;556512299&quot;</span>, x3: <span class="js">&quot;1939867479&quot;</span>, x4: <span class="js">&quot;798694939&quot;</span>, x5: <span class="js">&quot;1871170390&quot;</span>,
+              x6: <span class="js">&quot;2112468892&quot;</span>, x7: <span class="js">&quot;1158282709&quot;</span>, x8: <span class="js">&quot;2137431159&quot;</span>, x9: <span class="js">&quot;764001602&quot;</span>, x10: <span class="js">&quot;16440423&quot;</span> };
+<span class="jc">// (x1–x10 exist in copies of the template made after 3 December 2026)</span>
 
 <span class="jc">// a &quot;viewform&quot; link (with or without ?usp=…) works too: it becomes the &quot;formResponse&quot; link here</span>
 <span class="jk">function</span> formUrl(f) { <span class="jk">if</span> (f.indexOf(<span class="js">&quot;?&quot;</span>) &gt;= <span class="jn">0</span>) f = f.slice(<span class="jn">0</span>, f.indexOf(<span class="js">&quot;?&quot;</span>)); <span class="jk">return</span> f.replace(<span class="js">&quot;/viewform&quot;</span>, <span class="js">&quot;/formResponse&quot;</span>); }
@@ -1299,6 +1304,39 @@ loadSettings(<span class="jk">function</span> () {   <span class="jc">// first t
   <span class="jk">let</span> m = d.mac ? <span class="jf">String</span>(d.mac).toLowerCase() : <span class="js">&quot;&quot;</span>; <span class="jk">return</span> m.length &gt;= <span class="jn">6</span> ? d.name + <span class="js">&quot; &quot;</span> + m.substring(m.length - <span class="jn">6</span>) : d.name; }
 
 <span class="jk">function</span> st(c) { <span class="jk">return</span> <span class="jf">Shelly</span>.getComponentStatus(c); }        <span class="jc">// null when the Shelly does not have it</span>
+
+<span class="jc">// ---- power lines x1–x10: KVS pwr_xN =  (own prefix: the th_* list stays short)</span>
+<span class="jc">//    {&quot;n&quot;: name, &quot;k&quot;: kind, &quot;u&quot;: link} (set by the app) ----</span>
+<span class="jc">//   k &quot;t&quot; = Tasmota (Status 8 → ENERGY), &quot;s2&quot; = Shelly Gen2+ (apower, aenergy), &quot;s1&quot; = Shelly Gen1 (/meter/0),</span>
+<span class="jc">//   &quot;self&quot; = this Shelly itself (&quot;c&quot; = component, e.g. &quot;switch:0&quot;)</span>
+<span class="jk">let</span> XP = {};                                                  <span class="jc">// previous energy counter per column: {e: Wh, t: seconds}</span>
+<span class="jk">function</span> sum(a) { <span class="jk">if</span> (<span class="jk">typeof</span> a === <span class="js">&quot;number&quot;</span>) <span class="jk">return</span> a; <span class="jk">let</span> s = <span class="jn">0</span>; <span class="jk">if</span> (a &amp;&amp; a.length) <span class="jk">for</span> (<span class="jk">let</span> i = <span class="jn">0</span>; i &lt; a.length; i++) s += <span class="jf">Number</span>(a[i]) || <span class="jn">0</span>; <span class="jk">return</span> s; }
+<span class="jk">function</span> xRead(kv, i, v, done) {
+  <span class="jk">if</span> (i &gt; <span class="jn">10</span>) { done(); <span class="jk">return</span>; }
+  <span class="jk">let</span> c = kv[<span class="js">&quot;pwr_x&quot;</span> + i], o = <span class="jk">null</span>;
+  <span class="jk">if</span> (c) { try { o = <span class="jf">JSON</span>.parse(c); } catch (e) { o = <span class="jk">null</span>; } }
+  <span class="jk">if</span> (!o || !o.k) { xRead(kv, i + <span class="jn">1</span>, v, done); <span class="jk">return</span>; }
+  <span class="jk">let</span> fin = <span class="jk">function</span> (w, e) {
+    <span class="jk">let</span> now = st(<span class="js">&quot;sys&quot;</span>).unixtime, p = XP[i], avg = <span class="jk">null</span>;
+    <span class="jk">if</span> (<span class="jk">typeof</span> e === <span class="js">&quot;number&quot;</span>) {
+      <span class="jk">if</span> (p &amp;&amp; p.c === c &amp;&amp; e &gt;= p.e &amp;&amp; now - p.t &gt;= <span class="jn">60</span> &amp;&amp; now - p.t &lt;= <span class="jn">3</span> * EVERY_MINUTES * <span class="jn">60</span>) avg = (e - p.e) * <span class="jn">3600</span> / (now - p.t);
+      XP[i] = { e: e, t: now, c: c };            <span class="jc">// c: another switch on this column = start again</span>
+    }
+    <span class="jk">if</span> (avg === <span class="jk">null</span> &amp;&amp; <span class="jk">typeof</span> w === <span class="js">&quot;number&quot;</span>) avg = w;     <span class="jc">// first time, or the counter was reset: the watts of this moment</span>
+    <span class="jk">if</span> (avg !== <span class="jk">null</span>) v[<span class="js">&quot;x&quot;</span> + i] = avg &lt; <span class="jn">10</span> ? avg.toFixed(<span class="jn">1</span>) : avg.toFixed(<span class="jn">0</span>);
+    xRead(kv, i + <span class="jn">1</span>, v, done);
+  };
+  <span class="jk">if</span> (o.k === <span class="js">&quot;self&quot;</span>) { <span class="jk">let</span> s = st(o.c); fin(s ? s.apower : <span class="jk">null</span>, s &amp;&amp; s.aenergy ? s.aenergy.total : <span class="jk">null</span>); <span class="jk">return</span>; }
+  <span class="jf">Shelly</span>.call(<span class="js">&quot;HTTP.GET&quot;</span>, { url: o.u, timeout: <span class="jn">5</span> }, <span class="jk">function</span> (res) {
+    <span class="jk">let</span> w = <span class="jk">null</span>, e = <span class="jk">null</span>, j = <span class="jk">null</span>;
+    <span class="jk">if</span> (res &amp;&amp; res.code === <span class="jn">200</span>) { try { j = <span class="jf">JSON</span>.parse(res.body); } catch (x) { j = <span class="jk">null</span>; } }
+    <span class="jk">if</span> (j &amp;&amp; o.k === <span class="js">&quot;t&quot;</span>) { <span class="jk">let</span> E = j.StatusSNS ? j.StatusSNS.ENERGY : <span class="jk">null</span>; <span class="jk">if</span> (E) { w = sum(E.Power); <span class="jk">if</span> (E.Total !== <span class="jk">undefined</span>) e = sum(E.Total) * <span class="jn">1000</span>; } }
+    <span class="jk">else</span> <span class="jk">if</span> (j &amp;&amp; o.k === <span class="js">&quot;s1&quot;</span>) { w = j.power; <span class="jk">if</span> (<span class="jk">typeof</span> j.total === <span class="js">&quot;number&quot;</span>) e = j.total / <span class="jn">60</span>; }   <span class="jc">// Gen1: watt-minutes</span>
+    <span class="jk">else</span> <span class="jk">if</span> (j) { w = j.apower; <span class="jk">if</span> (j.aenergy) e = j.aenergy.total; }
+    <span class="jk">if</span> (w === <span class="jk">null</span> || w === <span class="jk">undefined</span>) print(<span class="js">&quot;log: x&quot;</span> + i + <span class="js">&quot; (&quot;</span> + o.n + <span class="js">&quot;) no answer&quot;</span>);
+    fin(w, e);
+  });
+}
 
 <span class="jk">function</span> send() {
   <span class="jf">Shelly</span>.call(<span class="js">&quot;KVS.GetMany&quot;</span>, { match: <span class="js">&quot;th_*&quot;</span> }, <span class="jk">function</span> (r, err) {
@@ -1352,6 +1390,12 @@ loadSettings(<span class="jk">function</span> () {   <span class="jc">// first t
     }
     v.device = devName();
 
+    <span class="jf">Shelly</span>.call(<span class="js">&quot;KVS.GetMany&quot;</span>, { match: <span class="js">&quot;pwr_x*&quot;</span> }, <span class="jk">function</span> (r2, err2) {   <span class="jc">// power lines first (other devices answer one by one)</span>
+    <span class="jk">if</span> (!err2 &amp;&amp; r2 &amp;&amp; r2.items) {
+      <span class="jk">if</span> (r2.items.length !== <span class="jk">undefined</span>) { <span class="jk">for</span> (<span class="jk">let</span> i = <span class="jn">0</span>; i &lt; r2.items.length; i++) kv[r2.items[i].key] = <span class="jf">String</span>(r2.items[i].value); }
+      <span class="jk">else</span> { <span class="jk">for</span> (<span class="jk">let</span> q <span class="jk">in</span> r2.items) kv[q] = <span class="jf">String</span>(r2.items[q].value); }
+    }
+    xRead(kv, <span class="jn">1</span>, v, <span class="jk">function</span> () {
     <span class="jc">// build the link: only fields that are in ENTRY and have a value</span>
     <span class="jk">let</span> form = formUrl(kv.th_glog ? kv.th_glog : FORM);
     <span class="jk">if</span> (form.indexOf(<span class="js">&quot;PASTE-YOUR&quot;</span>) &gt;= <span class="jn">0</span>) { print(<span class="js">&quot;log: no form link yet (KVS th_glog or FORM at the top)&quot;</span>); <span class="jk">return</span>; }
@@ -1365,6 +1409,8 @@ loadSettings(<span class="jk">function</span> () {   <span class="jc">// first t
       <span class="jc">// Google answers with a big page; the row is saved even if the Shelly says the answer is too long</span>
       <span class="jk">if</span> (res &amp;&amp; res.code === <span class="jn">200</span>) print(<span class="js">&quot;log: sent &quot;</span> + v.temp + <span class="js">&quot; °C&quot;</span>);
       <span class="jk">else</span> print(<span class="js">&quot;log: send failed (&quot;</span> + (res ? res.code : e) + <span class="js">&quot; &quot;</span> + (msg || <span class="js">&quot;&quot;</span>) + <span class="js">&quot;)&quot;</span>);
+    });
+    });
     });
   });
 }
@@ -1704,6 +1750,8 @@ plan();</code></pre>
   <h3 id="chg-h">Laatste app-wijzigingen</h3>
   <div class="chg-body">
   <p class="chg-yt"><a href="https://youtu.be/G8GUp2YWL64" target="_blank" rel="noopener" data-yt="G8GUp2YWL64">Purple Rain</a></p>
+  <h4>3 December <span>· 27.31</span></h4>
+  <ul><li>⚡ Power lines in 📈 History: add up to 10 switches that measure power (Tasmota with energy meter, Shelly PM or Plug). Every 10 minutes their average watts go into your Google Sheet, and the chart shows them on their own W axis. Needs a new copy of the Sheet (made after 3 December).</li></ul>
   <h4>1 December <span>· 27.28 – 27.30</span></h4>
   <ul><li>📈 History setup is easier: for the chart link just share your Sheet (Share ▾ → Copy link, “Anyone with the link”). No more Publish to web; the app loads only the period you look at.</li><li>▸ The info line under the set temperature folds away with a small triangle; the app remembers it.</li><li>🔥 Thermostat set up on one phone? It now appears on your other phones by themselves, no Edit → Save needed.</li></ul>
   <h4>30 November <span>· 27.21 – 27.27</span></h4>

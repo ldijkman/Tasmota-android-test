@@ -1,9 +1,11 @@
-// Shelly thermostat log → Google Form → Google Sheet   (version 2: all Add-on sensors)
+// Shelly thermostat log → Google Form → Google Sheet   (version 4: all Add-on sensors + power lines x1–x10)
 // A SECOND script next to the thermostat script. The app installs it (Heating screen → 📈 History),
 // or by hand: Shelly web page → Scripts → Create script.
 // Every 10 minutes, on round times (:00, :10, :20 …), it sends one row with what this Shelly has:
 //   temp (thermostat sensor), target, heating (1/0), level (comfort/eco/off),
-//   t2–t5 (more DS18B20), humidity (DHT22), input (digital 1/0), analog (%), volt, shelly_c (own temperature).
+//   t2–t5 (more DS18B20), humidity (DHT22), input (digital 1/0), analog (%), volt, shelly_c (own temperature),
+//   x1–x10: power (watts) of other Shellys / Tasmotas on the Wi-Fi, chosen in the app (KVS pwr_x1 … pwr_x10).
+//   The watts are the AVERAGE of the last 10 minutes (from the device's energy counter), so short use is not missed.
 // Sensors that are not there are left out. Only reads; it never switches anything.
 // No internet = that row is lost, the thermostat keeps working.
 
@@ -15,7 +17,10 @@ let FORM  = "https://docs.google.com/forms/d/e/PASTE-YOUR-FORM-ID/viewform";
 // the field numbers of the template form: a copy keeps the same numbers, so these are the same for everyone
 let ENTRY = { device: "525109377", temp: "1890615910", target: "858344194", heating: "133537199", level: "247918794",
               t2: "1879753428", t3: "955815247", t4: "1740040625", t5: "1572772288", humidity: "944997455",
-              input: "360241412", analog: "834668660", volt: "1369450860", shelly_c: "1867081969" };
+              input: "360241412", analog: "834668660", volt: "1369450860", shelly_c: "1867081969",
+              x1: "1693813424", x2: "556512299", x3: "1939867479", x4: "798694939", x5: "1871170390",
+              x6: "2112468892", x7: "1158282709", x8: "2137431159", x9: "764001602", x10: "16440423" };
+// (x1–x10 exist in copies of the template made after 3 December 2026)
 
 // a "viewform" link (with or without ?usp=…) works too: it becomes the "formResponse" link here
 function formUrl(f) { if (f.indexOf("?") >= 0) f = f.slice(0, f.indexOf("?")); return f.replace("/viewform", "/formResponse"); }
@@ -36,6 +41,39 @@ function devName() { let d = Shelly.getDeviceInfo(); if (!d.name) return d.id;
   let m = d.mac ? String(d.mac).toLowerCase() : ""; return m.length >= 6 ? d.name + " " + m.substring(m.length - 6) : d.name; }
 
 function st(c) { return Shelly.getComponentStatus(c); }        // null when the Shelly does not have it
+
+// ---- power lines x1–x10: KVS pwr_xN =  (own prefix: the th_* list stays short)
+//    {"n": name, "k": kind, "u": link} (set by the app) ----
+//   k "t" = Tasmota (Status 8 → ENERGY), "s2" = Shelly Gen2+ (apower, aenergy), "s1" = Shelly Gen1 (/meter/0),
+//   "self" = this Shelly itself ("c" = component, e.g. "switch:0")
+let XP = {};                                                  // previous energy counter per column: {e: Wh, t: seconds}
+function sum(a) { if (typeof a === "number") return a; let s = 0; if (a && a.length) for (let i = 0; i < a.length; i++) s += Number(a[i]) || 0; return s; }
+function xRead(kv, i, v, done) {
+  if (i > 10) { done(); return; }
+  let c = kv["pwr_x" + i], o = null;
+  if (c) { try { o = JSON.parse(c); } catch (e) { o = null; } }
+  if (!o || !o.k) { xRead(kv, i + 1, v, done); return; }
+  let fin = function (w, e) {
+    let now = st("sys").unixtime, p = XP[i], avg = null;
+    if (typeof e === "number") {
+      if (p && p.c === c && e >= p.e && now - p.t >= 60 && now - p.t <= 3 * EVERY_MINUTES * 60) avg = (e - p.e) * 3600 / (now - p.t);
+      XP[i] = { e: e, t: now, c: c };            // c: another switch on this column = start again
+    }
+    if (avg === null && typeof w === "number") avg = w;     // first time, or the counter was reset: the watts of this moment
+    if (avg !== null) v["x" + i] = avg < 10 ? avg.toFixed(1) : avg.toFixed(0);
+    xRead(kv, i + 1, v, done);
+  };
+  if (o.k === "self") { let s = st(o.c); fin(s ? s.apower : null, s && s.aenergy ? s.aenergy.total : null); return; }
+  Shelly.call("HTTP.GET", { url: o.u, timeout: 5 }, function (res) {
+    let w = null, e = null, j = null;
+    if (res && res.code === 200) { try { j = JSON.parse(res.body); } catch (x) { j = null; } }
+    if (j && o.k === "t") { let E = j.StatusSNS ? j.StatusSNS.ENERGY : null; if (E) { w = sum(E.Power); if (E.Total !== undefined) e = sum(E.Total) * 1000; } }
+    else if (j && o.k === "s1") { w = j.power; if (typeof j.total === "number") e = j.total / 60; }   // Gen1: watt-minutes
+    else if (j) { w = j.apower; if (j.aenergy) e = j.aenergy.total; }
+    if (w === null || w === undefined) print("log: x" + i + " (" + o.n + ") no answer");
+    fin(w, e);
+  });
+}
 
 function send() {
   Shelly.call("KVS.GetMany", { match: "th_*" }, function (r, err) {
@@ -89,6 +127,12 @@ function send() {
     }
     v.device = devName();
 
+    Shelly.call("KVS.GetMany", { match: "pwr_x*" }, function (r2, err2) {   // power lines first (other devices answer one by one)
+    if (!err2 && r2 && r2.items) {
+      if (r2.items.length !== undefined) { for (let i = 0; i < r2.items.length; i++) kv[r2.items[i].key] = String(r2.items[i].value); }
+      else { for (let q in r2.items) kv[q] = String(r2.items[q].value); }
+    }
+    xRead(kv, 1, v, function () {
     // build the link: only fields that are in ENTRY and have a value
     let form = formUrl(kv.th_glog ? kv.th_glog : FORM);
     if (form.indexOf("PASTE-YOUR") >= 0) { print("log: no form link yet (KVS th_glog or FORM at the top)"); return; }
@@ -102,6 +146,8 @@ function send() {
       // Google answers with a big page; the row is saved even if the Shelly says the answer is too long
       if (res && res.code === 200) print("log: sent " + v.temp + " °C");
       else print("log: send failed (" + (res ? res.code : e) + " " + (msg || "") + ")");
+    });
+    });
     });
   });
 }

@@ -249,6 +249,8 @@
   .hv-step input{width:100%;box-sizing:border-box;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit;font:inherit;font-size:.9rem;padding:0 10px}
   .hv-btn{display:block;width:100%;margin-top:8px;height:46px;border-radius:12px;border:1px solid var(--on);background:transparent;color:var(--on);font:inherit;font-weight:600}
   .hv-btn.sec{border-color:var(--line);color:var(--muted);font-weight:400}
+  .hv-pwr{display:flex;align-items:center;gap:10px;margin-top:8px}.hv-pwr span{flex:1}.hv-pwr .hv-btn{width:auto;margin:0;padding:0 14px;height:38px}
+  #hvPwL .hv-btn{text-align:left;padding:0 14px}
   .hv-msg{font-size:.88rem;margin-top:6px;min-height:1.2em}
   .hv-rng{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}.hv-rng button,.hv-leg button{font:inherit;font-size:.85rem;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:none;color:inherit}
   .hv-rng button.on{border-color:var(--on);color:var(--on);font-weight:600}
@@ -4149,14 +4151,17 @@ const LOG_NAME = 'Temperature log (Scan & Control)';
 const LOG_PC = 'https://ldijkman.github.io/Tasmota-android-test/chart-setup.html';   // step-by-step guide for a PC
 const LOG_COPY = 'https://docs.google.com/spreadsheets/d/1HCsWZXrQn0fVuhQW6h_RPt0pYqiIyfdxY6s1mQtsV7g/copy';
 const HV = {ip: null, h: null, rows: [], hours: 24, end: null, on: {}, names: {}, chips: false};   // end = right edge of the window (null = the latest reading)
-const HV_KEYS = ['temp', 'target', 't2', 't3', 't4', 't5', 'humidity', 'analog', 'volt', 'shelly_c', 'heating', 'input'];
-const HV_ORDER = ['device', 'temp', 'target', 'heating', 'level', 't2', 't3', 't4', 't5', 'humidity', 'input', 'analog', 'volt', 'shelly_c'];
+const HV_X = ['x1', 'x2', 'x3', 'x4', 'x5', 'x6', 'x7', 'x8', 'x9', 'x10'];   // power lines (watts), chosen under ⚡ Power lines
+const HV_KEYS = ['temp', 'target', 't2', 't3', 't4', 't5', 'humidity', 'analog', 'volt', 'shelly_c', ...HV_X, 'heating', 'input'];
+const HV_ORDER = ['device', 'temp', 'target', 'heating', 'level', 't2', 't3', 't4', 't5', 'humidity', 'input', 'analog', 'volt', 'shelly_c', ...HV_X];
+const isW = k => k[0] === 'x';
 const HV_SER = {temp: ['#5b9bff', 'Room temperature'], target: ['#6cc36c', 'Target'], heating: ['#f0a630', 'Heating on 🔥', 'bar'],
   t2: ['#e46fd0', 'Sensor 2'], t3: ['#39c5c8', 'Sensor 3'], t4: ['#ff8a65', 'Sensor 4'], t5: ['#b39ddb', 'Sensor 5'],
-  humidity: ['#7fd3ff', 'Humidity %'], input: ['#ffe066', 'Input on', 'bar'], analog: ['#c5e1a5', 'Analog %'], volt: ['#ef9a9a', 'Volt'], shelly_c: ['#9aa3b5', 'Shelly °C']};
+  humidity: ['#7fd3ff', 'Humidity %'], input: ['#ffe066', 'Input on', 'bar'], analog: ['#c5e1a5', 'Analog %'], volt: ['#ef9a9a', 'Volt'], shelly_c: ['#9aa3b5', 'Shelly °C'],
+  x1: ['#ffd54f', '⚡ x1'], x2: ['#4dd0e1', '⚡ x2'], x3: ['#f06292', '⚡ x3'], x4: ['#aed581', '⚡ x4'], x5: ['#ff7043', '⚡ x5'], x6: ['#9575cd', '⚡ x6'], x7: ['#4db6ac', '⚡ x7'], x8: ['#e57373', '⚡ x8'], x9: ['#90caf9', '⚡ x9'], x10: ['#dce775', '⚡ x10']};
 const HV_OFF = {humidity: 1, analog: 1, volt: 1, shelly_c: 1};
 async function logFind(h){ const r = await thRpc(h, 'Script.List'); return ((r && r.scripts) || []).find(x => x.name === LOG_NAME) || null; }
-const LOG_VER = 3;   // raise when site/shelly-temperature-log.js changes: the app then updates the script on the Shelly
+const LOG_VER = 4;   // raise when site/shelly-temperature-log.js changes: the app then updates the script on the Shelly
 async function logInstall(h, form){
   if (!window.SH_LOG_CODE) throw new Error('log script missing in the app');
   await thKvs(h, {th_glog: form, th_glogv: LOG_VER});
@@ -4171,7 +4176,7 @@ async function logInstall(h, form){
 async function logRemove(h){
   const s = await logFind(h);
   if (s){ if (s.running) await thRpc(h, 'Script.Stop', {id: s.id}).catch(() => {}); await thRpc(h, 'Script.Delete', {id: s.id}); }
-  for (const k of ['th_glog', 'th_gcsv']) await thRpc(h, 'KVS.Delete', {key: k}).catch(() => {});
+  for (const k of ['th_glog', 'th_gcsv', ...HV_X.map(x => 'pwr_' + x)]) await thRpc(h, 'KVS.Delete', {key: k}).catch(() => {});
 }
 async function logKvs(h){
   const r = await thRpc(h, 'KVS.GetMany', {match: 'th_g*'}), kv = {};
@@ -4271,6 +4276,60 @@ async function hvDonor(){
   const ok = all.filter(x => x && x.kv.th_glog);
   return ok.find(x => x.kv.th_gcsv) || ok[0] || null;
 }
+// ---- ⚡ Power lines: the log script also sends the watts of other Shellys / Tasmotas (columns x1–x10) ----
+// KVS pwr_xN on the logging Shelly = {n: name, k: kind, u: link} (k: t = Tasmota, s2 = Shelly Gen2+, s1 = Shelly Gen1, self = this Shelly, c = component)
+async function pwrKvs(h){
+  const r = await thRpc(h, 'KVS.GetMany', {match: 'pwr_x*'}), out = {}, add = (k, v) => { try { const o = JSON.parse(v); if (o && o.k) out[k.slice(4)] = o; } catch(e){} };
+  if (r && r.items){ if (Array.isArray(r.items)) r.items.forEach(i => add(i.key, String(i.value))); else for (const k in r.items) add(k, String(r.items[k].value)); }
+  return out;
+}
+// switches that measure power: [{id, n, k, u, c, w}]
+async function pwrFind(){
+  const out = [], devs = loadDevs().filter(d => relayOf(d.ip) === 1 && !isLost(d.ip) && (devLive[d.ip] || {}).state !== 'offline');
+  const NS = {switch: 'Switch', pm1: 'PM1', cover: 'Cover'};
+  await Promise.all(devs.map(async d => { const h = hostOf(d.ip), nm = d.friendly || d.name || h;
+    try {
+      if (d.kind === 'shelly' && (d.gen || 1) >= 2){
+        const st = await thRpc('http://' + h, 'Shelly.GetStatus'), comps = Object.keys(st || {}).filter(k => /^(switch|pm1|cover):\d+$/.test(k) && typeof st[k].apower === 'number');
+        comps.forEach(c => { const [t, id] = c.split(':'), name = nm + (comps.length > 1 ? ' ' + (+id + 1) : '');
+          out.push(d.ip === HV.ip ? {id: h + c, n: name, k: 'self', c, w: st[c].apower} : {id: h + c, n: name, k: 's2', u: `http://${h}/rpc/${NS[t]}.GetStatus?id=${id}`, w: st[c].apower}); });
+      } else if (d.kind === 'shelly'){
+        const st = JSON.parse(await appGetText(`http://${h}/status`, 6000)), m = (st.meters || [])[0];
+        if (m && typeof m.power === 'number' && m.total > 0) out.push({id: h + 'm0', n: nm, k: 's1', u: `http://${h}/meter/0`, w: m.power});
+      } else {
+        const E = devEnergy[d.ip] === undefined ? await fetchEnergy(d.ip) : devEnergy[d.ip];
+        if (E){ const p = devPw(d.ip); out.push({id: h, n: nm, k: 't', u: `http://${h}/cm?${p ? `user=admin&password=${encodeURIComponent(p)}&` : ''}cmnd=Status%208`, w: E.w}); }
+      }
+    } catch(e){}
+  }));
+  return out.sort((a, b) => a.n.localeCompare(b.n));
+}
+async function hvPower(){
+  const box = document.getElementById('hvPw'); if (!box) return;
+  if (!HV.xc){ box.innerHTML = '<p class="hint">Reading…</p>'; try { HV.xc = await pwrKvs(HV.h); } catch(e){ HV.xc = {}; } }
+  const used = HV.xc, keys = HV_X.filter(x => used[x]);
+  const head = `<div class="hv-step"><b>⚡ Power lines</b><p>Every 10 minutes the log script also asks switches that measure power for their watts, and writes them in the Sheet (columns x1–x10). It sends the <b>average of those 10 minutes</b>, so a kettle that ran for 3 minutes still shows. The watts get their own axis on the right.</p>`;
+  const noX = HV.hasX === false ? `<p class="hv-msg" style="color:var(--err)">⚠ Your Sheet has no columns x1–x10 yet: it is a copy made before 3 December 2026. Power lines need a new copy (Settings → step 1 to 3). Your old Sheet stays as it is.</p>` : '';
+  const list = keys.map(x => `<div class="hv-pwr"><span><b>${x}</b> · ${esc(used[x].n)}</span><button class="hv-btn sec" data-del="${x}">Remove</button></div>`).join('');
+  box.innerHTML = head + noX + (list || '<p class="hint">No power lines yet.</p>') + `<p class="hint" id="hvPwS">🔎 Looking for switches that measure power…</p><div id="hvPwL"></div><div class="hv-msg" id="hvPwM"></div></div>`;
+  box.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { const x = b.dataset.del;
+    try { await thRpc(HV.h, 'KVS.Delete', {key: 'pwr_' + x}); delete HV.xc[x]; delete HV.names[x]; HV.on[x] = false; hvPower(); hvShow(); }
+    catch(e){ showToast('Could not remove: ' + esc(e.message)); } });
+  const found = await pwrFind(), s = document.getElementById('hvPwS'), L = document.getElementById('hvPwL'); if (!s || !L) return;
+  const taken = new Set(keys.map(x => used[x].u || used[x].c && hostOf(HV.ip) + used[x].c));
+  const free = found.filter(f => !taken.has(f.u || hostOf(HV.ip) + f.c));
+  s.textContent = !found.length ? 'No switches that measure power were found on this Wi-Fi (Tasmota with energy, Shelly PM / Plug).' : free.length ? 'Tap a switch to add its power line:' : 'All switches that measure power are added.';
+  if (HV.hasX === false) return;
+  L.innerHTML = free.map((f, i) => `<button class="hv-btn sec" data-i="${i}">+ ${esc(f.n)} <span style="opacity:.7">· ${fmtW(f.w)}</span></button>`).join('');
+  L.querySelectorAll('[data-i]').forEach(b => b.onclick = async () => { const f = free[+b.dataset.i], x = HV_X.find(k => !(HV.xc || {})[k]), m = document.getElementById('hvPwM');
+    if (!x){ m.innerHTML = '<span style="color:var(--err)">All 10 columns are used. Remove one first.</span>'; return; }
+    const o = {n: f.n.slice(0, 40), k: f.k}; if (f.u) o.u = f.u; if (f.c) o.c = f.c;
+    const v = JSON.stringify(o); if (v.length > 250){ m.innerHTML = '<span style="color:var(--err)">That link is too long for the Shelly (password too long?).</span>'; return; }
+    b.disabled = true;
+    try { await thKvs(HV.h, {['pwr_' + x]: v}); HV.xc = Object.assign(HV.xc || {}, {[x]: o}); HV.names[x] = '⚡ ' + o.n; HV.on[x] = true;
+      hvPower(); setTimeout(() => { const mm = document.getElementById('hvPwM'); if (mm) mm.textContent = `✓ ${o.n} → ${x}. The first watts arrive with the next row (within 10 minutes).`; }, 0); }
+    catch(e){ b.disabled = false; m.innerHTML = `<span style="color:var(--err)">Could not save: ${esc(e.message)}</span>`; } });
+}
 function hvTime(t){
   const m = t.match(/^(\d{1,4})[\/.-](\d{1,2})[\/.-](\d{1,4})[ T]+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
   if (m){ let a = +m[1], b = +m[2], c = +m[3], y, mo, d;
@@ -4282,7 +4341,7 @@ function hvParse(text){
   const lines = String(text || '').trim().split(/\r?\n/); if (lines.length < 2) return [];
   const split = l => (l.match(/("([^"]|"")*"|[^,]*)(,|$)/g) || []).map(x => x.replace(/,$/, '').replace(/^"|"$/g, '').replace(/""/g, '"'));
   const raw = split(lines.shift()).map(x => x.trim()), head = raw.map(x => x.toLowerCase());
-  const cT = head.indexOf('timestamp'), cD = head.indexOf('device'), col = {};
+  const cT = head.indexOf('timestamp'), cD = head.indexOf('device'), col = {}; HV.hasX = head.some(x => x === 'x1' || x.startsWith('x1 '));
   const known = x => x === 'timestamp' || HV_ORDER.some(k => x === k || x.startsWith(k + ' '));
   HV_KEYS.forEach(k => { let c = head.findIndex(x => x === k || x.startsWith(k + ' '));
     if (c < 0){ const p = HV_ORDER.indexOf(k) + 1; if (p > 0 && p < head.length && !known(head[p])) c = p; }   // question renamed in the form
@@ -4300,6 +4359,7 @@ async function hvChart(kv){
     <div class="hv-box"><svg id="hvSvg" role="img" aria-label="Temperature history"><text x="50%" y="50%" text-anchor="middle" fill="currentColor" opacity=".6" font-size="14">⏳ Loading your Google Sheet…</text></svg><div class="hv-tip" id="hvTip" hidden></div><button class="hv-info" id="hvInfo" aria-label="How to use the chart">i</button><div class="hv-pop" id="hvPop" hidden><p>👆 Touch: see the values</p><p>✌️ Two fingers, drag: move through time</p><p>🤏 Pinch: zoom in or out</p><p>👆👆 Double tap: back to now</p><p>🏷️ Sensor names come from the Shelly (Add-on settings)</p><p class="hv-pop-x">Tap anywhere to close</p></div></div>
     <div class="hv-leg hv-devs" id="hvDevs" hidden></div>
     <div class="hv-leg" id="hvLeg">${HV_KEYS.map(k => `<button data-k="${k}" data-kind="${HV_SER[k][2] || 'line'}" style="--c:${HV_SER[k][0]}" aria-pressed="true" hidden>${HV_SER[k][1]}</button>`).join('')}</div>
+    <button class="hv-btn sec" id="hvPwB">⚡ Power lines</button><div id="hvPw" hidden></div>
     <button class="hv-btn sec" id="hvRe">⟳ Reload</button><button class="hv-btn sec" id="hvSet">Settings: links, stop logging</button>`;
   body.querySelectorAll('.hv-rng button').forEach(b => b.onclick = () => { HV.hours = +b.dataset.h; HV.end = null; try { localStorage.setItem('hv_hours', HV.hours); } catch(e){}
     body.querySelectorAll('.hv-rng button').forEach(x => x.classList.toggle('on', x === b));
@@ -4313,6 +4373,9 @@ async function hvChart(kv){
     let seen = false; try { seen = !!localStorage.getItem('hv_info_seen'); } catch(e){} if (!seen) setTimeout(() => show(true), 900); }
   body.querySelectorAll('#hvLeg button').forEach(b => b.onclick = () => { const k = b.dataset.k; HV.on[k] = !HV.on[k]; b.setAttribute('aria-pressed', HV.on[k]); hvDraw(); });
   document.getElementById('hvRe').onclick = () => hvChart(kv);
+  document.getElementById('hvPwB').onclick = () => { const p = document.getElementById('hvPw'); p.hidden = !p.hidden; if (!p.hidden) hvPower(); };
+  try { HV.xc = await pwrKvs(HV.h); } catch(e){ HV.xc = {}; }
+  HV_X.forEach(x => { if (HV.xc[x]) HV.names[x] = '⚡ ' + HV.xc[x].n; else delete HV.names[x]; });
   document.getElementById('hvSet').onclick = async () => hvSetup(kv, await logFind(HV.h).catch(() => null));
   // sensor names from the Shelly: t2–t5 are the other DS18B20s in order (as the log script numbers them)
   try { const sen = await thSensors(HV.h), main = +(devThermo[HV.ip] && devThermo[HV.ip].sensor) || 100;
@@ -4360,7 +4423,7 @@ function hvShow(){
   const last = HV.rows[HV.rows.length - 1].t;
   src.textContent = `${HV.rows.length} readings · last one ${new Date(last).toLocaleString([], {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false})}`;
   HV_KEYS.forEach(k => { const b = document.querySelector(`#hvLeg [data-k="${k}"]`), has = HV.rows.some(r => !isNaN(r[k]));
-    b.hidden = !has; if (HV.names[k]) b.textContent = HV.names[k]; if (!HV.chips) HV.on[k] = has && !HV_OFF[k]; b.setAttribute('aria-pressed', !!HV.on[k]); });
+    b.hidden = !has; b.textContent = HV.names[k] || HV_SER[k][1]; if (!HV.chips) HV.on[k] = has && !HV_OFF[k]; b.setAttribute('aria-pressed', !!HV.on[k]); });
   HV.chips = true; hvDraw();
 }
 function hvDraw(){
@@ -4368,7 +4431,8 @@ function hvDraw(){
   const NS = 'http://www.w3.org/2000/svg', el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; };
   const cs = getComputedStyle(document.documentElement), mut = cs.getPropertyValue('--muted').trim() || '#888', grid = cs.getPropertyValue('--line').trim() || '#333';
   svg.innerHTML = ''; tip.hidden = true;
-  const W = svg.clientWidth || 360, H = 280, L = 30, R = 8, T = 10, B = 26; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const wl = HV_X.some(k => HV.on[k] && HV.rows.some(r => !isNaN(r[k])));   // power lines: their own W axis on the right
+  const W = svg.clientWidth || 360, H = 280, L = 30, R = wl ? 40 : 8, T = 10, B = 26; svg.setAttribute('viewBox', `0 0 ${W} ${H}`); HV.R = R;
   const all = HV.rows, last = all.length ? all[all.length - 1].t : Date.now(), first = all.length ? all[0].t : last;
   let d = all, t0, t1;
   if (HV.hours){ t1 = HV.end == null ? last : HV.end; t0 = t1 - HV.hours * 3600e3;
@@ -4380,13 +4444,17 @@ function hvDraw(){
     document.getElementById('hvPrev').disabled = HV.hours && t0 <= first; document.getElementById('hvNext').disabled = document.getElementById('hvNow').disabled = HV.end == null || HV.end >= last; }
   if (d.filter(r => r.t >= t0).length < 2){ el('text', {x: W / 2, y: H / 2, 'text-anchor': 'middle', fill: mut, 'font-size': 14}).textContent = 'No readings in this period'; return; }
   const lines = HV_KEYS.filter(k => HV.on[k] && k !== 'heating' && k !== 'input');
-  const vals = d.flatMap(r => lines.map(k => r[k]).filter(v => !isNaN(v)));
+  const vals = d.flatMap(r => lines.filter(k => !isW(k)).map(k => r[k]).filter(v => !isNaN(v)));
+  const wv = d.flatMap(r => lines.filter(isW).map(k => r[k]).filter(v => !isNaN(v))), wMax = Math.max(10, ...wv);
+  const wStep = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000].find(s => wMax / s <= 5) || 20000, wHi = Math.ceil(wMax * 1.05 / wStep) * wStep;
   let lo = Math.min(0, ...vals.map(v => Math.floor(v / 5) * 5)), hi = Math.ceil(((vals.length ? Math.max(...vals) : 20) + 1) / 5) * 5; if (hi - lo < 10) hi = lo + 10;
-  const X = t => L + (t - t0) / (t1 - t0) * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B), step = hi - lo > 60 ? 10 : 5;
+  const X = t => L + (t - t0) / (t1 - t0) * (W - L - R), Y0 = v => T + (hi - v) / (hi - lo) * (H - T - B), step = hi - lo > 60 ? 10 : 5;
+  const Yw = v => T + (wHi - v) / wHi * (H - T - B), Y = (v, k) => k && isW(k) ? Yw(v) : Y0(v);
   const clip = el('clipPath', {id: 'hvClip'}); clip.appendChild(Object.assign(document.createElementNS(NS, 'rect'), {})).setAttribute('x', L);
   clip.lastChild.setAttribute('y', 0); clip.lastChild.setAttribute('width', W - L - R); clip.lastChild.setAttribute('height', H);
   const plot = el('g', {'clip-path': 'url(#hvClip)'}), pel = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); plot.appendChild(e); return e; };
   for (let v = lo; v <= hi; v += step){ el('line', {x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: grid}); el('text', {x: L - 5, y: Y(v) + 4, 'text-anchor': 'end', fill: mut, 'font-size': 11}).textContent = v; }
+  if (wl) for (let v = 0; v < wHi; v += wStep) el('text', {x: W - R + 4, y: Yw(v) + 4, 'text-anchor': 'start', fill: mut, 'font-size': 10.5}).textContent = v >= 1000 ? v / 1000 + 'kW' : v + 'W';
   const bar = (key, from, to, fill) => { for (let i = 0; i < d.length; i++) if (d[i][key]){ let j = i; while (j + 1 < d.length && d[j + 1][key]) j++;
     const x0 = X(d[i].t), x1 = j < d.length - 1 ? X(d[j + 1].t) : (HV.end == null || !HV.hours ? W - R : x0 + 2); pel('rect', {x: x0, y: Y(to), width: Math.max(2, Math.min(x1, W - R) - x0), height: Y(from) - Y(to), fill}); i = j; } };
   if (HV.on.heating) bar('heat', 0, 5, HV_SER.heating[0]);
@@ -4395,10 +4463,10 @@ function hvDraw(){
         hm = t => new Date(t).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hour12: false}), dm = t => new Date(t).toLocaleDateString([], {day: 'numeric', month: 'short'});
   for (let i = 0; i <= n; i++){ const t = t0 + span * i / n; el('text', {x: X(t), y: H - 7, 'text-anchor': i === 0 ? 'start' : i === n ? 'end' : 'middle', fill: mut, 'font-size': 11}).textContent = span > 36 * 3600e3 ? dm(t) : hm(t); }
   lines.slice().reverse().forEach(k => { let g = '', prev = NaN;
-    d.forEach(r => { const v = r[k]; if (isNaN(v)){ prev = NaN; return; } g += isNaN(prev) ? `M${X(r.t)} ${Y(v)} ` : (k === 'target' ? `L${X(r.t)} ${Y(prev)} ` : '') + `L${X(r.t)} ${Y(v)} `; prev = v; });
-    if (g) pel('path', {d: g, fill: 'none', stroke: HV_SER[k][0], 'stroke-width': k === 'temp' ? 2.6 : 2, 'stroke-linejoin': 'round', 'stroke-dasharray': HV_OFF[k] ? '5 4' : 'none'}); });
+    d.forEach(r => { const v = r[k]; if (isNaN(v)){ prev = NaN; return; } g += isNaN(prev) ? `M${X(r.t)} ${Y(v, k)} ` : (k === 'target' || isW(k) ? `L${X(r.t)} ${Y(prev, k)} ` : '') + `L${X(r.t)} ${Y(v, k)} `; prev = v; });   // watts are averages: steps
+    if (g) pel('path', {d: g, fill: 'none', stroke: HV_SER[k][0], 'stroke-width': k === 'temp' ? 2.6 : isW(k) ? 1.7 : 2, 'stroke-linejoin': 'round', 'stroke-dasharray': HV_OFF[k] ? '5 4' : 'none'}); });
   const cur = el('line', {y1: T, y2: H - B, stroke: mut, 'stroke-dasharray': '3 3', visibility: 'hidden'}), dot = el('circle', {r: 4.5, fill: HV_SER.temp[0], visibility: 'hidden'});
-  const lab = k => HV.names[k] || HV_SER[k][1], unit = k => ({humidity: '%', analog: '%', volt: ' V'})[k] || ' °C';
+  const lab = k => HV.names[k] || HV_SER[k][1], unit = k => isW(k) ? ' W' : ({humidity: '%', analog: '%', volt: ' V'})[k] || ' °C';
   let lg = null;
   const show = ev => { const b = svg.getBoundingClientRect(), x = (ev.clientX - b.left) * W / b.width; let k = 0, best = 1e9;
     d.forEach((r, i) => { if (r.t < t0) return; const dd = Math.abs(X(r.t) - x); if (dd < best){ best = dd; k = i; } }); const r = d[k];
@@ -4407,7 +4475,7 @@ function hvDraw(){
     // like the old amCharts viewer: a coloured label at every line, plus the time (and 🔥) on the time axis
     if (lg) lg.remove(); lg = el('g', {'pointer-events': 'none'}); tip.hidden = true;
     const ge = (n, a, p) => { const e = document.createElementNS(NS, n); for (const q in a) e.setAttribute(q, a[q]); p.appendChild(e); return e; };
-    const xr = X(r.t), right = xr < (W - L - R) * .62 + L, items = lines.filter(q => !isNaN(r[q])).map(q => ({q, y: Y(r[q]),
+    const xr = X(r.t), right = xr < (W - L - R) * .62 + L, items = lines.filter(q => !isNaN(r[q])).map(q => ({q, y: Y(r[q], q),
       t: q === 'temp' ? r[q].toFixed(1) + ' °C' : (q === 'target' ? '🎯 ' : lab(q).replace(/ (%|°C)$/, '') + ': ') + r[q] + unit(q)}));
     items.sort((a, b) => a.y - b.y); for (let n = 1; n < items.length; n++) if (items[n].y < items[n - 1].y + 19) items[n].y = items[n - 1].y + 19;
     const over = items.length ? items[items.length - 1].y - (H - B - 10) : 0; if (over > 0) items.forEach(it => it.y -= over);
@@ -4433,7 +4501,7 @@ function hvSetWin(t0, span){ const r = HV.rows; if (r.length < 2) return; const 
   document.querySelectorAll('#histBody .hv-rng button').forEach(b => { const h = +b.dataset.h; b.classList.toggle('on', h ? !!HV.hours && Math.abs(HV.hours - h) / h < .08 : !HV.hours); });
   if (!HV.raf) HV.raf = requestAnimationFrame(() => { HV.raf = 0; hvDraw(); }); }
 function hvGestures(svg){ if (!svg) return;
-  const frac = x => { const b = svg.getBoundingClientRect(), k = b.width / (svg.clientWidth || b.width); return Math.min(1, Math.max(0, (x - b.left - 30 * k) / (b.width - 38 * k))); };
+  const frac = x => { const b = svg.getBoundingClientRect(), k = b.width / (svg.clientWidth || b.width); return Math.min(1, Math.max(0, (x - b.left - 30 * k) / (b.width - (30 + (HV.R || 8)) * k))); };
   let g2 = null, lastTap = 0, md = null;
   svg.addEventListener('touchstart', e => { if (e.touches.length === 2 && HV.rows.length > 1){ e.preventDefault(); HV.multi = true;
       const [a, b] = e.touches, [t0, t1] = hvWin(), mx = (a.clientX + b.clientX) / 2;
@@ -4450,7 +4518,7 @@ function hvGestures(svg){ if (!svg) return;
     const ns = span * Math.pow(1.0015, e.deltaY); hvSetWin(tm - f * ns, ns); }, {passive: false});
   svg.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0 && HV.rows.length > 1){ const [t0, t1] = hvWin(); md = {x: e.clientX, t0, span: t1 - t0, moved: false}; } });
   svg.addEventListener('pointermove', e => { if (!md || !(e.buttons & 1)) { md = null; return; } const dx = e.clientX - md.x; if (Math.abs(dx) > 3) md.moved = true;
-    if (md.moved) hvSetWin(md.t0 - dx / (svg.getBoundingClientRect().width - 38) * md.span, md.span); });
+    if (md.moved) hvSetWin(md.t0 - dx / (svg.getBoundingClientRect().width - 30 - (HV.R || 8)) * md.span, md.span); });
   svg.addEventListener('pointerup', () => { md = null; });
 }
 // only the chosen period: a shared Sheet link (gviz) asks Google for just those rows; the published CSV link always
