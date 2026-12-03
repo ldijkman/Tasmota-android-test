@@ -106,6 +106,7 @@ The app compares build numbers, so 27.10 counts as newer than 27.9.
   - `chart.html` → `og-live-chart.jpg`, anchor `#temp-history`
   - `wiring.html` → `og-heating-wiring.jpg`, anchor `#heating-wiring`
   - `schedules.html` → `og-schedules.jpg`, anchor `#garden-schedules`
+  - `pi.html` → `og-raspberry-pi.jpg`, anchor `#raspberry-pi`
   - demo share pages → `og-thermostat-demo.jpg`, `og-history-demo.jpg`, `og-schedules-demo.jpg`, `og-live-demo.jpg`; PC guide → `og-chart-setup.jpg`
   - On phones the share sends the picture file too (`navigator.share` with `files`), otherwise the link.
 - **Videos**: list in `<section id="videos">`, cards `<button class="vcard" data-v="name.mp4">`, player `<dialog id="player">`. Link straight to a video: `…/#video-name` (e.g. `#video-chart-setup-on-a-pc`). A card with `data-guide="url"` shows a floating guide link over the video.
