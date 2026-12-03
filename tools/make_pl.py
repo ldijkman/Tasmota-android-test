@@ -763,6 +763,7 @@ T = [
 ('<span class="pinew">Pi house server + Tailscale</span>', '<span class="pinew">Pi serwer domowy + Tailscale</span>'),
 ('⚠️ <b>Important: switch off key expiry!</b><br>Tailscale asks every device to sign in again after <b>180 days</b>. The Pi can’t do that by itself, so it silently drops off and your switches can’t be reached from outside any more.<br><b>Once:</b> open the', '⚠️ <b>Ważne: wyłącz wygasanie klucza!</b><br>Tailscale po <b>180 dniach</b> każe każdemu urządzeniu zalogować się ponownie. Pi nie zrobi tego sam, więc po cichu znika, a przełączniki są niedostępne spoza domu.<br><b>Raz:</b> otwórz'),
 ('Works on your phone too.', 'Działa też na telefonie.'),
+('<span id="nfTap" hidden>Tap to open</span>', '<span id="nfTap" hidden>Dotknij, aby otworzyć</span>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

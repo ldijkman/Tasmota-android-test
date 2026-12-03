@@ -234,6 +234,16 @@ dialog button{background:none;border:1.5px solid #3a4a70;color:#fff;border-radiu
 .pcv-links{text-align:center;font-weight:700}.pcv-shot{max-width:300px}.pcv-shots{max-width:900px}.pcv-shots figure.pcv-slide{width:min(820px,90%)}.pcv-shots .pcv-slide img{width:100%;height:auto;border-radius:12px;border:1.5px solid var(--line)}.pcv-shots figcaption{font-size:.9rem;color:var(--muted);margin-top:6px;text-align:center}.pcv-tested{max-width:680px;margin:16px auto 0;text-align:center;color:#3ddc84;font-weight:700}
 .aibox .aigo,.aiask{display:inline-block;margin:6px 6px 0 0;}.aigo{padding:9px 14px;border-radius:12px;border:1.5px solid #3ddc84;color:#3ddc84!important;font-weight:700;text-decoration:none}.aigo:active{background:#3ddc8422}.aiask{padding:10px 16px;border-radius:12px;border:1.5px solid #3ddc84;background:transparent;color:#3ddc84;font:inherit;font-weight:700;cursor:pointer}.aiask:active{background:#3ddc8422}.aihint{font-size:.82rem;color:var(--muted)}
 .tth{max-width:680px;margin:0 auto;line-height:1.55}.tth p{margin:0 0 12px}.tth ul{padding-left:20px}.tth li{margin:4px 0}.tth-code{background:#0b1220;border:1.5px solid var(--line);border-radius:12px;padding:12px;font-size:.8rem;line-height:1.5;white-space:pre-wrap;word-break:break-all;color:#cfe6ff}.tth-copy{text-align:center}.tth-note{color:var(--muted);font-size:.9rem}#tasmota-thermostat{scroll-margin-top:90px}#raspberry-pi{scroll-margin-top:90px}.pi-red{margin:18px 0;padding:16px 18px;border:3px solid #ff3b3b;border-radius:16px;background:rgba(255,59,59,.12);color:#ffd6d6;font-size:1.05rem;line-height:1.55}.pi-red b{color:#fff}.pi-red>b:first-of-type{font-size:1.35rem;color:#ff6b6b}.pi-red a{color:#ff8a8a;font-weight:800}.tth-sens{display:flex;flex-wrap:wrap;gap:8px}.tth-sens button{padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.tth-sens button.on{border-color:var(--amber);color:var(--amber)}.tth-w{color:var(--muted);font-size:.92rem}
+details.nerd-fold{margin:14px 0;border:1.5px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025);scroll-margin-top:80px}
+details.nerd-fold>summary{display:block!important;list-style:none;cursor:pointer;padding:14px 44px 12px 16px;position:relative;border-radius:16px;text-align:center}
+details.nerd-fold>summary::-webkit-details-marker{display:none}
+details.nerd-fold>summary::after{content:'▸';position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:1.4rem;color:var(--amber);transition:transform .2s}
+details.nerd-fold[open]>summary::after{transform:translateY(-50%) rotate(90deg)}
+details.nerd-fold>summary:hover{background:rgba(255,255,255,.04)}
+details.nerd-fold>summary h3.ao-head{margin:0!important;font-size:1.15rem!important;line-height:1.3}
+details.nerd-fold>summary .nf-tap{display:block;margin-top:4px;font-size:.82rem;color:var(--muted);font-weight:400}
+details.nerd-fold[open]>summary .nf-tap{display:none}
+details.nerd-fold>.nf-body{padding:0 12px 14px}
 #fmList,#menuPanel,#dmPan{overflow-x:hidden}.pcnew{color:#ff4d4d!important;font-weight:700;transform-origin:left center;animation:pcbeat 1.3s ease-in-out infinite}@keyframes pcbeat{0%,40%,100%{transform:scale(1)}10%,30%{transform:scale(1.09)}20%{transform:scale(1.02)}}.kitnew{color:#ffb020!important;font-weight:700;transform-origin:left center;animation:pcbeat 1.3s ease-in-out infinite .65s}.pinew{font-weight:800;background:linear-gradient(100deg,#ff5c8a 0%,#ff5c8a 35%,#fff7c2 50%,#ff5c8a 65%,#ff5c8a 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#ff5c8a;animation:pisparkle 2.2s linear infinite}@keyframes pisparkle{0%{background-position:120% 0}100%{background-position:-120% 0}}@media (prefers-reduced-motion:reduce){.pcnew,.kitnew,.pinew{animation:none}}
 .nerd-shot{margin:18px auto 0;max-width:620px}.nerd-shot img{width:100%;height:auto;border-radius:14px;border:1.5px solid var(--line)}.nerd-shot figcaption{text-align:center;margin-top:8px;font-size:.9rem;color:var(--muted,#aab)}
 .strip img{border-radius:22px;border:1.5px solid var(--line)}
@@ -1637,6 +1647,7 @@ sudo systemctl enable --now scan-control" data-msg="✓ Copied. Paste it in the 
     </div>
   </div>
 </section>
+<span id="nfTap" hidden>Touchez pour ouvrir</span>
 <dialog id="player" aria-label="Video">
   <form method="dialog" class="pbar">
     <button type="button" id="pPrev" aria-label="Vidéo précédente">‹ Préc.</button>
@@ -1863,7 +1874,8 @@ sudo systemctl enable --now scan-control" data-msg="✓ Copied. Paste it in the 
   <h3 id="wchg-h">Latest website changes</h3>
   <div class="chg-body">
   <h4>3 December</h4>
-  <ul><li>⚠️ Raspberry Pi item: big red note to switch off Tailscale key expiry (otherwise it drops off after 180 days).</li>
+  <ul><li>📂 Nerd stuff is now foldable and closed at the start, so the page stays calm. Tap a title to open it; links from the menus open it by themselves.</li>
+  <li>⚠️ Raspberry Pi item: big red note to switch off Tailscale key expiry (otherwise it drops off after 180 days).</li>
   <li>✨ The Pi item in the menus sparkles.</li>
   <li>🍓 Share page for the Raspberry Pi item with its own picture: pi.html.</li>
   <li>🤖 Raspberry Pi item: “Let an AI guide you” (Claude, ChatGPT, Grok), with its own guide raspberry-pi.md.</li>
@@ -2020,6 +2032,30 @@ const vName = b => ((b.querySelector('b') || {}).textContent || '').trim();
       document.querySelectorAll('.tth-sens button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
       document.querySelectorAll('.tth-w').forEach(w => w.hidden = w.dataset.k !== k); };
     document.querySelectorAll('.tth-sens button').forEach(b => b.onclick = () => set(b.dataset.k)); set('DS18B20'); } }
+// nerd items: foldable, closed at the start (the page got too long). A link to one of them opens it.
+(() => {
+  const heads = [...document.querySelectorAll('h3.ao-head')];
+  const tap = (document.getElementById('nfTap') || {}).textContent || 'Tap to open';
+  heads.forEach(h => {
+    const d = document.createElement('details'), sm = document.createElement('summary'), body = document.createElement('div');
+    d.className = 'nerd-fold'; body.className = 'nf-body';
+    h.parentNode.insertBefore(d, h);
+    let n = h.nextSibling;
+    while (n && !(n.nodeType === 1 && n.matches('h3.ao-head'))){ const nx = n.nextSibling; body.appendChild(n); n = nx; }
+    sm.appendChild(h); const t = document.createElement('span'); t.className = 'nf-tap'; t.textContent = tap; sm.appendChild(t);
+    d.appendChild(sm); d.appendChild(body);
+  });
+  const openTo = (hash, smooth) => {
+    if (!hash || hash.length < 2) return;
+    let el; try { el = document.querySelector(hash); } catch(e){ return; }
+    const d = el && el.closest('details.nerd-fold'); if (!d) return;
+    d.open = true; setTimeout(() => (el.closest('summary') ? d : el).scrollIntoView({behavior: smooth ? 'smooth' : 'auto', block: 'start'}), 60);
+  };
+  openTo(location.hash, false);
+  addEventListener('hashchange', () => openTo(location.hash, true));
+  document.addEventListener('click', e => { const a = e.target.closest('a[href*="#"]'); if (!a) return;
+    const u = new URL(a.href, location.href); if (u.pathname === location.pathname && u.hash === location.hash) openTo(u.hash, true); });
+})();
 document.querySelectorAll('.aiask').forEach(b => b.onclick = async () => {
   try { await navigator.clipboard.writeText(b.dataset.p); toast(b.dataset.msg || '✓ Copied. Paste it in your AI chat.'); }
   catch(e){ prompt('Copy this and paste it in your AI chat:', b.dataset.p); } });
