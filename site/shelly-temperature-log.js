@@ -1,4 +1,4 @@
-// Shelly thermostat log → Google Form → Google Sheet   (version 4: all Add-on sensors + power lines x1–x10)
+// Shelly thermostat log → Google Form → Google Sheet   (version 5: all Add-on sensors + power lines x1–x10)
 // A SECOND script next to the thermostat script. The app installs it (Heating screen → 📈 History),
 // or by hand: Shelly web page → Scripts → Create script.
 // Every 10 minutes, on round times (:00, :10, :20 …), it sends one row with what this Shelly has:
@@ -46,33 +46,47 @@ function st(c) { return Shelly.getComponentStatus(c); }        // null when the 
 //    {"n": name, "k": kind, "u": link} (set by the app) ----
 //   k "t" = Tasmota (Status 8 → ENERGY), "s2" = Shelly Gen2+ (apower, aenergy), "s1" = Shelly Gen1 (/meter/0),
 //   "self" = this Shelly itself ("c" = component, e.g. "switch:0")
-let XP = {};                                                  // previous energy counter per column: {e: Wh, t: seconds}
+let XP = {};                                                  // previous energy counter per column: {e: Wh, t: seconds, c: config}
+let XJ = [], XN = 0, XV = null, XDONE = null;                 // the columns to read, the next one, the row, what to do after
 function sum(a) { if (typeof a === "number") return a; let s = 0; if (a && a.length) for (let i = 0; i < a.length; i++) s += Number(a[i]) || 0; return s; }
-function xRead(kv, i, v, done) {
-  if (i > 10) { done(); return; }
-  let c = kv["pwr_x" + i], o = null;
-  if (c) { try { o = JSON.parse(c); } catch (e) { o = null; } }
-  if (!o || !o.k) { xRead(kv, i + 1, v, done); return; }
-  let fin = function (w, e) {
-    let now = st("sys").unixtime, p = XP[i], avg = null;
-    if (typeof e === "number") {
-      if (p && p.c === c && e >= p.e && now - p.t >= 60 && now - p.t <= 3 * EVERY_MINUTES * 60) avg = (e - p.e) * 3600 / (now - p.t);
-      XP[i] = { e: e, t: now, c: c };            // c: another switch on this column = start again
-    }
-    if (avg === null && typeof w === "number") avg = w;     // first time, or the counter was reset: the watts of this moment
-    if (avg !== null) v["x" + i] = avg < 10 ? avg.toFixed(1) : avg.toFixed(0);
-    xRead(kv, i + 1, v, done);
-  };
-  if (o.k === "self") { let s = st(o.c); fin(s ? s.apower : null, s && s.aenergy ? s.aenergy.total : null); return; }
-  Shelly.call("HTTP.GET", { url: o.u, timeout: 5 }, function (res) {
-    let w = null, e = null, j = null;
-    if (res && res.code === 200) { try { j = JSON.parse(res.body); } catch (x) { j = null; } }
-    if (j && o.k === "t") { let E = j.StatusSNS ? j.StatusSNS.ENERGY : null; if (E) { w = sum(E.Power); if (E.Total !== undefined) e = sum(E.Total) * 1000; } }
-    else if (j && o.k === "s1") { w = j.power; if (typeof j.total === "number") e = j.total / 60; }   // Gen1: watt-minutes
-    else if (j) { w = j.apower; if (j.aenergy) e = j.aenergy.total; }
-    if (w === null || w === undefined) print("log: x" + i + " (" + o.n + ") no answer");
-    fin(w, e);
+// one value into the row: the average watts since the last reading (from the energy counter), else the watts of this moment
+function xPut(j, w, e) {
+  let now = st("sys").unixtime, p = XP[j.i], avg = null;
+  if (typeof e === "number") {
+    if (p && p.c === j.c && e >= p.e && now - p.t >= 60 && now - p.t <= 3 * EVERY_MINUTES * 60) avg = (e - p.e) * 3600 / (now - p.t);
+    XP[j.i] = { e: e, t: now, c: j.c };                       // c: another switch on this column = start again
+  }
+  if (avg === null && typeof w === "number") avg = w;
+  if (avg !== null) XV["x" + j.i] = avg < 10 ? avg.toFixed(1) : avg.toFixed(0);
+}
+// read the columns one after the other. No recursion: every next step starts from a timer or an HTTP answer
+// (the Shelly has a very small stack: a chain of calls stops the script with "Too much recursion").
+function xNext() {
+  if (XN >= XJ.length) { Timer.set(20, false, XDONE); return; }
+  let j = XJ[XN]; XN++;
+  if (j.o.k === "self") {
+    let s = st(j.o.c); xPut(j, s ? s.apower : null, s && s.aenergy ? s.aenergy.total : null);
+    Timer.set(20, false, xNext); return;
+  }
+  Shelly.call("HTTP.GET", { url: j.o.u, timeout: 5 }, function (res) {
+    let w = null, e = null, d = null;
+    if (res && res.code === 200) { try { d = JSON.parse(res.body); } catch (x) { d = null; } }
+    if (d && j.o.k === "t") { let E = d.StatusSNS ? d.StatusSNS.ENERGY : null; if (E) { w = sum(E.Power); if (E.Total !== undefined) e = sum(E.Total) * 1000; } }
+    else if (d && j.o.k === "s1") { w = d.power; if (typeof d.total === "number") e = d.total / 60; }   // Gen1: watt-minutes
+    else if (d) { w = d.apower; if (d.aenergy) e = d.aenergy.total; }
+    if (w === null || w === undefined) print("log: x" + j.i + " (" + j.o.n + ") no answer");
+    xPut(j, w, e);
+    Timer.set(20, false, xNext);
   });
+}
+function xRead(kv, v, done) {
+  XJ = []; XN = 0; XV = v; XDONE = done;
+  for (let i = 1; i <= 10; i++) {
+    let c = kv["pwr_x" + i], o = null;
+    if (c) { try { o = JSON.parse(c); } catch (e) { o = null; } }
+    if (o && o.k) XJ.push({ i: i, o: o, c: c });
+  }
+  xNext();
 }
 
 function send() {
@@ -132,7 +146,7 @@ function send() {
       if (r2.items.length !== undefined) { for (let i = 0; i < r2.items.length; i++) kv[r2.items[i].key] = String(r2.items[i].value); }
       else { for (let q in r2.items) kv[q] = String(r2.items[q].value); }
     }
-    xRead(kv, 1, v, function () {
+    xRead(kv, v, function () {
     // build the link: only fields that are in ENTRY and have a value
     let form = formUrl(kv.th_glog ? kv.th_glog : FORM);
     if (form.indexOf("PASTE-YOUR") >= 0) { print("log: no form link yet (KVS th_glog or FORM at the top)"); return; }

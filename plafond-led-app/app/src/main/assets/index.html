@@ -4161,7 +4161,7 @@ const HV_SER = {temp: ['#5b9bff', 'Room temperature'], target: ['#6cc36c', 'Targ
   x1: ['#ffd54f', '⚡ x1'], x2: ['#4dd0e1', '⚡ x2'], x3: ['#f06292', '⚡ x3'], x4: ['#aed581', '⚡ x4'], x5: ['#ff7043', '⚡ x5'], x6: ['#9575cd', '⚡ x6'], x7: ['#4db6ac', '⚡ x7'], x8: ['#e57373', '⚡ x8'], x9: ['#90caf9', '⚡ x9'], x10: ['#dce775', '⚡ x10']};
 const HV_OFF = {humidity: 1, analog: 1, volt: 1, shelly_c: 1};
 async function logFind(h){ const r = await thRpc(h, 'Script.List'); return ((r && r.scripts) || []).find(x => x.name === LOG_NAME) || null; }
-const LOG_VER = 4;   // raise when site/shelly-temperature-log.js changes: the app then updates the script on the Shelly
+const LOG_VER = 5;   // raise when site/shelly-temperature-log.js changes: the app then updates the script on the Shelly
 async function logInstall(h, form){
   if (!window.SH_LOG_CODE) throw new Error('log script missing in the app');
   await thKvs(h, {th_glog: form, th_glogv: LOG_VER});

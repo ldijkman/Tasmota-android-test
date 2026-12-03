@@ -1263,7 +1263,7 @@ loadSettings(<span class="jk">function</span> () {   <span class="jc">// first t
     <p class="tlog-openp"><a class="btn tlog-open" href="https://ldijkman.github.io/Tasmota-android-test/open.html#history">📈 Abrir el historial en la app</a></p>
     <div class="jsbox jslogsbox">
       <p class="jsbox-h"><b>El script de registro en el Shelly</b><br><span>La app lo instala por ti (📈 Historial). A mano: página web del Shelly → Scripts → Create script, pégalo y pon el enlace de tu propio formulario en FORM. Sin datos personales: los números de campo son los de la plantilla, iguales para todos.</span></p>
-      <div class="jswrap"><div class="jsin"><pre class="jscode jslogscript" lang="en" translate="no"><code><span class="jc">// Shelly thermostat log → Google Form → Google Sheet   (version 4: all Add-on sensors + power lines x1–x10)</span>
+      <div class="jswrap"><div class="jsin"><pre class="jscode jslogscript" lang="en" translate="no"><code><span class="jc">// Shelly thermostat log → Google Form → Google Sheet   (version 5: all Add-on sensors + power lines x1–x10)</span>
 <span class="jc">// A SECOND script next to the thermostat script. The app installs it (Heating screen → 📈 History),</span>
 <span class="jc">// or by hand: Shelly web page → Scripts → Create script.</span>
 <span class="jc">// Every 10 minutes, on round times (:00, :10, :20 …), it sends one row with what this Shelly has:</span>
@@ -1311,33 +1311,47 @@ loadSettings(<span class="jk">function</span> () {   <span class="jc">// first t
 <span class="jc">//    {&quot;n&quot;: name, &quot;k&quot;: kind, &quot;u&quot;: link} (set by the app) ----</span>
 <span class="jc">//   k &quot;t&quot; = Tasmota (Status 8 → ENERGY), &quot;s2&quot; = Shelly Gen2+ (apower, aenergy), &quot;s1&quot; = Shelly Gen1 (/meter/0),</span>
 <span class="jc">//   &quot;self&quot; = this Shelly itself (&quot;c&quot; = component, e.g. &quot;switch:0&quot;)</span>
-<span class="jk">let</span> XP = {};                                                  <span class="jc">// previous energy counter per column: {e: Wh, t: seconds}</span>
+<span class="jk">let</span> XP = {};                                                  <span class="jc">// previous energy counter per column: {e: Wh, t: seconds, c: config}</span>
+<span class="jk">let</span> XJ = [], XN = <span class="jn">0</span>, XV = <span class="jk">null</span>, XDONE = <span class="jk">null</span>;                 <span class="jc">// the columns to read, the next one, the row, what to do after</span>
 <span class="jk">function</span> sum(a) { <span class="jk">if</span> (<span class="jk">typeof</span> a === <span class="js">&quot;number&quot;</span>) <span class="jk">return</span> a; <span class="jk">let</span> s = <span class="jn">0</span>; <span class="jk">if</span> (a &amp;&amp; a.length) <span class="jk">for</span> (<span class="jk">let</span> i = <span class="jn">0</span>; i &lt; a.length; i++) s += <span class="jf">Number</span>(a[i]) || <span class="jn">0</span>; <span class="jk">return</span> s; }
-<span class="jk">function</span> xRead(kv, i, v, done) {
-  <span class="jk">if</span> (i &gt; <span class="jn">10</span>) { done(); <span class="jk">return</span>; }
-  <span class="jk">let</span> c = kv[<span class="js">&quot;pwr_x&quot;</span> + i], o = <span class="jk">null</span>;
-  <span class="jk">if</span> (c) { try { o = <span class="jf">JSON</span>.parse(c); } catch (e) { o = <span class="jk">null</span>; } }
-  <span class="jk">if</span> (!o || !o.k) { xRead(kv, i + <span class="jn">1</span>, v, done); <span class="jk">return</span>; }
-  <span class="jk">let</span> fin = <span class="jk">function</span> (w, e) {
-    <span class="jk">let</span> now = st(<span class="js">&quot;sys&quot;</span>).unixtime, p = XP[i], avg = <span class="jk">null</span>;
-    <span class="jk">if</span> (<span class="jk">typeof</span> e === <span class="js">&quot;number&quot;</span>) {
-      <span class="jk">if</span> (p &amp;&amp; p.c === c &amp;&amp; e &gt;= p.e &amp;&amp; now - p.t &gt;= <span class="jn">60</span> &amp;&amp; now - p.t &lt;= <span class="jn">3</span> * EVERY_MINUTES * <span class="jn">60</span>) avg = (e - p.e) * <span class="jn">3600</span> / (now - p.t);
-      XP[i] = { e: e, t: now, c: c };            <span class="jc">// c: another switch on this column = start again</span>
-    }
-    <span class="jk">if</span> (avg === <span class="jk">null</span> &amp;&amp; <span class="jk">typeof</span> w === <span class="js">&quot;number&quot;</span>) avg = w;     <span class="jc">// first time, or the counter was reset: the watts of this moment</span>
-    <span class="jk">if</span> (avg !== <span class="jk">null</span>) v[<span class="js">&quot;x&quot;</span> + i] = avg &lt; <span class="jn">10</span> ? avg.toFixed(<span class="jn">1</span>) : avg.toFixed(<span class="jn">0</span>);
-    xRead(kv, i + <span class="jn">1</span>, v, done);
-  };
-  <span class="jk">if</span> (o.k === <span class="js">&quot;self&quot;</span>) { <span class="jk">let</span> s = st(o.c); fin(s ? s.apower : <span class="jk">null</span>, s &amp;&amp; s.aenergy ? s.aenergy.total : <span class="jk">null</span>); <span class="jk">return</span>; }
-  <span class="jf">Shelly</span>.call(<span class="js">&quot;HTTP.GET&quot;</span>, { url: o.u, timeout: <span class="jn">5</span> }, <span class="jk">function</span> (res) {
-    <span class="jk">let</span> w = <span class="jk">null</span>, e = <span class="jk">null</span>, j = <span class="jk">null</span>;
-    <span class="jk">if</span> (res &amp;&amp; res.code === <span class="jn">200</span>) { try { j = <span class="jf">JSON</span>.parse(res.body); } catch (x) { j = <span class="jk">null</span>; } }
-    <span class="jk">if</span> (j &amp;&amp; o.k === <span class="js">&quot;t&quot;</span>) { <span class="jk">let</span> E = j.StatusSNS ? j.StatusSNS.ENERGY : <span class="jk">null</span>; <span class="jk">if</span> (E) { w = sum(E.Power); <span class="jk">if</span> (E.Total !== <span class="jk">undefined</span>) e = sum(E.Total) * <span class="jn">1000</span>; } }
-    <span class="jk">else</span> <span class="jk">if</span> (j &amp;&amp; o.k === <span class="js">&quot;s1&quot;</span>) { w = j.power; <span class="jk">if</span> (<span class="jk">typeof</span> j.total === <span class="js">&quot;number&quot;</span>) e = j.total / <span class="jn">60</span>; }   <span class="jc">// Gen1: watt-minutes</span>
-    <span class="jk">else</span> <span class="jk">if</span> (j) { w = j.apower; <span class="jk">if</span> (j.aenergy) e = j.aenergy.total; }
-    <span class="jk">if</span> (w === <span class="jk">null</span> || w === <span class="jk">undefined</span>) print(<span class="js">&quot;log: x&quot;</span> + i + <span class="js">&quot; (&quot;</span> + o.n + <span class="js">&quot;) no answer&quot;</span>);
-    fin(w, e);
+<span class="jc">// one value into the row: the average watts since the last reading (from the energy counter), else the watts of this moment</span>
+<span class="jk">function</span> xPut(j, w, e) {
+  <span class="jk">let</span> now = st(<span class="js">&quot;sys&quot;</span>).unixtime, p = XP[j.i], avg = <span class="jk">null</span>;
+  <span class="jk">if</span> (<span class="jk">typeof</span> e === <span class="js">&quot;number&quot;</span>) {
+    <span class="jk">if</span> (p &amp;&amp; p.c === j.c &amp;&amp; e &gt;= p.e &amp;&amp; now - p.t &gt;= <span class="jn">60</span> &amp;&amp; now - p.t &lt;= <span class="jn">3</span> * EVERY_MINUTES * <span class="jn">60</span>) avg = (e - p.e) * <span class="jn">3600</span> / (now - p.t);
+    XP[j.i] = { e: e, t: now, c: j.c };                       <span class="jc">// c: another switch on this column = start again</span>
+  }
+  <span class="jk">if</span> (avg === <span class="jk">null</span> &amp;&amp; <span class="jk">typeof</span> w === <span class="js">&quot;number&quot;</span>) avg = w;
+  <span class="jk">if</span> (avg !== <span class="jk">null</span>) XV[<span class="js">&quot;x&quot;</span> + j.i] = avg &lt; <span class="jn">10</span> ? avg.toFixed(<span class="jn">1</span>) : avg.toFixed(<span class="jn">0</span>);
+}
+<span class="jc">// read the columns one after the other. No recursion: every next step starts from a timer or an HTTP answer</span>
+<span class="jc">// (the Shelly has a very small stack: a chain of calls stops the script with &quot;Too much recursion&quot;).</span>
+<span class="jk">function</span> xNext() {
+  <span class="jk">if</span> (XN &gt;= XJ.length) { <span class="jf">Timer</span>.set(<span class="jn">20</span>, <span class="jk">false</span>, XDONE); <span class="jk">return</span>; }
+  <span class="jk">let</span> j = XJ[XN]; XN++;
+  <span class="jk">if</span> (j.o.k === <span class="js">&quot;self&quot;</span>) {
+    <span class="jk">let</span> s = st(j.o.c); xPut(j, s ? s.apower : <span class="jk">null</span>, s &amp;&amp; s.aenergy ? s.aenergy.total : <span class="jk">null</span>);
+    <span class="jf">Timer</span>.set(<span class="jn">20</span>, <span class="jk">false</span>, xNext); <span class="jk">return</span>;
+  }
+  <span class="jf">Shelly</span>.call(<span class="js">&quot;HTTP.GET&quot;</span>, { url: j.o.u, timeout: <span class="jn">5</span> }, <span class="jk">function</span> (res) {
+    <span class="jk">let</span> w = <span class="jk">null</span>, e = <span class="jk">null</span>, d = <span class="jk">null</span>;
+    <span class="jk">if</span> (res &amp;&amp; res.code === <span class="jn">200</span>) { try { d = <span class="jf">JSON</span>.parse(res.body); } catch (x) { d = <span class="jk">null</span>; } }
+    <span class="jk">if</span> (d &amp;&amp; j.o.k === <span class="js">&quot;t&quot;</span>) { <span class="jk">let</span> E = d.StatusSNS ? d.StatusSNS.ENERGY : <span class="jk">null</span>; <span class="jk">if</span> (E) { w = sum(E.Power); <span class="jk">if</span> (E.Total !== <span class="jk">undefined</span>) e = sum(E.Total) * <span class="jn">1000</span>; } }
+    <span class="jk">else</span> <span class="jk">if</span> (d &amp;&amp; j.o.k === <span class="js">&quot;s1&quot;</span>) { w = d.power; <span class="jk">if</span> (<span class="jk">typeof</span> d.total === <span class="js">&quot;number&quot;</span>) e = d.total / <span class="jn">60</span>; }   <span class="jc">// Gen1: watt-minutes</span>
+    <span class="jk">else</span> <span class="jk">if</span> (d) { w = d.apower; <span class="jk">if</span> (d.aenergy) e = d.aenergy.total; }
+    <span class="jk">if</span> (w === <span class="jk">null</span> || w === <span class="jk">undefined</span>) print(<span class="js">&quot;log: x&quot;</span> + j.i + <span class="js">&quot; (&quot;</span> + j.o.n + <span class="js">&quot;) no answer&quot;</span>);
+    xPut(j, w, e);
+    <span class="jf">Timer</span>.set(<span class="jn">20</span>, <span class="jk">false</span>, xNext);
   });
+}
+<span class="jk">function</span> xRead(kv, v, done) {
+  XJ = []; XN = <span class="jn">0</span>; XV = v; XDONE = done;
+  <span class="jk">for</span> (<span class="jk">let</span> i = <span class="jn">1</span>; i &lt;= <span class="jn">10</span>; i++) {
+    <span class="jk">let</span> c = kv[<span class="js">&quot;pwr_x&quot;</span> + i], o = <span class="jk">null</span>;
+    <span class="jk">if</span> (c) { try { o = <span class="jf">JSON</span>.parse(c); } catch (e) { o = <span class="jk">null</span>; } }
+    <span class="jk">if</span> (o &amp;&amp; o.k) XJ.push({ i: i, o: o, c: c });
+  }
+  xNext();
 }
 
 <span class="jk">function</span> send() {
@@ -1397,7 +1411,7 @@ loadSettings(<span class="jk">function</span> () {   <span class="jc">// first t
       <span class="jk">if</span> (r2.items.length !== <span class="jk">undefined</span>) { <span class="jk">for</span> (<span class="jk">let</span> i = <span class="jn">0</span>; i &lt; r2.items.length; i++) kv[r2.items[i].key] = <span class="jf">String</span>(r2.items[i].value); }
       <span class="jk">else</span> { <span class="jk">for</span> (<span class="jk">let</span> q <span class="jk">in</span> r2.items) kv[q] = <span class="jf">String</span>(r2.items[q].value); }
     }
-    xRead(kv, <span class="jn">1</span>, v, <span class="jk">function</span> () {
+    xRead(kv, v, <span class="jk">function</span> () {
     <span class="jc">// build the link: only fields that are in ENTRY and have a value</span>
     <span class="jk">let</span> form = formUrl(kv.th_glog ? kv.th_glog : FORM);
     <span class="jk">if</span> (form.indexOf(<span class="js">&quot;PASTE-YOUR&quot;</span>) &gt;= <span class="jn">0</span>) { print(<span class="js">&quot;log: no form link yet (KVS th_glog or FORM at the top)&quot;</span>); <span class="jk">return</span>; }
@@ -1752,8 +1766,8 @@ plan();</code></pre>
   <h3 id="chg-h">Últimos cambios de la app</h3>
   <div class="chg-body">
   <p class="chg-yt"><a href="https://youtu.be/G8GUp2YWL64" target="_blank" rel="noopener" data-yt="G8GUp2YWL64">Purple Rain</a></p>
-  <h4>3 December <span>· 27.31 – 27.33</span></h4>
-  <ul><li>📈 New Sheet, old readings stay: paste the chart link of your new copy and the chart shows your previous Sheet too. No copying of rows.</li><li>⚡ Power lines on an older Sheet: the warning now has buttons for Make my new copy, the PC guide, and Settings to paste the new links.</li><li>⚡ Power lines in 📈 History: add up to 10 switches that measure power (Tasmota with energy meter, Shelly PM or Plug). Every 10 minutes their average watts go into your Google Sheet, and the chart shows them on their own W axis. Needs a new copy of the Sheet (made after 3 December).</li></ul>
+  <h4>3 December <span>· 27.31 – 27.34</span></h4>
+  <ul><li>🛠️ Fixed: the temperature log script from 27.31 stopped on the Shelly (“Too much recursion”). Open 📈 History once and the app puts the fixed script (version 5) on your Shelly.</li><li>📈 New Sheet, old readings stay: paste the chart link of your new copy and the chart shows your previous Sheet too. No copying of rows.</li><li>⚡ Power lines on an older Sheet: the warning now has buttons for Make my new copy, the PC guide, and Settings to paste the new links.</li><li>⚡ Power lines in 📈 History: add up to 10 switches that measure power (Tasmota with energy meter, Shelly PM or Plug). Every 10 minutes their average watts go into your Google Sheet, and the chart shows them on their own W axis. Needs a new copy of the Sheet (made after 3 December).</li></ul>
   <h4>1 December <span>· 27.28 – 27.30</span></h4>
   <ul><li>📈 History setup is easier: for the chart link just share your Sheet (Share ▾ → Copy link, “Anyone with the link”). No more Publish to web; the app loads only the period you look at.</li><li>▸ The info line under the set temperature folds away with a small triangle; the app remembers it.</li><li>🔥 Thermostat set up on one phone? It now appears on your other phones by themselves, no Edit → Save needed.</li></ul>
   <h4>30 November <span>· 27.21 – 27.27</span></h4>
