@@ -213,6 +213,29 @@ The [PC version](https://ldijkman.github.io/Tasmota-android-test/#pc-version) sh
 - On a Linux PC that should **use** the routes of another home device: `sudo tailscale up --accept-routes`, and once `sudo tailscale set --operator=$USER` so the app's Tailscale on/off switch works.
 - An iPhone away from home: install Tailscale on the iPhone, then open the house server's address (shown by the PC version, with a QR code) in Safari.
 
+## A PC away from home (Windows, Mac, Linux)
+
+Your laptop or PC with the [PC version](https://ldijkman.github.io/Tasmota-android-test/#pc-version) of the app, away from home. A phone, tablet, PC or Pi **at home** must be the subnet router (Steps 1–3 or the section above).
+
+**Windows:** install Tailscale from https://tailscale.com/download and log in with the same account as at home. Tailscale icon by the clock ▸ check that **Use Tailscale subnets** is on.
+
+**Mac:** install Tailscale from the Mac App Store or https://tailscale.com/download and log in. Tailscale icon in the menu bar ▸ check that **Use Tailscale subnets** is on.
+
+**Linux:**
+```
+curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up --accept-routes
+sudo tailscale set --operator=$USER
+```
+`--accept-routes` is needed on Linux; the last line (once) lets the app's Tailscale on/off switch work.
+
+**Then, on every PC:**
+1. Test: open `http://` + the address of one of your switches in the browser (or `ping` it).
+2. Start the PC version. Saved switches just work.
+3. For **Scan network**, set the range by hand to your home network (for example `192.168.1.x`): "automatic" scans the network the PC is on right now.
+
+More: [PC version README](pc/README.md#away-from-home-tailscale).
+
 ## If it does not work
 
 | What you see | What to check |
