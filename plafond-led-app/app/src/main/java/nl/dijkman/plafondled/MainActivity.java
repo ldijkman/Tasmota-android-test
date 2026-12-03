@@ -51,11 +51,28 @@ public class MainActivity extends Activity {
         s.setMinimumFontSize(1);
         s.setMinimumLogicalFontSize(1);
 
-        web.setWebViewClient(new WebViewClient());
+        // Only the app's own page may load in this WebView (it has the window.Tasmota bridge).
+        // Links to the web open in the browser; anything else is blocked.
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, android.webkit.WebResourceRequest req) {
+                String u = req.getUrl().toString();
+                if (u.startsWith("file:///android_asset/")) return false;
+                if (req.isForMainFrame() && (u.startsWith("https://") || u.startsWith("http://"))) {
+                    try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, req.getUrl())
+                            .addCategory(android.content.Intent.CATEGORY_BROWSABLE)); }
+                    catch (Exception ignored) { }
+                }
+                return true;
+            }
+        });
         web.addJavascriptInterface(new Bridge(), "Tasmota");
         web.loadUrl("file:///android_asset/index.html");
         handleSetupIntent(getIntent());
 
+        // widgets redraw: their taps carry the secret (Sec), also for widgets from older versions
+        try { DeviceWidget.updateAll(this); GroupWidget.updateAll(this); SceneWidget.updateAll(this); TailscaleWidget.updateAll(this); }
+        catch (Exception ignored) { }
         // widgets laten meeluisteren met wifi-wijzigingen (ook na een app-update)
         android.appwidget.AppWidgetManager awm = android.appwidget.AppWidgetManager.getInstance(this);
         if (awm.getAppWidgetIds(new android.content.ComponentName(this, WifiWidget.class)).length > 0)
@@ -169,7 +186,18 @@ public class MainActivity extends Activity {
      * Android stuurt de status naar UpdateReceiver; die opent zo nodig het bevestigingsscherm.
      * Lukt de sessie niet, dan valt het terug op het oude "APK openen".
      */
+    /** Only our own releases: the APK must be this app (same package name). Android itself
+     *  refuses an update of the same package that is signed with another key. */
+    static final String UPDATE_PREFIX = "https://github.com/ldijkman/Tasmota-android-test/releases/download/";
+    private boolean isOwnApk(java.io.File f) {
+        try {
+            android.content.pm.PackageInfo pi = getPackageManager().getPackageArchiveInfo(f.getPath(), 0);
+            return pi != null && getPackageName().equals(pi.packageName);
+        } catch (Exception e) { return false; }
+    }
+
     private void installApk(java.io.File f, String id) {
+        if (!isOwnApk(f)) { try { f.delete(); } catch (Exception ignored) { } callback(id, false, "not this app"); return; }
         try {
             android.content.pm.PackageInstaller pi = getPackageManager().getPackageInstaller();
             android.content.pm.PackageInstaller.SessionParams params =
@@ -568,7 +596,7 @@ public class MainActivity extends Activity {
          */
         @JavascriptInterface
         public void installUpdate(final String url, final String id) {
-            if (url == null || !url.startsWith("https://")) { callback(id, false, "bad url"); return; }
+            if (url == null || !url.startsWith(UPDATE_PREFIX) || !url.endsWith(".apk")) { callback(id, false, "bad url"); return; }
             // Android 8+: deze app moet apps mogen installeren; zo niet, de instelling openen
             if (android.os.Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
                 runOnUiThread(() -> {
@@ -633,6 +661,7 @@ public class MainActivity extends Activity {
                 try {
                     java.io.File f = ApkProvider.apkFile(MainActivity.this);
                     if (!f.exists() || f.length() < 10000) { callback(id, false, "no download"); return; }
+                    if (!isOwnApk(f)) { callback(id, false, "not this app"); return; }
                     android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_VIEW)
                             .setDataAndType(ApkProvider.uri(), ApkProvider.MIME)
                             .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION

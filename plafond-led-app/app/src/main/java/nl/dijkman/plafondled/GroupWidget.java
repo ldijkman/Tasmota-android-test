@@ -86,6 +86,7 @@ public class GroupWidget extends AppWidgetProvider {
     public void onReceive(Context ctx, Intent intent) {
         String act = intent.getAction();
         if (ACTION_TOGGLE.equals(act) || ACTION_REFRESH.equals(act)) {
+            if (!Sec.ok(ctx, intent)) return;   // not from our own widget
             int wid = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
             final String gid = gidFor(ctx, wid);
             final List<JSONObject> m = members(ctx, gid);
@@ -172,12 +173,12 @@ public class GroupWidget extends AppWidgetProvider {
         v.setInt(R.id.wd_root, "setBackgroundResource",
                 on ? (allWater ? R.drawable.widget_dev_on_w : R.drawable.widget_dev_on) : R.drawable.widget_dev_off);
 
-        Intent t = new Intent(c, GroupWidget.class).setAction(ACTION_TOGGLE)
+        Intent t = Sec.sign(c, new Intent(c, GroupWidget.class)).setAction(ACTION_TOGGLE)
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, wid)
                 .setData(Uri.parse("tasmota-group://" + wid));
         v.setOnClickPendingIntent(R.id.wd_root, PendingIntent.getBroadcast(c, wid, t,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
-        Intent r = new Intent(c, GroupWidget.class).setAction(ACTION_REFRESH)
+        Intent r = Sec.sign(c, new Intent(c, GroupWidget.class)).setAction(ACTION_REFRESH)
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, wid)
                 .setData(Uri.parse("tasmota-group-refresh://" + wid));
         v.setOnClickPendingIntent(R.id.wd_refresh, PendingIntent.getBroadcast(c, wid, r,

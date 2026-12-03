@@ -13,6 +13,9 @@ public class UpdatedReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context ctx, Intent intent) {
         if (!Intent.ACTION_MY_PACKAGE_REPLACED.equals(intent.getAction())) return;
+        // redraw the widgets, so their taps carry the secret of this version (see Sec)
+        try { DeviceWidget.updateAll(ctx); GroupWidget.updateAll(ctx); SceneWidget.updateAll(ctx); TailscaleWidget.updateAll(ctx); }
+        catch (Exception ignored) { }
         // alleen als de update vanuit de app gestart is (niet bij een handmatige installatie)
         if (!ctx.getSharedPreferences("update", Context.MODE_PRIVATE).getBoolean("pending", false)) return;
         ctx.getSharedPreferences("update", Context.MODE_PRIVATE).edit().putBoolean("pending", false).apply();

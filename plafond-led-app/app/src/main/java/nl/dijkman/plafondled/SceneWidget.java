@@ -77,6 +77,7 @@ public class SceneWidget extends AppWidgetProvider {
     @Override
     public void onReceive(Context ctx, Intent intent) {
         if (ACTION_RUN.equals(intent.getAction())) {
+            if (!Sec.ok(ctx, intent)) return;   // not from our own widget
             final int wid = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
             final JSONObject sc = scene(ctx, sidFor(ctx, wid));
             if (sc == null) { DeviceWidget.openApp(ctx); return; }
@@ -172,7 +173,7 @@ public class SceneWidget extends AppWidgetProvider {
         v.setInt(R.id.wd_root, "setBackgroundResource", busy || done ? R.drawable.widget_dev_on : R.drawable.widget_dev_off);
         v.setViewVisibility(R.id.wd_refresh, View.GONE);
 
-        Intent t = new Intent(c, SceneWidget.class).setAction(ACTION_RUN)
+        Intent t = Sec.sign(c, new Intent(c, SceneWidget.class)).setAction(ACTION_RUN)
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, wid)
                 .setData(Uri.parse("tasmota-scene://" + wid));
         v.setOnClickPendingIntent(R.id.wd_root, PendingIntent.getBroadcast(c, wid, t,

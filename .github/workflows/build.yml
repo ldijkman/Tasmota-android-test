@@ -27,7 +27,7 @@ jobs:
 
       - name: Build APK
         working-directory: plafond-led-app
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleRelease --no-daemon
 
       # Ondertekenen met sleutelrotatie: oude (publieke) sleutel -> nieuwe privesleutel (secret NEW_KEY_PASS)
       - name: Sign APK (key rotation)
@@ -35,7 +35,7 @@ jobs:
           NEW_KEY_PASS: ${{ secrets.NEW_KEY_PASS }}
         run: |
           test -n "$NEW_KEY_PASS" || { echo "Secret NEW_KEY_PASS is missing"; exit 1; }
-          bash .github/signing/sign.sh plafond-led-app/app/build/outputs/apk/debug/app-debug.apk PlafondLED.apk
+          bash .github/signing/sign.sh plafond-led-app/app/build/outputs/apk/release/app-release.apk PlafondLED.apk
 
       # Versie uit build.gradle, zodat de knop "Check for update" in de app kan vergelijken
       - name: Read version

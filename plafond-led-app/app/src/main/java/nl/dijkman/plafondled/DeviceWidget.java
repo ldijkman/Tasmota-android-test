@@ -256,6 +256,9 @@ public class DeviceWidget extends AppWidgetProvider {
 
     @Override
     public void onReceive(Context ctx, Intent intent) {
+        String act0 = intent.getAction();
+        if ((ACTION_PULSE_END.equals(act0) || ACTION_REFRESH.equals(act0) || ACTION_TOGGLE.equals(act0))
+                && !Sec.ok(ctx, intent)) return;   // not from our own widget or alarm
         if (ACTION_PULSE_END.equals(intent.getAction())) {
             // auto-off afgelopen: echte toestand ophalen
             final String ip = intent.getStringExtra("ip");
@@ -437,12 +440,12 @@ public class DeviceWidget extends AppWidgetProvider {
         v.setInt(R.id.wd_root, "setBackgroundResource",
                 on ? (own != 0 ? R.drawable.widget_dev_on : water ? R.drawable.widget_dev_on_w : R.drawable.widget_dev_on) : R.drawable.widget_dev_off);
 
-        Intent t = new Intent(c, DeviceWidget.class).setAction(ACTION_TOGGLE)
+        Intent t = Sec.sign(c, new Intent(c, DeviceWidget.class)).setAction(ACTION_TOGGLE)
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, wid)
                 .setData(Uri.parse("tasmota-widget://" + wid));   // uniek per widget
         v.setOnClickPendingIntent(R.id.wd_root, PendingIntent.getBroadcast(c, wid, t,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
-        Intent r = new Intent(c, DeviceWidget.class).setAction(ACTION_REFRESH)
+        Intent r = Sec.sign(c, new Intent(c, DeviceWidget.class)).setAction(ACTION_REFRESH)
                 .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, wid)
                 .setData(Uri.parse("tasmota-widget-refresh://" + wid));
         v.setOnClickPendingIntent(R.id.wd_refresh, PendingIntent.getBroadcast(c, wid, r,
@@ -455,7 +458,7 @@ public class DeviceWidget extends AppWidgetProvider {
     static void schedulePulseEnd(Context c, String ip, long end) {
         try {
             android.app.AlarmManager am = (android.app.AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-            Intent i = new Intent(c, DeviceWidget.class).setAction(ACTION_PULSE_END).putExtra("ip", ip)
+            Intent i = Sec.sign(c, new Intent(c, DeviceWidget.class)).setAction(ACTION_PULSE_END).putExtra("ip", ip)
                     .setData(Uri.parse("tasmota-pulse://" + ip));
             PendingIntent pi = PendingIntent.getBroadcast(c, ip.hashCode(), i,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);

@@ -45,6 +45,7 @@ public class TailscaleWidget extends AppWidgetProvider {
         final Context app = ctx.getApplicationContext();
         String a = intent.getAction();
         if (ACTION_TOGGLE.equals(a)) {
+            if (!Sec.ok(app, intent)) return;   // not from our own widget
             if (!installed(app)) {   // nog niet geïnstalleerd: Play Store openen
                 try {
                     app.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + PKG))
@@ -154,7 +155,7 @@ public class TailscaleWidget extends AppWidgetProvider {
             v.setTextColor(R.id.wd_timer, 0xFF9A958C);
         } else v.setViewVisibility(R.id.wd_timer, View.GONE);
 
-        Intent t = new Intent(ctx, TailscaleWidget.class).setAction(ACTION_TOGGLE);
+        Intent t = Sec.sign(ctx, new Intent(ctx, TailscaleWidget.class)).setAction(ACTION_TOGGLE);
         v.setOnClickPendingIntent(R.id.wd_root, PendingIntent.getBroadcast(ctx, 40, t,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         return v;

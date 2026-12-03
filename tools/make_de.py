@@ -625,6 +625,7 @@ T = [
 ('And the developer: identity verified by Google (private details blurred).', 'Und der Entwickler: Identität von Google bestätigt (private Angaben unkenntlich gemacht).'),
 ('😵 Overkill? The page was getting overwhelming, so I folded some items. Tap one to open it.', '😵 Overkill? Die Seite wurde überwältigend, darum habe ich einige Teile eingeklappt. Tippe darauf, um sie zu öffnen.'),
 ('<span class="dlb-leg">Make history: be the first to test it on a Mac or Windows 🏆</span>', '<span class="dlb-leg">Schreib Geschichte: teste es als Erster auf einem Mac oder unter Windows 🏆</span>'),
+('<li>🔒 Safer, after a security review in the Tasmota-DE Telegram group (thanks!): release build, widgets only obey this app, updates only from our own GitHub releases, no HTML in names from setup files or devices.</li>', '<li>🔒 Sicherer, nach einer Sicherheitsanalyse in der Telegram-Gruppe Tasmota-DE (danke!): Release-Build, Widgets gehorchen nur dieser App, Updates nur aus unseren eigenen GitHub-Releases, kein HTML in Namen aus Setup-Dateien oder Geräten.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

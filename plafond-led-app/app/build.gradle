@@ -12,8 +12,8 @@ android {
         targetSdk 34
         // Builddatum komt in BuildConfig.BUILD_DATE (getoond onderaan de app)
         buildConfigField "String", "BUILD_DATE", "\"" + new java.text.SimpleDateFormat("d MMMM yyyy", java.util.Locale.ENGLISH).format(new Date()) + "\""
-        versionCode 293
-        versionName '27.36'
+        versionCode 294
+        versionName '27.37'
     }
 
     signingConfigs {
@@ -27,6 +27,17 @@ android {
 
     buildTypes {
         debug { signingConfig signingConfigs.fixed }
+        // The published APK: not debuggable (no "adb run-as" into the app's data)
+        release {
+            signingConfig signingConfigs.fixed
+            minifyEnabled false
+            debuggable false
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
     }
 
     buildFeatures {

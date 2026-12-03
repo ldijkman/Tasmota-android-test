@@ -1449,8 +1449,14 @@ window.__wifiChanged = () => { setTimeout(showWifi, 300); setTimeout(refreshAllD
 
 // Netwerk scannen op Tasmota-schakelaars (alleen in de app)
 // Gevonden schakelaars worden bewaard (per IP); met × verwijder je er een
-function loadDevs(){ try { return JSON.parse(localStorage.getItem('tas_devs') || '[]'); } catch(e){ return []; } }
-function saveDevs(d){ try { localStorage.setItem('tas_devs', JSON.stringify(d)); } catch(e){} syncWidgets(); }
+// Security: names from setup files and from devices on the network are never trusted as HTML.
+// Look-alike characters keep them readable, but they can't open a tag, end an attribute or a script string.
+function safeTxt(s){ return typeof s !== 'string' ? s : s.replace(/</g, '‹').replace(/>/g, '›').replace(/"/g, '”').replace(/'/g, '’').replace(/`/g, 'ʼ').replace(/&(?=#|[a-z0-9]+;)/gi, '＆'); }
+function safeObj(o, skip){ if (o && typeof o === 'object') for (const k of Object.keys(o)){ if (skip && skip.includes(k)) continue;
+  const v = o[k]; if (typeof v === 'string') o[k] = safeTxt(v); else if (v && typeof v === 'object') safeObj(v, skip); } return o; }
+function safeList(a, skip){ return Array.isArray(a) ? a.filter(x => x && typeof x === 'object').map(x => safeObj(x, skip)) : []; }
+function loadDevs(){ try { return safeList(JSON.parse(localStorage.getItem('tas_devs') || '[]'), ['pw']); } catch(e){ return []; } }
+function saveDevs(d){ try { localStorage.setItem('tas_devs', JSON.stringify(safeList(d, ['pw']))); } catch(e){} syncWidgets(); }
 const ipNum = ip => ip.split('.').reduce((a,n) => a*256 + (+n), 0);
 let scanNote = '';
 
@@ -1459,7 +1465,7 @@ try { if (!localStorage.getItem('tas_devs_ordered')){
   saveDevs(loadDevs().sort((a,b) => ipNum(a.ip) - ipNum(b.ip))); localStorage.setItem('tas_devs_ordered','1'); } } catch(e){}
 let dragging = false, renderPending = false;
 // Groepen (labels): [{id, name}], apparaat heeft d.group = id
-function loadGroups(){ try { return JSON.parse(localStorage.getItem('tas_groups') || '[]'); } catch(e){ return []; } }
+function loadGroups(){ try { return safeList(JSON.parse(localStorage.getItem('tas_groups') || '[]')); } catch(e){ return []; } }
 function saveGroups(g){ try { localStorage.setItem('tas_groups', JSON.stringify(g)); } catch(e){} syncWidgets(); }
 // ---- Homescreen-widgets: lijst (in groepsvolgorde, met pictogram als PNG) naar Android ----
 let widgetTimer = null; const widgetPng = {};
@@ -2423,7 +2429,7 @@ function resetEnergyTotal(){
 }
 // ---- Scènes: één tik zet meerdere schakelaars (aan / uit / laten), optioneel schema's pauzeren/hervatten ----
 // tas_scenes = [{id, name, icon, acts: {ip: 'on'|'off'}, others: bool (rest uit), timers: ''|'pause'|'resume'}]
-function loadScenes(){ try { return JSON.parse(localStorage.getItem('tas_scenes') || '[]'); } catch(e){ return []; } }
+function loadScenes(){ try { return safeList(JSON.parse(localStorage.getItem('tas_scenes') || '[]')); } catch(e){ return []; } }
 function saveScenes(a){ try { localStorage.setItem('tas_scenes', JSON.stringify(a)); } catch(e){} renderScenes(); syncWidgets(); }
 function renderScenes(){
   const row = document.getElementById('sceneRow'), tv = document.getElementById('tvSceneRow'); if (!row || !APP) return;
@@ -2880,7 +2886,7 @@ function setupParts(){
     {k:'scenes', t:'Scenes', d:`${scenes.length} scenes`, n:scenes.length, on:1},
     {k:'icons',  t:'Icons', d:`icon and on colour per switch${Object.keys(my).length ? `, ${Object.keys(my).length} downloaded icons` : ''}`, n:devs.some(d => d.icon) || Object.keys(my).length, on:1},
     {k:'options',t:'Display options', d:'show/hide items, details, theme, energy price, scan range', n:1, on:1},
-    {k:'pw',     t:'Device password', d:'only if your switches use a web password', n:!!lsGet('tas_pw', '') || devs.some(d => d.pw), on:0}];
+    {k:'pw',     t:'Device password', d:'only if your switches use a web password. ⚠️ The file is not encrypted: keep it to yourself', n:!!lsGet('tas_pw', '') || devs.some(d => d.pw), on:0}];
 }
 function shareSheetHtml(){
   return `<p class="xs-from">Choose what to send. The other phone or tablet opens the file with this app.</p>
@@ -3007,14 +3013,14 @@ function applySetup(mode){
     lsSet('tas_scenes', JSON.stringify(sc));
   }
   if (parts.includes('icons') && P.icons){
-    const my = rep ? {} : lsJson('tas_my_icons', {}); Object.assign(my, P.icons.custom || {});
+    const my = rep ? {} : lsJson('tas_my_icons', {}); Object.assign(my, safeIcons(P.icons.custom));
     lsSet('tas_my_icons', JSON.stringify(my));
     const m = P.icons.perSwitch || {};
     devs.forEach(d => { if (m[d.ip]) d.icon = m[d.ip]; else if (rep) delete d.icon; });
     const oc = P.icons.onColors || {};
     devs.forEach(d => { if (okColor(oc[d.ip])) d.oncolor = oc[d.ip]; else if (rep) delete d.oncolor; });
   }
-  if (parts.includes('options') && P.options) Object.keys(P.options).forEach(k => { if (SETUP_OPT_KEYS.includes(k)) lsSet(k, P.options[k]); });
+  if (parts.includes('options') && P.options) Object.keys(P.options).forEach(k => { if (SETUP_OPT_KEYS.includes(k)) lsSet(k, safeTxt(String(P.options[k]))); });
   if (parts.includes('pw') && P.pw != null){ lsSet('tas_pw', P.pw);
     const m = P.pwPerSwitch || {}; devs.forEach(d => { if (m[d.ip]) d.pw = m[d.ip]; }); }
   lsSet('tas_devs', JSON.stringify(devs));
@@ -3378,7 +3384,12 @@ const ICONS = {
  barn:['Barn','A','M12,3L3,8.2V21H9L11.9,18L15,21H21V8.2L12,3M7.9,20V14L10.9,17L7.9,20M8.9,13H14.9L11.9,16L8.9,13M15.9,20L12.9,17L15.9,14V20M15,11H8.8V9H15V11Z']
 };
 // Zelf gezochte (online) pictogrammen: lokaal bewaard, werken daarna ook offline
-try { Object.assign(ICONS, JSON.parse(localStorage.getItem('tas_my_icons') || '{}')); } catch(e){}
+// only real icons: a plain key, a text label and an SVG path (no HTML: setup files can come from anyone)
+const SVG_PATH_OK = p => typeof p === 'string' && /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,\s+-]+$/.test(p);
+function safeIcons(o){ const r = {}; Object.entries(o && typeof o === 'object' ? o : {}).forEach(([k, v]) => {
+  if (/^[\w-]{1,80}$/.test(k) && Array.isArray(v) && SVG_PATH_OK(v[2]) && !ICONS_BUILTIN[k]) r[k] = [safeTxt(String(v[0] || k)).slice(0, 60), 'U', v[2]]; }); return r; }
+const ICONS_BUILTIN = Object.assign({}, ICONS);
+try { Object.assign(ICONS, safeIcons(JSON.parse(localStorage.getItem('tas_my_icons') || '{}'))); } catch(e){}
 const ICON_GROUPS = [['U','My icons'],['L','Lights'],['W','Watering & garden'],['C','Heating & climate'],['D','Windows & doors'],['M','Media'],['K','Kitchen & laundry'],['E','Energy'],['S','Scenes & moods'],['A','Animals & farm'],['O','Other']];
 const iconKey = k => ICONS[k] ? k : 'bulb';
 // Kerstboom met lampjes: gekleurde lampjes over de boom, zichtbaar en twinkelend als de schakelaar aan staat
@@ -3424,7 +3435,7 @@ async function loadMdiIndex(){
   try { meta = JSON.parse(await mdiGet('/meta.json')); }
   catch(e){ mdiErr = String(e && e.message || e).slice(0, 160); throw e; }
   if (!Array.isArray(meta)){ mdiErr = 'unexpected answer'; throw new Error('no list'); }
-  mdiIndex = meta.filter(m => !m.deprecated).map(m => [m.name, (m.aliases || []).join(' '), (m.tags || []).join(' ').toLowerCase()]);
+  mdiIndex = meta.filter(m => m && !m.deprecated && /^[a-z0-9-]+$/.test(m.name)).map(m => [m.name, (m.aliases || []).join(' '), (m.tags || []).join(' ').toLowerCase()]);
   try { localStorage.setItem('tas_mdi_index', JSON.stringify(mdiIndex)); } catch(e){}
   return mdiIndex;
 }
@@ -3441,7 +3452,7 @@ const mdiLabel = n => n.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase());
 async function mdiPath(name){
   if (mdiPaths[name]) return mdiPaths[name];
   const svg = await mdiGet(`/svg/${name}.svg`);
-  const m = String(svg || '').match(/\sd="([^"]+)"/); if (!m) throw new Error('bad svg');
+  const m = String(svg || '').match(/\sd="([^"]+)"/); if (!m || !SVG_PATH_OK(m[1])) throw new Error('bad svg');
   return mdiPaths[name] = m[1];
 }
 function addMyIcon(name, path){
@@ -5709,6 +5720,7 @@ async function scanNet(){
     await unlockFound(found, before, pws);   // beveiligde Tasmota: standaardwachtwoord en bekende wachtwoorden proberen
     const macs = await Promise.all(found.map(f => fetchMac(f.ip, f.protected ? pws : null)));
     found.forEach((f, i) => { if (macs[i]) f.mac = macs[i]; });
+    safeList(found, ['pw']);   // names come from devices on the network: no HTML
     const moves = planMoves(before, found), movedTxt = [];
     Object.keys(moves).forEach(o => { if (isLost(moves[o])) return; const d = before.find(x => x.ip === o);
       movedTxt.push(`${esc(d && (d.friendly || d.name) || o)} (${isLost(o) ? 'back' : esc(o)} → ${esc(moves[o])})`); });
@@ -6224,6 +6236,7 @@ if (APP) {
   if (window.Tasmota.tailscaleInfo){ showTs(); setInterval(showTs, 4000); }
   try { setTitle(localStorage.getItem('tas_name')); } catch(e){}
   liveRefresh = () => {};
+  loadStatus = () => {};   // no device pages in iframes inside the app (security)
 } else {
   liveRefresh();
   setInterval(liveRefresh, 10000);
