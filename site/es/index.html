@@ -213,7 +213,7 @@ dialog button{background:none;border:1.5px solid #3a4a70;color:#fff;border-radiu
 .tlog-wtf{text-align:center;margin:18px 0 0;font:700 1.25rem/1.4 var(--display);color:var(--amber)}
 .tlog-fame{text-align:center;margin:10px auto 0;max-width:560px;color:var(--ink);font-size:.98rem;line-height:1.5}.tlog-fame a{color:var(--amber);font-weight:700}
 .tlog-nav{display:flex;align-items:center;gap:8px;margin:0 0 8px}.tlog-nav span{flex:1;text-align:center;font-size:.82rem;color:var(--muted)}.tlog-nav button{min-width:44px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer}.tlog-nav button:disabled{opacity:.35;cursor:default}.tlog-nav[hidden]{display:none}
-.tlog-openp{text-align:center;margin:14px 0 0}.tlog-open{color:var(--amber);border-color:var(--amber)}
+.tlog-openp{text-align:center;margin:14px 0 0}.tlog-open{color:var(--amber);border-color:var(--amber)}.tlog-app{color:#3ddc84;border-color:#3ddc84}
 .tlog,.wiring{position:relative}.rshare{position:absolute;right:10px;top:10px;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:var(--amber);color:#1a1205;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.45);padding:0}.rshare svg{width:19px;height:19px}.wiring .rshare{width:30px;height:30px;top:6px;right:6px}.wiring .rshare svg{width:15px;height:15px}.tlog-h{padding-right:48px}
 .tlog-stove{margin:-6px 0 12px;color:var(--amber);font-weight:700;font-size:.95rem}
 .tlog-vid{max-width:680px;margin:18px auto 0;grid-template-columns:repeat(auto-fill,minmax(150px,200px))}
@@ -1278,7 +1278,7 @@ loadSettings(<span class="jk">function</span> () {   <span class="jc">// first t
     </div>
     <p class="tlog-fame">🏆 ¿Lo lograste? Entonces mereces estar en el <a href="https://github.com/ldijkman/Tasmota-android-test/discussions/3" rel="noopener">Hall of Fame</a>. Cuéntalo en GitHub Discussions, con una captura de tu gráfico como prueba.</p>
     <p class="tlog-openp"><a class="btn tlog-open tlog-demo" href="../demo/#history">📈 Prueba el gráfico del historial en la demo en vivo</a></p>
-    <p class="tlog-openp"><a class="btn tlog-open" href="https://ldijkman.github.io/Tasmota-android-test/open.html#history">📈 Abrir el historial en la app</a></p>
+    <p class="tlog-openp"><a class="btn tlog-open tlog-app" href="https://ldijkman.github.io/Tasmota-android-test/open.html#history">📈 Abrir el historial en la app</a></p>
     <div class="jsbox jslogsbox">
       <p class="jsbox-h"><b>El script de registro en el Shelly</b><br><span>La app lo instala por ti (📈 Historial). A mano: página web del Shelly → Scripts → Create script, pégalo y pon el enlace de tu propio formulario en FORM. Sin datos personales: los números de campo son los de la plantilla, iguales para todos.</span></p>
       <div class="jswrap"><div class="jsin"><pre class="jscode jslogscript" lang="en" translate="no"><code><span class="jc">// Shelly thermostat log → Google Form → Google Sheet   (version 5: all Add-on sensors + power lines x1–x10)</span>
@@ -1877,7 +1877,7 @@ sudo systemctl enable --now scan-control" data-msg="✓ Copied. Paste it in the 
   <h3 id="wchg-h">Latest website changes</h3>
   <div class="chg-body">
   <h4>3 December</h4>
-  <ul><li>✅ “Known to Google”: the proof now also shows the developer identity page (private details blurred).</li>
+  <ul><li>“📈 Open History in the app” button under the live chart is now Android green.</li><li>✅ “Known to Google”: the proof now also shows the developer identity page (private details blurred).</li>
   <li>✈️ New <a href="https://t.me/Tasmota_Shelly" target="_blank" rel="noopener">Telegram group</a>, last in all menus.</li>
   <li>🇺🇦 The Ukrainian flag is now first in the flag row.</li>
   <li>🇺🇦 Слава Україні! at the top of the Ukrainian page.</li>
