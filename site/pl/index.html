@@ -443,6 +443,7 @@ footer .foot-pc{width:100%;flex-basis:100%;text-align:center;color:#ff8a8a;font-
 #chg .chg-more{margin:14px 0 2px;font-size:.88rem}#chg .chg-more a{color:#b98cff}
 #gdc img{display:block;width:100%;height:auto;border-radius:10px}
 #gdc p{margin:10px 4px 2px;color:var(--muted);font-size:.85rem;text-align:center}
+#gdc .gdc-sc{max-height:calc(88vh - 24px);overflow-y:auto;overscroll-behavior:contain}
 .gdc-x{position:absolute;top:-14px;right:-6px;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:#121b2e;color:#fff;font-size:16px;cursor:pointer}
 #gdc{overflow:visible}
 .regbadge{cursor:pointer}
@@ -1876,7 +1877,8 @@ sudo systemctl enable --now scan-control" data-msg="✓ Copied. Paste it in the 
   <h3 id="wchg-h">Latest website changes</h3>
   <div class="chg-body">
   <h4>3 December</h4>
-  <ul><li>✈️ New <a href="https://t.me/Tasmota_Shelly" target="_blank" rel="noopener">Telegram group</a>, last in all menus.</li>
+  <ul><li>✅ “Known to Google”: the proof now also shows the developer identity page (private details blurred).</li>
+  <li>✈️ New <a href="https://t.me/Tasmota_Shelly" target="_blank" rel="noopener">Telegram group</a>, last in all menus.</li>
   <li>🇺🇦 The Ukrainian flag is now first in the flag row.</li>
   <li>🇺🇦 Слава Україні! at the top of the Ukrainian page.</li>
   <li>🇺🇦 The website in Ukrainian: tap the Ukrainian flag at the top (<a href="/Tasmota-android-test/uk/">Українська</a>).</li>
@@ -1959,8 +1961,12 @@ sudo systemctl enable --now scan-control" data-msg="✓ Copied. Paste it in the 
 </dialog>
 <dialog id="gdc" aria-label="Google Android Developer Console" onclick="if(event.target===this)this.close()">
   <button type="button" class="gdc-x" aria-label="Close" onclick="this.closest('dialog').close()">✕</button>
+  <div class="gdc-sc">
   <img src="../img/google-dev-console-registered.jpg" alt="Google Android Developer Console: package nl.dijkman.plafondled, Tasmota Scan &amp; Control, status Registered, 1 key, last updated Nov 21, 2026" width="1400" height="646">
   <p>Zrzut ekranu z Android Developer Console Google: aplikacja jest zarejestrowana.</p>
+  <img src="../img/google-dev-console-identity.jpg" alt="Google Android Developer Console, Identity page: personal account, Luberth Dijkman, Netherlands, email and phone verified (private details blurred)" width="1080" height="836" loading="lazy" style="margin-top:14px">
+  <p>A deweloper: tożsamość zweryfikowana przez Google (prywatne dane zamazane).</p>
+  </div>
 </dialog>
 <dialog id="cpd" aria-label="CodePen demo">
   <div id="cpBox">

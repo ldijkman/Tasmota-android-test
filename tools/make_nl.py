@@ -785,6 +785,7 @@ T = [
 ('⚠️ <b>Important: switch off key expiry!</b><br>Tailscale asks every device to sign in again after <b>180 days</b>. The Pi can’t do that by itself, so it silently drops off and your switches can’t be reached from outside any more.<br><b>Once:</b> open the', '⚠️ <b>Belangrijk: zet key expiry uit!</b><br>Tailscale vraagt elk apparaat om na <b>180 dagen</b> opnieuw in te loggen. Dat kan de Pi niet zelf, dus valt hij ongemerkt weg en zijn je schakelaars van buitenaf niet meer bereikbaar.<br><b>Eén keer:</b> open de'),
 ('Works on your phone too.', 'Werkt ook op je telefoon.'),
 ('<span id="nfTap" hidden>Tap to open</span>', '<span id="nfTap" hidden>Tik om te openen</span>'),
+('And the developer: identity verified by Google (private details blurred).', 'En de ontwikkelaar: identiteit geverifieerd door Google (privégegevens vervaagd).'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

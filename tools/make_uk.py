@@ -1138,6 +1138,7 @@ T = [
  '(див. <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/tailscale.md" target="_blank" rel="noopener">'),
 ('<main id="top">\n<section class="hero"',
  '<main id="top">\n<p class="slava" style="text-align:center;margin:74px 12px -40px;position:relative;z-index:2;font-size:clamp(1.4rem,6vw,2.1rem);font-weight:800;line-height:1.2;color:#FFD700;text-shadow:0 2px 0 #0057B7">🇺🇦 Слава Україні! 🇺🇦</p>\n<section class="hero"'),
+('And the developer: identity verified by Google (private details blurred).', 'І розробник: особу підтверджено Google (приватні дані розмито).'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
