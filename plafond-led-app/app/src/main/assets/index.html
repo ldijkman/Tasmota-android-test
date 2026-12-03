@@ -4176,7 +4176,7 @@ async function logInstall(h, form){
 async function logRemove(h){
   const s = await logFind(h);
   if (s){ if (s.running) await thRpc(h, 'Script.Stop', {id: s.id}).catch(() => {}); await thRpc(h, 'Script.Delete', {id: s.id}); }
-  for (const k of ['th_glog', 'th_gcsv', ...HV_X.map(x => 'pwr_' + x)]) await thRpc(h, 'KVS.Delete', {key: k}).catch(() => {});
+  for (const k of ['th_glog', 'th_gcsv', 'th_gold', ...HV_X.map(x => 'pwr_' + x)]) await thRpc(h, 'KVS.Delete', {key: k}).catch(() => {});
 }
 async function logKvs(h){
   const r = await thRpc(h, 'KVS.GetMany', {match: 'th_g*'}), kv = {};
@@ -4224,7 +4224,8 @@ function hvSetup(kv, script){
       <button class="hv-btn" id="hvFormB">${logging ? 'Logging is on ✓ · save again' : 'Start logging'}</button><div class="hv-msg" id="hvFormM"></div></div>
     <div class="hv-step"><b class="n">3</b><b>Chart link → chart</b><p>Share your copy: in the Sheet, the small <b>▾</b> next to <b>Share</b> → <b>Copy link</b>. It must say <b>Anyone with the link</b> (Viewer); if it says Restricted, tap Share and change it. Paste the link here. The app then loads only the period you look at. Anyone with this link can read the temperatures, nobody can change them. <i>A “Publish to web” CSV link works too.</i></p>
       <input id="hvCsv" inputmode="url" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/d/…/edit?usp=sharing" value="${esc(kv.th_gcsv || '')}">
-      <button class="hv-btn" id="hvCsvB">Show chart</button><div class="hv-msg" id="hvCsvM"></div></div>
+      <button class="hv-btn" id="hvCsvB">Show chart</button><div class="hv-msg" id="hvCsvM"></div>
+      ${kv.th_gold ? '<p class="hint" style="margin:10px 0 0">📚 The chart also shows the older readings from your previous Sheet.</p><button class="hv-btn sec" id="hvOldX">Stop showing the previous Sheet</button>' : ''}</div>
     <p class="hint">Steps 2 and 3 are done in your copy in Chrome (Desktop site). The Google Sheets app does not have these menus.</p>
     ${logging ? '<button class="hv-btn sec" id="hvStop">Stop logging and remove the log script</button>' : ''}`;
   const fm = document.getElementById('hvFormM'), cm = document.getElementById('hvCsvM');
@@ -4234,7 +4235,7 @@ function hvSetup(kv, script){
     box.innerHTML = `<div class="hv-step"><b>Same Sheet as ${nm}?</b><p>${nm} already logs to your Google Sheet. One tap and this Shelly logs there too; each chart shows only its own Shelly.</p>
       <button class="hv-btn" id="hvSameB">Use the same Sheet as ${nm}</button><div class="hv-msg" id="hvSameM"></div></div><p class="hint">Or use a different Sheet: steps 1 to 3 below.</p>`;
     document.getElementById('hvSameB').onclick = async () => { const m = document.getElementById('hvSameM'); m.textContent = 'Installing the log script on the Shelly…';
-      try { await logInstall(HV.h, dn.kv.th_glog); if (dn.kv.th_gcsv) await thKvs(HV.h, {th_gcsv: dn.kv.th_gcsv});
+      try { await logInstall(HV.h, dn.kv.th_glog); if (dn.kv.th_gcsv) await thKvs(HV.h, Object.assign({th_gcsv: dn.kv.th_gcsv}, dn.kv.th_gold ? {th_gold: dn.kv.th_gold} : {}));
         if (dn.kv.th_gcsv){ m.textContent = '✓ Logging is on. The first row arrives within 10 minutes.'; setTimeout(hvLoad, 1500); }
         else m.textContent = '✓ Logging is on. Now paste the chart link (step 3).'; }
       catch(e){ m.innerHTML = `<span style="color:var(--err)">Could not install: ${esc(e.message)}</span>`; } };
@@ -4262,10 +4263,17 @@ function hvSetup(kv, script){
       if (/^\s*</.test(txt)) return msg(cm, 'Google asks to sign in: the Sheet is not shared. Tap Share in the Sheet, set General access to “Anyone with the link” (Viewer), copy the link again.', true);
       const rows = hvParse(txt);
       if (!rows.length) msg(cm, 'The Sheet was read, but it has no temperatures yet. Wait for the first row (step 2) and try again. Google can take 5 minutes to publish.', true);
-      await thKvs(HV.h, {th_gcsv: c});
+      // a new Sheet: keep the old chart link (KVS th_gold), the chart then shows both Sheets together, so the old readings stay
+      const prev = kv.th_gcsv, add = {th_gcsv: c};
+      if (prev && sheetKey(prev) !== sheetKey(c)) add.th_gold = prev;
+      else if (kv.th_gold && sheetKey(kv.th_gold) === sheetKey(c)) await thRpc(HV.h, 'KVS.Delete', {key: 'th_gold'}).catch(() => {});   // back to the old Sheet
+      await thKvs(HV.h, add);
       if (rows.length && await logFind(HV.h)) hvLoad(); else if (rows.length) msg(cm, '✓ Saved. Now do step 2 as well.');
     } catch(e){ msg(cm, 'Could not read that link: ' + e.message, true); }
   };
+  const ox = document.getElementById('hvOldX');
+  if (ox) ox.onclick = () => askConfirm('Stop showing the previous Sheet?<br><span style="opacity:.75">The older readings disappear from the chart. Both Sheets stay as they are.</span>', async () => {
+    try { await thRpc(HV.h, 'KVS.Delete', {key: 'th_gold'}); delete kv.th_gold; hvSetup(kv, await logFind(HV.h).catch(() => null)); } catch(e){ showToast('Could not change: ' + esc(e.message)); } }, 'Yes, stop');
   const st = document.getElementById('hvStop');
   if (st) st.onclick = () => askConfirm('Stop logging?<br><span style="opacity:.75">The log script is removed from the Shelly. Your Google Sheet stays as it is.</span>', async () => {
     try { await logRemove(HV.h); hvSetup({}, null); } catch(e){ showToast('Could not remove: ' + esc(e.message)); } }, 'Yes, stop');
@@ -4340,7 +4348,9 @@ function hvTime(t){
   const n = Date.parse(t); return isNaN(n) ? null : n;
 }
 function hvParse(text){
-  const lines = String(text || '').trim().split(/\r?\n/); if (lines.length < 2) return [];
+  const lines = String(text || '').trim().split(/\r?\n/);
+  if (lines[0] && /timestamp/i.test(lines[0])) HV.hasX = /(^|,)"?x1"?(,|$)/i.test(lines[0].replace(/ /g, ''));   // also for a new, empty Sheet
+  if (lines.length < 2) return [];
   const split = l => (l.match(/("([^"]|"")*"|[^,]*)(,|$)/g) || []).map(x => x.replace(/,$/, '').replace(/^"|"$/g, '').replace(/""/g, '"'));
   const raw = split(lines.shift()).map(x => x.trim()), head = raw.map(x => x.toLowerCase());
   const cT = head.indexOf('timestamp'), cD = head.indexOf('device'), col = {}; HV.hasX = head.some(x => x === 'x1' || x.startsWith('x1 '));
@@ -4384,7 +4394,7 @@ async function hvChart(kv){
     sen.filter(x => x.id !== main).slice(0, 4).forEach((x, i) => { if (!/^Temperature \(\d+\)$/.test(x.name)) HV.names['t' + (i + 2)] = x.name; }); } catch(e){}
   const src = document.getElementById('hvSrc');
   HV.kv = kv; HV.load = HV.hours;   // load only the chosen period (remembered); a bigger range or going back loads more
-  try { HV.rows = await hvFetch(kv.th_gcsv, HV.load); }
+  try { HV.rows = await hvFetchAll(kv, HV.load); }
   catch(e){ src.innerHTML = `<span style="color:var(--err)">⚠ Could not read your Google Sheet (${esc(e.message)}).</span>`; return; }
   // several Shellys can log to the same Sheet: show only this Shelly's rows. The log script sends the Shelly's name
   // (or id). After a rename the old rows carry the old name: tap that name under the chart once, the app remembers it.
@@ -4533,10 +4543,21 @@ async function hvFetch(url, hours){
   const rows = hvParse(await appGetText(url, 30000));
   return since ? rows.filter(r => r.t >= since) : rows;
 }
+// the Sheet id of a chart link (share link or "Publish to web" link)
+const sheetKey = u => { const m = String(u || '').match(/spreadsheets\/d\/(?:e\/)?([\w-]+)/); return m ? m[1] : String(u || ''); };
+// the current Sheet plus, after a new copy, the previous one (KVS th_gold): one list, doubles removed
+async function hvFetchAll(kv, hours){
+  let old = [];
+  if (kv.th_gold) try { old = await hvFetch(kv.th_gold, hours); } catch(e){}   // first, so HV.hasX is about the current Sheet
+  HV.hasX = undefined; const cur = await hvFetch(kv.th_gcsv, hours);
+  if (!old.length) return cur;
+  const seen = new Set(cur.map(r => r.dev + '|' + Math.round(r.t / 60e3)));
+  return old.filter(r => !seen.has(r.dev + '|' + Math.round(r.t / 60e3))).concat(cur).sort((a, b) => a.t - b.t);
+}
 async function hvMore(){   // going back or zooming out past what is loaded: load everything once
   if (!HV.load || HV.loading || !HV.kv) return false; HV.loading = true;
   const src = document.getElementById('hvSrc'); if (src) src.textContent = '⏳ Loading older readings…';
-  try { const keep = HV.pick; HV.load = 0; HV.all = await hvFetch(HV.kv.th_gcsv, 0); HV.devs = [...new Set(HV.all.map(r => r.dev))];
+  try { const keep = HV.pick; HV.load = 0; HV.all = await hvFetchAll(HV.kv, 0); HV.devs = [...new Set(HV.all.map(r => r.dev))];
     if (HV.devs.length > 1 && !keep){ try { const di = await thRpc(HV.h, 'Shelly.GetDeviceInfo'), mac = String(di && di.mac || '').toLowerCase().slice(-6);
         HV.me = [di && di.name, di && di.id].filter(Boolean).concat(mac.length === 6 ? HV.devs.filter(n => n.toLowerCase().endsWith(' ' + mac)) : []); } catch(e){}
       let saved = null; try { saved = JSON.parse(localStorage.getItem('hv_devs_' + HV.ip)); } catch(e){}
