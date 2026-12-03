@@ -19,7 +19,7 @@ Read this first in every new chat. It is the handover from earlier chats with Cl
 - **Blur private data in published screenshots**: IP addresses, Wi-Fi names, MACs, hostnames, email addresses, the middle of Google form and sheet links, and "storage used" bars.
 - **Never commit secrets.** The signing key and password were shredded; never bring them back.
 - No GitHub traffic stats. No YouTube embeds: videos play from the website itself.
-- Don't draw other companies' logos. The Facebook, YouTube and Telegram icons in the menus are the official ones Lubèrth supplied (`site/img/facebook.png`, `youtube.png`, `telegram.png`).
+- Don't draw other companies' logos. The Facebook and YouTube icons in the menus are the official ones Lubèrth supplied (`site/img/facebook.png`, `youtube.png`); the Telegram item uses our own group photo (`telegram-group.png`: amber lamp + Telegram badge, no text so it reads at 20 px).
 
 ## Repo layout
 
