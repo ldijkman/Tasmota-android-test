@@ -790,6 +790,7 @@ T = [
 ('<span class="dlb-leg">Make history: be the first to test it on a Mac or Windows 🏆</span>', '<span class="dlb-leg">Schrijf geschiedenis: test hem als eerste op een Mac of Windows 🏆</span>'),
 ('<li>🔒 Safer, after a security review in the Tasmota-DE Telegram group (thanks!): release build, widgets only obey this app, updates only from our own GitHub releases, no HTML in names from setup files or devices.</li>', '<li>🔒 Veiliger, na een beveiligingscheck in de Tasmota-DE Telegram-groep (bedankt!): release-build, widgets luisteren alleen naar deze app, updates alleen van onze eigen GitHub-releases, geen HTML in namen uit setup-bestanden of apparaten.</li>'),
 ('<li>🔒 27.38: more checks on app updates (GitHub only, our own signature), widgets only for your saved switches.</li>', '<li>🔒 27.38: meer controles bij app-updates (alleen GitHub, onze eigen handtekening), widgets alleen voor je opgeslagen schakelaars.</li>'),
+('<li>🔒 27.39: the app data (with device passwords) is no longer copied in backups; for a new phone use ☰ → Share setup.</li>', '<li>🔒 27.39: de app-gegevens (met apparaatwachtwoorden) gaan niet meer mee in back-ups; voor een nieuwe telefoon: ☰ → Share setup.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

@@ -37,6 +37,11 @@ public class WidgetConfigActivity extends Activity {
         Bundle ex = getIntent().getExtras();
         if (ex != null) wid = ex.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
         if (wid == AppWidgetManager.INVALID_APPWIDGET_ID) { finish(); return; }
+        // only for a widget of this app that the launcher is placing (other apps can't open this screen for nothing)
+        try {
+            android.appwidget.AppWidgetProviderInfo inf = AppWidgetManager.getInstance(this).getAppWidgetInfo(wid);
+            if (inf == null || inf.provider == null || !getPackageName().equals(inf.provider.getPackageName())) { finish(); return; }
+        } catch (Exception e) { finish(); return; }
         android.appwidget.AppWidgetProviderInfo info = AppWidgetManager.getInstance(this).getAppWidgetInfo(wid);
         group = info != null && info.provider != null && info.provider.getClassName().endsWith("GroupWidget");
         sceneMode = info != null && info.provider != null && info.provider.getClassName().endsWith("SceneWidget");
