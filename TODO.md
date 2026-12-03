@@ -78,7 +78,7 @@ DONE (app, not yet released): no fallback to all rows; chips "Rows in the Sheet 
 - App users only need the Sheet's Share link ("Anyone with the link → Viewer", copied on the Form Responses 1 tab): easier, and the app loads only the chosen period. Publish to web is only needed for a chart on a website (browser CORS).
 - Plan: guide step 3 → Share way (Publish to web folded as "only for a chart on your own website"); paste-box message; app setup text step 3 (release); note under the video; later new screenshots (Share button, General access, Anyone with the link + Viewer, Copy link) and remake step 3 of the video.
 
-## Future: spare sensor columns in the Google Sheet (idea, 2 Dec 2026)
+## Spare columns x1–x10 in the Google Sheet — DONE in 27.31 as ⚡ Power lines (watts of other switches). Still open: other sources (outside weather, other sensors).
 - Add 10 (or more) numeric spare questions `x1` … `x10` to the **template** Form, so every new copy has the same entry numbers.
 - Log script: sends the value assigned to each x-column (empty when unused).
 - App (History settings): assign a sensor to each x-column and give it a name ("x1 = outside", "x2 = boiler supply"), stored in KVS on the Shelly; the chart shows those names.
