@@ -716,8 +716,9 @@ T = [
 ('<li>📲 <b>Its own app icon</b> (PC 1.6): on iPhone and iPad tap Share › Add to Home Screen, and it opens full screen. Android Chrome: ⋮ › Add to Home screen; for a real full-screen app first open <code>chrome://flags</code>, add the address under "Insecure origins treated as secure", and then ⋮ › Install app.</li>', '<li>📲 <b>Su propio icono de app</b> (PC 1.6): en iPhone y iPad toca Compartir › Añadir a pantalla de inicio, y se abre a pantalla completa. Android Chrome: ⋮ › Añadir a pantalla de inicio; para una app real a pantalla completa, abre primero <code>chrome://flags</code>, añade la dirección en "Insecure origins treated as secure" y luego ⋮ › Instalar app.</li>'),
 ('<b>New: Shelly and Tasmota on iPhone and iPad, explained</b>', '<b>Nuevo: Shelly y Tasmota en iPhone y iPad, explicado</b>'),
 ('<b>New: power lines, what to update, and the house server on iPhone and Android</b>', '<b>Nuevo: líneas de potencia, qué actualizar y el servidor de casa en iPhone y Android</b>'),
-('>🤖 Let an AI guide you</button>', '>🤖 Deja que una IA te guíe</button>'),
-('Copies a question for your AI chat (Claude, ChatGPT, Gemini…). It reads the guide and helps you step by step.', 'Copia una pregunta para tu chat de IA (Claude, ChatGPT, Gemini…). Lee la guía y te ayuda paso a paso.'),
+('<b>🤖 Let an AI guide you</b>', '<b>🤖 Deja que una IA te guíe</b>'),
+('Opens your AI chat with the question already in it. The AI reads the guide and helps you step by step.', 'Abre tu chat de IA con la pregunta ya escrita. La IA lee la guía y te ayuda paso a paso.'),
+('>📋 Copy the question</button>', '>📋 Copiar la pregunta</button>'),
 ]
 
 

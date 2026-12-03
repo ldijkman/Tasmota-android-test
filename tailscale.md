@@ -2,7 +2,9 @@
 
 > [!NOTE]
 > ### 🤖 Let an AI guide you
-> Copy this into your AI chat (Claude, ChatGPT, Gemini…):
+> Open your AI chat with the question already in it: **[Claude](https://claude.ai/new?q=Please%20read%20https%3A%2F%2Fraw.githubusercontent.com%2Fldijkman%2FTasmota-android-test%2Fmain%2Ftailscale.md%20and%20guide%20me%20step%20by%20step%20to%20set%20up%20Tailscale%20for%20the%20Shelly%20%26%20Tasmota%20Scan%20%26%20Control%20app%2C%20so%20I%20can%20control%20my%20switches%20from%20outside%20my%20home.%20Ask%20me%20one%20question%20at%20a%20time%20and%20wait%20for%20my%20answer.)** · **[ChatGPT](https://chatgpt.com/?q=Please%20read%20https%3A%2F%2Fraw.githubusercontent.com%2Fldijkman%2FTasmota-android-test%2Fmain%2Ftailscale.md%20and%20guide%20me%20step%20by%20step%20to%20set%20up%20Tailscale%20for%20the%20Shelly%20%26%20Tasmota%20Scan%20%26%20Control%20app%2C%20so%20I%20can%20control%20my%20switches%20from%20outside%20my%20home.%20Ask%20me%20one%20question%20at%20a%20time%20and%20wait%20for%20my%20answer.)** · **[Perplexity](https://www.perplexity.ai/search?q=Please%20read%20https%3A%2F%2Fraw.githubusercontent.com%2Fldijkman%2FTasmota-android-test%2Fmain%2Ftailscale.md%20and%20guide%20me%20step%20by%20step%20to%20set%20up%20Tailscale%20for%20the%20Shelly%20%26%20Tasmota%20Scan%20%26%20Control%20app%2C%20so%20I%20can%20control%20my%20switches%20from%20outside%20my%20home.%20Ask%20me%20one%20question%20at%20a%20time%20and%20wait%20for%20my%20answer.)**
+>
+> Or copy this into any AI chat (Gemini, Copilot…):
 >
 > ```
 > Please read https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/tailscale.md and guide me step by step to set up Tailscale for the Shelly & Tasmota Scan & Control app, so I can control my switches from outside my home. Ask me one question at a time and wait for my answer.

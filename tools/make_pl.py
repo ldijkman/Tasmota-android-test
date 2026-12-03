@@ -717,8 +717,9 @@ T = [
 ('<li>📲 <b>Its own app icon</b> (PC 1.6): on iPhone and iPad tap Share › Add to Home Screen, and it opens full screen. Android Chrome: ⋮ › Add to Home screen; for a real full-screen app first open <code>chrome://flags</code>, add the address under "Insecure origins treated as secure", and then ⋮ › Install app.</li>', '<li>📲 <b>Własna ikona aplikacji</b> (PC 1.6): na iPhonie i iPadzie stuknij Udostępnij › Do ekranu początkowego, a otworzy się na pełnym ekranie. Android Chrome: ⋮ › Dodaj do ekranu głównego; dla prawdziwej aplikacji na pełnym ekranie najpierw otwórz <code>chrome://flags</code>, dodaj adres w "Insecure origins treated as secure", a potem ⋮ › Zainstaluj aplikację.</li>'),
 ('<b>New: Shelly and Tasmota on iPhone and iPad, explained</b>', '<b>Nowość: Shelly i Tasmota na iPhonie i iPadzie, wyjaśnione</b>'),
 ('<b>New: power lines, what to update, and the house server on iPhone and Android</b>', '<b>Nowość: linie mocy, co zaktualizować i serwer domowy na iPhonie i Androidzie</b>'),
-('>🤖 Let an AI guide you</button>', '>🤖 Niech AI cię poprowadzi</button>'),
-('Copies a question for your AI chat (Claude, ChatGPT, Gemini…). It reads the guide and helps you step by step.', 'Kopiuje pytanie do twojego czatu AI (Claude, ChatGPT, Gemini…). AI czyta przewodnik i pomaga krok po kroku.'),
+('<b>🤖 Let an AI guide you</b>', '<b>🤖 Niech AI cię poprowadzi</b>'),
+('Opens your AI chat with the question already in it. The AI reads the guide and helps you step by step.', 'Otwiera twój czat AI z gotowym pytaniem. AI czyta przewodnik i pomaga krok po kroku.'),
+('>📋 Copy the question</button>', '>📋 Skopiuj pytanie</button>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

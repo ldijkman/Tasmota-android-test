@@ -738,8 +738,9 @@ T = [
 ('<li>📲 <b>Its own app icon</b> (PC 1.6): on iPhone and iPad tap Share › Add to Home Screen, and it opens full screen. Android Chrome: ⋮ › Add to Home screen; for a real full-screen app first open <code>chrome://flags</code>, add the address under "Insecure origins treated as secure", and then ⋮ › Install app.</li>', '<li>📲 <b>Een eigen app-icoon</b> (PC 1.6): op iPhone en iPad tik je Delen › Zet op beginscherm, en hij opent schermvullend. Android Chrome: ⋮ › Toevoegen aan startscherm; voor een echte schermvullende app open je eerst <code>chrome://flags</code>, zet je het adres bij "Insecure origins treated as secure", en dan ⋮ › App installeren.</li>'),
 ('<b>New: Shelly and Tasmota on iPhone and iPad, explained</b>', '<b>Nieuw: Shelly en Tasmota op iPhone en iPad, uitgelegd</b>'),
 ('<b>New: power lines, what to update, and the house server on iPhone and Android</b>', '<b>Nieuw: stroomlijnen, wat je moet bijwerken, en de huisserver op iPhone en Android</b>'),
-('>🤖 Let an AI guide you</button>', '>🤖 Laat een AI je helpen</button>'),
-('Copies a question for your AI chat (Claude, ChatGPT, Gemini…). It reads the guide and helps you step by step.', 'Kopieert een vraag voor je AI-chat (Claude, ChatGPT, Gemini…). Die leest de handleiding en helpt je stap voor stap.'),
+('<b>🤖 Let an AI guide you</b>', '<b>🤖 Laat een AI je helpen</b>'),
+('Opens your AI chat with the question already in it. The AI reads the guide and helps you step by step.', 'Opent je AI-chat met de vraag er al in. De AI leest de handleiding en helpt je stap voor stap.'),
+('>📋 Copy the question</button>', '>📋 Kopieer de vraag</button>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
