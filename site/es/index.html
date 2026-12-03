@@ -1501,7 +1501,7 @@ Rule1 1</pre>
         <li>¿Más de un DS18B20? Usa el nombre de la página principal, por ejemplo <code>DS18B20-1#Temperature</code>.</li>
         <li>¿No sabes el nombre? Escribe <code>Status 10</code> en la Console: el nombre antes de <code>Temperature</code> es el correcto.</li>
       </ul>
-      <p class="tth-note">Aún no lo he probado: mis termostatos son Shelly. ¿Lo has probado? Cuéntamelo en <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a>. Más en la <a href="https://tasmota.github.io/docs/Rules/" target="_blank" rel="noopener">documentación de Tasmota Rules</a>.</p>
+      <p class="tth-note">Aún no lo he probado: mis termostatos son Shelly. ¿Lo has probado? Cuéntamelo en <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">GitHub Discussions</a>. Más en la <a href="https://tasmota.github.io/docs/Rules/" target="_blank" rel="noopener">documentación de Tasmota Rules</a>.</p>
     </div>
     <h3 class="ao-head" id="pc-version">🖥️ Nuevo tema friki: la app en tu PC (probada en Linux)</h3>
     <div class="pcv">
@@ -1583,7 +1583,7 @@ Rule1 1</pre>
       <p><b>2. Entra</b> desde la terminal de tu PC (con tu propio usuario):</p>
       <pre class="tth-code">ssh you@raspberrypi.local</pre>
       <p class="tth-copy"><button type="button" class="aiask" data-p="ssh you@raspberrypi.local" data-msg="✓ Copied. Paste it in the terminal of the Pi.">📋 Copy</button></p>
-      <p><b>3. Tailscale</b> en la Pi. Usa tu propio rango de casa en vez de <code>192.168.1.0/24</code> (see the <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/tailscale.md">Guía de Tailscale</a>, paso 1). Aparece un enlace para iniciar sesión. Luego aprueba la ruta una vez en la página de administración de Tailscale.</p>
+      <p><b>3. Tailscale</b> en la Pi. Usa tu propio rango de casa en vez de <code>192.168.1.0/24</code> (see the <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/tailscale.md" target="_blank" rel="noopener">Guía de Tailscale</a>, paso 1). Aparece un enlace para iniciar sesión. Luego aprueba la ruta una vez en la página de administración de Tailscale.</p>
       <pre class="tth-code">curl -fsSL https://tailscale.com/install.sh | sh
 echo &#x27;net.ipv4.ip_forward = 1&#x27; | sudo tee /etc/sysctl.d/99-tailscale.conf &amp;&amp; sudo sysctl -p /etc/sysctl.d/99-tailscale.conf
 sudo tailscale up --advertise-routes=192.168.1.0/24</pre>
@@ -1632,7 +1632,7 @@ sudo systemctl enable --now scan-control" data-msg="✓ Copied. Paste it in the 
         <li><b>Actualizar:</b> en cada arranque se carga la pantalla más nueva de la app: <code>sudo systemctl restart scan-control</code>. Nueva versión PC: otra vez la línea <code>wget</code> del paso 4 y reinicia.</li>
         <li>¿Otro programa usa el puerto 8800? Añade <code>--port 8801</code> after <code>--lan</code>.</li>
       </ul>
-      <p class="tth-note">Aún no probado en una Pi: la versión PC está probada en Linux Mint, que es Debian como Raspberry Pi OS. ¿Lo has probado? Cuéntamelo en <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a>.</p>
+      <p class="tth-note">Aún no probado en una Pi: la versión PC está probada en Linux Mint, que es Debian como Raspberry Pi OS. ¿Lo has probado? Cuéntamelo en <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.</p>
     </div>
   </div>
 </section>
@@ -1678,7 +1678,7 @@ sudo systemctl enable --now scan-control" data-msg="✓ Copied. Paste it in the 
     <article class="story">
       <div><h3>Tus interruptores, desde cualquier lugar</h3>
         <p>Un móvil o tableta viejo en casa ejecuta Tailscale VPN. Tu propio móvil se conecta a él desde cualquier lugar, de forma privada, y la app controla como si estuvieras en casa.</p>
-        <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/tailscale.md">Leer la guía de Tailscale VPN (en inglés)</a>        <p class="aibox"><b>🤖 Deja que una IA te guíe</b><br><span class="aihint">Abre tu chat de IA con la pregunta ya escrita. La IA lee la guía y te ayuda paso a paso.</span><br>
+        <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/tailscale.md" target="_blank" rel="noopener">Leer la guía de Tailscale VPN (en inglés)</a>        <p class="aibox"><b>🤖 Deja que una IA te guíe</b><br><span class="aihint">Abre tu chat de IA con la pregunta ya escrita. La IA lee la guía y te ayuda paso a paso.</span><br>
         <a class="aigo" href="https://claude.ai/new?q=Please%20read%20https%3A%2F%2Fraw.githubusercontent.com%2Fldijkman%2FTasmota-android-test%2Fmain%2Ftailscale.md%20and%20guide%20me%20step%20by%20step%20to%20set%20up%20Tailscale%20for%20the%20Shelly%20%26%20Tasmota%20Scan%20%26%20Control%20app%2C%20so%20I%20can%20control%20my%20switches%20from%20outside%20my%20home.%20Ask%20me%20one%20question%20at%20a%20time%20and%20wait%20for%20my%20answer." target="_blank" rel="noopener">Claude</a> <a class="aigo" href="https://chatgpt.com/?q=Please%20read%20https%3A%2F%2Fraw.githubusercontent.com%2Fldijkman%2FTasmota-android-test%2Fmain%2Ftailscale.md%20and%20guide%20me%20step%20by%20step%20to%20set%20up%20Tailscale%20for%20the%20Shelly%20%26%20Tasmota%20Scan%20%26%20Control%20app%2C%20so%20I%20can%20control%20my%20switches%20from%20outside%20my%20home.%20Ask%20me%20one%20question%20at%20a%20time%20and%20wait%20for%20my%20answer." target="_blank" rel="noopener">ChatGPT</a> <a class="aigo" href="https://grok.com/?q=Please%20read%20https%3A%2F%2Fraw.githubusercontent.com%2Fldijkman%2FTasmota-android-test%2Fmain%2Ftailscale.md%20and%20guide%20me%20step%20by%20step%20to%20set%20up%20Tailscale%20for%20the%20Shelly%20%26%20Tasmota%20Scan%20%26%20Control%20app%2C%20so%20I%20can%20control%20my%20switches%20from%20outside%20my%20home.%20Ask%20me%20one%20question%20at%20a%20time%20and%20wait%20for%20my%20answer." target="_blank" rel="noopener">Grok</a> <button type="button" class="aiask" data-p="Please read https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/tailscale.md and guide me step by step to set up Tailscale for the Shelly &amp; Tasmota Scan &amp; Control app, so I can control my switches from outside my home. Ask me one question at a time and wait for my answer.">📋 Copiar la pregunta</button></p></div>
       <img src="../img/tasmota-tailscale-2.jpg" alt="La app fuera de casa con la tarjeta de Tailscale activada" width="540" height="1170">
     </article>

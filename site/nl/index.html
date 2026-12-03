@@ -1501,7 +1501,7 @@ Rule1 1</pre>
         <li>Meer dan één DS18B20? Gebruik de naam van de hoofdpagina, bijvoorbeeld <code>DS18B20-1#Temperature</code>.</li>
         <li>Twijfel over de naam? Typ <code>Status 10</code> in de Console: de naam vóór <code>Temperature</code> is de juiste.</li>
       </ul>
-      <p class="tth-note">Nog niet door mij getest: mijn thermostaten zijn Shellys. Geprobeerd? Vertel het in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a>. Meer in de <a href="https://tasmota.github.io/docs/Rules/" target="_blank" rel="noopener">Tasmota Rules-documentatie</a>.</p>
+      <p class="tth-note">Nog niet door mij getest: mijn thermostaten zijn Shellys. Geprobeerd? Vertel het in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">GitHub Discussions</a>. Meer in de <a href="https://tasmota.github.io/docs/Rules/" target="_blank" rel="noopener">Tasmota Rules-documentatie</a>.</p>
     </div>
     <h3 class="ao-head" id="pc-version">🖥️ Nieuw nerd-item: de app op je pc (getest op Linux)</h3>
     <div class="pcv">
@@ -1583,7 +1583,7 @@ Rule1 1</pre>
       <p><b>2. Inloggen</b> vanuit de terminal van je pc (met je eigen gebruikersnaam):</p>
       <pre class="tth-code">ssh you@raspberrypi.local</pre>
       <p class="tth-copy"><button type="button" class="aiask" data-p="ssh you@raspberrypi.local" data-msg="✓ Copied. Paste it in the terminal of the Pi.">📋 Copy</button></p>
-      <p><b>3. Tailscale</b> op de Pi. Gebruik je eigen thuisbereik in plaats van <code>192.168.1.0/24</code> (see the <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/tailscale.md">Tailscale-handleiding</a>, stap 1). Je krijgt een link om in te loggen. Keur daarna één keer de route goed op de Tailscale-beheerpagina.</p>
+      <p><b>3. Tailscale</b> op de Pi. Gebruik je eigen thuisbereik in plaats van <code>192.168.1.0/24</code> (see the <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/tailscale.md" target="_blank" rel="noopener">Tailscale-handleiding</a>, stap 1). Je krijgt een link om in te loggen. Keur daarna één keer de route goed op de Tailscale-beheerpagina.</p>
       <pre class="tth-code">curl -fsSL https://tailscale.com/install.sh | sh
 echo &#x27;net.ipv4.ip_forward = 1&#x27; | sudo tee /etc/sysctl.d/99-tailscale.conf &amp;&amp; sudo sysctl -p /etc/sysctl.d/99-tailscale.conf
 sudo tailscale up --advertise-routes=192.168.1.0/24</pre>
@@ -1632,7 +1632,7 @@ sudo systemctl enable --now scan-control" data-msg="✓ Copied. Paste it in the 
         <li><b>Bijwerken:</b> bij elke start laadt het nieuwste app-scherm: <code>sudo systemctl restart scan-control</code>. Een nieuwe pc-versie: de <code>wget</code>-regel van stap 4 opnieuw, dan herstarten.</li>
         <li>Gebruikt iets anders poort 8800? Voeg <code>--port 8801</code> after <code>--lan</code>.</li>
       </ul>
-      <p class="tth-note">Nog niet getest op een Pi: de pc-versie is getest op Linux Mint, dat net als Raspberry Pi OS op Debian draait. Geprobeerd? Vertel het in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" rel="noopener">GitHub Discussions</a>.</p>
+      <p class="tth-note">Nog niet getest op een Pi: de pc-versie is getest op Linux Mint, dat net als Raspberry Pi OS op Debian draait. Geprobeerd? Vertel het in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.</p>
     </div>
   </div>
 </section>
@@ -1678,7 +1678,7 @@ sudo systemctl enable --now scan-control" data-msg="✓ Copied. Paste it in the 
     <article class="story">
       <div><h3>Je schakelaars, van overal</h3>
         <p>Een oude telefoon of tablet thuis draait Tailscale VPN. Je eigen telefoon maakt daar van overal privé verbinding mee, en de app schakelt alsof je thuis bent.</p>
-        <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/tailscale.md">Lees de Tailscale VPN-handleiding</a>
+        <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/tailscale.md" target="_blank" rel="noopener">Lees de Tailscale VPN-handleiding</a>
         <p class="aibox"><b>🤖 Laat een AI je helpen</b><br><span class="aihint">Opent je AI-chat met de vraag er al in. De AI leest de handleiding en helpt je stap voor stap.</span><br>
         <a class="aigo" href="https://claude.ai/new?q=Please%20read%20https%3A%2F%2Fraw.githubusercontent.com%2Fldijkman%2FTasmota-android-test%2Fmain%2Ftailscale.md%20and%20guide%20me%20step%20by%20step%20to%20set%20up%20Tailscale%20for%20the%20Shelly%20%26%20Tasmota%20Scan%20%26%20Control%20app%2C%20so%20I%20can%20control%20my%20switches%20from%20outside%20my%20home.%20Ask%20me%20one%20question%20at%20a%20time%20and%20wait%20for%20my%20answer." target="_blank" rel="noopener">Claude</a> <a class="aigo" href="https://chatgpt.com/?q=Please%20read%20https%3A%2F%2Fraw.githubusercontent.com%2Fldijkman%2FTasmota-android-test%2Fmain%2Ftailscale.md%20and%20guide%20me%20step%20by%20step%20to%20set%20up%20Tailscale%20for%20the%20Shelly%20%26%20Tasmota%20Scan%20%26%20Control%20app%2C%20so%20I%20can%20control%20my%20switches%20from%20outside%20my%20home.%20Ask%20me%20one%20question%20at%20a%20time%20and%20wait%20for%20my%20answer." target="_blank" rel="noopener">ChatGPT</a> <a class="aigo" href="https://grok.com/?q=Please%20read%20https%3A%2F%2Fraw.githubusercontent.com%2Fldijkman%2FTasmota-android-test%2Fmain%2Ftailscale.md%20and%20guide%20me%20step%20by%20step%20to%20set%20up%20Tailscale%20for%20the%20Shelly%20%26%20Tasmota%20Scan%20%26%20Control%20app%2C%20so%20I%20can%20control%20my%20switches%20from%20outside%20my%20home.%20Ask%20me%20one%20question%20at%20a%20time%20and%20wait%20for%20my%20answer." target="_blank" rel="noopener">Grok</a> <button type="button" class="aiask" data-p="Please read https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/tailscale.md and guide me step by step to set up Tailscale for the Shelly &amp; Tasmota Scan &amp; Control app, so I can control my switches from outside my home. Ask me one question at a time and wait for my answer.">📋 Kopieer de vraag</button></p></div>
       <img src="../img/tasmota-tailscale-2.jpg" alt="De app buiten de deur met de Tailscale-kaart aan" width="540" height="1170">
