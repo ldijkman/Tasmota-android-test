@@ -122,6 +122,7 @@ The app compares build numbers, so 27.10 counts as newer than 27.9.
 - **Thermostat kit** (`#thermostat-kit`): Shelly 1 Gen3 (potential-free contact), Plus Add-on, DS18B20, robbshop.nl links; the firmware note (update 1.4 → 2.x) above "Share this thermostat".
 - **Nerd stuff**: Add-on drawings (NTC on VREF+R1 OUT bridged to ANALOG IN; DHT22; "do not connect a DHT22 and DS18B20s at the same time"; no I2C so no BME280 — Tasmota on an ESP can) and the Shelly Add-on manual swipe strip.
 - **Latest app changes**: dialog `#chg` on the website, newest date first.
+- **Latest website changes**: dialog `#wchg` on the website (green), opened by `…/#webchanges`; menu item in all three menus. **Add a line there after every website change** (newest date first; English only).
 - Text on the site can say "Claude says it takes about 3 minutes… What the F…. 🤯" and "My woodstove f*cks up the data 😅": Lubèrth's humour, keep it.
 
 ## PC guide (`site/chart-setup.html`)

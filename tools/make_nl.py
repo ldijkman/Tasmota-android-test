@@ -741,6 +741,7 @@ T = [
 ('<b>🤖 Let an AI guide you</b>', '<b>🤖 Laat een AI je helpen</b>'),
 ('Opens your AI chat with the question already in it. The AI reads the guide and helps you step by step.', 'Opent je AI-chat met de vraag er al in. De AI leest de handleiding en helpt je stap voor stap.'),
 ('>📋 Copy the question</button>', '>📋 Kopieer de vraag</button>'),
+('style="color:#3ddc84">Latest website changes</a>', 'style="color:#3ddc84">Laatste wijzigingen website</a>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

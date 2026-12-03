@@ -579,6 +579,7 @@ T = [
 ('<b>🤖 Let an AI guide you</b>', '<b>🤖 Laissez une IA vous guider</b>'),
 ('Opens your AI chat with the question already in it. The AI reads the guide and helps you step by step.', 'Ouvre votre chat IA avec la question déjà dedans. L’IA lit le guide et vous aide pas à pas.'),
 ('>📋 Copy the question</button>', '>📋 Copier la question</button>'),
+('style="color:#3ddc84">Latest website changes</a>', 'style="color:#3ddc84">Dernières modifications du site</a>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

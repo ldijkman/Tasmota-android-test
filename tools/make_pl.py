@@ -720,6 +720,7 @@ T = [
 ('<b>🤖 Let an AI guide you</b>', '<b>🤖 Niech AI cię poprowadzi</b>'),
 ('Opens your AI chat with the question already in it. The AI reads the guide and helps you step by step.', 'Otwiera twój czat AI z gotowym pytaniem. AI czyta przewodnik i pomaga krok po kroku.'),
 ('>📋 Copy the question</button>', '>📋 Skopiuj pytanie</button>'),
+('style="color:#3ddc84">Latest website changes</a>', 'style="color:#3ddc84">Ostatnie zmiany na stronie</a>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

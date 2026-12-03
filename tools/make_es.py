@@ -719,6 +719,7 @@ T = [
 ('<b>🤖 Let an AI guide you</b>', '<b>🤖 Deja que una IA te guíe</b>'),
 ('Opens your AI chat with the question already in it. The AI reads the guide and helps you step by step.', 'Abre tu chat de IA con la pregunta ya escrita. La IA lee la guía y te ayuda paso a paso.'),
 ('>📋 Copy the question</button>', '>📋 Copiar la pregunta</button>'),
+('style="color:#3ddc84">Latest website changes</a>', 'style="color:#3ddc84">Últimos cambios en la web</a>'),
 ]
 
 
