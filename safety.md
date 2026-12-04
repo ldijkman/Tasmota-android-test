@@ -33,7 +33,7 @@ MobSF is careful by design: it warns about every pattern that *could* be risky. 
 |---|---|
 | **High:** clear text traffic (http) | Tasmota and Shelly only speak **http** in your home network. Their own web pages are http too. There is no other way to talk to them. Away from home use Tailscale (encrypted VPN, no open ports). |
 | **High:** can be installed on Android 7 | On purpose: old phones and tablets still make a fine wall panel. Android 10+ would give a higher score but lock them out. |
-| Exported widgets (5) and widget setup screen | Must be "exported": the home screen (launcher) has to reach them. Since 27.37 they ignore anything without the app's secret. |
+| Exported widgets (5) and widget setup screen | Must be "exported": the home screen (launcher) has to reach them. Since 27.37 they ignore anything without the app's secret. That secret is **not in the code**: each phone makes its own random one on the first start and keeps it in the app's private storage. The open source shows how the lock works, not the key. |
 | Exported HomeAlias, "hide the app's icon" | The optional **"Use as home screen"** setting (wall panel). It is off until you switch it on. It does not hide the app. |
 | Location permission | Android only shows the **Wi-Fi name** to apps with location permission. The location only goes to **your own switches**, when you set their time zone and sunrise/sunset timers. Never to anyone else. |
 | Install packages permission | For the **update button**. Only our own GitHub releases, only this app, only with our signature. |
