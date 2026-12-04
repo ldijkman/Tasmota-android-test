@@ -106,7 +106,9 @@ Please tell us: [GitHub Issues](https://github.com/ldijkman/Tasmota-android-test
 **What can go wrong?** Your lamps and switches talk in "plain speech" (http): anyone in your house Wi-Fi could listen. That is how Tasmota and Shelly work, with or without this app. So the most important thing is: **keep your Wi-Fi password secret.**
 
 ✅ **Do**
+
 - Keep your **Wi-Fi password** secret and strong.
+- Change your **router's factory password** (the admin login of the modem/router, often on a sticker): a new, own password.
 - Give your switches a **web password** too (Tasmota: Configuration → Configure Other → Web Admin Password).
 - Update the app when it asks.
 - Away from home? Use **Tailscale**: it is like a locked tunnel to your house.
@@ -114,6 +116,7 @@ Please tell us: [GitHub Issues](https://github.com/ldijkman/Tasmota-android-test
 - Only download the app from **this website or its GitHub**.
 
 ❌ **Don't**
+
 - Don't open the app's **Share setup file** from a stranger.
 - Don't send your own setup file **with passwords** to others.
 - Don't control your house on **hotel or café Wi-Fi without Tailscale**.
