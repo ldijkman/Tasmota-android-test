@@ -793,6 +793,7 @@ T = [
 ('<li>🔒 27.39: the app data (with device passwords) is no longer copied in backups; for a new phone use ☰ → Share setup.</li>', '<li>🔒 27.39: de app-gegevens (met apparaatwachtwoorden) gaan niet meer mee in back-ups; voor een nieuwe telefoon: ☰ → Share setup.</li>'),
 ('rel="noopener" style="color:#f0a630">🔒 App safety <span class="warnp">⚠️</span></a></li>', 'rel="noopener" style="color:#f0a630">🔒 App-veiligheid <span class="warnp">⚠️</span></a></li>'),
 ('<li>🎨 27.40: the icon picker shows where the icons come from (Material Design Icons, Game-icons.net, Healthicons). “Die Icons sind geklaut?” Nein 😉: open icon sets that may be used in apps.</li>', '<li>🎨 27.40: de icoonkiezer laat zien waar de iconen vandaan komen (Material Design Icons, Game-icons.net, Healthicons). “Die Icons sind geklaut?” Nein 😉: open icoonsets die in apps gebruikt mogen worden.</li>'),
+('<li>📰 27.41: menu item “Latest app changes” opens this list in your browser.</li>', '<li>📰 27.41: menu-item “Latest app changes” opent deze lijst in je browser.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

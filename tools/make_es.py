@@ -771,6 +771,7 @@ T = [
 ('<li>🔒 27.39: the app data (with device passwords) is no longer copied in backups; for a new phone use ☰ → Share setup.</li>', '<li>🔒 27.39: los datos de la app (con contraseñas de dispositivos) ya no van en las copias de seguridad; para un móvil nuevo: ☰ → Share setup.</li>'),
 ('rel="noopener" style="color:#f0a630">🔒 App safety <span class="warnp">⚠️</span></a></li>', 'rel="noopener" style="color:#f0a630">🔒 Seguridad de la app <span class="warnp">⚠️</span></a></li>'),
 ('<li>🎨 27.40: the icon picker shows where the icons come from (Material Design Icons, Game-icons.net, Healthicons). “Die Icons sind geklaut?” Nein 😉: open icon sets that may be used in apps.</li>', '<li>🎨 27.40: el selector de iconos muestra de dónde vienen los iconos (Material Design Icons, Game-icons.net, Healthicons). «¿Die Icons sind geklaut?» Nein 😉: conjuntos de iconos abiertos que se pueden usar en apps.</li>'),
+('<li>📰 27.41: menu item “Latest app changes” opens this list in your browser.</li>', '<li>📰 27.41: la opción de menú «Latest app changes» abre esta lista en tu navegador.</li>'),
 ]
 
 

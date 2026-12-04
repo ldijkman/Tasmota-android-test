@@ -1146,6 +1146,7 @@ T = [
 ('<li>🔒 27.39: the app data (with device passwords) is no longer copied in backups; for a new phone use ☰ → Share setup.</li>', '<li>🔒 27.39: дані застосунку (з паролями пристроїв) більше не потрапляють у резервні копії; для нового телефона: ☰ → Share setup.</li>'),
 ('rel="noopener" style="color:#f0a630">🔒 App safety <span class="warnp">⚠️</span></a></li>', 'rel="noopener" style="color:#f0a630">🔒 Безпека застосунку <span class="warnp">⚠️</span></a></li>'),
 ('<li>🎨 27.40: the icon picker shows where the icons come from (Material Design Icons, Game-icons.net, Healthicons). “Die Icons sind geklaut?” Nein 😉: open icon sets that may be used in apps.</li>', '<li>🎨 27.40: вибір іконок показує, звідки вони (Material Design Icons, Game-icons.net, Healthicons). «Die Icons sind geklaut?» Nein 😉: відкриті набори іконок, які можна використовувати в застосунках.</li>'),
+('<li>📰 27.41: menu item “Latest app changes” opens this list in your browser.</li>', '<li>📰 27.41: пункт меню «Latest app changes» відкриває цей список у браузері.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
