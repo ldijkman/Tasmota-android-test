@@ -4,7 +4,7 @@ Short version: **no malware, no trackers, no cloud, no account, no ads.** The ap
 
 ## Checked by others
 
-On 3 December 2026 Wolf, a member of the Tasmota-DE Telegram group, reviewed the app and scanned it with [MobSF](https://mobsf.live/) (Mobile Security Framework), a free, well-known security scanner for apps. Thanks, Wolf!
+On 3 December 2026 Wolf, an admin of the Tasmota-DE Telegram group, reviewed the app and scanned it with [MobSF](https://mobsf.live/) (Mobile Security Framework), a free, well-known security scanner for apps. Thanks, Wolf!
 
 - **No malware** found.
 - **0 trackers** (MobSF checks against 400+ known trackers).
