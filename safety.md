@@ -87,7 +87,7 @@ Please tell us: [GitHub Issues](https://github.com/ldijkman/Tasmota-android-test
 
 ✅ **Do**
 - Keep your **Wi-Fi password** secret and strong.
-- Give your switches a **web password** too (Tasmota: Configuration → Other → Web admin password).
+- Give your switches a **web password** too (Tasmota: Configuration → Configure Other → Web Admin Password).
 - Update the app when it asks.
 - Away from home? Use **Tailscale**: it is like a locked tunnel to your house.
 - Keep your **Google Sheet link** to yourself.
