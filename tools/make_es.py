@@ -781,6 +781,7 @@ T = [
 ('🎡 The temperature wheel works too.', '🎡 La rueda de temperatura también funciona.'),
 ('📈 And History, on a phone from 2012.', '📈 Y History, en un móvil de 2012.'),
 ('<li>🔑 27.42: Shellys with a device password work: enter it in Settings (default) or in Edit (one switch). Also in the widgets and the PC version 1.7.</li>', '<li>🔑 27.42: los Shelly con contraseña funcionan: ponla en Ajustes (por defecto) o en Editar (un interruptor). También en los widgets y la versión PC 1.7.</li>'),
+('<li>🔑 27.43: Edit a Shelly → “Set the password on the Shelly” opens its own page (Settings → Authentication).</li>', '<li>🔑 27.43: Editar un Shelly → «Set the password on the Shelly» abre su propia página (Settings → Authentication).</li>'),
 ]
 
 

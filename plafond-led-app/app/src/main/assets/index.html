@@ -4841,6 +4841,7 @@ function editDev(ip){
     </div>
     <label class="t" for="edP">Web password <span style="opacity:.7">(only if set in Tasmota or the Shelly; empty = default)</span></label>
     <input type="password" id="edP" autocomplete="new-password">
+    <div id="edShPw" class="hint" hidden style="margin:6px 0 10px"><a href="#" id="edShPwA" style="color:var(--on);font-weight:700">🔑 Set the password on the Shelly ›</a><br>Opens the Shelly's own page: Settings → Authentication (user <b>admin</b>). Then type the same password here.</div>
     <div class="edsec">
       <div class="edinfo" id="edInfo">Reading time…</div>
       <button class="b-tog edbtn" id="edLoc" type="button">
@@ -4933,6 +4934,9 @@ function editDev(ip){
   document.getElementById('edTzBtn').onclick = () => edSetTimezone(ip);
   edLoadInfo(ip);
   const f = document.getElementById('edF'), n = document.getElementById('edD'), pw = document.getElementById('edP');
+  { const sh = shellyOf(ip), box = document.getElementById('edShPw');
+    box.hidden = !sh;
+    document.getElementById('edShPwA').onclick = e => { e.preventDefault(); hvOpenUrl('http://' + hostOf(ip) + '/'); }; }
   f.value = before.fn; n.value = before.dn; pw.value = d.pw || '';
   // actuele namen uit de schakelaar halen (alleen invullen als je nog niets veranderd hebt)
   if (APP) appGet(urlFor(ip, 'Status')).then(r => {

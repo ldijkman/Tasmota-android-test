@@ -803,6 +803,7 @@ T = [
 ('🎡 The temperature wheel works too.', '🎡 Het temperatuurwiel werkt ook.'),
 ('📈 And History, on a phone from 2012.', '📈 En History, op een telefoon uit 2012.'),
 ('<li>🔑 27.42: Shellys with a device password work: enter it in Settings (default) or in Edit (one switch). Also in the widgets and the PC version 1.7.</li>', '<li>🔑 27.42: Shellys met een apparaatwachtwoord werken: vul het in bij Instellingen (standaard) of bij Bewerken (één schakelaar). Ook in de widgets en de pc-versie 1.7.</li>'),
+('<li>🔑 27.43: Edit a Shelly → “Set the password on the Shelly” opens its own page (Settings → Authentication).</li>', '<li>🔑 27.43: Bewerk een Shelly → “Set the password on the Shelly” opent zijn eigen pagina (Settings → Authentication).</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
