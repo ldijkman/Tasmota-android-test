@@ -635,9 +635,11 @@ T = [
 ('Samsung blocks the install (Auto Blocker)?', 'Samsung bloque l’installation (Auto Blocker) ?'),
 ('Samsung’s <b>Auto Blocker</b> blocks every app that is not from the Play Store or Galaxy Store, also registered ones. Settings → Security and privacy → Auto Blocker: switch it off, install the app, done. On newer Samsungs it switches itself on again after 30 minutes. That is fine: the app keeps working, only installing an update needs it off again. To keep it off: first switch off <i>Turn on automatically</i>.', 'L’<b>Auto Blocker</b> de Samsung bloque toute appli qui ne vient pas du Play Store ou du Galaxy Store, même enregistrée. Paramètres → Sécurité et confidentialité → Auto Blocker : désactivez-le, installez l’appli, c’est fait. Sur les Samsung récents, il se réactive tout seul après 30 minutes. Pas de souci : l’appli continue de fonctionner, il faut seulement le couper à nouveau pour une mise à jour. Pour le garder désactivé : coupez d’abord <i>Activer automatiquement</i>.'),
 ('📱 Old phone, new life: a Galaxy S3 mini (2012, Android 4) through the house server. Lights switch.', '📱 Vieux téléphone, nouvelle vie : un Galaxy S3 mini (2012, Android 4) via le serveur maison. Les lampes s’allument.'),
-('🔒 The thermostat too: tap the lock first, then + or −. A bit slow on this old phone.', '🔒 Le thermostat aussi : touchez d’abord le cadenas, puis + ou −. Un peu lent sur ce vieux téléphone.'),
 ('📱 HTC One mini (2013, Android 4): the Heating screen through the house server.', '📱 HTC One mini (2013, Android 4) : l’écran Chauffage via le serveur maison.'),
 ('📈 And History on the HTC One mini: lines, labels and Sheet chips.', '📈 Et History sur le HTC One mini : courbes, étiquettes et puces du Sheet.'),
+('🔥 Galaxy S3 mini (2012): the Heating screen through the house server.', '🔥 Galaxy S3 mini (2012) : l’écran Chauffage via le serveur maison.'),
+('🎡 The temperature wheel works too.', '🎡 La molette de température marche aussi.'),
+('📈 And History, on a phone from 2012.', '📈 Et History, sur un téléphone de 2012.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
