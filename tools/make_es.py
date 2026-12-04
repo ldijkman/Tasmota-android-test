@@ -774,6 +774,8 @@ T = [
 ('<li>📰 27.41: menu item “Latest app changes” opens this list in your browser.</li>', '<li>📰 27.41: la opción de menú «Latest app changes» abre esta lista en tu navegador.</li>'),
 ('Samsung blocks the install (Auto Blocker)?', '¿Samsung bloquea la instalación (Auto Blocker)?'),
 ('Samsung’s <b>Auto Blocker</b> blocks every app that is not from the Play Store or Galaxy Store, also registered ones. Settings → Security and privacy → Auto Blocker: switch it off, install the app, done. On newer Samsungs it switches itself on again after 30 minutes. That is fine: the app keeps working, only installing an update needs it off again. To keep it off: first switch off <i>Turn on automatically</i>.', 'El <b>Auto Blocker</b> de Samsung bloquea cualquier app que no venga de Play Store o Galaxy Store, también las registradas. Ajustes → Seguridad y privacidad → Auto Blocker: desactívalo, instala la app y listo. En los Samsung más nuevos se vuelve a activar solo a los 30 minutos. No pasa nada: la app sigue funcionando, solo hay que apagarlo de nuevo para instalar una actualización. Para dejarlo apagado: primero desactiva <i>Activar automáticamente</i>.'),
+('📱 Old phone, new life: a Galaxy S3 mini (2012, Android 4) through the house server. Lights switch.', '📱 Móvil viejo, vida nueva: un Galaxy S3 mini (2012, Android 4) a través del servidor de casa. Las luces se encienden.'),
+('🔒 The thermostat too: tap the lock first, then + or −. A bit slow on this old phone.', '🔒 El termostato también: toca primero el candado, luego + o −. Algo lento en este móvil viejo.'),
 ]
 
 

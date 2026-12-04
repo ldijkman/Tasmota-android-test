@@ -633,6 +633,8 @@ T = [
 ('<li>📰 27.41: menu item “Latest app changes” opens this list in your browser.</li>', '<li>📰 27.41: Menüpunkt „Latest app changes“ öffnet diese Liste im Browser.</li>'),
 ('Samsung blocks the install (Auto Blocker)?', 'Samsung blockiert die Installation (Auto Blocker)?'),
 ('Samsung’s <b>Auto Blocker</b> blocks every app that is not from the Play Store or Galaxy Store, also registered ones. Settings → Security and privacy → Auto Blocker: switch it off, install the app, done. On newer Samsungs it switches itself on again after 30 minutes. That is fine: the app keeps working, only installing an update needs it off again. To keep it off: first switch off <i>Turn on automatically</i>.', 'Samsungs <b>Auto Blocker</b> blockiert jede App, die nicht aus dem Play Store oder Galaxy Store kommt, auch registrierte. Einstellungen → Sicherheit und Datenschutz → Auto Blocker: ausschalten, App installieren, fertig. Auf neueren Samsungs schaltet er sich nach 30 Minuten selbst wieder ein. Das ist in Ordnung: Die App läuft weiter, nur für ein Update muss er wieder kurz aus. Dauerhaft aus: zuerst <i>Automatisch einschalten</i> ausschalten.'),
+('📱 Old phone, new life: a Galaxy S3 mini (2012, Android 4) through the house server. Lights switch.', '📱 Altes Handy, neues Leben: ein Galaxy S3 mini (2012, Android 4) über den Hausserver. Lampen schalten.'),
+('🔒 The thermostat too: tap the lock first, then + or −. A bit slow on this old phone.', '🔒 Das Thermostat auch: erst auf das Schloss tippen, dann + oder −. Etwas langsam auf diesem alten Handy.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
