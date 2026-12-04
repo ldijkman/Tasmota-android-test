@@ -43,6 +43,24 @@ MobSF is careful by design: it warns about every pattern that *could* be risky. 
 | Anti-VM: `Build.MODEL` | The phone model, shown in the app's device info. No VM detection. |
 | "Malware permissions 6/25" | Internet, Wi-Fi state, location, install packages: normal for a network app with an update button. |
 
+## Heard in a chat: right or wrong?
+
+After the review, the app was discussed in a Telegram group. Some points were right, some were not. Here are the facts.
+
+| Claim | Right? | Facts |
+|---|---|---|
+| Debug build, widgets open to other apps, XSS via setup import, self-updater without limits | ✅ **Right** | Fixed in 27.37–27.39 (see the table above). |
+| "Your phone is a mobile device: on another Wi-Fi the app still sends http" | ✅ **Right** | On a hotel or café Wi-Fi with the same kind of addresses, requests (with the Tasmota password in the URL) could reach a stranger's device. **Planned:** only talk to saved switches on your home Wi-Fi or over Tailscale. |
+| "Java is dead, he means JavaScript" | ❌ Wrong | The Android part is Java ([`MainActivity.java`](plafond-led-app/app/src/main/java/nl/dijkman/plafondled/MainActivity.java), the widgets). The screen is HTML and JavaScript. Android apps are written in Java and Kotlin. |
+| "Python is the brain" | ❌ Wrong | In the PC version, Python is only a small local proxy: it serves the page and relays http to the switches (the browser blocks that itself because of CORS). All logic is the same HTML/JavaScript as in the Android app. |
+| "Tasmota is written in C#" | ❌ Wrong | Tasmota is C and C++ (Arduino / ESP-IDF). C# does not run on an ESP8266 or ESP32. |
+| "Stolen icons, stolen fonts" | ❌ Wrong | Icons come from open sets that may be used in apps, credited in the app under About: Material Design Icons by Pictogrammers (Apache 2.0), Game-icons.net by Lorc and Delapouite (CC BY 3.0), Healthicons (MIT). The app has **no fonts of its own**: it uses the phone's fonts. |
+| "Outdated or stolen libraries" | ❌ Wrong | The app uses **no outside libraries** at all (the reviewer noticed that himself). |
+| "It can update itself into a completely different app" | ❌ Wrong | Updates only come from this project's GitHub releases, only with this app's package name and signing key (27.38). Android also refuses an update signed with another key. |
+| "Made for Android 7, full of holes" | ❌ Wrong | It **targets** Android 14 (API 34) and gets its rules. "Min SDK 24" only means it can *also* be installed on older phones. |
+| "The AI just put green ticks on everything" | ❌ Wrong | The fixes came from a human review and a MobSF scan. Each one was checked: attack names tested in the demo, the new APK downloaded and inspected, and MobSF run again on 27.39. |
+| "Sends unencrypted into the public network" | ⚠️ Partly | At home, http only goes to your own switches in your own network, like Tasmota's own web page. Away from home, Tailscale encrypts everything. The other-Wi-Fi case is the "mobile device" point above. |
+
 ## Check it yourself
 
 1. Download the APK: https://github.com/ldijkman/Tasmota-android-test/releases/latest
