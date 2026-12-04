@@ -89,7 +89,7 @@ Free, and you can use them yourself on the APK:
 
 ## Found something?
 
-Please tell us: [GitHub Issues](https://github.com/ldijkman/Tasmota-android-test/issues) the Telegram group [t.me/Tasmota_Shelly](https://t.me/Tasmota_Shelly) or [Facebook](https://m.facebook.com/luberth.dijkman/). Fixes usually come the same day.
+Please tell us: [GitHub Issues](https://github.com/ldijkman/Tasmota-android-test/issues), the Telegram group [t.me/Tasmota_Shelly](https://t.me/Tasmota_Shelly) or [Facebook](https://m.facebook.com/luberth.dijkman/). Fixes usually come the same day.
 
 ## In simple words
 
