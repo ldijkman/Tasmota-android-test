@@ -1144,7 +1144,7 @@ T = [
 ('<li>🔒 Safer, after a security review in the Tasmota-DE Telegram group (thanks!): release build, widgets only obey this app, updates only from our own GitHub releases, no HTML in names from setup files or devices.</li>', '<li>🔒 Безпечніше, після перевірки безпеки в Telegram-групі Tasmota-DE (дякуємо!): release-збірка, віджети слухаються лише цього застосунку, оновлення лише з наших власних релізів на GitHub, жодного HTML в назвах із файлів налаштувань чи пристроїв.</li>'),
 ('<li>🔒 27.38: more checks on app updates (GitHub only, our own signature), widgets only for your saved switches.</li>', '<li>🔒 27.38: більше перевірок під час оновлень (лише GitHub, наш власний підпис), віджети лише для збережених вимикачів.</li>'),
 ('<li>🔒 27.39: the app data (with device passwords) is no longer copied in backups; for a new phone use ☰ → Share setup.</li>', '<li>🔒 27.39: дані застосунку (з паролями пристроїв) більше не потрапляють у резервні копії; для нового телефона: ☰ → Share setup.</li>'),
-('rel="noopener" style="color:#f0a630">🔒 App safety</a></li>', 'rel="noopener" style="color:#f0a630">🔒 Безпека застосунку</a></li>'),
+('rel="noopener" style="color:#f0a630">🔒 App safety ⚠️</a></li>', 'rel="noopener" style="color:#f0a630">🔒 Безпека застосунку ⚠️</a></li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
