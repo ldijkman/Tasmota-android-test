@@ -37,7 +37,7 @@ let STUCK_MINUTES       = 60;   // warn if heating this long without the room ge
 
 // ================= do not change below this line =================
 
-let VERSION = 6;                // the app checks this to offer an update of the script
+let VERSION = 7;                // the app checks this to offer an update of the script
 
 let CFG = {
   dryRun: TEST_MODE,
@@ -70,7 +70,7 @@ function clock() {
 
 // keep the last log lines in memory for the log page (small: the Shelly has little memory)
 let LOG = [];
-let LOG_MAX = 60;
+let LOG_MAX = 30;   // version 7: fewer lines, so the log page fits in the Shelly's small memory
 // one decimal, rounded the same way everywhere (26.55 -> "26.6")
 function f1(x) {
   return (Math.round(x * 10) / 10).toFixed(1);
@@ -78,6 +78,8 @@ function f1(x) {
 
 function log(msg) {
   console.log("[thermostat] " + msg);
+  msg = String(msg);
+  if (msg.length > 120) msg = msg.slice(0, 117) + "...";   // long lines cost memory
   LOG.push(clock() + " " + msg);
   if (LOG.length > LOG_MAX) LOG.splice(0, LOG.length - LOG_MAX);
 }
@@ -86,7 +88,7 @@ function log(msg) {
 HTTPServer.registerEndpoint("log", function (req, res) {
   res.code = 200;
   res.headers = [["Content-Type", "text/plain; charset=utf-8"]];
-  res.body = "Thermostat log (last " + LOG.length + " lines, newest at the bottom)\n\n" + LOG.join("\n") + "\n";
+  res.body = LOG.join("\n");   // one string, no extra copies (the Shelly has little memory)
   res.send();
 });
 

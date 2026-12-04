@@ -642,6 +642,7 @@ T = [
 ('📈 And History, on a phone from 2012.', '📈 Et History, sur un téléphone de 2012.'),
 ('<li>🔑 27.42: Shellys with a device password work: enter it in Settings (default) or in Edit (one switch). Also in the widgets and the PC version 1.7.</li>', '<li>🔑 27.42 : les Shelly avec un mot de passe fonctionnent : saisissez-le dans Réglages (par défaut) ou dans Modifier (un interrupteur). Aussi dans les widgets et la version PC 1.7.</li>'),
 ('<li>🔑 27.43: Edit a Shelly → “Set the password on the Shelly” opens its own page (Settings → Authentication).</li>', '<li>🔑 27.43 : Modifier un Shelly → « Set the password on the Shelly » ouvre sa propre page (Settings → Authentication).</li>'),
+('<li>🔥 27.44: thermostat script 7: its log page no longer runs out of memory on the Shelly (Edit → Thermostat → Update script).</li>', '<li>🔥 27.44 : script thermostat 7 : sa page de journal ne manque plus de mémoire sur le Shelly (Modifier → Thermostat → Update script).</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

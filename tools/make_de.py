@@ -641,6 +641,7 @@ T = [
 ('📈 And History, on a phone from 2012.', '📈 Und History, auf einem Handy von 2012.'),
 ('<li>🔑 27.42: Shellys with a device password work: enter it in Settings (default) or in Edit (one switch). Also in the widgets and the PC version 1.7.</li>', '<li>🔑 27.42: Shellys mit Gerätepasswort funktionieren: in den Einstellungen (Standard) oder unter Bearbeiten (ein Schalter) eintragen. Auch in den Widgets und der PC-Version 1.7.</li>'),
 ('<li>🔑 27.43: Edit a Shelly → “Set the password on the Shelly” opens its own page (Settings → Authentication).</li>', '<li>🔑 27.43: Shelly bearbeiten → „Set the password on the Shelly“ öffnet seine eigene Seite (Settings → Authentication).</li>'),
+('<li>🔥 27.44: thermostat script 7: its log page no longer runs out of memory on the Shelly (Edit → Thermostat → Update script).</li>', '<li>🔥 27.44: Thermostat-Skript 7: Die Log-Seite hat auf dem Shelly keinen Speichermangel mehr (Bearbeiten → Thermostat → Update script).</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

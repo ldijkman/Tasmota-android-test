@@ -847,7 +847,7 @@ body:has(#dlbar:not([hidden])){padding-bottom:72px}
 
 <span class="jc">// ================= do not change below this line =================</span>
 
-<span class="jk">let</span> VERSION = <span class="jn">6</span>;                <span class="jc">// the app checks this to offer an update of the script</span>
+<span class="jk">let</span> VERSION = <span class="jn">7</span>;                <span class="jc">// the app checks this to offer an update of the script</span>
 
 <span class="jk">let</span> CFG = {
   dryRun: TEST_MODE,
@@ -880,7 +880,7 @@ body:has(#dlbar:not([hidden])){padding-bottom:72px}
 
 <span class="jc">// keep the last log lines in memory for the log page (small: the Shelly has little memory)</span>
 <span class="jk">let</span> LOG = [];
-<span class="jk">let</span> LOG_MAX = <span class="jn">60</span>;
+<span class="jk">let</span> LOG_MAX = <span class="jn">30</span>;   <span class="jc">// version 7: fewer lines, so the log page fits in the Shelly&#x27;s small memory</span>
 <span class="jc">// one decimal, rounded the same way everywhere (26.55 -&gt; &quot;26.6&quot;)</span>
 <span class="jk">function</span> f1(x) {
   <span class="jk">return</span> (<span class="jf">Math</span>.round(x * <span class="jn">10</span>) / <span class="jn">10</span>).toFixed(<span class="jn">1</span>);
@@ -888,6 +888,8 @@ body:has(#dlbar:not([hidden])){padding-bottom:72px}
 
 <span class="jk">function</span> log(msg) {
   <span class="jf">console</span>.log(<span class="js">&quot;[thermostat] &quot;</span> + msg);
+  msg = <span class="jf">String</span>(msg);
+  <span class="jk">if</span> (msg.length &gt; <span class="jn">120</span>) msg = msg.slice(<span class="jn">0</span>, <span class="jn">117</span>) + <span class="js">&quot;...&quot;</span>;   <span class="jc">// long lines cost memory</span>
   LOG.push(clock() + <span class="js">&quot; &quot;</span> + msg);
   <span class="jk">if</span> (LOG.length &gt; LOG_MAX) LOG.splice(<span class="jn">0</span>, LOG.length - LOG_MAX);
 }
@@ -896,7 +898,7 @@ body:has(#dlbar:not([hidden])){padding-bottom:72px}
 <span class="jf">HTTPServer</span>.registerEndpoint(<span class="js">&quot;log&quot;</span>, <span class="jk">function</span> (req, res) {
   res.code = <span class="jn">200</span>;
   res.headers = [[<span class="js">&quot;Content-Type&quot;</span>, <span class="js">&quot;text/plain; charset=utf-8&quot;</span>]];
-  res.body = <span class="js">&quot;Thermostat log (last &quot;</span> + LOG.length + <span class="js">&quot; lines, newest at the bottom)\n\n&quot;</span> + LOG.join(<span class="js">&quot;\n&quot;</span>) + <span class="js">&quot;\n&quot;</span>;
+  res.body = LOG.join(<span class="js">&quot;\n&quot;</span>);   <span class="jc">// one string, no extra copies (the Shelly has little memory)</span>
   res.send();
 });
 
@@ -1888,7 +1890,7 @@ sudo systemctl enable --now scan-control" data-msg="✓ Copied. Paste it in the 
   <h3 id="wchg-h">Latest website changes</h3>
   <div class="chg-body">
   <h4>4 December</h4>
-  <ul><li>📱 House server: new <a href="#pc-house-server" onclick="this.closest('dialog').close()">Galaxy S3 mini photos</a> (Heating, the temperature wheel, History), now that old browsers open every screen.</li><li>📱 House server: two <a href="#pc-house-server" onclick="this.closest('dialog').close()">photos of an HTC One mini</a> (2013, Android 4) with Heating and History; old browsers now open these screens too.</li><li>📱 House server: two <a href="#pc-house-server" onclick="this.closest('dialog').close()">photos of a Galaxy S3 mini</a> (2012, Android 4) using the app through the house server.</li><li>❓ FAQ: “Samsung блокує встановлення (Auto Blocker)?”, what to do.</li><li>📰 …/#appchanges opens Latest app changes straight away (for the app menu).</li><li>🎨 Latest app changes: “Die Icons sind geklaut?” Nein 😉</li><li>📲 App 27.40 – 27.43: icon credits; “Latest app changes” in the app menu; Shelly device passwords.</li><li>⚠️ “App safety” menu item ends with a yellow warning sign that grows and shrinks.</li><li>🔒 “App safety” menu item in amber.</li><li>🔒 App safety page: list of other free scanners (VirusTotal, Hybrid Analysis, MetaDefender, Exodus Privacy).</li><li>🔒 App safety page: “In simple words” part at the bottom, with the overall risk and do’s and don’ts.</li><li>🔒 App safety is now a page on the website (safety.html): outside links open in a new tab.</li><li>🔒 New “App safety” page (safety.md): the security review, the MobSF scan and what each warning means. Menu item in all three menus.</li><li>🔒 App safety page: “Heard in a chat: right or wrong?” table with the facts.</li></ul>
+  <ul><li>📱 House server: new <a href="#pc-house-server" onclick="this.closest('dialog').close()">Galaxy S3 mini photos</a> (Heating, the temperature wheel, History), now that old browsers open every screen.</li><li>📱 House server: two <a href="#pc-house-server" onclick="this.closest('dialog').close()">photos of an HTC One mini</a> (2013, Android 4) with Heating and History; old browsers now open these screens too.</li><li>📱 House server: two <a href="#pc-house-server" onclick="this.closest('dialog').close()">photos of a Galaxy S3 mini</a> (2012, Android 4) using the app through the house server.</li><li>❓ FAQ: “Samsung блокує встановлення (Auto Blocker)?”, what to do.</li><li>📰 …/#appchanges opens Latest app changes straight away (for the app menu).</li><li>🎨 Latest app changes: “Die Icons sind geklaut?” Nein 😉</li><li>📲 App 27.40 – 27.44: icon credits; “Latest app changes” in the app menu; Shelly device passwords; thermostat script 7. The Shelly script code box shows version 7.</li><li>⚠️ “App safety” menu item ends with a yellow warning sign that grows and shrinks.</li><li>🔒 “App safety” menu item in amber.</li><li>🔒 App safety page: list of other free scanners (VirusTotal, Hybrid Analysis, MetaDefender, Exodus Privacy).</li><li>🔒 App safety page: “In simple words” part at the bottom, with the overall risk and do’s and don’ts.</li><li>🔒 App safety is now a page on the website (safety.html): outside links open in a new tab.</li><li>🔒 New “App safety” page (safety.md): the security review, the MobSF scan and what each warning means. Menu item in all three menus.</li><li>🔒 App safety page: “Heard in a chat: right or wrong?” table with the facts.</li></ul>
   <h4>3 December</h4>
   <ul><li>🔒 PC guide, step 3: anyone with the Sheet link can read your temperatures, so keep it to yourself.</li><li>📲 App 27.37 – 27.39: security fixes.</li><li>💻 PC version: no Chrome, Chromium or Edge? It opens in your default browser (Firefox, Safari…).</li><li>💻 PC version, away from home: “Tailscale” now links to a new Windows / Mac / Linux part of the Tailscale guide, plus an AI guide (Claude, ChatGPT, Grok).</li><li>🏆 Above the floating “PC version” button: “Make history: be the first to test it on a Mac or Windows”.</li><li>😵 Green note under “Open History in the app”: the page got overwhelming, so some items are folded.</li><li>✅ “Known to Google”: the proof now also shows the developer identity page (private details blurred).</li>
   <li>✈️ New <a href="https://t.me/Tasmota_Shelly" target="_blank" rel="noopener">Telegram group</a>, last in all menus.</li>
@@ -1909,7 +1911,7 @@ sudo systemctl enable --now scan-control" data-msg="✓ Copied. Paste it in the 
   <li>🌡️ 30 euro thermostat in amber with a heartbeat in all menus.</li>
   <li>📺 My YouTube channel in all menus, under Facebook; the icons now sit next to their text.</li>
   <li>🎬 New video: power lines, what to update, and the house server on iPhone and Android.</li>
-  <li>📲 App 27.31 – 27.43: power lines in History and more (<a href="#" onclick="event.preventDefault();this.closest('dialog').close();document.getElementById('chg').showModal()">Останні зміни в застосунку</a>).</li></ul>
+  <li>📲 App 27.31 – 27.44: power lines in History and more (<a href="#" onclick="event.preventDefault();this.closest('dialog').close();document.getElementById('chg').showModal()">Останні зміни в застосунку</a>).</li></ul>
   <h4>2 December</h4>
   <ul><li>🎬 New videos: iPhone and iPad explained; iPhone, iPad and the house server, tested; the app on your PC.</li>
   <li>💻 PC version 1.4–1.6: house server for phones and iPhones (PIN, QR code, its own app icon), automatic tests on Windows, Mac and Linux, download count.</li>
@@ -1929,8 +1931,8 @@ sudo systemctl enable --now scan-control" data-msg="✓ Copied. Paste it in the 
   <h3 id="chg-h">Останні зміни в застосунку</h3>
   <div class="chg-body">
   <p class="chg-yt"><a href="https://youtu.be/G8GUp2YWL64" target="_blank" rel="noopener" data-yt="G8GUp2YWL64">Purple Rain</a></p>
-  <h4>4 December <span>· 27.40 – 27.43</span></h4>
-  <ul><li>🔑 27.43: Редагування Shelly → «Set the password on the Shelly» відкриває його власну сторінку (Settings → Authentication).</li><li>🔑 27.42: Shelly з паролем пристрою працюють: введіть його в Налаштуваннях (типовий) або в Редагуванні (один вимикач). Також у віджетах і версії для ПК 1.7.</li><li>📰 27.41: пункт меню «Latest app changes» відкриває цей список у браузері.</li><li>🎨 27.40: вибір іконок показує, звідки вони (Material Design Icons, Game-icons.net, Healthicons). «Die Icons sind geklaut?» Nein 😉: відкриті набори іконок, які можна використовувати в застосунках.</li></ul>
+  <h4>4 December <span>· 27.40 – 27.44</span></h4>
+  <ul><li>🔥 27.44: скрипт термостата 7: сторінка журналу більше не вичерпує пам’ять Shelly (Редагування → Термостат → Update script).</li><li>🔑 27.43: Редагування Shelly → «Set the password on the Shelly» відкриває його власну сторінку (Settings → Authentication).</li><li>🔑 27.42: Shelly з паролем пристрою працюють: введіть його в Налаштуваннях (типовий) або в Редагуванні (один вимикач). Також у віджетах і версії для ПК 1.7.</li><li>📰 27.41: пункт меню «Latest app changes» відкриває цей список у браузері.</li><li>🎨 27.40: вибір іконок показує, звідки вони (Material Design Icons, Game-icons.net, Healthicons). «Die Icons sind geklaut?» Nein 😉: відкриті набори іконок, які можна використовувати в застосунках.</li></ul>
   <h4>3 December <span>· 27.31 – 27.39</span></h4>
   <ul><li>🔒 27.39: дані застосунку (з паролями пристроїв) більше не потрапляють у резервні копії; для нового телефона: ☰ → Share setup.</li><li>🔒 27.38: більше перевірок під час оновлень (лише GitHub, наш власний підпис), віджети лише для збережених вимикачів.</li><li>🔒 Безпечніше, після перевірки безпеки в Telegram-групі Tasmota-DE (дякуємо!): release-збірка, віджети слухаються лише цього застосунку, оновлення лише з наших власних релізів на GitHub, жодного HTML в назвах із файлів налаштувань чи пристроїв.</li><li>🟢 The “Website, videos and live demo” link at the bottom of the app is now green, easier to find.</li><li>⟳ History → Settings: a button to update the log script on the Shelly, showing which version it has.</li><li>🛠️ Fixed: the temperature log script from 27.31 stopped on the Shelly (“Too much recursion”). Open 📈 History once and the app puts the fixed script (version 5) on your Shelly.</li><li>📈 New Sheet, old readings stay: paste the chart link of your new copy and the chart shows your previous Sheet too. No copying of rows.</li><li>⚡ Power lines on an older Sheet: the warning now has buttons for Make my new copy, the PC guide, and Settings to paste the new links.</li><li>⚡ Power lines in 📈 History: add up to 10 switches that measure power (Tasmota with energy meter, Shelly PM or Plug). Every 10 minutes their average watts go into your Google Sheet, and the chart shows them on their own W axis. Needs a new copy of the Sheet (made after 3 December).</li></ul>
   <h4>1 December <span>· 27.28 – 27.30</span></h4>

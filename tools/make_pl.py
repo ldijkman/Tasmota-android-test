@@ -783,6 +783,7 @@ T = [
 ('📈 And History, on a phone from 2012.', '📈 I History, na telefonie z 2012 roku.'),
 ('<li>🔑 27.42: Shellys with a device password work: enter it in Settings (default) or in Edit (one switch). Also in the widgets and the PC version 1.7.</li>', '<li>🔑 27.42: Shelly z hasłem urządzenia działają: wpisz je w Ustawieniach (domyślne) lub w Edycji (jeden przełącznik). Także w widżetach i wersji PC 1.7.</li>'),
 ('<li>🔑 27.43: Edit a Shelly → “Set the password on the Shelly” opens its own page (Settings → Authentication).</li>', '<li>🔑 27.43: Edycja Shelly → „Set the password on the Shelly” otwiera jego własną stronę (Settings → Authentication).</li>'),
+('<li>🔥 27.44: thermostat script 7: its log page no longer runs out of memory on the Shelly (Edit → Thermostat → Update script).</li>', '<li>🔥 27.44: skrypt termostatu 7: strona logu nie wyczerpuje już pamięci Shelly (Edycja → Termostat → Update script).</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
