@@ -628,7 +628,7 @@ T = [
 ('<li>🔒 Safer, after a security review in the Tasmota-DE Telegram group (thanks!): release build, widgets only obey this app, updates only from our own GitHub releases, no HTML in names from setup files or devices.</li>', '<li>🔒 Sicherer, nach einer Sicherheitsanalyse in der Telegram-Gruppe Tasmota-DE (danke!): Release-Build, Widgets gehorchen nur dieser App, Updates nur aus unseren eigenen GitHub-Releases, kein HTML in Namen aus Setup-Dateien oder Geräten.</li>'),
 ('<li>🔒 27.38: more checks on app updates (GitHub only, our own signature), widgets only for your saved switches.</li>', '<li>🔒 27.38: mehr Prüfungen bei App-Updates (nur GitHub, unsere eigene Signatur), Widgets nur für deine gespeicherten Schalter.</li>'),
 ('<li>🔒 27.39: the app data (with device passwords) is no longer copied in backups; for a new phone use ☰ → Share setup.</li>', '<li>🔒 27.39: Die App-Daten (mit Gerätepasswörtern) landen nicht mehr in Backups; für ein neues Handy: ☰ → Share setup.</li>'),
-('rel="noopener" style="color:#ffd43b">🔒 App safety</a></li>', 'rel="noopener" style="color:#ffd43b">🔒 App-Sicherheit</a></li>'),
+('rel="noopener" style="color:#f0a630">🔒 App safety</a></li>', 'rel="noopener" style="color:#f0a630">🔒 App-Sicherheit</a></li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

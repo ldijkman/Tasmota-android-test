@@ -463,7 +463,7 @@
       '<a href="https://github.com/ldijkman/Tasmota-android-test/discussions">🗣️ Discussions</a>' +
       '<a href="https://github.com/ldijkman/Tasmota-android-test/issues">🐞 Issues</a>' +
       '<a href="../#webchanges" style="color:#3ddc84">📰 Latest website changes</a>' +
-      '<a href="../safety.html" target="_blank" rel="noopener" style="color:#ffd43b">🔒 App safety</a>' +
+      '<a href="../safety.html" target="_blank" rel="noopener" style="color:#f0a630">🔒 App safety</a>' +
       '<a href="#" onclick="event.preventDefault();document.getElementById(\'dmPan\').hidden=true;demoWhy()">💜 Why free?</a>' +
       '<a href="https://m.facebook.com/luberth.dijkman/" target="_blank" rel="noopener"><img src="../img/facebook.png" alt="Facebook" width="20" height="20" style="vertical-align:-4px;margin-right:8px;border-radius:50%">Lubèrth</a>' +
       '<a href="https://youtube.com/@luberthdijkman" target="_blank" rel="noopener"><img src="../img/youtube.png" alt="" width="20" height="20" style="vertical-align:-4px;margin-right:8px">YouTube</a>' +
