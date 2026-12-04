@@ -79,4 +79,25 @@ The APK is built by GitHub Actions straight from this code ([build.yml](.github/
 
 Please tell us: [GitHub Issues](https://github.com/ldijkman/Tasmota-android-test/issues) or the Telegram group [t.me/Tasmota_Shelly](https://t.me/Tasmota_Shelly). Fixes usually come the same day.
 
+## In simple words
+
+**Is it safe?** Yes, the risk is **low**. The app is like a remote control for the lights and heating in your house. It does not spy on you, it shows no ads, and it does not send your things to strangers.
+
+**What can go wrong?** Your lamps and switches talk in "plain speech" (http): anyone in your house Wi-Fi could listen. That is how Tasmota and Shelly work, with or without this app. So the most important thing is: **keep your Wi-Fi password secret.**
+
+✅ **Do**
+- Keep your **Wi-Fi password** secret and strong.
+- Give your switches a **web password** too (Tasmota: Configuration → Other → Web admin password).
+- Update the app when it asks.
+- Away from home? Use **Tailscale**: it is like a locked tunnel to your house.
+- Keep your **Google Sheet link** to yourself.
+- Only download the app from **this website or its GitHub**.
+
+❌ **Don't**
+- Don't open the app's **Share setup file** from a stranger.
+- Don't send your own setup file **with passwords** to others.
+- Don't control your house on **hotel or café Wi-Fi without Tailscale**.
+- Don't make your switches reachable from the internet (no "port forwarding" in your router).
+- Don't install the app from other websites or app stores: they could change it.
+
 *Built together with Claude, by Anthropic. Reviewed by humans.*
