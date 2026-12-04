@@ -9,6 +9,7 @@ Read this first in every new chat. It is the handover from earlier chats with Cl
 - Website (GitHub Pages): https://ldijkman.github.io/Tasmota-android-test/
 - Live demo (the app running in a browser with simulated devices): https://ldijkman.github.io/Tasmota-android-test/demo/
 - Lubèrth is on a Samsung S21 (often), an A40, and a Linux Mint PC with Chromium.
+- `safety.md`: app safety page (Wolf's review, MobSF score 52/100 B for 27.39, each warning explained); "🔒 App safety" item in all three menus.
 - More background: `Lubèrth.md` (links he shares), `TODO.md` (open ideas), `site/llms.txt` (every app version and feature).
 
 ## Lubèrth's rules (always)

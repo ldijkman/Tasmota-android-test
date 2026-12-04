@@ -629,6 +629,7 @@ T = [
 ('<li>🔒 Safer, after a security review in the Tasmota-DE Telegram group (thanks!): release build, widgets only obey this app, updates only from our own GitHub releases, no HTML in names from setup files or devices.</li>', '<li>🔒 Plus sûr, après une analyse de sécurité dans le groupe Telegram Tasmota-DE (merci !) : build release, les widgets n’obéissent qu’à cette appli, mises à jour uniquement depuis nos propres releases GitHub, pas de HTML dans les noms venant de fichiers de config ou d’appareils.</li>'),
 ('<li>🔒 27.38: more checks on app updates (GitHub only, our own signature), widgets only for your saved switches.</li>', '<li>🔒 27.38 : plus de vérifications pour les mises à jour (GitHub uniquement, notre propre signature), widgets uniquement pour tes interrupteurs enregistrés.</li>'),
 ('<li>🔒 27.39: the app data (with device passwords) is no longer copied in backups; for a new phone use ☰ → Share setup.</li>', '<li>🔒 27.39 : les données de l’appli (avec les mots de passe des appareils) ne vont plus dans les sauvegardes ; pour un nouveau téléphone : ☰ → Share setup.</li>'),
+('rel="noopener">🔒 App safety</a></li>', 'rel="noopener">🔒 Sécurité de l’appli</a></li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
