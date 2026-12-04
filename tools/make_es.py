@@ -769,7 +769,7 @@ T = [
 ('<li>🔒 Safer, after a security review in the Tasmota-DE Telegram group (thanks!): release build, widgets only obey this app, updates only from our own GitHub releases, no HTML in names from setup files or devices.</li>', '<li>🔒 Más seguro, tras un análisis de seguridad en el grupo de Telegram Tasmota-DE (¡gracias!): compilación release, los widgets solo obedecen a esta app, actualizaciones solo desde nuestras propias versiones de GitHub, sin HTML en nombres de archivos de configuración o dispositivos.</li>'),
 ('<li>🔒 27.38: more checks on app updates (GitHub only, our own signature), widgets only for your saved switches.</li>', '<li>🔒 27.38: más comprobaciones en las actualizaciones (solo GitHub, nuestra propia firma), widgets solo para tus interruptores guardados.</li>'),
 ('<li>🔒 27.39: the app data (with device passwords) is no longer copied in backups; for a new phone use ☰ → Share setup.</li>', '<li>🔒 27.39: los datos de la app (con contraseñas de dispositivos) ya no van en las copias de seguridad; para un móvil nuevo: ☰ → Share setup.</li>'),
-('rel="noopener" style="color:#f0a630">🔒 App safety ⚠️</a></li>', 'rel="noopener" style="color:#f0a630">🔒 Seguridad de la app ⚠️</a></li>'),
+('rel="noopener" style="color:#f0a630">🔒 App safety <span class="warnp">⚠️</span></a></li>', 'rel="noopener" style="color:#f0a630">🔒 Seguridad de la app <span class="warnp">⚠️</span></a></li>'),
 ]
 
 
