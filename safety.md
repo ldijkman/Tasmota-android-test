@@ -109,7 +109,7 @@ Please tell us: [GitHub Issues](https://github.com/ldijkman/Tasmota-android-test
 
 - Keep your **Wi-Fi password** secret and strong.
 - Change your **router's factory password** (the admin login of the modem/router, often on a sticker): a new, own password.
-- Give your switches a **web password** too (Tasmota: Configuration → Configure Other → Web Admin Password).
+- Give your switches a **web password** too (Tasmota: Configuration → Configure Other → Web Admin Password; Shelly: Settings → Authentication, since app 27.42). Enter the same password in the app.
 - Update the app when it asks.
 - Away from home? Use **Tailscale**: it is like a locked tunnel to your house.
 - Keep your **Google Sheet link** to yourself.

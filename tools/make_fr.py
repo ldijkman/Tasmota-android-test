@@ -640,6 +640,7 @@ T = [
 ('🔥 Galaxy S3 mini (2012): the Heating screen through the house server.', '🔥 Galaxy S3 mini (2012) : l’écran Chauffage via le serveur maison.'),
 ('🎡 The temperature wheel works too.', '🎡 La molette de température marche aussi.'),
 ('📈 And History, on a phone from 2012.', '📈 Et History, sur un téléphone de 2012.'),
+('<li>🔑 27.42: Shellys with a device password work: enter it in Settings (default) or in Edit (one switch). Also in the widgets and the PC version 1.7.</li>', '<li>🔑 27.42 : les Shelly avec un mot de passe fonctionnent : saisissez-le dans Réglages (par défaut) ou dans Modifier (un interrupteur). Aussi dans les widgets et la version PC 1.7.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

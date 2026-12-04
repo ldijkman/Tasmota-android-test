@@ -802,6 +802,7 @@ T = [
 ('🔥 Galaxy S3 mini (2012): the Heating screen through the house server.', '🔥 Galaxy S3 mini (2012): het verwarmingsscherm via de huisserver.'),
 ('🎡 The temperature wheel works too.', '🎡 Het temperatuurwiel werkt ook.'),
 ('📈 And History, on a phone from 2012.', '📈 En History, op een telefoon uit 2012.'),
+('<li>🔑 27.42: Shellys with a device password work: enter it in Settings (default) or in Edit (one switch). Also in the widgets and the PC version 1.7.</li>', '<li>🔑 27.42: Shellys met een apparaatwachtwoord werken: vul het in bij Instellingen (standaard) of bij Bewerken (één schakelaar). Ook in de widgets en de pc-versie 1.7.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

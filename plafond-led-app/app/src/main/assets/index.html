@@ -1008,8 +1008,8 @@
         <button class="b-tog" style="width:100%" onclick="saveNames()">Save names to Tasmota</button>
         <div class="hint" id="nmMsg"></div>
       </div>
-      <p style="margin-top:4px"><label class="t">Default password (Tasmota web password)</label><input type="password" id="pw" autocomplete="off" placeholder="empty = no password">
-        <span class="hint" style="display:block;margin-top:4px">Scan network tries it on every password-protected Tasmota. A different password for one switch: set it in Edit. Stays on this phone.</span></p>
+      <p style="margin-top:4px"><label class="t">Default password (Tasmota or Shelly web password)</label><input type="password" id="pw" autocomplete="off" placeholder="empty = no password">
+        <span class="hint" style="display:block;margin-top:4px">Scan network tries it on every password-protected Tasmota; a Shelly with a password gets it too. A different password for one switch: set it in Edit. Stays on this phone.</span></p>
       <p style="margin-top:4px"><label class="t">Scan range (Scan network)</label>
         <select class="sel" id="rangePreset">
           <option value="">Automatic (phone's wifi network)</option>
@@ -1292,7 +1292,8 @@ const ipEl = document.getElementById('ip'), pwEl = document.getElementById('pw')
 try { ipEl.value = localStorage.getItem('tas_ip') || DEFAULT_IP; pwEl.value = localStorage.getItem('tas_pw') || ''; }
 catch(e){ ipEl.value = DEFAULT_IP; }
 ipEl.onchange = () => { try{localStorage.setItem('tas_ip', ipEl.value)}catch(e){} refresh(); };
-pwEl.onchange = () => { try{localStorage.setItem('tas_pw', pwEl.value)}catch(e){} };
+pwEl.onchange = () => { try{localStorage.setItem('tas_pw', pwEl.value)}catch(e){} syncAuth(); syncWidgets(); };
+setTimeout(syncAuth, 0);
 
 // Wachtwoord per apparaat (in de lijst opgeslagen), anders het algemene uit Settings
 // Meerdere relais: relais 2+ zijn eigen "schakelaars" met sleutel "ip#n" (relais 1 = gewoon het ip)
@@ -1459,7 +1460,12 @@ function safeObj(o, skip){ if (o && typeof o === 'object') for (const k of Objec
   const v = o[k]; if (typeof v === 'string') o[k] = safeTxt(v); else if (v && typeof v === 'object') safeObj(v, skip); } return o; }
 function safeList(a, skip){ return Array.isArray(a) ? a.filter(x => x && typeof x === 'object').map(x => safeObj(x, skip)) : []; }
 function loadDevs(){ try { return safeList(JSON.parse(localStorage.getItem('tas_devs') || '[]'), ['pw']); } catch(e){ return []; } }
-function saveDevs(d){ try { localStorage.setItem('tas_devs', JSON.stringify(safeList(d, ['pw']))); } catch(e){} syncWidgets(); }
+function saveDevs(d){ try { localStorage.setItem('tas_devs', JSON.stringify(safeList(d, ['pw']))); } catch(e){} syncWidgets(); syncAuth(); }
+// device passwords for the app's own http (Shelly asks to log in: digest/basic); Tasmota keeps its password in the URL
+function syncAuth(){ const T = window.Tasmota; if (!T || !T.setAuth) return;
+  const m = {}; try { const def = localStorage.getItem('tas_pw') || ''; if (def) m['*'] = def;
+    loadDevs().forEach(d => { if (d.pw) m[hostOf(d.ip)] = d.pw; }); } catch(e){}
+  try { T.setAuth(JSON.stringify(m)); } catch(e){} }
 const ipNum = ip => ip.split('.').reduce((a,n) => a*256 + (+n), 0);
 let scanNote = '';
 
@@ -1487,7 +1493,7 @@ function syncWidgets(){
   widgetTimer = setTimeout(() => {
     const devs = loadDevs(), groups = loadGroups(), out = [];
     const add = (d, g) => out.push({ip: d.ip, name: d.friendly || d.name || d.ip, group: g ? g.name : '', gid: g ? g.id : '',
-      pw: d.pw || '', water: isWater(d.icon), png: iconPng(d.icon), oc: okColor(d.oncolor) ? d.oncolor : '',
+      pw: devPw(d.ip) || '', water: isWater(d.icon), png: iconPng(d.icon), oc: okColor(d.oncolor) ? d.oncolor : '',
       sk: d.kind === 'shelly', sg: d.gen || 1, sc: d.comp || 'switch'});
     groups.forEach(g => devs.filter(d => d.group === g.id).forEach(d => add(d, g)));
     devs.filter(d => !d.group || !groups.some(g => g.id === d.group)).forEach(d => add(d, null));
@@ -4833,7 +4839,7 @@ function editDev(ip){
       </div>
       <div class="hint" id="edThNote">Reading…</div>
     </div>
-    <label class="t" for="edP">Web password <span style="opacity:.7">(only if set in Tasmota; empty = default)</span></label>
+    <label class="t" for="edP">Web password <span style="opacity:.7">(only if set in Tasmota or the Shelly; empty = default)</span></label>
     <input type="password" id="edP" autocomplete="new-password">
     <div class="edsec">
       <div class="edinfo" id="edInfo">Reading time…</div>

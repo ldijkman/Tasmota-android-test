@@ -781,6 +781,7 @@ T = [
 ('🔥 Galaxy S3 mini (2012): the Heating screen through the house server.', '🔥 Galaxy S3 mini (2012): ekran ogrzewania przez serwer domowy.'),
 ('🎡 The temperature wheel works too.', '🎡 Pokrętło temperatury też działa.'),
 ('📈 And History, on a phone from 2012.', '📈 I History, na telefonie z 2012 roku.'),
+('<li>🔑 27.42: Shellys with a device password work: enter it in Settings (default) or in Edit (one switch). Also in the widgets and the PC version 1.7.</li>', '<li>🔑 27.42: Shelly z hasłem urządzenia działają: wpisz je w Ustawieniach (domyślne) lub w Edycji (jeden przełącznik). Także w widżetach i wersji PC 1.7.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

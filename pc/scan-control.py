@@ -23,12 +23,12 @@ The app itself (index.html) comes from GitHub and is kept in a cache folder, so 
 always get the newest version; without internet the cached copy is used.
 Free, no cloud, no account. https://ldijkman.github.io/Tasmota-android-test/
 """
-import argparse, concurrent.futures as cf, hashlib, hmac, ipaddress, json, os, platform, re, secrets, shutil, socket
+import argparse, base64, concurrent.futures as cf, hashlib, hmac, ipaddress, json, os, platform, re, secrets, shutil, socket
 import struct, urllib.parse, zlib
 import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.6'
+VERSION = '1.7'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -150,6 +150,7 @@ BRIDGE_JS = r"""
   window.Tasmota = {
     get(url, id) { api('/api/get', { url }, id); },
     post(url, body, id) { api('/api/post', { url, body }, id); },
+    setAuth(json) { try { fetch('/api/auth', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: json }); } catch (e) {} },
     scan(id) { this.scanRange('', id); },
     scanRange(range, id) { api('/api/scan', { range, hints }, id); },
     scanHints(csv) { hints = csv || ''; },
@@ -207,15 +208,51 @@ def allowed(url):
     return ip.is_private or ip.is_loopback or ip.is_link_local or ip in ipaddress.ip_network('100.64.0.0/10')
 
 
-def http(url, body=None, connect=4.0, read=6.0):
-    """Returns (status, text). Errors are raised, like the Android app reports them."""
+AUTH = {}   # host -> device password ('*' = default), from the app (Tasmota.setAuth); only in memory
+
+
+def auth_header(challenge, method, url, pw, user='admin'):
+    """The answer to a switch's login question: Digest (Shelly Gen2+, SHA-256 or MD5) or Basic (Shelly Gen1)."""
+    ch = (challenge or '').strip()
+    if ch[:5].lower() == 'basic':
+        return 'Basic ' + base64.b64encode(('%s:%s' % (user, pw)).encode('utf-8')).decode()
+    if ch[:6].lower() != 'digest': return None
+    p = {k.lower(): (a if a else b) for k, a, b in re.findall(r'(\w+)=(?:"([^"]*)"|([^,\s]*))', ch[6:])}
+    realm, nonce = p.get('realm'), p.get('nonce')
+    if realm is None or nonce is None: return None
+    alg = p.get('algorithm') or 'MD5'
+    H = (lambda x: hashlib.sha256(x.encode('utf-8')).hexdigest()) if alg.upper().startswith('SHA-256') else (lambda x: hashlib.md5(x.encode('utf-8')).hexdigest())
+    u = urllib.parse.urlsplit(url)
+    uri = (u.path or '/') + ('?' + u.query if u.query else '')
+    ha1, ha2 = H('%s:%s:%s' % (user, realm, pw)), H('%s:%s' % (method, uri))
+    h = 'Digest username="%s", realm="%s", nonce="%s", uri="%s", algorithm=%s' % (user, realm, nonce, uri, alg)
+    if 'auth' in (p.get('qop') or '').lower():
+        cn, nc = secrets.token_hex(8), '00000001'
+        h += ', qop=auth, nc=%s, cnonce="%s", response="%s"' % (nc, cn, H('%s:%s:%s:%s:auth:%s' % (ha1, nonce, nc, cn, ha2)))
+    else:
+        h += ', response="%s"' % H('%s:%s:%s' % (ha1, nonce, ha2))
+    if p.get('opaque'): h += ', opaque="%s"' % p['opaque']
+    return h
+
+
+def http(url, body=None, connect=4.0, read=6.0, _auth=None):
+    """Returns (status, text). Errors are raised, like the Android app reports them.
+    A Shelly with a device password asks to log in (401): then once more with the password."""
     data = None if body is None else body.encode('utf-8')
-    req = urllib.request.Request(url, data=data, headers={'User-Agent': UA, **({'Content-Type': 'application/json'} if data else {})})
+    hdr = {'User-Agent': UA, **({'Content-Type': 'application/json'} if data else {})}
+    if _auth: hdr['Authorization'] = _auth
+    req = urllib.request.Request(url, data=data, headers=hdr)
     try:
         with urllib.request.urlopen(req, timeout=max(connect, read)) as r:
             return r.status, r.read().decode('utf-8', 'replace')
     except urllib.error.HTTPError as e:
-        return e.code, e.read().decode('utf-8', 'replace')
+        txt = e.read().decode('utf-8', 'replace')
+        if e.code == 401 and not _auth:
+            host = urllib.parse.urlsplit(url).hostname or ''
+            pw = AUTH.get(host) or AUTH.get('*')
+            a = pw and auth_header(e.headers.get('WWW-Authenticate'), 'GET' if data is None else 'POST', url, pw)
+            if a: return http(url, body, connect, read, a)
+        return e.code, txt
 
 
 def do_get(url, body=None):
@@ -761,6 +798,9 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == '/api/get': r = do_get(str(q.get('url', '')))
         elif self.path == '/api/post': r = do_get(str(q.get('url', '')), str(q.get('body') or '{}'))
         elif self.path == '/api/scan': r = do_scan(q.get('range', ''), q.get('hints', ''))
+        elif self.path == '/api/auth':
+            AUTH.clear(); AUTH.update({str(k): str(v) for k, v in q.items() if v})
+            r = {'ok': True, 'body': ''}
         elif self.path == '/api/tsset': r = ts_set(bool(q.get('on')))
         elif self.path == '/api/store' and LAN:
             with _slock:

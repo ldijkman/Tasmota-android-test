@@ -132,16 +132,13 @@ public class DeviceWidget extends AppWidgetProvider {
         }
     }
 
-    private static JSONObject getJson(String url) throws Exception {
-        HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
-        try {
-            h.setConnectTimeout(3000); h.setReadTimeout(4000);
-            int code = h.getResponseCode();
-            if (code == 401) throw new SecurityException();
-            if (code >= 400) throw new Exception("HTTP " + code);
-            String t = readAll(h.getInputStream()).trim();
-            return t.startsWith("{") ? new JSONObject(t) : new JSONObject();
-        } finally { h.disconnect(); }
+    private static JSONObject getJson(String url, String pw) throws Exception {
+        String[] r = Auth.request(url, null, 3000, 4000, pw);   // Shelly with a device password: logs in
+        int code = Integer.parseInt(r[0]);
+        if (code == 401) throw new SecurityException();
+        if (code >= 400) throw new Exception("HTTP " + code);
+        String t = r[1].trim();
+        return t.startsWith("{") ? new JSONObject(t) : new JSONObject();
     }
 
     /** Aan/uit/wisselen/stand bij een Shelly; zelfde antwoorden als request() */
@@ -150,22 +147,22 @@ public class DeviceWidget extends AppWidgetProvider {
         String act = m.equals("power") ? "" : m.equals("power on") || m.equals("power 1") ? "on"
                    : m.equals("power off") || m.equals("power 0") ? "off" : m.equals("power toggle") || m.equals("power 2") ? "toggle" : null;
         if (act == null) return "err";   // Timers e.d. bestaan niet bij Shelly
-        String h = "http://" + host(ip), comp = d.optString("sc", "switch");
+        String h = "http://" + host(ip), comp = d.optString("sc", "switch"), pw = d.optString("pw", "");
         try {
             boolean on; double rem = 0;
             if (d.optInt("sg", 1) < 2) {
-                JSONObject r = getJson(h + ("g1light".equals(comp) ? "/light/0" : "/relay/0") + (act.isEmpty() ? "" : "?turn=" + act));
+                JSONObject r = getJson(h + ("g1light".equals(comp) ? "/light/0" : "/relay/0") + (act.isEmpty() ? "" : "?turn=" + act), pw);
                 on = r.optBoolean("ison");
                 if (on && r.optBoolean("has_timer")) rem = r.optDouble("timer_remaining", 0);
             } else {
                 String ns = shellyNs(comp);
-                if (act.equals("on") || act.equals("off")) getJson(h + "/rpc/" + ns + ".Set?id=0&on=" + act.equals("on"));
-                else if (act.equals("toggle")) getJson(h + "/rpc/" + ns + ".Toggle?id=0");
-                JSONObject st = getJson(h + "/rpc/" + ns + ".GetStatus?id=0");
+                if (act.equals("on") || act.equals("off")) getJson(h + "/rpc/" + ns + ".Set?id=0&on=" + act.equals("on"), pw);
+                else if (act.equals("toggle")) getJson(h + "/rpc/" + ns + ".Toggle?id=0", pw);
+                JSONObject st = getJson(h + "/rpc/" + ns + ".GetStatus?id=0", pw);
                 on = st.optBoolean("output");
                 if (on && st.has("timer_started_at")) {
                     double now = System.currentTimeMillis() / 1000.0;   // liever de klok van de Shelly zelf
-                    try { JSONObject sy = getJson(h + "/rpc/Sys.GetStatus"); if (sy.optLong("unixtime", 0) > 0) now = sy.optLong("unixtime"); } catch (Exception ignored) { }
+                    try { JSONObject sy = getJson(h + "/rpc/Sys.GetStatus", pw); if (sy.optLong("unixtime", 0) > 0) now = sy.optLong("unixtime"); } catch (Exception ignored) { }
                     double dur = st.optDouble("timer_duration", 0);
                     rem = Math.min(dur, st.optDouble("timer_started_at", 0) + dur - now);
                 }

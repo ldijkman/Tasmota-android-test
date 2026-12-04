@@ -70,6 +70,7 @@ public class MainActivity extends Activity {
         web.loadUrl("file:///android_asset/index.html");
         handleSetupIntent(getIntent());
 
+        Auth.pwFor(this, "");   // stored device passwords (Shelly login) ready for the first request
         // widgets redraw: their taps carry the secret (Sec), also for widgets from older versions
         try { DeviceWidget.updateAll(this); GroupWidget.updateAll(this); SceneWidget.updateAll(this); TailscaleWidget.updateAll(this); }
         catch (Exception ignored) { }
@@ -904,6 +905,10 @@ public class MainActivity extends Activity {
             }).start();
         }
 
+        /** Tasmota.setAuth(json): wachtwoorden per adres ({"10.0.0.5":"…","*":"standaard"}) voor schakelaars die om inloggen vragen */
+        @JavascriptInterface
+        public void setAuth(String json) { Auth.setAll(MainActivity.this, json); }
+
         /** Tasmota.post(url, json, id): één HTTP POST met JSON (bijv. script-code naar een Shelly) */
         @JavascriptInterface
         public void post(final String url, final String body, final String id) {
@@ -1156,42 +1161,13 @@ public class MainActivity extends Activity {
         return fallback;
     }
 
-    /** Geeft {statuscode, body} terug */
+    /** Geeft {statuscode, body} terug; vraagt een schakelaar om in te loggen (Shelly met wachtwoord), dan met het wachtwoord */
     private static String[] httpGet(String url, int connectMs, int readMs) throws Exception {
-        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-        try {
-            c.setConnectTimeout(connectMs);
-            c.setRequestProperty("User-Agent", "TasmotaScanControl/" + BuildConfig.VERSION_NAME + " (Android)");
-            c.setInstanceFollowRedirects(true);
-            c.setReadTimeout(readMs);
-            int code = c.getResponseCode();
-            InputStream in = code < 400 ? c.getInputStream() : c.getErrorStream();
-            return new String[]{String.valueOf(code), in == null ? "" : readAll(in)};
-        } finally {
-            c.disconnect();
-        }
+        return Auth.request(url, null, connectMs, readMs, Auth.pwFor(null, Auth.hostOf(url)));
     }
 
     private static String[] httpPost(String url, String body, int connectMs, int readMs) throws Exception {
-        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-        try {
-            c.setConnectTimeout(connectMs);
-            c.setReadTimeout(readMs);
-            c.setRequestMethod("POST");
-            c.setDoOutput(true);
-            c.setRequestProperty("Content-Type", "application/json");
-            c.setRequestProperty("User-Agent", "TasmotaScanControl/" + BuildConfig.VERSION_NAME + " (Android)");
-            byte[] b = body.getBytes("UTF-8");
-            c.setFixedLengthStreamingMode(b.length);
-            java.io.OutputStream o = c.getOutputStream();
-            o.write(b);
-            o.close();
-            int code = c.getResponseCode();
-            InputStream in = code < 400 ? c.getInputStream() : c.getErrorStream();
-            return new String[]{String.valueOf(code), in == null ? "" : readAll(in)};
-        } finally {
-            c.disconnect();
-        }
+        return Auth.request(url, body, connectMs, readMs, Auth.pwFor(null, Auth.hostOf(url)));
     }
 
     private static String readAll(InputStream in) throws Exception {
