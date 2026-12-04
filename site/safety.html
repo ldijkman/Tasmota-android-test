@@ -223,6 +223,38 @@
 <li>Or read the code: <a href="https://github.com/ldijkman/Tasmota-android-test/tree/main/plafond-led-app" target="_blank" rel="noopener">the whole app source</a>, <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/plafond-led-app/app/src/main/assets/index.html" target="_blank" rel="noopener"><code>index.html</code></a> (the whole app screen) and the <a href="https://github.com/ldijkman/Tasmota-android-test/tree/main/plafond-led-app/app/src/main/java/nl/dijkman/plafondled/" target="_blank" rel="noopener">Java bridge</a> (passes the page's requests on to the switches), and for the PC version the one-file <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/pc/scan-control.py" target="_blank" rel="noopener">Python bridge</a> (a small local "pipe": serves the same page and relays http to the switches, because the browser blocks that itself: CORS).</li>
 </ol>
 <p>The APK is built by GitHub Actions straight from this code (<a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/.github/workflows/build.yml" target="_blank" rel="noopener">build.yml</a>), not on someone's PC. The signing certificate is <code>CN=Dirk Luberth Dijkman</code>, SHA-256 <code>cccdadb9a49364700891985accb449f7813adf5678e55cc3539f085dd618b524</code>.</p>
+<h2>Other scanners</h2>
+<p>Free, and you can use them yourself on the APK:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Scanner</th>
+<th>What it checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.virustotal.com/" target="_blank" rel="noopener">VirusTotal</a></td>
+<td>About 70 antivirus engines at once: the best check for <strong>malware</strong>.</td>
+</tr>
+<tr>
+<td><a href="https://www.hybrid-analysis.com/" target="_blank" rel="noopener">Hybrid Analysis</a></td>
+<td>Runs the APK in a sandbox and shows what it does, plus antivirus engines.</td>
+</tr>
+<tr>
+<td><a href="https://metadefender.opswat.com/" target="_blank" rel="noopener">MetaDefender</a></td>
+<td>Many antivirus engines: a second malware opinion.</td>
+</tr>
+<tr>
+<td><a href="https://exodus-privacy.eu.org/" target="_blank" rel="noopener">Exodus Privacy</a></td>
+<td><strong>Trackers</strong> and permissions (the website lists Play Store apps; for this APK use their app or offline tool).</td>
+</tr>
+<tr>
+<td><a href="https://mobsf.live/" target="_blank" rel="noopener">MobSF</a></td>
+<td>Security check of the code and settings (the scan above).</td>
+</tr>
+</tbody>
+</table></div>
 <h2>Your data</h2>
 <ul>
 <li>Switch names, groups, scenes and passwords stay <strong>on your phone</strong>.</li>

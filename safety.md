@@ -69,6 +69,18 @@ After the review, the app was discussed in a Telegram group. Some points were ri
 
 The APK is built by GitHub Actions straight from this code ([build.yml](.github/workflows/build.yml)), not on someone's PC. The signing certificate is `CN=Dirk Luberth Dijkman`, SHA-256 `cccdadb9a49364700891985accb449f7813adf5678e55cc3539f085dd618b524`.
 
+## Other scanners
+
+Free, and you can use them yourself on the APK:
+
+| Scanner | What it checks |
+|---|---|
+| [VirusTotal](https://www.virustotal.com/) | About 70 antivirus engines at once: the best check for **malware**. |
+| [Hybrid Analysis](https://www.hybrid-analysis.com/) | Runs the APK in a sandbox and shows what it does, plus antivirus engines. |
+| [MetaDefender](https://metadefender.opswat.com/) | Many antivirus engines: a second malware opinion. |
+| [Exodus Privacy](https://exodus-privacy.eu.org/) | **Trackers** and permissions (the website lists Play Store apps; for this APK use their app or offline tool). |
+| [MobSF](https://mobsf.live/) | Security check of the code and settings (the scan above). |
+
 ## Your data
 
 - Switch names, groups, scenes and passwords stay **on your phone**.
