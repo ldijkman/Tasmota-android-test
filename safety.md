@@ -112,4 +112,6 @@ Please tell us: [GitHub Issues](https://github.com/ldijkman/Tasmota-android-test
 - Don't make your switches reachable from the internet (no "port forwarding" in your router).
 - Don't install the app from other websites or app stores: they could change it.
 
+🌐 **Website:** https://ldijkman.github.io/Tasmota-android-test/ · 🎮 **Live demo:** https://ldijkman.github.io/Tasmota-android-test/demo/
+
 *Built together with Claude, by Anthropic. Reviewed by humans.*

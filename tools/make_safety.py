@@ -60,7 +60,7 @@ page = f'''<!DOCTYPE html>
 <main>
 <a class="back" href="./">← Website</a>
 {body}
-<p class="src">Also on GitHub: <a href="{REPO}safety.md" target="_blank" rel="noopener">safety.md</a></p>
+<p class="src"><a href="./">← Back to the website</a> · Also on GitHub: <a href="{REPO}safety.md" target="_blank" rel="noopener">safety.md</a></p>
 </main>
 </body>
 </html>
