@@ -1145,6 +1145,7 @@ T = [
 ('<li>🔒 27.38: more checks on app updates (GitHub only, our own signature), widgets only for your saved switches.</li>', '<li>🔒 27.38: більше перевірок під час оновлень (лише GitHub, наш власний підпис), віджети лише для збережених вимикачів.</li>'),
 ('<li>🔒 27.39: the app data (with device passwords) is no longer copied in backups; for a new phone use ☰ → Share setup.</li>', '<li>🔒 27.39: дані застосунку (з паролями пристроїв) більше не потрапляють у резервні копії; для нового телефона: ☰ → Share setup.</li>'),
 ('rel="noopener" style="color:#f0a630">🔒 App safety <span class="warnp">⚠️</span></a></li>', 'rel="noopener" style="color:#f0a630">🔒 Безпека застосунку <span class="warnp">⚠️</span></a></li>'),
+('<li>🎨 27.40: the icon picker shows where the icons come from (Material Design Icons, Game-icons.net, Healthicons).</li>', '<li>🎨 27.40: вибір іконок показує, звідки вони (Material Design Icons, Game-icons.net, Healthicons).</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

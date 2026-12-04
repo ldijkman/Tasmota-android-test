@@ -3503,7 +3503,8 @@ function openIconPicker(cur, onPick){
   inp.onkeydown = e => { if (e.key === 'Enter'){ clearTimeout(timer); showResults(inp.value); inp.blur(); } };
   list.innerHTML = ICON_GROUPS.filter(([g]) => Object.keys(ICONS).some(k => ICONS[k][1] === g)).map(([g, title]) => `<div class="pick-grp">${title}</div><div class="ic-grid">` +
     Object.keys(ICONS).filter(k => ICONS[k][1] === g).map(k =>
-      `<button type="button" class="ic-opt${g === 'W' ? ' w' : ''}${k === iconKey(cur) ? ' sel' : ''}" data-k="${k}" aria-pressed="${k === iconKey(cur)}">${iconSvg(k, 24)}${ICONS[k][0]}</button>`).join('') + '</div>').join('');
+      `<button type="button" class="ic-opt${g === 'W' ? ' w' : ''}${k === iconKey(cur) ? ' sel' : ''}" data-k="${k}" aria-pressed="${k === iconKey(cur)}">${iconSvg(k, 24)}${ICONS[k][0]}</button>`).join('') + '</div>').join('')
+    + '<p class="hint" style="font-size:.72rem;opacity:.75;margin:16px 4px 6px;line-height:1.45">Icons: Material Design Icons by Pictogrammers (Apache 2.0), Game-icons.net by Lorc and Delapouite (CC BY 3.0), Healthicons (MIT). Online search: Material Design Icons.</p>';
   list.onclick = e => { const b = e.target.closest('.ic-opt'); if (!b) return; box.hidden = true; onPick(b.dataset.k); };
   box.onclick = e => { if (e.target === box) box.hidden = true; };
   box.hidden = false;

@@ -629,6 +629,7 @@ T = [
 ('<li>🔒 27.38: more checks on app updates (GitHub only, our own signature), widgets only for your saved switches.</li>', '<li>🔒 27.38: mehr Prüfungen bei App-Updates (nur GitHub, unsere eigene Signatur), Widgets nur für deine gespeicherten Schalter.</li>'),
 ('<li>🔒 27.39: the app data (with device passwords) is no longer copied in backups; for a new phone use ☰ → Share setup.</li>', '<li>🔒 27.39: Die App-Daten (mit Gerätepasswörtern) landen nicht mehr in Backups; für ein neues Handy: ☰ → Share setup.</li>'),
 ('rel="noopener" style="color:#f0a630">🔒 App safety <span class="warnp">⚠️</span></a></li>', 'rel="noopener" style="color:#f0a630">🔒 App-Sicherheit <span class="warnp">⚠️</span></a></li>'),
+('<li>🎨 27.40: the icon picker shows where the icons come from (Material Design Icons, Game-icons.net, Healthicons).</li>', '<li>🎨 27.40: Die Icon-Auswahl zeigt, woher die Icons stammen (Material Design Icons, Game-icons.net, Healthicons).</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

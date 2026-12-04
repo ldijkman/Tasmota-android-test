@@ -630,6 +630,7 @@ T = [
 ('<li>🔒 27.38: more checks on app updates (GitHub only, our own signature), widgets only for your saved switches.</li>', '<li>🔒 27.38 : plus de vérifications pour les mises à jour (GitHub uniquement, notre propre signature), widgets uniquement pour tes interrupteurs enregistrés.</li>'),
 ('<li>🔒 27.39: the app data (with device passwords) is no longer copied in backups; for a new phone use ☰ → Share setup.</li>', '<li>🔒 27.39 : les données de l’appli (avec les mots de passe des appareils) ne vont plus dans les sauvegardes ; pour un nouveau téléphone : ☰ → Share setup.</li>'),
 ('rel="noopener" style="color:#f0a630">🔒 App safety <span class="warnp">⚠️</span></a></li>', 'rel="noopener" style="color:#f0a630">🔒 Sécurité de l’appli <span class="warnp">⚠️</span></a></li>'),
+('<li>🎨 27.40: the icon picker shows where the icons come from (Material Design Icons, Game-icons.net, Healthicons).</li>', '<li>🎨 27.40 : le choix d’icônes indique d’où viennent les icônes (Material Design Icons, Game-icons.net, Healthicons).</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
