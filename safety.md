@@ -43,6 +43,12 @@ MobSF is careful by design: it warns about every pattern that *could* be risky. 
 | Anti-VM: `Build.MODEL` | The phone model, shown in the app's device info. No VM detection. |
 | "Malware permissions 6/25" | Internet, Wi-Fi state, location, install packages: normal for a network app with an update button. |
 
+> **Lubèrth asked: "The code is open on GitHub. Can't anyone read the widget secret there?"**
+>
+> No. The code only shows *how* the secret is made, not the secret itself. Each phone makes its own random one (24 random bytes) on the first start. It stays in the app's private storage, where other apps can't read it, and it can't be copied over USB or through a backup. Every phone has a different one.
+>
+> Think of a lock whose design is public, where every phone cuts its own random key. Knowing the design doesn't open the door. 🔑
+
 ## Heard in a chat: right or wrong?
 
 After the review, the app was discussed in a Telegram group. Some points were right, some were not. Here are the facts.

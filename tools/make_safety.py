@@ -52,6 +52,8 @@ page = f'''<!DOCTYPE html>
   code{{background:#0b1120;border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:.88em;word-break:break-all}}
   pre code{{display:block;padding:10px;overflow-x:auto}}
   li{{margin:4px 0}}
+  blockquote{{margin:18px 0;padding:12px 16px;background:var(--card);border-left:4px solid var(--amber);border-radius:10px}}
+  blockquote p{{margin:6px 0}}
   .src{{color:var(--muted);font-size:.85rem;margin-top:30px}}
 </style>
 <script data-goatcounter="https://tasmota-scan-control.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
