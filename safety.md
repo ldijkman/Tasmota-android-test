@@ -65,7 +65,7 @@ After the review, the app was discussed in a Telegram group. Some points were ri
 
 1. Download the APK: https://github.com/ldijkman/Tasmota-android-test/releases/latest
 2. Upload it at https://mobsf.live/ (free) or scan it with [VirusTotal](https://www.virustotal.com/).
-3. Or read the code: [the whole app source](https://github.com/ldijkman/Tasmota-android-test/tree/main/plafond-led-app), [`index.html`](plafond-led-app/app/src/main/assets/index.html) (the whole app screen) and the [Java bridge](plafond-led-app/app/src/main/java/nl/dijkman/plafondled/).
+3. Or read the code: [the whole app source](https://github.com/ldijkman/Tasmota-android-test/tree/main/plafond-led-app), [`index.html`](plafond-led-app/app/src/main/assets/index.html) (the whole app screen) and the [Java bridge](plafond-led-app/app/src/main/java/nl/dijkman/plafondled/) (passes the page's requests on to the switches), and for the PC version the one-file [Python bridge](pc/scan-control.py) (a small local "pipe": serves the same page and relays http to the switches, because the browser blocks that itself: CORS).
 
 The APK is built by GitHub Actions straight from this code ([build.yml](.github/workflows/build.yml)), not on someone's PC. The signing certificate is `CN=Dirk Luberth Dijkman`, SHA-256 `cccdadb9a49364700891985accb449f7813adf5678e55cc3539f085dd618b524`.
 
