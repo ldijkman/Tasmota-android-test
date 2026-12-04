@@ -5,6 +5,13 @@ Ideas we talked about and want to build later. Nothing here is in the app yet.
 ## Done in 26.7
 - Thermostat 0.1 °C steps, hold − / + to repeat, send after 1.5 s, wheel picker (Heating screen and Edit), border around the Edit thermostat part.
 
+## 🔒 Home Wi-Fi check (safety, from Wolf's "mobile device" point)
+- Only talk to saved switches (app and widgets) on the **home Wi-Fi** (name + router BSSID, more than one allowed) or when **Tailscale** is on.
+- Foreign Wi-Fi or mobile data without Tailscale: send nothing (no passwords leave the phone), banner "Not on your home Wi-Fi: switches paused", widgets show "away".
+- Current Wi-Fi becomes "home" after the first scan; button "This is home too"; on/off in Edit (on by default).
+- Same addresses as home (e.g. both 192.168.1.x) with Tailscale on: first ask the device's MAC without the password, only continue if it is our switch.
+- After building: change "Planned" to fixed in `safety.md`.
+
 ## Heating screen: real fire
 - Replace the 🔥 emoji with a more real fire. Two options:
   - a live **particle fire** (glowing particles that rise and cool down, drawn in the app, almost no extra size), or
