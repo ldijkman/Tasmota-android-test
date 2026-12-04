@@ -1151,6 +1151,8 @@ T = [
 ('Samsung’s <b>Auto Blocker</b> blocks every app that is not from the Play Store or Galaxy Store, also registered ones. Settings → Security and privacy → Auto Blocker: switch it off, install the app, done. On newer Samsungs it switches itself on again after 30 minutes. That is fine: the app keeps working, only installing an update needs it off again. To keep it off: first switch off <i>Turn on automatically</i>.', '<b>Auto Blocker</b> від Samsung блокує кожен застосунок не з Play Store чи Galaxy Store, навіть зареєстрований. Налаштування → Безпека та конфіденційність → Auto Blocker: вимкніть, встановіть застосунок, готово. На новіших Samsung він сам вмикається знову через 30 хвилин. Це нормально: застосунок працює далі, лише для оновлення його треба знову вимкнути. Щоб тримати вимкненим: спершу вимкніть <i>Вмикати автоматично</i>.'),
 ('📱 Old phone, new life: a Galaxy S3 mini (2012, Android 4) through the house server. Lights switch.', '📱 Старий телефон, нове життя: Galaxy S3 mini (2012, Android 4) через домашній сервер. Світло вмикається.'),
 ('🔒 The thermostat too: tap the lock first, then + or −. A bit slow on this old phone.', '🔒 Термостат теж: спершу торкніться замка, потім + або −. Трохи повільно на цьому старому телефоні.'),
+('📱 HTC One mini (2013, Android 4): the Heating screen through the house server.', '📱 HTC One mini (2013, Android 4): екран опалення через домашній сервер.'),
+('📈 And History on the HTC One mini: lines, labels and Sheet chips.', '📈 І History на HTC One mini: лінії, підписи та чипи таблиці.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
