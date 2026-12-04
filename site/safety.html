@@ -114,7 +114,7 @@
 </tr>
 <tr>
 <td>Exported widgets (5) and widget setup screen</td>
-<td>Must be "exported": the home screen (launcher) has to reach them. Since 27.37 they ignore anything without the app's secret. That secret is <strong>not in the code</strong>: each phone makes its own random one on the first start and keeps it in the app's private storage. The open source shows how the lock works, not the key.</td>
+<td>Must be "exported": the home screen (launcher) has to reach them. Since 27.37 they ignore anything without the app's secret. That secret is <strong>not in the code</strong>: each phone makes its own random one on the first start and keeps it in the app's private storage. The open source shows how the lock works, not the key. 👉 <a href="#widget-secret">Lubèrth asked about this</a></td>
 </tr>
 <tr>
 <td>Exported HomeAlias, "hide the app's icon"</td>
@@ -150,6 +150,7 @@
 </tr>
 </tbody>
 </table></div>
+<p><a id="widget-secret"></a></p>
 <blockquote>
 <p><strong>Lubèrth asked: "The code is open on GitHub. Can't anyone read the widget secret there?"</strong></p>
 <p>No. The code only shows <em>how</em> the secret is made, not the secret itself. Each phone makes its own random one (24 random bytes) on the first start. It stays in the app's private storage, where other apps can't read it, and it can't be copied over USB or through a backup. Every phone has a different one.</p>
