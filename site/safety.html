@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App safety · Shelly &amp; Tasmota Scan &amp; Control</title>
+<meta name="description" content="No malware, no trackers, no cloud. The security review, the MobSF scan and what each warning means.">
+<meta property="og:title" content="App safety: Shelly &amp; Tasmota Scan &amp; Control">
+<meta property="og:description" content="No malware, no trackers, no cloud. The security review, the MobSF scan and what each warning means.">
+<meta property="og:url" content="https://ldijkman.github.io/Tasmota-android-test/safety.html">
+<link rel="canonical" href="https://ldijkman.github.io/Tasmota-android-test/safety.html">
+<style>
+  :root{--bg:#0e1525;--card:#151f36;--line:#2a3757;--ink:#ecebe6;--muted:#a3abbd;--amber:#f0a630;--green:#3ddc84}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:900px;margin:0 auto;padding:22px 18px 60px}
+  a{color:var(--amber)}
+  .back{display:inline-block;margin-bottom:10px;font-weight:700;text-decoration:none}
+  h1{font-size:1.9rem;line-height:1.2;margin:6px 0 12px}
+  h2{font-size:1.3rem;margin:34px 0 10px;color:var(--amber)}
+  .tw{overflow-x:auto;margin:12px 0}
+  table{border-collapse:collapse;width:100%;font-size:.93rem;background:var(--card);border-radius:12px;overflow:hidden}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#1c2740}
+  code{background:#0b1120;border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:.88em;word-break:break-all}
+  pre code{display:block;padding:10px;overflow-x:auto}
+  li{margin:4px 0}
+  .src{color:var(--muted);font-size:.85rem;margin-top:30px}
+</style>
+<script data-goatcounter="https://tasmota-scan-control.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<main>
+<a class="back" href="./">← Website</a>
+<h1>🔒 App safety: Shelly &amp; Tasmota Scan &amp; Control</h1>
+<p>Short version: <strong>no malware, no trackers, no cloud, no account, no ads.</strong> The app only talks to the switches in your own home network, plus GitHub (update check) and Google (only if you set up the temperature log yourself). The code is open: anyone can check it. <strong>Source code:</strong> <a href="https://github.com/ldijkman/Tasmota-android-test/tree/main/plafond-led-app" target="_blank" rel="noopener">https://github.com/ldijkman/Tasmota-android-test/tree/main/plafond-led-app</a></p>
+<h2>Checked by others</h2>
+<p>On 3 December 2026 Wolf, a member of the Tasmota-DE Telegram group, reviewed the app and scanned it with <a href="https://mobsf.live/" target="_blank" rel="noopener">MobSF</a> (Mobile Security Framework), a free, well-known security scanner for apps. Thanks, Wolf!</p>
+<ul>
+<li><strong>No malware</strong> found.</li>
+<li><strong>0 trackers</strong> (MobSF checks against 400+ known trackers).</li>
+<li>Every web address in the app passed MobSF's malware check (GitHub, Google Docs, jsDelivr, unpkg, PayPal for the coffee link).</li>
+</ul>
+<p>He found real issues too. They were fixed the same evening:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Fixed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>27.37</td>
+<td>The APK is a <strong>release build</strong> (before: a debug build, so data could be read over USB with <code>adb run-as</code>).</td>
+</tr>
+<tr>
+<td>27.37</td>
+<td><strong>Widgets only obey this app</strong>: each install has its own secret; taps from other apps are ignored.</td>
+</tr>
+<tr>
+<td>27.37</td>
+<td><strong>Updates only from this project's GitHub releases</strong>, and only an APK of this app.</td>
+</tr>
+<tr>
+<td>27.37</td>
+<td>Only the app's own page loads inside the app; web links open in your browser.</td>
+</tr>
+<tr>
+<td>27.37</td>
+<td><strong>No HTML in names</strong> from setup files or from devices on the network; downloaded icons must be a plain SVG drawing.</td>
+</tr>
+<tr>
+<td>27.37</td>
+<td>Share setup warns that a file <em>with</em> the device password is not encrypted (the password is off by default).</td>
+</tr>
+<tr>
+<td>27.38</td>
+<td>Update downloads: every GitHub redirect is checked, and the APK must be signed with this app's own key.</td>
+</tr>
+<tr>
+<td>27.38</td>
+<td>A widget alarm only works for a switch saved in the app.</td>
+</tr>
+<tr>
+<td>27.39</td>
+<td><strong>No backups</strong> of the app data (it can hold device passwords): no Google cloud backup, no phone-to-phone copy. On a new phone use ☰ → Share setup.</td>
+</tr>
+<tr>
+<td>27.39</td>
+<td>The widget setup screen only opens for a widget of this app.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>MobSF score of 27.39: 52/100, grade B</h2>
+<p>MobSF is careful by design: it warns about every pattern that <em>could</em> be risky. What is left, and why:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>MobSF says</th>
+<th>What it means here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>High:</strong> clear text traffic (http)</td>
+<td>Tasmota and Shelly only speak <strong>http</strong> in your home network. Their own web pages are http too. There is no other way to talk to them. Away from home use Tailscale (encrypted VPN, no open ports).</td>
+</tr>
+<tr>
+<td><strong>High:</strong> can be installed on Android 7</td>
+<td>On purpose: old phones and tablets still make a fine wall panel. Android 10+ would give a higher score but lock them out.</td>
+</tr>
+<tr>
+<td>Exported widgets (5) and widget setup screen</td>
+<td>Must be "exported": the home screen (launcher) has to reach them. Since 27.37 they ignore anything without the app's secret.</td>
+</tr>
+<tr>
+<td>Exported HomeAlias, "hide the app's icon"</td>
+<td>The optional <strong>"Use as home screen"</strong> setting (wall panel). It is off until you switch it on. It does not hide the app.</td>
+</tr>
+<tr>
+<td>Location permission</td>
+<td>Android only shows the <strong>Wi-Fi name</strong> to apps with location permission. The location only goes to <strong>your own switches</strong>, when you set their time zone and sunrise/sunset timers. Never to anyone else.</td>
+</tr>
+<tr>
+<td>Install packages permission</td>
+<td>For the <strong>update button</strong>. Only our own GitHub releases, only this app, only with our signature.</td>
+</tr>
+<tr>
+<td>WebView with JavaScript, innerHTML</td>
+<td>The app's screen is a web page inside the app (same page as the live demo and the PC version). Names from outside are cleaned before they are shown.</td>
+</tr>
+<tr>
+<td>IP address disclosure</td>
+<td>Example addresses in the code, like <code>192.168.4.1</code> (the address of a new Tasmota in setup mode).</td>
+</tr>
+<tr>
+<td>"Hardcoded secret" <code>…RPt0pYqiIyfdxY6s1mQtsV7g/copy</code></td>
+<td>The <strong>public</strong> link to the Google Sheet template that everyone copies. Not a secret.</td>
+</tr>
+<tr>
+<td>Anti-VM: <code>Build.MODEL</code></td>
+<td>The phone model, shown in the app's device info. No VM detection.</td>
+</tr>
+<tr>
+<td>"Malware permissions 6/25"</td>
+<td>Internet, Wi-Fi state, location, install packages: normal for a network app with an update button.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Heard in a chat: right or wrong?</h2>
+<p>After the review, the app was discussed in a Telegram group. Some points were right, some were not. Here are the facts.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Claim</th>
+<th>Right?</th>
+<th>Facts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Debug build, widgets open to other apps, XSS via setup import, self-updater without limits</td>
+<td>✅ <strong>Right</strong></td>
+<td>Fixed in 27.37–27.39 (see the table above).</td>
+</tr>
+<tr>
+<td>"Your phone is a mobile device: on another Wi-Fi the app still sends http"</td>
+<td>✅ <strong>Right</strong></td>
+<td>On a hotel or café Wi-Fi with the same kind of addresses, requests (with the Tasmota password in the URL) could reach a stranger's device. <strong>Planned:</strong> only talk to saved switches on your home Wi-Fi or over Tailscale.</td>
+</tr>
+<tr>
+<td>"Java is dead, he means JavaScript"</td>
+<td>❌ Wrong</td>
+<td>The Android part is Java (<a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/plafond-led-app/app/src/main/java/nl/dijkman/plafondled/MainActivity.java" target="_blank" rel="noopener"><code>MainActivity.java</code></a>, the widgets). The screen is HTML and JavaScript. Android apps are written in Java and Kotlin.</td>
+</tr>
+<tr>
+<td>"Python is the brain"</td>
+<td>❌ Wrong</td>
+<td>In the PC version, Python is only a small local proxy: it serves the page and relays http to the switches (the browser blocks that itself because of CORS). All logic is the same HTML/JavaScript as in the Android app.</td>
+</tr>
+<tr>
+<td>"Tasmota is written in C#"</td>
+<td>❌ Wrong</td>
+<td>Tasmota is C and C++ (Arduino / ESP-IDF). C# does not run on an ESP8266 or ESP32.</td>
+</tr>
+<tr>
+<td>"Stolen icons, stolen fonts"</td>
+<td>❌ Wrong</td>
+<td>Icons come from open sets that may be used in apps, credited in the app under About: Material Design Icons by Pictogrammers (Apache 2.0), Game-icons.net by Lorc and Delapouite (CC BY 3.0), Healthicons (MIT). The app has <strong>no fonts of its own</strong>: it uses the phone's fonts.</td>
+</tr>
+<tr>
+<td>"Outdated or stolen libraries"</td>
+<td>❌ Wrong</td>
+<td>The app uses <strong>no outside libraries</strong> at all (the reviewer noticed that himself).</td>
+</tr>
+<tr>
+<td>"It can update itself into a completely different app"</td>
+<td>❌ Wrong</td>
+<td>Updates only come from this project's GitHub releases, only with this app's package name and signing key (27.38). Android also refuses an update signed with another key.</td>
+</tr>
+<tr>
+<td>"Made for Android 7, full of holes"</td>
+<td>❌ Wrong</td>
+<td>It <strong>targets</strong> Android 14 (API 34) and gets its rules. "Min SDK 24" only means it can <em>also</em> be installed on older phones.</td>
+</tr>
+<tr>
+<td>"The AI just put green ticks on everything"</td>
+<td>❌ Wrong</td>
+<td>The fixes came from a human review and a MobSF scan. Each one was checked: attack names tested in the demo, the new APK downloaded and inspected, and MobSF run again on 27.39.</td>
+</tr>
+<tr>
+<td>"Sends unencrypted into the public network"</td>
+<td>⚠️ Partly</td>
+<td>At home, http only goes to your own switches in your own network, like Tasmota's own web page. Away from home, Tailscale encrypts everything. The other-Wi-Fi case is the "mobile device" point above.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Check it yourself</h2>
+<ol>
+<li>Download the APK: <a href="https://github.com/ldijkman/Tasmota-android-test/releases/latest" target="_blank" rel="noopener">https://github.com/ldijkman/Tasmota-android-test/releases/latest</a></li>
+<li>Upload it at <a href="https://mobsf.live/" target="_blank" rel="noopener">https://mobsf.live/</a> (free) or scan it with <a href="https://www.virustotal.com/" target="_blank" rel="noopener">VirusTotal</a>.</li>
+<li>Or read the code: <a href="https://github.com/ldijkman/Tasmota-android-test/tree/main/plafond-led-app" target="_blank" rel="noopener">the whole app source</a>, <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/plafond-led-app/app/src/main/assets/index.html" target="_blank" rel="noopener"><code>index.html</code></a> (the whole app screen) and the <a href="https://github.com/ldijkman/Tasmota-android-test/tree/main/plafond-led-app/app/src/main/java/nl/dijkman/plafondled/" target="_blank" rel="noopener">Java bridge</a> (passes the page's requests on to the switches), and for the PC version the one-file <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/pc/scan-control.py" target="_blank" rel="noopener">Python bridge</a> (a small local "pipe": serves the same page and relays http to the switches, because the browser blocks that itself: CORS).</li>
+</ol>
+<p>The APK is built by GitHub Actions straight from this code (<a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/.github/workflows/build.yml" target="_blank" rel="noopener">build.yml</a>), not on someone's PC. The signing certificate is <code>CN=Dirk Luberth Dijkman</code>, SHA-256 <code>cccdadb9a49364700891985accb449f7813adf5678e55cc3539f085dd618b524</code>.</p>
+<h2>Your data</h2>
+<ul>
+<li>Switch names, groups, scenes and passwords stay <strong>on your phone</strong>.</li>
+<li>The temperature log (optional) goes to <strong>your own</strong> Google Sheet. Anyone with its link can read the temperatures (and so see when you heat or are home): keep the link to yourself.</li>
+<li>The website counts visits with GoatCounter (no cookies, no personal data). The app counts nothing.</li>
+</ul>
+<h2>Found something?</h2>
+<p>Please tell us: <a href="https://github.com/ldijkman/Tasmota-android-test/issues" target="_blank" rel="noopener">GitHub Issues</a> or the Telegram group <a href="https://t.me/Tasmota_Shelly" target="_blank" rel="noopener">t.me/Tasmota_Shelly</a>. Fixes usually come the same day.</p>
+<p><em>Built together with Claude, by Anthropic. Reviewed by humans.</em></p>
+<p class="src">Also on GitHub: <a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/safety.md" target="_blank" rel="noopener">safety.md</a></p>
+</main>
+</body>
+</html>
