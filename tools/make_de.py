@@ -184,7 +184,7 @@ T = [
 ('alt="Shelly 1 Gen3 relay module"', 'alt="Shelly 1 Gen3 Relaismodul"'),
 ('https://www.shelly.com/products/', 'https://www.shelly.com/de/products/'),
 ('<a class="btn sh-btn" href="https://www.shelly.com/" rel="noopener">Visit the Shelly shop</a>', '<a class="btn sh-btn" href="https://www.shelly.com/de/" rel="noopener">Zum Shelly-Shop</a>'),
-('<span class="sh-new">Tested on a real Shelly 1 Gen3. Bulbs and other models: not yet.</span>', '<span class="sh-new">Mit einem echten Shelly 1 Gen3 getestet. Lampen und andere Modelle: noch nicht.</span>'),
+('<span class="sh-new">Tested on a real Shelly 1 Gen3 and a Shelly Duo Bulb Gen3 (set up over Bluetooth). Other models: not yet.</span>', '<span class="sh-new">Mit einem echten Shelly 1 Gen3 und einer Shelly Duo Bulb Gen3 getestet (per Bluetooth eingerichtet). Andere Modelle: noch nicht.</span>'),
 ('<b>First test on a real Shelly 1 Gen3</b>', '<b>Erster Test mit einem echten Shelly 1 Gen3</b>'),
 ('aria-label="Shelly screenshots, scroll sideways"', 'aria-label="Shelly-Screenshots, seitlich scrollen"'),
 ("Add new Shelly finds the Shelly's own Wi-Fi.", '„Add new Shelly“ findet das eigene WLAN des Shelly.'),
@@ -283,7 +283,7 @@ T = [
 ('Wiring drawing: toilet fan on a Shelly 1 Gen3 at 230 V AC, fan on O, push button on SW', 'Anschlussbild: WC-Lüfter an einem Shelly 1 Gen3 mit 230 V AC, Lüfter an O, Taster an SW'),
 ('Shelly 1 Gen3: tested', 'Shelly 1 Gen3: getestet'),
 ('Shelly 1PM Gen3 and Gen4: on their way', 'Shelly 1PM Gen3 und Gen4: unterwegs'),
-('Shelly bulbs: on their way', 'Shelly-Lampen: unterwegs'),
+('Shelly bulbs: the Duo Gen3 is tested, set up over Bluetooth 🔵', 'Shelly-Lampen: die Duo Gen3 ist getestet, per Bluetooth eingerichtet 🔵'),
 ('Relay with power metering.', 'Relais mit Strommessung.'),
 ('The newest generation.', 'Die neueste Generation.'),
 ('>Obsessed: wasted time on time setting</a>', '>Besessen: verschwendete Zeit beim Zeiteinstellen</a>'),
@@ -658,7 +658,7 @@ T = [
     ('<li>✨ 27.53: new icons: string lights and a Xmas tree with warm white lights that twinkle when the switch is on.</li>', '<li>✨ 27.53: neue Symbole: Lichterkette und Weihnachtsbaum mit warmweißen Lämpchen, die funkeln, wenn der Schalter an ist.</li>'),
     ('(This hobby project started on 9 October 2026 with the first APK release.)', '(Dieses Hobbyprojekt begann am 9. Oktober 2026 mit dem ersten APK-Release.)'),
     ('<li>⚡ 27.54: Shelly plugs and PM relays show their energy too: watts and kWh today on the card, tap for the energy page.</li>', '<li>⚡ 27.54: Shelly-Stecker und PM-Relais zeigen jetzt auch ihren Verbrauch: Watt und kWh heute auf der Karte, antippen für die Energieseite.</li>'),
-    ('<li>🔵 27.55: Add new Shelly over Bluetooth, for Shellys that don’t open their own Wi-Fi network (like the Gen3 bulbs). Not tested yet: tell me if it works.</li>', '<li>🔵 27.55: Neuen Shelly per Bluetooth hinzufügen, für Shellys ohne eigenes WLAN-Netz (wie die Gen3-Lampen). Noch nicht getestet: sag mir, ob es klappt.</li>'),
+    ('<li>🔵 27.55: Add new Shelly over Bluetooth, for Shellys that don’t open their own Wi-Fi network (like the Gen3 bulbs). Tested on a Shelly Duo Bulb E27 Gen3.</li>', '<li>🔵 27.55: Neuen Shelly per Bluetooth hinzufügen, für Shellys ohne eigenes WLAN-Netz (wie die Gen3-Lampen). Getestet mit einer Shelly Duo Bulb E27 Gen3.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

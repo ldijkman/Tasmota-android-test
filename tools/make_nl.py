@@ -273,8 +273,8 @@ T = [
  'https://www.shelly.com/nl/products/'),
 ('<a class="btn sh-btn" href="https://www.shelly.com/" rel="noopener">Visit the Shelly shop</a>',
  '<a class="btn sh-btn" href="https://www.shelly.com/nl/" rel="noopener">Naar de Shelly-winkel</a>'),
-('<span class="sh-new">Tested on a real Shelly 1 Gen3. Bulbs and other models: not yet.</span>',
- '<span class="sh-new">Getest op een echte Shelly 1 Gen3. Lampen en andere modellen: nog niet.</span>'),
+('<span class="sh-new">Tested on a real Shelly 1 Gen3 and a Shelly Duo Bulb Gen3 (set up over Bluetooth). Other models: not yet.</span>',
+ '<span class="sh-new">Getest op een echte Shelly 1 Gen3 en een Shelly Duo Bulb Gen3 (ingesteld via Bluetooth). Andere modellen: nog niet.</span>'),
 ('<b>First test on a real Shelly 1 Gen3</b>',
  '<b>Eerste test op een echte Shelly 1 Gen3</b>'),
 ('aria-label="Shelly screenshots, scroll sideways"',
@@ -429,8 +429,8 @@ T = [
  'Shelly 1 Gen3: getest'),
 ('Shelly 1PM Gen3 and Gen4: on their way',
  'Shelly 1PM Gen3 en Gen4: onderweg'),
-('Shelly bulbs: on their way',
- 'Shelly-lampen: onderweg'),
+('Shelly bulbs: the Duo Gen3 is tested, set up over Bluetooth 🔵',
+ 'Shelly-lampen: de Duo Gen3 is getest, ingesteld via Bluetooth 🔵'),
 ('Relay with power metering.',
  'Relais met energiemeting.'),
 ('The newest generation.',
@@ -821,7 +821,7 @@ T = [
     ('<li>✨ 27.53: new icons: string lights and a Xmas tree with warm white lights that twinkle when the switch is on.</li>', '<li>✨ 27.53: nieuwe iconen: lichtsnoer en kerstboom met warmwitte lampjes die twinkelen als de schakelaar aan staat.</li>'),
     ('(This hobby project started on 9 October 2026 with the first APK release.)', '(Dit hobbyproject begon op 9 oktober 2026 met de eerste APK-release.)'),
     ('<li>⚡ 27.54: Shelly plugs and PM relays show their energy too: watts and kWh today on the card, tap for the energy page.</li>', '<li>⚡ 27.54: Shelly-stekkers en PM-relais tonen nu ook hun verbruik: watt en kWh vandaag op de kaart, tik voor de energiepagina.</li>'),
-    ('<li>🔵 27.55: Add new Shelly over Bluetooth, for Shellys that don’t open their own Wi-Fi network (like the Gen3 bulbs). Not tested yet: tell me if it works.</li>', '<li>🔵 27.55: Nieuwe Shelly toevoegen via Bluetooth, voor Shellys die geen eigen wifi-netwerk openen (zoals de Gen3-lampen). Nog niet getest: laat weten of het werkt.</li>'),
+    ('<li>🔵 27.55: Add new Shelly over Bluetooth, for Shellys that don’t open their own Wi-Fi network (like the Gen3 bulbs). Tested on a Shelly Duo Bulb E27 Gen3.</li>', '<li>🔵 27.55: Nieuwe Shelly toevoegen via Bluetooth, voor Shellys die geen eigen wifi-netwerk openen (zoals de Gen3-lampen). Getest op een Shelly Duo Bulb E27 Gen3.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
