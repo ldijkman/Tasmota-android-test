@@ -4988,6 +4988,7 @@ function editDev(ip){
     <label class="t" for="edP">Web password <span style="opacity:.7">(only if set in Tasmota or the Shelly; empty = default)</span></label>
     <input type="password" id="edP" autocomplete="new-password">
     <div id="edShPw" class="hint" hidden style="margin:6px 0 10px"><a href="#" id="edShPwA" style="color:var(--on);font-weight:700">🔑 Set the password on the Shelly ›</a><br>Opens the Shelly's own page: Settings → Authentication (user <b>admin</b>). Then type the same password here.</div>
+    <button type="button" class="b-tog edbtn" id="edReboot" style="margin:4px 0 12px">⟳ Restart this device</button>
     <div class="edsec">
       <div class="edinfo" id="edInfo">Reading time…</div>
       <button class="b-tog edbtn" id="edLoc" type="button">
@@ -5082,7 +5083,8 @@ function editDev(ip){
   const f = document.getElementById('edF'), n = document.getElementById('edD'), pw = document.getElementById('edP');
   { const sh = shellyOf(ip), box = document.getElementById('edShPw');
     box.hidden = !sh;
-    document.getElementById('edShPwA').onclick = e => { e.preventDefault(); hvOpenUrl('http://' + hostOf(ip) + '/'); }; }
+    document.getElementById('edShPwA').onclick = e => { e.preventDefault(); hvOpenUrl('http://' + hostOf(ip) + '/'); };
+    document.getElementById('edReboot').onclick = () => devReboot(ip); }
   f.value = before.fn; n.value = before.dn; pw.value = d.pw || '';
   // actuele namen uit de schakelaar halen (alleen invullen als je nog niets veranderd hebt)
   if (APP) appGet(urlFor(ip, 'Status')).then(r => {
@@ -5823,6 +5825,19 @@ window.__back = () => {
 };
 
 // Eigen bevestigingsvenster (window.confirm werkt niet in de app-WebView)
+// Herstarten (Shelly: Shelly.Reboot of Gen1 /reboot; Tasmota: Restart 1). Instellingen en schema's blijven.
+function devReboot(ip){
+  const d = loadDevs().find(x => x.ip === ip); if (!d) return;
+  const nm = esc(d.friendly || d.name || ip), sh = shellyOf(ip);
+  askConfirm(`Restart <b>${nm}</b>?<br><span style="color:var(--muted)">It is off-line for about 10 seconds. Settings, schedules and scripts stay. The relay goes back to how it is set to start after a power cut.</span>`, async () => {
+    try {
+      if (sh) await appCall('get', [`http://${hostOf(ip)}/${(sh.gen || 2) >= 2 ? 'rpc/Shelly.Reboot' : 'reboot'}`], 9000);
+      else await appGet(urlFor(ip, 'Restart 1'));
+      msg('Restarting… back in about 10 seconds.');
+    } catch(e){ msg('The device did not answer. Is it reachable?', 'err'); }
+    setTimeout(() => { try { refreshAllDevs(); } catch(e){} }, 12000);
+  }, 'Yes, restart', false);
+}
 function askConfirm(html, onYes, yesLabel = 'Yes, remove', danger = true, noLabel = 'No'){
   const box = document.getElementById('confirmBox'), yes = document.getElementById('confirmYes');
   document.getElementById('confirmNo').textContent = noLabel;
