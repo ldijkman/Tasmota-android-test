@@ -5,6 +5,9 @@
 <script>try { var t = localStorage.getItem('tas_theme'); if (/^(light|dark|blue|black|forest|warm)$/.test(t)) document.documentElement.dataset.theme = t; } catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plafond LED</title>
+<script>/* hide the half-built page while the big file loads (no flash of the start screen); shows anyway after 4 s */
+document.documentElement.classList.add('ld'); setTimeout(function(){ document.documentElement.classList.remove('ld'); }, 4000);</script>
+<style>html.ld body>*{opacity:0!important}</style>
 <style>
   :root{
     --bg:#f4f2ee; --card:#ffffff; --ink:#1d1d1b; --muted:#77736b; --line:#e3dfd7;
@@ -6418,6 +6421,8 @@ setInterval(()=>{ if(canRead) send('Power').then(r=>r&&r.POWER&&showPower(r.POWE
     t.classList.add('spin');
     try { Object.keys(devSched).forEach(ip => { if (devSched[ip]) devSched[ip].fetched = 0; }); await refreshAllDevs(); } catch(e){}
     setTimeout(() => t.classList.remove('spin'), 600); }; })();
+
+document.documentElement.classList.remove('ld');   // page is ready
 </script>
 </body>
 </html>
