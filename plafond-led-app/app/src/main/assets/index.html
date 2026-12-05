@@ -894,6 +894,7 @@
 .pwwrap{position:relative;display:block}.pwwrap>input{width:100%;padding-right:46px;box-sizing:border-box}
 .pweye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;color:inherit;opacity:.7;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 .pweye:active{opacity:1}
+.apptitle.reloadable{pointer-events:auto!important;cursor:pointer}.apptitle .rl{font-size:.9em;opacity:.7;margin-left:.15em}
 </style>
 </head>
 <body>
@@ -6354,6 +6355,13 @@ setInterval(()=>{ if(canRead) send('Power').then(r=>r&&r.POWER&&showPower(r.POWE
     b.classList.toggle('tb-on', !!tb && !tb.hidden);
     b.classList.toggle('sv-on', [...document.querySelectorAll('.schedview')].some(v => !v.hidden)); };
   sync(); new MutationObserver(sync).observe(document.body, {attributes: true, attributeFilter: ['hidden'], subtree: true}); })();
+
+// PC version / house server (no address bar as a home-screen app): tap the title to reload the page
+(function(){ let pc = false; try { pc = window.Tasmota && Tasmota.appInfo && JSON.parse(Tasmota.appInfo()).code === 0; } catch(e){}
+  const t = document.querySelector('.apptitle'); if (!pc || !t) return;
+  t.classList.add('reloadable'); t.title = 'Tap to reload'; t.setAttribute('role', 'button');
+  const sp = t.querySelectorAll('span'); if (sp.length) sp[sp.length - 1].insertAdjacentHTML('beforeend', ' <span class="rl" aria-hidden="true">⟳</span>');
+  t.onclick = () => location.reload(); })();
 </script>
 </body>
 </html>
