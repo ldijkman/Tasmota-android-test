@@ -895,6 +895,10 @@
 .pweye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;color:inherit;opacity:.7;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 .pweye:active{opacity:1}
 .apptitle.reloadable{pointer-events:auto!important;cursor:pointer}.apptitle .rl{font-size:.9em;opacity:.7;margin-left:.15em}
+.gfrow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.gfrow[hidden]{display:none}
+.gfc{border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:.85em;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.gfc.on{background:#f5a524;border-color:#f5a524;color:#111;font-weight:600}.gfc .n{opacity:.65;margin-left:4px;font-size:.9em}
+.gfhint{width:100%;font-size:.75em;opacity:.6}.gf-hide{display:none!important}
 </style>
 </head>
 <body>
@@ -965,6 +969,7 @@
   <div class="scene-msg" id="sceneMsg" style="display:none"></div>
 
   <div class="card" id="scanCard" style="display:none">
+    <div class="gfrow" id="gfRow" hidden></div>
     <div class="scanrow">
       <button class="b-tog" id="scanBtn" onclick="scanNet()">Scan network</button>
       <button class="rangebtn" type="button" onclick="openSheet('settings')" aria-label="Change scan range">
@@ -1563,12 +1568,40 @@ function devCard(d, cur, grip){
     </div>`;
 }
 
+
+// PC version / house server: choose which groups to show (per phone/browser, not shared)
+function isPC(){ try { return !!(window.Tasmota && Tasmota.appInfo && JSON.parse(Tasmota.appInfo()).code === 0); } catch(e){ return false; } }
+function gfGet(){ try { return JSON.parse(localStorage.getItem('tas_gfilter') || '[]'); } catch(e){ return []; } }
+function gfSet(a){ try { localStorage.setItem('tas_gfilter', JSON.stringify(a)); } catch(e){} renderDevs(); }
+function gfShown(groups){ const ok = new Set(groups.map(g => g.id).concat([''])); const a = gfGet().filter(x => ok.has(x)); return a.length ? new Set(a) : null; }
+function gfRender(groups, devs){
+  const row = document.getElementById('gfRow'); if (!row) return;
+  if (!isPC() || !groups.length){ row.hidden = true; row.innerHTML = ''; return; }
+  const sel = gfShown(groups), gids = new Set(groups.map(g => g.id));
+  const loose = devs.filter(d => !d.group || !gids.has(d.group)).length;
+  const chip = (id, name, n) => `<button type="button" class="gfc${sel && sel.has(id) ? ' on' : ''}" data-gf="${esc(id)}">${esc(name)}${n != null ? `<span class="n">${n}</span>` : ''}</button>`;
+  row.innerHTML = `<button type="button" class="gfc${sel ? '' : ' on'}" data-gf="*">All</button>`
+    + groups.map(g => chip(g.id, g.name, devs.filter(d => d.group === g.id).length)).join('')
+    + (loose ? chip('', 'Not in a group', loose) : '')
+    + `<span class="gfhint">Tap: show one · Hold: add more</span>`;
+  row.hidden = false;
+  row.querySelectorAll('.gfc').forEach(b => {
+    let t = null, held = false;
+    const id = b.dataset.gf;
+    b.onpointerdown = () => { held = false; clearTimeout(t); t = setTimeout(() => { held = true;
+      if (id === '*') return gfSet([]);
+      const a = gfGet().filter(x => x !== id); if (!(sel && sel.has(id))) a.push(id); gfSet(a); }, 500); };
+    b.onpointerup = b.onpointerleave = b.onpointercancel = () => clearTimeout(t);
+    b.oncontextmenu = e => e.preventDefault();
+    b.onclick = () => { if (held) return; gfSet(id === '*' ? [] : [id]); };
+  });
+}
 const litBefore = {};   // groep-id -> brandde er iets bij de vorige keer tekenen
 function renderDevs(){
   if (dragging || lightHold){ renderPending = true; return; }
   const list = document.getElementById('scanList'), devs = loadDevs(), groups = loadGroups();
   const cur = ipEl.value.trim(), gids = new Set(groups.map(g => g.id));
-  if (!devs.length){ list.innerHTML = scanNote ? `<div class="hint">${scanNote}</div>` : ''; return; }
+  if (!devs.length){ gfRender([], []); list.innerHTML = scanNote ? `<div class="hint">${scanNote}</div>` : ''; return; }
   const grip = devs.length > 1 || groups.length > 0;
   let html = scanNote ? `<div class="hint">${scanNote}</div>` : '';
   const det = showDetails();
@@ -1576,6 +1609,7 @@ function renderDevs(){
       <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="9" cy="17" r="2.3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
       Show details &amp; edit buttons</button>
     <button class="tgl${det ? ' on' : ''}" role="switch" aria-checked="${det}" aria-label="Show details and edit buttons" onclick="toggleDetails()"><span></span></button></div>`;
+  gfRender(groups, devs); const gfSel = isPC() && groups.length ? gfShown(groups) : null;
   const opt = showOpts();
   SHOW_ITEMS.forEach(([k]) => list.classList.toggle('h-' + k, !det && !opt[k]));   // aan = alles, uit = alleen aangevinkt
   groups.forEach(g => {
@@ -1584,7 +1618,7 @@ function renderDevs(){
     // zachte overgang alleen als de stand echt verandert (de lijst wordt vaak opnieuw getekend)
     const litCls = nOn ? (was === false ? ' lit fade-in' : ' lit') : (was === true ? ' fade-out' : '');
     litBefore[g.id] = !!nOn;
-    html += `<div class="grp${g.collapsed ? ' collapsed' : ''}${litCls}${g.color ? ' tinted' : ''}" data-group="${g.id}"${g.color ? ` style="--gc:${g.color}"` : ''}>
+    html += `<div class="grp${gfSel && !gfSel.has(g.id) ? ' gf-hide' : ''}${g.collapsed ? ' collapsed' : ''}${litCls}${g.color ? ' tinted' : ''}" data-group="${g.id}"${g.color ? ` style="--gc:${g.color}"` : ''}>
       <div class="grp-head">
         ${groups.length > 1 ? `<div class="ggrip" aria-label="Drag to move the group" onpointerdown="startGrpDrag(event,this)" onclick="event.stopPropagation()">${GRIP_SVG}</div>` : ''}
         <button class="grp-toggle" data-gid="${g.id}" aria-expanded="${!g.collapsed}" onclick="grpClick('${g.id}')">
@@ -1601,8 +1635,9 @@ function renderDevs(){
     </div>`;
   });
   const loose = devs.filter(d => !d.group || !gids.has(d.group));
-  if (groups.length) html += `<div class="loose-lbl">Not in a group</div>`;
-  html += `<div class="zone loose${loose.length ? '' : ' empty'}" data-group="">${loose.map(d => devCard(d, cur, grip)).join('')}
+  const lh = gfSel && !gfSel.has('') ? ' gf-hide' : '';
+  if (groups.length) html += `<div class="loose-lbl${lh}">Not in a group</div>`;
+  html += `<div class="zone loose${lh}${loose.length ? '' : ' empty'}" data-group="">${loose.map(d => devCard(d, cur, grip)).join('')}
     ${groups.length ? '<div class="zone-empty">Drag here to take out of a group</div>' : ''}</div>`;
   html += `<button class="b-tog addgrp" onclick="newGroup()">+ New group</button>`;
   list.innerHTML = html;
