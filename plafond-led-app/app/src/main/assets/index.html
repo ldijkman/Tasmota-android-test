@@ -1581,10 +1581,10 @@ function gfRender(groups, devs){
   const loose = devs.filter(d => !d.group || !gids.has(d.group)).length;
   const chip = (id, name, n) => `<button type="button" class="gfc${sel && sel.has(id) ? ' on' : ''}" data-gf="${esc(id)}">${esc(name)}${n != null ? `<span class="n">${n}</span>` : ''}</button>`;
   const prev = row.querySelector('.gfsc'), keep = prev ? prev.scrollLeft : null;
-  row.innerHTML = `<div class="gfsc"><button type="button" class="gfc${sel ? '' : ' on'}" data-gf="*">All</button>`
+  row.innerHTML = `<div class="gfsc" title="Tap: show one · Hold: add more"><button type="button" class="gfc${sel ? '' : ' on'}" data-gf="*">All</button>`
     + groups.map(g => chip(g.id, g.name, devs.filter(d => d.group === g.id).length)).join('')
     + (loose ? chip('', 'Not in a group', loose) : '')
-    + `</div><span class="gfhint">Tap: show one · Hold: add more</span>`;
+    + `</div>`;
   row.hidden = false;
   const sc = row.querySelector('.gfsc');
   const fade = () => sc.classList.toggle('more', sc.scrollLeft + sc.clientWidth < sc.scrollWidth - 4);
