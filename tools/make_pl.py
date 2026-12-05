@@ -798,6 +798,7 @@ T = [
     ('<li>🏷️ 27.52: the group chips are in Tiles too, with the same choice as the device list.</li>', '<li>🏷️ 27.52: przyciski grup są też w Kafelkach, z tym samym wyborem co lista urządzeń.</li>'),
     ('<span class="nbig">🐣</span> NewBie? New Shelly plug?<br>Let an AI guide you', '<span class="nbig">🐣</span> NewBie? Nowa wtyczka Shelly?<br>Niech AI cię poprowadzi'),
     ('<li>✨ 27.53: new icons: string lights and a Xmas tree with warm white lights that twinkle when the switch is on.</li>', '<li>✨ 27.53: nowe ikony: lampki choinkowe i choinka z ciepłobiałymi lampkami, które migoczą, gdy przełącznik jest włączony.</li>'),
+    ('(This hobby project started on 9 October 2026 with the first APK release.)', '(Ten hobbystyczny projekt zaczął się 9 października 2026 od pierwszego wydania APK.)'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

@@ -657,6 +657,7 @@ T = [
     ('<li>🏷️ 27.52: the group chips are in Tiles too, with the same choice as the device list.</li>', '<li>🏷️ 27.52 : les puces de groupes sont aussi dans Tuiles, avec le même choix que la liste des appareils.</li>'),
     ('<span class="nbig">🐣</span> NewBie? New Shelly plug?<br>Let an AI guide you', '<span class="nbig">🐣</span> NewBie ? Nouvelle prise Shelly ?<br>Laissez une IA vous guider'),
     ('<li>✨ 27.53: new icons: string lights and a Xmas tree with warm white lights that twinkle when the switch is on.</li>', '<li>✨ 27.53 : nouvelles icônes : guirlande et sapin de Noël aux lumières blanc chaud qui scintillent quand l’interrupteur est allumé.</li>'),
+    ('(This hobby project started on 9 October 2026 with the first APK release.)', '(Ce projet de loisir a commencé le 9 octobre 2026 avec la première version APK.)'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

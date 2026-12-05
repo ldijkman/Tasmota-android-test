@@ -797,6 +797,7 @@ T = [
     ('<li>🏷️ 27.52: the group chips are in Tiles too, with the same choice as the device list.</li>', '<li>🏷️ 27.52: los botones de grupo también están en Mosaicos, con la misma elección que la lista de dispositivos.</li>'),
     ('<span class="nbig">🐣</span> NewBie? New Shelly plug?<br>Let an AI guide you', '<span class="nbig">🐣</span> ¿NewBie? ¿Enchufe Shelly nuevo?<br>Deja que una IA te guíe'),
     ('<li>✨ 27.53: new icons: string lights and a Xmas tree with warm white lights that twinkle when the switch is on.</li>', '<li>✨ 27.53: iconos nuevos: guirnalda y árbol de Navidad con luces blanco cálido que parpadean cuando el interruptor está encendido.</li>'),
+    ('(This hobby project started on 9 October 2026 with the first APK release.)', '(Este proyecto de afición empezó el 9 de octubre de 2026 con la primera versión del APK.)'),
 ]
 
 

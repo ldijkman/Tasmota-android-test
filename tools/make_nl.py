@@ -819,6 +819,7 @@ T = [
     ('<li>🏷️ 27.52: the group chips are in Tiles too, with the same choice as the device list.</li>', '<li>🏷️ 27.52: de groepsknoppen staan nu ook in Tegels, met dezelfde keuze als de lijst met apparaten.</li>'),
     ('<span class="nbig">🐣</span> NewBie? New Shelly plug?<br>Let an AI guide you', '<span class="nbig">🐣</span> NewBie? Nieuwe Shelly-stekker?<br>Laat een AI je helpen'),
     ('<li>✨ 27.53: new icons: string lights and a Xmas tree with warm white lights that twinkle when the switch is on.</li>', '<li>✨ 27.53: nieuwe iconen: lichtsnoer en kerstboom met warmwitte lampjes die twinkelen als de schakelaar aan staat.</li>'),
+    ('(This hobby project started on 9 October 2026 with the first APK release.)', '(Dit hobbyproject begon op 9 oktober 2026 met de eerste APK-release.)'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

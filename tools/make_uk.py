@@ -1170,6 +1170,7 @@ T = [
     ('<li>🏷️ 27.52: the group chips are in Tiles too, with the same choice as the device list.</li>', '<li>🏷️ 27.52: кнопки груп тепер і в Плитках, з тим самим вибором, що й у списку пристроїв.</li>'),
     ('<span class="nbig">🐣</span> NewBie? New Shelly plug?<br>Let an AI guide you', '<span class="nbig">🐣</span> NewBie? Нова розетка Shelly?<br>Нехай ШІ проведе вас'),
     ('<li>✨ 27.53: new icons: string lights and a Xmas tree with warm white lights that twinkle when the switch is on.</li>', '<li>✨ 27.53: нові іконки: гірлянда та ялинка з теплими білими вогниками, що мерехтять, коли перемикач увімкнено.</li>'),
+    ('(This hobby project started on 9 October 2026 with the first APK release.)', '(Цей хобі-проєкт почався 9 жовтня 2026 року з першого випуску APK.)'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
