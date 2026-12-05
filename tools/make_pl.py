@@ -790,6 +790,7 @@ T = [
 ('<li>💻 PC version 1.9: the house server remembers the Shelly passwords, so after a restart the app works without reloading the page.</li>', '<li>💻 Wersja PC 1.9: serwer domowy pamięta hasła Shelly, więc po restarcie aplikacja działa bez przeładowania strony.</li>'),
 ('📲 Its own app icon on the HTC One mini (2013): Chrome › Add to Home screen.', '📲 Własna ikona aplikacji na HTC One mini (2013): Chrome › Dodaj do ekranu głównego.'),
 ('<li>📈 27.48: History refreshes by itself while it is open, just after each new reading and when you come back to the app. Your zoom stays.</li>', '<li>📈 27.48: History odświeża się sama, gdy jest otwarta, zaraz po każdym nowym pomiarze i po powrocie do aplikacji. Powiększenie zostaje.</li>'),
+    ('New: show only the groups you want (house server)', 'Nowość: pokaż tylko wybrane grupy (serwer domowy)'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

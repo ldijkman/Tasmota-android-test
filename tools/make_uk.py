@@ -1164,6 +1164,7 @@ T = [
 ('<li>💻 PC version 1.9: the house server remembers the Shelly passwords, so after a restart the app works without reloading the page.</li>', '<li>💻 Версія для ПК 1.9: домашній сервер пам’ятає паролі Shelly, тож після перезапуску застосунок працює без перезавантаження сторінки.</li>'),
 ('📲 Its own app icon on the HTC One mini (2013): Chrome › Add to Home screen.', '📲 Власна іконка застосунку на HTC One mini (2013): Chrome › Додати на головний екран.'),
 ('<li>📈 27.48: History refreshes by itself while it is open, just after each new reading and when you come back to the app. Your zoom stays.</li>', '<li>📈 27.48: History оновлюється сама, поки відкрита, одразу після кожного нового виміру і коли повертаєтесь у застосунок. Масштаб зберігається.</li>'),
+    ('New: show only the groups you want (house server)', 'Нове: показуйте лише потрібні групи (домашній сервер)'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

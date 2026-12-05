@@ -649,6 +649,7 @@ T = [
 ('<li>💻 PC version 1.9: the house server remembers the Shelly passwords, so after a restart the app works without reloading the page.</li>', '<li>💻 Version PC 1.9 : le serveur maison retient les mots de passe Shelly, après un redémarrage l’appli marche sans recharger la page.</li>'),
 ('📲 Its own app icon on the HTC One mini (2013): Chrome › Add to Home screen.', '📲 Sa propre icône d’appli sur le HTC One mini (2013) : Chrome › Ajouter à l’écran d’accueil.'),
 ('<li>📈 27.48: History refreshes by itself while it is open, just after each new reading and when you come back to the app. Your zoom stays.</li>', '<li>📈 27.48 : History se met à jour toute seule tant qu’elle est ouverte, juste après chaque nouvelle mesure et quand tu reviens dans l’appli. Ton zoom reste.</li>'),
+    ('New: show only the groups you want (house server)', 'Nouveau : afficher seulement les groupes voulus (serveur maison)'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

@@ -811,6 +811,7 @@ T = [
 ('<li>💻 PC version 1.9: the house server remembers the Shelly passwords, so after a restart the app works without reloading the page.</li>', '<li>💻 Pc-versie 1.9: de huisserver onthoudt de Shelly-wachtwoorden, dus na een herstart werkt de app zonder de pagina te herladen.</li>'),
 ('📲 Its own app icon on the HTC One mini (2013): Chrome › Add to Home screen.', '📲 Een eigen app-icoon op de HTC One mini (2013): Chrome › Toevoegen aan startscherm.'),
 ('<li>📈 27.48: History refreshes by itself while it is open, just after each new reading and when you come back to the app. Your zoom stays.</li>', '<li>📈 27.48: History ververst vanzelf zolang hij open is, net na elke nieuwe meting en als je terugkomt in de app. Je zoom blijft.</li>'),
+    ('New: show only the groups you want (house server)', 'Nieuw: toon alleen de groepen die je wilt (huisserver)'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
