@@ -810,17 +810,17 @@ T = [
     ('<br><br>And the inventor? A Dutchman: <b>Jaap Haartsen</b> from The Hague, <br class="wb">working for Ericsson in Sweden in 1994, <b><span class="yago" data-y="1994">32</span> years ago</b>. 🇳🇱<br><br>His patent (US 6,590,928) was filed in 1997, <span class="yago" data-y="1997">29</span> years ago. <br class="wb">In 2015 he entered the US National Inventors Hall of Fame, <br class="wb">next to Henry Ford, Thomas Edison and the Wright Brothers.<br>(<a href="https://www.irishtimes.com/business/technology/unobtrusive-inventor-of-a-device-that-linked-up-a-revolution-1.2168864" target="_blank" rel="noopener">Irish Times</a>)', '<br><br>A wynalazca? Holender: <b>Jaap Haartsen</b> z Hagi, pracujący w Ericssonie w Szwecji w 1994, <b><span class="yago" data-y="1994">32</span> lat temu</b>. 🇳🇱<br><br>Jego patent (US 6,590,928) zgłoszono w 1997, <span class="yago" data-y="1997">29</span> lat temu. W 2015 trafił do amerykańskiej National Inventors Hall of Fame, obok Henry’ego Forda, Thomasa Edisona i braci Wright.<br>(<a href="https://www.irishtimes.com/business/technology/unobtrusive-inventor-of-a-device-that-linked-up-a-revolution-1.2168864" target="_blank" rel="noopener">Irish Times</a>)'),
     ('It works: a Shelly 1PM Gen4 with the Sensor Add-on and a DHT22, temperature and humidity on the card in the app.', 'Działa: Shelly 1PM Gen4 z Sensor Add-on i DHT22, temperatura i wilgotność na karcie w aplikacji.'),
     ('<li>⟳ 27.57: Edit → “Restart this device”, for Shelly and Tasmota. Settings, schedules and scripts stay.</li>', '<li>⟳ 27.57: Edycja → „Restart this device”, dla Shelly i Tasmoty. Ustawienia, harmonogramy i skrypty zostają.</li>'),
-    ('<li class="fm-srch"><a href="#search">🔍 Search</a></li>', '<li class="fm-srch"><a href="#search">🔍 Szukaj</a></li>'),
+    ('aria-label="Search this page" title="Search this page (/)"', 'aria-label="Szukaj na tej stronie" title="Szukaj na tej stronie (/)"'),
     ('placeholder="Search this page…" aria-label="Search this page"', 'placeholder="Szukaj na tej stronie…" aria-label="Szukaj na tej stronie"'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
-FIG = s[_i:_j]; s = s[:_i] + '@@FIG@@' + s[_j:]
+FIG = s[_i:_j]; s = s[:_i] + 'Szukaj na tej stronieFIGSzukaj na tej stronie' + s[_j:]
 _i = s.index('<pre class="jscode"'); _j = s.index('</pre>', _i) + 6
-JSC = s[_i:_j]; s = s[:_i] + '@@JSC@@' + s[_j:]
+JSC = s[_i:_j]; s = s[:_i] + 'Szukaj na tej stronieJSCSzukaj na tej stronie' + s[_j:]
 _i = s.index('<pre class="jslog"'); _j = s.index('</pre>', _i) + 6
-JSL = s[_i:_j]; s = s[:_i] + '@@JSL@@' + s[_j:]
+JSL = s[_i:_j]; s = s[:_i] + 'Szukaj na tej stronieJSLSzukaj na tej stronie' + s[_j:]
 bad = []
 for en, fr in T:
     n = s.count(en)
@@ -828,7 +828,7 @@ for en, fr in T:
         if en not in FIG: bad.append(en[:70])
         continue
     s = s.replace(en, fr)
-s = s.replace('@@FIG@@', FIG).replace('@@JSC@@', JSC).replace('@@JSL@@', JSL)
+s = s.replace('Szukaj na tej stronieFIGSzukaj na tej stronie', FIG).replace('Szukaj na tej stronieJSCSzukaj na tej stronie', JSC).replace('Szukaj na tej stronieJSLSzukaj na tej stronie', JSL)
 if bad:
     print('NOT FOUND:\n  ' + '\n  '.join(bad)); sys.exit(1)
 
