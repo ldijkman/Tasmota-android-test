@@ -93,11 +93,15 @@
   /* Tiles / Scenes zweven links van het menu en blijven staan bij scrollen */
   .fnav{position:fixed;top:calc(env(safe-area-inset-top, 0px) + 4px);right:66px;z-index:8;display:flex;gap:8px}
   .fnav[hidden],body:has(.schedview:not([hidden])) .fnav{display:none}
+  /* same without :has() for old browsers (Android 4–6 via the house server) */
+  body.sv-on .fnav{display:none}
   /* balk achter de knoppen: 50% doorzichtig met een beetje blur */
   .topbar{position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top, 0px) + 58px);z-index:7;pointer-events:none;
     background:color-mix(in srgb, var(--bg) 50%, transparent);border-bottom:1px solid color-mix(in srgb, var(--ink) 7%, transparent);
     -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
   .topbar[hidden],body:has(.schedview:not([hidden])) .topbar{display:none}
+  /* same without :has() for old browsers (Android 4–6 via the house server) */
+  body.sv-on .topbar{display:none}
   .fnav-b{height:50px;min-width:54px;padding:4px 8px 3px;border-radius:14px;background:var(--card);color:var(--on);border:1px solid var(--line);
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
   .fnav-b small{font-size:.62rem;font-weight:600;color:var(--ink);line-height:1}
@@ -153,7 +157,12 @@
   /* in de bovenbalk links: klein en grijs, op twee regels */
   body:has(.topbar:not([hidden])) .apptitle{position:fixed;z-index:8;left:max(16px, env(safe-area-inset-left, 0px));top:env(safe-area-inset-top, 0px);height:58px;min-height:0;margin:0;
     flex-direction:column;align-items:flex-start;justify-content:center;gap:0;font-size:.82rem;font-weight:700;line-height:1.2;color:var(--muted);pointer-events:none}
+  /* same without :has() for old browsers (Android 4–6 via the house server) */
+  body.tb-on .apptitle{position:fixed;z-index:8;left:16px;top:0;left:max(16px, env(safe-area-inset-left, 0px));top:env(safe-area-inset-top, 0px);height:58px;min-height:0;margin:0;
+    flex-direction:column;align-items:flex-start;justify-content:center;gap:0;font-size:.82rem;font-weight:700;line-height:1.2;color:var(--muted);pointer-events:none}
   body:has(.topbar:not([hidden])) main{padding-top:calc(env(safe-area-inset-top, 0px) + 64px)}
+  /* same without :has() for old browsers (Android 4–6 via the house server) */
+  body.tb-on main{padding-top:calc(env(safe-area-inset-top, 0px) + 64px)}
   /* compacte bovenkant */
   .netrow.split, #upCard, #scanCard{margin-bottom:10px}
   .netrow.split > .card{padding-top:10px;padding-bottom:10px}
@@ -161,6 +170,8 @@
   #scanCard{padding:12px}
   #scanCard .detrow{margin:8px 2px 0}
   body:has(.schedview:not([hidden])) .apptitle{display:none}
+  /* same without :has() for old browsers (Android 4–6 via the house server) */
+  body.sv-on .apptitle{display:none}
   #activeTop{display:none}
   #msgMain{margin:-6px 0 12px}
   #schedSection{display:none}
@@ -6337,6 +6348,12 @@ setInterval(()=>{ if(canRead) send('Power').then(r=>r&&r.POWER&&showPower(r.POWE
   });
   add(); new MutationObserver(add).observe(document.body, {childList: true, subtree: true});   // also fields made later (Edit, Add device)
 })();
+
+// old browsers (no CSS :has()): body classes do the same job
+(function(){ const sync = () => { const tb = document.querySelector('.topbar'), b = document.body;
+    b.classList.toggle('tb-on', !!tb && !tb.hidden);
+    b.classList.toggle('sv-on', [...document.querySelectorAll('.schedview')].some(v => !v.hidden)); };
+  sync(); new MutationObserver(sync).observe(document.body, {attributes: true, attributeFilter: ['hidden'], subtree: true}); })();
 </script>
 </body>
 </html>
