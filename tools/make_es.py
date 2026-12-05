@@ -785,6 +785,7 @@ T = [
 ('<li>🔥 27.44: thermostat script 7: its log page no longer runs out of memory on the Shelly (Edit → Thermostat → Update script).</li>', '<li>🔥 27.44: script del termostato 7: su página de registro ya no se queda sin memoria en el Shelly (Editar → Termostato → Update script).</li>'),
 ('<li>🔥 27.45: thermostat script not answering? Edit → Thermostat → “Reinstall script”, your Comfort and Eco settings stay.</li>', '<li>🔥 27.45: ¿el script del termostato no responde? Editar → Termostato → «Reinstall script», tus ajustes Confort y Eco se mantienen.</li>'),
 ('<li>👁 27.46: an eye on every password field: tap to show or hide the password.</li>', '<li>👁 27.46: un ojo en cada campo de contraseña: toca para mostrarla u ocultarla.</li>'),
+('<li>🔑 27.47: a Shelly with a password is now as quick and steady as one without (the login goes along straight away). PC version 1.8 too.</li>', '<li>🔑 27.47: un Shelly con contraseña ahora va tan rápido y estable como uno sin ella (el inicio de sesión va de inmediato). También la versión PC 1.8.</li>'),
 ]
 
 

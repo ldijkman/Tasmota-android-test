@@ -786,6 +786,7 @@ T = [
 ('<li>🔥 27.44: thermostat script 7: its log page no longer runs out of memory on the Shelly (Edit → Thermostat → Update script).</li>', '<li>🔥 27.44: skrypt termostatu 7: strona logu nie wyczerpuje już pamięci Shelly (Edycja → Termostat → Update script).</li>'),
 ('<li>🔥 27.45: thermostat script not answering? Edit → Thermostat → “Reinstall script”, your Comfort and Eco settings stay.</li>', '<li>🔥 27.45: skrypt termostatu nie odpowiada? Edycja → Termostat → „Reinstall script”, ustawienia Komfort i Eko zostają.</li>'),
 ('<li>👁 27.46: an eye on every password field: tap to show or hide the password.</li>', '<li>👁 27.46: oko przy każdym polu hasła: dotknij, aby pokazać lub ukryć hasło.</li>'),
+('<li>🔑 27.47: a Shelly with a password is now as quick and steady as one without (the login goes along straight away). PC version 1.8 too.</li>', '<li>🔑 27.47: Shelly z hasłem działa teraz tak szybko i stabilnie jak bez hasła (logowanie idzie od razu). Także wersja PC 1.8.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

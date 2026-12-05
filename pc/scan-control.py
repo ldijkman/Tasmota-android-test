@@ -28,7 +28,7 @@ import struct, urllib.parse, zlib
 import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.7'
+VERSION = '1.8'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -211,7 +211,7 @@ def allowed(url):
 AUTH = {}   # host -> device password ('*' = default), from the app (Tasmota.setAuth); only in memory
 
 
-def auth_header(challenge, method, url, pw, user='admin'):
+def auth_header(challenge, method, url, pw, user='admin', ncnum=1):
     """The answer to a switch's login question: Digest (Shelly Gen2+, SHA-256 or MD5) or Basic (Shelly Gen1)."""
     ch = (challenge or '').strip()
     if ch[:5].lower() == 'basic':
@@ -227,7 +227,7 @@ def auth_header(challenge, method, url, pw, user='admin'):
     ha1, ha2 = H('%s:%s:%s' % (user, realm, pw)), H('%s:%s' % (method, uri))
     h = 'Digest username="%s", realm="%s", nonce="%s", uri="%s", algorithm=%s' % (user, realm, nonce, uri, alg)
     if 'auth' in (p.get('qop') or '').lower():
-        cn, nc = secrets.token_hex(8), '00000001'
+        cn, nc = secrets.token_hex(8), '%08x' % max(1, ncnum)
         h += ', qop=auth, nc=%s, cnonce="%s", response="%s"' % (nc, cn, H('%s:%s:%s:%s:auth:%s' % (ha1, nonce, nc, cn, ha2)))
     else:
         h += ', response="%s"' % H('%s:%s:%s' % (ha1, nonce, ha2))
@@ -235,10 +235,26 @@ def auth_header(challenge, method, url, pw, user='admin'):
     return h
 
 
-def http(url, body=None, connect=4.0, read=6.0, _auth=None):
+CHAL = {}   # host -> [last login question, nc]: the next request sends the password straight away (1 request, not 2)
+CHAL_LOCK = threading.Lock()
+
+
+def _next_auth(host, method, url, pw):
+    with CHAL_LOCK:
+        c = CHAL.get(host)
+        if not c: return None
+        c[1] += 1
+        return auth_header(c[0], method, url, pw, ncnum=c[1])
+
+
+def http(url, body=None, connect=4.0, read=6.0, _auth=None, _retry=True):
     """Returns (status, text). Errors are raised, like the Android app reports them.
-    A Shelly with a device password asks to log in (401): then once more with the password."""
+    A Shelly with a device password asks to log in (401): the password goes along (again)."""
     data = None if body is None else body.encode('utf-8')
+    method = 'GET' if data is None else 'POST'
+    host = urllib.parse.urlsplit(url).hostname or ''
+    pw = AUTH.get(host) or AUTH.get('*')
+    if _auth is None and pw: _auth = _next_auth(host, method, url, pw)
     hdr = {'User-Agent': UA, **({'Content-Type': 'application/json'} if data else {})}
     if _auth: hdr['Authorization'] = _auth
     req = urllib.request.Request(url, data=data, headers=hdr)
@@ -247,11 +263,11 @@ def http(url, body=None, connect=4.0, read=6.0, _auth=None):
             return r.status, r.read().decode('utf-8', 'replace')
     except urllib.error.HTTPError as e:
         txt = e.read().decode('utf-8', 'replace')
-        if e.code == 401 and not _auth:
-            host = urllib.parse.urlsplit(url).hostname or ''
-            pw = AUTH.get(host) or AUTH.get('*')
-            a = pw and auth_header(e.headers.get('WWW-Authenticate'), 'GET' if data is None else 'POST', url, pw)
-            if a: return http(url, body, connect, read, a)
+        ch = e.headers.get('WWW-Authenticate')
+        if e.code == 401 and pw and ch and _retry:
+            with CHAL_LOCK: CHAL[host] = [ch, 1]
+            a = auth_header(ch, method, url, pw, ncnum=1)
+            if a: return http(url, body, connect, read, a, _retry=False)
         return e.code, txt
 
 

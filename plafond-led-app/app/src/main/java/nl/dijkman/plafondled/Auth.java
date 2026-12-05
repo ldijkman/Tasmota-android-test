@@ -62,12 +62,25 @@ final class Auth {
         try { return new URL(url).getHost(); } catch (Exception e) { return ""; }
     }
 
-    /** GET (body == null) or POST with JSON. Returns {status code, text}. Logs in once if the switch asks for it. */
+    // the last login question per switch: the next request sends the password straight away
+    // (one request instead of two; a Shelly can only handle a few connections at once)
+    private static final Map<String, String> CHAL = new HashMap<>();
+    private static final Map<String, Integer> NC = new HashMap<>();
+
+    private static synchronized int nextNc(String host) { int n = NC.containsKey(host) ? NC.get(host) + 1 : 1; NC.put(host, n); return n; }
+    private static synchronized void remember(String host, String ch) { CHAL.put(host, ch); NC.put(host, 0); }
+    private static synchronized String challengeOf(String host) { return CHAL.get(host); }
+
+    /** GET (body == null) or POST with JSON. Returns {status code, text}. Logs in when the switch asks for it. */
     static String[] request(String url, String body, int connectMs, int readMs, String pw) throws Exception {
+        String host = hostOf(url), method = body == null ? "GET" : "POST";
+        boolean hasPw = pw != null && !pw.isEmpty();
+        String known = hasPw ? challengeOf(host) : null;
         String[] first = new String[3];
-        String[] r = once(url, body, connectMs, readMs, null, first);
-        if (!"401".equals(r[0]) || pw == null || pw.isEmpty() || first[2] == null) return r;
-        String hdr = authHeader(first[2], body == null ? "GET" : "POST", url, pw);
+        String[] r = once(url, body, connectMs, readMs, known == null ? null : authHeader(known, method, url, pw, nextNc(host)), first);
+        if (!"401".equals(r[0]) || !hasPw || first[2] == null) return r;
+        remember(host, first[2]);   // new (or expired) login question: answer it once
+        String hdr = authHeader(first[2], method, url, pw, nextNc(host));
         if (hdr == null) return r;
         return once(url, body, connectMs, readMs, hdr, null);
     }
@@ -100,7 +113,7 @@ final class Auth {
     }
 
     /** The answer to the login question: Digest (Shelly Gen2+, SHA-256 or MD5) or Basic (Shelly Gen1). */
-    static String authHeader(String challenge, String method, String url, String pw) {
+    static String authHeader(String challenge, String method, String url, String pw, int ncNum) {
         try {
             String ch = challenge.trim();
             String user = "admin";
@@ -126,7 +139,7 @@ final class Auth {
             if (qop != null && qop.toLowerCase(Locale.ROOT).contains("auth")) {
                 byte[] cb = new byte[8]; new SecureRandom().nextBytes(cb);
                 StringBuilder cn = new StringBuilder(); for (byte x : cb) cn.append(String.format("%02x", x));
-                String nc = "00000001";
+                String nc = String.format(Locale.ROOT, "%08x", Math.max(1, ncNum));
                 resp = hash(h, ha1 + ":" + nonce + ":" + nc + ":" + cn + ":auth:" + ha2);
                 sb.append(", qop=auth, nc=").append(nc).append(", cnonce=\"").append(cn).append("\"");
             } else {

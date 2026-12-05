@@ -807,6 +807,7 @@ T = [
 ('<li>🔥 27.44: thermostat script 7: its log page no longer runs out of memory on the Shelly (Edit → Thermostat → Update script).</li>', '<li>🔥 27.44: thermostaatscript 7: de logpagina heeft op de Shelly geen geheugentekort meer (Bewerken → Thermostaat → Update script).</li>'),
 ('<li>🔥 27.45: thermostat script not answering? Edit → Thermostat → “Reinstall script”, your Comfort and Eco settings stay.</li>', '<li>🔥 27.45: thermostaatscript antwoordt niet? Bewerken → Thermostaat → “Reinstall script”, je Comfort- en Eco-instellingen blijven.</li>'),
 ('<li>👁 27.46: an eye on every password field: tap to show or hide the password.</li>', '<li>👁 27.46: een oogje bij elk wachtwoordveld: tik om het wachtwoord te tonen of te verbergen.</li>'),
+('<li>🔑 27.47: a Shelly with a password is now as quick and steady as one without (the login goes along straight away). PC version 1.8 too.</li>', '<li>🔑 27.47: een Shelly met wachtwoord is nu net zo snel en stabiel als een zonder (de login gaat meteen mee). Ook pc-versie 1.8.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
