@@ -5378,13 +5378,13 @@ function adnStartShelly(){
     return;
   }
   adnSet(`<p>Plug in the new or reset Shelly. It starts its own Wi-Fi network called <b>Shelly…</b> or <b>shelly…</b></p>
-    <p class="adn-gen"><b>Works with:</b> Shelly Gen1 (Shelly 1, Plug S, 1PM…) and Gen2, Gen3, Gen4 (Plus, Pro, Mini, Gen3/Gen4 models). <span style="color:#4cc38a;font-weight:700">Tested on a real Shelly 1 Gen3.</span> Other models not yet.</p>
+    <p class="adn-gen"><b>Works with:</b> Shelly Gen1 (Shelly 1, Plug S, 1PM…) and Gen2, Gen3, Gen4 (Plus, Pro, Mini, Gen3/Gen4 models). <span style="color:#4cc38a;font-weight:700">Tested on a real Shelly 1 Gen3 and a Duo Bulb Gen3.</span> Other models not yet.</p>
     ${adnChecks()}
     <div id="adnList"></div>
     <p class="hint">Not in the list? Put the Shelly back in setup mode: usually hold its button about <b>10 seconds</b> (see the Shelly manual). Wait 30 seconds, then search again.</p>
     <button type="button" class="b-tog adn-b" onclick="adnScan()">Search again</button>
     ${window.Tasmota.bleScan ? `<div class="adn-ble"><p class="adn-chk-h">No Shelly Wi-Fi network? Use Bluetooth</p>
-      <p class="hint">Gen2, Gen3 and Gen4 Shellys (also the Gen3 bulbs) can get your Wi-Fi over Bluetooth. Only a new or reset Shelly. Not tested yet: tell me if it works.</p>
+      <p class="hint">Gen2, Gen3 and Gen4 Shellys (also the Gen3 bulbs) can get your Wi-Fi over Bluetooth. Only a new or reset Shelly. <span style="color:#4cc38a;font-weight:700">Tested on a Shelly Duo Bulb Gen3.</span></p>
       <div id="adnBleList"></div>
       <button type="button" class="b-tog adn-b" onclick="adnBleScan()">${ADN_BT}Search with Bluetooth</button></div>` : ''}`);
   adnScan();
