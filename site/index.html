@@ -559,13 +559,12 @@ p.aibox.easy-ai{max-width:420px;margin:0 auto 34px!important;text-align:center;l
 .sh-sub{margin:6px 0 14px;font-size:.85rem;color:var(--muted)}
 @media (max-width:600px){.bt-fact br.wb{display:none}}
 #why[open]{display:flex;flex-direction:column;max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);box-sizing:border-box}#why .why-sc{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px}
-#srch{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:6px;width:min(94vw,520px);padding:7px 8px 7px 12px;background:#121b2e;border:1.5px solid var(--amber);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#srch{position:fixed;left:50%;top:118px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:6px;width:min(94vw,520px);padding:7px 8px 7px 12px;background:#121b2e;border:1.5px solid var(--amber);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 #srch[hidden]{display:none}#srch input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--ink);font:inherit;font-size:1rem;padding:6px 2px}
 #srch .sn{color:var(--muted);font-size:.85rem;white-space:nowrap}#srch button{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#1c2740;color:var(--ink);font-size:.95rem;cursor:pointer}
 mark.sm{background:#ffd54a;color:#111;border-radius:3px;padding:0 1px}mark.sm.cur{background:#ff8a00;box-shadow:0 0 0 3px rgba(255,138,0,.45)}
 #fmList li.fm-srch a{color:var(--amber)}
-body.srch-on #fmenu{display:none}
-#srchBtn{position:fixed;top:117px;right:12px;z-index:55;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--amber);background:rgba(14,21,37,.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--amber);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)}#srchBtn svg{width:22px;height:22px}body.srch-on #srchBtn{display:none}@media (min-width:1560px) and (pointer:fine){#srchBtn{top:24px}}
+#srchBtn{position:fixed;top:117px;right:12px;z-index:55;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--amber);background:rgba(14,21,37,.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--amber);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)}#srchBtn svg{width:22px;height:22px}@media (min-width:1560px) and (pointer:fine){#srchBtn{top:24px}}
 </style>
 <script data-goatcounter="https://tasmota-scan-control.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -2838,7 +2837,14 @@ document.querySelectorAll('.yago').forEach(e => { e.textContent = new Date().get
   document.getElementById('srchDn').onclick = () => go(cur + 1);
   document.getElementById('srchX').onclick = close;
   document.addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')){ e.preventDefault(); openSearch(); } });
-  document.getElementById('srchBtn').addEventListener('click', () => openSearch());
+  document.getElementById('srchBtn').addEventListener('click', () => box.hidden ? openSearch() : close());
+  // vergrootglas links naast de Menu-knop (breedte van "Menu" verschilt per taal)
+  const sb = document.getElementById('srchBtn'), place = () => {
+    const m = document.getElementById('fmBtn'), r = m && m.offsetParent ? m.getBoundingClientRect() : null;
+    if (r && r.width){ sb.style.top = Math.round(r.top + (r.height - 46) / 2) + 'px'; sb.style.right = Math.round(innerWidth - r.left + 8) + 'px'; }
+    else { sb.style.top = ''; sb.style.right = ''; }
+  };
+  place(); addEventListener('resize', place); addEventListener('load', place); setTimeout(place, 800);
   document.querySelectorAll('a[href="#search"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); setTimeout(openSearch, 50); }));
   if (location.hash === '#search') setTimeout(openSearch, 300);
 })();
