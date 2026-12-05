@@ -815,6 +815,7 @@ T = [
     ('<li>🏷️ 27.49: group chips above Scan network. Tap one to show only that group, hold to add more. Each phone remembers its own choice.</li>', '<li>🏷️ 27.49: groepsknoppen boven Netwerk scannen. Tik er een om alleen die groep te tonen, houd vast om er meer toe te voegen. Elke telefoon onthoudt zijn eigen keuze.</li>'),
     ('<li>⟳ 27.49: tap the app title to update all switches right away.</li>', '<li>⟳ 27.49: tik op de app-titel om alle schakelaars meteen bij te werken.</li>'),
     ('<li>👉 27.50: the group chips are one row you swipe sideways, so they never take two lines.</li>', '<li>👉 27.50: de groepsknoppen staan op één rij die je opzij veegt, dus nooit meer twee regels.</li>'),
+    ('<li>✨ 27.51: no more flash of the half-built start screen when the app starts or reloads. The chips have no info line any more.</li>', '<li>✨ 27.51: geen flits meer van het half opgebouwde startscherm als de app start of herlaadt. De knoppen hebben geen uitlegregel meer.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

@@ -1168,6 +1168,7 @@ T = [
     ('<li>🏷️ 27.49: group chips above Scan network. Tap one to show only that group, hold to add more. Each phone remembers its own choice.</li>', '<li>🏷️ 27.49: кнопки груп над «Сканувати мережу». Торкніться, щоб показати лише цю групу, утримуйте, щоб додати ще. Кожен телефон пам’ятає свій вибір.</li>'),
     ('<li>⟳ 27.49: tap the app title to update all switches right away.</li>', '<li>⟳ 27.49: торкніться назви застосунку, щоб одразу оновити всі перемикачі.</li>'),
     ('<li>👉 27.50: the group chips are one row you swipe sideways, so they never take two lines.</li>', '<li>👉 27.50: кнопки груп — один ряд, який гортається вбік, тож ніколи не займають двох рядків.</li>'),
+    ('<li>✨ 27.51: no more flash of the half-built start screen when the app starts or reloads. The chips have no info line any more.</li>', '<li>✨ 27.51: більше немає миготіння недобудованого стартового екрана під час запуску чи перезавантаження. У кнопок більше немає рядка з підказкою.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

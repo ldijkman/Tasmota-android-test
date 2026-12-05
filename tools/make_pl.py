@@ -794,6 +794,7 @@ T = [
     ('<li>🏷️ 27.49: group chips above Scan network. Tap one to show only that group, hold to add more. Each phone remembers its own choice.</li>', '<li>🏷️ 27.49: przyciski grup nad Skanuj sieć. Dotknij, aby pokazać tylko tę grupę, przytrzymaj, aby dodać kolejne. Każdy telefon pamięta swój wybór.</li>'),
     ('<li>⟳ 27.49: tap the app title to update all switches right away.</li>', '<li>⟳ 27.49: dotknij tytułu aplikacji, aby od razu odświeżyć wszystkie przełączniki.</li>'),
     ('<li>👉 27.50: the group chips are one row you swipe sideways, so they never take two lines.</li>', '<li>👉 27.50: przyciski grup to jeden rząd przewijany w bok, więc nigdy nie zajmują dwóch linii.</li>'),
+    ('<li>✨ 27.51: no more flash of the half-built start screen when the app starts or reloads. The chips have no info line any more.</li>', '<li>✨ 27.51: koniec z mignięciem niedokończonego ekranu startowego przy uruchomieniu lub odświeżeniu. Przyciski nie mają już linii z opisem.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

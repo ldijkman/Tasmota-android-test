@@ -793,6 +793,7 @@ T = [
     ('<li>🏷️ 27.49: group chips above Scan network. Tap one to show only that group, hold to add more. Each phone remembers its own choice.</li>', '<li>🏷️ 27.49: botones de grupo encima de Escanear red. Toca uno para ver solo ese grupo, mantén pulsado para añadir más. Cada teléfono recuerda su elección.</li>'),
     ('<li>⟳ 27.49: tap the app title to update all switches right away.</li>', '<li>⟳ 27.49: toca el título de la app para actualizar todos los interruptores al momento.</li>'),
     ('<li>👉 27.50: the group chips are one row you swipe sideways, so they never take two lines.</li>', '<li>👉 27.50: los botones de grupo forman una fila que deslizas de lado, nunca ocupan dos líneas.</li>'),
+    ('<li>✨ 27.51: no more flash of the half-built start screen when the app starts or reloads. The chips have no info line any more.</li>', '<li>✨ 27.51: ya no aparece un destello de la pantalla de inicio a medio cargar al abrir o recargar. Los botones ya no tienen línea de ayuda.</li>'),
 ]
 
 
