@@ -655,7 +655,7 @@ T = [
     ('<li>👉 27.50: the group chips are one row you swipe sideways, so they never take two lines.</li>', '<li>👉 27.50 : les puces de groupes tiennent sur une ligne que l’on fait glisser, jamais deux lignes.</li>'),
     ('<li>✨ 27.51: no more flash of the half-built start screen when the app starts or reloads. The chips have no info line any more.</li>', '<li>✨ 27.51 : plus de flash de l’écran de départ à moitié construit au démarrage ou au rechargement. Les puces n’ont plus de ligne d’info.</li>'),
     ('<li>🏷️ 27.52: the group chips are in Tiles too, with the same choice as the device list.</li>', '<li>🏷️ 27.52 : les puces de groupes sont aussi dans Tuiles, avec le même choix que la liste des appareils.</li>'),
-    ('🐣 NewBie? New Shelly plug? Let an AI guide you', '🐣 NewBie ? Nouvelle prise Shelly ? Laissez une IA vous guider'),
+    ('<span class="nbig">🐣</span> NewBie? New Shelly plug? Let an AI guide you', '<span class="nbig">🐣</span> NewBie ? Nouvelle prise Shelly ? Laissez une IA vous guider'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

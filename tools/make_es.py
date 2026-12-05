@@ -795,7 +795,7 @@ T = [
     ('<li>👉 27.50: the group chips are one row you swipe sideways, so they never take two lines.</li>', '<li>👉 27.50: los botones de grupo forman una fila que deslizas de lado, nunca ocupan dos líneas.</li>'),
     ('<li>✨ 27.51: no more flash of the half-built start screen when the app starts or reloads. The chips have no info line any more.</li>', '<li>✨ 27.51: ya no aparece un destello de la pantalla de inicio a medio cargar al abrir o recargar. Los botones ya no tienen línea de ayuda.</li>'),
     ('<li>🏷️ 27.52: the group chips are in Tiles too, with the same choice as the device list.</li>', '<li>🏷️ 27.52: los botones de grupo también están en Mosaicos, con la misma elección que la lista de dispositivos.</li>'),
-    ('🐣 NewBie? New Shelly plug? Let an AI guide you', '🐣 ¿NewBie? ¿Enchufe Shelly nuevo? Deja que una IA te guíe'),
+    ('<span class="nbig">🐣</span> NewBie? New Shelly plug? Let an AI guide you', '<span class="nbig">🐣</span> ¿NewBie? ¿Enchufe Shelly nuevo? Deja que una IA te guíe'),
 ]
 
 

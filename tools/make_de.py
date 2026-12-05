@@ -654,7 +654,7 @@ T = [
     ('<li>👉 27.50: the group chips are one row you swipe sideways, so they never take two lines.</li>', '<li>👉 27.50: Die Gruppen-Chips sind eine Reihe zum seitlichen Wischen, also nie mehr zwei Zeilen.</li>'),
     ('<li>✨ 27.51: no more flash of the half-built start screen when the app starts or reloads. The chips have no info line any more.</li>', '<li>✨ 27.51: kein Aufblitzen des halb aufgebauten Startbildschirms mehr beim Start oder Neuladen. Die Chips haben keine Infozeile mehr.</li>'),
     ('<li>🏷️ 27.52: the group chips are in Tiles too, with the same choice as the device list.</li>', '<li>🏷️ 27.52: Die Gruppen-Chips gibt es jetzt auch in Kacheln, mit derselben Auswahl wie die Geräteliste.</li>'),
-    ('🐣 NewBie? New Shelly plug? Let an AI guide you', '🐣 NewBie? Neuer Shelly-Stecker? Lass dich von einer KI führen'),
+    ('<span class="nbig">🐣</span> NewBie? New Shelly plug? Let an AI guide you', '<span class="nbig">🐣</span> NewBie? Neuer Shelly-Stecker? Lass dich von einer KI führen'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
