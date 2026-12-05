@@ -661,6 +661,8 @@ T = [
     ('(This hobby project started on 9 October 2026 with the first APK release.)', '(Dieses Hobbyprojekt begann am 9. Oktober 2026 mit dem ersten APK-Release.)'),
     ('<li>⚡ 27.54: Shelly plugs and PM relays show their energy too: watts and kWh today on the card, tap for the energy page.</li>', '<li>⚡ 27.54: Shelly-Stecker und PM-Relais zeigen jetzt auch ihren Verbrauch: Watt und kWh heute auf der Karte, antippen für die Energieseite.</li>'),
     ('<li>🔵 27.55: Add new Shelly over Bluetooth, for Shellys that don’t open their own Wi-Fi network (like the Gen3 bulbs). Tested on a Shelly Duo Bulb E27 Gen3.</li>', '<li>🔵 27.55: Neuen Shelly per Bluetooth hinzufügen, für Shellys ohne eigenes WLAN-Netz (wie die Gen3-Lampen). Getestet mit einer Shelly Duo Bulb E27 Gen3.</li>'),
+    ('<b>Fun fact:</b><br>The name Bluetooth comes from King Harald "Bluetooth" Gormsson,<br>a Danish king said to have had a dead blue-grey tooth. 🦷💙', '<b>Fun Fact:</b><br>Der Name Bluetooth stammt von König Harald „Blauzahn“ Gormsson,<br>einem dänischen König, der einen toten blaugrauen Zahn gehabt haben soll. 🦷💙'),
+    ('alt="A yellow smiley with a big grin and bright blue teeth"', 'alt="Ein gelber Smiley mit breitem Grinsen und knallblauen Zähnen"'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

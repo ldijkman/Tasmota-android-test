@@ -1173,6 +1173,8 @@ T = [
     ('(This hobby project started on 9 October 2026 with the first APK release.)', '(Цей хобі-проєкт почався 9 жовтня 2026 року з першого випуску APK.)'),
     ('<li>⚡ 27.54: Shelly plugs and PM relays show their energy too: watts and kWh today on the card, tap for the energy page.</li>', '<li>⚡ 27.54: розетки Shelly та реле PM теж показують споживання: вати й кВт·год за сьогодні на картці, торкніться для сторінки енергії.</li>'),
     ('<li>🔵 27.55: Add new Shelly over Bluetooth, for Shellys that don’t open their own Wi-Fi network (like the Gen3 bulbs). Tested on a Shelly Duo Bulb E27 Gen3.</li>', '<li>🔵 27.55: додавання нового Shelly через Bluetooth, для Shelly без власної мережі Wi-Fi (як лампи Gen3). Перевірено на Shelly Duo Bulb E27 Gen3.</li>'),
+    ('<b>Fun fact:</b><br>The name Bluetooth comes from King Harald "Bluetooth" Gormsson,<br>a Danish king said to have had a dead blue-grey tooth. 🦷💙', '<b>Цікавий факт:</b><br>Назва Bluetooth походить від короля Гаральда «Синьозубого» Гормссона,<br>данського короля, у якого, кажуть, був мертвий синьо-сірий зуб. 🦷💙'),
+    ('alt="A yellow smiley with a big grin and bright blue teeth"', 'alt="Жовтий смайлик із широкою усмішкою та яскраво-синіми зубами"'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

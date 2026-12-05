@@ -801,6 +801,8 @@ T = [
     ('(This hobby project started on 9 October 2026 with the first APK release.)', '(Este proyecto de afición empezó el 9 de octubre de 2026 con la primera versión del APK.)'),
     ('<li>⚡ 27.54: Shelly plugs and PM relays show their energy too: watts and kWh today on the card, tap for the energy page.</li>', '<li>⚡ 27.54: los enchufes Shelly y relés PM también muestran su consumo: vatios y kWh de hoy en la tarjeta, toca para la página de energía.</li>'),
     ('<li>🔵 27.55: Add new Shelly over Bluetooth, for Shellys that don’t open their own Wi-Fi network (like the Gen3 bulbs). Tested on a Shelly Duo Bulb E27 Gen3.</li>', '<li>🔵 27.55: añadir un Shelly nuevo por Bluetooth, para los Shelly que no abren su propia red Wi-Fi (como las bombillas Gen3). Probado en una Shelly Duo Bulb E27 Gen3.</li>'),
+    ('<b>Fun fact:</b><br>The name Bluetooth comes from King Harald "Bluetooth" Gormsson,<br>a Danish king said to have had a dead blue-grey tooth. 🦷💙', '<b>Dato curioso:</b><br>El nombre Bluetooth viene del rey Harald «Diente Azul» Gormsson,<br>un rey danés que, según dicen, tenía un diente muerto gris azulado. 🦷💙'),
+    ('alt="A yellow smiley with a big grin and bright blue teeth"', 'alt="Un smiley amarillo con una gran sonrisa y dientes azul brillante"'),
 ]
 
 

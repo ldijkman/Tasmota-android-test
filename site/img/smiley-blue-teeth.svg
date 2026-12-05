@@ -1,0 +1,15 @@
+<svg viewBox="0 0 680 420" role="img" xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest"><title>Smiley with blue teeth</title><desc>A yellow smiley with a big wide grin showing a row of bright blue teeth.</desc>
+<circle cx="340" cy="210" r="175" fill="#FFC83D" stroke="#E0A100" stroke-width="6"/>
+<ellipse cx="275" cy="150" rx="20" ry="30" fill="#3A2A12"/><ellipse cx="405" cy="150" rx="20" ry="30" fill="#3A2A12"/>
+<circle cx="282" cy="139" r="7" fill="#FFFFFF"/><circle cx="412" cy="139" r="7" fill="#FFFFFF"/>
+<path d="M240 105 Q275 85 305 102" fill="none" stroke="#3A2A12" stroke-width="7" stroke-linecap="round"/><path d="M375 102 Q405 85 440 105" fill="none" stroke="#3A2A12" stroke-width="7" stroke-linecap="round"/>
+<ellipse cx="215" cy="230" rx="26" ry="15" fill="#F28B6B" opacity="0.6"/><ellipse cx="465" cy="230" rx="26" ry="15" fill="#F28B6B" opacity="0.6"/>
+<path d="M210 235 Q340 385 470 235 Z" fill="#5A1E12" stroke="#3A2A12" stroke-width="6" stroke-linejoin="round"/>
+<g fill="#2F7DEB" stroke="#1450A8" stroke-width="3">
+<path d="M222 240 L254 240 L254 266 Q238 272 228 258 Z"/>
+<rect x="257" y="240" width="38" height="38" rx="6"/><rect x="299" y="240" width="40" height="42" rx="6"/><rect x="342" y="240" width="40" height="42" rx="6"/><rect x="386" y="240" width="38" height="38" rx="6"/>
+<path d="M427 240 L458 240 L452 258 Q442 272 427 266 Z"/>
+</g>
+<g fill="#7FB8FF"><rect x="265" y="246" width="8" height="18" rx="4"/><rect x="307" y="246" width="8" height="20" rx="4"/><rect x="350" y="246" width="8" height="20" rx="4"/><rect x="394" y="246" width="8" height="18" rx="4"/></g>
+<path d="M290 325 Q340 345 390 325 Q340 312 290 325" fill="#F2667A"/>
+</svg>

@@ -662,6 +662,8 @@ T = [
     ('(This hobby project started on 9 October 2026 with the first APK release.)', '(Ce projet de loisir a commencé le 9 octobre 2026 avec la première version APK.)'),
     ('<li>⚡ 27.54: Shelly plugs and PM relays show their energy too: watts and kWh today on the card, tap for the energy page.</li>', '<li>⚡ 27.54 : les prises Shelly et relais PM affichent aussi leur consommation : watts et kWh du jour sur la carte, touchez pour la page énergie.</li>'),
     ('<li>🔵 27.55: Add new Shelly over Bluetooth, for Shellys that don’t open their own Wi-Fi network (like the Gen3 bulbs). Tested on a Shelly Duo Bulb E27 Gen3.</li>', '<li>🔵 27.55 : ajouter un nouveau Shelly par Bluetooth, pour les Shelly qui n’ouvrent pas leur propre réseau Wi-Fi (comme les ampoules Gen3). Testé sur une Shelly Duo Bulb E27 Gen3.</li>'),
+    ('<b>Fun fact:</b><br>The name Bluetooth comes from King Harald "Bluetooth" Gormsson,<br>a Danish king said to have had a dead blue-grey tooth. 🦷💙', '<b>Anecdote :</b><br>Le nom Bluetooth vient du roi Harald « à la dent bleue » Gormsson,<br>un roi danois qui aurait eu une dent morte gris-bleu. 🦷💙'),
+    ('alt="A yellow smiley with a big grin and bright blue teeth"', 'alt="Un smiley jaune au large sourire avec des dents bleu vif"'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
