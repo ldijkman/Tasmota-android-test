@@ -420,7 +420,7 @@ T = [
 ('Wiring drawing: toilet fan on a Shelly 1 Gen3 at 230 V AC, fan on O, push button on SW', 'Schemat: wentylator w toalecie na Shelly 1 Gen3 przy 230 V AC, wentylator na O, przycisk na SW'),
 ('Shelly 1 Gen3: tested', 'Shelly 1 Gen3: przetestowany'),
 ('Shelly 1PM Gen3 and Gen4: on their way', 'Shelly 1PM Gen3 i Gen4: w drodze'),
-('Shelly bulbs: the Duo Gen3 is tested, set up over Bluetooth 🔵', 'Żarówki Shelly: Duo Gen3 przetestowana, konfiguracja przez Bluetooth 🔵'),
+('Shelly bulbs: the Duo Gen3 is tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">', 'Żarówki Shelly: Duo Gen3 przetestowana, konfiguracja przez Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
 ('Relay with power metering.', 'Przekaźnik z pomiarem energii.'),
 ('The newest generation.', 'Najnowsza generacja.'),
 ('>Obsessed: wasted time on time setting</a>', '>Obsesja: czas stracony na ustawianiu czasu</a>'),
