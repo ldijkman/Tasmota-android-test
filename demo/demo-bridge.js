@@ -468,7 +468,8 @@
       '<a href="#" onclick="event.preventDefault();document.getElementById(\'dmPan\').hidden=true;demoWhy()">💜 Why free?</a>' +
       '<a href="https://m.facebook.com/luberth.dijkman/" target="_blank" rel="noopener"><img src="../img/facebook.png" alt="Facebook" width="20" height="20" style="vertical-align:-4px;margin-right:8px;border-radius:50%">Lubèrth</a>' +
       '<a href="https://youtube.com/@luberthdijkman" target="_blank" rel="noopener"><img src="../img/youtube.png" alt="" width="20" height="20" style="vertical-align:-4px;margin-right:8px">YouTube</a>' +
-      '<a href="https://t.me/Tasmota_Shelly" target="_blank" rel="noopener"><img src="../img/telegram-group.png" alt="" width="20" height="20" style="vertical-align:-4px;margin-right:8px">Telegram t.me/Tasmota_Shelly</a></nav>');
+      '<a href="https://t.me/Tasmota_Shelly" target="_blank" rel="noopener"><img src="../img/telegram-group.png" alt="" width="20" height="20" style="vertical-align:-4px;margin-right:8px">Telegram t.me/Tasmota_Shelly</a>' +
+      '<a href="https://t.me/Shelly_DE" target="_blank" rel="noopener"><img src="../img/telegram-shelly-de.png" alt="" width="20" height="20" style="vertical-align:-4px;margin-right:8px;border-radius:50%">Telegram t.me/Shelly_DE</a></nav>');
     { const b = document.getElementById('dmBtn'), pn = document.getElementById('dmPan');
       b.onclick = e => { e.stopPropagation(); pn.hidden = !pn.hidden; b.setAttribute('aria-expanded', String(!pn.hidden)); };
       document.addEventListener('click', e => { if (!pn.hidden && !pn.contains(e.target)){ pn.hidden = true; b.setAttribute('aria-expanded', 'false'); } });
