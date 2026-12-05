@@ -811,6 +811,8 @@ T = [
     ('<li>⟳ 27.57: Edit → “Restart this device”, for Shelly and Tasmota. Settings, schedules and scripts stay.</li>', '<li>⟳ 27.57: Editar → «Restart this device», para Shelly y Tasmota. Ajustes, horarios y scripts se mantienen.</li>'),
     ('aria-label="Search this page" title="Search this page (/)"', 'aria-label="Buscar en esta página" title="Buscar en esta página (/)"'),
     ('placeholder="Search this page…" aria-label="Search this page"', 'placeholder="Buscar en esta página…" aria-label="Buscar en esta página"'),
+    ('<h4>Why safe?</h4>', '<h4>¿Por qué segura?</h4>'),
+    ('I use this app in my own home too, so I do my best to keep it safe, for me and for you. The code is open on GitHub, and every security tip gets fixed.', 'Uso esta app en mi propia casa también, así que hago lo posible por mantenerla segura, para mí y para ti. El código está abierto en GitHub y cada consejo de seguridad se corrige.'),
 ]
 
 

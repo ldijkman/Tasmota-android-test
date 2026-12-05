@@ -812,6 +812,8 @@ T = [
     ('<li>⟳ 27.57: Edit → “Restart this device”, for Shelly and Tasmota. Settings, schedules and scripts stay.</li>', '<li>⟳ 27.57: Edycja → „Restart this device”, dla Shelly i Tasmoty. Ustawienia, harmonogramy i skrypty zostają.</li>'),
     ('aria-label="Search this page" title="Search this page (/)"', 'aria-label="Szukaj na tej stronie" title="Szukaj na tej stronie (/)"'),
     ('placeholder="Search this page…" aria-label="Search this page"', 'placeholder="Szukaj na tej stronie…" aria-label="Szukaj na tej stronie"'),
+    ('<h4>Why safe?</h4>', '<h4>Dlaczego bezpieczna?</h4>'),
+    ('I use this app in my own home too, so I do my best to keep it safe, for me and for you. The code is open on GitHub, and every security tip gets fixed.', 'Sam używam tej aplikacji w domu, więc robię, co mogę, żeby była bezpieczna, dla mnie i dla ciebie. Kod jest otwarty na GitHubie, a każda wskazówka dotycząca bezpieczeństwa jest wdrażana.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

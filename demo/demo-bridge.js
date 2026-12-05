@@ -586,6 +586,7 @@
         '<h4 style="margin:12px 0 2px">Why no tracking?</h4><p style="margin:0">The app talks to your own switches on your own Wi-Fi. No analytics: nothing about you or your home is sent anywhere. It only goes online to check GitHub for a new version, and for icon search if you use it.</p>' +
         '<h4 style="margin:12px 0 2px">Why no account?</h4><p style="margin:0">There is no server to log in to. Your switches, your phone, your home.</p>' +
         '<h4 style="margin:12px 0 2px">Why no ads?</h4><p style="margin:0">Ads bring tracking and clutter. The app stays small and quiet.</p>' +
+        '<h4 style="margin:12px 0 2px">Why safe?</h4><p style="margin:0">I use this app in my own home too, so I do my best to keep it safe, for me and for you. The code is open on GitHub, and every security tip gets fixed. 🔒 <a href="https://ldijkman.github.io/Tasmota-android-test/safety.html" target="_blank" rel="noopener">App safety</a></p>' +
         '<p style="margin:16px 0 4px;text-align:center">Like the app? <a href="https://paypal.me/ldijkman" target="_blank" rel="noopener" style="color:#f0a630;font-weight:700">☕ I like coffee</a><br><small style="opacity:.7">Never required, always appreciated.</small></p>' +
         '<p style="margin:10px 0 4px;text-align:center"><a href="https://youtu.be/AmGVAu9lk6I" target="_blank" rel="noopener" style="color:#b48cff">Money didn’t matter yesterday</a></p>' +
         '<p style="margin:10px 0 0;text-align:right;font-style:italic">Lubèrth</p>';

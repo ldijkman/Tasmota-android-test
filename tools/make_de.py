@@ -671,6 +671,8 @@ T = [
     ('<li>⟳ 27.57: Edit → “Restart this device”, for Shelly and Tasmota. Settings, schedules and scripts stay.</li>', '<li>⟳ 27.57: Bearbeiten → „Restart this device“, für Shelly und Tasmota. Einstellungen, Zeitpläne und Skripte bleiben.</li>'),
     ('aria-label="Search this page" title="Search this page (/)"', 'aria-label="Diese Seite durchsuchen" title="Diese Seite durchsuchen (/)"'),
     ('placeholder="Search this page…" aria-label="Search this page"', 'placeholder="Diese Seite durchsuchen…" aria-label="Diese Seite durchsuchen"'),
+    ('<h4>Why safe?</h4>', '<h4>Warum sicher?</h4>'),
+    ('I use this app in my own home too, so I do my best to keep it safe, for me and for you. The code is open on GitHub, and every security tip gets fixed.', 'Ich nutze diese App auch in meinem eigenen Zuhause, also gebe ich mein Bestes, sie sicher zu halten, für mich und für dich. Der Code ist offen auf GitHub, und jeder Sicherheitstipp wird umgesetzt.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
