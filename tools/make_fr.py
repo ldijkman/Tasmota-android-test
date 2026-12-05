@@ -644,6 +644,7 @@ T = [
 ('<li>🔑 27.43: Edit a Shelly → “Set the password on the Shelly” opens its own page (Settings → Authentication).</li>', '<li>🔑 27.43 : Modifier un Shelly → « Set the password on the Shelly » ouvre sa propre page (Settings → Authentication).</li>'),
 ('<li>🔥 27.44: thermostat script 7: its log page no longer runs out of memory on the Shelly (Edit → Thermostat → Update script).</li>', '<li>🔥 27.44 : script thermostat 7 : sa page de journal ne manque plus de mémoire sur le Shelly (Modifier → Thermostat → Update script).</li>'),
 ('<li>🔥 27.45: thermostat script not answering? Edit → Thermostat → “Reinstall script”, your Comfort and Eco settings stay.</li>', '<li>🔥 27.45 : le script du thermostat ne répond pas ? Modifier → Thermostat → « Reinstall script », vos réglages Confort et Éco restent.</li>'),
+('<li>👁 27.46: an eye on every password field: tap to show or hide the password.</li>', '<li>👁 27.46 : un œil sur chaque champ de mot de passe : touchez pour l’afficher ou le masquer.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

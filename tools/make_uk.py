@@ -1159,6 +1159,7 @@ T = [
 ('<li>🔑 27.43: Edit a Shelly → “Set the password on the Shelly” opens its own page (Settings → Authentication).</li>', '<li>🔑 27.43: Редагування Shelly → «Set the password on the Shelly» відкриває його власну сторінку (Settings → Authentication).</li>'),
 ('<li>🔥 27.44: thermostat script 7: its log page no longer runs out of memory on the Shelly (Edit → Thermostat → Update script).</li>', '<li>🔥 27.44: скрипт термостата 7: сторінка журналу більше не вичерпує пам’ять Shelly (Редагування → Термостат → Update script).</li>'),
 ('<li>🔥 27.45: thermostat script not answering? Edit → Thermostat → “Reinstall script”, your Comfort and Eco settings stay.</li>', '<li>🔥 27.45: скрипт термостата не відповідає? Редагування → Термостат → «Reinstall script», ваші налаштування Комфорт і Еко зберігаються.</li>'),
+('<li>👁 27.46: an eye on every password field: tap to show or hide the password.</li>', '<li>👁 27.46: око біля кожного поля пароля: торкніться, щоб показати чи сховати пароль.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
