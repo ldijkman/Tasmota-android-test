@@ -559,6 +559,12 @@ p.aibox.easy-ai{max-width:420px;margin:0 auto 34px!important;text-align:center;l
 .sh-sub{margin:6px 0 14px;font-size:.85rem;color:var(--muted)}
 @media (max-width:600px){.bt-fact br.wb{display:none}}
 #why[open]{display:flex;flex-direction:column;max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);box-sizing:border-box}#why .why-sc{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px}
+#srch{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:6px;width:min(94vw,520px);padding:7px 8px 7px 12px;background:#121b2e;border:1.5px solid var(--amber);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#srch[hidden]{display:none}#srch input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--ink);font:inherit;font-size:1rem;padding:6px 2px}
+#srch .sn{color:var(--muted);font-size:.85rem;white-space:nowrap}#srch button{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#1c2740;color:var(--ink);font-size:.95rem;cursor:pointer}
+mark.sm{background:#ffd54a;color:#111;border-radius:3px;padding:0 1px}mark.sm.cur{background:#ff8a00;box-shadow:0 0 0 3px rgba(255,138,0,.45)}
+#fmList li.fm-srch a{color:var(--amber)}
+body.srch-on #fmenu{display:none}
 </style>
 <script data-goatcounter="https://tasmota-scan-control.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -1908,7 +1914,7 @@ sudo systemctl enable --now scan-control" data-msg="✓ Copied. Paste it in the 
   <h3 id="wchg-h">Latest website changes</h3>
   <div class="chg-body">
   <h4>5 December</h4>
-  <ul><li>🏷️ House server / PC: the group chips in Tiles too.</li><li>💜 Why free? scrolls when it is longer than the screen.</li><li>💜 Bottom of the page: a “Computer Blue” link under OverKill, plays in the same video player.</li><li>⟳ App 27.57: restart button in Edit.</li><li>💧 Under the Otronic DHT22: the card of a Shelly 1PM Gen4 + Add-on + DHT22 (temperature and humidity).</li><li>🐷 Why free?: “I smashed my piggy bank and bought a 💩 load of Shelly devices for testing.”</li><li>🇳🇱 Bluetooth fun fact: the Dutch inventor Jaap Haartsen (Ericsson, 1994), his patent and the Hall of Fame.</li><li>💡 Under the Shelly bulbs: “(Wi-Fi provisioning for Tasmota, device inclusion for Shelly)”.</li><li>💜 Why free?: “A gazillion questions to Claude made it what it is now.”</li><li>🦷 Latest app changes: the blue-teeth smiley instead of the blue ball at 27.55.</li><li>✅ Shelly 1PM Gen4 tested, set up over Bluetooth (no longer “on their way”).</li><li>🎨 App 27.56: icon in the light colour.</li><li>🦷 The blue-teeth smiley also replaces the 🔵 after “set up over Bluetooth”.</li><li>🦷 Fun fact under the Shelly bulbs: where the name Bluetooth comes from, with a blue-teeth smiley.</li><li>✅ Shelly Plug M Gen3 tested, with energy (no longer “on their way”).</li><li>✅ Shelly Duo Bulb Gen3 tested, set up over Bluetooth with the app (no longer “on their way”).</li><li><img class="btemo" src="img/smiley-blue-teeth.svg" alt="" width="20" height="20"> App 27.55: Add new Shelly over Bluetooth.</li><li>⚡ App 27.54: energy for Shelly plugs; FAQ updated.</li><li>🇷🇺 The website in Russian: tap <b>RU</b> at the top (<a href="/Tasmota-android-test/ru/">Русский</a>).</li><li>💜 Why free? now starts with: this hobby project started on 9 October 2026 with the first APK release.</li><li>🔔 Corrected: the thermostat beep also works on the PC version and the house server (while the page is open).</li><li>✨ App 27.53: warm white string lights and Xmas tree icons.</li><li>🔠 Smaller main title at the top.</li><li>🐣 AI guide box now starts with "NewBie?".</li><li>🤖 Under the plug photo: "New Shelly plug? Let an AI guide you" with a beginner guide (<a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/shelly-plug-setup.md" target="_blank" rel="noopener">shelly-plug-setup.md</a>).</li><li>✈️ New in all menus: the German Telegram group <a href="https://t.me/Shelly_DE" target="_blank" rel="noopener">t.me/Shelly_DE</a>.</li><li>💻 Live demo Info: a link to the PC version + house server (Linux, Mac, Windows).</li><li>🔌 Under the plug photo: a small orange "Order @ RobbShop".</li><li>🔌 "No IT degree needed": a photo of a Shelly Plug M Gen3 in a wall socket, linked to the shop.</li><li>✨ House server / PC: no flash of the half-built start screen on start or reload.</li><li>👉 House server / PC: the group chips are one row you swipe sideways.</li><li>🎬 <a href="#video-shelly-tasmota-group-chips" onclick="this.closest('dialog').close()">New video</a>: group chips and tap the title to reload.</li><li>🏷️ House server / PC version: group chips above Scan network (All · each group · Not in a group). Tap shows one group, hold adds more. Each phone or browser remembers its own choice, handy for a kitchen tablet.</li><li>⟳ House server / PC version: tap the title "Tasmota &amp; Shelly Scan &amp; Control" to reload the page (handy as a home-screen app without an address bar).</li><li>🎬 <a href="#video-shelly-tasmota-iphone-ipad-tested" onclick="this.closest('dialog').close()">iPhone and iPad video</a>: new part at the end, old phones (Galaxy S3 mini 2012, HTC One mini 2013) through the house server.</li><li>📈 Live chart: refreshes just after each new reading (:02, :12, :22…) and when you come back to the page.</li><li>📲 House server: <a href="#shot-hs-htc-icon" onclick="this.closest('dialog').close()">photo of the app icon on an HTC One mini (2013)</a>.</li></ul>
+  <ul><li>🏷️ House server / PC: the group chips in Tiles too.</li><li>💜 Why free? scrolls when it is longer than the screen.</li><li>💜 Bottom of the page: a “Computer Blue” link under OverKill, plays in the same video player.</li><li>🔍 Search the page: first item in the ☰ menu (or press / on a PC, or open …/#search). Hits are highlighted, ▲ ▼ jumps, folded items open by themselves.</li><li>⟳ App 27.57: restart button in Edit.</li><li>💧 Under the Otronic DHT22: the card of a Shelly 1PM Gen4 + Add-on + DHT22 (temperature and humidity).</li><li>🐷 Why free?: “I smashed my piggy bank and bought a 💩 load of Shelly devices for testing.”</li><li>🇳🇱 Bluetooth fun fact: the Dutch inventor Jaap Haartsen (Ericsson, 1994), his patent and the Hall of Fame.</li><li>💡 Under the Shelly bulbs: “(Wi-Fi provisioning for Tasmota, device inclusion for Shelly)”.</li><li>💜 Why free?: “A gazillion questions to Claude made it what it is now.”</li><li>🦷 Latest app changes: the blue-teeth smiley instead of the blue ball at 27.55.</li><li>✅ Shelly 1PM Gen4 tested, set up over Bluetooth (no longer “on their way”).</li><li>🎨 App 27.56: icon in the light colour.</li><li>🦷 The blue-teeth smiley also replaces the 🔵 after “set up over Bluetooth”.</li><li>🦷 Fun fact under the Shelly bulbs: where the name Bluetooth comes from, with a blue-teeth smiley.</li><li>✅ Shelly Plug M Gen3 tested, with energy (no longer “on their way”).</li><li>✅ Shelly Duo Bulb Gen3 tested, set up over Bluetooth with the app (no longer “on their way”).</li><li><img class="btemo" src="img/smiley-blue-teeth.svg" alt="" width="20" height="20"> App 27.55: Add new Shelly over Bluetooth.</li><li>⚡ App 27.54: energy for Shelly plugs; FAQ updated.</li><li>🇷🇺 The website in Russian: tap <b>RU</b> at the top (<a href="/Tasmota-android-test/ru/">Русский</a>).</li><li>💜 Why free? now starts with: this hobby project started on 9 October 2026 with the first APK release.</li><li>🔔 Corrected: the thermostat beep also works on the PC version and the house server (while the page is open).</li><li>✨ App 27.53: warm white string lights and Xmas tree icons.</li><li>🔠 Smaller main title at the top.</li><li>🐣 AI guide box now starts with "NewBie?".</li><li>🤖 Under the plug photo: "New Shelly plug? Let an AI guide you" with a beginner guide (<a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/shelly-plug-setup.md" target="_blank" rel="noopener">shelly-plug-setup.md</a>).</li><li>✈️ New in all menus: the German Telegram group <a href="https://t.me/Shelly_DE" target="_blank" rel="noopener">t.me/Shelly_DE</a>.</li><li>💻 Live demo Info: a link to the PC version + house server (Linux, Mac, Windows).</li><li>🔌 Under the plug photo: a small orange "Order @ RobbShop".</li><li>🔌 "No IT degree needed": a photo of a Shelly Plug M Gen3 in a wall socket, linked to the shop.</li><li>✨ House server / PC: no flash of the half-built start screen on start or reload.</li><li>👉 House server / PC: the group chips are one row you swipe sideways.</li><li>🎬 <a href="#video-shelly-tasmota-group-chips" onclick="this.closest('dialog').close()">New video</a>: group chips and tap the title to reload.</li><li>🏷️ House server / PC version: group chips above Scan network (All · each group · Not in a group). Tap shows one group, hold adds more. Each phone or browser remembers its own choice, handy for a kitchen tablet.</li><li>⟳ House server / PC version: tap the title "Tasmota &amp; Shelly Scan &amp; Control" to reload the page (handy as a home-screen app without an address bar).</li><li>🎬 <a href="#video-shelly-tasmota-iphone-ipad-tested" onclick="this.closest('dialog').close()">iPhone and iPad video</a>: new part at the end, old phones (Galaxy S3 mini 2012, HTC One mini 2013) through the house server.</li><li>📈 Live chart: refreshes just after each new reading (:02, :12, :22…) and when you come back to the page.</li><li>📲 House server: <a href="#shot-hs-htc-icon" onclick="this.closest('dialog').close()">photo of the app icon on an HTC One mini (2013)</a>.</li></ul>
   <h4>4 December</h4>
   <ul><li>📱 House server: new <a href="#pc-house-server" onclick="this.closest('dialog').close()">Galaxy S3 mini photos</a> (Heating, the temperature wheel, History), now that old browsers open every screen.</li><li>📱 House server: two <a href="#pc-house-server" onclick="this.closest('dialog').close()">photos of an HTC One mini</a> (2013, Android 4) with Heating and History; old browsers now open these screens too.</li><li>📱 House server: two <a href="#pc-house-server" onclick="this.closest('dialog').close()">photos of a Galaxy S3 mini</a> (2012, Android 4) using the app through the house server.</li><li>❓ FAQ: “Samsung blocks the install (Auto Blocker)?”, what to do.</li><li>📰 …/#appchanges opens Latest app changes straight away (for the app menu).</li><li>🎨 Latest app changes: “Die Icons sind geklaut?” Nein 😉</li><li>📲 App 27.40 – 27.47: icon credits; “Latest app changes” in the app menu; Shelly device passwords; thermostat script 7. The Shelly script code box shows version 7.</li><li>⚠️ “App safety” menu item ends with a yellow warning sign that grows and shrinks.</li><li>🔒 “App safety” menu item in amber.</li><li>🔒 App safety page: list of other free scanners (VirusTotal, Hybrid Analysis, MetaDefender, Exodus Privacy).</li><li>🔒 App safety page: “In simple words” part at the bottom, with the overall risk and do’s and don’ts.</li><li>🔒 App safety is now a page on the website (safety.html): outside links open in a new tab.</li><li>🔒 New “App safety” page (safety.md): the security review, the MobSF scan and what each warning means. Menu item in all three menus.</li><li>🔒 App safety page: “Heard in a chat: right or wrong?” table with the facts.</li></ul>
   <h4>3 December</h4>
@@ -2588,6 +2594,7 @@ fetch('https://api.github.com/repos/ldijkman/Tasmota-android-test/releases/tags/
 <div id="fmenu">
   <button id="fmBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="fmList"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="fm-lbl">Menu</span></button>
   <ul id="fmList" hidden>
+    <li class="fm-srch"><a href="#search">🔍 Search</a></li>
     <li><a href="#features">Features</a></li>
     <li class="fm-cmt"><a href="#videos">Videos</a></li>
     <li><a href="#brainstorm">Brainstorm 💡🤯</a></li>
@@ -2789,6 +2796,50 @@ if (location.hash === '#why') setTimeout(() => { const w = document.getElementBy
 
 // fun facts: 'x years ago' counts itself
 document.querySelectorAll('.yago').forEach(e => { e.textContent = new Date().getFullYear() - +e.dataset.y; });
+</script>
+<div id="srch" role="search" hidden><span aria-hidden="true">🔍</span><input type="search" id="srchIn" placeholder="Search this page…" aria-label="Search this page" autocomplete="off"><span class="sn" id="srchN"></span><button type="button" id="srchUp" aria-label="Previous">▲</button><button type="button" id="srchDn" aria-label="Next">▼</button><button type="button" id="srchX" aria-label="Close search">✕</button></div>
+<script>
+// Zoeken op de pagina: alles in de browser, ook in dichtgeklapte nerd-items (die gaan open bij een treffer)
+(() => {
+  const box = document.getElementById('srch'), inp = document.getElementById('srchIn'), nEl = document.getElementById('srchN');
+  let marks = [], cur = -1, t = null;
+  const clear = () => { marks.forEach(m => { const p = m.parentNode; if (p){ p.replaceChild(document.createTextNode(m.textContent), m); p.normalize(); } }); marks = []; cur = -1; };
+  const skip = el => el.closest('script,style,noscript,#srch,#fmenu,dialog,svg,textarea,input,select,button.vcard img');
+  function find(q){
+    clear(); if (q.length < 2){ nEl.textContent = ''; return; }
+    const ql = q.toLowerCase(), w = document.createTreeWalker(document.querySelector('main') || document.body, NodeFilter.SHOW_TEXT,
+      {acceptNode: n => n.nodeValue.toLowerCase().includes(ql) && !skip(n.parentElement) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT});
+    const nodes = []; while (w.nextNode() && nodes.length < 400) nodes.push(w.currentNode);
+    nodes.forEach(n => {
+      let v = n.nodeValue, i, frag = document.createDocumentFragment();
+      while ((i = v.toLowerCase().indexOf(ql)) >= 0){
+        frag.appendChild(document.createTextNode(v.slice(0, i)));
+        const m = document.createElement('mark'); m.className = 'sm'; m.textContent = v.slice(i, i + q.length); frag.appendChild(m); marks.push(m);
+        v = v.slice(i + q.length);
+      }
+      frag.appendChild(document.createTextNode(v)); n.parentNode.replaceChild(frag, n);
+    });
+    go(marks.length ? 0 : -1);
+  }
+  function go(i){
+    if (cur >= 0 && marks[cur]) marks[cur].classList.remove('cur');
+    if (!marks.length){ nEl.textContent = inp.value.trim().length > 1 ? '0' : ''; cur = -1; return; }
+    cur = (i + marks.length) % marks.length; const m = marks[cur]; m.classList.add('cur');
+    for (let d = m.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
+    m.scrollIntoView({block: 'center', behavior: 'smooth'});
+    nEl.textContent = (cur + 1) + ' / ' + marks.length;
+  }
+  window.openSearch = () => { box.hidden = false; document.body.classList.add('srch-on'); inp.focus(); inp.select(); };
+  const close = () => { box.hidden = true; document.body.classList.remove('srch-on'); clear(); nEl.textContent = ''; };
+  inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => find(inp.value.trim()), 250); });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); go(cur + (e.shiftKey ? -1 : 1)); } if (e.key === 'Escape') close(); });
+  document.getElementById('srchUp').onclick = () => go(cur - 1);
+  document.getElementById('srchDn').onclick = () => go(cur + 1);
+  document.getElementById('srchX').onclick = close;
+  document.addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')){ e.preventDefault(); openSearch(); } });
+  document.querySelectorAll('a[href="#search"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); setTimeout(openSearch, 50); }));
+  if (location.hash === '#search') setTimeout(openSearch, 300);
+})();
 </script>
 </body>
 </html>
