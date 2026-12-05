@@ -650,6 +650,8 @@ T = [
 ('📲 Its own app icon on the HTC One mini (2013): Chrome › Add to Home screen.', '📲 Sa propre icône d’appli sur le HTC One mini (2013) : Chrome › Ajouter à l’écran d’accueil.'),
 ('<li>📈 27.48: History refreshes by itself while it is open, just after each new reading and when you come back to the app. Your zoom stays.</li>', '<li>📈 27.48 : History se met à jour toute seule tant qu’elle est ouverte, juste après chaque nouvelle mesure et quand tu reviens dans l’appli. Ton zoom reste.</li>'),
     ('New: show only the groups you want (house server)', 'Nouveau : afficher seulement les groupes voulus (serveur maison)'),
+    ('<li>🏷️ 27.49: group chips above Scan network. Tap one to show only that group, hold to add more. Each phone remembers its own choice.</li>', '<li>🏷️ 27.49 : puces de groupes au-dessus de Scanner le réseau. Touchez-en une pour ne voir que ce groupe, maintenez pour en ajouter. Chaque téléphone retient son propre choix.</li>'),
+    ('<li>⟳ 27.49: tap the app title to update all switches right away.</li>', '<li>⟳ 27.49 : touchez le titre de l’app pour mettre à jour tous les interrupteurs tout de suite.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

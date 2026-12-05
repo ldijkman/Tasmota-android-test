@@ -791,6 +791,8 @@ T = [
 ('📲 Its own app icon on the HTC One mini (2013): Chrome › Add to Home screen.', '📲 Własna ikona aplikacji na HTC One mini (2013): Chrome › Dodaj do ekranu głównego.'),
 ('<li>📈 27.48: History refreshes by itself while it is open, just after each new reading and when you come back to the app. Your zoom stays.</li>', '<li>📈 27.48: History odświeża się sama, gdy jest otwarta, zaraz po każdym nowym pomiarze i po powrocie do aplikacji. Powiększenie zostaje.</li>'),
     ('New: show only the groups you want (house server)', 'Nowość: pokaż tylko wybrane grupy (serwer domowy)'),
+    ('<li>🏷️ 27.49: group chips above Scan network. Tap one to show only that group, hold to add more. Each phone remembers its own choice.</li>', '<li>🏷️ 27.49: przyciski grup nad Skanuj sieć. Dotknij, aby pokazać tylko tę grupę, przytrzymaj, aby dodać kolejne. Każdy telefon pamięta swój wybór.</li>'),
+    ('<li>⟳ 27.49: tap the app title to update all switches right away.</li>', '<li>⟳ 27.49: dotknij tytułu aplikacji, aby od razu odświeżyć wszystkie przełączniki.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

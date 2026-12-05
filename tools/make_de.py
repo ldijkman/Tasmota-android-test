@@ -649,6 +649,8 @@ T = [
 ('📲 Its own app icon on the HTC One mini (2013): Chrome › Add to Home screen.', '📲 Ein eigenes App-Symbol auf dem HTC One mini (2013): Chrome › Zum Startbildschirm hinzufügen.'),
 ('<li>📈 27.48: History refreshes by itself while it is open, just after each new reading and when you come back to the app. Your zoom stays.</li>', '<li>📈 27.48: History aktualisiert sich selbst, solange sie offen ist, kurz nach jedem neuen Messwert und wenn du zur App zurückkehrst. Dein Zoom bleibt.</li>'),
     ('New: show only the groups you want (house server)', 'Neu: nur die Gruppen zeigen, die du willst (Hausserver)'),
+    ('<li>🏷️ 27.49: group chips above Scan network. Tap one to show only that group, hold to add more. Each phone remembers its own choice.</li>', '<li>🏷️ 27.49: Gruppen-Chips über Netzwerk scannen. Antippen zeigt nur diese Gruppe, gedrückt halten fügt weitere hinzu. Jedes Handy merkt sich seine eigene Wahl.</li>'),
+    ('<li>⟳ 27.49: tap the app title to update all switches right away.</li>', '<li>⟳ 27.49: Tippe auf den App-Titel, um alle Schalter sofort zu aktualisieren.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

@@ -894,7 +894,7 @@
 .pwwrap{position:relative;display:block}.pwwrap>input{width:100%;padding-right:46px;box-sizing:border-box}
 .pweye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;color:inherit;opacity:.7;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 .pweye:active{opacity:1}
-.apptitle.reloadable{pointer-events:auto!important;cursor:pointer}.apptitle .rl{font-size:.9em;opacity:.7;margin-left:.15em}
+.apptitle.reloadable{pointer-events:auto!important;cursor:pointer}.apptitle .rl{display:inline-block;font-size:.9em;opacity:.7;margin-left:.15em}.apptitle.spin .rl{animation:rlspin .8s linear infinite;opacity:1;color:#f5a524}@keyframes rlspin{to{transform:rotate(360deg)}}
 .gfrow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.gfrow[hidden]{display:none}
 .gfc{border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:.85em;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .gfc.on{background:#f5a524;border-color:#f5a524;color:#111;font-weight:600}.gfc .n{opacity:.65;margin-left:4px;font-size:.9em}
@@ -1569,14 +1569,14 @@ function devCard(d, cur, grip){
 }
 
 
-// PC version / house server: choose which groups to show (per phone/browser, not shared)
+// Choose which groups to show (per phone/browser; the house server does not share it)
 function isPC(){ try { return !!(window.Tasmota && Tasmota.appInfo && JSON.parse(Tasmota.appInfo()).code === 0); } catch(e){ return false; } }
 function gfGet(){ try { return JSON.parse(localStorage.getItem('tas_gfilter') || '[]'); } catch(e){ return []; } }
 function gfSet(a){ try { localStorage.setItem('tas_gfilter', JSON.stringify(a)); } catch(e){} renderDevs(); }
 function gfShown(groups){ const ok = new Set(groups.map(g => g.id).concat([''])); const a = gfGet().filter(x => ok.has(x)); return a.length ? new Set(a) : null; }
 function gfRender(groups, devs){
   const row = document.getElementById('gfRow'); if (!row) return;
-  if (!isPC() || !groups.length){ row.hidden = true; row.innerHTML = ''; return; }
+  if (!groups.length){ row.hidden = true; row.innerHTML = ''; return; }
   const sel = gfShown(groups), gids = new Set(groups.map(g => g.id));
   const loose = devs.filter(d => !d.group || !gids.has(d.group)).length;
   const chip = (id, name, n) => `<button type="button" class="gfc${sel && sel.has(id) ? ' on' : ''}" data-gf="${esc(id)}">${esc(name)}${n != null ? `<span class="n">${n}</span>` : ''}</button>`;
@@ -1609,7 +1609,7 @@ function renderDevs(){
       <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="9" cy="17" r="2.3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
       Show details &amp; edit buttons</button>
     <button class="tgl${det ? ' on' : ''}" role="switch" aria-checked="${det}" aria-label="Show details and edit buttons" onclick="toggleDetails()"><span></span></button></div>`;
-  gfRender(groups, devs); const gfSel = isPC() && groups.length ? gfShown(groups) : null;
+  gfRender(groups, devs); const gfSel = groups.length ? gfShown(groups) : null;
   const opt = showOpts();
   SHOW_ITEMS.forEach(([k]) => list.classList.toggle('h-' + k, !det && !opt[k]));   // aan = alles, uit = alleen aangevinkt
   groups.forEach(g => {
@@ -6391,12 +6391,17 @@ setInterval(()=>{ if(canRead) send('Power').then(r=>r&&r.POWER&&showPower(r.POWE
     b.classList.toggle('sv-on', [...document.querySelectorAll('.schedview')].some(v => !v.hidden)); };
   sync(); new MutationObserver(sync).observe(document.body, {attributes: true, attributeFilter: ['hidden'], subtree: true}); })();
 
-// PC version / house server (no address bar as a home-screen app): tap the title to reload the page
-(function(){ let pc = false; try { pc = window.Tasmota && Tasmota.appInfo && JSON.parse(Tasmota.appInfo()).code === 0; } catch(e){}
-  const t = document.querySelector('.apptitle'); if (!pc || !t) return;
-  t.classList.add('reloadable'); t.title = 'Tap to reload'; t.setAttribute('role', 'button');
+// Tap the title: PC version / house server = reload the page (no address bar as a home-screen app);
+// Android app = ask every switch again right now (device cards up to date)
+(function(){ const t = document.querySelector('.apptitle'); if (!t) return; const pc = isPC();
+  t.classList.add('reloadable'); t.title = pc ? 'Tap to reload' : 'Tap to update all switches'; t.setAttribute('role', 'button');
   const sp = t.querySelectorAll('span'); if (sp.length) sp[sp.length - 1].insertAdjacentHTML('beforeend', ' <span class="rl" aria-hidden="true">⟳</span>');
-  t.onclick = () => location.reload(); })();
+  t.onclick = async () => {
+    if (pc) return location.reload();
+    if (t.classList.contains('spin')) return;
+    t.classList.add('spin');
+    try { Object.keys(devSched).forEach(ip => { if (devSched[ip]) devSched[ip].fetched = 0; }); await refreshAllDevs(); } catch(e){}
+    setTimeout(() => t.classList.remove('spin'), 600); }; })();
 </script>
 </body>
 </html>
