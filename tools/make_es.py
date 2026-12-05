@@ -803,6 +803,7 @@ T = [
     ('<li>🔵 27.55: Add new Shelly over Bluetooth, for Shellys that don’t open their own Wi-Fi network (like the Gen3 bulbs). Tested on a Shelly Duo Bulb E27 Gen3.</li>', '<li>🔵 27.55: añadir un Shelly nuevo por Bluetooth, para los Shelly que no abren su propia red Wi-Fi (como las bombillas Gen3). Probado en una Shelly Duo Bulb E27 Gen3.</li>'),
     ('<b>Fun fact:</b><br>The name Bluetooth comes from King Harald "Bluetooth" Gormsson,<br>a Danish king said to have had a dead blue-grey tooth. 🦷💙', '<b>Dato curioso:</b><br>El nombre Bluetooth viene del rey Harald «Diente Azul» Gormsson,<br>un rey danés que, según dicen, tenía un diente muerto gris azulado. 🦷💙'),
     ('alt="A yellow smiley with a big grin and bright blue teeth"', 'alt="Un smiley amarillo con una gran sonrisa y dientes azul brillante"'),
+    ('<li>🎨 27.56: light window: “Icon in the light colour”. The lamp’s icon on the card and tile shows the colour the lamp has now.</li>', '<li>🎨 27.56: ventana de la lámpara: «Icono en el color de la luz». El icono en la tarjeta y el mosaico muestra el color que tiene ahora la lámpara.</li>'),
 ]
 
 

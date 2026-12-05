@@ -664,6 +664,7 @@ T = [
     ('<li>🔵 27.55: Add new Shelly over Bluetooth, for Shellys that don’t open their own Wi-Fi network (like the Gen3 bulbs). Tested on a Shelly Duo Bulb E27 Gen3.</li>', '<li>🔵 27.55 : ajouter un nouveau Shelly par Bluetooth, pour les Shelly qui n’ouvrent pas leur propre réseau Wi-Fi (comme les ampoules Gen3). Testé sur une Shelly Duo Bulb E27 Gen3.</li>'),
     ('<b>Fun fact:</b><br>The name Bluetooth comes from King Harald "Bluetooth" Gormsson,<br>a Danish king said to have had a dead blue-grey tooth. 🦷💙', '<b>Anecdote :</b><br>Le nom Bluetooth vient du roi Harald « à la dent bleue » Gormsson,<br>un roi danois qui aurait eu une dent morte gris-bleu. 🦷💙'),
     ('alt="A yellow smiley with a big grin and bright blue teeth"', 'alt="Un smiley jaune au large sourire avec des dents bleu vif"'),
+    ('<li>🎨 27.56: light window: “Icon in the light colour”. The lamp’s icon on the card and tile shows the colour the lamp has now.</li>', '<li>🎨 27.56 : fenêtre lampe : « Icône dans la couleur de la lumière ». L’icône sur la carte et la tuile montre la couleur actuelle de la lampe.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

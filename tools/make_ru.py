@@ -1214,6 +1214,7 @@ T = [
     ('<li>🔵 27.55: Add new Shelly over Bluetooth, for Shellys that don’t open their own Wi-Fi network (like the Gen3 bulbs). Tested on a Shelly Duo Bulb E27 Gen3.</li>', '<li>🔵 27.55: добавление нового Shelly через Bluetooth, для Shelly без собственной сети Wi-Fi (как лампы Gen3). Проверено на Shelly Duo Bulb E27 Gen3.</li>'),
     ('<b>Fun fact:</b><br>The name Bluetooth comes from King Harald "Bluetooth" Gormsson,<br>a Danish king said to have had a dead blue-grey tooth. 🦷💙', '<b>Интересный факт:</b><br>Название Bluetooth происходит от короля Харальда «Синезубого» Гормссона,<br>датского короля, у которого, говорят, был мёртвый сине-серый зуб. 🦷💙'),
     ('alt="A yellow smiley with a big grin and bright blue teeth"', 'alt="Жёлтый смайлик с широкой улыбкой и ярко-синими зубами"'),
+    ('<li>🎨 27.56: light window: “Icon in the light colour”. The lamp’s icon on the card and tile shows the colour the lamp has now.</li>', '<li>🎨 27.56: окно лампы: «Иконка в цвете света». Иконка на карточке и плитке показывает цвет, который сейчас у лампы.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

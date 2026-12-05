@@ -663,6 +663,7 @@ T = [
     ('<li>🔵 27.55: Add new Shelly over Bluetooth, for Shellys that don’t open their own Wi-Fi network (like the Gen3 bulbs). Tested on a Shelly Duo Bulb E27 Gen3.</li>', '<li>🔵 27.55: Neuen Shelly per Bluetooth hinzufügen, für Shellys ohne eigenes WLAN-Netz (wie die Gen3-Lampen). Getestet mit einer Shelly Duo Bulb E27 Gen3.</li>'),
     ('<b>Fun fact:</b><br>The name Bluetooth comes from King Harald "Bluetooth" Gormsson,<br>a Danish king said to have had a dead blue-grey tooth. 🦷💙', '<b>Fun Fact:</b><br>Der Name Bluetooth stammt von König Harald „Blauzahn“ Gormsson,<br>einem dänischen König, der einen toten blaugrauen Zahn gehabt haben soll. 🦷💙'),
     ('alt="A yellow smiley with a big grin and bright blue teeth"', 'alt="Ein gelber Smiley mit breitem Grinsen und knallblauen Zähnen"'),
+    ('<li>🎨 27.56: light window: “Icon in the light colour”. The lamp’s icon on the card and tile shows the colour the lamp has now.</li>', '<li>🎨 27.56: Lampenfenster: „Symbol in der Lichtfarbe“. Das Symbol auf Karte und Kachel zeigt die Farbe, die die Lampe gerade hat.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
