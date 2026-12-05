@@ -646,6 +646,7 @@ T = [
 ('<li>🔥 27.45: thermostat script not answering? Edit → Thermostat → “Reinstall script”, your Comfort and Eco settings stay.</li>', '<li>🔥 27.45 : le script du thermostat ne répond pas ? Modifier → Thermostat → « Reinstall script », vos réglages Confort et Éco restent.</li>'),
 ('<li>👁 27.46: an eye on every password field: tap to show or hide the password.</li>', '<li>👁 27.46 : un œil sur chaque champ de mot de passe : touchez pour l’afficher ou le masquer.</li>'),
 ('<li>🔑 27.47: a Shelly with a password is now as quick and steady as one without (the login goes along straight away). PC version 1.8 too.</li>', '<li>🔑 27.47 : un Shelly avec mot de passe est maintenant aussi rapide et stable qu’un sans (la connexion part tout de suite). Aussi la version PC 1.8.</li>'),
+('<li>💻 PC version 1.9: the house server remembers the Shelly passwords, so after a restart the app works without reloading the page.</li>', '<li>💻 Version PC 1.9 : le serveur maison retient les mots de passe Shelly, après un redémarrage l’appli marche sans recharger la page.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

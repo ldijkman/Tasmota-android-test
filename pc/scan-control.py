@@ -28,7 +28,7 @@ import struct, urllib.parse, zlib
 import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.8'
+VERSION = '1.9'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -208,7 +208,22 @@ def allowed(url):
     return ip.is_private or ip.is_loopback or ip.is_link_local or ip in ipaddress.ip_network('100.64.0.0/10')
 
 
-AUTH = {}   # host -> device password ('*' = default), from the app (Tasmota.setAuth); only in memory
+AUTH = {}   # host -> device password ('*' = default), from the app (Tasmota.setAuth)
+AUTHF = os.path.join(CACHE, 'auth.json')   # kept (only readable by you), so a restart needs no page reload
+
+
+def auth_load():
+    try:
+        with open(AUTHF, encoding='utf-8') as f: AUTH.update({str(k): str(v) for k, v in json.load(f).items() if v})
+    except Exception: pass
+
+
+def auth_save():
+    try:
+        os.makedirs(CACHE, exist_ok=True)
+        with open(AUTHF, 'w', encoding='utf-8') as f: json.dump(AUTH, f)
+        if os.name != 'nt': os.chmod(AUTHF, 0o600)
+    except Exception: pass
 
 
 def auth_header(challenge, method, url, pw, user='admin', ncnum=1):
@@ -815,7 +830,7 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == '/api/post': r = do_get(str(q.get('url', '')), str(q.get('body') or '{}'))
         elif self.path == '/api/scan': r = do_scan(q.get('range', ''), q.get('hints', ''))
         elif self.path == '/api/auth':
-            AUTH.clear(); AUTH.update({str(k): str(v) for k, v in q.items() if v})
+            AUTH.clear(); AUTH.update({str(k): str(v) for k, v in q.items() if v}); auth_save()
             r = {'ok': True, 'body': ''}
         elif self.path == '/api/tsset': r = ts_set(bool(q.get('on')))
         elif self.path == '/api/store' and LAN:
@@ -856,6 +871,7 @@ def main():
     ap.add_argument('--lan', action='store_true', help='house server: every phone, tablet or PC at home can open the app (with a PIN)')
     ap.add_argument('--pin', metavar='PIN', help='with --lan: set a new PIN (4 to 8 digits)')
     a = ap.parse_args()
+    auth_load()   # device passwords from last time (Shelly login), so the page needs no reload after a restart
     global LOCAL, LAN
     LOCAL = a.local or ''
     LAN = a.lan
