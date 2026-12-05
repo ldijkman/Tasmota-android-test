@@ -435,6 +435,7 @@
       '<a href="https://github.com/ldijkman/Tasmota-android-test/releases/latest" style="display:block;text-align:center;margin-top:8px;color:#3ddc84;font-weight:700">Get the Android app</a>' +
       '<a href="../" style="display:block;text-align:center;margin-top:6px;color:#6fb8ff;font-weight:700">🌐 The website</a>' +
       '<a href="../#videos" style="display:block;text-align:center;margin-top:6px;color:#f0a630;font-weight:700">A video says more than a thousand words ▶</a>' +
+      '<a href="../#pc-version" style="display:block;text-align:center;margin-top:6px;color:#ff6b6b;font-weight:700">💻 PC version + house server<br><span style="font-weight:400;font-size:.9em">for Linux, Mac and Windows</span></a>' +
       '<a href="#" onclick="event.preventDefault();demoWhy()" style="display:block;text-align:center;margin-top:6px;color:#b48cff;font-weight:700">Why free?</a>' +
       '<br><button type="button" class="b-tog" style="margin-top:10px" onclick="demoReset()">Reset demo</button></div>' +
       '<button type="button" onclick="demoShareMain()" aria-label="Share this demo" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 14px;height:46px;border-radius:12px;border:1.5px solid #f0a630;background:transparent;color:#f0a630;font:inherit;font-weight:700">' +
