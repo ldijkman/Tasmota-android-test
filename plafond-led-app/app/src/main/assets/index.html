@@ -8,6 +8,7 @@
 <script>/* hide the half-built page while the big file loads (no flash of the start screen); shows anyway after 4 s */
 document.documentElement.classList.add('ld'); setTimeout(function(){ document.documentElement.classList.remove('ld'); }, 4000);</script>
 <style>html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
+.adn-ble{margin-top:18px;padding-top:12px;border-top:1px solid var(--line, rgba(128,128,128,.3))}
 </style>
 <style>
   :root{
@@ -5381,8 +5382,34 @@ function adnStartShelly(){
     ${adnChecks()}
     <div id="adnList"></div>
     <p class="hint">Not in the list? Put the Shelly back in setup mode: usually hold its button about <b>10 seconds</b> (see the Shelly manual). Wait 30 seconds, then search again.</p>
-    <button type="button" class="b-tog adn-b" onclick="adnScan()">Search again</button>`);
+    <button type="button" class="b-tog adn-b" onclick="adnScan()">Search again</button>
+    ${window.Tasmota.bleScan ? `<div class="adn-ble"><p class="adn-chk-h">No Shelly Wi-Fi network? Use Bluetooth</p>
+      <p class="hint">Gen2, Gen3 and Gen4 Shellys (also the Gen3 bulbs) can get your Wi-Fi over Bluetooth. Only a new or reset Shelly. Not tested yet: tell me if it works.</p>
+      <div id="adnBleList"></div>
+      <button type="button" class="b-tog adn-b" onclick="adnBleScan()">${ADN_BT}Search with Bluetooth</button></div>` : ''}`);
   adnScan();
+}
+const ADN_BT = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>';
+async function adnBleScan(){
+  const L = document.getElementById('adnBleList'); if (!L) return;
+  L.innerHTML = '<p class="hint">Looking for Shellys over Bluetooth (6 seconds)…</p>';
+  let r;
+  try { r = await appCall('bleScan', [], 30000); }
+  catch(e){
+    const why = String(e.message);
+    L.innerHTML = `<p class="adn-err">${why === 'btoff' ? 'Turn on Bluetooth first.' : why === 'nosupport' ? 'This phone has no Bluetooth LE.'
+      : why === 'locoff' ? 'Turn on Location on the phone: older Android needs it for Bluetooth.' : why === 'noperm' ? 'Allow the app to use Bluetooth (nearby devices).' : 'Bluetooth search failed.'}</p>`
+      + (why === 'noperm' ? '<button type="button" class="b-on adn-b" onclick="window.Tasmota.fixName()">Fix it</button>' : '');
+    return;
+  }
+  const list = (r && r.devs) || [];
+  if (!list.length){ L.innerHTML = '<p class="adn-err">No Shelly found over Bluetooth. Put it in setup mode (bulbs: off, then on/off 2× with 3 s between, then on) and search again.</p>'; return; }
+  adn.bles = list;
+  L.innerHTML = list.map((n, i) => `<button type="button" class="adn-net" onclick="adnPickBle(${i})">${ADN_BT}<span>${esc(n.name)}<small>Bluetooth · ${n.rssi > -60 ? 'close by' : n.rssi > -80 ? 'in range' : 'far away'}</small></span></button>`).join('');
+}
+function adnPickBle(i){
+  const n = (adn.bles || [])[i]; if (!n) return;
+  adnPick(n.name); adn.ble = n.addr;
 }
 async function adnScan(){
   const L = document.getElementById('adnList'); if (!L) return;
@@ -5403,7 +5430,7 @@ async function adnScan(){
   L.innerHTML = tas.map(n => `<button type="button" class="adn-net" data-s="${esc(n.ssid)}" onclick="adnPick(this.dataset.s)">${ADN_WIFI}<span>${esc(n.ssid)}<small>${(k => k ? 'already in your list: <b>' + esc(k.friendly || k.name || k.ip) + '</b>' : 'new ' + adnKN() + ' device')(adnKnown(n.ssid))} · ${n.level > -60 ? 'strong' : n.level > -75 ? 'good' : 'weak'} signal</small></span></button>`).join('');
 }
 function adnPick(ap){
-  adn.ap = ap; adn.suf = adnSuf(ap);
+  adn.ap = ap; adn.suf = adnSuf(ap); adn.ble = null;
   const k = adnKnown(ap); adn.prev = k ? JSON.parse(JSON.stringify(k)) : null;
   let home = '';
   try { home = JSON.parse(window.Tasmota.wifiInfo()).ssid || ''; } catch(e){}
@@ -5451,6 +5478,7 @@ async function adnGo(){
   if (!ssid){ document.getElementById('adnWarn').textContent = 'Enter the name of your Wi-Fi network.'; return; }
   const before = {}; loadDevs().forEach(d => before[d.ip] = d.mac || '');
   Object.assign(adn, {ssid, pass, before});
+  if (adn.ble) return adnGoBle(ssid, pass);
   const S = [[`Connect to ${esc(adn.ap)}`, 'run', 'Tap <b>Connect</b> when Android asks'], ['Send your Wi-Fi details'], ['Device restarts and joins your Wi-Fi'], ['Find it on your network']];
   const show = (extra = '') => adnSet(adnSteps(S) + extra);
   adn.S = S; adn.show = show;
@@ -5471,6 +5499,32 @@ async function adnGo(){
       show(`${adnChecks()}${adnIsSh() ? '' : `<p>Or connect by hand: it takes one extra step and works on every phone.</p>
         <button type="button" class="b-on adn-b" onclick="adnManual()">Connect by hand</button>`}
         ${why === 'old' ? '' : '<button type="button" class="b-tog adn-b" onclick="adnGo2()">Try again</button>'}
+        <button type="button" class="b-tog adn-b" onclick="adnStart(adn.kind)">Back</button>`);
+      return;
+    }
+  }
+  adnFind(S, show);
+}
+// Via Bluetooth (Shelly Gen2+): verbinden, wifi doorgeven, daarna op het netwerk zoeken zoals altijd
+async function adnGoBle(ssid, pass){
+  const S = [[`Bluetooth to ${esc(adn.ap)}`, 'run', 'Keep the phone close to the Shelly'], ['Send your Wi-Fi details'], ['Shelly joins your Wi-Fi'], ['Find it on your network']];
+  const show = (extra = '') => adnSet(adnSteps(S) + extra);
+  adn.S = S; adn.show = show; show();
+  try {
+    const r = await appCall('bleSetupShelly', [adn.ble, ssid, pass], 60000);
+    S[0][1] = 'ok'; S[0][2] = ''; S[1][1] = 'ok';
+    try { const o = JSON.parse(r); if (o.mac) adn.suf = String(o.mac).replace(/:/g, '').slice(-6).toUpperCase(); if (o.gen) S[1][2] = 'Shelly Gen' + o.gen; } catch(e){}
+  } catch(e){
+    const why = String(e.message);
+    if (why === 'noanswer'){ S[0][1] = 'ok'; S[0][2] = ''; S[1][1] = 'warn'; S[1][2] = 'Not confirmed by the Shelly; looking for it anyway'; }
+    else {
+      S[0][1] = 'bad';
+      S[0][2] = why === 'noconnect' ? 'Could not connect. Move closer, or put the Shelly in setup mode again.'
+              : why === 'norpc' ? 'This device does not offer Shelly setup over Bluetooth (Gen1 or not in setup mode).'
+              : why === 'btoff' ? 'Turn on Bluetooth first.' : why === 'noperm' ? 'Allow the app to use Bluetooth (nearby devices).'
+              : /^write|^read|^rpc:/.test(why) ? 'The Shelly refused. It may need a reset first (it only accepts this while new or reset).<br><span style="font-size:.72rem">' + esc(why) + '</span>'
+              : 'Bluetooth failed.<br><span style="font-size:.72rem">' + esc(why) + '</span>';
+      show(`<button type="button" class="b-tog adn-b" onclick="adnGo2()">Try again</button>
         <button type="button" class="b-tog adn-b" onclick="adnStart(adn.kind)">Back</button>`);
       return;
     }
@@ -5506,7 +5560,7 @@ function adnBack(){
   adn.S = S; adn.show = (extra = '') => adnSet(adnSteps(S) + extra);
   adnFind(S, adn.show);
 }
-function adnGo2(){ adnPick(adn.ap); adnSel(adn.ssid); document.getElementById('adnPass').value = adn.pass; document.getElementById('adnName').value = adn.name || ''; adnGo(); }
+function adnGo2(){ const b = adn.ble; adnPick(adn.ap); adn.ble = b; adnSel(adn.ssid); document.getElementById('adnPass').value = adn.pass; document.getElementById('adnName').value = adn.name || ''; adnGo(); }
 async function adnFind(S, show){
   S[2][1] = 'run'; S[2][2] = 'about 20 seconds';
   show(); await new Promise(r => setTimeout(r, 20000));

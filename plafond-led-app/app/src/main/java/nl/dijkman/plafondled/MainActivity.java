@@ -157,8 +157,33 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        if (code == 7) {   // Bluetooth voor "Add new Shelly"
+            final String id = blePending; blePending = null;
+            if (id == null) return;
+            boolean ok = res.length > 0;
+            for (int r : res) ok &= r == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            if (ok) Ble.scan(this, 6000, (k, b) -> callback(id, k, b)); else callback(id, false, "noperm");
+            return;
+        }
         WifiWidget.updateAll(this);
         notifyWifi();
+    }
+
+    // ---- Bluetooth (nieuwe Shelly Gen2+ zonder eigen wifi-netwerk) ----
+    private volatile String blePending = null;
+    private String[] blePerms() {
+        if (android.os.Build.VERSION.SDK_INT >= 31)
+            return new String[]{android.Manifest.permission.BLUETOOTH_SCAN, android.Manifest.permission.BLUETOOTH_CONNECT};
+        return new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION};
+    }
+    private boolean bleAllowed() {
+        for (String p : blePerms())
+            if (checkSelfPermission(p) != android.content.pm.PackageManager.PERMISSION_GRANTED) return false;
+        if (android.os.Build.VERSION.SDK_INT < 31 && android.os.Build.VERSION.SDK_INT >= 28) {
+            android.location.LocationManager lm = getSystemService(android.location.LocationManager.class);
+            if (lm != null && !lm.isLocationEnabled()) return false;
+        }
+        return true;
     }
 
     /** Laat de pagina de wifi-kaart verversen (na terugkomen uit het wifi-paneel) */
@@ -332,6 +357,27 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        /** Tasmota.bleScan(id): Shellys in de buurt via Bluetooth -> {"devs":[{"name","addr","rssi"}]}; fout: noperm, btoff, nosupport */
+        @JavascriptInterface
+        public void bleScan(final String id) {
+            runOnUiThread(() -> {
+                if (bleAllowed()) { Ble.scan(MainActivity.this, 6000, (k, b) -> callback(id, k, b)); return; }
+                if (android.os.Build.VERSION.SDK_INT < 31) {
+                    android.location.LocationManager lm = getSystemService(android.location.LocationManager.class);
+                    if (lm != null && android.os.Build.VERSION.SDK_INT >= 28 && !lm.isLocationEnabled()) { callback(id, false, "locoff"); return; }
+                }
+                blePending = id;
+                requestPermissions(blePerms(), 7);
+            });
+        }
+
+        /** Tasmota.bleSetupShelly(addr, ssid, pass, id): wifi doorgeven via Bluetooth -> {"mac","gen","app","id"} */
+        @JavascriptInterface
+        public void bleSetupShelly(final String addr, final String ssid, final String pass, final String id) {
+            if (!bleAllowed()) { callback(id, false, "noperm"); return; }
+            Ble.setupShelly(MainActivity.this, addr, ssid, pass, (k, b) -> callback(id, k, b));
+        }
+
         /**
          * Tasmota.sendWifiDirect(ssid, pass, id): de gebruiker is zelf met tasmota-XXXX verbonden;
          * stuur de thuis-wifi via elk wifi-netwerk van de telefoon (niet via mobiele data). "sent" of fout "nosend".
