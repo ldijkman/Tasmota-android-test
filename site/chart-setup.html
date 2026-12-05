@@ -78,6 +78,7 @@
   @keyframes beatS{0%,60%,100%{transform:scale(1)}15%{transform:scale(1.025)}30%{transform:scale(.995)}45%{transform:scale(1.018)}}
   @media (prefers-reduced-motion:reduce){.lk input{animation:none!important}}
 #fmList,#menuPanel,#dmPan{overflow-x:hidden}.warnp{display:inline-block;animation:warnp 1.1s ease-in-out infinite}@keyframes warnp{0%,100%{transform:scale(1)}50%{transform:scale(1.4)}}@media (prefers-reduced-motion:reduce){.warnp{animation:none}}.pcnew{color:#ff4d4d!important;font-weight:700;transform-origin:left center;animation:pcbeat 1.3s ease-in-out infinite}@keyframes pcbeat{0%,40%,100%{transform:scale(1)}10%,30%{transform:scale(1.09)}20%{transform:scale(1.02)}}.kitnew{color:#ffb020!important;font-weight:700;transform-origin:left center;animation:pcbeat 1.3s ease-in-out infinite .65s}.pinew{font-weight:800;background:linear-gradient(100deg,#ff5c8a 0%,#ff5c8a 35%,#fff7c2 50%,#ff5c8a 65%,#ff5c8a 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#ff5c8a;animation:pisparkle 2.2s linear infinite}@keyframes pisparkle{0%{background-position:120% 0}100%{background-position:-120% 0}}@media (prefers-reduced-motion:reduce){.pcnew,.kitnew,.pinew{animation:none}}
+#why .why-sc{max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
 </style>
 </head>
 <body>
@@ -259,6 +260,7 @@ document.getElementById('gvShare').onclick = async e => { e.stopPropagation();
 </nav>
 <dialog id="why" aria-labelledby="why-h" onclick="if(event.target===this)this.close()">
   <button type="button" class="gdc-x" aria-label="Close" onclick="this.closest('dialog').close()">✕</button>
+  <div class="why-sc">
   <h3 id="why-h">Why free?</h3>
   <p class="whystart" style="opacity:.75;font-size:.9em;margin-bottom:6px">(This hobby project started on 9 October 2026 with the first APK release.<br>A million questions to Claude made it what it is now.<br>I smashed my piggy bank 🐷🔨 and bought a 💩 load of Shelly devices for testing.)</p>
   <p>I made this app for my own home, for fun. I’m a handy guy with the lowest possible education, and I like home automation that just works. If it helps you too, that makes me happy.</p>
@@ -271,6 +273,7 @@ document.getElementById('gvShare').onclick = async e => { e.stopPropagation();
   <p class="why-cof">Like the app? <a href="https://paypal.me/ldijkman" target="_blank" rel="noopener">☕ I like coffee</a><br><small>Never required, always appreciated.</small></p>
   <p class="why-yt"><a href="https://youtu.be/AmGVAu9lk6I" target="_blank" rel="noopener">Money didn’t matter yesterday</a></p>
   <p class="why-sig">Lubèrth</p>
+</div>
 </dialog>
 <script>
 { const b = document.getElementById('menuBtn'), p = document.getElementById('menuPanel');
