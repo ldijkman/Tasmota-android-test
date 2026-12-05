@@ -647,6 +647,7 @@ T = [
 ('<li>🔑 27.47: a Shelly with a password is now as quick and steady as one without (the login goes along straight away). PC version 1.8 too.</li>', '<li>🔑 27.47: Ein Shelly mit Passwort ist jetzt so schnell und stabil wie einer ohne (die Anmeldung geht gleich mit). Auch PC-Version 1.8.</li>'),
 ('<li>💻 PC version 1.9: the house server remembers the Shelly passwords, so after a restart the app works without reloading the page.</li>', '<li>💻 PC-Version 1.9: Der Hausserver merkt sich die Shelly-Passwörter, nach einem Neustart läuft die App ohne Neuladen der Seite.</li>'),
 ('📲 Its own app icon on the HTC One mini (2013): Chrome › Add to Home screen.', '📲 Ein eigenes App-Symbol auf dem HTC One mini (2013): Chrome › Zum Startbildschirm hinzufügen.'),
+('<li>📈 27.48: History refreshes by itself while it is open, just after each new reading and when you come back to the app. Your zoom stays.</li>', '<li>📈 27.48: History aktualisiert sich selbst, solange sie offen ist, kurz nach jedem neuen Messwert und wenn du zur App zurückkehrst. Dein Zoom bleibt.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

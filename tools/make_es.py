@@ -788,6 +788,7 @@ T = [
 ('<li>🔑 27.47: a Shelly with a password is now as quick and steady as one without (the login goes along straight away). PC version 1.8 too.</li>', '<li>🔑 27.47: un Shelly con contraseña ahora va tan rápido y estable como uno sin ella (el inicio de sesión va de inmediato). También la versión PC 1.8.</li>'),
 ('<li>💻 PC version 1.9: the house server remembers the Shelly passwords, so after a restart the app works without reloading the page.</li>', '<li>💻 Versión PC 1.9: el servidor de casa recuerda las contraseñas de los Shelly, tras reiniciar la app funciona sin recargar la página.</li>'),
 ('📲 Its own app icon on the HTC One mini (2013): Chrome › Add to Home screen.', '📲 Su propio icono de app en el HTC One mini (2013): Chrome › Añadir a pantalla de inicio.'),
+('<li>📈 27.48: History refreshes by itself while it is open, just after each new reading and when you come back to the app. Your zoom stays.</li>', '<li>📈 27.48: History se actualiza sola mientras está abierta, justo después de cada nueva lectura y al volver a la app. Tu zoom se mantiene.</li>'),
 ]
 
 

@@ -1889,7 +1889,7 @@ sudo systemctl enable --now scan-control" data-msg="✓ Copied. Paste it in the 
   <h3 id="wchg-h">Latest website changes</h3>
   <div class="chg-body">
   <h4>5 December</h4>
-  <ul><li>📲 House server: photo of the app icon on an HTC One mini (2013).</li></ul>
+  <ul><li>📈 Live chart: refreshes just after each new reading (:02, :12, :22…) and when you come back to the page.</li><li>📲 House server: photo of the app icon on an HTC One mini (2013).</li></ul>
   <h4>4 December</h4>
   <ul><li>📱 House server: new <a href="#pc-house-server" onclick="this.closest('dialog').close()">Galaxy S3 mini photos</a> (Heating, the temperature wheel, History), now that old browsers open every screen.</li><li>📱 House server: two <a href="#pc-house-server" onclick="this.closest('dialog').close()">photos of an HTC One mini</a> (2013, Android 4) with Heating and History; old browsers now open these screens too.</li><li>📱 House server: two <a href="#pc-house-server" onclick="this.closest('dialog').close()">photos of a Galaxy S3 mini</a> (2012, Android 4) using the app through the house server.</li><li>❓ FAQ: “Samsung blokuje instalację (Auto Blocker)?”, what to do.</li><li>📰 …/#appchanges opens Latest app changes straight away (for the app menu).</li><li>🎨 Latest app changes: “Die Icons sind geklaut?” Nein 😉</li><li>📲 App 27.40 – 27.47: icon credits; “Latest app changes” in the app menu; Shelly device passwords; thermostat script 7. The Shelly script code box shows version 7.</li><li>⚠️ “App safety” menu item ends with a yellow warning sign that grows and shrinks.</li><li>🔒 “App safety” menu item in amber.</li><li>🔒 App safety page: list of other free scanners (VirusTotal, Hybrid Analysis, MetaDefender, Exodus Privacy).</li><li>🔒 App safety page: “In simple words” part at the bottom, with the overall risk and do’s and don’ts.</li><li>🔒 App safety is now a page on the website (safety.html): outside links open in a new tab.</li><li>🔒 New “App safety” page (safety.md): the security review, the MobSF scan and what each warning means. Menu item in all three menus.</li><li>🔒 App safety page: “Heard in a chat: right or wrong?” table with the facts.</li></ul>
   <h4>3 December</h4>
@@ -1912,7 +1912,7 @@ sudo systemctl enable --now scan-control" data-msg="✓ Copied. Paste it in the 
   <li>🌡️ 30 euro thermostat in amber with a heartbeat in all menus.</li>
   <li>📺 My YouTube channel in all menus, under Facebook; the icons now sit next to their text.</li>
   <li>🎬 New video: power lines, what to update, and the house server on iPhone and Android.</li>
-  <li>📲 App 27.31 – 27.47: power lines in History and more (<a href="#" onclick="event.preventDefault();this.closest('dialog').close();document.getElementById('chg').showModal()">Ostatnie zmiany w aplikacji</a>).</li></ul>
+  <li>📲 App 27.31 – 27.48: power lines in History and more (<a href="#" onclick="event.preventDefault();this.closest('dialog').close();document.getElementById('chg').showModal()">Ostatnie zmiany w aplikacji</a>).</li></ul>
   <h4>2 December</h4>
   <ul><li>🎬 New videos: iPhone and iPad explained; iPhone, iPad and the house server, tested; the app on your PC.</li>
   <li>💻 PC version 1.4–1.6: house server for phones and iPhones (PIN, QR code, its own app icon), automatic tests on Windows, Mac and Linux, download count.</li>
@@ -1932,6 +1932,8 @@ sudo systemctl enable --now scan-control" data-msg="✓ Copied. Paste it in the 
   <h3 id="chg-h">Ostatnie zmiany w aplikacji</h3>
   <div class="chg-body">
   <p class="chg-yt"><a href="https://youtu.be/G8GUp2YWL64" target="_blank" rel="noopener" data-yt="G8GUp2YWL64">Purple Rain</a></p>
+  <h4>5 December <span>· 27.48</span></h4>
+  <ul><li>📈 27.48: History odświeża się sama, gdy jest otwarta, zaraz po każdym nowym pomiarze i po powrocie do aplikacji. Powiększenie zostaje.</li></ul>
   <h4>4 December <span>· 27.40 – 27.47</span></h4>
   <ul><li>💻 Wersja PC 1.9: serwer domowy pamięta hasła Shelly, więc po restarcie aplikacja działa bez przeładowania strony.</li><li>🔑 27.47: Shelly z hasłem działa teraz tak szybko i stabilnie jak bez hasła (logowanie idzie od razu). Także wersja PC 1.8.</li><li>👁 27.46: oko przy każdym polu hasła: dotknij, aby pokazać lub ukryć hasło.</li><li>🔥 27.45: skrypt termostatu nie odpowiada? Edycja → Termostat → „Reinstall script”, ustawienia Komfort i Eko zostają.</li><li>🔥 27.44: skrypt termostatu 7: strona logu nie wyczerpuje już pamięci Shelly (Edycja → Termostat → Update script).</li><li>🔑 27.43: Edycja Shelly → „Set the password on the Shelly” otwiera jego własną stronę (Settings → Authentication).</li><li>🔑 27.42: Shelly z hasłem urządzenia działają: wpisz je w Ustawieniach (domyślne) lub w Edycji (jeden przełącznik). Także w widżetach i wersji PC 1.7.</li><li>📰 27.41: pozycja menu „Latest app changes” otwiera tę listę w przeglądarce.</li><li>🎨 27.40: wybór ikon pokazuje, skąd pochodzą ikony (Material Design Icons, Game-icons.net, Healthicons). „Die Icons sind geklaut?” Nein 😉: otwarte zestawy ikon, których można używać w aplikacjach.</li></ul>
   <h4>3 December <span>· 27.31 – 27.39</span></h4>
@@ -2353,7 +2355,14 @@ if (location.hash === '#heating-wiring') setTimeout(() => document.getElementByI
       if (why) console.warn('temperature history:', why); { const x = parse(txt); if (x.length > 1){ rows = only(x); setupChips(); const src = document.getElementById('tlogSrc'); src.textContent = src.dataset.live.replace('{n}', x.length).replace('{t}', new Date(x[x.length - 1].t).toLocaleString([], {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false})); draw(); return; } } } catch(e){} }
     rows = parse(document.getElementById('tlogSample').textContent); setupChips(); draw();
   }
-  load(); if (CSV_URL) setInterval(load, 10 * 60e3);
+  // refresh just after each new row (the Shelly sends at :00, :10, :20…, Google needs a moment) and when you come back to the page
+  let lastLoad = Date.now(); const reload = () => { lastLoad = Date.now(); load(); };
+  load();
+  if (CSV_URL){
+    setInterval(() => { if (document.hidden) return; const n = new Date();
+      if ((n.getMinutes() % 10 === 2 && Date.now() - lastLoad > 60e3) || Date.now() - lastLoad > 10 * 60e3) reload(); }, 30e3);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastLoad > 5 * 60e3) reload(); });
+  }
   let rw; addEventListener('resize', () => { clearTimeout(rw); rw = setTimeout(draw, 150); });
 })();
 // geopend met #shot-naam: naar dat plaatje in de strip schuiven

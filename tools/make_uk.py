@@ -1163,6 +1163,7 @@ T = [
 ('<li>🔑 27.47: a Shelly with a password is now as quick and steady as one without (the login goes along straight away). PC version 1.8 too.</li>', '<li>🔑 27.47: Shelly з паролем тепер такий самий швидкий і стабільний, як без нього (вхід надсилається одразу). Також версія для ПК 1.8.</li>'),
 ('<li>💻 PC version 1.9: the house server remembers the Shelly passwords, so after a restart the app works without reloading the page.</li>', '<li>💻 Версія для ПК 1.9: домашній сервер пам’ятає паролі Shelly, тож після перезапуску застосунок працює без перезавантаження сторінки.</li>'),
 ('📲 Its own app icon on the HTC One mini (2013): Chrome › Add to Home screen.', '📲 Власна іконка застосунку на HTC One mini (2013): Chrome › Додати на головний екран.'),
+('<li>📈 27.48: History refreshes by itself while it is open, just after each new reading and when you come back to the app. Your zoom stays.</li>', '<li>📈 27.48: History оновлюється сама, поки відкрита, одразу після кожного нового виміру і коли повертаєтесь у застосунок. Масштаб зберігається.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

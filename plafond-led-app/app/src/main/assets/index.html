@@ -4427,7 +4427,7 @@ async function hvChart(kv){
     sen.filter(x => x.id !== main).slice(0, 4).forEach((x, i) => { if (!/^Temperature \(\d+\)$/.test(x.name)) HV.names['t' + (i + 2)] = x.name; }); } catch(e){}
   const src = document.getElementById('hvSrc');
   HV.kv = kv; HV.load = HV.hours;   // load only the chosen period (remembered); a bigger range or going back loads more
-  try { HV.rows = await hvFetchAll(kv, HV.load); }
+  try { HV.rows = await hvFetchAll(kv, HV.load); HV.at = Date.now(); }
   catch(e){ src.innerHTML = `<span style="color:var(--err)">⚠ Could not read your Google Sheet (${esc(e.message)}).</span>`; return; }
   // several Shellys can log to the same Sheet: show only this Shelly's rows. The log script sends the Shelly's name
   // (or id). After a rename the old rows carry the old name: tap that name under the chart once, the app remembers it.
@@ -4587,6 +4587,23 @@ async function hvFetchAll(kv, hours){
   const seen = new Set(cur.map(r => r.dev + '|' + Math.round(r.t / 60e3)));
   return old.filter(r => !seen.has(r.dev + '|' + Math.round(r.t / 60e3))).concat(cur).sort((a, b) => a.t - b.t);
 }
+// History refreshes by itself while it is open: just after each new row (the log script sends at :00, :10, :20…),
+// and when you come back to the app with readings older than 5 minutes. Zoom and position stay.
+async function hvQuiet(){
+  if (document.getElementById('histView').hidden || !HV.kv || HV.loading || !document.getElementById('hvSrc')) return;
+  HV.loading = true;
+  try { const all = await hvFetchAll(HV.kv, HV.load); if (all.length){ HV.all = all; HV.at = Date.now();
+      const devs = [...new Set(all.map(r => r.dev))]; HV.devs = devs;
+      if (HV.pick) HV.pick = new Set([...HV.pick, ...devs.filter(n => (HV.me || []).includes(n))].filter(n => devs.includes(n)));
+      HV.loading = false; hvShow(); } } catch(e){}
+  HV.loading = false;
+}
+setInterval(() => {
+  if (document.hidden || !HV.at) return;
+  const now = new Date(), m = now.getMinutes() % 10, s = now.getSeconds();
+  if ((m === 2 && s < 30 && Date.now() - HV.at > 60e3) || Date.now() - HV.at > 5 * 60e3) hvQuiet();
+}, 30e3);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && HV.at && Date.now() - HV.at > 5 * 60e3) hvQuiet(); });
 async function hvMore(){   // going back or zooming out past what is loaded: load everything once
   if (!HV.load || HV.loading || !HV.kv) return false; HV.loading = true;
   const src = document.getElementById('hvSrc'); if (src) src.textContent = '⏳ Loading older readings…';
