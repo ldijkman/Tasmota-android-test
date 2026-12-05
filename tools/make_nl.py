@@ -809,6 +809,7 @@ T = [
 ('<li>👁 27.46: an eye on every password field: tap to show or hide the password.</li>', '<li>👁 27.46: een oogje bij elk wachtwoordveld: tik om het wachtwoord te tonen of te verbergen.</li>'),
 ('<li>🔑 27.47: a Shelly with a password is now as quick and steady as one without (the login goes along straight away). PC version 1.8 too.</li>', '<li>🔑 27.47: een Shelly met wachtwoord is nu net zo snel en stabiel als een zonder (de login gaat meteen mee). Ook pc-versie 1.8.</li>'),
 ('<li>💻 PC version 1.9: the house server remembers the Shelly passwords, so after a restart the app works without reloading the page.</li>', '<li>💻 Pc-versie 1.9: de huisserver onthoudt de Shelly-wachtwoorden, dus na een herstart werkt de app zonder de pagina te herladen.</li>'),
+('📲 Its own app icon on the HTC One mini (2013): Chrome › Add to Home screen.', '📲 Een eigen app-icoon op de HTC One mini (2013): Chrome › Toevoegen aan startscherm.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
