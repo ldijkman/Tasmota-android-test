@@ -300,8 +300,8 @@ T = [
  'https://www.shelly.com/products/'),
 ('<a class="btn sh-btn" href="https://www.shelly.com/" rel="noopener">Visit the Shelly shop</a>',
  '<a class="btn sh-btn" href="https://www.shelly.com/" rel="noopener">Перейти до магазину Shelly</a>'),
-('<span class="sh-new">Tested on a real Shelly 1 Gen3. Bulbs and other models: not yet.</span>',
- '<span class="sh-new">Перевірено на справжньому Shelly 1 Gen3. Лампи та інші моделі: ще ні.</span>'),
+('<span class="sh-new">Tested on a real Shelly 1 Gen3 and a Shelly Duo Bulb Gen3 (set up over Bluetooth). Other models: not yet.</span>',
+ '<span class="sh-new">Перевірено на справжньому Shelly 1 Gen3 і лампі Shelly Duo Bulb Gen3 (налаштована через Bluetooth). Інші моделі: ще ні.</span>'),
 ('<b>First test on a real Shelly 1 Gen3</b>',
  '<b>Перший тест на справжньому Shelly 1 Gen3</b>'),
 ('aria-label="Shelly screenshots, scroll sideways"',
@@ -444,8 +444,8 @@ T = [
  'Shelly 1 Gen3: перевірено'),
 ('Shelly 1PM Gen3 and Gen4: on their way',
  'Shelly 1PM Gen3 і Gen4: уже в дорозі'),
-('Shelly bulbs: on their way',
- 'Лампи Shelly: уже в дорозі'),
+('Shelly bulbs: the Duo Gen3 is tested, set up over Bluetooth 🔵',
+ 'Лампи Shelly: Duo Gen3 перевірена, налаштування через Bluetooth 🔵'),
 ('Relay with power metering.',
  'Реле з вимірюванням енергії.'),
 ('The newest generation.',
@@ -1172,7 +1172,7 @@ T = [
     ('<li>✨ 27.53: new icons: string lights and a Xmas tree with warm white lights that twinkle when the switch is on.</li>', '<li>✨ 27.53: нові іконки: гірлянда та ялинка з теплими білими вогниками, що мерехтять, коли перемикач увімкнено.</li>'),
     ('(This hobby project started on 9 October 2026 with the first APK release.)', '(Цей хобі-проєкт почався 9 жовтня 2026 року з першого випуску APK.)'),
     ('<li>⚡ 27.54: Shelly plugs and PM relays show their energy too: watts and kWh today on the card, tap for the energy page.</li>', '<li>⚡ 27.54: розетки Shelly та реле PM теж показують споживання: вати й кВт·год за сьогодні на картці, торкніться для сторінки енергії.</li>'),
-    ('<li>🔵 27.55: Add new Shelly over Bluetooth, for Shellys that don’t open their own Wi-Fi network (like the Gen3 bulbs). Not tested yet: tell me if it works.</li>', '<li>🔵 27.55: додавання нового Shelly через Bluetooth, для Shelly без власної мережі Wi-Fi (як лампи Gen3). Ще не перевірено: напишіть, чи працює.</li>'),
+    ('<li>🔵 27.55: Add new Shelly over Bluetooth, for Shellys that don’t open their own Wi-Fi network (like the Gen3 bulbs). Tested on a Shelly Duo Bulb E27 Gen3.</li>', '<li>🔵 27.55: додавання нового Shelly через Bluetooth, для Shelly без власної мережі Wi-Fi (як лампи Gen3). Перевірено на Shelly Duo Bulb E27 Gen3.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

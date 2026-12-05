@@ -295,8 +295,8 @@ T = [
  'https://www.shelly.com/es/products/'),
 ('<a class="btn sh-btn" href="https://www.shelly.com/" rel="noopener">Visit the Shelly shop</a>',
  '<a class="btn sh-btn" href="https://www.shelly.com/es/" rel="noopener">Ir a la tienda Shelly</a>'),
-('<span class="sh-new">Tested on a real Shelly 1 Gen3. Bulbs and other models: not yet.</span>',
- '<span class="sh-new">Probado en un Shelly 1 Gen3 real. Bombillas y otros modelos: todavía no.</span>'),
+('<span class="sh-new">Tested on a real Shelly 1 Gen3 and a Shelly Duo Bulb Gen3 (set up over Bluetooth). Other models: not yet.</span>',
+ '<span class="sh-new">Probado en un Shelly 1 Gen3 real y una Shelly Duo Bulb Gen3 (configurada por Bluetooth). Otros modelos: todavía no.</span>'),
 ('<b>First test on a real Shelly 1 Gen3</b>',
  '<b>Primera prueba en un Shelly 1 Gen3 real</b>'),
 ('aria-label="Shelly screenshots, scroll sideways"',
@@ -422,7 +422,7 @@ T = [
 ('Wiring drawing: toilet fan on a Shelly 1 Gen3 at 230 V AC, fan on O, push button on SW', 'Esquema: ventilador del baño en un Shelly 1 Gen3 a 230 V CA, ventilador en O, pulsador en SW'),
 ('Shelly 1 Gen3: tested', 'Shelly 1 Gen3: probado'),
 ('Shelly 1PM Gen3 and Gen4: on their way', 'Shelly 1PM Gen3 y Gen4: en camino'),
-('Shelly bulbs: on their way', 'Bombillas Shelly: en camino'),
+('Shelly bulbs: the Duo Gen3 is tested, set up over Bluetooth 🔵', 'Bombillas Shelly: la Duo Gen3 está probada, configurada por Bluetooth 🔵'),
 ('Relay with power metering.', 'Relé con medición de consumo.'),
 ('The newest generation.', 'La generación más nueva.'),
 ('>Obsessed: wasted time on time setting</a>', '>Obsesionado: tiempo perdido ajustando horas</a>'),
@@ -799,7 +799,7 @@ T = [
     ('<li>✨ 27.53: new icons: string lights and a Xmas tree with warm white lights that twinkle when the switch is on.</li>', '<li>✨ 27.53: iconos nuevos: guirnalda y árbol de Navidad con luces blanco cálido que parpadean cuando el interruptor está encendido.</li>'),
     ('(This hobby project started on 9 October 2026 with the first APK release.)', '(Este proyecto de afición empezó el 9 de octubre de 2026 con la primera versión del APK.)'),
     ('<li>⚡ 27.54: Shelly plugs and PM relays show their energy too: watts and kWh today on the card, tap for the energy page.</li>', '<li>⚡ 27.54: los enchufes Shelly y relés PM también muestran su consumo: vatios y kWh de hoy en la tarjeta, toca para la página de energía.</li>'),
-    ('<li>🔵 27.55: Add new Shelly over Bluetooth, for Shellys that don’t open their own Wi-Fi network (like the Gen3 bulbs). Not tested yet: tell me if it works.</li>', '<li>🔵 27.55: añadir un Shelly nuevo por Bluetooth, para los Shelly que no abren su propia red Wi-Fi (como las bombillas Gen3). Aún sin probar: dime si funciona.</li>'),
+    ('<li>🔵 27.55: Add new Shelly over Bluetooth, for Shellys that don’t open their own Wi-Fi network (like the Gen3 bulbs). Tested on a Shelly Duo Bulb E27 Gen3.</li>', '<li>🔵 27.55: añadir un Shelly nuevo por Bluetooth, para los Shelly que no abren su propia red Wi-Fi (como las bombillas Gen3). Probado en una Shelly Duo Bulb E27 Gen3.</li>'),
 ]
 
 

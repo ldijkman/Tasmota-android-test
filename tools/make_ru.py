@@ -300,8 +300,8 @@ T = [
  'https://www.shelly.com/products/'),
 ('<a class="btn sh-btn" href="https://www.shelly.com/" rel="noopener">Visit the Shelly shop</a>',
  '<a class="btn sh-btn" href="https://www.shelly.com/" rel="noopener">Магазин Shelly</a>'),
-('<span class="sh-new">Tested on a real Shelly 1 Gen3. Bulbs and other models: not yet.</span>',
- '<span class="sh-new">Проверено на настоящем Shelly 1 Gen3. Лампы и другие модели: пока нет.</span>'),
+('<span class="sh-new">Tested on a real Shelly 1 Gen3 and a Shelly Duo Bulb Gen3 (set up over Bluetooth). Other models: not yet.</span>',
+ '<span class="sh-new">Проверено на настоящем Shelly 1 Gen3 и лампе Shelly Duo Bulb Gen3 (настроена через Bluetooth). Другие модели: пока нет.</span>'),
 ('<b>First test on a real Shelly 1 Gen3</b>',
  '<b>Первый тест на настоящем Shelly 1 Gen3</b>'),
 ('aria-label="Shelly screenshots, scroll sideways"',
@@ -444,8 +444,8 @@ T = [
  'Shelly 1 Gen3: проверено'),
 ('Shelly 1PM Gen3 and Gen4: on their way',
  'Shelly 1PM Gen3 и Gen4: уже в пути'),
-('Shelly bulbs: on their way',
- 'Лампы Shelly: уже в пути'),
+('Shelly bulbs: the Duo Gen3 is tested, set up over Bluetooth 🔵',
+ 'Лампы Shelly: Duo Gen3 проверена, настройка через Bluetooth 🔵'),
 ('Relay with power metering.',
  'Реле с измерением мощности.'),
 ('The newest generation.',
@@ -1211,7 +1211,7 @@ T = [
 ('<a href="/Tasmota-android-test/ru/" hreflang="ru" lang="ru" aria-label="Русский" title="Русский"><svg viewBox="0 0 30 20" preserveAspectRatio="none" aria-hidden="true"><rect width="30" height="20" fill="#3a3f4b"/><text x="15" y="14.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#fff">RU</text></svg></a>',
  '<a href="/Tasmota-android-test/ru/" hreflang="ru" lang="ru" aria-label="Русский" title="Русский" aria-current="page"><svg viewBox="0 0 30 20" preserveAspectRatio="none" aria-hidden="true"><rect width="30" height="20" fill="#3a3f4b"/><text x="15" y="14.5" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#fff">RU</text></svg></a>'),
     ('<li>⚡ 27.54: Shelly plugs and PM relays show their energy too: watts and kWh today on the card, tap for the energy page.</li>', '<li>⚡ 27.54: розетки Shelly и реле PM тоже показывают потребление: ватты и кВт·ч за сегодня на карточке, нажмите для страницы энергии.</li>'),
-    ('<li>🔵 27.55: Add new Shelly over Bluetooth, for Shellys that don’t open their own Wi-Fi network (like the Gen3 bulbs). Not tested yet: tell me if it works.</li>', '<li>🔵 27.55: добавление нового Shelly через Bluetooth, для Shelly без собственной сети Wi-Fi (как лампы Gen3). Ещё не проверено: напишите, работает ли.</li>'),
+    ('<li>🔵 27.55: Add new Shelly over Bluetooth, for Shellys that don’t open their own Wi-Fi network (like the Gen3 bulbs). Tested on a Shelly Duo Bulb E27 Gen3.</li>', '<li>🔵 27.55: добавление нового Shelly через Bluetooth, для Shelly без собственной сети Wi-Fi (как лампы Gen3). Проверено на Shelly Duo Bulb E27 Gen3.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
