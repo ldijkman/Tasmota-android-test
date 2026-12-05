@@ -9,6 +9,7 @@
 document.documentElement.classList.add('ld'); setTimeout(function(){ document.documentElement.classList.remove('ld'); }, 4000);</script>
 <style>html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
 .adn-ble{margin-top:18px;padding-top:12px;border-top:1px solid var(--line, rgba(128,128,128,.3))}
+.lt-tog{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 4px;font-weight:600}.lt-tog small{display:block;font-weight:400;font-size:.78rem;color:var(--muted);margin-top:2px}.lt-tog input{flex:none;width:22px;height:22px;accent-color:var(--on)}
 </style>
 <style>
   :root{
@@ -1813,8 +1814,10 @@ function devSwitch(d){
 }
 // eigen aan-kleur: class + style voor knop/tegel
 const okColor = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
-const ocCls = d => okColor(d && d.oncolor) ? ' oc' : '';
-const ocStyle = d => okColor(d && d.oncolor) ? ` style="--oc:${d.oncolor}"` : '';
+// aan-kleur van het pictogram: de eigen kleur, of (optie in het lampvenster) de kleur die de lamp nu heeft
+const ocOf = d => (d && d.lightcol && lightHex(d.ip)) || (okColor(d && d.oncolor) ? d.oncolor : '');
+const ocCls = d => ocOf(d) ? ' oc' : '';
+const ocStyle = d => ocOf(d) ? ` style="--oc:${ocOf(d)}"` : '';
 // Shelly auto-off lezen/zetten en teruggeven in Tasmota-vorm {PulseTime1:{Set, Remaining}}
 async function shellyPulse(spec){
   const [gen, h, arg, comp] = spec.split('|'), get = u => appCall('get', [u], 9000);
@@ -2276,6 +2279,17 @@ function readLight(ip, st){
     const h = String(st.HSBColor).split(','); L.h = +h[0] || 0; L.s = +h[1] || 0; L.hasColor = true;
   }
 }
+// de kleur van het licht zelf: kleur (als er een kleur gekozen is), anders wit van koel (153) tot warm (500 mired)
+function ctHex(m){ const t = Math.max(0, Math.min(1, ((+m || 327) - 153) / 347)), a = [214, 230, 255], b = [255, 176, 70];
+  return '#' + a.map((x, i) => Math.round(x + (b[i] - x) * t).toString(16).padStart(2, '0')).join(''); }
+function lightHex(ip){ const L = lightOf(ip); if (!L) return '';
+  if (L.hasColor && L.s > 0) return hsvHex(L.h || 0, L.s, 100);
+  return L.hasCt ? ctHex(L.ct) : ''; }
+function lightColIcon(ip, on){
+  const devs = loadDevs(), d = devs.find(x => x.ip === ip); if (!d) return;
+  if (on) d.lightcol = true; else delete d.lightcol;
+  saveDevs(devs); lightShow(ip); renderDevs();
+}
 // gekleurd rondje met de ingestelde kleur (alleen bij kleurlampen die op een kleur staan, niet op wit)
 function lightDot(ip){ const L = lightOf(ip); return L && L.hasColor && L.s > 0 ? `<i style="background:${hsvHex(L.h || 0, L.s, 100)}"></i>` : ''; }
 const TUNE_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>';
@@ -2331,6 +2345,8 @@ function openLight(ip){
       <div class="csw">${LT_COLORS.map(([h, sat]) => `<button type="button" style="background:${hsvHex(h, sat, 100)}" aria-label="Colour"
         onclick="lightSet('${ip}','HSBColor','${h},${sat},'+(devLight['${ip}'].dim||100))"></button>`).join('')}</div>` : ''}
     <h4>Presets</h4><div class="pre">${LT_PRESETS.map(([n, dim, ct, c]) => `<button type="button" onclick="lightPreset('${ip}',${dim},${ct})"><i style="background:${c}"></i>${n}</button>`).join('')}</div>
+    ${L.hasColor || L.hasCt ? `<label class="lt-tog"><span>Icon in the light colour<small>The icon on the card and tile shows the colour the lamp has now.</small></span>
+      <input type="checkbox" class="sw" ${d.lightcol ? 'checked' : ''} onchange="lightColIcon('${ip}',this.checked)"></label>` : ''}
     <div class="lterr" id="ltErr" hidden>The lamp did not answer. Check that it is reachable.</div></div>`;
   lightShow(ip);
 }
@@ -2338,7 +2354,7 @@ function lightShow(ip){
   const big = document.getElementById('ltBig'); if (!big || ip !== ltIp) return;
   const L = lightOf(ip), d = loadDevs().find(x => x.ip === ip); if (!L || !d) return;
   const on = (devLive[ip] || {}).state === 'on';
-  big.innerHTML = `<span class="dpow${on ? ' on' : ''}${ocCls(d)}"${ocStyle(d)} role="switch" aria-checked="${on}" style="cursor:pointer${okColor(d.oncolor) ? ';--oc:' + d.oncolor : ''}"
+  big.innerHTML = `<span class="dpow${on ? ' on' : ''}${ocCls(d)}"${ocStyle(d)} role="switch" aria-checked="${on}" style="cursor:pointer${ocOf(d) ? ';--oc:' + ocOf(d) : ''}"
       onclick="lightPower('${ip}')">${iconSvg(d.icon, 30)}</span>
     <div><b id="ltPct">${L.dim}%</b><small>${on ? 'On' : 'Off · tap the lamp to switch on'}</small></div>`;
   const dim = document.getElementById('ltDim'); if (dim && document.activeElement !== dim) dim.value = L.dim || 1;
