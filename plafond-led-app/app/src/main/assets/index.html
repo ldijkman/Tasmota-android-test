@@ -1927,6 +1927,12 @@ async function shellyLight({c, h, g, a}){
     // eigen temperatuur van de Shelly (in het kastje): apart soort, met een chip-icoon
     const cs = s[key] || {}, tC = cs.temperature && cs.temperature.tC;
     if (tC != null) out.Shelly = {DeviceTemp: +tC};
+    // energiemeting (stekkers, PM-relais): apower in W, aenergy.total in Wh sinds de start van de Shelly
+    if (typeof cs.apower === 'number'){
+      const tot = cs.aenergy && typeof cs.aenergy.total === 'number' ? cs.aenergy.total : null;
+      out.ENERGY = {Power: +cs.apower, Today: tot == null ? null : shToday(h, tot), Total: tot == null ? null : +(tot / 1000).toFixed(3),
+        Voltage: cs.voltage != null ? +cs.voltage : null, Current: cs.current != null ? +cs.current : null, Factor: cs.pf != null ? +cs.pf : null};
+    }
     return {StatusSNS: Object.keys(out).length ? Object.assign(out, {TempUnit: 'C'}) : {}};
   }
   if (a.fw){
@@ -2385,6 +2391,18 @@ function parseSensors(sns){
   return out.slice(0, 6);
 }
 const fmtSens = x => (x.t === 'hum' ? x.v + x.u : x.v + (x.u.startsWith('°') ? ' ' : ' ') + x.u).replace('.', '.');
+// Shelly heeft geen "vandaag"-teller: het totaal bij de eerste meting van de dag is de basis (per telefoon).
+// Herstart de Shelly (totaal kleiner), dan telt vandaag verder vanaf wat er al was.
+function shToday(h, totWh){
+  let m = {}; try { m = JSON.parse(localStorage.getItem('sh_eday') || '{}'); } catch(e){}
+  const n = new Date(), day = n.getFullYear() + '-' + (n.getMonth() + 1) + '-' + n.getDate(), k = String(h).replace(/^\w+:\/\//, '');
+  let e = m[k];
+  if (!e || e.d !== day) e = {d: day, b: totWh, l: 0};
+  else if (totWh < e.b + e.l - 1) e.b = totWh - e.l;   // Shelly herstart: teller begon opnieuw
+  e.l = Math.max(0, totWh - e.b); m[k] = e;
+  try { localStorage.setItem('sh_eday', JSON.stringify(m)); } catch(err){}
+  return +(e.l / 1000).toFixed(3);
+}
 const shAddonIds = {};   // Shelly-adres -> {sensornaam: {temp: 'temperature/100', hum: 'humidity/100'}}
 // tik op een Add-on sensor: de instellingen van die sensor op de Shelly openen (naam, offset, drempel)
 function openSensor(ip, path){

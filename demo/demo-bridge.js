@@ -256,7 +256,7 @@
     if (sh.offAt && Date.now() / 1000 >= sh.offAt) { sh.on = false; sh.offAt = null; }   // auto-off reached
     const startTimer = () => { sh.offAt = sh.on && sh.autoOff ? Date.now() / 1000 + sh.autoOff : null; sh.started = sh.offAt ? Date.now() / 1000 : null; };
     const status = () => Object.assign({ id: 0, source: 'init', output: sh.on },
-      sh.comp === 'switch' ? { apower: sh.on ? 18.2 : 0, voltage: 231.4, temperature: { tC: 41.2 } }
+      sh.comp === 'switch' ? Object.assign(/PM|Plug/i.test(sh.app || '') ? { apower: sh.on ? 18.2 : 0, voltage: 231.4, current: sh.on ? 0.079 : 0, pf: 0.98, aenergy: { total: 1234.5 + (Date.now() / 1000 % 86400) / 3600 * 18.2 } } : {}, { temperature: { tC: 41.2 } })
         : { brightness: sh.bri, ct: sh.ct, apower: sh.on ? +(sh.bri * 0.09).toFixed(1) : 0, temperature: { tC: sh.comp === 'cct' ? 47.5 : 52.1 } },
       sh.errors ? { errors: sh.errors } : {},
       sh.comp === 'rgbcct' ? { mode: sh.mode, rgb: sh.rgb } : {},
