@@ -795,6 +795,7 @@ T = [
     ('<li>⟳ 27.49: tap the app title to update all switches right away.</li>', '<li>⟳ 27.49: dotknij tytułu aplikacji, aby od razu odświeżyć wszystkie przełączniki.</li>'),
     ('<li>👉 27.50: the group chips are one row you swipe sideways, so they never take two lines.</li>', '<li>👉 27.50: przyciski grup to jeden rząd przewijany w bok, więc nigdy nie zajmują dwóch linii.</li>'),
     ('<li>✨ 27.51: no more flash of the half-built start screen when the app starts or reloads. The chips have no info line any more.</li>', '<li>✨ 27.51: koniec z mignięciem niedokończonego ekranu startowego przy uruchomieniu lub odświeżeniu. Przyciski nie mają już linii z opisem.</li>'),
+    ('<li>🏷️ 27.52: the group chips are in Tiles too, with the same choice as the device list.</li>', '<li>🏷️ 27.52: przyciski grup są też w Kafelkach, z tym samym wyborem co lista urządzeń.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
