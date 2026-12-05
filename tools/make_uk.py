@@ -1176,6 +1176,7 @@ T = [
     ('<b>Fun fact:</b><br>The name Bluetooth comes from King Harald "Bluetooth" Gormsson,<br>a Danish king said to have had a dead blue-grey tooth. 🦷💙', '<b>Цікавий факт:</b><br>Назва Bluetooth походить від короля Гаральда «Синьозубого» Гормссона,<br>данського короля, у якого, кажуть, був мертвий синьо-сірий зуб. 🦷💙'),
     ('alt="A yellow smiley with a big grin and bright blue teeth"', 'alt="Жовтий смайлик із широкою усмішкою та яскраво-синіми зубами"'),
     ('<li>🎨 27.56: light window: “Icon in the light colour”. The lamp’s icon on the card and tile shows the colour the lamp has now.</li>', '<li>🎨 27.56: вікно лампи: «Іконка в кольорі світла». Іконка на картці й плитці показує колір, який зараз має лампа.</li>'),
+    ('<p class="sh-sub">(Wi-Fi provisioning for Tasmota, device inclusion for Shelly)</p>', '<p class="sh-sub">(Wi-Fi provisioning для Tasmota, device inclusion для Shelly)</p>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

@@ -665,6 +665,7 @@ T = [
     ('<b>Fun fact:</b><br>The name Bluetooth comes from King Harald "Bluetooth" Gormsson,<br>a Danish king said to have had a dead blue-grey tooth. 🦷💙', '<b>Fun Fact:</b><br>Der Name Bluetooth stammt von König Harald „Blauzahn“ Gormsson,<br>einem dänischen König, der einen toten blaugrauen Zahn gehabt haben soll. 🦷💙'),
     ('alt="A yellow smiley with a big grin and bright blue teeth"', 'alt="Ein gelber Smiley mit breitem Grinsen und knallblauen Zähnen"'),
     ('<li>🎨 27.56: light window: “Icon in the light colour”. The lamp’s icon on the card and tile shows the colour the lamp has now.</li>', '<li>🎨 27.56: Lampenfenster: „Symbol in der Lichtfarbe“. Das Symbol auf Karte und Kachel zeigt die Farbe, die die Lampe gerade hat.</li>'),
+    ('<p class="sh-sub">(Wi-Fi provisioning for Tasmota, device inclusion for Shelly)</p>', '<p class="sh-sub">(WLAN-Provisioning für Tasmota, Device Inclusion für Shelly)</p>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

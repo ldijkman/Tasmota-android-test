@@ -806,6 +806,7 @@ T = [
     ('<b>Fun fact:</b><br>The name Bluetooth comes from King Harald "Bluetooth" Gormsson,<br>a Danish king said to have had a dead blue-grey tooth. 🦷💙', '<b>Ciekawostka:</b><br>Nazwa Bluetooth pochodzi od króla Haralda „Sinozębego” Gormssona,<br>duńskiego króla, który podobno miał martwy, szaroniebieski ząb. 🦷💙'),
     ('alt="A yellow smiley with a big grin and bright blue teeth"', 'alt="Żółta buźka z szerokim uśmiechem i jaskrawoniebieskimi zębami"'),
     ('<li>🎨 27.56: light window: “Icon in the light colour”. The lamp’s icon on the card and tile shows the colour the lamp has now.</li>', '<li>🎨 27.56: okno lampy: „Ikona w kolorze światła”. Ikona na karcie i kafelku pokazuje aktualny kolor lampy.</li>'),
+    ('<p class="sh-sub">(Wi-Fi provisioning for Tasmota, device inclusion for Shelly)</p>', '<p class="sh-sub">(provisioning Wi-Fi dla Tasmoty, „device inclusion” dla Shelly)</p>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

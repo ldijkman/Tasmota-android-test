@@ -666,6 +666,7 @@ T = [
     ('<b>Fun fact:</b><br>The name Bluetooth comes from King Harald "Bluetooth" Gormsson,<br>a Danish king said to have had a dead blue-grey tooth. 🦷💙', '<b>Anecdote :</b><br>Le nom Bluetooth vient du roi Harald « à la dent bleue » Gormsson,<br>un roi danois qui aurait eu une dent morte gris-bleu. 🦷💙'),
     ('alt="A yellow smiley with a big grin and bright blue teeth"', 'alt="Un smiley jaune au large sourire avec des dents bleu vif"'),
     ('<li>🎨 27.56: light window: “Icon in the light colour”. The lamp’s icon on the card and tile shows the colour the lamp has now.</li>', '<li>🎨 27.56 : fenêtre lampe : « Icône dans la couleur de la lumière ». L’icône sur la carte et la tuile montre la couleur actuelle de la lampe.</li>'),
+    ('<p class="sh-sub">(Wi-Fi provisioning for Tasmota, device inclusion for Shelly)</p>', '<p class="sh-sub">(provisionnement Wi-Fi pour Tasmota, « device inclusion » pour Shelly)</p>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
