@@ -4699,6 +4699,7 @@ function thEdit(ip, sh){
     wheelPick((lv === 'eco' ? '🌙 Eco' : '☀️ Comfort') + ' temperature', lvV[lv], v => lvSet(lv, v, 0)); });
   const tg = (b, v) => { b.classList.toggle('on', v); b.setAttribute('aria-checked', v); };
   const say = (t, err) => { note.innerHTML = err ? `<span style="color:var(--err)">${esc(t)}</span>` : esc(t); };
+  let thNoAnswer = false, thRetryUntil = 0;   // just (re)started: the script needs a few seconds before it answers
   const showState = async () => {
     if (!script || !script.running){ stEl.textContent = script ? 'Script stopped' : ''; return; }
     try { const st = await appCall('get', [`${h}/script/${script.id}/state`], 6000);
@@ -4709,8 +4710,14 @@ function thEdit(ip, sh){
       if (st.stuck != null){ const v = String(+st.stuck); if (![...stuckEl.options].some(o => o.value === v)) stuckEl.add(new Option(v + ' min', v)); stuckEl.value = v; }
       stuckEl.disabled = (+st.version || 1) < 5;
       kindEl.disabled = (+st.version || 1) < 6; kindShow(st.kind === 'cool' ? 'cool' : 'heat');
-      document.getElementById('edThUpdRow').hidden = (+st.version || 1) >= TH_VERSION;
-    } catch(e){ stEl.textContent = 'Script running'; }
+      { const r = document.getElementById('edThUpdRow'); r.querySelector('span').textContent = 'A newer thermostat script is in the app.';
+        document.getElementById('edThUpd').textContent = 'Update script'; r.hidden = (+st.version || 1) >= TH_VERSION; }
+    } catch(e){ stEl.textContent = 'Script running';
+      if (Date.now() < thRetryUntil){ setTimeout(showState, 2000); return; }
+      // no answer from the script (broken or half-updated code): offer to put the code back, settings stay
+      thNoAnswer = true; const r = document.getElementById('edThUpdRow');
+      r.querySelector('span').textContent = '⚠️ The thermostat script is not answering.';
+      document.getElementById('edThUpd').textContent = 'Reinstall script'; r.hidden = false; }
   };
   thSensors(h).then(async list => {
     if (!list.length) return;   // geen temperatuursensor op de Add-on: sectie blijft verborgen
@@ -4732,7 +4739,7 @@ function thEdit(ip, sh){
         script = {id, running: true}; tg(on, true); more.hidden = false; tg(test, true); thermoSave(ip, id);
         setTimeout(() => fetchThermo(ip).then(renderDevs), 1500);
         say('Installed and started, in test mode. Open the log to see what it would do.');
-        setTimeout(showState, 1500);
+        thRetryUntil = Date.now() + 20000; setTimeout(showState, 1500);
       } else {
         busy = false;   // WebView kent geen confirm(): eigen vraagvenster van de app
         askConfirm('Remove the thermostat script from this Shelly?', async () => {
@@ -4762,10 +4769,15 @@ function thEdit(ip, sh){
   };
   document.getElementById('edThUpd').onclick = async () => {
     if (!script || busy) return; busy = true;
-    try { say('Updating the thermostat script…');
-      const id = await thInstall(h, +sen.value, test.classList.contains('on'));   // instellingen in KVS blijven staan
+    try { say(thNoAnswer ? 'Reinstalling the thermostat script…' : 'Updating the thermostat script…');
+      let tv = test.classList.contains('on');
+      let sv = +sen.value;
+      if (thNoAnswer){   // keep the real test mode and sensor from the Shelly's storage
+        try { tv = (await thRpc(h, 'KVS.Get', {key: 'th_test'})).value === 'on'; } catch(e){}
+        try { const v = +(await thRpc(h, 'KVS.Get', {key: 'th_sensor'})).value; if (v || v === 0) sv = v; } catch(e){} }
+      const id = await thInstall(h, sv, tv);   // instellingen in KVS blijven staan
       script = {id, running: true}; thermoSave(ip, id); document.getElementById('edThUpdRow').hidden = true;
-      say('Script updated and started again.'); setTimeout(showState, 1500);
+      say(thNoAnswer ? 'Script reinstalled and started. Comfort, Eco and the other settings were kept.' : 'Script updated and started again.'); thNoAnswer = false; thRetryUntil = Date.now() + 20000; setTimeout(showState, 1500);
     } catch(e){ say('Update did not work: ' + (e && e.message || e), true); } finally { busy = false; }
   };
   logB.onclick = () => { if (!script) return; const u = `${h}/script/${script.id}/log`;
