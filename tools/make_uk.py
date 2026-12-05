@@ -1171,6 +1171,7 @@ T = [
     ('<li>✨ 27.51: no more flash of the half-built start screen when the app starts or reloads. The chips have no info line any more.</li>', '<li>✨ 27.51: більше немає миготіння недобудованого стартового екрана під час запуску чи перезавантаження. У кнопок більше немає рядка з підказкою.</li>'),
     ('<li>🏷️ 27.52: the group chips are in Tiles too, with the same choice as the device list.</li>', '<li>🏷️ 27.52: кнопки груп тепер і в Плитках, з тим самим вибором, що й у списку пристроїв.</li>'),
     ('<span class="nbig">🐣</span> NewBie? New Shelly plug?<br>Let an AI guide you', '<span class="nbig">🐣</span> NewBie? Нова розетка Shelly?<br>Нехай ШІ проведе вас'),
+    ('<li>✨ 27.53: new icons: string lights and a Xmas tree with warm white lights that twinkle when the switch is on.</li>', '<li>✨ 27.53: нові іконки: гірлянда та ялинка з теплими білими вогниками, що мерехтять, коли перемикач увімкнено.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

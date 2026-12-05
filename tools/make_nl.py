@@ -818,6 +818,7 @@ T = [
     ('<li>✨ 27.51: no more flash of the half-built start screen when the app starts or reloads. The chips have no info line any more.</li>', '<li>✨ 27.51: geen flits meer van het half opgebouwde startscherm als de app start of herlaadt. De knoppen hebben geen uitlegregel meer.</li>'),
     ('<li>🏷️ 27.52: the group chips are in Tiles too, with the same choice as the device list.</li>', '<li>🏷️ 27.52: de groepsknoppen staan nu ook in Tegels, met dezelfde keuze als de lijst met apparaten.</li>'),
     ('<span class="nbig">🐣</span> NewBie? New Shelly plug?<br>Let an AI guide you', '<span class="nbig">🐣</span> NewBie? Nieuwe Shelly-stekker?<br>Laat een AI je helpen'),
+    ('<li>✨ 27.53: new icons: string lights and a Xmas tree with warm white lights that twinkle when the switch is on.</li>', '<li>✨ 27.53: nieuwe iconen: lichtsnoer en kerstboom met warmwitte lampjes die twinkelen als de schakelaar aan staat.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
