@@ -652,6 +652,7 @@ T = [
     ('New: show only the groups you want (house server)', 'Nouveau : afficher seulement les groupes voulus (serveur maison)'),
     ('<li>🏷️ 27.49: group chips above Scan network. Tap one to show only that group, hold to add more. Each phone remembers its own choice.</li>', '<li>🏷️ 27.49 : puces de groupes au-dessus de Scanner le réseau. Touchez-en une pour ne voir que ce groupe, maintenez pour en ajouter. Chaque téléphone retient son propre choix.</li>'),
     ('<li>⟳ 27.49: tap the app title to update all switches right away.</li>', '<li>⟳ 27.49 : touchez le titre de l’app pour mettre à jour tous les interrupteurs tout de suite.</li>'),
+    ('<li>👉 27.50: the group chips are one row you swipe sideways, so they never take two lines.</li>', '<li>👉 27.50 : les puces de groupes tiennent sur une ligne que l’on fait glisser, jamais deux lignes.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

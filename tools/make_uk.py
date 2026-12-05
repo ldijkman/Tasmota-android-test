@@ -1167,6 +1167,7 @@ T = [
     ('New: show only the groups you want (house server)', 'Нове: показуйте лише потрібні групи (домашній сервер)'),
     ('<li>🏷️ 27.49: group chips above Scan network. Tap one to show only that group, hold to add more. Each phone remembers its own choice.</li>', '<li>🏷️ 27.49: кнопки груп над «Сканувати мережу». Торкніться, щоб показати лише цю групу, утримуйте, щоб додати ще. Кожен телефон пам’ятає свій вибір.</li>'),
     ('<li>⟳ 27.49: tap the app title to update all switches right away.</li>', '<li>⟳ 27.49: торкніться назви застосунку, щоб одразу оновити всі перемикачі.</li>'),
+    ('<li>👉 27.50: the group chips are one row you swipe sideways, so they never take two lines.</li>', '<li>👉 27.50: кнопки груп — один ряд, який гортається вбік, тож ніколи не займають двох рядків.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

@@ -895,10 +895,10 @@
 .pweye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;color:inherit;opacity:.7;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 .pweye:active{opacity:1}
 .apptitle.reloadable{pointer-events:auto!important;cursor:pointer}.apptitle .rl{display:inline-block;font-size:.9em;opacity:.7;margin-left:.15em}.apptitle.spin .rl{animation:rlspin .8s linear infinite;opacity:1;color:#f5a524}@keyframes rlspin{to{transform:rotate(360deg)}}
-.gfrow{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.gfrow[hidden]{display:none}
+.gfrow{margin:0 0 10px}.gfsc{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding:1px 0}.gfsc::-webkit-scrollbar{display:none}.gfsc .gfc{flex:none;white-space:nowrap}.gfsc.more{-webkit-mask-image:linear-gradient(to right,#000 82%,transparent);mask-image:linear-gradient(to right,#000 82%,transparent)}.gfsc.drag{cursor:grabbing}.gfhint{display:block;margin-top:4px}.gfrow[hidden]{display:none}
 .gfc{border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:.85em;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .gfc.on{background:#f5a524;border-color:#f5a524;color:#111;font-weight:600}.gfc .n{opacity:.65;margin-left:4px;font-size:.9em}
-.gfhint{width:100%;font-size:.75em;opacity:.6}.gf-hide{display:none!important}
+.gfhint{font-size:.75em;opacity:.6}.gf-hide{display:none!important}
 </style>
 </head>
 <body>
@@ -1580,20 +1580,36 @@ function gfRender(groups, devs){
   const sel = gfShown(groups), gids = new Set(groups.map(g => g.id));
   const loose = devs.filter(d => !d.group || !gids.has(d.group)).length;
   const chip = (id, name, n) => `<button type="button" class="gfc${sel && sel.has(id) ? ' on' : ''}" data-gf="${esc(id)}">${esc(name)}${n != null ? `<span class="n">${n}</span>` : ''}</button>`;
-  row.innerHTML = `<button type="button" class="gfc${sel ? '' : ' on'}" data-gf="*">All</button>`
+  const prev = row.querySelector('.gfsc'), keep = prev ? prev.scrollLeft : null;
+  row.innerHTML = `<div class="gfsc"><button type="button" class="gfc${sel ? '' : ' on'}" data-gf="*">All</button>`
     + groups.map(g => chip(g.id, g.name, devs.filter(d => d.group === g.id).length)).join('')
     + (loose ? chip('', 'Not in a group', loose) : '')
-    + `<span class="gfhint">Tap: show one · Hold: add more</span>`;
+    + `</div><span class="gfhint">Tap: show one · Hold: add more</span>`;
   row.hidden = false;
+  const sc = row.querySelector('.gfsc');
+  const fade = () => sc.classList.toggle('more', sc.scrollLeft + sc.clientWidth < sc.scrollWidth - 4);
+  if (keep !== null) sc.scrollLeft = keep;
+  else { const on = sc.querySelector('.gfc.on'); if (on && on.offsetLeft + on.offsetWidth > sc.clientWidth) sc.scrollLeft = on.offsetLeft - 16; }
+  fade(); sc.onscroll = fade;
+  // PC: mouse wheel and mouse drag scroll the row sideways
+  sc.onwheel = e => { if (sc.scrollWidth > sc.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)){ sc.scrollLeft += e.deltaY; e.preventDefault(); } };
+  let dragX = null, dragL = 0, moved = false;
+  sc.onmousedown = e => { dragX = e.clientX; dragL = sc.scrollLeft; moved = false; };
+  const mm = e => { if (dragX === null) return; const dx = e.clientX - dragX;
+    if (Math.abs(dx) > 5){ moved = true; sc.classList.add('drag'); sc.querySelectorAll('.gfc').forEach(b => b._cancel && b._cancel()); }
+    if (moved) sc.scrollLeft = dragL - dx; };
+  const mu = () => { if (dragX === null) return; dragX = null; sc.classList.remove('drag'); if (moved) setTimeout(() => { moved = false; }, 0); };
+  if (window._gfMM){ removeEventListener('mousemove', window._gfMM); removeEventListener('mouseup', window._gfMU); }
+  window._gfMM = mm; window._gfMU = mu; addEventListener('mousemove', mm); addEventListener('mouseup', mu);
   row.querySelectorAll('.gfc').forEach(b => {
     let t = null, held = false;
     const id = b.dataset.gf;
     b.onpointerdown = () => { held = false; clearTimeout(t); t = setTimeout(() => { held = true;
       if (id === '*') return gfSet([]);
       const a = gfGet().filter(x => x !== id); if (!(sel && sel.has(id))) a.push(id); gfSet(a); }, 500); };
-    b.onpointerup = b.onpointerleave = b.onpointercancel = () => clearTimeout(t);
+    b.onpointerup = b.onpointerleave = b.onpointercancel = b._cancel = () => clearTimeout(t);
     b.oncontextmenu = e => e.preventDefault();
-    b.onclick = () => { if (held) return; gfSet(id === '*' ? [] : [id]); };
+    b.onclick = () => { if (held || moved) return; gfSet(id === '*' ? [] : [id]); };
   });
 }
 const litBefore = {};   // groep-id -> brandde er iets bij de vorige keer tekenen

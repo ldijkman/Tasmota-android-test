@@ -792,6 +792,7 @@ T = [
     ('New: show only the groups you want (house server)', 'Nuevo: muestra solo los grupos que quieras (servidor de casa)'),
     ('<li>🏷️ 27.49: group chips above Scan network. Tap one to show only that group, hold to add more. Each phone remembers its own choice.</li>', '<li>🏷️ 27.49: botones de grupo encima de Escanear red. Toca uno para ver solo ese grupo, mantén pulsado para añadir más. Cada teléfono recuerda su elección.</li>'),
     ('<li>⟳ 27.49: tap the app title to update all switches right away.</li>', '<li>⟳ 27.49: toca el título de la app para actualizar todos los interruptores al momento.</li>'),
+    ('<li>👉 27.50: the group chips are one row you swipe sideways, so they never take two lines.</li>', '<li>👉 27.50: los botones de grupo forman una fila que deslizas de lado, nunca ocupan dos líneas.</li>'),
 ]
 
 
