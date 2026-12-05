@@ -799,6 +799,7 @@ T = [
     ('<li>✨ 27.53: new icons: string lights and a Xmas tree with warm white lights that twinkle when the switch is on.</li>', '<li>✨ 27.53: iconos nuevos: guirnalda y árbol de Navidad con luces blanco cálido que parpadean cuando el interruptor está encendido.</li>'),
     ('(This hobby project started on 9 October 2026 with the first APK release.)', '(Este proyecto de afición empezó el 9 de octubre de 2026 con la primera versión del APK.)'),
     ('<li>⚡ 27.54: Shelly plugs and PM relays show their energy too: watts and kWh today on the card, tap for the energy page.</li>', '<li>⚡ 27.54: los enchufes Shelly y relés PM también muestran su consumo: vatios y kWh de hoy en la tarjeta, toca para la página de energía.</li>'),
+    ('<li>🔵 27.55: Add new Shelly over Bluetooth, for Shellys that don’t open their own Wi-Fi network (like the Gen3 bulbs). Not tested yet: tell me if it works.</li>', '<li>🔵 27.55: añadir un Shelly nuevo por Bluetooth, para los Shelly que no abren su propia red Wi-Fi (como las bombillas Gen3). Aún sin probar: dime si funciona.</li>'),
 ]
 
 

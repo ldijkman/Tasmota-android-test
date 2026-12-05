@@ -800,6 +800,7 @@ T = [
     ('<li>✨ 27.53: new icons: string lights and a Xmas tree with warm white lights that twinkle when the switch is on.</li>', '<li>✨ 27.53: nowe ikony: lampki choinkowe i choinka z ciepłobiałymi lampkami, które migoczą, gdy przełącznik jest włączony.</li>'),
     ('(This hobby project started on 9 October 2026 with the first APK release.)', '(Ten hobbystyczny projekt zaczął się 9 października 2026 od pierwszego wydania APK.)'),
     ('<li>⚡ 27.54: Shelly plugs and PM relays show their energy too: watts and kWh today on the card, tap for the energy page.</li>', '<li>⚡ 27.54: wtyczki Shelly i przekaźniki PM pokazują też zużycie: waty i kWh dzisiaj na karcie, dotknij, aby otworzyć stronę energii.</li>'),
+    ('<li>🔵 27.55: Add new Shelly over Bluetooth, for Shellys that don’t open their own Wi-Fi network (like the Gen3 bulbs). Not tested yet: tell me if it works.</li>', '<li>🔵 27.55: dodawanie nowego Shelly przez Bluetooth, dla Shelly bez własnej sieci Wi-Fi (jak żarówki Gen3). Jeszcze nie testowane: dajcie znać, czy działa.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

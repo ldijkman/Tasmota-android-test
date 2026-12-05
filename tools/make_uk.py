@@ -1172,6 +1172,7 @@ T = [
     ('<li>✨ 27.53: new icons: string lights and a Xmas tree with warm white lights that twinkle when the switch is on.</li>', '<li>✨ 27.53: нові іконки: гірлянда та ялинка з теплими білими вогниками, що мерехтять, коли перемикач увімкнено.</li>'),
     ('(This hobby project started on 9 October 2026 with the first APK release.)', '(Цей хобі-проєкт почався 9 жовтня 2026 року з першого випуску APK.)'),
     ('<li>⚡ 27.54: Shelly plugs and PM relays show their energy too: watts and kWh today on the card, tap for the energy page.</li>', '<li>⚡ 27.54: розетки Shelly та реле PM теж показують споживання: вати й кВт·год за сьогодні на картці, торкніться для сторінки енергії.</li>'),
+    ('<li>🔵 27.55: Add new Shelly over Bluetooth, for Shellys that don’t open their own Wi-Fi network (like the Gen3 bulbs). Not tested yet: tell me if it works.</li>', '<li>🔵 27.55: додавання нового Shelly через Bluetooth, для Shelly без власної мережі Wi-Fi (як лампи Gen3). Ще не перевірено: напишіть, чи працює.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

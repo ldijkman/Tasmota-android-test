@@ -659,6 +659,7 @@ T = [
     ('<li>✨ 27.53: new icons: string lights and a Xmas tree with warm white lights that twinkle when the switch is on.</li>', '<li>✨ 27.53 : nouvelles icônes : guirlande et sapin de Noël aux lumières blanc chaud qui scintillent quand l’interrupteur est allumé.</li>'),
     ('(This hobby project started on 9 October 2026 with the first APK release.)', '(Ce projet de loisir a commencé le 9 octobre 2026 avec la première version APK.)'),
     ('<li>⚡ 27.54: Shelly plugs and PM relays show their energy too: watts and kWh today on the card, tap for the energy page.</li>', '<li>⚡ 27.54 : les prises Shelly et relais PM affichent aussi leur consommation : watts et kWh du jour sur la carte, touchez pour la page énergie.</li>'),
+    ('<li>🔵 27.55: Add new Shelly over Bluetooth, for Shellys that don’t open their own Wi-Fi network (like the Gen3 bulbs). Not tested yet: tell me if it works.</li>', '<li>🔵 27.55 : ajouter un nouveau Shelly par Bluetooth, pour les Shelly qui n’ouvrent pas leur propre réseau Wi-Fi (comme les ampoules Gen3). Pas encore testé : dites-moi si ça marche.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

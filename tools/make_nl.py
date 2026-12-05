@@ -821,6 +821,7 @@ T = [
     ('<li>✨ 27.53: new icons: string lights and a Xmas tree with warm white lights that twinkle when the switch is on.</li>', '<li>✨ 27.53: nieuwe iconen: lichtsnoer en kerstboom met warmwitte lampjes die twinkelen als de schakelaar aan staat.</li>'),
     ('(This hobby project started on 9 October 2026 with the first APK release.)', '(Dit hobbyproject begon op 9 oktober 2026 met de eerste APK-release.)'),
     ('<li>⚡ 27.54: Shelly plugs and PM relays show their energy too: watts and kWh today on the card, tap for the energy page.</li>', '<li>⚡ 27.54: Shelly-stekkers en PM-relais tonen nu ook hun verbruik: watt en kWh vandaag op de kaart, tik voor de energiepagina.</li>'),
+    ('<li>🔵 27.55: Add new Shelly over Bluetooth, for Shellys that don’t open their own Wi-Fi network (like the Gen3 bulbs). Not tested yet: tell me if it works.</li>', '<li>🔵 27.55: Nieuwe Shelly toevoegen via Bluetooth, voor Shellys die geen eigen wifi-netwerk openen (zoals de Gen3-lampen). Nog niet getest: laat weten of het werkt.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
