@@ -7,7 +7,8 @@
 <title>Plafond LED</title>
 <script>/* hide the half-built page while the big file loads (no flash of the start screen); shows anyway after 4 s */
 document.documentElement.classList.add('ld'); setTimeout(function(){ document.documentElement.classList.remove('ld'); }, 4000);</script>
-<style>html.ld body>*{opacity:0!important}</style>
+<style>html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
+</style>
 <style>
   :root{
     --bg:#f4f2ee; --card:#ffffff; --ink:#1d1d1b; --muted:#77736b; --line:#e3dfd7;
@@ -1282,6 +1283,7 @@ document.documentElement.classList.add('ld'); setTimeout(function(){ document.do
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.5,5.6L5,7L6.4,4.5L5,2L7.5,3.4L10,2L8.6,4.5L10,7L7.5,5.6M19.5,15.4L22,14L20.6,16.5L22,19L19.5,17.6L17,19L18.4,16.5L17,14L19.5,15.4M22,2L20.6,4.5L22,7L19.5,5.6L17,7L18.4,4.5L17,2L19.5,3.4L22,2M13.34,12.78L15.78,10.34L13.66,8.22L11.22,10.66L13.34,12.78M14.37,7.29L16.71,9.63C17.1,10 17.1,10.65 16.71,11.04L5.04,22.71C4.65,23.1 4,23.1 3.63,22.71L1.29,20.37C0.9,20 0.9,19.35 1.29,18.96L12.96,7.29C13.35,6.9 14,6.9 14.37,7.29Z"/></svg><small>Scenes</small></button>
   </div>
   <div class="tv-scenes"><div class="scenes" id="tvSceneRow"></div><div class="scene-msg" id="tvSceneMsg"></div></div>
+  <div class="gfrow tv-gf" id="tvGfRow" hidden></div>
   <div class="tv-body" id="tileBody"></div>
 </div>
 
@@ -1577,8 +1579,8 @@ function isPC(){ try { return !!(window.Tasmota && Tasmota.appInfo && JSON.parse
 function gfGet(){ try { return JSON.parse(localStorage.getItem('tas_gfilter') || '[]'); } catch(e){ return []; } }
 function gfSet(a){ try { localStorage.setItem('tas_gfilter', JSON.stringify(a)); } catch(e){} renderDevs(); }
 function gfShown(groups){ const ok = new Set(groups.map(g => g.id).concat([''])); const a = gfGet().filter(x => ok.has(x)); return a.length ? new Set(a) : null; }
-function gfRender(groups, devs){
-  const row = document.getElementById('gfRow'); if (!row) return;
+function gfRender(groups, devs, rowId){
+  const row = document.getElementById(rowId || 'gfRow'); if (!row) return;
   if (!groups.length){ row.hidden = true; row.innerHTML = ''; return; }
   const sel = gfShown(groups), gids = new Set(groups.map(g => g.id));
   const loose = devs.filter(d => !d.group || !gids.has(d.group)).length;
@@ -1602,8 +1604,9 @@ function gfRender(groups, devs){
     if (Math.abs(dx) > 5){ moved = true; sc.classList.add('drag'); sc.querySelectorAll('.gfc').forEach(b => b._cancel && b._cancel()); }
     if (moved) sc.scrollLeft = dragL - dx; };
   const mu = () => { if (dragX === null) return; dragX = null; sc.classList.remove('drag'); if (moved) setTimeout(() => { moved = false; }, 0); };
-  if (window._gfMM){ removeEventListener('mousemove', window._gfMM); removeEventListener('mouseup', window._gfMU); }
-  window._gfMM = mm; window._gfMU = mu; addEventListener('mousemove', mm); addEventListener('mouseup', mu);
+  const K = row.id; window._gfL = window._gfL || {};
+  if (window._gfL[K]){ removeEventListener('mousemove', window._gfL[K][0]); removeEventListener('mouseup', window._gfL[K][1]); }
+  window._gfL[K] = [mm, mu]; addEventListener('mousemove', mm); addEventListener('mouseup', mu);
   row.querySelectorAll('.gfc').forEach(b => {
     let t = null, held = false;
     const id = b.dataset.gf;
@@ -3602,10 +3605,11 @@ function tileHtml(d){
 const thFirst = l => [...l.filter(thWideOk), ...l.filter(d => !thWideOk(d))];   // brede thermostaattegel bovenaan de groep
 function renderTiles(){
   const body = document.getElementById('tileBody'), devs = loadDevs(), groups = loadGroups();
+  gfRender(devs.length ? groups : [], devs, 'tvGfRow'); const gfSel = groups.length ? gfShown(groups) : null;
   if (!devs.length){ body.innerHTML = '<div class="hint" style="padding:20px 4px">No switches saved yet. Scan the network first.</div>'; return; }
   let html = '';
   groups.forEach(g => {
-    const mine = devs.filter(d => d.group === g.id); if (!mine.length) return;
+    const mine = devs.filter(d => d.group === g.id); if (!mine.length || (gfSel && !gfSel.has(g.id))) return;
     const nOn = mine.filter(isOn).length;
     html += `<section class="tv-grp"${g.color ? ` style="--gc:${g.color}"` : ''}>
       <div class="tv-gh"><span class="tv-gn${g.color ? ' tinted' : ''}" data-gid="${g.id}" title="Hold to edit">${esc(g.name)}</span><span class="grp-count">${nOn ? nOn + ' on · ' : ''}${mine.length}</span>
@@ -3614,7 +3618,7 @@ function renderTiles(){
       <div class="tv-grid">${thFirst(mine).map(tileHtml).join('')}</div></section>`;
   });
   const loose = devs.filter(d => !d.group || !groups.some(g => g.id === d.group));
-  if (loose.length) html += `<section class="tv-grp">${groups.length ? '<div class="tv-gh"><span class="tv-gn" style="color:var(--muted)">Not in a group</span></div>' : ''}
+  if (loose.length && !(gfSel && !gfSel.has(''))) html += `<section class="tv-grp">${groups.length ? '<div class="tv-gh"><span class="tv-gn" style="color:var(--muted)">Not in a group</span></div>' : ''}
     <div class="tv-grid">${thFirst(loose).map(tileHtml).join('')}</div></section>`;
   body.innerHTML = html;
   const n = devs.filter(isOn).length;
