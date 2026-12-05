@@ -581,7 +581,7 @@
       d.style.cssText = 'max-width:440px;width:calc(100% - 32px);border:1px solid var(--line,#333);border-radius:16px;padding:20px 20px 14px;background:var(--card,#fff);color:var(--ink,#111);line-height:1.5';
       d.innerHTML = '<button type="button" aria-label="Close" style="position:absolute;top:8px;right:10px;width:40px;height:40px;border:0;background:transparent;color:inherit;font-size:1.2rem" onclick="this.closest(\'dialog\').close()">✕</button>' +
         '<h3 style="margin:0 0 8px">Why free?</h3>' +
-        '<p class="whystart" style="opacity:.75;font-size:.9em;margin-bottom:6px">(This hobby project started on 9 October 2026 with the first APK release.<br>A million questions to Claude made it what it is now.<br>I smashed my piggy bank 🐷🔨 and bought a load of Shelly devices for testing.)</p>' +
+        '<p class="whystart" style="opacity:.75;font-size:.9em;margin-bottom:6px">(This hobby project started on 9 October 2026 with the first APK release.<br>A million questions to Claude made it what it is now.<br>I smashed my piggy bank 🐷🔨 and bought a 💩 load of Shelly devices for testing.)</p>' +
         '<p>I made this app for my own home, for fun. I’m a handy guy with the lowest possible education, and I like home automation that just works. If it helps you too, that makes me happy.</p>' +
         '<h4 style="margin:12px 0 2px">Why no tracking?</h4><p style="margin:0">The app talks to your own switches on your own Wi-Fi. No analytics: nothing about you or your home is sent anywhere. It only goes online to check GitHub for a new version, and for icon search if you use it.</p>' +
         '<h4 style="margin:12px 0 2px">Why no account?</h4><p style="margin:0">There is no server to log in to. Your switches, your phone, your home.</p>' +
