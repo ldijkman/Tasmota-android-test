@@ -718,6 +718,7 @@ T = [
     ('Claude subscription, €25 per 30 days, since 9 October 2026', 'abonnement Claude, 25\xa0€ par 30 jours, depuis le 9 octobre 2026'),
     ('<li>🌡️ 27.70: the Tasmota thermostat on the device card, a switch margin and a test mode (“Relay switching on”) in Edit, with clear green checkboxes. Tested on a Wemos D1 mini.</li>', '<li>🌡️ 27.70\xa0: le thermostat Tasmota sur la carte de l’appareil, une marge de commutation et un mode test («\xa0Relay switching on\xa0») dans Edit, avec des cases vertes claires. Testé sur un Wemos D1 mini.</li>'),
     ('<li>🌡️ 27.71: Tasmota thermostat: − / + no longer jumps back, hold − / + to go faster, schedules say Comfort / Eco, and the icon no longer switches the relay.</li>', '<li>🌡️ 27.71\xa0: thermostat Tasmota\xa0: − / + ne revient plus en arrière, maintenir − / + va plus vite, les plannings disent Comfort / Eco, et l’icône ne commute plus le relais.</li>'),
+    ('<li>🌡️ 27.72: Tasmota thermostat: tap the big number for the number wheel, like the Shelly.</li>', '<li>🌡️ 27.72\xa0: thermostat Tasmota\xa0: touchez le grand chiffre pour la roue, comme pour le Shelly.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

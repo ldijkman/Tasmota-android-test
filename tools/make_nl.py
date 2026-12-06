@@ -878,6 +878,7 @@ T = [
     ('Claude subscription, €25 per 30 days, since 9 October 2026', 'Claude-abonnement, €25 per 30 dagen, sinds 9 oktober 2026'),
     ('<li>🌡️ 27.70: the Tasmota thermostat on the device card, a switch margin and a test mode (“Relay switching on”) in Edit, with clear green checkboxes. Tested on a Wemos D1 mini.</li>', '<li>🌡️ 27.70: de Tasmota-thermostaat op de apparaatkaart, een schakelmarge en een testmodus (“Relay switching on”) in Edit, met duidelijke groene vinkjes. Getest op een Wemos D1 mini.</li>'),
     ('<li>🌡️ 27.71: Tasmota thermostat: − / + no longer jumps back, hold − / + to go faster, schedules say Comfort / Eco, and the icon no longer switches the relay.</li>', '<li>🌡️ 27.71: Tasmota-thermostaat: − / + springt niet meer terug, − / + vasthouden gaat sneller, schema’s zeggen Comfort / Eco, en het icoon schakelt het relais niet meer.</li>'),
+    ('<li>🌡️ 27.72: Tasmota thermostat: tap the big number for the number wheel, like the Shelly.</li>', '<li>🌡️ 27.72: Tasmota-thermostaat: tik op het grote getal voor het draaiwiel, net als bij de Shelly.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

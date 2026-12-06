@@ -858,6 +858,7 @@ T = [
     ('Claude subscription, €25 per 30 days, since 9 October 2026', 'abonament Claude, 25 € na 30 dni, od 9 października 2026'),
     ('<li>🌡️ 27.70: the Tasmota thermostat on the device card, a switch margin and a test mode (“Relay switching on”) in Edit, with clear green checkboxes. Tested on a Wemos D1 mini.</li>', '<li>🌡️ 27.70: termostat Tasmoty na karcie urządzenia, margines przełączania i tryb testowy („Relay switching on”) w Edit, z czytelnymi zielonymi polami. Przetestowane na Wemos D1 mini.</li>'),
     ('<li>🌡️ 27.71: Tasmota thermostat: − / + no longer jumps back, hold − / + to go faster, schedules say Comfort / Eco, and the icon no longer switches the relay.</li>', '<li>🌡️ 27.71: termostat Tasmoty: − / + już nie odskakuje, przytrzymanie − / + przyspiesza, harmonogramy pokazują Comfort / Eco, a ikona nie przełącza już przekaźnika.</li>'),
+    ('<li>🌡️ 27.72: Tasmota thermostat: tap the big number for the number wheel, like the Shelly.</li>', '<li>🌡️ 27.72: termostat Tasmoty: dotknij dużej liczby, aby otworzyć pokrętło, jak przy Shelly.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
