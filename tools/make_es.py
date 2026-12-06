@@ -814,7 +814,8 @@ T = [
     ('<h4>Why safe?</h4>', '<h4>¿Por qué segura?</h4>'),
     ('I use this app in my own home too, so I do my best to keep it safe, for me and for you. The code is open on GitHub, and every security tip gets fixed.', 'Uso esta app en mi propia casa también, así que hago lo posible por mantenerla segura, para mí y para ti. El código está abierto en GitHub y cada consejo de seguridad se corrige.'),
     ('>📱 Open the app</a></p>', '>📱 Abrir la app</a></p>'),
-    ('<li>🏠 27.58: house server built into the app: ☰ → “House server on this phone”. Other phones, an iPad or a PC open the app in their browser (PIN once), no PC or Pi needed. New: tell me if it works.</li>', '<li>🏠 27.58: servidor de casa integrado en la app: ☰ → «House server on this phone». Otros teléfonos, un iPad o un PC abren la app en su navegador (PIN una vez), sin PC ni Pi. Nuevo: dime si funciona.</li>'),
+    ('<li>🏠 27.58: house server built into the app: ☰ → “House server on this phone”. Other phones, an iPad or a PC open the app in their browser (PIN once), no PC or Pi needed. Tested: it works.</li>', '<li>🏠 27.58: servidor de casa integrado en la app: ☰ → «House server on this phone». Otros teléfonos, un iPad o un PC abren la app en su navegador (PIN una vez), sin PC ni Pi. Probado: funciona.</li>'),
+    ('<li>📷 27.59: the house server screen shows a QR code for each address: scan it with the iPad or another phone.</li>', '<li>📷 27.59: la pantalla del servidor de casa muestra un código QR por dirección: escanéalo con el iPad u otro teléfono.</li>'),
 ]
 
 

@@ -674,7 +674,8 @@ T = [
     ('<h4>Why safe?</h4>', '<h4>Warum sicher?</h4>'),
     ('I use this app in my own home too, so I do my best to keep it safe, for me and for you. The code is open on GitHub, and every security tip gets fixed.', 'Ich nutze diese App auch in meinem eigenen Zuhause, also gebe ich mein Bestes, sie sicher zu halten, für mich und für dich. Der Code ist offen auf GitHub, und jeder Sicherheitstipp wird umgesetzt.'),
     ('>📱 Open the app</a></p>', '>📱 App öffnen</a></p>'),
-    ('<li>🏠 27.58: house server built into the app: ☰ → “House server on this phone”. Other phones, an iPad or a PC open the app in their browser (PIN once), no PC or Pi needed. New: tell me if it works.</li>', '<li>🏠 27.58: Hausserver in die App eingebaut: ☰ → „House server on this phone“. Andere Handys, ein iPad oder ein PC öffnen die App im Browser (einmal PIN), kein PC oder Pi nötig. Neu: sag mir, ob es klappt.</li>'),
+    ('<li>🏠 27.58: house server built into the app: ☰ → “House server on this phone”. Other phones, an iPad or a PC open the app in their browser (PIN once), no PC or Pi needed. Tested: it works.</li>', '<li>🏠 27.58: Hausserver in die App eingebaut: ☰ → „House server on this phone“. Andere Handys, ein iPad oder ein PC öffnen die App im Browser (einmal PIN), kein PC oder Pi nötig. Getestet: es klappt.</li>'),
+    ('<li>📷 27.59: the house server screen shows a QR code for each address: scan it with the iPad or another phone.</li>', '<li>📷 27.59: Der Hausserver-Bildschirm zeigt für jede Adresse einen QR-Code: mit dem iPad oder einem anderen Handy scannen.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

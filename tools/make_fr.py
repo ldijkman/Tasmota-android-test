@@ -675,7 +675,8 @@ T = [
     ('<h4>Why safe?</h4>', '<h4>Pourquoi sûre ?</h4>'),
     ('I use this app in my own home too, so I do my best to keep it safe, for me and for you. The code is open on GitHub, and every security tip gets fixed.', 'J’utilise cette app chez moi aussi, alors je fais de mon mieux pour qu’elle reste sûre, pour moi et pour vous. Le code est ouvert sur GitHub, et chaque conseil de sécurité est corrigé.'),
     ('>📱 Open the app</a></p>', '>📱 Ouvrir l’app</a></p>'),
-    ('<li>🏠 27.58: house server built into the app: ☰ → “House server on this phone”. Other phones, an iPad or a PC open the app in their browser (PIN once), no PC or Pi needed. New: tell me if it works.</li>', '<li>🏠 27.58 : serveur maison intégré à l’app : ☰ → « House server on this phone ». D’autres téléphones, un iPad ou un PC ouvrent l’app dans leur navigateur (PIN une fois), sans PC ni Pi. Nouveau : dites-moi si ça marche.</li>'),
+    ('<li>🏠 27.58: house server built into the app: ☰ → “House server on this phone”. Other phones, an iPad or a PC open the app in their browser (PIN once), no PC or Pi needed. Tested: it works.</li>', '<li>🏠 27.58 : serveur maison intégré à l’app : ☰ → « House server on this phone ». D’autres téléphones, un iPad ou un PC ouvrent l’app dans leur navigateur (PIN une fois), sans PC ni Pi. Testé : ça marche.</li>'),
+    ('<li>📷 27.59: the house server screen shows a QR code for each address: scan it with the iPad or another phone.</li>', '<li>📷 27.59 : l’écran du serveur maison affiche un QR code par adresse : scannez-le avec l’iPad ou un autre téléphone.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

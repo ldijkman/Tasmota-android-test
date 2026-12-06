@@ -1185,7 +1185,8 @@ T = [
     ('<h4>Why safe?</h4>', '<h4>Чому безпечно?</h4>'),
     ('I use this app in my own home too, so I do my best to keep it safe, for me and for you. The code is open on GitHub, and every security tip gets fixed.', 'Я сам користуюся цим застосунком удома, тож роблю все, щоб він був безпечним, для мене і для вас. Код відкритий на GitHub, і кожну пораду щодо безпеки виправляють.'),
     ('>📱 Open the app</a></p>', '>📱 Відкрити застосунок</a></p>'),
-    ('<li>🏠 27.58: house server built into the app: ☰ → “House server on this phone”. Other phones, an iPad or a PC open the app in their browser (PIN once), no PC or Pi needed. New: tell me if it works.</li>', '<li>🏠 27.58: домашній сервер вбудовано в застосунок: ☰ → «House server on this phone». Інші телефони, iPad або ПК відкривають застосунок у браузері (PIN один раз), без ПК чи Pi. Нове: напишіть, чи працює.</li>'),
+    ('<li>🏠 27.58: house server built into the app: ☰ → “House server on this phone”. Other phones, an iPad or a PC open the app in their browser (PIN once), no PC or Pi needed. Tested: it works.</li>', '<li>🏠 27.58: домашній сервер вбудовано в застосунок: ☰ → «House server on this phone». Інші телефони, iPad або ПК відкривають застосунок у браузері (PIN один раз), без ПК чи Pi. Перевірено: працює.</li>'),
+    ('<li>📷 27.59: the house server screen shows a QR code for each address: scan it with the iPad or another phone.</li>', '<li>📷 27.59: екран домашнього сервера показує QR-код для кожної адреси: відскануйте його iPad або іншим телефоном.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
