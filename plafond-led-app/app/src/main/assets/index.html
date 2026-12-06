@@ -4295,7 +4295,7 @@ const TT_RULE = (k, test) => { const on = test ? 'Var9 1' : 'Power1 1', off = te
 const devTT = {}, ttT = {}, ttGen = {};   // ttGen: counts taps, so an older reading never overwrites a newer tap
 // Comfort / Eco: Mem3/Mem4 = Comfort on below / off above, Mem5/Mem6 = Eco, Mem7 = level. Event c / Event e copies them to Mem1/Mem2.
 // Timers start a rule (Action 3): odd timer = Comfort, even = Eco (the app's schedule n = Timer 2n-1 on, 2n off).
-const TT_EV = 'ON Event#c DO Backlog Mem1 %mem3%; Mem2 %mem4%; Mem7 comfort ENDON ON Event#e DO Backlog Mem1 %mem5%; Mem2 %mem6%; Mem7 eco ENDON';
+const TT_EV = 'ON Event#c DO Backlog Mem1 %mem3%; Mem2 %mem4%; Mem7 comfort; TelePeriod 60 ENDON ON Event#e DO Backlog Mem1 %mem5%; Mem2 %mem6%; Mem7 eco; TelePeriod 60 ENDON';
 const ttTim = (a, b) => Array.from({length: b - a + 1}, (_, i) => a + i).map(n => `ON Clock#Timer=${n} DO Event ${n % 2 ? 'c' : 'e'} ENDON`).join(' ');
 async function ttLevelsInstall(ip, comfort, eco){
   const c = (+comfort).toFixed(1), e = (+eco).toFixed(1), m = 0.3, f = v => v.toFixed(1);
@@ -4354,7 +4354,7 @@ function ttAdj(ip, d){
   T.lo = Math.round((mid - m) * 10) / 10; T.hi = Math.round((mid + m) * 10) / 10; renderThermo(); renderDevs();
   clearTimeout(ttT[ip]); ttT[ip] = setTimeout(async () => {
     const lv = T.level === 'eco' ? '; Mem5 ' + T.lo.toFixed(1) + '; Mem6 ' + T.hi.toFixed(1) : T.level === 'comfort' ? '; Mem3 ' + T.lo.toFixed(1) + '; Mem4 ' + T.hi.toFixed(1) : '';
-    try { await ttCmd(ip, `Backlog Mem1 ${T.lo.toFixed(1)}; Mem2 ${T.hi.toFixed(1)}${lv}`); } catch(e){ showToast('Could not reach the Tasmota', 3000); }
+    try { await ttCmd(ip, `Backlog Mem1 ${T.lo.toFixed(1)}; Mem2 ${T.hi.toFixed(1)}${lv}; TelePeriod 60`); }   // TelePeriod: reading now, so it switches straight away catch(e){ showToast('Could not reach the Tasmota', 3000); }
     delete ttT[ip]; ttGen[ip]++;   // sent once, with the last value; no read-back, so the number does not jump
     if (T.level === 'eco'){ T.e = [T.lo, T.hi]; } else if (T.level === 'comfort'){ T.c = [T.lo, T.hi]; } renderThermo(); renderDevs();
   }, 1500);
@@ -4370,7 +4370,7 @@ async function ttMargin(ip, m){   // switch margin: Mem1–Mem6 around their mid
   const parts = [`Mem1 ${f(a - m)}`, `Mem2 ${f(a + m)}`];
   if (!isNaN(c)) parts.push(`Mem3 ${f(c - m)}`, `Mem4 ${f(c + m)}`);
   if (!isNaN(e)) parts.push(`Mem5 ${f(e - m)}`, `Mem6 ${f(e + m)}`);
-  await ttCmd(ip, 'Backlog ' + parts.join('; ')); await fetchTT(ip, true);
+  await ttCmd(ip, 'Backlog ' + parts.join('; ') + '; TelePeriod 60'); await fetchTT(ip, true);
 }
 function ttWheel(ip){   // tap the big number: wheel, like the Shelly thermostat
   const T = devTT[ip]; if (!T || T.err || isNaN(T.lo) || thLocked()) return;
@@ -4384,6 +4384,8 @@ async function ttLevel(ip, lv){
   try { await ttCmd(ip, lv === 'eco' ? 'Event e' : 'Event c'); } catch(e){ showToast('Could not reach the Tasmota', 3000); }
   await fetchTT(ip); renderThermo(); renderDevs();
 }
+async function ttRule3Fix(ip){ try { const r = await ttCmd(ip, 'Rule3'); const R = (r && r.Rule3) || {};
+  if (/Event#c/.test(R.Rules || '') && !/TelePeriod/.test(R.Rules || '')) await ttCmd(ip, 'Rule3 ' + ttTim(9, 16) + ' ' + TT_EV); } catch(e){} }
 async function ttUpgrade(ip){   // thermostat from 27.66: add Comfort / Eco and schedules
   const T = devTT[ip]; if (!T || T.err) return;
   try { showToast('Adding Comfort / Eco…', 2000); await ttLevelsInstall(ip, isNaN(T.lo) ? 21 : (T.lo + T.hi) / 2, 17); } catch(e){ showToast('Could not reach the Tasmota', 3000); }
@@ -4392,7 +4394,7 @@ async function ttUpgrade(ip){   // thermostat from 27.66: add Comfort / Eco and 
 async function ttMode(ip){
   const T = devTT[ip]; if (!T || T.err || thLocked()) return;
   const on = !T.on; T.on = on; renderThermo(); renderDevs();
-  try { await ttCmd(ip, on ? 'Rule1 1' : 'Backlog Rule1 0; Power1 0'); } catch(e){ showToast('Could not reach the Tasmota', 3000); }
+  try { await ttCmd(ip, on ? 'Backlog Rule1 1; TelePeriod 60' : 'Backlog Rule1 0; Power1 0'); } catch(e){ showToast('Could not reach the Tasmota', 3000); }
   await fetchTT(ip); await ttPower(ip); renderThermo(); renderDevs();
 }
 function ttCard(d){
@@ -4428,7 +4430,7 @@ async function ttEdit(ip, sh){
   const setBox = document.getElementById('edTtSet'), mgEl = document.getElementById('edTtMg'), tst = document.getElementById('edTtTest');
   let mg = 0.3, mgT = null;
   const show = on => { tg.classList.toggle('on', on); tg.setAttribute('aria-checked', on); more.hidden = !keys.length || on; setBox.hidden = !on;
-    if (on) fetchTT(ip, true).then(T => { if (!T || T.err) return; if (!isNaN(T.hi - T.lo)) mg = Math.round((T.hi - T.lo) / 2 * 10) / 10; mgEl.textContent = '± ' + mg.toFixed(1) + ' °C';
+    if (on) ttRule3Fix(ip).then(() => fetchTT(ip, true)).then(T => { if (!T || T.err) return; if (!isNaN(T.hi - T.lo)) mg = Math.round((T.hi - T.lo) / 2 * 10) / 10; mgEl.textContent = '± ' + mg.toFixed(1) + ' °C';
       tst.classList.toggle('on', !T.test); tst.setAttribute('aria-checked', !T.test); }); };
   setBox.querySelectorAll('[data-tmg]').forEach(b => b.onclick = () => {
     mg = Math.min(1, Math.max(0.1, Math.round((mg + +b.dataset.tmg) * 10) / 10)); mgEl.textContent = '± ' + mg.toFixed(1) + ' °C';
@@ -4986,7 +4988,7 @@ function hvShift(dir){
 function openThermo(){
   const v = document.getElementById('thermoView'); renderThermo();
   v.hidden = false; v.scrollTop = 0; document.body.classList.add('noscroll');
-  Promise.all(thermoDevs().map(d => fetchThermo(d.ip)).concat(tasThDevs().map(d => fetchEnergy(d.ip)), ttDevs().map(d => Promise.all([fetchTT(d.ip, true), fetchEnergy(d.ip), ttPower(d.ip)])))).then(renderThermo);
+  Promise.all(thermoDevs().map(d => fetchThermo(d.ip)).concat(tasThDevs().map(d => fetchEnergy(d.ip)), ttDevs().map(d => Promise.all([ttRule3Fix(d.ip).then(() => fetchTT(d.ip, true)), fetchEnergy(d.ip), ttPower(d.ip)])))).then(renderThermo);
 }
 function closeThermo(){
   const v = document.getElementById('thermoView'); if (v.hidden) return;
