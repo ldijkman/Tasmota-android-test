@@ -4291,7 +4291,7 @@ function thNavShow(){ const b = document.getElementById('fnTh'); if (b) b.hidden
 // The same rule as on the website (#tasmota-thermostat). d.tth = the sensor, e.g. 'DS18B20#Temperature'.
 const TT_RULE = (k, test) => { const on = test ? 'Var9 1' : 'Power1 1', off = test ? 'Var9 0' : 'Power1 0';   // test: only Var9 changes, the relay stays as it is
   return `ON Tele-${k}<%mem1% DO ${on} ENDON ON Tele-${k}>%mem2% DO ${off} ENDON ON Tele-${k} DO RuleTimer1 180 ENDON ON System#Boot DO RuleTimer1 180 ENDON ON Rules#Timer=1 DO ${off} ENDON`; };
-const devTT = {}, ttT = {};
+const devTT = {}, ttT = {}, ttGen = {};   // ttGen: counts taps, so an older reading never overwrites a newer tap
 // Comfort / Eco: Mem3/Mem4 = Comfort on below / off above, Mem5/Mem6 = Eco, Mem7 = level. Event c / Event e copies them to Mem1/Mem2.
 // Timers start a rule (Action 3): odd timer = Comfort, even = Eco (the app's schedule n = Timer 2n-1 on, 2n off).
 const TT_EV = 'ON Event#c DO Backlog Mem1 %mem3%; Mem2 %mem4%; Mem7 comfort ENDON ON Event#e DO Backlog Mem1 %mem5%; Mem2 %mem6%; Mem7 eco ENDON';
@@ -4312,10 +4312,11 @@ const ttCmd = (ip, c) => appGet(urlFor(ip, c));
 const ttPower = ip => appGet(urlFor(ip, 'Power')).then(r => setLive(ip, r)).catch(() => {});
 async function fetchTT(ip){
   try {
+    const g = ttGen[ip] || 0;
     const M = {};   // one after the other: a small ESP8266 answers one request at a time
     for (let i = 1; i <= 7; i++){ const x = await ttCmd(ip, 'Mem' + i); M[i] = x ? String(x['Mem' + i] || '') : ''; }
     const r = await ttCmd(ip, 'Rule1');
-    if (ttT[ip]) return devTT[ip];   // a new temperature is still waiting to be sent
+    if (ttT[ip] || (ttGen[ip] || 0) !== g) return devTT[ip];   // a newer tap came in while reading: keep what the user set
     const R = (r && r.Rule1) || {}, n = k => parseFloat(M[k]), test = /DO Var9 1/i.test(R.Rules || '');
     let v9 = '';
     if (test){ const x = await ttCmd(ip, 'Var9').catch(() => null); v9 = x ? String(x.Var9 || '') : ''; }
@@ -4344,13 +4345,15 @@ const ttTemp = ip => { const k = ttOf(ip).split('#')[0], S = devSens[ip] || [];
   const x = S.find(y => y.t === 'temp' && y.n === k) || S.find(y => y.t === 'temp'); return x ? x.v : null; };
 function ttAdj(ip, d){
   const T = devTT[ip]; if (!T || T.err || thLocked() || isNaN(T.lo) || isNaN(T.hi)) return;
+  ttGen[ip] = (ttGen[ip] || 0) + 1;
   const m = Math.max(0.1, (T.hi - T.lo) / 2), mid = Math.min(30, Math.max(5, Math.round(((T.lo + T.hi) / 2 + d) * 10) / 10));
   T.lo = Math.round((mid - m) * 10) / 10; T.hi = Math.round((mid + m) * 10) / 10; renderThermo(); renderDevs();
   clearTimeout(ttT[ip]); ttT[ip] = setTimeout(async () => {
     const lv = T.level === 'eco' ? '; Mem5 ' + T.lo.toFixed(1) + '; Mem6 ' + T.hi.toFixed(1) : T.level === 'comfort' ? '; Mem3 ' + T.lo.toFixed(1) + '; Mem4 ' + T.hi.toFixed(1) : '';
     try { await ttCmd(ip, `Backlog Mem1 ${T.lo.toFixed(1)}; Mem2 ${T.hi.toFixed(1)}${lv}`); } catch(e){ showToast('Could not reach the Tasmota', 3000); }
-    delete ttT[ip]; await fetchTT(ip); renderThermo(); renderDevs();
-  }, 1200);
+    delete ttT[ip]; ttGen[ip]++;   // sent once, with the last value; no read-back, so the number does not jump
+    if (T.level === 'eco'){ T.e = [T.lo, T.hi]; } else if (T.level === 'comfort'){ T.c = [T.lo, T.hi]; } renderThermo(); renderDevs();
+  }, 1500);
 }
 async function ttSetRule(ip, test){   // swap Rule1 between normal and test (keeps on/off)
   const k = ttOf(ip); if (!k) return;
