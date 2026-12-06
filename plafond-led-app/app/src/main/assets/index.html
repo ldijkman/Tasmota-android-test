@@ -110,6 +110,15 @@ document.documentElement.classList.add('ld'); setTimeout(function(){ document.do
   .topbar[hidden],body:has(.schedview:not([hidden])) .topbar{display:none}
   /* same without :has() for old browsers (Android 4–6 via the house server) */
   body.sv-on .topbar{display:none}
+  /* amber strip under the top bar while the house server on this phone runs; tap = House server sheet */
+  .hsbar{position:fixed;left:0;right:0;top:env(safe-area-inset-top, 0px);z-index:7;height:24px;display:flex;align-items:center;justify-content:center;gap:6px;
+    border:0;padding:0 10px;background:#f5a623;color:#1a1200;font:600 12.5px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+  .hsbar[hidden],body.sv-on .hsbar{display:none}
+  .hsbar i{width:7px;height:7px;border-radius:50%;background:#1a1200;animation:hsPulse 1.6s ease-in-out infinite}
+  .hsbar span{opacity:.75;font-weight:500;font-family:ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @keyframes hsPulse{50%{opacity:.25}}
+  @media (prefers-reduced-motion: reduce){.hsbar i{animation:none}}
+  body.tb-on .hsbar{top:calc(env(safe-area-inset-top, 0px) + 58px)}
   .fnav-b{height:50px;min-width:54px;padding:4px 8px 3px;border-radius:14px;background:var(--card);color:var(--on);border:1px solid var(--line);
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
   .fnav-b small{font-size:.62rem;font-weight:600;color:var(--ink);line-height:1}
@@ -171,6 +180,8 @@ document.documentElement.classList.add('ld'); setTimeout(function(){ document.do
   body:has(.topbar:not([hidden])) main{padding-top:calc(env(safe-area-inset-top, 0px) + 64px)}
   /* same without :has() for old browsers (Android 4–6 via the house server) */
   body.tb-on main{padding-top:calc(env(safe-area-inset-top, 0px) + 64px)}
+  body.hs-on main{padding-top:calc(env(safe-area-inset-top, 0px) + 28px)}
+  body.hs-on.tb-on main,body.hs-on:has(.topbar:not([hidden])) main{padding-top:calc(env(safe-area-inset-top, 0px) + 90px)}
   /* compacte bovenkant */
   .netrow.split, #upCard, #scanCard{margin-bottom:10px}
   .netrow.split > .card{padding-top:10px;padding-bottom:10px}
@@ -1104,6 +1115,7 @@ document.documentElement.classList.add('ld'); setTimeout(function(){ document.do
 </main>
 
 <div class="topbar" id="topBar" hidden></div>
+<button type="button" class="hsbar" id="hsBar" hidden onclick="openSheet('house')" aria-label="House server is on, tap for the address"><i></i>House server on<span id="hsBarUrl"></span></button>
 <div class="fnav" id="fNav" hidden>
   <button type="button" class="fnav-b" aria-label="Open Tiles" onclick="toggleMenu(false);openTiles()">
     <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></g></svg><small>Tiles</small></button>
@@ -5901,8 +5913,17 @@ function houseToggle(on, pinOnly){
   if (r.err === 'pin') return houseRender('The PIN must be 4 to 8 digits.');
   if (r.err) return houseRender('Could not start the house server.');
   if (first) houseShare(true);
+  houseBar();
   houseRender(pinOnly && pin ? 'PIN saved. Other devices ask for the new PIN.' : (on && !r.running ? 'Could not start: is port 8800 in use?' : ''));
 }
+function houseBar(){
+  const b = document.getElementById('hsBar'); if (!b) return;
+  const h = (window.Tasmota && window.Tasmota.houseInfo && !isPC()) ? houseInfo() : null, on = !!(h && h.running);
+  b.hidden = !on; document.body.classList.toggle('hs-on', on);
+  const u = on && (h.urls || [])[0]; document.getElementById('hsBarUrl').textContent = u ? ' · ' + u.split('  ')[0].replace(/^https?:\/\//, '') : '';
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) houseBar(); });
+setTimeout(houseBar, 0);
 function houseQrBig(b){
   const d = document.createElement('div'); d.className = 'hs-qrbig'; d.innerHTML = b.innerHTML + '<p>Scan with the camera of the other phone or iPad</p>';
   d.onclick = () => d.remove(); document.body.appendChild(d);
