@@ -832,6 +832,11 @@ T = [
     ('Or with no phone at home at all: some routers run Tailscale themselves, for example GL.iNet (firmware 4.2 and newer) and routers with OpenWrt. The router is always on anyway. Most modems from internet providers cannot do this.', 'Albo bez żadnego telefonu w domu: niektóre routery same uruchamiają Tailscale, na przykład GL.iNet (firmware 4.2 i nowszy) oraz routery z OpenWrt. Router i tak jest zawsze włączony. Większość modemów od dostawców internetu tego nie potrafi.'),
 ('Shelly 1PM Gen3: tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">',
  'Shelly 1PM Gen3: przetestowany, konfiguracja przez Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
+    ('📱 iPad 5th gen (iPadOS 16.7): switches, groups and schedules through the house server on an Android phone.', '📱 iPad 5. generacji (iPadOS 16.7): przełączniki, grupy i harmonogramy przez serwer domowy na telefonie z Androidem.'),
+    ('🔥 And both thermostats on the iPad.', '🔥 I oba termostaty na iPadzie.'),
+    ('🏛️ The iPad 2 (2011, iOS 9.3.5) is too old: its Safari shows an empty page. It went to Lubèrth’s computer museum 😄', '🏛️ iPad 2 (2011, iOS 9.3.5) jest za stary: jego Safari pokazuje pustą stronę. Trafił do muzeum komputerów Lubèrtha 😄'),
+    ('✅ Tested on an iPad 5th gen (iPadOS 16.7) on 6 December 2026, through the house server on an Android phone: everything works. The iPad 2 (iOS 9.3.5) is too old and went to Lubèrth’s computer museum.', '✅ Przetestowane na iPadzie 5. generacji (iPadOS 16.7) 6 grudnia 2026, przez serwer domowy na telefonie z Androidem: wszystko działa. iPad 2 (iOS 9.3.5) jest za stary i trafił do muzeum komputerów Lubèrtha.'),
+    ('Update 6 December 2026: tested on an iPad 5th gen (iPadOS 16.7) through the house server. An iPad 2 (iOS 9.3.5) is too old.', 'Aktualizacja 6 grudnia 2026: przetestowane na iPadzie 5. generacji (iPadOS 16.7) przez serwer domowy. iPad 2 (iOS 9.3.5) jest za stary.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

@@ -852,6 +852,11 @@ T = [
     ('Or with no phone at home at all: some routers run Tailscale themselves, for example GL.iNet (firmware 4.2 and newer) and routers with OpenWrt. The router is always on anyway. Most modems from internet providers cannot do this.', 'Of helemaal zonder telefoon thuis: sommige routers draaien zelf Tailscale, bijvoorbeeld GL.iNet (firmware 4.2 en nieuwer) en routers met OpenWrt. De router staat toch altijd aan. De meeste modems van internetproviders kunnen dit niet.'),
 ('Shelly 1PM Gen3: tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">',
  'Shelly 1PM Gen3: getest, ingesteld via Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
+    ('📱 iPad 5th gen (iPadOS 16.7): switches, groups and schedules through the house server on an Android phone.', '📱 iPad 5e generatie (iPadOS 16.7): schakelaars, groepen en schema’s via de huisserver op een Android-telefoon.'),
+    ('🔥 And both thermostats on the iPad.', '🔥 En beide thermostaten op de iPad.'),
+    ('🏛️ The iPad 2 (2011, iOS 9.3.5) is too old: its Safari shows an empty page. It went to Lubèrth’s computer museum 😄', '🏛️ De iPad 2 (2011, iOS 9.3.5) is te oud: zijn Safari toont een lege pagina. Hij ging naar Lubèrths computermuseum 😄'),
+    ('✅ Tested on an iPad 5th gen (iPadOS 16.7) on 6 December 2026, through the house server on an Android phone: everything works. The iPad 2 (iOS 9.3.5) is too old and went to Lubèrth’s computer museum.', '✅ Getest op een iPad 5e generatie (iPadOS 16.7) op 6 december 2026, via de huisserver op een Android-telefoon: alles werkt. De iPad 2 (iOS 9.3.5) is te oud en ging naar Lubèrths computermuseum.'),
+    ('Update 6 December 2026: tested on an iPad 5th gen (iPadOS 16.7) through the house server. An iPad 2 (iOS 9.3.5) is too old.', 'Update 6 december 2026: getest op een iPad 5e generatie (iPadOS 16.7) via de huisserver. Een iPad 2 (iOS 9.3.5) is te oud.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

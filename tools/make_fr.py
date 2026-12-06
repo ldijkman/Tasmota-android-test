@@ -692,6 +692,11 @@ T = [
     ('Or with no phone at home at all: some routers run Tailscale themselves, for example GL.iNet (firmware 4.2 and newer) and routers with OpenWrt. The router is always on anyway. Most modems from internet providers cannot do this.', 'Ou sans aucun téléphone à la maison\xa0: certains routeurs font tourner Tailscale eux-mêmes, par exemple GL.iNet (firmware 4.2 et plus récent) et les routeurs sous OpenWrt. Le routeur est de toute façon toujours allumé. La plupart des box des fournisseurs ne savent pas le faire.'),
 ('Shelly 1PM Gen3: tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">',
  'Shelly 1PM Gen3 : testé, configuré par Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
+    ('📱 iPad 5th gen (iPadOS 16.7): switches, groups and schedules through the house server on an Android phone.', '📱 iPad 5e génération (iPadOS 16.7)\xa0: interrupteurs, groupes et plannings via le serveur maison sur un téléphone Android.'),
+    ('🔥 And both thermostats on the iPad.', '🔥 Et les deux thermostats sur l’iPad.'),
+    ('🏛️ The iPad 2 (2011, iOS 9.3.5) is too old: its Safari shows an empty page. It went to Lubèrth’s computer museum 😄', '🏛️ L’iPad 2 (2011, iOS 9.3.5) est trop vieux\xa0: son Safari affiche une page vide. Il est parti au musée informatique de Lubèrth 😄'),
+    ('✅ Tested on an iPad 5th gen (iPadOS 16.7) on 6 December 2026, through the house server on an Android phone: everything works. The iPad 2 (iOS 9.3.5) is too old and went to Lubèrth’s computer museum.', '✅ Testé sur un iPad 5e génération (iPadOS 16.7) le 6 décembre 2026, via le serveur maison sur un téléphone Android\xa0: tout fonctionne. L’iPad 2 (iOS 9.3.5) est trop vieux et est parti au musée informatique de Lubèrth.'),
+    ('Update 6 December 2026: tested on an iPad 5th gen (iPadOS 16.7) through the house server. An iPad 2 (iOS 9.3.5) is too old.', 'Mise à jour du 6 décembre 2026\xa0: testé sur un iPad 5e génération (iPadOS 16.7) via le serveur maison. Un iPad 2 (iOS 9.3.5) est trop vieux.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

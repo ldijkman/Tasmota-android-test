@@ -691,6 +691,11 @@ T = [
     ('Or with no phone at home at all: some routers run Tailscale themselves, for example GL.iNet (firmware 4.2 and newer) and routers with OpenWrt. The router is always on anyway. Most modems from internet providers cannot do this.', 'Oder ganz ohne Handy zu Hause: Manche Router haben Tailscale selbst an Bord, zum Beispiel GL.iNet (Firmware 4.2 und neuer) und Router mit OpenWrt. Der Router ist sowieso immer an. Die meisten Modems der Internetanbieter können das nicht.'),
 ('Shelly 1PM Gen3: tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">',
  'Shelly 1PM Gen3: getestet, per Bluetooth eingerichtet <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
+    ('📱 iPad 5th gen (iPadOS 16.7): switches, groups and schedules through the house server on an Android phone.', '📱 iPad 5. Generation (iPadOS 16.7): Schalter, Gruppen und Zeitpläne über den Hausserver auf einem Android-Handy.'),
+    ('🔥 And both thermostats on the iPad.', '🔥 Und beide Thermostate auf dem iPad.'),
+    ('🏛️ The iPad 2 (2011, iOS 9.3.5) is too old: its Safari shows an empty page. It went to Lubèrth’s computer museum 😄', '🏛️ Das iPad 2 (2011, iOS 9.3.5) ist zu alt: sein Safari zeigt eine leere Seite. Es kam in Lubèrths Computermuseum 😄'),
+    ('✅ Tested on an iPad 5th gen (iPadOS 16.7) on 6 December 2026, through the house server on an Android phone: everything works. The iPad 2 (iOS 9.3.5) is too old and went to Lubèrth’s computer museum.', '✅ Getestet auf einem iPad 5. Generation (iPadOS 16.7) am 6. Dezember 2026, über den Hausserver auf einem Android-Handy: alles funktioniert. Das iPad 2 (iOS 9.3.5) ist zu alt und kam in Lubèrths Computermuseum.'),
+    ('Update 6 December 2026: tested on an iPad 5th gen (iPadOS 16.7) through the house server. An iPad 2 (iOS 9.3.5) is too old.', 'Update 6. Dezember 2026: getestet auf einem iPad 5. Generation (iPadOS 16.7) über den Hausserver. Ein iPad 2 (iOS 9.3.5) ist zu alt.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

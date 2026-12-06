@@ -831,6 +831,11 @@ T = [
     ('Or with no phone at home at all: some routers run Tailscale themselves, for example GL.iNet (firmware 4.2 and newer) and routers with OpenWrt. The router is always on anyway. Most modems from internet providers cannot do this.', 'O sin ningún móvil en casa: algunos routers ejecutan Tailscale ellos mismos, por ejemplo GL.iNet (firmware 4.2 y posterior) y los routers con OpenWrt. El router está siempre encendido de todos modos. La mayoría de los módems de los proveedores no pueden hacerlo.'),
 ('Shelly 1PM Gen3: tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">',
  'Shelly 1PM Gen3: probado, configurado por Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
+    ('📱 iPad 5th gen (iPadOS 16.7): switches, groups and schedules through the house server on an Android phone.', '📱 iPad de 5.ª generación (iPadOS 16.7): interruptores, grupos y horarios a través del servidor de casa en un móvil Android.'),
+    ('🔥 And both thermostats on the iPad.', '🔥 Y los dos termostatos en el iPad.'),
+    ('🏛️ The iPad 2 (2011, iOS 9.3.5) is too old: its Safari shows an empty page. It went to Lubèrth’s computer museum 😄', '🏛️ El iPad 2 (2011, iOS 9.3.5) es demasiado viejo: su Safari muestra una página vacía. Se fue al museo de ordenadores de Lubèrth 😄'),
+    ('✅ Tested on an iPad 5th gen (iPadOS 16.7) on 6 December 2026, through the house server on an Android phone: everything works. The iPad 2 (iOS 9.3.5) is too old and went to Lubèrth’s computer museum.', '✅ Probado en un iPad de 5.ª generación (iPadOS 16.7) el 6 de diciembre de 2026, a través del servidor de casa en un móvil Android: todo funciona. El iPad 2 (iOS 9.3.5) es demasiado viejo y se fue al museo de ordenadores de Lubèrth.'),
+    ('Update 6 December 2026: tested on an iPad 5th gen (iPadOS 16.7) through the house server. An iPad 2 (iOS 9.3.5) is too old.', 'Actualización 6 de diciembre de 2026: probado en un iPad de 5.ª generación (iPadOS 16.7) a través del servidor de casa. Un iPad 2 (iOS 9.3.5) es demasiado viejo.'),
 ]
 
 

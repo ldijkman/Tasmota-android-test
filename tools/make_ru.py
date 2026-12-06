@@ -1240,6 +1240,11 @@ T = [
     ('Or with no phone at home at all: some routers run Tailscale themselves, for example GL.iNet (firmware 4.2 and newer) and routers with OpenWrt. The router is always on anyway. Most modems from internet providers cannot do this.', 'Или вообще без телефона дома: некоторые роутеры сами запускают Tailscale, например GL.iNet (прошивка 4.2 и новее) и роутеры с OpenWrt. Роутер и так всегда включён. Большинство модемов от интернет-провайдеров этого не умеют.'),
 ('Shelly 1PM Gen3: tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">',
  'Shelly 1PM Gen3: проверено, настройка через Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
+    ('📱 iPad 5th gen (iPadOS 16.7): switches, groups and schedules through the house server on an Android phone.', '📱 iPad 5-го поколения (iPadOS 16.7): выключатели, группы и расписания через домашний сервер на Android-телефоне.'),
+    ('🔥 And both thermostats on the iPad.', '🔥 И оба термостата на iPad.'),
+    ('🏛️ The iPad 2 (2011, iOS 9.3.5) is too old: its Safari shows an empty page. It went to Lubèrth’s computer museum 😄', '🏛️ iPad 2 (2011, iOS 9.3.5) слишком старый: его Safari показывает пустую страницу. Он отправился в компьютерный музей Люберта 😄'),
+    ('✅ Tested on an iPad 5th gen (iPadOS 16.7) on 6 December 2026, through the house server on an Android phone: everything works. The iPad 2 (iOS 9.3.5) is too old and went to Lubèrth’s computer museum.', '✅ Проверено на iPad 5-го поколения (iPadOS 16.7) 6 декабря 2026 через домашний сервер на Android-телефоне: всё работает. iPad 2 (iOS 9.3.5) слишком старый и отправился в компьютерный музей Люберта.'),
+    ('Update 6 December 2026: tested on an iPad 5th gen (iPadOS 16.7) through the house server. An iPad 2 (iOS 9.3.5) is too old.', 'Обновление 6 декабря 2026: проверено на iPad 5-го поколения (iPadOS 16.7) через домашний сервер. iPad 2 (iOS 9.3.5) слишком старый.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
