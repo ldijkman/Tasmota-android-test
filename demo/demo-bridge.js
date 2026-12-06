@@ -31,6 +31,18 @@
       if (!localStorage.getItem('tas_groups')) localStorage.setItem('tas_groups', JSON.stringify([{ id: 'living', name: 'Living', color: '#3ccf6e' }]));
       localStorage.setItem('tas_demo_th1', '1');
     }
+    // Christmas group with the four twinkling icons (also added once for people who opened the demo before)
+    if (!localStorage.getItem('tas_demo_xmas')) {
+      const devs = JSON.parse(localStorage.getItem('tas_devs') || '[]'), X = (ip, friendly, name, icon, oncolor) => ({ ip: '10.10.100.' + ip, friendly, name, icon, oncolor, group: 'xmas' });
+      [X(160, 'Xmas tree', 'kerstboom', 'xmaslights', '#3ccf6e'), X(161, 'String lights', 'lichtsnoer', 'stringlights', '#ff5ad1'),
+       X(162, 'Xmas tree, warm white', 'kerstboom-warm', 'warmtree', '#ffd27a'), X(163, 'String lights, warm white', 'lichtsnoer-warm', 'warmlights', '#ffd27a')]
+        .forEach(d => { if (!devs.some(x => x.ip === d.ip)) devs.push(d); });
+      localStorage.setItem('tas_devs', JSON.stringify(devs));
+      const g = JSON.parse(localStorage.getItem('tas_groups') || '[]');
+      if (!g.some(x => x.id === 'xmas')) g.push({ id: 'xmas', name: 'Christmas', color: '#e5484d' });
+      localStorage.setItem('tas_groups', JSON.stringify(g));
+      localStorage.setItem('tas_demo_xmas', '1');
+    }
   } catch (e) {}
 
   const SUBNET = '10.10.100.';
@@ -39,7 +51,12 @@
     '10.10.100.115': Object.assign(dev('keuken', 'Kitchen', false), { sns: { AM2301: { Temperature: 21.4, Humidity: 55 } }, watt: 2100, idle: 1.2, kwh: 312.7 }),
     '10.10.100.120': Object.assign(dev('tuin', 'Garden lights', false), { sns: { DS18B20: { Temperature: 6.3 } } }),
     '10.10.100.131': dev('bureau', 'Desk lamp', true),
-    '10.10.100.140': Object.assign(dev('garage', 'Garage', false), { protected: true })   // switch with web password "demo"
+    '10.10.100.140': Object.assign(dev('garage', 'Garage', false), { protected: true }),   // switch with web password "demo"
+    // Christmas: the four twinkling icons (they twinkle while the switch is on)
+    '10.10.100.160': dev('kerstboom', 'Xmas tree', true),
+    '10.10.100.161': dev('lichtsnoer', 'String lights', true),
+    '10.10.100.162': dev('kerstboom-warm', 'Xmas tree, warm white', true),
+    '10.10.100.163': dev('lichtsnoer-warm', 'String lights, warm white', true)
   };
 
   function dev(name, friendly, on) {
