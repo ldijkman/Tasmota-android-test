@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Start screen lamp (same shape as the launcher icon, without the circle) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp" android:height="120dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#F0A630"
+        android:pathData="M24,6c-7.2,0 -13,5.8 -13,13c0,4.7 2.5,8.5 5.9,10.8V34h14.2v-4.2c3.4,-2.3 5.9,-6.1 5.9,-10.8C37,11.8 31.2,6 24,6z" />
+    <path android:fillColor="#EEEAE2" android:pathData="M17,36.5h14v3h-14zM19.5,41.5h9v2h-9z" />
+</vector>

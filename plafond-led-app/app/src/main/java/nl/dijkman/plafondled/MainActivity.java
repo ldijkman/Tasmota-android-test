@@ -40,6 +40,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         instance = this;
         web = new WebView(this);
+        web.setBackgroundColor(android.graphics.Color.TRANSPARENT);   // the start screen (lamp) shows until the page paints
         setContentView(web);
 
         WebSettings s = web.getSettings();

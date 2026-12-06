@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Start screen while the app loads: dark background + the amber lamp (instead of a few seconds of black) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><color android:color="#141414" /></item>
+    <item android:gravity="center" android:width="120dp" android:height="120dp" android:drawable="@drawable/splash_bulb" />
+</layer-list>

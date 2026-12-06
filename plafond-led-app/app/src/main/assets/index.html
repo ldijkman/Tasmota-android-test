@@ -7,7 +7,8 @@
 <title>Plafond LED</title>
 <script>/* hide the half-built page while the big file loads (no flash of the start screen); shows anyway after 4 s */
 document.documentElement.classList.add('ld'); setTimeout(function(){ document.documentElement.classList.remove('ld'); }, 4000);</script>
-<style>html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
+<style>html.ld::after{content:'Shelly & Tasmota\A Scan & Control';white-space:pre;position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;text-align:center;padding-top:190px;box-sizing:border-box;font:700 1.15rem/1.5 system-ui,-apple-system,sans-serif;color:var(--ink,#eeeae2);background:var(--bg,#141414) url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><path fill='%23F0A630' d='M24 6c-7.2 0-13 5.8-13 13 0 4.7 2.5 8.5 5.9 10.8V34h14.2v-4.2c3.4-2.3 5.9-6.1 5.9-10.8C37 11.8 31.2 6 24 6z'/><path fill='%23EEEAE2' d='M17 36.5h14v3H17zM19.5 41.5h9v2h-9z'/></svg>") center/120px 120px no-repeat;pointer-events:none}
+html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
 .adn-ble{margin-top:18px;padding-top:12px;border-top:1px solid var(--line, rgba(128,128,128,.3))}
 .lt-tog{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 4px;font-weight:600}.lt-tog small{display:block;font-weight:400;font-size:.78rem;color:var(--muted);margin-top:2px}.lt-tog input{flex:none;width:22px;height:22px;accent-color:var(--on)}
 .hs-pin{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}.hs-pin label{width:100%;font-weight:600}.hs-pin input{flex:1;min-width:0;font-size:1.2rem;letter-spacing:.3em;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:inherit}.hs-url{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}.hs-url code{font-size:1.05rem;font-weight:700;user-select:all}
