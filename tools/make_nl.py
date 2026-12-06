@@ -835,6 +835,7 @@ T = [
     ('<h4>Why safe?</h4>', '<h4>Waarom veilig?</h4>'),
     ('I use this app in my own home too, so I do my best to keep it safe, for me and for you. The code is open on GitHub, and every security tip gets fixed.', 'Ik gebruik deze app ook in mijn eigen huis, dus ik doe mijn best om hem veilig te houden, voor mij en voor jou. De code staat open op GitHub, en elke veiligheidstip wordt opgelost.'),
     ('>📱 Open the app</a></p>', '>📱 Open de app</a></p>'),
+    ('<li>🏠 27.58: house server built into the app: ☰ → “House server on this phone”. Other phones, an iPad or a PC open the app in their browser (PIN once), no PC or Pi needed. New: tell me if it works.</li>', '<li>🏠 27.58: huisserver in de app ingebouwd: ☰ → “House server on this phone”. Andere telefoons, een iPad of een pc openen de app in hun browser (één keer de pincode), geen pc of Pi nodig. Nieuw: laat weten of het werkt.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

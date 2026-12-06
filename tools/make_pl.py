@@ -815,6 +815,7 @@ T = [
     ('<h4>Why safe?</h4>', '<h4>Dlaczego bezpieczna?</h4>'),
     ('I use this app in my own home too, so I do my best to keep it safe, for me and for you. The code is open on GitHub, and every security tip gets fixed.', 'Sam używam tej aplikacji w domu, więc robię, co mogę, żeby była bezpieczna, dla mnie i dla ciebie. Kod jest otwarty na GitHubie, a każda wskazówka dotycząca bezpieczeństwa jest wdrażana.'),
     ('>📱 Open the app</a></p>', '>📱 Otwórz aplikację</a></p>'),
+    ('<li>🏠 27.58: house server built into the app: ☰ → “House server on this phone”. Other phones, an iPad or a PC open the app in their browser (PIN once), no PC or Pi needed. New: tell me if it works.</li>', '<li>🏠 27.58: serwer domowy wbudowany w aplikację: ☰ → „House server on this phone”. Inne telefony, iPad lub PC otwierają aplikację w przeglądarce (PIN raz), bez PC ani Pi. Nowość: dajcie znać, czy działa.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
