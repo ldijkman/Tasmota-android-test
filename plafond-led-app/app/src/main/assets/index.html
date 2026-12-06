@@ -4416,7 +4416,7 @@ function ttCard(d){
       <button class="lvb${T.level === 'eco' ? ' on' : ''}" onclick="ttLevel('${ip}','eco')">🌙 Eco${isNaN(T.e[0]) ? '' : ' ' + ((T.e[0] + T.e[1]) / 2).toFixed(1) + '°'}</button></div>`
       : `<button class="thv-wide" onclick="ttUpgrade('${ip}')">➕ Add Comfort / Eco and schedules</button>`}
     <button class="thv-sw" role="switch" aria-checked="${!off}" onclick="ttMode('${ip}')"><span>Thermostat</span><span class="tgl${off ? '' : ' on'}"><span></span></span></button>
-    ${T.level ? `<button class="thv-wide" onclick="closeThermo();openSchedView('${ip}')">Schedules</button>` : ''}
+    ${T.level ? `<button class="thv-wide" onclick="schedFromTh=1;closeThermo();openSchedView('${ip}')">Schedules</button>` : ''}
     <div class="tt-note">Runs in the Tasmota itself (Rules and Timers), also without Wi-Fi or this app. New: tell us if it works.</div>
   </div>`;
 }
@@ -4524,7 +4524,7 @@ function renderThermo(){
       <div class="thv-row thv-dim"><button class="lvb${!eco ? ' on' : ''}" onclick="thLevel('${ip}','comfort')">☀️ Comfort${T.comfort != null ? ' ' + (+T.comfort).toFixed(1) + '°' : ''}</button>
         <button class="lvb${eco ? ' on' : ''}" onclick="thLevel('${ip}','eco')">🌙 Eco${T.eco != null ? ' ' + (+T.eco).toFixed(1) + '°' : ''}</button></div>
       <button class="thv-sw" role="switch" aria-checked="${!off}" onclick="thMode('${ip}')"><span>Thermostat</span><span class="tgl${off ? '' : ' on'}"><span></span></span></button>
-      <button class="thv-wide" onclick="closeThermo();openSchedView('${ip}')">Schedules</button>
+      <button class="thv-wide" onclick="schedFromTh=1;closeThermo();openSchedView('${ip}')">Schedules</button>
       <button class="thv-wide" onclick="openHist('${ip}')">📈 History</button>
       <div class="thv-row thv-links"><button onclick="thOpen('${ip}','log')">📜 Open log</button><button onclick="thOpen('${ip}','script')">⚙️ Script page</button></div>
     </div>`; }).join('');
@@ -6501,7 +6501,9 @@ function closeSchedView(){
   v.hidden = true; document.body.classList.remove('noscroll');
   if (schedPrev){ const p = schedPrev; schedPrev = null; pickDev(p.ip, p.name, true); }
   else loadTimers().catch(() => {});   // niet-opgeslagen wijzigingen weggooien: opnieuw uit de schakelaar lezen
+  if (schedFromTh){ schedFromTh = 0; openThermo(); }   // opened from the Heating screen: back to it
 }
+let schedFromTh = 0;
 function setTitle(n){ if (n){ document.querySelector('h1').textContent = n; document.title = n; } showSchedFor(); }
 // Boven de schema's: voor welk apparaat ze gelden
 function showSchedFor(){
