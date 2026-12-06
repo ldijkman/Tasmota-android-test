@@ -4396,9 +4396,9 @@ function ttCard(d){
     <div class="thv-s">${T.test ? '<i class="th-test">test</i> ' : ''}${off ? 'Thermostat off – no heating' : heat ? (T.test ? 'Would heat (test: the relay stays off)' : 'Heating') : 'Not heating'}${T.level && !off && nextLabel(ip) ? ' · ' + esc(nextLabel(ip)) : ''}${T.ours ? '' : ' · ⚠ Rule1 is not the thermostat rule'}</div>
     <div class="thv-big thv-dim"><div class="thv-tw"><div class="thv-lbl">Actual Temp.</div><b>${t != null ? (+t).toFixed(1) : '–'}</b><span>°C</span></div>${heat ? '<span class="thv-fl">🔥</span>' : ''}</div>
     <div class="thv-tl thv-dim">${T.level === 'eco' ? '🌙 Eco – heating to' : T.level === 'comfort' ? '☀️ Comfort – heating to' : 'Heating to'}</div>
-    <div class="thv-adj thv-dim"><button class="pm" aria-label="Lower" onclick="ttAdj('${ip}',-0.1)">−</button>
+    <div class="thv-adj thv-dim"><button class="pm" aria-label="Lower" data-hold="${ip}|tt-" onclick="ttAdj('${ip}',-0.1)">−</button>
       <span class="thv-chip"><b>${isNaN(set) ? '–' : set.toFixed(1)}</b> °C</span>
-      <button class="pm" aria-label="Higher" onclick="ttAdj('${ip}',0.1)">+</button></div>
+      <button class="pm" aria-label="Higher" data-hold="${ip}|tt+" onclick="ttAdj('${ip}',0.1)">+</button></div>
     <div class="thv-hint"><span class="thv-ht">heats below ${isNaN(T.lo) ? '–' : T.lo.toFixed(1)} · stops above ${isNaN(T.hi) ? '–' : T.hi.toFixed(1)} · checks once a minute</span></div>
     ${T.level ? `<div class="thv-row thv-dim"><button class="lvb${T.level === 'comfort' ? ' on' : ''}" onclick="ttLevel('${ip}','comfort')">☀️ Comfort${isNaN(T.c[0]) ? '' : ' ' + ((T.c[0] + T.c[1]) / 2).toFixed(1) + '°'}</button>
       <button class="lvb${T.level === 'eco' ? ' on' : ''}" onclick="ttLevel('${ip}','eco')">🌙 Eco${isNaN(T.e[0]) ? '' : ' ' + ((T.e[0] + T.e[1]) / 2).toFixed(1) + '°'}</button></div>`
@@ -4995,7 +4995,7 @@ function ttLine(ip){   // Tasmota Rules thermostat on the device card
     <span class="th-t th-dim">${heat ? '🔥' : '🌡️'} ${t != null ? (+t).toFixed(1) : '–'} °C → <b>${isNaN(set) ? '–' : set.toFixed(1)} °C</b>${T.test ? '<i class="th-test">test</i>' : ''}</span>
     <span class="th-sub">${sub}</span>
     ${T.level ? `<span class="th-btns th-dim"><button class="th-m${!eco ? ' on' : ''}" onclick="event.stopPropagation();ttLevel('${ip}','comfort')">☀️ Comfort</button><button class="th-m${eco ? ' on' : ''}" onclick="event.stopPropagation();ttLevel('${ip}','eco')">🌙 Eco</button></span>` : ''}
-    <span class="th-btns th-dim th-pm"><button class="th-b" aria-label="Lower" onclick="event.stopPropagation();ttAdj('${ip}',-0.1)">−</button><button class="th-b" aria-label="Higher" onclick="event.stopPropagation();ttAdj('${ip}',0.1)">+</button></span>
+    <span class="th-btns th-dim th-pm"><button class="th-b" aria-label="Lower" data-hold="${ip}|tl-" onclick="event.stopPropagation();ttAdj('${ip}',-0.1)">−</button><button class="th-b" aria-label="Higher" data-hold="${ip}|tl+" onclick="event.stopPropagation();ttAdj('${ip}',0.1)">+</button></span>
     <button class="th-sw" role="switch" aria-checked="${!off}" onclick="event.stopPropagation();ttMode('${ip}')"><span>Thermostat</span><span class="tgl${off ? '' : ' on'}"><span></span></span></button></div>`;
 }
 function thermoLine(ip){
