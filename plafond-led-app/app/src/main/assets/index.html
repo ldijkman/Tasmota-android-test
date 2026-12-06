@@ -4120,7 +4120,7 @@ setInterval(() => {
   const ips = loadDevs().filter(d => d.thermo && (devLive[d.ip] || {}).state !== 'offline' && !thPend[d.ip]).map(d => d.ip);
   if (ips.length) Promise.all(ips.map(fetchThermo)).then(thRedraw);
   if (!document.getElementById('thermoView').hidden && tasThDevs().length) Promise.all(tasThDevs().filter(d => !tasThT[d.ip]).map(d => fetchEnergy(d.ip))).then(renderThermo);
-  if (!document.getElementById('thermoView').hidden && ttDevs().length) Promise.all(ttDevs().filter(d => !ttT[d.ip]).map(d => Promise.all([fetchTT(d.ip), fetchEnergy(d.ip), ttPower(d.ip)]))).then(renderThermo);
+  if (!document.getElementById('thermoView').hidden && ttDevs().length && ttTick % 3 === 0) Promise.all(ttDevs().filter(d => !ttT[d.ip]).map(d => Promise.all([fetchTT(d.ip), fetchEnergy(d.ip), ttPower(d.ip)]))).then(renderThermo);
 }, 10000);
 const thRedraw = () => { renderDevs(); if (!document.getElementById('tileView').hidden) renderTiles();
   if (!document.getElementById('thermoView').hidden) renderThermo(); };
@@ -4311,18 +4311,21 @@ function ttDevs(){ return loadDevs().filter(d => d.tth && !shellyOf(d.ip)); }
 const ttSensKeys = ip => (devSens[ip] || []).filter(x => x.t === 'temp').map(x => x.n + '#Temperature');
 const ttCmd = (ip, c) => appGet(urlFor(ip, c));
 const ttPower = ip => appGet(urlFor(ip, 'Power')).then(r => setLive(ip, r)).catch(() => {});
-async function fetchTT(ip){
+async function fetchTT(ip, full){
   try {
-    const g = ttGen[ip] || 0;
+    const g = ttGen[ip] || 0, P = devTT[ip];
+    // light read (every 30 s): only Mem1, Mem2 and Mem7 (they change by schedules); everything once per 5 minutes or when asked
+    const light = !full && P && !P.err && P.full && Date.now() - P.full < 300000;
     const M = {};   // one after the other: a small ESP8266 answers one request at a time
-    for (let i = 1; i <= 7; i++){ const x = await ttCmd(ip, 'Mem' + i); M[i] = x ? String(x['Mem' + i] || '') : ''; }
-    const r = await ttCmd(ip, 'Rule1');
+    for (const i of (light ? [1, 2, 7] : [1, 2, 3, 4, 5, 6, 7])){ const x = await ttCmd(ip, 'Mem' + i); M[i] = x ? String(x['Mem' + i] || '') : ''; }
+    if (light){ M[3] = String(P.c[0]); M[4] = String(P.c[1]); M[5] = String(P.e[0]); M[6] = String(P.e[1]); }
+    const r = light ? {Rule1: {State: P.on ? 'ON' : 'OFF', Rules: P.test ? '%mem1% DO Var9 1' : '%mem1%'}} : await ttCmd(ip, 'Rule1');
     if (ttT[ip] || (ttGen[ip] || 0) !== g) return devTT[ip];   // a newer tap came in while reading: keep what the user set
     const R = (r && r.Rule1) || {}, n = k => parseFloat(M[k]), test = /DO Var9 1/i.test(R.Rules || '');
     let v9 = '';
     if (test){ const x = await ttCmd(ip, 'Var9').catch(() => null); v9 = x ? String(x.Var9 || '') : ''; }
     devTT[ip] = {lo: n(1), hi: n(2), on: String(R.State || '').toUpperCase() === 'ON', ours: /%mem1%/i.test(R.Rules || ''), test, would: v9 === '1',
-      level: /^(comfort|eco)$/.test(M[7]) ? M[7] : '', c: [n(3), n(4)], e: [n(5), n(6)], at: Date.now()};
+      level: /^(comfort|eco)$/.test(M[7]) ? M[7] : '', c: [n(3), n(4)], e: [n(5), n(6)], at: Date.now(), full: light ? P.full : Date.now()};
   } catch(e){ devTT[ip] = {err: 1}; }
   return devTT[ip];
 }
@@ -4335,7 +4338,7 @@ async function ttInstall(ip, k, target){
   await ttCmd(ip, 'Rule1 1');
   step('2/3'); await ttLevelsInstall(ip, target, 17);
   step('3/3');
-  ttSave(ip, k); await fetchTT(ip);
+  ttSave(ip, k); await fetchTT(ip, true);
 }
 async function ttRemove(ip){
   await ttCmd(ip, 'Rule1 0'); await ttCmd(ip, 'Rule1 "'); await ttCmd(ip, 'Backlog Rule2 0; Rule3 0'); await ttCmd(ip, 'Rule2 "'); await ttCmd(ip, 'Rule3 "');
@@ -4359,7 +4362,7 @@ function ttAdj(ip, d){
 async function ttSetRule(ip, test){   // swap Rule1 between normal and test (keeps on/off)
   const k = ttOf(ip); if (!k) return;
   await ttCmd(ip, 'Rule1 ' + TT_RULE(k, test)); if (test) await ttCmd(ip, 'Backlog Var9 0; Power1 0');
-  await fetchTT(ip);
+  await fetchTT(ip, true);
 }
 async function ttMargin(ip, m){   // switch margin: Mem1–Mem6 around their middle
   const T = devTT[ip] || await fetchTT(ip); if (!T || T.err) return;
@@ -4367,7 +4370,7 @@ async function ttMargin(ip, m){   // switch margin: Mem1–Mem6 around their mid
   const parts = [`Mem1 ${f(a - m)}`, `Mem2 ${f(a + m)}`];
   if (!isNaN(c)) parts.push(`Mem3 ${f(c - m)}`, `Mem4 ${f(c + m)}`);
   if (!isNaN(e)) parts.push(`Mem5 ${f(e - m)}`, `Mem6 ${f(e + m)}`);
-  await ttCmd(ip, 'Backlog ' + parts.join('; ')); await fetchTT(ip);
+  await ttCmd(ip, 'Backlog ' + parts.join('; ')); await fetchTT(ip, true);
 }
 function ttWheel(ip){   // tap the big number: wheel, like the Shelly thermostat
   const T = devTT[ip]; if (!T || T.err || isNaN(T.lo) || thLocked()) return;
@@ -4425,7 +4428,7 @@ async function ttEdit(ip, sh){
   const setBox = document.getElementById('edTtSet'), mgEl = document.getElementById('edTtMg'), tst = document.getElementById('edTtTest');
   let mg = 0.3, mgT = null;
   const show = on => { tg.classList.toggle('on', on); tg.setAttribute('aria-checked', on); more.hidden = !keys.length || on; setBox.hidden = !on;
-    if (on) fetchTT(ip).then(T => { if (!T || T.err) return; if (!isNaN(T.hi - T.lo)) mg = Math.round((T.hi - T.lo) / 2 * 10) / 10; mgEl.textContent = '± ' + mg.toFixed(1) + ' °C';
+    if (on) fetchTT(ip, true).then(T => { if (!T || T.err) return; if (!isNaN(T.hi - T.lo)) mg = Math.round((T.hi - T.lo) / 2 * 10) / 10; mgEl.textContent = '± ' + mg.toFixed(1) + ' °C';
       tst.classList.toggle('on', !T.test); tst.setAttribute('aria-checked', !T.test); }); };
   setBox.querySelectorAll('[data-tmg]').forEach(b => b.onclick = () => {
     mg = Math.min(1, Math.max(0.1, Math.round((mg + +b.dataset.tmg) * 10) / 10)); mgEl.textContent = '± ' + mg.toFixed(1) + ' °C';
@@ -4983,7 +4986,7 @@ function hvShift(dir){
 function openThermo(){
   const v = document.getElementById('thermoView'); renderThermo();
   v.hidden = false; v.scrollTop = 0; document.body.classList.add('noscroll');
-  Promise.all(thermoDevs().map(d => fetchThermo(d.ip)).concat(tasThDevs().map(d => fetchEnergy(d.ip)), ttDevs().map(d => Promise.all([fetchTT(d.ip), fetchEnergy(d.ip), ttPower(d.ip)])))).then(renderThermo);
+  Promise.all(thermoDevs().map(d => fetchThermo(d.ip)).concat(tasThDevs().map(d => fetchEnergy(d.ip)), ttDevs().map(d => Promise.all([fetchTT(d.ip, true), fetchEnergy(d.ip), ttPower(d.ip)])))).then(renderThermo);
 }
 function closeThermo(){
   const v = document.getElementById('thermoView'); if (v.hidden) return;
