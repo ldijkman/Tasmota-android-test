@@ -836,6 +836,7 @@ T = [
     ('🏛️ The iPad 2 (2011, iOS 9.3.5) is too old: its Safari shows an empty page. It went to Lubèrth’s computer museum 😄', '🏛️ El iPad 2 (2011, iOS 9.3.5) es demasiado viejo: su Safari muestra una página vacía. Se fue al museo de ordenadores de Lubèrth 😄'),
     ('✅ Tested on an iPad 5th gen (iPadOS 16.7) on 6 December 2026, through the house server on an Android phone: everything works. The iPad 2 (iOS 9.3.5) is too old and went to Lubèrth’s computer museum.', '✅ Probado en un iPad de 5.ª generación (iPadOS 16.7) el 6 de diciembre de 2026, a través del servidor de casa en un móvil Android: todo funciona. El iPad 2 (iOS 9.3.5) es demasiado viejo y se fue al museo de ordenadores de Lubèrth.'),
     ('Update 6 December 2026: tested on an iPad 5th gen (iPadOS 16.7) through the house server. An iPad 2 (iOS 9.3.5) is too old.', 'Actualización 6 de diciembre de 2026: probado en un iPad de 5.ª generación (iPadOS 16.7) a través del servidor de casa. Un iPad 2 (iOS 9.3.5) es demasiado viejo.'),
+    ('📲 Full screen on the iPad, from its own icon: Safari › Share › Add to Home Screen.', '📲 Pantalla completa en el iPad, desde su propio icono: Safari › Compartir › Añadir a pantalla de inicio.'),
 ]
 
 

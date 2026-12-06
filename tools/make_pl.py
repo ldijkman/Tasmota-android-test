@@ -837,6 +837,7 @@ T = [
     ('🏛️ The iPad 2 (2011, iOS 9.3.5) is too old: its Safari shows an empty page. It went to Lubèrth’s computer museum 😄', '🏛️ iPad 2 (2011, iOS 9.3.5) jest za stary: jego Safari pokazuje pustą stronę. Trafił do muzeum komputerów Lubèrtha 😄'),
     ('✅ Tested on an iPad 5th gen (iPadOS 16.7) on 6 December 2026, through the house server on an Android phone: everything works. The iPad 2 (iOS 9.3.5) is too old and went to Lubèrth’s computer museum.', '✅ Przetestowane na iPadzie 5. generacji (iPadOS 16.7) 6 grudnia 2026, przez serwer domowy na telefonie z Androidem: wszystko działa. iPad 2 (iOS 9.3.5) jest za stary i trafił do muzeum komputerów Lubèrtha.'),
     ('Update 6 December 2026: tested on an iPad 5th gen (iPadOS 16.7) through the house server. An iPad 2 (iOS 9.3.5) is too old.', 'Aktualizacja 6 grudnia 2026: przetestowane na iPadzie 5. generacji (iPadOS 16.7) przez serwer domowy. iPad 2 (iOS 9.3.5) jest za stary.'),
+    ('📲 Full screen on the iPad, from its own icon: Safari › Share › Add to Home Screen.', '📲 Pełny ekran na iPadzie, z własnej ikony: Safari › Udostępnij › Do ekranu początkowego.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

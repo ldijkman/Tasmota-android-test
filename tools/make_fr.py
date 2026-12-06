@@ -697,6 +697,7 @@ T = [
     ('🏛️ The iPad 2 (2011, iOS 9.3.5) is too old: its Safari shows an empty page. It went to Lubèrth’s computer museum 😄', '🏛️ L’iPad 2 (2011, iOS 9.3.5) est trop vieux\xa0: son Safari affiche une page vide. Il est parti au musée informatique de Lubèrth 😄'),
     ('✅ Tested on an iPad 5th gen (iPadOS 16.7) on 6 December 2026, through the house server on an Android phone: everything works. The iPad 2 (iOS 9.3.5) is too old and went to Lubèrth’s computer museum.', '✅ Testé sur un iPad 5e génération (iPadOS 16.7) le 6 décembre 2026, via le serveur maison sur un téléphone Android\xa0: tout fonctionne. L’iPad 2 (iOS 9.3.5) est trop vieux et est parti au musée informatique de Lubèrth.'),
     ('Update 6 December 2026: tested on an iPad 5th gen (iPadOS 16.7) through the house server. An iPad 2 (iOS 9.3.5) is too old.', 'Mise à jour du 6 décembre 2026\xa0: testé sur un iPad 5e génération (iPadOS 16.7) via le serveur maison. Un iPad 2 (iOS 9.3.5) est trop vieux.'),
+    ('📲 Full screen on the iPad, from its own icon: Safari › Share › Add to Home Screen.', '📲 Plein écran sur l’iPad, depuis sa propre icône\xa0: Safari › Partager › Sur l’écran d’accueil.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
