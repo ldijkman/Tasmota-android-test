@@ -880,6 +880,7 @@ T = [
     ('<li>🌡️ 27.71: Tasmota thermostat: − / + no longer jumps back, hold − / + to go faster, schedules say Comfort / Eco, and the icon no longer switches the relay.</li>', '<li>🌡️ 27.71: Tasmota-thermostaat: − / + springt niet meer terug, − / + vasthouden gaat sneller, schema’s zeggen Comfort / Eco, en het icoon schakelt het relais niet meer.</li>'),
     ('<li>🌡️ 27.72: Tasmota thermostat: tap the big number for the number wheel, like the Shelly.</li>', '<li>🌡️ 27.72: Tasmota-thermostaat: tik op het grote getal voor het draaiwiel, net als bij de Shelly.</li>'),
     ('<li>🌡️ 27.73: the app asks a Tasmota thermostat about 4 times less often: easier on a small ESP8266.</li>', '<li>🌡️ 27.73: de app vraagt een Tasmota-thermostaat ongeveer 4 keer minder vaak: lichter voor een kleine ESP8266.</li>'),
+    ('<li>🌡️ 27.74: the Tasmota thermostat switches within seconds after a change, not after up to a minute.</li>', '<li>🌡️ 27.74: de Tasmota-thermostaat schakelt binnen enkele seconden na een wijziging, niet pas na tot een minuut.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

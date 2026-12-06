@@ -859,6 +859,7 @@ T = [
     ('<li>🌡️ 27.71: Tasmota thermostat: − / + no longer jumps back, hold − / + to go faster, schedules say Comfort / Eco, and the icon no longer switches the relay.</li>', '<li>🌡️ 27.71: termostato Tasmota: − / + ya no salta hacia atrás, mantener − / + va más rápido, los horarios dicen Comfort / Eco y el icono ya no conmuta el relé.</li>'),
     ('<li>🌡️ 27.72: Tasmota thermostat: tap the big number for the number wheel, like the Shelly.</li>', '<li>🌡️ 27.72: termostato Tasmota: toca el número grande para la rueda, como en el Shelly.</li>'),
     ('<li>🌡️ 27.73: the app asks a Tasmota thermostat about 4 times less often: easier on a small ESP8266.</li>', '<li>🌡️ 27.73: la app consulta un termostato Tasmota unas 4 veces menos: más ligero para un pequeño ESP8266.</li>'),
+    ('<li>🌡️ 27.74: the Tasmota thermostat switches within seconds after a change, not after up to a minute.</li>', '<li>🌡️ 27.74: el termostato Tasmota conmuta en segundos tras un cambio, no hasta un minuto después.</li>'),
 ]
 
 

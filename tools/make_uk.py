@@ -1230,6 +1230,7 @@ T = [
     ('<li>🌡️ 27.71: Tasmota thermostat: − / + no longer jumps back, hold − / + to go faster, schedules say Comfort / Eco, and the icon no longer switches the relay.</li>', '<li>🌡️ 27.71: термостат Tasmota: − / + більше не відскакує, утримання − / + пришвидшується, розклади показують Comfort / Eco, а іконка більше не перемикає реле.</li>'),
     ('<li>🌡️ 27.72: Tasmota thermostat: tap the big number for the number wheel, like the Shelly.</li>', '<li>🌡️ 27.72: термостат Tasmota: торкніться великого числа, щоб відкрити коліщатко, як у Shelly.</li>'),
     ('<li>🌡️ 27.73: the app asks a Tasmota thermostat about 4 times less often: easier on a small ESP8266.</li>', '<li>🌡️ 27.73: застосунок опитує термостат Tasmota приблизно в 4 рази рідше: легше для маленького ESP8266.</li>'),
+    ('<li>🌡️ 27.74: the Tasmota thermostat switches within seconds after a change, not after up to a minute.</li>', '<li>🌡️ 27.74: термостат Tasmota перемикається за кілька секунд після зміни, а не через хвилину.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
