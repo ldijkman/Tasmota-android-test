@@ -611,7 +611,7 @@ mark.sm{background:#ffd54a;color:#111;border-radius:3px;padding:0 1px}mark.sm.cu
   <g class="lg1"><path d="M27 62 L27 74" stroke="#9b1015" stroke-width="7" stroke-linecap="round"/><path d="M22 74 Q22 79 28 79 L35 79 Q37 79 36 76 L33 73 Z" fill="#232323"/></g>
 </svg></div>
 <style>
-#santa{position:fixed;left:0;bottom:70px;z-index:40;pointer-events:none;animation:santaX 40s linear infinite;will-change:transform}
+#santa{position:fixed;left:0;bottom:calc(env(safe-area-inset-bottom, 0px) + 2px);z-index:2147483000;pointer-events:none;animation:santaX 40s linear infinite;will-change:transform}
 #santa svg{display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
 #santa .lg1,#santa .lg2,#santa .ar1,#santa .ar2{transform-box:fill-box;transform-origin:50% 0;animation:santaLeg .55s ease-in-out infinite alternate}
 #santa .lg2,#santa .ar1{animation-delay:-.55s}
