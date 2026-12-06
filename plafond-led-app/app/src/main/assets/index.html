@@ -4162,7 +4162,7 @@ function wheelPick(title, value, onPick){
   const idx = () => Math.max(0, Math.min(its.length - 1, Math.round(sc.scrollTop / 44)));
   const mark = () => { const i = idx(); if (i !== last){ if (last >= 0){ its[last].classList.remove('on'); if (navigator.vibrate) try { navigator.vibrate(4); } catch(_){} } its[i].classList.add('on'); last = i; } return i; };
   const send = () => { clearTimeout(tm); pending = false; const val = (idx() + 50) / 10;
-    if (val !== sent){ sent = val; onPick(val); st.textContent = 'Sent to the Shelly: ' + val.toFixed(1) + ' °C'; } else st.textContent = ''; };
+    if (val !== sent){ sent = val; onPick(val); st.textContent = 'Sent: ' + val.toFixed(1) + ' °C'; } else st.textContent = ''; };
   box.querySelector('#whT').textContent = title;
   st.textContent = 'Swipe to change · sent 1.5 s after you stop';
   box.hidden = false;
@@ -4369,6 +4369,12 @@ async function ttMargin(ip, m){   // switch margin: Mem1–Mem6 around their mid
   if (!isNaN(e)) parts.push(`Mem5 ${f(e - m)}`, `Mem6 ${f(e + m)}`);
   await ttCmd(ip, 'Backlog ' + parts.join('; ')); await fetchTT(ip);
 }
+function ttWheel(ip){   // tap the big number: wheel, like the Shelly thermostat
+  const T = devTT[ip]; if (!T || T.err || isNaN(T.lo) || thLocked()) return;
+  const mid = (T.lo + T.hi) / 2;
+  wheelPick((T.level === 'eco' ? '🌙 Eco' : T.level === 'comfort' ? '☀️ Comfort' : 'Target') + ' temperature', mid,
+    v => { const T2 = devTT[ip]; if (T2) ttAdj(ip, Math.round((v - (T2.lo + T2.hi) / 2) * 10) / 10); });
+}
 async function ttLevel(ip, lv){
   const T = devTT[ip]; if (!T || T.err || thLocked()) return;
   const v = lv === 'eco' ? T.e : T.c; T.level = lv; if (!isNaN(v[0])){ T.lo = v[0]; T.hi = v[1]; } renderThermo(); renderDevs();
@@ -4398,9 +4404,9 @@ function ttCard(d){
     <div class="thv-big thv-dim"><div class="thv-tw"><div class="thv-lbl">Actual Temp.</div><b>${t != null ? (+t).toFixed(1) : '–'}</b><span>°C</span></div>${heat ? '<span class="thv-fl">🔥</span>' : ''}</div>
     <div class="thv-tl thv-dim">${T.level === 'eco' ? '🌙 Eco – heating to' : T.level === 'comfort' ? '☀️ Comfort – heating to' : 'Heating to'}</div>
     <div class="thv-adj thv-dim"><button class="pm" aria-label="Lower" data-hold="${ip}|tt-" onclick="ttAdj('${ip}',-0.1)">−</button>
-      <span class="thv-chip"><b>${isNaN(set) ? '–' : set.toFixed(1)}</b> °C</span>
+      <button class="thv-chip" aria-label="Set the temperature with a wheel" onclick="ttWheel('${ip}')">${T.level === 'eco' ? '🌙' : T.level === 'comfort' ? '☀️' : ''} <b>${isNaN(set) ? '–' : set.toFixed(1)}</b> °C</button>
       <button class="pm" aria-label="Higher" data-hold="${ip}|tt+" onclick="ttAdj('${ip}',0.1)">+</button></div>
-    <div class="thv-hint"><span class="thv-ht">heats below ${isNaN(T.lo) ? '–' : T.lo.toFixed(1)} · stops above ${isNaN(T.hi) ? '–' : T.hi.toFixed(1)} · checks once a minute</span></div>
+    <div class="thv-hint"><span class="thv-ht">heats below ${isNaN(T.lo) ? '–' : T.lo.toFixed(1)} · stops above ${isNaN(T.hi) ? '–' : T.hi.toFixed(1)} · checks once a minute · tap the number for the wheel</span></div>
     ${T.level ? `<div class="thv-row thv-dim"><button class="lvb${T.level === 'comfort' ? ' on' : ''}" onclick="ttLevel('${ip}','comfort')">☀️ Comfort${isNaN(T.c[0]) ? '' : ' ' + ((T.c[0] + T.c[1]) / 2).toFixed(1) + '°'}</button>
       <button class="lvb${T.level === 'eco' ? ' on' : ''}" onclick="ttLevel('${ip}','eco')">🌙 Eco${isNaN(T.e[0]) ? '' : ' ' + ((T.e[0] + T.e[1]) / 2).toFixed(1) + '°'}</button></div>`
       : `<button class="thv-wide" onclick="ttUpgrade('${ip}')">➕ Add Comfort / Eco and schedules</button>`}
