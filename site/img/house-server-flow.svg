@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 500" role="img"><title>House server traffic</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#a3abbd" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<style>text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-anchor:middle;dominant-baseline:central}.h{font-size:14px;font-weight:600}.s{font-size:12px}.l{font-size:12px;text-anchor:start;fill:#f0a630;font-family:ui-monospace,Menlo,Consolas,monospace}</style>
+<rect x="45" y="40" width="135" height="56" rx="8" fill="#1b2740" stroke="#3a4a6b" stroke-width="1"/><text x="112.5" y="60" fill="#e8e4da" class="h">Phone (Chrome)</text><text x="112.5" y="79" fill="#a3abbd" class="s">Browser view</text>
+<line x1="112" y1="96" x2="112" y2="118" stroke="#a3abbd" stroke-width="1.5"/>
+<rect x="195" y="40" width="135" height="56" rx="8" fill="#1b2740" stroke="#3a4a6b" stroke-width="1"/><text x="262.5" y="60" fill="#e8e4da" class="h">iPad (Safari)</text><text x="262.5" y="79" fill="#a3abbd" class="s">Browser view</text>
+<line x1="262" y1="96" x2="262" y2="118" stroke="#a3abbd" stroke-width="1.5"/>
+<rect x="345" y="40" width="135" height="56" rx="8" fill="#1b2740" stroke="#3a4a6b" stroke-width="1"/><text x="412.5" y="60" fill="#e8e4da" class="h">PC browser</text><text x="412.5" y="79" fill="#a3abbd" class="s">Browser view</text>
+<line x1="412" y1="96" x2="412" y2="118" stroke="#a3abbd" stroke-width="1.5"/>
+<rect x="495" y="40" width="135" height="56" rx="8" fill="#1b2740" stroke="#3a4a6b" stroke-width="1"/><text x="562.5" y="60" fill="#e8e4da" class="h">Away (Tailscale)</text><text x="562.5" y="79" fill="#a3abbd" class="s">Browser view</text>
+<line x1="562" y1="96" x2="562" y2="118" stroke="#a3abbd" stroke-width="1.5"/>
+<line x1="112" y1="118" x2="562" y2="118" stroke="#a3abbd" stroke-width="1.5"/>
+<line x1="185" y1="118" x2="185" y2="147" stroke="#a3abbd" stroke-width="1.5" marker-end="url(#a)"/><text class="l" x="195" y="135">http://phone-ip:8800</text>
+<line x1="495" y1="118" x2="495" y2="147" stroke="#a3abbd" stroke-width="1.5" marker-end="url(#a)"/><text class="l" x="505" y="135">http://pc-ip:8800</text>
+<rect x="40" y="150" width="290" height="210" rx="20" fill="#2a2110" stroke="#f0a630" stroke-width="1"/><text x="185.0" y="170" fill="#ffd58a" class="h">Android phone</text><text x="185.0" y="189" fill="#d8b26a" class="s">App 27.58+, Java</text>
+<rect x="350" y="150" width="290" height="210" rx="20" fill="#2a2110" stroke="#f0a630" stroke-width="1"/><text x="495.0" y="170" fill="#ffd58a" class="h">Or a PC / Raspberry Pi</text><text x="495.0" y="189" fill="#d8b26a" class="s">PC version, Python</text>
+<rect x="60" y="205" width="250" height="56" rx="8" fill="#10302a" stroke="#3fbf9a" stroke-width="1"/><text x="185.0" y="225" fill="#bff0df" class="h">HouseServer.java</text><text x="185.0" y="244" fill="#8fd3bc" class="s">PIN, app page, shared setup</text>
+<rect x="60" y="285" width="250" height="56" rx="8" fill="#10302a" stroke="#3fbf9a" stroke-width="1"/><text x="185.0" y="305" fill="#bff0df" class="h">Bridge (Java)</text><text x="185.0" y="324" fill="#8fd3bc" class="s">Same as the app uses</text>
+<rect x="370" y="205" width="250" height="56" rx="8" fill="#10302a" stroke="#3fbf9a" stroke-width="1"/><text x="495.0" y="225" fill="#bff0df" class="h">scan-control.py</text><text x="495.0" y="244" fill="#8fd3bc" class="s">PIN, app page, shared setup</text>
+<rect x="370" y="285" width="250" height="56" rx="8" fill="#10302a" stroke="#3fbf9a" stroke-width="1"/><text x="495.0" y="305" fill="#bff0df" class="h">http() (Python)</text><text x="495.0" y="324" fill="#8fd3bc" class="s">Standard library only</text>
+<line x1="185" y1="261" x2="185" y2="281" stroke="#a3abbd" stroke-width="1.5" marker-end="url(#a)"/><line x1="185" y1="341" x2="185" y2="406" stroke="#a3abbd" stroke-width="1.5" marker-end="url(#a)"/><text class="l" x="195" y="375">http://switch-ip</text>
+<line x1="495" y1="261" x2="495" y2="281" stroke="#a3abbd" stroke-width="1.5" marker-end="url(#a)"/><line x1="495" y1="341" x2="495" y2="406" stroke="#a3abbd" stroke-width="1.5" marker-end="url(#a)"/><text class="l" x="505" y="375">http://switch-ip</text>
+<rect x="140" y="410" width="400" height="56" rx="8" fill="#1b2740" stroke="#3a4a6b" stroke-width="1"/><text x="340.0" y="430" fill="#e8e4da" class="h">Shelly and Tasmota switches</text><text x="340.0" y="449" fill="#a3abbd" class="s">Shelly /rpc · Tasmota /cm</text>
+</svg>
