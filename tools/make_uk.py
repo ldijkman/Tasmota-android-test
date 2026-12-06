@@ -1236,6 +1236,7 @@ T = [
     ('Heating screen: the Tasmota thermostat with Comfort / Eco, − / + and schedules', 'Екран Heating: термостат Tasmota з Comfort / Eco, − / + і розкладами'),
     ('Edit › Thermostat: Use as thermostat, switch margin, Relay switching on', 'Edit › Thermostat: Use as thermostat, запас перемикання, Relay switching on'),
     ('Tasmota console: the rule switches the relay off above Mem2', 'Консоль Tasmota: правило вимикає реле вище Mem2'),
+    ('<li>🌡️ 27.75: Schedules opened from the Heating screen go back to the Heating screen.</li>', '<li>🌡️ 27.75: розклади, відкриті з екрана Heating, повертають на екран Heating.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

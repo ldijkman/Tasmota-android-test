@@ -726,6 +726,7 @@ T = [
     ('Heating screen: the Tasmota thermostat with Comfort / Eco, − / + and schedules', 'Écran Heating\xa0: le thermostat Tasmota avec Comfort / Eco, − / + et plannings'),
     ('Edit › Thermostat: Use as thermostat, switch margin, Relay switching on', 'Edit › Thermostat\xa0: Use as thermostat, marge de commutation, Relay switching on'),
     ('Tasmota console: the rule switches the relay off above Mem2', 'Console Tasmota\xa0: la règle coupe le relais au-dessus de Mem2'),
+    ('<li>🌡️ 27.75: Schedules opened from the Heating screen go back to the Heating screen.</li>', '<li>🌡️ 27.75\xa0: les plannings ouverts depuis l’écran Heating reviennent à l’écran Heating.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

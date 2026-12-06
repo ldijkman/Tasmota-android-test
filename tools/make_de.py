@@ -725,6 +725,7 @@ T = [
     ('Heating screen: the Tasmota thermostat with Comfort / Eco, − / + and schedules', 'Heating-Bildschirm: das Tasmota-Thermostat mit Comfort / Eco, − / + und Zeitplänen'),
     ('Edit › Thermostat: Use as thermostat, switch margin, Relay switching on', 'Edit › Thermostat: Use as thermostat, Schaltabstand, Relay switching on'),
     ('Tasmota console: the rule switches the relay off above Mem2', 'Tasmota-Konsole: die Regel schaltet das Relais über Mem2 aus'),
+    ('<li>🌡️ 27.75: Schedules opened from the Heating screen go back to the Heating screen.</li>', '<li>🌡️ 27.75: Zeitpläne, die vom Heating-Bildschirm geöffnet werden, führen zurück zum Heating-Bildschirm.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
