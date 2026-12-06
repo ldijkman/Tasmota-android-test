@@ -720,6 +720,11 @@ T = [
     ('<li>🌡️ 27.72: Tasmota thermostat: tap the big number for the number wheel, like the Shelly.</li>', '<li>🌡️ 27.72: Tasmota-Thermostat: Tippe auf die große Zahl für das Zahlenrad, wie beim Shelly.</li>'),
     ('<li>🌡️ 27.73: the app asks a Tasmota thermostat about 4 times less often: easier on a small ESP8266.</li>', '<li>🌡️ 27.73: Die App fragt ein Tasmota-Thermostat etwa 4-mal seltener ab: schonender für einen kleinen ESP8266.</li>'),
     ('<li>🌡️ 27.74: the Tasmota thermostat switches within seconds after a change, not after up to a minute.</li>', '<li>🌡️ 27.74: Das Tasmota-Thermostat schaltet innerhalb von Sekunden nach einer Änderung, nicht erst nach bis zu einer Minute.</li>'),
+    ('🧪 <b>Testing now</b> on a Wemos D1 mini (ESP8266) with a relay shield and a DS18B20 shield, Tasmota 16. It works, but it is still in the testing phase: tell us how it goes on yours.', '🧪 <b>Gerade im Test</b> auf einem Wemos D1 mini (ESP8266) mit Relais-Shield und DS18B20-Shield, Tasmota 16. Es funktioniert, ist aber noch in der Testphase: erzähl uns, wie es bei dir läuft.'),
+    ('The Wemos D1 mini collection: the test hardware 🤓', 'Die Wemos-D1-mini-Sammlung: die Test-Hardware 🤓'),
+    ('Heating screen: the Tasmota thermostat with Comfort / Eco, − / + and schedules', 'Heating-Bildschirm: das Tasmota-Thermostat mit Comfort / Eco, − / + und Zeitplänen'),
+    ('Edit › Thermostat: Use as thermostat, switch margin, Relay switching on', 'Edit › Thermostat: Use as thermostat, Schaltabstand, Relay switching on'),
+    ('Tasmota console: the rule switches the relay off above Mem2', 'Tasmota-Konsole: die Regel schaltet das Relais über Mem2 aus'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

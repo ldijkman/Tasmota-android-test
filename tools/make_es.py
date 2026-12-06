@@ -860,6 +860,11 @@ T = [
     ('<li>🌡️ 27.72: Tasmota thermostat: tap the big number for the number wheel, like the Shelly.</li>', '<li>🌡️ 27.72: termostato Tasmota: toca el número grande para la rueda, como en el Shelly.</li>'),
     ('<li>🌡️ 27.73: the app asks a Tasmota thermostat about 4 times less often: easier on a small ESP8266.</li>', '<li>🌡️ 27.73: la app consulta un termostato Tasmota unas 4 veces menos: más ligero para un pequeño ESP8266.</li>'),
     ('<li>🌡️ 27.74: the Tasmota thermostat switches within seconds after a change, not after up to a minute.</li>', '<li>🌡️ 27.74: el termostato Tasmota conmuta en segundos tras un cambio, no hasta un minuto después.</li>'),
+    ('🧪 <b>Testing now</b> on a Wemos D1 mini (ESP8266) with a relay shield and a DS18B20 shield, Tasmota 16. It works, but it is still in the testing phase: tell us how it goes on yours.', '🧪 <b>En pruebas</b> en un Wemos D1 mini (ESP8266) con un shield de relé y un shield DS18B20, Tasmota 16. Funciona, pero aún está en fase de pruebas: cuéntanos cómo te va.'),
+    ('The Wemos D1 mini collection: the test hardware 🤓', 'La colección de Wemos D1 mini: el hardware de prueba 🤓'),
+    ('Heating screen: the Tasmota thermostat with Comfort / Eco, − / + and schedules', 'Pantalla Heating: el termostato Tasmota con Comfort / Eco, − / + y horarios'),
+    ('Edit › Thermostat: Use as thermostat, switch margin, Relay switching on', 'Edit › Thermostat: Use as thermostat, margen de conmutación, Relay switching on'),
+    ('Tasmota console: the rule switches the relay off above Mem2', 'Consola de Tasmota: la regla apaga el relé por encima de Mem2'),
 ]
 
 

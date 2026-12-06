@@ -861,6 +861,11 @@ T = [
     ('<li>🌡️ 27.72: Tasmota thermostat: tap the big number for the number wheel, like the Shelly.</li>', '<li>🌡️ 27.72: termostat Tasmoty: dotknij dużej liczby, aby otworzyć pokrętło, jak przy Shelly.</li>'),
     ('<li>🌡️ 27.73: the app asks a Tasmota thermostat about 4 times less often: easier on a small ESP8266.</li>', '<li>🌡️ 27.73: aplikacja odpytuje termostat Tasmoty około 4 razy rzadziej: lżej dla małego ESP8266.</li>'),
     ('<li>🌡️ 27.74: the Tasmota thermostat switches within seconds after a change, not after up to a minute.</li>', '<li>🌡️ 27.74: termostat Tasmoty przełącza w kilka sekund po zmianie, a nie dopiero po nawet minucie.</li>'),
+    ('🧪 <b>Testing now</b> on a Wemos D1 mini (ESP8266) with a relay shield and a DS18B20 shield, Tasmota 16. It works, but it is still in the testing phase: tell us how it goes on yours.', '🧪 <b>Teraz w testach</b> na Wemos D1 mini (ESP8266) z shieldem przekaźnika i shieldem DS18B20, Tasmota 16. Działa, ale to wciąż faza testów: daj znać, jak działa u Ciebie.'),
+    ('The Wemos D1 mini collection: the test hardware 🤓', 'Kolekcja Wemos D1 mini: sprzęt testowy 🤓'),
+    ('Heating screen: the Tasmota thermostat with Comfort / Eco, − / + and schedules', 'Ekran Heating: termostat Tasmoty z Comfort / Eco, − / + i harmonogramami'),
+    ('Edit › Thermostat: Use as thermostat, switch margin, Relay switching on', 'Edit › Thermostat: Use as thermostat, margines przełączania, Relay switching on'),
+    ('Tasmota console: the rule switches the relay off above Mem2', 'Konsola Tasmoty: reguła wyłącza przekaźnik powyżej Mem2'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

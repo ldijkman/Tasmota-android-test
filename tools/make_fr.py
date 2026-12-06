@@ -721,6 +721,11 @@ T = [
     ('<li>🌡️ 27.72: Tasmota thermostat: tap the big number for the number wheel, like the Shelly.</li>', '<li>🌡️ 27.72\xa0: thermostat Tasmota\xa0: touchez le grand chiffre pour la roue, comme pour le Shelly.</li>'),
     ('<li>🌡️ 27.73: the app asks a Tasmota thermostat about 4 times less often: easier on a small ESP8266.</li>', '<li>🌡️ 27.73\xa0: l’app interroge un thermostat Tasmota environ 4 fois moins souvent\xa0: plus léger pour un petit ESP8266.</li>'),
     ('<li>🌡️ 27.74: the Tasmota thermostat switches within seconds after a change, not after up to a minute.</li>', '<li>🌡️ 27.74\xa0: le thermostat Tasmota commute en quelques secondes après un changement, et non plus jusqu’à une minute après.</li>'),
+    ('🧪 <b>Testing now</b> on a Wemos D1 mini (ESP8266) with a relay shield and a DS18B20 shield, Tasmota 16. It works, but it is still in the testing phase: tell us how it goes on yours.', '🧪 <b>En test</b> sur un Wemos D1 mini (ESP8266) avec un shield relais et un shield DS18B20, Tasmota 16. Ça marche, mais c’est encore en phase de test\xa0: dites-nous comment ça se passe chez vous.'),
+    ('The Wemos D1 mini collection: the test hardware 🤓', 'La collection de Wemos D1 mini\xa0: le matériel de test 🤓'),
+    ('Heating screen: the Tasmota thermostat with Comfort / Eco, − / + and schedules', 'Écran Heating\xa0: le thermostat Tasmota avec Comfort / Eco, − / + et plannings'),
+    ('Edit › Thermostat: Use as thermostat, switch margin, Relay switching on', 'Edit › Thermostat\xa0: Use as thermostat, marge de commutation, Relay switching on'),
+    ('Tasmota console: the rule switches the relay off above Mem2', 'Console Tasmota\xa0: la règle coupe le relais au-dessus de Mem2'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

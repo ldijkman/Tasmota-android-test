@@ -1231,6 +1231,11 @@ T = [
     ('<li>🌡️ 27.72: Tasmota thermostat: tap the big number for the number wheel, like the Shelly.</li>', '<li>🌡️ 27.72: термостат Tasmota: торкніться великого числа, щоб відкрити коліщатко, як у Shelly.</li>'),
     ('<li>🌡️ 27.73: the app asks a Tasmota thermostat about 4 times less often: easier on a small ESP8266.</li>', '<li>🌡️ 27.73: застосунок опитує термостат Tasmota приблизно в 4 рази рідше: легше для маленького ESP8266.</li>'),
     ('<li>🌡️ 27.74: the Tasmota thermostat switches within seconds after a change, not after up to a minute.</li>', '<li>🌡️ 27.74: термостат Tasmota перемикається за кілька секунд після зміни, а не через хвилину.</li>'),
+    ('🧪 <b>Testing now</b> on a Wemos D1 mini (ESP8266) with a relay shield and a DS18B20 shield, Tasmota 16. It works, but it is still in the testing phase: tell us how it goes on yours.', '🧪 <b>Зараз тестуємо</b> на Wemos D1 mini (ESP8266) з шилдом реле і шилдом DS18B20, Tasmota 16. Працює, але це ще етап тестування: розкажіть, як у вас.'),
+    ('The Wemos D1 mini collection: the test hardware 🤓', 'Колекція Wemos D1 mini: тестове обладнання 🤓'),
+    ('Heating screen: the Tasmota thermostat with Comfort / Eco, − / + and schedules', 'Екран Heating: термостат Tasmota з Comfort / Eco, − / + і розкладами'),
+    ('Edit › Thermostat: Use as thermostat, switch margin, Relay switching on', 'Edit › Thermostat: Use as thermostat, запас перемикання, Relay switching on'),
+    ('Tasmota console: the rule switches the relay off above Mem2', 'Консоль Tasmota: правило вимикає реле вище Mem2'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
