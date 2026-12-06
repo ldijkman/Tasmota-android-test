@@ -474,6 +474,7 @@
       '<a class="pcnew" href="../#video-shelly-tasmota-house-server-on-phone">🎬 House server on the phone video</a>' +
       '<a class="pcnew" href="../#video-shelly-tasmota-iphone-ipad-explained">📱 iPhone &amp; iPad video</a>' +
       '<a href="../#temp-history">🌡️ My live chart</a>' +
+      '<a href="../#house-server-flow">🔀 House server traffic flow</a>' +
       '<a class="kitnew" href="../#thermostat-kit">🧰 30 euro thermostat</a>' +
       '<a href="../#raspberry-pi">🍓 <span class="pinew">Pi house server + Tailscale</span></a>' +
       '<a href="../#videos">🎬 Videos</a>' +

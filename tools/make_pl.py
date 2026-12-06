@@ -827,6 +827,7 @@ T = [
     ('🔀 Nerd item: how the house server traffic flows', '🔀 Dla nerdów: jak płynie ruch serwera domowego'),
     ('For everyone: switch on the house server, scan the QR code, enter the PIN. That is all.', 'Dla wszystkich: włącz serwer domowy, zeskanuj kod QR, wpisz PIN. To wszystko.'),
     ('For nerds: every browser loads the same app page from port 8800. Only the house server talks to the switches, over plain http on your home Wi-Fi: no cloud. The Android phone (Java) and the PC version (Python) do the same job.', 'Dla nerdów: każda przeglądarka ładuje tę samą stronę aplikacji z portu 8800. Tylko serwer domowy rozmawia z przełącznikami, zwykłym http w Twoim Wi-Fi: bez chmury. Telefon z Androidem (Java) i wersja na PC (Python) robią to samo.'),
+    ('>🔀 House server traffic flow</a>', '>🔀 Ruch serwera domowego</a>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

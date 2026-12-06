@@ -826,6 +826,7 @@ T = [
     ('🔀 Nerd item: how the house server traffic flows', '🔀 Para frikis: cómo fluye el tráfico del servidor de casa'),
     ('For everyone: switch on the house server, scan the QR code, enter the PIN. That is all.', 'Para todos: activa el servidor de casa, escanea el código QR, introduce el PIN. Eso es todo.'),
     ('For nerds: every browser loads the same app page from port 8800. Only the house server talks to the switches, over plain http on your home Wi-Fi: no cloud. The Android phone (Java) and the PC version (Python) do the same job.', 'Para frikis: cada navegador carga la misma página de la app desde el puerto 8800. Solo el servidor de casa habla con los interruptores, por http normal en tu Wi-Fi: sin nube. El móvil Android (Java) y la versión de PC (Python) hacen el mismo trabajo.'),
+    ('>🔀 House server traffic flow</a>', '>🔀 Tráfico del servidor de casa</a>'),
 ]
 
 

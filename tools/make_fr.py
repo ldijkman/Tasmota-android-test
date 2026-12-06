@@ -687,6 +687,7 @@ T = [
     ('🔀 Nerd item: how the house server traffic flows', '🔀 Pour les geeks\xa0: comment circule le trafic du serveur maison'),
     ('For everyone: switch on the house server, scan the QR code, enter the PIN. That is all.', 'Pour tous\xa0: activez le serveur maison, scannez le QR code, entrez le PIN. C’est tout.'),
     ('For nerds: every browser loads the same app page from port 8800. Only the house server talks to the switches, over plain http on your home Wi-Fi: no cloud. The Android phone (Java) and the PC version (Python) do the same job.', 'Pour les geeks\xa0: chaque navigateur charge la même page de l’app depuis le port 8800. Seul le serveur maison parle aux interrupteurs, en http simple sur votre Wi-Fi\xa0: pas de cloud. Le téléphone Android (Java) et la version PC (Python) font le même travail.'),
+    ('>🔀 House server traffic flow</a>', '>🔀 Trafic du serveur maison</a>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

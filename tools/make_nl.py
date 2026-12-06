@@ -847,6 +847,7 @@ T = [
     ('🔀 Nerd item: how the house server traffic flows', '🔀 Nerd-item: hoe het verkeer van de huisserver loopt'),
     ('For everyone: switch on the house server, scan the QR code, enter the PIN. That is all.', 'Voor iedereen: zet de huisserver aan, scan de QR-code, vul de pincode in. Meer is het niet.'),
     ('For nerds: every browser loads the same app page from port 8800. Only the house server talks to the switches, over plain http on your home Wi-Fi: no cloud. The Android phone (Java) and the PC version (Python) do the same job.', 'Voor nerds: elke browser laadt dezelfde app-pagina van poort 8800. Alleen de huisserver praat met de schakelaars, via gewone http op je eigen wifi: geen cloud. De Android-telefoon (Java) en de pc-versie (Python) doen hetzelfde werk.'),
+    ('>🔀 House server traffic flow</a>', '>🔀 Verkeer van de huisserver</a>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
