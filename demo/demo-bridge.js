@@ -54,7 +54,7 @@
   const SUBNET = '10.10.100.';
   const devices = {
     '10.10.100.114': Object.assign(dev('plafond-led', 'Plafond LED', true), { watt: 18, kwh: 41.2 }),
-    '10.10.100.115': Object.assign(dev('keuken', 'Kitchen', false), { sns: { AM2301: { Temperature: 21.4, Humidity: 55 } }, watt: 2100, idle: 1.2, kwh: 312.7, mem: { 1: '21.7', 2: '22.3' }, rule1: { on: true, rules: 'ON Tele-AM2301#Temperature<%mem1% DO Power1 1 ENDON ON Tele-AM2301#Temperature>%mem2% DO Power1 0 ENDON ON Tele-AM2301#Temperature DO RuleTimer1 180 ENDON ON System#Boot DO RuleTimer1 180 ENDON ON Rules#Timer=1 DO Power1 0 ENDON' } }),   // Rules thermostat (Mem1 on below, Mem2 off above)
+    '10.10.100.115': Object.assign(dev('keuken', 'Kitchen', false), { sns: { AM2301: { Temperature: 21.4, Humidity: 55 } }, watt: 2100, idle: 1.2, kwh: 312.7, mem: { 1: '21.7', 2: '22.3', 3: '21.7', 4: '22.3', 5: '16.7', 6: '17.3', 7: 'comfort' }, rule1: { on: true, rules: 'ON Tele-AM2301#Temperature<%mem1% DO Power1 1 ENDON ON Tele-AM2301#Temperature>%mem2% DO Power1 0 ENDON ON Tele-AM2301#Temperature DO RuleTimer1 180 ENDON ON System#Boot DO RuleTimer1 180 ENDON ON Rules#Timer=1 DO Power1 0 ENDON' } }),   // Rules thermostat (Mem1 on below, Mem2 off above)
     '10.10.100.120': Object.assign(dev('tuin', 'Garden lights', false), { sns: { DS18B20: { Temperature: 6.3 } } }),
     '10.10.100.131': dev('bureau', 'Desk lamp', true),
     '10.10.100.140': Object.assign(dev('garage', 'Garage', false), { protected: true }),   // switch with web password "demo"
@@ -151,11 +151,14 @@
     }
     if (key === 'backlog') { let r = {}; arg.split(';').map(x => x.trim()).filter(Boolean).forEach(c => { r = Object.assign(r, command(d, c)); }); return r; }
     if (/^mem\d+$/.test(key)) { d.mem = d.mem || {}; const n = key.slice(3); if (arg !== '') d.mem[n] = arg; return { ['Mem' + n]: d.mem[n] || '' }; }
-    if (key === 'rule1') { d.rule1 = d.rule1 || { on: false, rules: '' };
-      if (/^(1|on)$/i.test(arg)) d.rule1.on = true; else if (/^(0|off)$/i.test(arg)) d.rule1.on = false;
-      else if (arg === '"') d.rule1.rules = ''; else if (arg !== '') d.rule1.rules = arg;
+    if (/^rule[123]$/.test(key)) { const rk = key; d[rk] = d[rk] || { on: false, rules: '' }; const R = d[rk];
+      if (/^(1|on)$/i.test(arg)) R.on = true; else if (/^(0|off)$/i.test(arg)) R.on = false;
+      else if (arg === '"') R.rules = ''; else if (arg !== '') R.rules = arg;
       ruleTick(d, null);
-      return { Rule1: { State: d.rule1.on ? 'ON' : 'OFF', Once: 'OFF', StopOnError: 'OFF', Length: d.rule1.rules.length, Free: 511 - d.rule1.rules.length, Rules: d.rule1.rules } }; }
+      return { ['Rule' + rk.slice(4)]: { State: R.on ? 'ON' : 'OFF', Once: 'OFF', StopOnError: 'OFF', Length: R.rules.length, Free: 511 - R.rules.length, Rules: R.rules } }; }
+    if (key === 'event' && d.mem) { const c = /^c$/i.test(arg), e = /^e$/i.test(arg);   // Comfort / Eco of the Rules thermostat (Rule3)
+      if (c || e) { d.mem[1] = d.mem[c ? 3 : 5]; d.mem[2] = d.mem[c ? 4 : 6]; d.mem[7] = c ? 'comfort' : 'eco'; ruleTick(d, null); }
+      return { Event: 'Done' }; }
     if (key === 'teleperiod') return { TelePeriod: 60 };
     if (key === 'poweronstate') return { PowerOnState: 0 };
     if (key === 'time') return { Time: localIso() };

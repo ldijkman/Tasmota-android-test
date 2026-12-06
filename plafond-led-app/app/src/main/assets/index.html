@@ -2889,7 +2889,7 @@ function dayEvents(k){
         how = (+t.Mode === 1 ? 'Sunrise' : 'Sunset') + (off ? ` ${neg ? '−' : '+'} ${off >= 60 ? Math.floor(off/60) + ' h ' : ''}${off % 60 ? off % 60 + ' min' : ''}`.replace(/ $/, '') : '') + (+t.Mode === 1 ? ' ☀↑' : ' ☀↓');
       }
       if (m < 0 || m >= 1440) return;
-      out.push({min: m, ip: d.ip, name: d.friendly || d.name || d.ip, act: +t.Action, sched: Math.floor(i / 2) + 1, how, water: isWater(d.icon), oc: okColor(d.oncolor) ? d.oncolor : '', th: !!thermoOf(d.ip)});
+      out.push({min: m, ip: d.ip, name: d.friendly || d.name || d.ip, act: +t.Action, sched: Math.floor(i / 2) + 1, how, water: isWater(d.icon), oc: okColor(d.oncolor) ? d.oncolor : '', th: !!(thermoOf(d.ip) || ttOf(d.ip))});
     });
   });
   return out.sort((a, b) => a.min - b.min || a.name.localeCompare(b.name));
@@ -2966,7 +2966,7 @@ function renderToday(){
   let strip = '';
   if (S0 && S0.rise < S0.set) strip = `<div class="td-strip" style="background:linear-gradient(90deg,#22355f ${P(S0.rise - 30)},#f2cf5b ${P(S0.rise + 20)},#f2cf5b ${P(S0.set - 20)},#22355f ${P(S0.set + 30)})"></div>`;
   const bars = rows.length ? `<div class="card"><div class="td-bars">${strip}
-    ${rows.map(r => `<div class="td-row" data-ip="${r.d.ip}"><span class="n">${evName(r.d.friendly || r.d.name || r.d.ip, !!thermoOf(r.d.ip))}</span><div class="td-bar">${
+    ${rows.map(r => `<div class="td-row" data-ip="${r.d.ip}"><span class="n">${evName(r.d.friendly || r.d.name || r.d.ip, !!(thermoOf(r.d.ip) || ttOf(r.d.ip)))}</span><div class="td-bar">${
       r.paused ? '<span class="ps">schedules paused</span>' : r.segs.map(g => `<div class="td-seg${isWater(r.d.icon) ? ' w' : ''}" style="left:${P(g[0])};width:${P(g[1] - g[0])}${okColor(r.d.oncolor) ? ';background:' + r.d.oncolor : ''}"></div>`).join('')}</div></div>`).join('')}
     <div class="td-hours">${[0,6,12,18,24].map(h => `<span style="left:${P(h*60)}">${h}</span>`).join('')}</div>
     ${now != null ? `<div class="td-now" style="left:calc(118px + (100% - 118px) * ${(now / 1440).toFixed(4)})"></div>` : ''}</div></div>` : '';
@@ -3847,7 +3847,9 @@ async function fetchSched(ip){
     const tim = s7 && s7.StatusTIM; if (!t || !tim || !tim.Local) return;
     const [d, h] = tim.Local.split('T'), [Y,M,D] = d.split('-').map(Number), [hh,mm,ss] = h.split(':').map(Number);
     const g = t.Timers;   // algemene schakelaar voor alle timers
-    devSched[ip] = { timers: Object.values(findTimers(t)),
+    const tl = Object.values(findTimers(t));
+    if (ttOf(ip)) tl.forEach((x, i) => { if (x && +x.Action === 3) x = Object.assign(x, {Action: i % 2 ? 0 : 1}); });   // Rules thermostat: odd timer = Comfort, even = Eco
+    devSched[ip] = { timers: tl,
       glob: g === undefined || g === 1 || String(g).toUpperCase() === 'ON',
       t0: new Date(Y, M-1, D, hh, mm, ss || 0).getTime(), at: Date.now(),
       rise: hmMin(tim.Sunrise), set: hmMin(tim.Sunset), fetched: Date.now() };
@@ -3912,7 +3914,7 @@ function nextAction(ip){
 }
 function nextLabel(ip){
   const n = nextAction(ip); if (!n) return '';
-  const act = (thermoOf(ip) ? ['Eco', 'Comfort'] : ['off', 'on', 'toggle', 'rule'])[n.action] || 'action';
+  const act = (thermoOf(ip) || ttOf(ip) ? ['Eco', 'Comfort'] : ['off', 'on', 'toggle', 'rule'])[n.action] || 'action';
   const day0 = new Date(n.now.getFullYear(), n.now.getMonth(), n.now.getDate());
   const diff = Math.round((new Date(n.at.getFullYear(), n.at.getMonth(), n.at.getDate()) - day0) / 864e5);
   const when = diff === 0 ? '' : diff === 1 ? 'tomorrow ' : n.at.toLocaleDateString('en-GB', {weekday: 'short'}) + ' ';
@@ -4282,6 +4284,17 @@ function thNavShow(){ const b = document.getElementById('fnTh'); if (b) b.hidden
 // The same rule as on the website (#tasmota-thermostat). d.tth = the sensor, e.g. 'DS18B20#Temperature'.
 const TT_RULE = k => `ON Tele-${k}<%mem1% DO Power1 1 ENDON ON Tele-${k}>%mem2% DO Power1 0 ENDON ON Tele-${k} DO RuleTimer1 180 ENDON ON System#Boot DO RuleTimer1 180 ENDON ON Rules#Timer=1 DO Power1 0 ENDON`;
 const devTT = {}, ttT = {};
+// Comfort / Eco: Mem3/Mem4 = Comfort on below / off above, Mem5/Mem6 = Eco, Mem7 = level. Event c / Event e copies them to Mem1/Mem2.
+// Timers start a rule (Action 3): odd timer = Comfort, even = Eco (the app's schedule n = Timer 2n-1 on, 2n off).
+const TT_EV = 'ON Event#c DO Backlog Mem1 %mem3%; Mem2 %mem4%; Mem7 comfort ENDON ON Event#e DO Backlog Mem1 %mem5%; Mem2 %mem6%; Mem7 eco ENDON';
+const ttTim = (a, b) => Array.from({length: b - a + 1}, (_, i) => a + i).map(n => `ON Clock#Timer=${n} DO Event ${n % 2 ? 'c' : 'e'} ENDON`).join(' ');
+async function ttLevelsInstall(ip, comfort, eco){
+  const c = (+comfort).toFixed(1), e = (+eco).toFixed(1), m = 0.3, f = v => v.toFixed(1);
+  await ttCmd(ip, `Backlog Mem3 ${f(+c - m)}; Mem4 ${f(+c + m)}; Mem5 ${f(+e - m)}; Mem6 ${f(+e + m)}; Mem7 comfort`);
+  await ttCmd(ip, 'Rule2 ' + ttTim(1, 8)); await ttCmd(ip, 'Rule2 1');
+  await ttCmd(ip, 'Rule3 ' + ttTim(9, 16) + ' ' + TT_EV); await ttCmd(ip, 'Rule3 1');
+  await ttCmd(ip, 'Event c');
+}
 const ttOf = ip => { const d = loadDevs().find(x => x.ip === ip); return d && d.tth ? d.tth : ''; };
 function ttSave(ip, k){ const all = loadDevs(), d = all.find(x => x.ip === ip); if (!d) return;
   if (k) d.tth = k; else { delete d.tth; delete devTT[ip]; } saveDevs(all); thNavShow(); }
@@ -4291,11 +4304,13 @@ const ttCmd = (ip, c) => appGet(urlFor(ip, c));
 const ttPower = ip => appGet(urlFor(ip, 'Power')).then(r => setLive(ip, r)).catch(() => {});
 async function fetchTT(ip){
   try {
-    const [a, b, r] = await Promise.all([ttCmd(ip, 'Mem1'), ttCmd(ip, 'Mem2'), ttCmd(ip, 'Rule1')]);
+    const M = {};   // one after the other: a small ESP8266 answers one request at a time
+    for (let i = 1; i <= 7; i++){ const x = await ttCmd(ip, 'Mem' + i); M[i] = x ? String(x['Mem' + i] || '') : ''; }
+    const r = await ttCmd(ip, 'Rule1');
     if (ttT[ip]) return devTT[ip];   // a new temperature is still waiting to be sent
-    const R = (r && r.Rule1) || {};
-    devTT[ip] = {lo: parseFloat(a && a.Mem1), hi: parseFloat(b && b.Mem2), on: String(R.State || '').toUpperCase() === 'ON',
-      ours: /%mem1%/i.test(R.Rules || ''), at: Date.now()};
+    const R = (r && r.Rule1) || {}, n = k => parseFloat(M[k]);
+    devTT[ip] = {lo: n(1), hi: n(2), on: String(R.State || '').toUpperCase() === 'ON', ours: /%mem1%/i.test(R.Rules || ''),
+      level: /^(comfort|eco)$/.test(M[7]) ? M[7] : '', c: [n(3), n(4)], e: [n(5), n(6)], at: Date.now()};
   } catch(e){ devTT[ip] = {err: 1}; }
   return devTT[ip];
 }
@@ -4304,10 +4319,12 @@ async function ttInstall(ip, k, target){
   await ttCmd(ip, `Backlog TelePeriod 60; PowerOnState 0; Mem1 ${lo}; Mem2 ${hi}`);
   await ttCmd(ip, 'Rule1 ' + TT_RULE(k));
   await ttCmd(ip, 'Rule1 1');
+  await ttLevelsInstall(ip, target, 17);
   ttSave(ip, k); await fetchTT(ip);
 }
 async function ttRemove(ip){
-  await ttCmd(ip, 'Rule1 0'); await ttCmd(ip, 'Rule1 "'); await ttCmd(ip, 'Power1 0').catch(() => {});
+  await ttCmd(ip, 'Rule1 0'); await ttCmd(ip, 'Rule1 "'); await ttCmd(ip, 'Backlog Rule2 0; Rule3 0'); await ttCmd(ip, 'Rule2 "'); await ttCmd(ip, 'Rule3 "');
+  await ttCmd(ip, 'Power1 0').catch(() => {});
   ttSave(ip, '');
 }
 const ttTemp = ip => { const k = ttOf(ip).split('#')[0], S = devSens[ip] || [];
@@ -4317,9 +4334,21 @@ function ttAdj(ip, d){
   const m = Math.max(0.1, (T.hi - T.lo) / 2), mid = Math.min(30, Math.max(5, Math.round(((T.lo + T.hi) / 2 + d) * 10) / 10));
   T.lo = Math.round((mid - m) * 10) / 10; T.hi = Math.round((mid + m) * 10) / 10; renderThermo();
   clearTimeout(ttT[ip]); ttT[ip] = setTimeout(async () => {
-    try { await ttCmd(ip, `Backlog Mem1 ${T.lo.toFixed(1)}; Mem2 ${T.hi.toFixed(1)}`); } catch(e){ showToast('Could not reach the Tasmota', 3000); }
+    const lv = T.level === 'eco' ? '; Mem5 ' + T.lo.toFixed(1) + '; Mem6 ' + T.hi.toFixed(1) : T.level === 'comfort' ? '; Mem3 ' + T.lo.toFixed(1) + '; Mem4 ' + T.hi.toFixed(1) : '';
+    try { await ttCmd(ip, `Backlog Mem1 ${T.lo.toFixed(1)}; Mem2 ${T.hi.toFixed(1)}${lv}`); } catch(e){ showToast('Could not reach the Tasmota', 3000); }
     delete ttT[ip]; await fetchTT(ip); renderThermo();
   }, 1200);
+}
+async function ttLevel(ip, lv){
+  const T = devTT[ip]; if (!T || T.err || thLocked()) return;
+  const v = lv === 'eco' ? T.e : T.c; T.level = lv; if (!isNaN(v[0])){ T.lo = v[0]; T.hi = v[1]; } renderThermo();
+  try { await ttCmd(ip, lv === 'eco' ? 'Event e' : 'Event c'); } catch(e){ showToast('Could not reach the Tasmota', 3000); }
+  await fetchTT(ip); renderThermo();
+}
+async function ttUpgrade(ip){   // thermostat from 27.66: add Comfort / Eco and schedules
+  const T = devTT[ip]; if (!T || T.err) return;
+  try { showToast('Adding Comfort / Eco…', 2000); await ttLevelsInstall(ip, isNaN(T.lo) ? 21 : (T.lo + T.hi) / 2, 17); } catch(e){ showToast('Could not reach the Tasmota', 3000); }
+  await fetchTT(ip); renderThermo();
 }
 async function ttMode(ip){
   const T = devTT[ip]; if (!T || T.err || thLocked()) return;
@@ -4335,15 +4364,19 @@ function ttCard(d){
   const set = (T.lo + T.hi) / 2;
   return `<div class="thv${heat ? ' heat' : ''}${off ? ' off' : ''}">
     <div class="thv-n">${name} <span class="tt-bd">Tasmota</span><button type="button" class="th-lock" data-thlock aria-label="Unlock the thermostat">🔒</button></div>
-    <div class="thv-s">${off ? 'Thermostat off – no heating' : heat ? 'Heating' : 'Not heating'}${T.ours ? '' : ' · ⚠ Rule1 is not the thermostat rule'}</div>
+    <div class="thv-s">${off ? 'Thermostat off – no heating' : heat ? 'Heating' : 'Not heating'}${T.level && !off && nextLabel(ip) ? ' · ' + esc(nextLabel(ip)) : ''}${T.ours ? '' : ' · ⚠ Rule1 is not the thermostat rule'}</div>
     <div class="thv-big thv-dim"><div class="thv-tw"><div class="thv-lbl">Actual Temp.</div><b>${t != null ? (+t).toFixed(1) : '–'}</b><span>°C</span></div>${heat ? '<span class="thv-fl">🔥</span>' : ''}</div>
-    <div class="thv-tl thv-dim">Heating to</div>
+    <div class="thv-tl thv-dim">${T.level === 'eco' ? '🌙 Eco – heating to' : T.level === 'comfort' ? '☀️ Comfort – heating to' : 'Heating to'}</div>
     <div class="thv-adj thv-dim"><button class="pm" aria-label="Lower" onclick="ttAdj('${ip}',-0.1)">−</button>
       <span class="thv-chip"><b>${isNaN(set) ? '–' : set.toFixed(1)}</b> °C</span>
       <button class="pm" aria-label="Higher" onclick="ttAdj('${ip}',0.1)">+</button></div>
     <div class="thv-hint"><span class="thv-ht">heats below ${isNaN(T.lo) ? '–' : T.lo.toFixed(1)} · stops above ${isNaN(T.hi) ? '–' : T.hi.toFixed(1)} · checks once a minute</span></div>
+    ${T.level ? `<div class="thv-row thv-dim"><button class="lvb${T.level === 'comfort' ? ' on' : ''}" onclick="ttLevel('${ip}','comfort')">☀️ Comfort${isNaN(T.c[0]) ? '' : ' ' + ((T.c[0] + T.c[1]) / 2).toFixed(1) + '°'}</button>
+      <button class="lvb${T.level === 'eco' ? ' on' : ''}" onclick="ttLevel('${ip}','eco')">🌙 Eco${isNaN(T.e[0]) ? '' : ' ' + ((T.e[0] + T.e[1]) / 2).toFixed(1) + '°'}</button></div>`
+      : `<button class="thv-wide" onclick="ttUpgrade('${ip}')">➕ Add Comfort / Eco and schedules</button>`}
     <button class="thv-sw" role="switch" aria-checked="${!off}" onclick="ttMode('${ip}')"><span>Thermostat</span><span class="tgl${off ? '' : ' on'}"><span></span></span></button>
-    <div class="tt-note">Runs in the Tasmota itself (Rule1), also without Wi-Fi or this app. New: tell us if it works.</div>
+    ${T.level ? `<button class="thv-wide" onclick="closeThermo();openSchedView('${ip}')">Schedules</button>` : ''}
+    <div class="tt-note">Runs in the Tasmota itself (Rules and Timers), also without Wi-Fi or this app. New: tell us if it works.</div>
   </div>`;
 }
 // Edit of a Tasmota: switch the Rules thermostat on or off
@@ -4358,13 +4391,13 @@ async function ttEdit(ip, sh){
   if (!keys.length && !cur){ note.textContent = 'No temperature sensor found on this Tasmota. Connect a DS18B20, DHT22 (AM2301), BME280 or NTC and set its pin in Configure Module.'; tg.disabled = true; show(false); return; }
   tg.disabled = false; show(!!cur);
   note.textContent = cur ? `On: Rule1 in the Tasmota uses ${cur.split('#')[0]}. Change the temperature on the Heating screen.`
-    : 'The app puts a small rule (Rule1) in the Tasmota: heating on when it is too cold, off when warm enough, and off when the sensor stops. It keeps working without Wi-Fi or this app. Uses Rule1, TelePeriod 60 and PowerOnState 0.';
+    : 'The app puts a small rule (Rule1) in the Tasmota: heating on when it is too cold, off when warm enough, and off when the sensor stops. It keeps working without Wi-Fi or this app. Uses Rule1–Rule3, Mem1–Mem7, TelePeriod 60 and PowerOnState 0.';
   tg.onclick = async () => {
     if (tg.disabled) return; tg.disabled = true;
     try {
       if (!ttOf(ip)){ note.textContent = 'Putting the thermostat in the Tasmota…';
         await ttInstall(ip, sel.value || keys[0], 21); show(true);
-        note.textContent = 'Done: heats below 20.7 °C, stops above 21.3 °C. Change it on the Heating screen.'; }
+        note.textContent = 'Done: ☀️ Comfort 21 °C, 🌙 Eco 17 °C. Change them, and the schedules, on the Heating screen.'; }
       else { if (!confirm('Remove the thermostat rule (Rule1) from this Tasmota? The switch goes off.')) { tg.disabled = false; return; }
         await ttRemove(ip); show(false); note.textContent = 'Removed: Rule1 is empty and off.'; }
     } catch(e){ note.textContent = 'Could not reach the Tasmota. Try again.'; }
@@ -6427,6 +6460,11 @@ function setupRelaySelects(key){
 function showPulseNote(ip){
   const el = document.getElementById('schedPulseNote'); if (!el) return;
   const P = devPulse[ip];
+  if (ttOf(ip)){   // Tasmota Rules thermostat
+    el.hidden = false;
+    el.innerHTML = `<span><b>Thermostat (Tasmota).</b> The on-time switches to ☀️ Comfort, the off-time to 🌙 Eco. Stored in the Tasmota (Timers, Rule2 and Rule3), so it also works without Wi-Fi or this app.</span>`;
+    return;
+  }
   if (thermoOf(ip)){   // thermostaat: schema's schakelen Comfort/Eco, de watchdog beveiligt
     const ao = P && P.set && !P.wd;
     el.hidden = false;
@@ -6654,8 +6692,9 @@ async function doSaveTimers(){
       const en = document.getElementById('en'+n).checked, d = daysStr(n);
       const onT = (n-1)*2+1, offT = onT+1;           // schema n → timer 2n-1 (aan) en 2n (uit)
       const out = +(document.getElementById('out'+n) || {}).value || 1;   // welk relais (bij meer relais)
-      await send(`Timer${onT} ` + timerJson(slotValues('on'+n),  d, en, 1, out));
-      await send(`Timer${offT} ` + timerJson(slotValues('off'+n), d, en, 0, out));
+      const rt = !!ttOf(ipEl.value.trim());   // Rules thermostat: the timer starts a rule (Comfort / Eco), not the relay
+      await send(`Timer${onT} ` + timerJson(slotValues('on'+n),  d, en, rt ? 3 : 1, out));
+      await send(`Timer${offT} ` + timerJson(slotValues('off'+n), d, en, rt ? 3 : 0, out));
     }
     await send('Timers 1');
     msg('Schedules saved to ' + document.querySelector('h1').textContent + '.', 'ok');
