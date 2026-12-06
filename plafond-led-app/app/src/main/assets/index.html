@@ -4354,7 +4354,7 @@ function ttAdj(ip, d){
   T.lo = Math.round((mid - m) * 10) / 10; T.hi = Math.round((mid + m) * 10) / 10; renderThermo(); renderDevs();
   clearTimeout(ttT[ip]); ttT[ip] = setTimeout(async () => {
     const lv = T.level === 'eco' ? '; Mem5 ' + T.lo.toFixed(1) + '; Mem6 ' + T.hi.toFixed(1) : T.level === 'comfort' ? '; Mem3 ' + T.lo.toFixed(1) + '; Mem4 ' + T.hi.toFixed(1) : '';
-    try { await ttCmd(ip, `Backlog Mem1 ${T.lo.toFixed(1)}; Mem2 ${T.hi.toFixed(1)}${lv}; TelePeriod 60`); }   // TelePeriod: reading now, so it switches straight away catch(e){ showToast('Could not reach the Tasmota', 3000); }
+    try { await ttCmd(ip, `Backlog Mem1 ${T.lo.toFixed(1)}; Mem2 ${T.hi.toFixed(1)}${lv}; TelePeriod 60`); } /* TelePeriod: reading now, so it switches straight away */ catch(e){ showToast('Could not reach the Tasmota', 3000); }
     delete ttT[ip]; ttGen[ip]++;   // sent once, with the last value; no read-back, so the number does not jump
     if (T.level === 'eco'){ T.e = [T.lo, T.hi]; } else if (T.level === 'comfort'){ T.c = [T.lo, T.hi]; } renderThermo(); renderDevs();
   }, 1500);
