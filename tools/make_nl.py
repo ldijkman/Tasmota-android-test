@@ -850,6 +850,8 @@ T = [
     ('<span class="krt">House server traffic flow</span>', '<span class="krt">Verkeer van de huisserver</span>'),
     ('Without the house server: the app itself, away from home, through Tailscale. An old phone or tablet at home only passes the traffic on (subnet router). Nothing changes on the router: no open ports.', 'Zonder huisserver: de app zelf, buitenshuis, via Tailscale. Een oude telefoon of tablet thuis geeft het verkeer alleen door (subnet router). Op de router verandert niets: geen open poorten.'),
     ('Or with no phone at home at all: some routers run Tailscale themselves, for example GL.iNet (firmware 4.2 and newer) and routers with OpenWrt. The router is always on anyway. Most modems from internet providers cannot do this.', 'Of helemaal zonder telefoon thuis: sommige routers draaien zelf Tailscale, bijvoorbeeld GL.iNet (firmware 4.2 en nieuwer) en routers met OpenWrt. De router staat toch altijd aan. De meeste modems van internetproviders kunnen dit niet.'),
+('Shelly 1PM Gen3: tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">',
+ 'Shelly 1PM Gen3: getest, ingesteld via Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

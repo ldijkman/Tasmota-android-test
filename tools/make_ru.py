@@ -1238,6 +1238,8 @@ T = [
     ('<span class="krt">House server traffic flow</span>', '<span class="krt">Трафик домашнего сервера</span>'),
     ('Without the house server: the app itself, away from home, through Tailscale. An old phone or tablet at home only passes the traffic on (subnet router). Nothing changes on the router: no open ports.', 'Без домашнего сервера: само приложение, вне дома, через Tailscale. Старый телефон или планшет дома только передаёт трафик (subnet router). На роутере ничего не меняется: никаких открытых портов.'),
     ('Or with no phone at home at all: some routers run Tailscale themselves, for example GL.iNet (firmware 4.2 and newer) and routers with OpenWrt. The router is always on anyway. Most modems from internet providers cannot do this.', 'Или вообще без телефона дома: некоторые роутеры сами запускают Tailscale, например GL.iNet (прошивка 4.2 и новее) и роутеры с OpenWrt. Роутер и так всегда включён. Большинство модемов от интернет-провайдеров этого не умеют.'),
+('Shelly 1PM Gen3: tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">',
+ 'Shelly 1PM Gen3: проверено, настройка через Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

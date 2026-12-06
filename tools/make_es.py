@@ -829,6 +829,8 @@ T = [
     ('<span class="krt">House server traffic flow</span>', '<span class="krt">Tráfico del servidor de casa</span>'),
     ('Without the house server: the app itself, away from home, through Tailscale. An old phone or tablet at home only passes the traffic on (subnet router). Nothing changes on the router: no open ports.', 'Sin servidor de casa: la propia app, fuera de casa, a través de Tailscale. Un móvil o tablet viejo en casa solo pasa el tráfico (subnet router). En el router no cambia nada: sin puertos abiertos.'),
     ('Or with no phone at home at all: some routers run Tailscale themselves, for example GL.iNet (firmware 4.2 and newer) and routers with OpenWrt. The router is always on anyway. Most modems from internet providers cannot do this.', 'O sin ningún móvil en casa: algunos routers ejecutan Tailscale ellos mismos, por ejemplo GL.iNet (firmware 4.2 y posterior) y los routers con OpenWrt. El router está siempre encendido de todos modos. La mayoría de los módems de los proveedores no pueden hacerlo.'),
+('Shelly 1PM Gen3: tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">',
+ 'Shelly 1PM Gen3: probado, configurado por Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
 ]
 
 
