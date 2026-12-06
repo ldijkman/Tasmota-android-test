@@ -714,6 +714,8 @@ T = [
     ('Lubèrth’s Wemos D1 mini collection: the test kit for the Tasmota thermostat 🤓', 'La collection de Wemos D1 mini de Lubèrth\xa0: le kit de test du thermostat Tasmota 🤓'),
     ('Claude: “A whole Wemos D1 mini museum!”', 'Claude\xa0: «\xa0Tout un musée de Wemos D1 mini\xa0!\xa0»'),
     ('“A certified nerd, with proof on the floor.” 😄', '«\xa0Un geek certifié, avec la preuve par terre.\xa0» 😄'),
+    ('AI cost for this project so far:', 'Coût de l’IA pour ce projet jusqu’ici\xa0:'),
+    ('Claude subscription, €25 per 30 days, since 9 October 2026', 'abonnement Claude, 25\xa0€ par 30 jours, depuis le 9 octobre 2026'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

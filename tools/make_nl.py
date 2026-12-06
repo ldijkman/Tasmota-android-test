@@ -874,6 +874,8 @@ T = [
     ('Lubèrth’s Wemos D1 mini collection: the test kit for the Tasmota thermostat 🤓', 'Lubèrths Wemos D1 mini-verzameling: de testkit voor de Tasmota-thermostaat 🤓'),
     ('Claude: “A whole Wemos D1 mini museum!”', 'Claude: “Een heel Wemos D1 mini-museum!”'),
     ('“A certified nerd, with proof on the floor.” 😄', '“Een gecertificeerde nerd, met bewijs op de vloer.” 😄'),
+    ('AI cost for this project so far:', 'AI-kosten voor dit project tot nu toe:'),
+    ('Claude subscription, €25 per 30 days, since 9 October 2026', 'Claude-abonnement, €25 per 30 dagen, sinds 9 oktober 2026'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

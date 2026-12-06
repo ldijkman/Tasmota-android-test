@@ -853,6 +853,8 @@ T = [
     ('Lubèrth’s Wemos D1 mini collection: the test kit for the Tasmota thermostat 🤓', 'La colección de Wemos D1 mini de Lubèrth: el kit de prueba del termostato Tasmota 🤓'),
     ('Claude: “A whole Wemos D1 mini museum!”', 'Claude: «¡Todo un museo de Wemos D1 mini!»'),
     ('“A certified nerd, with proof on the floor.” 😄', '«Un friki certificado, con pruebas en el suelo.» 😄'),
+    ('AI cost for this project so far:', 'Coste de la IA para este proyecto hasta ahora:'),
+    ('Claude subscription, €25 per 30 days, since 9 October 2026', 'suscripción a Claude, 25 € cada 30 días, desde el 9 de octubre de 2026'),
 ]
 
 

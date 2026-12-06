@@ -1262,6 +1262,8 @@ T = [
     ('Lubèrth’s Wemos D1 mini collection: the test kit for the Tasmota thermostat 🤓', 'Коллекция Wemos D1 mini Люберта: тестовый набор для термостата Tasmota 🤓'),
     ('Claude: “A whole Wemos D1 mini museum!”', 'Claude: «Целый музей Wemos D1 mini!»'),
     ('“A certified nerd, with proof on the floor.” 😄', '«Сертифицированный гик, с доказательствами на полу.» 😄'),
+    ('AI cost for this project so far:', 'Расходы на ИИ для этого проекта на сегодня:'),
+    ('Claude subscription, €25 per 30 days, since 9 October 2026', 'подписка Claude, 25 € за 30 дней, с 9 октября 2026'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
