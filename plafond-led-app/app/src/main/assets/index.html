@@ -2296,7 +2296,8 @@ function readLight(ip, st){
   // kleur: HSBColor gemeld en minstens 3 kanalen (rood, groen, blauw); "Color" is hex (FF0000) of getallen (255,0,0)
   const col = String(st.Color || ''), chans = col.includes(',') ? col.split(',').length : col.replace(/[^0-9a-f]/gi, '').length / 2;
   if (st.HSBColor != null && (chans >= 3 || !col)){
-    const h = String(st.HSBColor).split(','); L.h = +h[0] || 0; L.s = +h[1] || 0; L.hasColor = true;
+    // white (saturation 0) reports hue 0: keep the last colour, so the colour slider does not jump to red
+    const h = String(st.HSBColor).split(','); L.s = +h[1] || 0; if (L.s > 0 || L.h == null) L.h = +h[0] || 0; L.hasColor = true;
   }
 }
 // de kleur van het licht zelf: kleur (als er een kleur gekozen is), anders wit van koel (153) tot warm (500 mired)
