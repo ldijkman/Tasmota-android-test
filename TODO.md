@@ -90,3 +90,9 @@ DONE (app, not yet released): no fallback to all rows; chips "Rows in the Sheet 
 - Log script: sends the value assigned to each x-column (empty when unused).
 - App (History settings): assign a sensor to each x-column and give it a name ("x1 = outside", "x2 = boiler supply"), stored in KVS on the Shelly; the chart shows those names.
 - Old copies without x-columns keep working (no x-lines). Why not one free-text "extra" column: numeric columns chart and filter (gviz) per column.
+
+## Maybe: https on the house server (phone) — idea 6 Dec 2026, Lubèrth advises against it
+- Optional switch "https (self-signed)" on the House server screen, **off by default**.
+- Certificate made by Android's own KeyStore (`KeyPairGenerator` EC secp256r1 in `AndroidKeyStore`, `setCertificateSubject`, 10 years), `SSLContext` + `KeyManagerFactory` → `SSLServerSocket` on the same port 8800; fall back to http if TLS fails; cookie gets `; Secure`; addresses/QR become `https://`; show the SHA-256 fingerprint.
+- Every browser warns once (self-signed); Chrome still won't install it as an app. A trusted cert needs a domain + Let's Encrypt + router port forward.
+- Not for the internet: at home and over Tailscale the traffic is already private/encrypted. About 1 hour of work + testing on a real phone. A first version was written and thrown away (6 Dec 2026).
