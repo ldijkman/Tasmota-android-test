@@ -716,6 +716,7 @@ T = [
     ('“A certified nerd, with proof on the floor.” 😄', '«\xa0Un geek certifié, avec la preuve par terre.\xa0» 😄'),
     ('AI cost for this project so far:', 'Coût de l’IA pour ce projet jusqu’ici\xa0:'),
     ('Claude subscription, €25 per 30 days, since 9 October 2026', 'abonnement Claude, 25\xa0€ par 30 jours, depuis le 9 octobre 2026'),
+    ('<li>🌡️ 27.70: the Tasmota thermostat on the device card, a switch margin and a test mode (“Relay switching on”) in Edit, with clear green checkboxes. Tested on a Wemos D1 mini.</li>', '<li>🌡️ 27.70\xa0: le thermostat Tasmota sur la carte de l’appareil, une marge de commutation et un mode test («\xa0Relay switching on\xa0») dans Edit, avec des cases vertes claires. Testé sur un Wemos D1 mini.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

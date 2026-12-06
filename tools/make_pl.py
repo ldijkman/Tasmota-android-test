@@ -856,6 +856,7 @@ T = [
     ('“A certified nerd, with proof on the floor.” 😄', '„Certyfikowany nerd, z dowodem na podłodze.” 😄'),
     ('AI cost for this project so far:', 'Koszt AI tego projektu do tej pory:'),
     ('Claude subscription, €25 per 30 days, since 9 October 2026', 'abonament Claude, 25 € na 30 dni, od 9 października 2026'),
+    ('<li>🌡️ 27.70: the Tasmota thermostat on the device card, a switch margin and a test mode (“Relay switching on”) in Edit, with clear green checkboxes. Tested on a Wemos D1 mini.</li>', '<li>🌡️ 27.70: termostat Tasmoty na karcie urządzenia, margines przełączania i tryb testowy („Relay switching on”) w Edit, z czytelnymi zielonymi polami. Przetestowane na Wemos D1 mini.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
