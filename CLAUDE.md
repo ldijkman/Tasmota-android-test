@@ -27,7 +27,7 @@ Read this first in every new chat. It is the handover from earlier chats with Cl
 - `plafond-led-app/app/src/main/assets/index.html`: the whole app UI (a WebView). Bridge to Android: `window.Tasmota`, plus `appCall` and `appGetText`.
 - `plafond-led-app/app/src/main/java/.../MainActivity.java`: Android side (`openBrowser`, deep links `tasmotascan://…`).
 - `plafond-led-app/app/build.gradle`: `versionCode` / `versionName`.
-- `site/index.html`: the website (English). Language pages `site/{nl,de,fr,pl,es,uk,ru}/index.html` are **generated**: never edit them by hand.
+- `site/index.html`: the website (English). Language pages `site/{nl,de,fr,pl,es,uk,ru,bg}/index.html` are **generated**: never edit them by hand.
 - `site/chart-setup.html`: the PC guide for the Google Sheet links (screenshots `site/img/setup-*.jpg`, its own menu, Why free? pop-up, link checker, video).
 - `site/open.html`: opens the app (`open.html#thermostat`, `#tiles`, `#scenes`, `#history`).
 - `site/llms.txt`: feature and version history for AI readers.
@@ -35,15 +35,15 @@ Read this first in every new chat. It is the handover from earlier chats with Cl
 - `demo/*.mp4`: the videos (copied to the site root on deploy).
 - `site/shelly-temperature-log.js`: the Shelly log script (sends a row to Google every 10 minutes on round times). `site/shelly-thermostat-example.js`: the thermostat script.
 - `tools/`:
-  - `make_{nl,de,fr,pl,es,uk,ru}.py` build the language pages from `site/index.html` (`uk` = Ukrainian, since 3 Dec 2026; flag 🇺🇦 first in the `.lang` row; `ru` = Russian, since 5 Dec 2026, a neutral grey "RU" badge last in the row, no flag).
+  - `make_{nl,de,fr,pl,es,uk,ru,bg}.py` build the language pages from `site/index.html` (`uk` = Ukrainian, since 3 Dec 2026; flag 🇺🇦 first in the `.lang` row; `ru` = Russian, since 5 Dec 2026, a neutral grey "RU" badge last in the first row, no flag; `bg` = Bulgarian, since 6 Dec 2026, flag 🇧🇬 first in the second row (under 🇺🇦; `.lang` is a grid of 8 columns), banner "Shelly е от София, България!" at the top of the Bulgarian page because Shelly comes from Sofia).
   - `make_thermo.py` builds `assets/thermostat-script.js` (`window.SH_THERMO_CODE`, `window.SH_LOG_CODE`).
   - `make_jscode.py` colours the code boxes on the website.
 
 ## Translations
 
-After **every** edit of `site/index.html`, run all seven:
+After **every** edit of `site/index.html`, run all eight:
 ```
-for l in nl de fr pl es uk ru; do python3 tools/make_$l.py 2>&1 | grep -i "not found"; done
+for l in nl de fr pl es uk ru bg; do python3 tools/make_$l.py 2>&1 | grep -i "not found"; done
 ```
 - Each tool has a list of `(english, translation)` pairs. Add new pairs before the last `\n]\n` (`k = x.rindex('\n]\n')`).
 - "NOT FOUND" means a pair whose English text no longer exists: remove or update that pair.

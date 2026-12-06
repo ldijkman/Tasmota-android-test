@@ -56,6 +56,7 @@ Features:
 - [Website in Ukrainian (Українська)](https://ldijkman.github.io/Tasmota-android-test/uk/): the same front page translated; the app itself is in English
 - [Website in Spanish (Español)](https://ldijkman.github.io/Tasmota-android-test/es/): the same front page translated; the app itself is in English
 - [Website in Russian (Русский)](https://ldijkman.github.io/Tasmota-android-test/ru/): the same front page translated; the app itself is in English
+- [Website in Bulgarian (Български)](https://ldijkman.github.io/Tasmota-android-test/bg/): the same front page translated; the app itself is in English. Shelly comes from Sofia, Bulgaria
 - [Website in Dutch (Nederlands)](https://ldijkman.github.io/Tasmota-android-test/nl/): the same front page translated; the app itself is in English
 - [Live demo](https://ldijkman.github.io/Tasmota-android-test/demo/): the real app in the browser with simulated devices
 - [Download the latest APK](https://github.com/ldijkman/Tasmota-android-test/releases/latest/download/PlafondLED.apk)
