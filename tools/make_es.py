@@ -856,6 +856,7 @@ T = [
     ('AI cost for this project so far:', 'Coste de la IA para este proyecto hasta ahora:'),
     ('Claude subscription, €25 per 30 days, since 9 October 2026', 'suscripción a Claude, 25 € cada 30 días, desde el 9 de octubre de 2026'),
     ('<li>🌡️ 27.70: the Tasmota thermostat on the device card, a switch margin and a test mode (“Relay switching on”) in Edit, with clear green checkboxes. Tested on a Wemos D1 mini.</li>', '<li>🌡️ 27.70: el termostato Tasmota en la tarjeta del dispositivo, un margen de conmutación y un modo de prueba («Relay switching on») en Edit, con casillas verdes claras. Probado en un Wemos D1 mini.</li>'),
+    ('<li>🌡️ 27.71: Tasmota thermostat: − / + no longer jumps back, hold − / + to go faster, schedules say Comfort / Eco, and the icon no longer switches the relay.</li>', '<li>🌡️ 27.71: termostato Tasmota: − / + ya no salta hacia atrás, mantener − / + va más rápido, los horarios dicen Comfort / Eco y el icono ya no conmuta el relé.</li>'),
 ]
 
 
