@@ -708,6 +708,7 @@ T = [
     ('New: a thermostat in every Tasmota', 'Neu: ein Thermostat in jedem Tasmota'),
     ('🎬 <a href="#video-shelly-tasmota-thermostat-rules">Watch the video (2 min)</a>', '🎬 <a href="#video-shelly-tasmota-thermostat-rules">Video ansehen (2 Min.)</a>'),
     ('<li>🎨 27.67: colour lamps: sliding Warm/Cool no longer makes the colour slider jump to red.</li>', '<li>🎨 27.67: Farblampen: Schieben bei Warm/Cool lässt den Farbregler nicht mehr auf Rot springen.</li>'),
+    ('<li>📱 27.68: on an iPad or other browser, the bottom of the page shows this device and browser, and which phone is the house server.</li>', '<li>📱 27.68: Auf einem iPad oder in einem anderen Browser zeigt der untere Rand der Seite dieses Gerät und den Browser, und welches Handy der Hausserver ist.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

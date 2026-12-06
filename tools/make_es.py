@@ -848,6 +848,7 @@ T = [
     ('New: a thermostat in every Tasmota', 'Nuevo: un termostato en cada Tasmota'),
     ('🎬 <a href="#video-shelly-tasmota-thermostat-rules">Watch the video (2 min)</a>', '🎬 <a href="#video-shelly-tasmota-thermostat-rules">Ver el vídeo (2 min)</a>'),
     ('<li>🎨 27.67: colour lamps: sliding Warm/Cool no longer makes the colour slider jump to red.</li>', '<li>🎨 27.67: bombillas de color: deslizar Warm/Cool ya no hace saltar el deslizador de color al rojo.</li>'),
+    ('<li>📱 27.68: on an iPad or other browser, the bottom of the page shows this device and browser, and which phone is the house server.</li>', '<li>📱 27.68: en un iPad u otro navegador, la parte de abajo de la página muestra este dispositivo y el navegador, y qué móvil es el servidor de casa.</li>'),
 ]
 
 
