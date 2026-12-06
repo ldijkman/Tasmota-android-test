@@ -4228,24 +4228,28 @@ function thHintToggle(e){ e.stopPropagation(); localStorage.setItem('tas_thhint'
   document.querySelectorAll('.thv-hint').forEach(h => { const o = thHintOpen(); h.classList.toggle('shut', !o);
     const b = h.querySelector('.thv-tri'); if (b){ b.textContent = o ? '▾' : '▸'; b.setAttribute('aria-expanded', String(o)); } }); }
 const thLockOn = () => localStorage.getItem('tas_thlock') !== '0';
-let thOpenUntil = 0;
-const thLocked = () => thLockOn() && Date.now() > thOpenUntil;
+const thUnl = {};   // per thermostat: unlocked until (ms); one unlock opens only that thermostat
+const thLocked = ip => thLockOn() && Date.now() > (thUnl[ip || ''] || 0);
+const thKey = el => { const c = el && el.closest('[data-thip],[data-ip]'); return c ? (c.dataset.thip || c.dataset.ip || '') : ''; };
 const TH_CTRL = '.th-line .th-m, .th-line .th-b, .th-line .th-sw, .thv .pm, .thv .thv-chip, .thv .lvb, .thv .thv-sw, [data-thl], [data-th], [data-thw], [data-thm], .t-thb';
-function thLockShow(){ const L = thLocked();
-  document.body.classList.toggle('th-locked', L);
-  document.querySelectorAll('[data-thlock]').forEach(b => { b.innerHTML = L ? TH_ICO_LOCK : TH_ICO_OPEN; b.classList.toggle('open', !L); b.hidden = !thLockOn(); b.setAttribute('aria-label', L ? 'Unlock the thermostat' : 'Lock the thermostat'); }); }
+function thLockShow(){
+  document.body.classList.remove('th-locked');
+  document.querySelectorAll('[data-thlock]').forEach(b => { const k = thKey(b), L = thLocked(k), box = b.closest('[data-thip],[data-ip]');
+    if (box) box.classList.toggle('th-locked', L);
+    b.innerHTML = L ? TH_ICO_LOCK : TH_ICO_OPEN; b.classList.toggle('open', !L); b.hidden = !thLockOn(); b.setAttribute('aria-label', L ? 'Unlock the thermostat' : 'Lock the thermostat'); }); }
 const TH_ICO_LOCK = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
 const TH_ICO_OPEN = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2" fill="currentColor"/><path d="M8 10.5V7.5a4 4 0 0 1 7.6-1.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
-function thUnlock(){ thOpenUntil = Date.now() + 10000; thLockShow(); }
-setInterval(() => { if (thLockOn() && thOpenUntil && Date.now() > thOpenUntil){ thOpenUntil = 0; thLockShow(); } }, 1000);
+function thUnlock(ip){ thUnl[ip || ''] = Date.now() + 10000; thLockShow(); }
+setInterval(() => { if (!thLockOn()) return; let ch = false; for (const k in thUnl) if (Date.now() > thUnl[k]){ delete thUnl[k]; ch = true; } if (ch) thLockShow(); }, 1000);
 ['pointerdown', 'click'].forEach(ev => document.addEventListener(ev, e => {
   const lk = e.target.closest('[data-thlock]');
-  if (lk){ e.preventDefault(); e.stopImmediatePropagation(); if (ev === 'click'){ if (thLocked()) thUnlock(); else { thOpenUntil = 0; thLockShow(); } } return; }
+  if (lk){ e.preventDefault(); e.stopImmediatePropagation(); if (ev === 'click'){ const k = thKey(lk); if (thLocked(k)) thUnlock(k); else { delete thUnl[k]; thLockShow(); } } return; }
   if (!e.target.closest(TH_CTRL)) return;
-  if (thLocked()){ e.preventDefault(); e.stopImmediatePropagation();
-    if (ev === 'click'){ document.querySelectorAll('[data-thlock]').forEach(b => { b.classList.remove('blink'); void b.offsetWidth; b.classList.add('blink'); setTimeout(() => b.classList.remove('blink'), 2600); }); }
-    if (ev === 'click') showToast('🔒 The thermostat is locked. <button type="button" class="th-unl" onclick="thUnlock();document.getElementById(\'toast\').classList.remove(\'show\')">🔓 Unlock</button>', 4000); }
-  else if (thLockOn()) thOpenUntil = Date.now() + 10000;   // every tap keeps it open another 10 s
+  const k = thKey(e.target);
+  if (thLocked(k)){ e.preventDefault(); e.stopImmediatePropagation();
+    if (ev === 'click'){ const box = e.target.closest('[data-thip],[data-ip]'); (box ? box.querySelectorAll('[data-thlock]') : []).forEach(b => { b.classList.remove('blink'); void b.offsetWidth; b.classList.add('blink'); setTimeout(() => b.classList.remove('blink'), 2600); }); }
+    if (ev === 'click') showToast(`🔒 The thermostat is locked. <button type="button" class="th-unl" onclick="thUnlock('${esc(k)}');document.getElementById('toast').classList.remove('show')">🔓 Unlock</button>`, 4000); }
+  else if (thLockOn()) thUnl[k] = Date.now() + 10000;   // every tap keeps this one open another 10 s
 }, true));
 new MutationObserver(() => { if (document.querySelector('[data-thlock]:not([data-lk-done])')){ document.querySelectorAll('[data-thlock]').forEach(b => b.dataset.lkDone = 1); thLockShow(); } })
   .observe(document.documentElement, {childList: true, subtree: true});
@@ -4348,7 +4352,7 @@ async function ttRemove(ip){
 const ttTemp = ip => { const k = ttOf(ip).split('#')[0], S = devSens[ip] || [];
   const x = S.find(y => y.t === 'temp' && y.n === k) || S.find(y => y.t === 'temp'); return x ? x.v : null; };
 function ttAdj(ip, d){
-  const T = devTT[ip]; if (!T || T.err || thLocked() || isNaN(T.lo) || isNaN(T.hi)) return;
+  const T = devTT[ip]; if (!T || T.err || thLocked(ip) || isNaN(T.lo) || isNaN(T.hi)) return;
   ttGen[ip] = (ttGen[ip] || 0) + 1;
   const m = Math.max(0.1, (T.hi - T.lo) / 2), mid = Math.min(30, Math.max(5, Math.round(((T.lo + T.hi) / 2 + d) * 10) / 10));
   T.lo = Math.round((mid - m) * 10) / 10; T.hi = Math.round((mid + m) * 10) / 10; renderThermo(); renderDevs();
@@ -4373,13 +4377,13 @@ async function ttMargin(ip, m){   // switch margin: Mem1–Mem6 around their mid
   await ttCmd(ip, 'Backlog ' + parts.join('; ') + '; TelePeriod 60'); await fetchTT(ip, true);
 }
 function ttWheel(ip){   // tap the big number: wheel, like the Shelly thermostat
-  const T = devTT[ip]; if (!T || T.err || isNaN(T.lo) || thLocked()) return;
+  const T = devTT[ip]; if (!T || T.err || isNaN(T.lo) || thLocked(ip)) return;
   const mid = (T.lo + T.hi) / 2;
   wheelPick((T.level === 'eco' ? '🌙 Eco' : T.level === 'comfort' ? '☀️ Comfort' : 'Target') + ' temperature', mid,
     v => { const T2 = devTT[ip]; if (T2) ttAdj(ip, Math.round((v - (T2.lo + T2.hi) / 2) * 10) / 10); });
 }
 async function ttLevel(ip, lv){
-  const T = devTT[ip]; if (!T || T.err || thLocked()) return;
+  const T = devTT[ip]; if (!T || T.err || thLocked(ip)) return;
   const v = lv === 'eco' ? T.e : T.c; T.level = lv; if (!isNaN(v[0])){ T.lo = v[0]; T.hi = v[1]; } renderThermo(); renderDevs();
   try { await ttCmd(ip, lv === 'eco' ? 'Event e' : 'Event c'); } catch(e){ showToast('Could not reach the Tasmota', 3000); }
   await fetchTT(ip); renderThermo(); renderDevs();
@@ -4392,7 +4396,7 @@ async function ttUpgrade(ip){   // thermostat from 27.66: add Comfort / Eco and 
   await fetchTT(ip); renderThermo();
 }
 async function ttMode(ip){
-  const T = devTT[ip]; if (!T || T.err || thLocked()) return;
+  const T = devTT[ip]; if (!T || T.err || thLocked(ip)) return;
   const on = !T.on; T.on = on; renderThermo(); renderDevs();
   try { await ttCmd(ip, on ? 'Backlog Rule1 1; TelePeriod 60' : 'Backlog Rule1 0; Power1 0'); } catch(e){ showToast('Could not reach the Tasmota', 3000); }
   await fetchTT(ip); await ttPower(ip); renderThermo(); renderDevs();
@@ -4403,7 +4407,7 @@ function ttCard(d){
   if (T.err) return `<div class="thv"><div class="thv-n">${name} <span class="tt-bd">Tasmota</span></div><div class="thv-s" style="color:var(--err)">⚠ Tasmota is not answering</div></div>`;
   const off = !T.on, relay = (devLive[ip] || {}).state === 'on', heat = !off && (T.test ? T.would : relay), t = ttTemp(ip);
   const set = (T.lo + T.hi) / 2;
-  return `<div class="thv${heat ? ' heat' : ''}${off ? ' off' : ''}">
+  return `<div class="thv${heat ? ' heat' : ''}${off ? ' off' : ''}" data-thip="${ip}">
     <div class="thv-n">${name} <span class="tt-bd">Tasmota</span><button type="button" class="th-lock" data-thlock aria-label="Unlock the thermostat">🔒</button></div>
     <div class="thv-s">${T.test ? '<i class="th-test">test</i> ' : ''}${off ? 'Thermostat off – no heating' : heat ? (T.test ? 'Would heat (test: the relay stays off)' : 'Heating') : 'Not heating'}${T.level && !off && nextLabel(ip) ? ' · ' + esc(nextLabel(ip)) : ''}${T.ours ? '' : ' · ⚠ Rule1 is not the thermostat rule'}</div>
     <div class="thv-big thv-dim"><div class="thv-tw"><div class="thv-lbl">Actual Temp.</div><b>${t != null ? (+t).toFixed(1) : '–'}</b><span>°C</span></div>${heat ? '<span class="thv-fl">🔥</span>' : ''}</div>
@@ -4473,7 +4477,7 @@ function tasThParse(ip, sns, S){
 }
 function tasThDevs(){ return loadDevs().filter(d => !shellyOf(d.ip) && !d.tth && devTasTh[d.ip]); }
 function tasThAdj(ip, d){
-  const T = devTasTh[ip]; if (!T || thLocked()) return;
+  const T = devTasTh[ip]; if (!T || thLocked(ip)) return;
   T.set = Math.min(30, Math.max(5, Math.round(((T.set != null ? T.set : 20) + d) * 10) / 10)); renderThermo();
   clearTimeout(tasThT[ip]); tasThT[ip] = setTimeout(async () => {
     try { await appGet(urlFor(ip, 'TempTargetSet ' + T.set.toFixed(1))); } catch(e){ showToast('Could not reach the Tasmota thermostat', 3000); }
@@ -4481,7 +4485,7 @@ function tasThAdj(ip, d){
   }, 1200);
 }
 async function tasThMode(ip){
-  const T = devTasTh[ip]; if (!T || thLocked()) return;
+  const T = devTasTh[ip]; if (!T || thLocked(ip)) return;
   const on = !(T.mode > 0); T.mode = on ? 1 : 0; renderThermo();
   try { await appGet(urlFor(ip, 'ThermostatModeSet ' + (on ? 1 : 0))); } catch(e){ showToast('Could not reach the Tasmota thermostat', 3000); }
   await fetchEnergy(ip); renderThermo();
@@ -4489,7 +4493,7 @@ async function tasThMode(ip){
 function tasThCard(d){
   const ip = d.ip, T = devTasTh[ip], name = esc(d.friendly || d.name || ip), on = T.mode > 0;
   const duty = Math.max(0, Math.min(100, Math.round(T.duty || 0))), heat = on && duty > 0;
-  return `<div class="thv${heat ? ' heat' : ''}${on ? '' : ' off'}">
+  return `<div class="thv${heat ? ' heat' : ''}${on ? '' : ' off'}" data-thip="${ip}">
     <div class="thv-n">${name} <span class="tt-bd">Tasmota</span><button type="button" class="th-lock" data-thlock aria-label="Unlock the thermostat">🔒</button></div>
     <div class="thv-s">${on ? (heat ? `Heating ${duty}% of the time` : 'Not heating') : 'Thermostat off'} · Tasmota thermostat driver</div>
     <div class="thv-big thv-dim"><div class="thv-tw"><div class="thv-lbl">Actual Temp.</div><b>${T.temp != null ? (+T.temp).toFixed(1) : '–'}</b><span>°C</span></div>${heat ? '<span class="thv-fl">🔥</span>' : ''}</div>
@@ -4511,7 +4515,7 @@ function renderThermo(){
     if (!T) return `<div class="thv"><div class="thv-n">${name}</div><div class="thv-s">Reading…</div></div>`;
     if (T.err) return `<div class="thv"><div class="thv-n">${name}</div><div class="thv-s" style="color:var(--err)">⚠ Thermostat script is not answering</div></div>`;
     const off = T.mode === 'off', heat = T.heating && !off, eco = T.level === 'eco', nx = nextLabel(ip);
-    return `<div class="thv${heat && !T.test ? (thCool(T) ? ' cool' : ' heat') : ''}${off ? ' off' : ''}">
+    return `<div class="thv${heat && !T.test ? (thCool(T) ? ' cool' : ' heat') : ''}${off ? ' off' : ''}" data-thip="${ip}">
       <div class="thv-n">${name}${T.test ? ' <i class="th-test">test</i>' : ''}<button type="button" class="th-lock" data-thlock aria-label="Unlock the thermostat">🔒</button></div>
       <div class="thv-s">${off ? 'Thermostat off – no ' + thW(T) : thSt(T, heat, true)}${nx && !off ? ' · ' + esc(nx) : ''}</div>
       ${thAlarm(T) ? `<div class="th-alarm">${thAlarm(T)}${thBeepOn() ? thSilBtns(ip) : ''}</div>` : ''}
@@ -4526,7 +4530,7 @@ function renderThermo(){
       <button class="thv-sw" role="switch" aria-checked="${!off}" onclick="thMode('${ip}')"><span>Thermostat</span><span class="tgl${off ? '' : ' on'}"><span></span></span></button>
       <button class="thv-wide" onclick="schedFromTh=1;closeThermo();openSchedView('${ip}')">Schedules</button>
       <button class="thv-wide" onclick="openHist('${ip}')">📈 History</button>
-      <div class="thv-row thv-links"><button onclick="thOpen('${ip}','log')">📜 Open log</button><button onclick="thOpen('${ip}','script')">⚙️ Script page</button></div>
+      <div class="thv-row thv-links"><button onclick="thUnl('${ip}','log')">📜 Open log</button><button onclick="thUnl('${ip}','script')">⚙️ Script page</button></div>
     </div>`; }).join('');
 }
 // log-pagina van het script, of de script-pagina op de eigen webpagina van de Shelly
