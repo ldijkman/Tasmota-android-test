@@ -1252,6 +1252,7 @@ T = [
     ('<li>🌙 27.62: Keep screen on › Dim to is now a slider from 1% to 100%, with a live preview. In a browser (iPad through the house server) the screen gets almost black.</li>', '<li>🌙 27.62: Keep screen on › Dim to теперь ползунок от 1% до 100% с живым предпросмотром. В браузере (iPad через домашний сервер) экран становится почти чёрным.</li>'),
     ('<li>🌙 27.63: the Dim to slider stays on top while you slide; only the rest of the screen gets darker. Smoother on an iPad.</li>', '<li>🌙 27.63: ползунок Dim to остаётся сверху, пока вы двигаете; темнеет только остальной экран. Плавнее на iPad.</li>'),
     ('<li>💡 27.64: a start screen with the amber lamp instead of a few seconds of black, also after an update and on an iPad.</li>', '<li>💡 27.64: стартовый экран с оранжевой лампой вместо нескольких секунд черноты, также после обновления и на iPad.</li>'),
+    ('<li>🌡️ 27.65: the Heating screen also shows Tasmota’s own thermostat driver (a Tasmota built with USE_THERMOSTAT): temperature, −/+ target, on/off and a heating bar. Not tested on a real device yet: testers wanted. Try it in the live demo (Kitchen).</li>', '<li>🌡️ 27.65: экран Heating также показывает собственный драйвер термостата Tasmota (Tasmota, собранная с USE_THERMOSTAT): температура, цель −/+, вкл./выкл. и полоса нагрева. Ещё не проверено на настоящем устройстве: ищем тестировщиков. Попробуйте в демо (Kitchen).</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

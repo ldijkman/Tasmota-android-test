@@ -843,6 +843,7 @@ T = [
     ('<li>🌙 27.62: Keep screen on › Dim to is now a slider from 1% to 100%, with a live preview. In a browser (iPad through the house server) the screen gets almost black.</li>', '<li>🌙 27.62: Keep screen on › Dim to ahora es un deslizador del 1 % al 100 %, con vista previa en directo. En un navegador (iPad a través del servidor de casa) la pantalla se pone casi negra.</li>'),
     ('<li>🌙 27.63: the Dim to slider stays on top while you slide; only the rest of the screen gets darker. Smoother on an iPad.</li>', '<li>🌙 27.63: el deslizador Dim to se queda encima mientras deslizas; solo se oscurece el resto de la pantalla. Más suave en un iPad.</li>'),
     ('<li>💡 27.64: a start screen with the amber lamp instead of a few seconds of black, also after an update and on an iPad.</li>', '<li>💡 27.64: una pantalla de inicio con la lámpara naranja en vez de unos segundos de negro, también tras una actualización y en un iPad.</li>'),
+    ('<li>🌡️ 27.65: the Heating screen also shows Tasmota’s own thermostat driver (a Tasmota built with USE_THERMOSTAT): temperature, −/+ target, on/off and a heating bar. Not tested on a real device yet: testers wanted. Try it in the live demo (Kitchen).</li>', '<li>🌡️ 27.65: la pantalla Heating también muestra el controlador de termostato propio de Tasmota (un Tasmota compilado con USE_THERMOSTAT): temperatura, objetivo −/+, encendido/apagado y una barra de calefacción. Aún sin probar en un dispositivo real: se buscan probadores. Pruébalo en la demo (Kitchen).</li>'),
 ]
 
 
