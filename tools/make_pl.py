@@ -820,6 +820,7 @@ T = [
     ('New: house server on the phone', 'Nowość: serwer domowy na telefonie'),
     ('>🎬 House server on the phone video</a>', '>🎬 Film: serwer domowy na telefonie</a>'),
     ('<li>🟧 27.60: an amber “House server on” strip under the top bar while the house server runs, with its address. Tap it for the QR codes.</li>', '<li>🟧 27.60: pomarańczowy pasek „Serwer domowy włączony” pod górnym paskiem, gdy działa serwer domowy, z jego adresem. Dotknij go, aby zobaczyć kody QR.</li>'),
+    ('Chrome on another phone, connected to the house server on an Android phone: Duo Bulb Gen3, colour bulb and a Gen4, with watts.', 'Chrome na innym telefonie, połączony z serwerem domowym na telefonie z Androidem: Duo Bulb Gen3, kolorowa żarówka i Gen4, z watami.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

@@ -680,6 +680,7 @@ T = [
     ('New: house server on the phone', 'Nouveau : serveur maison sur le téléphone'),
     ('>🎬 House server on the phone video</a>', '>🎬 Vidéo serveur maison sur le téléphone</a>'),
     ('<li>🟧 27.60: an amber “House server on” strip under the top bar while the house server runs, with its address. Tap it for the QR codes.</li>', '<li>🟧 27.60\xa0: une bande orange «\xa0Serveur maison actif\xa0» sous la barre du haut tant que le serveur maison tourne, avec son adresse. Touchez-la pour les QR codes.</li>'),
+    ('Chrome on another phone, connected to the house server on an Android phone: Duo Bulb Gen3, colour bulb and a Gen4, with watts.', 'Chrome sur un autre téléphone, connecté au serveur maison sur un téléphone Android\xa0: Duo Bulb Gen3, ampoule couleur et un Gen4, avec les watts.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

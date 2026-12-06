@@ -840,6 +840,7 @@ T = [
     ('New: house server on the phone', 'Nieuw: huisserver op de telefoon'),
     ('>🎬 House server on the phone video</a>', '>🎬 Huisserver op de telefoon video</a>'),
     ('<li>🟧 27.60: an amber “House server on” strip under the top bar while the house server runs, with its address. Tap it for the QR codes.</li>', '<li>🟧 27.60: een oranje balk “Huisserver aan” onder de bovenbalk zolang de huisserver draait, met het adres. Tik erop voor de QR-codes.</li>'),
+    ('Chrome on another phone, connected to the house server on an Android phone: Duo Bulb Gen3, colour bulb and a Gen4, with watts.', 'Chrome op een andere telefoon, verbonden met de huisserver op een Android-telefoon: Duo Bulb Gen3, kleurenlamp en een Gen4, met watt.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

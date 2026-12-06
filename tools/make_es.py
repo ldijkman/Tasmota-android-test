@@ -819,6 +819,7 @@ T = [
     ('New: house server on the phone', 'Nuevo: servidor de casa en el móvil'),
     ('>🎬 House server on the phone video</a>', '>🎬 Vídeo: servidor de casa en el móvil</a>'),
     ('<li>🟧 27.60: an amber “House server on” strip under the top bar while the house server runs, with its address. Tap it for the QR codes.</li>', '<li>🟧 27.60: una franja naranja «Servidor de casa activo» bajo la barra superior mientras funciona el servidor de casa, con su dirección. Tócala para ver los códigos QR.</li>'),
+    ('Chrome on another phone, connected to the house server on an Android phone: Duo Bulb Gen3, colour bulb and a Gen4, with watts.', 'Chrome en otro móvil, conectado al servidor de casa en un móvil Android: Duo Bulb Gen3, bombilla de color y un Gen4, con vatios.'),
 ]
 
 
