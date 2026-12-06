@@ -31,6 +31,12 @@
       if (!localStorage.getItem('tas_groups')) localStorage.setItem('tas_groups', JSON.stringify([{ id: 'living', name: 'Living', color: '#3ccf6e' }]));
       localStorage.setItem('tas_demo_th1', '1');
     }
+    // Kitchen: Tasmota with the Rules thermostat (also added once for people who opened the demo before)
+    if (!localStorage.getItem('tas_demo_tth')) {
+      const devs = JSON.parse(localStorage.getItem('tas_devs') || '[]'), k = devs.find(d => d.ip === '10.10.100.115');
+      if (k) { k.tth = 'AM2301#Temperature'; localStorage.setItem('tas_devs', JSON.stringify(devs)); }
+      localStorage.setItem('tas_demo_tth', '1');
+    }
     // Christmas group with the four twinkling icons (also added once for people who opened the demo before)
     if (!localStorage.getItem('tas_demo_xmas')) {
       const devs = JSON.parse(localStorage.getItem('tas_devs') || '[]'), X = (ip, friendly, name, icon, oncolor) => ({ ip: '10.10.100.' + ip, friendly, name, icon, oncolor, group: 'xmas' });
@@ -48,7 +54,7 @@
   const SUBNET = '10.10.100.';
   const devices = {
     '10.10.100.114': Object.assign(dev('plafond-led', 'Plafond LED', true), { watt: 18, kwh: 41.2 }),
-    '10.10.100.115': Object.assign(dev('keuken', 'Kitchen', false), { sns: { AM2301: { Temperature: 21.4, Humidity: 55 } }, watt: 2100, idle: 1.2, kwh: 312.7, tth: { mode: 1, set: 22.5 } }),   // Tasmota thermostat driver (USE_THERMOSTAT)
+    '10.10.100.115': Object.assign(dev('keuken', 'Kitchen', false), { sns: { AM2301: { Temperature: 21.4, Humidity: 55 } }, watt: 2100, idle: 1.2, kwh: 312.7, mem: { 1: '21.7', 2: '22.3' }, rule1: { on: true, rules: 'ON Tele-AM2301#Temperature<%mem1% DO Power1 1 ENDON ON Tele-AM2301#Temperature>%mem2% DO Power1 0 ENDON ON Tele-AM2301#Temperature DO RuleTimer1 180 ENDON ON System#Boot DO RuleTimer1 180 ENDON ON Rules#Timer=1 DO Power1 0 ENDON' } }),   // Rules thermostat (Mem1 on below, Mem2 off above)
     '10.10.100.120': Object.assign(dev('tuin', 'Garden lights', false), { sns: { DS18B20: { Temperature: 6.3 } } }),
     '10.10.100.131': dev('bureau', 'Desk lamp', true),
     '10.10.100.140': Object.assign(dev('garage', 'Garage', false), { protected: true }),   // switch with web password "demo"
@@ -94,6 +100,13 @@
   const pulseSec = v => { v = +v || 0; return v > 111 ? v - 100 : v / 10; };
   const secPulse = s => s <= 0 ? 0 : s <= 11.1 ? Math.round(s * 10) : Math.round(s) + 100;
   function checkPulse(d) { if (d.offAt && Date.now() >= d.offAt) { d.on = false; d.offAt = null; } }
+  // demo of the Rules thermostat: the switch follows Mem1 / Mem2 like the rule in a real Tasmota
+  function ruleTick(d, sns) {
+    if (!d.rule1 || !d.rule1.on || !/%mem1%/i.test(d.rule1.rules) || !d.mem) return;
+    const s = (d.rule1.rules.match(/Tele-([^#]+)#Temperature/) || [])[1], t = ((d.sns || {})[s] || {}).Temperature;
+    if (t == null) return;
+    if (t < +d.mem[1]) d.on = true; else if (t > +d.mem[2]) d.on = false;
+  }
   function command(d, cmnd) {
     checkPulse(d);
     const m = cmnd.match(/^(\S+)\s*(.*)$/s) || [];
@@ -131,14 +144,20 @@
           sns.ENERGY = { TotalStartTime: '2025-01-01T00:00:00', Total: +(d.kwh + (Date.now() % 864e5) / 864e5 * 0.2).toFixed(3), Yesterday: 0.31, Today: +((Date.now() % 864e5) / 864e5 * 0.2).toFixed(3), Power: w, Voltage: 231, Current: +(w / 231).toFixed(3), Factor: 0.93 }; }
         Object.keys(d.sns || {}).forEach(k => { const o = {}; Object.keys(d.sns[k]).forEach(f => { o[f] = +(d.sns[k][f] + (Math.random() - .5) * (f === 'Humidity' ? 2 : .2)).toFixed(1); }); sns[k] = o; });
         if (d.sns) sns.TempUnit = 'C';
-        if (d.tth) { const t = (d.sns.AM2301 || {}).Temperature || 20, duty = d.tth.mode ? Math.max(0, Math.min(100, Math.round((d.tth.set - t) * 40))) : 0;
-          sns.Thermostat0 = { ThermostatModeSet: d.tth.mode, TempTargetSet: d.tth.set, CtrDutyCycleRead: duty }; }
+        ruleTick(d, sns);
         return { StatusSNS: sns };
       }
       return status(d);
     }
-    if (key === 'temptargetset' && d.tth) { if (arg !== '') d.tth.set = +arg; return { TempTargetSet: d.tth.set }; }
-    if (key === 'thermostatmodeset' && d.tth) { if (arg !== '') d.tth.mode = +arg ? 1 : 0; return { ThermostatModeSet: d.tth.mode }; }
+    if (key === 'backlog') { let r = {}; arg.split(';').map(x => x.trim()).filter(Boolean).forEach(c => { r = Object.assign(r, command(d, c)); }); return r; }
+    if (/^mem\d+$/.test(key)) { d.mem = d.mem || {}; const n = key.slice(3); if (arg !== '') d.mem[n] = arg; return { ['Mem' + n]: d.mem[n] || '' }; }
+    if (key === 'rule1') { d.rule1 = d.rule1 || { on: false, rules: '' };
+      if (/^(1|on)$/i.test(arg)) d.rule1.on = true; else if (/^(0|off)$/i.test(arg)) d.rule1.on = false;
+      else if (arg === '"') d.rule1.rules = ''; else if (arg !== '') d.rule1.rules = arg;
+      ruleTick(d, null);
+      return { Rule1: { State: d.rule1.on ? 'ON' : 'OFF', Once: 'OFF', StopOnError: 'OFF', Length: d.rule1.rules.length, Free: 511 - d.rule1.rules.length, Rules: d.rule1.rules } }; }
+    if (key === 'teleperiod') return { TelePeriod: 60 };
+    if (key === 'poweronstate') return { PowerOnState: 0 };
     if (key === 'time') return { Time: localIso() };
     if (key === 'pulsetime1' || key === 'pulsetime') {
       if (arg !== '') { d.pulse = pulseSec(arg); d.offAt = d.on && d.pulse ? Date.now() + d.pulse * 1000 : null; }

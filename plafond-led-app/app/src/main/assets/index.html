@@ -311,7 +311,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   .thv-chip b{font-size:1.7rem;font-variant-numeric:tabular-nums}
   .thv-hint{text-align:center;font-size:.78rem;color:var(--muted);margin-top:6px;position:relative;padding:0 26px}.thv-tri{position:absolute;left:0;top:-2px;width:26px;height:26px;border:0;background:none;color:var(--muted);font-size:15px;line-height:1;padding:0;cursor:pointer}.thv-hint.shut .thv-ht{visibility:hidden}
   .edth-v{min-width:76px;align-self:stretch;padding:0 10px;line-height:1;border-radius:22px;border:1.5px solid var(--on);background:transparent;color:var(--ink);font:inherit;font-weight:700;font-variant-numeric:tabular-nums}
-  #edThRow{border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+  #edThRow,#edTtRow{border:1px solid var(--line);border-radius:14px;padding:10px 12px}
   #whBox{position:fixed;top:0;right:0;bottom:0;left:0;z-index:40;background:rgba(0,0,0,.5)}
   #whBox[hidden]{display:none}
   .whsh{position:absolute;left:0;right:0;bottom:0;background:var(--card);color:var(--ink);border-radius:20px 20px 0 0;padding:10px 18px calc(env(safe-area-inset-bottom, 0px) + 18px);animation:whIn .2s ease-out}
@@ -4109,6 +4109,7 @@ setInterval(() => {
   const ips = loadDevs().filter(d => d.thermo && (devLive[d.ip] || {}).state !== 'offline' && !thPend[d.ip]).map(d => d.ip);
   if (ips.length) Promise.all(ips.map(fetchThermo)).then(thRedraw);
   if (!document.getElementById('thermoView').hidden && tasThDevs().length) Promise.all(tasThDevs().filter(d => !tasThT[d.ip]).map(d => fetchEnergy(d.ip))).then(renderThermo);
+  if (!document.getElementById('thermoView').hidden && ttDevs().length) Promise.all(ttDevs().filter(d => !ttT[d.ip]).map(d => Promise.all([fetchTT(d.ip), fetchEnergy(d.ip), ttPower(d.ip)]))).then(renderThermo);
 }, 10000);
 const thRedraw = () => { renderDevs(); if (!document.getElementById('tileView').hidden) renderTiles();
   if (!document.getElementById('thermoView').hidden) renderThermo(); };
@@ -4274,7 +4275,101 @@ function thSt(T, heat, cap){
   const s = heat ? (T.test ? `would ${v} (test mode)` : w) : (T.test ? `not ${w} (test mode)` : `not ${w}`);
   return cap ? s[0].toUpperCase() + s.slice(1) : s;
 }
-function thNavShow(){ const b = document.getElementById('fnTh'); if (b) b.hidden = !(thermoDevs().length || tasThDevs().length); }
+function thNavShow(){ const b = document.getElementById('fnTh'); if (b) b.hidden = !(thermoDevs().length || tasThDevs().length || ttDevs().length); }
+// ---- Tasmota thermostat with Rules (every normal Tasmota, ESP8266 and ESP32; no own build needed) ----
+// The app puts Rule1 in the Tasmota: on below Mem1, off above Mem2, heating off when the sensor is quiet for 3 min.
+// The same rule as on the website (#tasmota-thermostat). d.tth = the sensor, e.g. 'DS18B20#Temperature'.
+const TT_RULE = k => `ON Tele-${k}<%mem1% DO Power1 1 ENDON ON Tele-${k}>%mem2% DO Power1 0 ENDON ON Tele-${k} DO RuleTimer1 180 ENDON ON System#Boot DO RuleTimer1 180 ENDON ON Rules#Timer=1 DO Power1 0 ENDON`;
+const devTT = {}, ttT = {};
+const ttOf = ip => { const d = loadDevs().find(x => x.ip === ip); return d && d.tth ? d.tth : ''; };
+function ttSave(ip, k){ const all = loadDevs(), d = all.find(x => x.ip === ip); if (!d) return;
+  if (k) d.tth = k; else { delete d.tth; delete devTT[ip]; } saveDevs(all); thNavShow(); }
+function ttDevs(){ return loadDevs().filter(d => d.tth && !shellyOf(d.ip)); }
+const ttSensKeys = ip => (devSens[ip] || []).filter(x => x.t === 'temp').map(x => x.n + '#Temperature');
+const ttCmd = (ip, c) => appGet(urlFor(ip, c));
+const ttPower = ip => appGet(urlFor(ip, 'Power')).then(r => setLive(ip, r)).catch(() => {});
+async function fetchTT(ip){
+  try {
+    const [a, b, r] = await Promise.all([ttCmd(ip, 'Mem1'), ttCmd(ip, 'Mem2'), ttCmd(ip, 'Rule1')]);
+    if (ttT[ip]) return devTT[ip];   // a new temperature is still waiting to be sent
+    const R = (r && r.Rule1) || {};
+    devTT[ip] = {lo: parseFloat(a && a.Mem1), hi: parseFloat(b && b.Mem2), on: String(R.State || '').toUpperCase() === 'ON',
+      ours: /%mem1%/i.test(R.Rules || ''), at: Date.now()};
+  } catch(e){ devTT[ip] = {err: 1}; }
+  return devTT[ip];
+}
+async function ttInstall(ip, k, target){
+  const lo = (target - 0.3).toFixed(1), hi = (target + 0.3).toFixed(1);
+  await ttCmd(ip, `Backlog TelePeriod 60; PowerOnState 0; Mem1 ${lo}; Mem2 ${hi}`);
+  await ttCmd(ip, 'Rule1 ' + TT_RULE(k));
+  await ttCmd(ip, 'Rule1 1');
+  ttSave(ip, k); await fetchTT(ip);
+}
+async function ttRemove(ip){
+  await ttCmd(ip, 'Rule1 0'); await ttCmd(ip, 'Rule1 "'); await ttCmd(ip, 'Power1 0').catch(() => {});
+  ttSave(ip, '');
+}
+const ttTemp = ip => { const k = ttOf(ip).split('#')[0], S = devSens[ip] || [];
+  const x = S.find(y => y.t === 'temp' && y.n === k) || S.find(y => y.t === 'temp'); return x ? x.v : null; };
+function ttAdj(ip, d){
+  const T = devTT[ip]; if (!T || T.err || thLocked() || isNaN(T.lo) || isNaN(T.hi)) return;
+  const m = Math.max(0.1, (T.hi - T.lo) / 2), mid = Math.min(30, Math.max(5, Math.round(((T.lo + T.hi) / 2 + d) * 10) / 10));
+  T.lo = Math.round((mid - m) * 10) / 10; T.hi = Math.round((mid + m) * 10) / 10; renderThermo();
+  clearTimeout(ttT[ip]); ttT[ip] = setTimeout(async () => {
+    try { await ttCmd(ip, `Backlog Mem1 ${T.lo.toFixed(1)}; Mem2 ${T.hi.toFixed(1)}`); } catch(e){ showToast('Could not reach the Tasmota', 3000); }
+    delete ttT[ip]; await fetchTT(ip); renderThermo();
+  }, 1200);
+}
+async function ttMode(ip){
+  const T = devTT[ip]; if (!T || T.err || thLocked()) return;
+  const on = !T.on; T.on = on; renderThermo();
+  try { await ttCmd(ip, on ? 'Rule1 1' : 'Backlog Rule1 0; Power1 0'); } catch(e){ showToast('Could not reach the Tasmota', 3000); }
+  await fetchTT(ip); await ttPower(ip); renderThermo();
+}
+function ttCard(d){
+  const ip = d.ip, T = devTT[ip], name = esc(d.friendly || d.name || ip);
+  if (!T) return `<div class="thv"><div class="thv-n">${name} <span class="tt-bd">Tasmota</span></div><div class="thv-s">Reading…</div></div>`;
+  if (T.err) return `<div class="thv"><div class="thv-n">${name} <span class="tt-bd">Tasmota</span></div><div class="thv-s" style="color:var(--err)">⚠ Tasmota is not answering</div></div>`;
+  const off = !T.on, relay = (devLive[ip] || {}).state === 'on', heat = !off && relay, t = ttTemp(ip);
+  const set = (T.lo + T.hi) / 2;
+  return `<div class="thv${heat ? ' heat' : ''}${off ? ' off' : ''}">
+    <div class="thv-n">${name} <span class="tt-bd">Tasmota</span><button type="button" class="th-lock" data-thlock aria-label="Unlock the thermostat">🔒</button></div>
+    <div class="thv-s">${off ? 'Thermostat off – no heating' : heat ? 'Heating' : 'Not heating'}${T.ours ? '' : ' · ⚠ Rule1 is not the thermostat rule'}</div>
+    <div class="thv-big thv-dim"><div class="thv-tw"><div class="thv-lbl">Actual Temp.</div><b>${t != null ? (+t).toFixed(1) : '–'}</b><span>°C</span></div>${heat ? '<span class="thv-fl">🔥</span>' : ''}</div>
+    <div class="thv-tl thv-dim">Heating to</div>
+    <div class="thv-adj thv-dim"><button class="pm" aria-label="Lower" onclick="ttAdj('${ip}',-0.1)">−</button>
+      <span class="thv-chip"><b>${isNaN(set) ? '–' : set.toFixed(1)}</b> °C</span>
+      <button class="pm" aria-label="Higher" onclick="ttAdj('${ip}',0.1)">+</button></div>
+    <div class="thv-hint"><span class="thv-ht">heats below ${isNaN(T.lo) ? '–' : T.lo.toFixed(1)} · stops above ${isNaN(T.hi) ? '–' : T.hi.toFixed(1)} · checks once a minute</span></div>
+    <button class="thv-sw" role="switch" aria-checked="${!off}" onclick="ttMode('${ip}')"><span>Thermostat</span><span class="tgl${off ? '' : ' on'}"><span></span></span></button>
+    <div class="tt-note">Runs in the Tasmota itself (Rule1), also without Wi-Fi or this app. New: tell us if it works.</div>
+  </div>`;
+}
+// Edit of a Tasmota: switch the Rules thermostat on or off
+async function ttEdit(ip, sh){
+  const row = document.getElementById('edTtRow'); if (!row || sh) return;
+  const tg = document.getElementById('edTtOn'), more = document.getElementById('edTtMore'), sel = document.getElementById('edTtSen'), note = document.getElementById('edTtNote');
+  if (devSens[ip] === undefined) await fetchEnergy(ip);
+  const keys = ttSensKeys(ip), cur = ttOf(ip);
+  row.hidden = false;
+  const show = on => { tg.classList.toggle('on', on); tg.setAttribute('aria-checked', on); more.hidden = !keys.length || on; };
+  sel.innerHTML = keys.map(k => `<option value="${esc(k)}">${esc(k.split('#')[0])}</option>`).join('');
+  if (!keys.length && !cur){ note.textContent = 'No temperature sensor found on this Tasmota. Connect a DS18B20, DHT22 (AM2301), BME280 or NTC and set its pin in Configure Module.'; tg.disabled = true; show(false); return; }
+  tg.disabled = false; show(!!cur);
+  note.textContent = cur ? `On: Rule1 in the Tasmota uses ${cur.split('#')[0]}. Change the temperature on the Heating screen.`
+    : 'The app puts a small rule (Rule1) in the Tasmota: heating on when it is too cold, off when warm enough, and off when the sensor stops. It keeps working without Wi-Fi or this app. Uses Rule1, TelePeriod 60 and PowerOnState 0.';
+  tg.onclick = async () => {
+    if (tg.disabled) return; tg.disabled = true;
+    try {
+      if (!ttOf(ip)){ note.textContent = 'Putting the thermostat in the Tasmota…';
+        await ttInstall(ip, sel.value || keys[0], 21); show(true);
+        note.textContent = 'Done: heats below 20.7 °C, stops above 21.3 °C. Change it on the Heating screen.'; }
+      else { if (!confirm('Remove the thermostat rule (Rule1) from this Tasmota? The switch goes off.')) { tg.disabled = false; return; }
+        await ttRemove(ip); show(false); note.textContent = 'Removed: Rule1 is empty and off.'; }
+    } catch(e){ note.textContent = 'Could not reach the Tasmota. Try again.'; }
+    tg.disabled = false;
+  };
+}
 // ---- Tasmota thermostat driver (needs a Tasmota built with USE_THERMOSTAT; not tested on a real device yet) ----
 // Status 10 → StatusSNS.Thermostat0 {ThermostatModeSet, TempTargetSet, CtrDutyCycleRead}; commands TempTargetSet / ThermostatModeSet
 const devTasTh = {}, tasThT = {};
@@ -4288,7 +4383,7 @@ function tasThParse(ip, sns, S){
     duty: T.CtrDutyCycleRead != null ? +T.CtrDutyCycleRead : null, temp: t != null ? t : (T.TempMeasuredSet != null ? +T.TempMeasuredSet : null)};
   if (!had) thNavShow();
 }
-function tasThDevs(){ return loadDevs().filter(d => !shellyOf(d.ip) && devTasTh[d.ip]); }
+function tasThDevs(){ return loadDevs().filter(d => !shellyOf(d.ip) && !d.tth && devTasTh[d.ip]); }
 function tasThAdj(ip, d){
   const T = devTasTh[ip]; if (!T || thLocked()) return;
   T.set = Math.min(30, Math.max(5, Math.round(((T.set != null ? T.set : 20) + d) * 10) / 10)); renderThermo();
@@ -4321,9 +4416,9 @@ function tasThCard(d){
 }
 function renderThermo(){
   const body = document.getElementById('thermoBody'); if (!body) return;
-  const devs = thermoDevs(), tdevs = tasThDevs();
-  if (!devs.length && !tdevs.length){ body.innerHTML = '<p class="hint">No thermostat yet. Turn one on in Edit of a Shelly with an Add-on temperature sensor.</p>'; return; }
-  body.innerHTML = tdevs.map(tasThCard).join('') + devs.map(d => {
+  const devs = thermoDevs(), tdevs = tasThDevs(), rdevs = ttDevs();
+  if (!devs.length && !tdevs.length && !rdevs.length){ body.innerHTML = '<p class="hint">No thermostat yet. Turn one on in Edit of a Shelly with an Add-on temperature sensor.</p>'; return; }
+  body.innerHTML = rdevs.map(ttCard).join('') + tdevs.map(tasThCard).join('') + devs.map(d => {
     const ip = d.ip, T = devThermo[ip], name = esc(d.friendly || d.name || ip);
     if (!T) return `<div class="thv"><div class="thv-n">${name}</div><div class="thv-s">Reading…</div></div>`;
     if (T.err) return `<div class="thv"><div class="thv-n">${name}</div><div class="thv-s" style="color:var(--err)">⚠ Thermostat script is not answering</div></div>`;
@@ -4805,7 +4900,7 @@ function hvShift(dir){
 function openThermo(){
   const v = document.getElementById('thermoView'); renderThermo();
   v.hidden = false; v.scrollTop = 0; document.body.classList.add('noscroll');
-  Promise.all(thermoDevs().map(d => fetchThermo(d.ip)).concat(tasThDevs().map(d => fetchEnergy(d.ip)))).then(renderThermo);
+  Promise.all(thermoDevs().map(d => fetchThermo(d.ip)).concat(tasThDevs().map(d => fetchEnergy(d.ip)), ttDevs().map(d => Promise.all([fetchTT(d.ip), fetchEnergy(d.ip), ttPower(d.ip)])))).then(renderThermo);
 }
 function closeThermo(){
   const v = document.getElementById('thermoView'); if (v.hidden) return;
@@ -5030,6 +5125,12 @@ function editDev(ip){
       </select>
       <div class="hint" id="edInNote">Reading…</div>
     </div>
+    <div id="edTtRow" hidden style="margin-top:14px">
+      <label class="t">Thermostat <span style="opacity:.7">(heating on/off with the temperature sensor on this Tasmota)</span></label>
+      <div class="detrow"><span>Use as thermostat</span><button type="button" class="tgl" id="edTtOn" role="switch" aria-checked="false" aria-label="Use as thermostat"><span></span></button></div>
+      <div id="edTtMore" hidden><div class="detrow"><span>Sensor</span><select id="edTtSen"></select></div></div>
+      <p class="hint" id="edTtNote"></p>
+    </div>
     <div id="edThRow" hidden style="margin-top:14px">
       <label class="t">Thermostat <span style="opacity:.7">(heating or airco on/off with the Add-on temperature sensor)</span></label>
       <div class="detrow"><span>Use as thermostat</span><button type="button" class="tgl" id="edThOn" role="switch" aria-checked="false" aria-label="Use as thermostat"><span></span></button></div>
@@ -5127,7 +5228,7 @@ function editDev(ip){
       other: `Set on the Shelly itself (${raw}). Choose one of the options to change it.`}[inSel.value] || '';
     inNote.textContent = t + (inSel.value !== 'other' ? ' Stored in the Shelly itself.' : '');
   }
-  thEdit(ip, sh);
+  thEdit(ip, sh); ttEdit(ip, sh);
   const pulseNow = () => ps.value === 'custom' ? Math.max(1, Math.min(1080, +pm.value || 0)) * 60 : +ps.value;
   document.getElementById('evSave').onclick = () => {
     const sec = pulseNow();
