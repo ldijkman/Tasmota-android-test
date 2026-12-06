@@ -676,6 +676,8 @@ T = [
     ('>📱 Open the app</a></p>', '>📱 App öffnen</a></p>'),
     ('<li>🏠 27.58: house server built into the app: ☰ → “House server on this phone”. Other phones, an iPad or a PC open the app in their browser (PIN once), no PC or Pi needed. Tested: it works.</li>', '<li>🏠 27.58: Hausserver in die App eingebaut: ☰ → „House server on this phone“. Andere Handys, ein iPad oder ein PC öffnen die App im Browser (einmal PIN), kein PC oder Pi nötig. Getestet: es klappt.</li>'),
     ('<li>📷 27.59: the house server screen shows a QR code for each address: scan it with the iPad or another phone.</li>', '<li>📷 27.59: Der Hausserver-Bildschirm zeigt für jede Adresse einen QR-Code: mit dem iPad oder einem anderen Handy scannen.</li>'),
+    ('New: house server on the phone', 'Neu: Hausserver auf dem Handy'),
+    ('>🎬 House server on the phone video</a>', '>🎬 Hausserver auf dem Handy Video</a>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

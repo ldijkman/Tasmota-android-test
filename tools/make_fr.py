@@ -677,6 +677,8 @@ T = [
     ('>📱 Open the app</a></p>', '>📱 Ouvrir l’app</a></p>'),
     ('<li>🏠 27.58: house server built into the app: ☰ → “House server on this phone”. Other phones, an iPad or a PC open the app in their browser (PIN once), no PC or Pi needed. Tested: it works.</li>', '<li>🏠 27.58 : serveur maison intégré à l’app : ☰ → « House server on this phone ». D’autres téléphones, un iPad ou un PC ouvrent l’app dans leur navigateur (PIN une fois), sans PC ni Pi. Testé : ça marche.</li>'),
     ('<li>📷 27.59: the house server screen shows a QR code for each address: scan it with the iPad or another phone.</li>', '<li>📷 27.59 : l’écran du serveur maison affiche un QR code par adresse : scannez-le avec l’iPad ou un autre téléphone.</li>'),
+    ('New: house server on the phone', 'Nouveau : serveur maison sur le téléphone'),
+    ('>🎬 House server on the phone video</a>', '>🎬 Vidéo serveur maison sur le téléphone</a>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

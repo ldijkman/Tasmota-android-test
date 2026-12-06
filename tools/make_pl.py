@@ -817,6 +817,8 @@ T = [
     ('>📱 Open the app</a></p>', '>📱 Otwórz aplikację</a></p>'),
     ('<li>🏠 27.58: house server built into the app: ☰ → “House server on this phone”. Other phones, an iPad or a PC open the app in their browser (PIN once), no PC or Pi needed. Tested: it works.</li>', '<li>🏠 27.58: serwer domowy wbudowany w aplikację: ☰ → „House server on this phone”. Inne telefony, iPad lub PC otwierają aplikację w przeglądarce (PIN raz), bez PC ani Pi. Przetestowane: działa.</li>'),
     ('<li>📷 27.59: the house server screen shows a QR code for each address: scan it with the iPad or another phone.</li>', '<li>📷 27.59: ekran serwera domowego pokazuje kod QR dla każdego adresu: zeskanuj go iPadem lub innym telefonem.</li>'),
+    ('New: house server on the phone', 'Nowość: serwer domowy na telefonie'),
+    ('>🎬 House server on the phone video</a>', '>🎬 Film: serwer domowy na telefonie</a>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
