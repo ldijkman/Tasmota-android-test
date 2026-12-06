@@ -6425,10 +6425,10 @@ function openSchedView(ip){
   v.hidden = false; v.scrollTop = 0; document.body.classList.add('noscroll');
   if (cur !== ip){ tasClock = null; document.getElementById('sunRow').style.display = 'none'; }
   fillCopyFrom(ip);   // niet de tijd van het vorige apparaat tonen
-  { const th = !!(d.thermo);   // thermostaat: aan-tijd = Comfort, uit-tijd = Eco
+  { const th = !!(d.thermo || d.tth);   // thermostaat (Shelly of Tasmota): aan-tijd = Comfort, uit-tijd = Eco
     SCHEDS.forEach(n => { const a = document.getElementById('on' + n + '_m'), b = document.getElementById('off' + n + '_m');
       if (a && a.previousElementSibling) a.previousElementSibling.textContent = th ? '☀️ Comfort' : 'On';
-      if (b && b.previousElementSibling) b.previousElementSibling.textContent = th ? '🌙 Eco' : 'Off'; }); }
+      if (b && b.previousElementSibling) b.previousElementSibling.textContent = th ? '🌙 Eco' : 'Off'; }); SCHEDS.forEach(drawTimeline); }
   svInfo();
   msg('Loading schedules…');
   const done = () => { if (document.getElementById('msg').textContent === 'Loading schedules…') msg(''); };
@@ -6642,6 +6642,8 @@ function setSlot(id, t){
 
 // 8 schema's = Tasmota-timers 1–16 (schema n → timer 2n-1 aan, 2n uit)
 const NSCHED = 8, SCHEDS = Array.from({length: NSCHED}, (_, i) => i + 1);
+// schedule screen of a thermostat (Shelly or Tasmota): Comfort / Eco instead of On / Off
+function schedTh(){ try { const d = loadDevs().find(x => x.ip === ipEl.value.trim()); return !!(d && (d.thermo || d.tth)); } catch(e){ return false; } }
 function buildSched(n){
   const el = document.createElement('div');
   el.className = 'card sched'; el.id = 'sched' + n;
@@ -6712,10 +6714,10 @@ function drawTimeline(n){
     <div class="tl-ruler">${Array.from({length: 25}, (_, h) => `<i class="${h % 6 ? '' : 'major'}" style="left:${pct(h*60)}"></i>`).join('')}<span class="tl-now" style="left:${pct(nowMin)}" title="Now ${hhmm(nowMin)}"></span></div>
     <div class="tl-hours">${Array.from({length: 25}, (_, h) => `<span class="${h % 6 ? 'minor' : ''}" style="left:${pct(h*60)}">${h}</span>`).join('')}</div>
     <div class="tl-labels">
-      <span class="tl-l on" style="left:${pOn}%;transform:translateX(${aOn})">On ${lbl(on)}</span>
-      <span class="tl-l off" style="left:${pOff}%;transform:translateX(${aOff})">Off ${lbl(off)}</span>
+      <span class="tl-l on" style="left:${pOn}%;transform:translateX(${aOn})">${schedTh() ? '☀️' : 'On'} ${lbl(on)}</span>
+      <span class="tl-l off" style="left:${pOff}%;transform:translateX(${aOff})">${schedTh() ? '🌙' : 'Off'} ${lbl(off)}</span>
     </div>
-    <div class="tl-sum">${total ? `On for ${Math.floor(total/60)} h ${String(total%60).padStart(2,'0')} min a day` : 'On and off at the same time'}${on.approx || off.approx ? ' · sun times estimated' : ''}</div>`;
+    <div class="tl-sum">${total ? `${schedTh() ? '☀️ Comfort' : 'On'} for ${Math.floor(total/60)} h ${String(total%60).padStart(2,'0')} min a day` : (schedTh() ? 'Comfort and Eco at the same time' : 'On and off at the same time')}${on.approx || off.approx ? ' · sun times estimated' : ''}</div>`;
 }
 SCHEDS.forEach(drawTimeline);
 setInterval(() => SCHEDS.forEach(drawTimeline), 60000);   // "nu"-streepje bijwerken
