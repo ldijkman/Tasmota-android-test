@@ -866,6 +866,7 @@ T = [
     ('Edit › Thermostat: Use as thermostat, switch margin, Relay switching on', 'Edit › Thermostat: Use as thermostat, margen de conmutación, Relay switching on'),
     ('Tasmota console: the rule switches the relay off above Mem2', 'Consola de Tasmota: la regla apaga el relé por encima de Mem2'),
     ('<li>🌡️ 27.75: Schedules opened from the Heating screen go back to the Heating screen.</li>', '<li>🌡️ 27.75: los horarios abiertos desde la pantalla Heating vuelven a la pantalla Heating.</li>'),
+    ('>🌡️ Tasmota thermostat (testing)</a>', '>🌡️ Termostato Tasmota (en pruebas)</a>'),
 ]
 
 
