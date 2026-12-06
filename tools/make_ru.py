@@ -1246,6 +1246,7 @@ T = [
     ('✅ Tested on an iPad 5th gen (iPadOS 16.7) on 6 December 2026, through the house server on an Android phone: everything works. The iPad 2 (iOS 9.3.5) is too old and went to Lubèrth’s computer museum.', '✅ Проверено на iPad 5-го поколения (iPadOS 16.7) 6 декабря 2026 через домашний сервер на Android-телефоне: всё работает. iPad 2 (iOS 9.3.5) слишком старый и отправился в компьютерный музей Люберта.'),
     ('Update 6 December 2026: tested on an iPad 5th gen (iPadOS 16.7) through the house server. An iPad 2 (iOS 9.3.5) is too old.', 'Обновление 6 декабря 2026: проверено на iPad 5-го поколения (iPadOS 16.7) через домашний сервер. iPad 2 (iOS 9.3.5) слишком старый.'),
     ('📲 Full screen on the iPad, from its own icon: Safari › Share › Add to Home Screen.', '📲 Полный экран на iPad, со своей иконки: Safari › Поделиться › На экран «Домой».'),
+    ('Claude has humour too 😄 (6 December 2026, after the iPad test)', 'У Claude тоже есть юмор 😄 (6 декабря 2026, после теста iPad)'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

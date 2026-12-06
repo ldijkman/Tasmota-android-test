@@ -858,6 +858,7 @@ T = [
     ('✅ Tested on an iPad 5th gen (iPadOS 16.7) on 6 December 2026, through the house server on an Android phone: everything works. The iPad 2 (iOS 9.3.5) is too old and went to Lubèrth’s computer museum.', '✅ Getest op een iPad 5e generatie (iPadOS 16.7) op 6 december 2026, via de huisserver op een Android-telefoon: alles werkt. De iPad 2 (iOS 9.3.5) is te oud en ging naar Lubèrths computermuseum.'),
     ('Update 6 December 2026: tested on an iPad 5th gen (iPadOS 16.7) through the house server. An iPad 2 (iOS 9.3.5) is too old.', 'Update 6 december 2026: getest op een iPad 5e generatie (iPadOS 16.7) via de huisserver. Een iPad 2 (iOS 9.3.5) is te oud.'),
     ('📲 Full screen on the iPad, from its own icon: Safari › Share › Add to Home Screen.', '📲 Volledig scherm op de iPad, vanaf zijn eigen icoon: Safari › Deel › Zet op beginscherm.'),
+    ('Claude has humour too 😄 (6 December 2026, after the iPad test)', 'Claude heeft ook humor 😄 (6 december 2026, na de iPad-test)'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
