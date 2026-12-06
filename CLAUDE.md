@@ -96,6 +96,7 @@ The app compares build numbers, so 27.10 counts as newer than 27.9.
 - **Voice: Kokoro** (free, open-source text-to-speech, runs offline; Python `kokoro_onnx`, model `kokoro-q8.onnx` + `voices.npz`). Voice **`af_heart`** (American English, female), `speed` 0.88–0.92, `lang='en-us'`. Lubèrth likes this voice: keep it unless he asks. Other voices to offer: `am_michael` (male), `bf_emma` (British female).
 - Pipeline from earlier chats lived in `/tmp` (gone in a new session): draw a frame per scene with PIL, make the voice with `kokoro_onnx` (`/home/claude/work/tts/`, if still there), one mp4 per scene, then concat.
 - Emoji don't render in the frame text: write plain words.
+- Spoken name: write **"Loo-bairt Dike-mun"** in the voice text (Lubèrth chose it, 6 Dec 2026); the screen text stays "Lubèrth Dijkman".
 - End every video with the website, the live demo, and "Built together with Claude, by Anthropic".
 - Add new videos to the website video list (`<button class="vcard" data-v="…mp4">`) and to `pages.yml`.
 
