@@ -105,7 +105,8 @@
     if (!d.rule1 || !d.rule1.on || !/%mem1%/i.test(d.rule1.rules) || !d.mem) return;
     const s = (d.rule1.rules.match(/Tele-([^#]+)#Temperature/) || [])[1], t = ((d.sns || {})[s] || {}).Temperature;
     if (t == null) return;
-    if (t < +d.mem[1]) d.on = true; else if (t > +d.mem[2]) d.on = false;
+    const test = /DO Var9 1/.test(d.rule1.rules); d.vars = d.vars || {};
+    if (t < +d.mem[1]) { if (test) d.vars[9] = '1'; else d.on = true; } else if (t > +d.mem[2]) { if (test) d.vars[9] = '0'; else d.on = false; }
   }
   function command(d, cmnd) {
     checkPulse(d);
@@ -150,6 +151,7 @@
       return status(d);
     }
     if (key === 'backlog') { let r = {}; arg.split(';').map(x => x.trim()).filter(Boolean).forEach(c => { r = Object.assign(r, command(d, c)); }); return r; }
+    if (/^var\d+$/.test(key)) { d.vars = d.vars || {}; const n = key.slice(3); if (arg !== '') d.vars[n] = arg; return { ['Var' + n]: d.vars[n] || '' }; }
     if (/^mem\d+$/.test(key)) { d.mem = d.mem || {}; const n = key.slice(3); if (arg !== '') d.mem[n] = arg; return { ['Mem' + n]: d.mem[n] || '' }; }
     if (/^rule[123]$/.test(key)) { const rk = key; d[rk] = d[rk] || { on: false, rules: '' }; const R = d[rk];
       if (/^(1|on)$/i.test(arg)) R.on = true; else if (/^(0|off)$/i.test(arg)) R.on = false;
