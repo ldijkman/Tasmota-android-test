@@ -1135,7 +1135,7 @@ document.documentElement.classList.add('ld'); setTimeout(function(){ document.do
     <label class="kso-dim" id="ksoDim" hidden><span class="kl">Dim after</span><select id="ksoSel" onchange="setDimAfter(this.value)">
       <option value="0">never</option><option value="1">1 minute</option><option value="2">2 minutes</option><option value="5">5 minutes</option>
       <option value="10">10 minutes</option><option value="30">30 minutes</option></select></label>
-    <label class="kso-dim" id="ksoLvlRow" hidden><span class="kl">Dim to</span><input type="range" id="ksoLvl" min="1" max="100" step="1" style="flex:1;accent-color:var(--on)" oninput="dimPreview(this.value)" onchange="setDimLevel(this.value)"><b id="ksoLvlV" style="min-width:3em;text-align:right;color:var(--ink)"></b></label></div>
+    <label class="kso-dim" id="ksoLvlRow" hidden><span class="kl">Dim to</span><input type="range" id="ksoLvl" min="1" max="100" step="1" style="flex:1;accent-color:var(--on);touch-action:none;height:32px" oninput="dimSlide(this.value)" onchange="setDimLevel(this.value)"><b id="ksoLvlV" style="min-width:3em;text-align:right;color:var(--ink)"></b></label></div>
   <div class="thm kso" id="fsRow"><div class="tl">Full screen
     <button type="button" class="tgl" id="fsT" role="switch" aria-checked="false" aria-label="Full screen" onclick="setFullscreen(!isFullscreen())"><span></span></button></div>
     <div class="tl" id="homeRow" style="margin-top:12px">Home screen app
@@ -5308,10 +5308,12 @@ function dimLbl(v){ const b = document.getElementById('ksoLvlV'); if (b) b.textC
 function dimPreview(v){   // live while dragging; the menu stays open so the slider can still be moved
   dimLbl(v); const L = v / 100; scrBright(L);
   let o = document.getElementById('dimPrev');
-  if (!o){ o = document.createElement('div'); o.id = 'dimPrev'; o.style.cssText = 'position:fixed;inset:0;background:#000;pointer-events:none;z-index:98'; document.body.appendChild(o); }
+  if (!o){ o = document.createElement('div'); o.id = 'dimPrev'; o.style.cssText = 'position:fixed;inset:0;background:#000;pointer-events:none;z-index:8'; /* under the menu (z 9): the slider stays on top */ document.body.appendChild(o); }
   o.style.opacity = dimOpacity(L).toFixed(2);
   clearTimeout(dimPrevT); dimPrevT = setTimeout(() => { const q = document.getElementById('dimPrev'); if (q) q.remove(); if (!document.getElementById('scrDim')) scrBright(-1); }, 1500);
 }
+// live preview while sliding; the dark layer sits under the menu, so the slider stays bright on top
+function dimSlide(v){ dimPreview(v); }
 function setDimLevel(v){ lsSet('tas_dim_level', String(v)); dimLbl(v); dimPreview(v); }
 function scrWake(){
   const o = document.getElementById('scrDim');
