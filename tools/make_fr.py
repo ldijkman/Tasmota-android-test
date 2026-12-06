@@ -719,6 +719,7 @@ T = [
     ('<li>🌡️ 27.70: the Tasmota thermostat on the device card, a switch margin and a test mode (“Relay switching on”) in Edit, with clear green checkboxes. Tested on a Wemos D1 mini.</li>', '<li>🌡️ 27.70\xa0: le thermostat Tasmota sur la carte de l’appareil, une marge de commutation et un mode test («\xa0Relay switching on\xa0») dans Edit, avec des cases vertes claires. Testé sur un Wemos D1 mini.</li>'),
     ('<li>🌡️ 27.71: Tasmota thermostat: − / + no longer jumps back, hold − / + to go faster, schedules say Comfort / Eco, and the icon no longer switches the relay.</li>', '<li>🌡️ 27.71\xa0: thermostat Tasmota\xa0: − / + ne revient plus en arrière, maintenir − / + va plus vite, les plannings disent Comfort / Eco, et l’icône ne commute plus le relais.</li>'),
     ('<li>🌡️ 27.72: Tasmota thermostat: tap the big number for the number wheel, like the Shelly.</li>', '<li>🌡️ 27.72\xa0: thermostat Tasmota\xa0: touchez le grand chiffre pour la roue, comme pour le Shelly.</li>'),
+    ('<li>🌡️ 27.73: the app asks a Tasmota thermostat about 4 times less often: easier on a small ESP8266.</li>', '<li>🌡️ 27.73\xa0: l’app interroge un thermostat Tasmota environ 4 fois moins souvent\xa0: plus léger pour un petit ESP8266.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

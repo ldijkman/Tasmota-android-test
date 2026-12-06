@@ -1229,6 +1229,7 @@ T = [
     ('<li>🌡️ 27.70: the Tasmota thermostat on the device card, a switch margin and a test mode (“Relay switching on”) in Edit, with clear green checkboxes. Tested on a Wemos D1 mini.</li>', '<li>🌡️ 27.70: термостат Tasmota на картці пристрою, запас перемикання й тестовий режим («Relay switching on») в Edit, із чіткими зеленими позначками. Перевірено на Wemos D1 mini.</li>'),
     ('<li>🌡️ 27.71: Tasmota thermostat: − / + no longer jumps back, hold − / + to go faster, schedules say Comfort / Eco, and the icon no longer switches the relay.</li>', '<li>🌡️ 27.71: термостат Tasmota: − / + більше не відскакує, утримання − / + пришвидшується, розклади показують Comfort / Eco, а іконка більше не перемикає реле.</li>'),
     ('<li>🌡️ 27.72: Tasmota thermostat: tap the big number for the number wheel, like the Shelly.</li>', '<li>🌡️ 27.72: термостат Tasmota: торкніться великого числа, щоб відкрити коліщатко, як у Shelly.</li>'),
+    ('<li>🌡️ 27.73: the app asks a Tasmota thermostat about 4 times less often: easier on a small ESP8266.</li>', '<li>🌡️ 27.73: застосунок опитує термостат Tasmota приблизно в 4 рази рідше: легше для маленького ESP8266.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
