@@ -1256,6 +1256,7 @@ T = [
     ('📱 <b>Easier, since app 27.66:</b> the app does this for you. Edit of the Tasmota › Thermostat › <b>Use as thermostat</b>: it finds your sensor and puts this rule in the Tasmota. Then change the temperature with −/+ on the app’s Heating screen.', '📱 <b>Проще, с версии 27.66:</b> приложение сделает это за вас. Edit Tasmota › Thermostat › <b>Use as thermostat</b>: оно найдёт ваш датчик и запишет это правило в Tasmota. Потом меняйте температуру кнопками −/+ на экране Heating.'),
     ('New: a thermostat in every Tasmota', 'Новое: термостат в каждой Tasmota'),
     ('🎬 <a href="#video-shelly-tasmota-thermostat-rules">Watch the video (2 min)</a>', '🎬 <a href="#video-shelly-tasmota-thermostat-rules">Смотреть видео (2 мин)</a>'),
+    ('<li>🎨 27.67: colour lamps: sliding Warm/Cool no longer makes the colour slider jump to red.</li>', '<li>🎨 27.67: цветные лампы: движение Warm/Cool больше не перебрасывает ползунок цвета на красный.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

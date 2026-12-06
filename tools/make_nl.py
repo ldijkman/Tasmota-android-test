@@ -868,6 +868,7 @@ T = [
     ('📱 <b>Easier, since app 27.66:</b> the app does this for you. Edit of the Tasmota › Thermostat › <b>Use as thermostat</b>: it finds your sensor and puts this rule in the Tasmota. Then change the temperature with −/+ on the app’s Heating screen.', '📱 <b>Makkelijker, sinds app 27.66:</b> de app doet dit voor je. Edit van de Tasmota › Thermostat › <b>Use as thermostat</b>: hij vindt je sensor en zet deze regel in de Tasmota. Verander daarna de temperatuur met −/+ op het Heating-scherm van de app.'),
     ('New: a thermostat in every Tasmota', 'Nieuw: een thermostaat in elke Tasmota'),
     ('🎬 <a href="#video-shelly-tasmota-thermostat-rules">Watch the video (2 min)</a>', '🎬 <a href="#video-shelly-tasmota-thermostat-rules">Bekijk de video (2 min)</a>'),
+    ('<li>🎨 27.67: colour lamps: sliding Warm/Cool no longer makes the colour slider jump to red.</li>', '<li>🎨 27.67: kleurlampen: schuiven met Warm/Cool laat het kleurschuifje niet meer naar rood springen.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

@@ -708,6 +708,7 @@ T = [
     ('📱 <b>Easier, since app 27.66:</b> the app does this for you. Edit of the Tasmota › Thermostat › <b>Use as thermostat</b>: it finds your sensor and puts this rule in the Tasmota. Then change the temperature with −/+ on the app’s Heating screen.', '📱 <b>Plus simple, depuis l’app 27.66\xa0:</b> l’app le fait pour vous. Edit du Tasmota › Thermostat › <b>Use as thermostat</b>\xa0: elle trouve votre capteur et met cette règle dans le Tasmota. Ensuite, changez la température avec −/+ sur l’écran Heating de l’app.'),
     ('New: a thermostat in every Tasmota', 'Nouveau\xa0: un thermostat dans chaque Tasmota'),
     ('🎬 <a href="#video-shelly-tasmota-thermostat-rules">Watch the video (2 min)</a>', '🎬 <a href="#video-shelly-tasmota-thermostat-rules">Voir la vidéo (2 min)</a>'),
+    ('<li>🎨 27.67: colour lamps: sliding Warm/Cool no longer makes the colour slider jump to red.</li>', '<li>🎨 27.67\xa0: ampoules couleur\xa0: glisser Warm/Cool ne fait plus sauter le curseur de couleur au rouge.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

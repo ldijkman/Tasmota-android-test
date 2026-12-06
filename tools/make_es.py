@@ -847,6 +847,7 @@ T = [
     ('📱 <b>Easier, since app 27.66:</b> the app does this for you. Edit of the Tasmota › Thermostat › <b>Use as thermostat</b>: it finds your sensor and puts this rule in the Tasmota. Then change the temperature with −/+ on the app’s Heating screen.', '📱 <b>Más fácil, desde la app 27.66:</b> la app lo hace por ti. Edit del Tasmota › Thermostat › <b>Use as thermostat</b>: encuentra tu sensor y pone esta regla en el Tasmota. Luego cambia la temperatura con −/+ en la pantalla Heating de la app.'),
     ('New: a thermostat in every Tasmota', 'Nuevo: un termostato en cada Tasmota'),
     ('🎬 <a href="#video-shelly-tasmota-thermostat-rules">Watch the video (2 min)</a>', '🎬 <a href="#video-shelly-tasmota-thermostat-rules">Ver el vídeo (2 min)</a>'),
+    ('<li>🎨 27.67: colour lamps: sliding Warm/Cool no longer makes the colour slider jump to red.</li>', '<li>🎨 27.67: bombillas de color: deslizar Warm/Cool ya no hace saltar el deslizador de color al rojo.</li>'),
 ]
 
 
