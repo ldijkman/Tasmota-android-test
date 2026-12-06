@@ -1305,6 +1305,7 @@ T = [
 ('<a href="/Tasmota-android-test/bg/" hreflang="bg" lang="bg" aria-label="Български" title="Български">',
  '<a href="/Tasmota-android-test/bg/" hreflang="bg" lang="bg" aria-label="Български" title="Български" aria-current="page">')
     ('<li>📱 27.68: on an iPad or other browser, the bottom of the page shows this device and browser, and which phone is the house server.</li>', '<li>📱 27.68: на iPad или в друг браузър долу на страницата се вижда това устройство и браузърът, както и кой телефон е домашният сървър.</li>'),
+    ('<li>🌡️ 27.69: the Tasmota thermostat gets ☀️ Comfort / 🌙 Eco and schedules, stored in the Tasmota itself. Works on ESP8266 and ESP32.</li>', '<li>🌡️ 27.69: термостатът на Tasmota получава ☀️ Comfort / 🌙 Eco и графици, записани в самата Tasmota. Работи на ESP8266 и ESP32.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

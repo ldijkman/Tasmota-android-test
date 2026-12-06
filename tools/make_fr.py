@@ -710,6 +710,7 @@ T = [
     ('🎬 <a href="#video-shelly-tasmota-thermostat-rules">Watch the video (2 min)</a>', '🎬 <a href="#video-shelly-tasmota-thermostat-rules">Voir la vidéo (2 min)</a>'),
     ('<li>🎨 27.67: colour lamps: sliding Warm/Cool no longer makes the colour slider jump to red.</li>', '<li>🎨 27.67\xa0: ampoules couleur\xa0: glisser Warm/Cool ne fait plus sauter le curseur de couleur au rouge.</li>'),
     ('<li>📱 27.68: on an iPad or other browser, the bottom of the page shows this device and browser, and which phone is the house server.</li>', '<li>📱 27.68\xa0: sur un iPad ou un autre navigateur, le bas de la page affiche cet appareil et le navigateur, et quel téléphone est le serveur maison.</li>'),
+    ('<li>🌡️ 27.69: the Tasmota thermostat gets ☀️ Comfort / 🌙 Eco and schedules, stored in the Tasmota itself. Works on ESP8266 and ESP32.</li>', '<li>🌡️ 27.69\xa0: le thermostat Tasmota reçoit ☀️ Comfort / 🌙 Eco et des plannings, stockés dans le Tasmota lui-même. Fonctionne sur ESP8266 et ESP32.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

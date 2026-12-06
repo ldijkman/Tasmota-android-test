@@ -1220,6 +1220,7 @@ T = [
     ('🎬 <a href="#video-shelly-tasmota-thermostat-rules">Watch the video (2 min)</a>', '🎬 <a href="#video-shelly-tasmota-thermostat-rules">Дивитися відео (2 хв)</a>'),
     ('<li>🎨 27.67: colour lamps: sliding Warm/Cool no longer makes the colour slider jump to red.</li>', '<li>🎨 27.67: кольорові лампи: рух Warm/Cool більше не перекидає повзунок кольору на червоний.</li>'),
     ('<li>📱 27.68: on an iPad or other browser, the bottom of the page shows this device and browser, and which phone is the house server.</li>', '<li>📱 27.68: на iPad чи в іншому браузері внизу сторінки видно цей пристрій і браузер, а також який телефон є домашнім сервером.</li>'),
+    ('<li>🌡️ 27.69: the Tasmota thermostat gets ☀️ Comfort / 🌙 Eco and schedules, stored in the Tasmota itself. Works on ESP8266 and ESP32.</li>', '<li>🌡️ 27.69: термостат Tasmota отримує ☀️ Comfort / 🌙 Eco і розклади, збережені в самій Tasmota. Працює на ESP8266 і ESP32.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
