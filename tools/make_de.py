@@ -678,6 +678,7 @@ T = [
     ('<li>📷 27.59: the house server screen shows a QR code for each address: scan it with the iPad or another phone.</li>', '<li>📷 27.59: Der Hausserver-Bildschirm zeigt für jede Adresse einen QR-Code: mit dem iPad oder einem anderen Handy scannen.</li>'),
     ('New: house server on the phone', 'Neu: Hausserver auf dem Handy'),
     ('>🎬 House server on the phone video</a>', '>🎬 Hausserver auf dem Handy Video</a>'),
+    ('<li>🟧 27.60: an amber “House server on” strip under the top bar while the house server runs, with its address. Tap it for the QR codes.</li>', '<li>🟧 27.60: ein oranger Streifen „Hausserver an“ unter der oberen Leiste, solange der Hausserver läuft, mit der Adresse. Antippen für die QR-Codes.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

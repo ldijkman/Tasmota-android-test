@@ -679,6 +679,7 @@ T = [
     ('<li>📷 27.59: the house server screen shows a QR code for each address: scan it with the iPad or another phone.</li>', '<li>📷 27.59 : l’écran du serveur maison affiche un QR code par adresse : scannez-le avec l’iPad ou un autre téléphone.</li>'),
     ('New: house server on the phone', 'Nouveau : serveur maison sur le téléphone'),
     ('>🎬 House server on the phone video</a>', '>🎬 Vidéo serveur maison sur le téléphone</a>'),
+    ('<li>🟧 27.60: an amber “House server on” strip under the top bar while the house server runs, with its address. Tap it for the QR codes.</li>', '<li>🟧 27.60\xa0: une bande orange «\xa0Serveur maison actif\xa0» sous la barre du haut tant que le serveur maison tourne, avec son adresse. Touchez-la pour les QR codes.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

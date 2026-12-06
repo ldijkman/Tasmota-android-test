@@ -818,6 +818,7 @@ T = [
     ('<li>📷 27.59: the house server screen shows a QR code for each address: scan it with the iPad or another phone.</li>', '<li>📷 27.59: la pantalla del servidor de casa muestra un código QR por dirección: escanéalo con el iPad u otro teléfono.</li>'),
     ('New: house server on the phone', 'Nuevo: servidor de casa en el móvil'),
     ('>🎬 House server on the phone video</a>', '>🎬 Vídeo: servidor de casa en el móvil</a>'),
+    ('<li>🟧 27.60: an amber “House server on” strip under the top bar while the house server runs, with its address. Tap it for the QR codes.</li>', '<li>🟧 27.60: una franja naranja «Servidor de casa activo» bajo la barra superior mientras funciona el servidor de casa, con su dirección. Tócala para ver los códigos QR.</li>'),
 ]
 
 

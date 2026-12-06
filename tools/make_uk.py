@@ -1189,6 +1189,7 @@ T = [
     ('<li>📷 27.59: the house server screen shows a QR code for each address: scan it with the iPad or another phone.</li>', '<li>📷 27.59: екран домашнього сервера показує QR-код для кожної адреси: відскануйте його iPad або іншим телефоном.</li>'),
     ('New: house server on the phone', 'Нове: домашній сервер на телефоні'),
     ('>🎬 House server on the phone video</a>', '>🎬 Відео: домашній сервер на телефоні</a>'),
+    ('<li>🟧 27.60: an amber “House server on” strip under the top bar while the house server runs, with its address. Tap it for the QR codes.</li>', '<li>🟧 27.60: помаранчева смуга «Домашній сервер увімкнено» під верхньою панеллю, поки працює домашній сервер, з його адресою. Торкніться її, щоб побачити QR-коди.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
