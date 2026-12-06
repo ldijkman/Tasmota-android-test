@@ -4315,11 +4315,14 @@ async function fetchTT(ip){
   return devTT[ip];
 }
 async function ttInstall(ip, k, target){
+  const nt = document.getElementById('edTtNote'), step = t => { if (nt) nt.textContent = 'Putting the thermostat in the Tasmota… ' + t; };
+  step('1/3');
   const lo = (target - 0.3).toFixed(1), hi = (target + 0.3).toFixed(1);
   await ttCmd(ip, `Backlog TelePeriod 60; PowerOnState 0; Mem1 ${lo}; Mem2 ${hi}`);
   await ttCmd(ip, 'Rule1 ' + TT_RULE(k));
   await ttCmd(ip, 'Rule1 1');
-  await ttLevelsInstall(ip, target, 17);
+  step('2/3'); await ttLevelsInstall(ip, target, 17);
+  step('3/3');
   ttSave(ip, k); await fetchTT(ip);
 }
 async function ttRemove(ip){
@@ -4395,11 +4398,13 @@ async function ttEdit(ip, sh){
   tg.onclick = async () => {
     if (tg.disabled) return; tg.disabled = true;
     try {
-      if (!ttOf(ip)){ note.textContent = 'Putting the thermostat in the Tasmota…';
-        await ttInstall(ip, sel.value || keys[0], 21); show(true);
+      if (!ttOf(ip)){ show(true); tg.style.opacity = '.6'; note.textContent = 'Putting the thermostat in the Tasmota… (about 10 seconds)';   // toggle on straight away
+        try { await ttInstall(ip, sel.value || keys[0], 21); } catch(e){ show(false); throw e; } finally { tg.style.opacity = ''; }
         note.textContent = 'Done: ☀️ Comfort 21 °C, 🌙 Eco 17 °C. Change them, and the schedules, on the Heating screen.'; }
       else { if (!confirm('Remove the thermostat rule (Rule1) from this Tasmota? The switch goes off.')) { tg.disabled = false; return; }
-        await ttRemove(ip); show(false); note.textContent = 'Removed: Rule1 is empty and off.'; }
+        show(false); tg.style.opacity = '.6'; note.textContent = 'Removing…';
+        try { await ttRemove(ip); } catch(e){ show(true); throw e; } finally { tg.style.opacity = ''; }
+        note.textContent = 'Removed: the rules are empty and off.'; }
     } catch(e){ note.textContent = 'Could not reach the Tasmota. Try again.'; }
     tg.disabled = false;
   };
