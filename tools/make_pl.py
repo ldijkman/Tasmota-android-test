@@ -868,6 +868,7 @@ T = [
     ('Tasmota console: the rule switches the relay off above Mem2', 'Konsola Tasmoty: reguła wyłącza przekaźnik powyżej Mem2'),
     ('<li>🌡️ 27.75: Schedules opened from the Heating screen go back to the Heating screen.</li>', '<li>🌡️ 27.75: harmonogramy otwarte z ekranu Heating wracają do ekranu Heating.</li>'),
     ('>🌡️ Tasmota thermostat (testing)</a>', '>🌡️ Termostat Tasmoty (w testach)</a>'),
+    ('<li>🔒 27.76: each thermostat has its own lock: unlocking one leaves the others locked.</li>', '<li>🔒 27.76: każdy termostat ma własną blokadę: odblokowanie jednego zostawia pozostałe zablokowane.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

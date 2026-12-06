@@ -727,6 +727,7 @@ T = [
     ('Tasmota console: the rule switches the relay off above Mem2', 'Tasmota-Konsole: die Regel schaltet das Relais über Mem2 aus'),
     ('<li>🌡️ 27.75: Schedules opened from the Heating screen go back to the Heating screen.</li>', '<li>🌡️ 27.75: Zeitpläne, die vom Heating-Bildschirm geöffnet werden, führen zurück zum Heating-Bildschirm.</li>'),
     ('>🌡️ Tasmota thermostat (testing)</a>', '>🌡️ Tasmota-Thermostat (im Test)</a>'),
+    ('<li>🔒 27.76: each thermostat has its own lock: unlocking one leaves the others locked.</li>', '<li>🔒 27.76: Jedes Thermostat hat seine eigene Sperre: eines entsperren lässt die anderen gesperrt.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

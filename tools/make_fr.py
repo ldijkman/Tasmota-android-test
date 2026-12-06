@@ -728,6 +728,7 @@ T = [
     ('Tasmota console: the rule switches the relay off above Mem2', 'Console Tasmota\xa0: la règle coupe le relais au-dessus de Mem2'),
     ('<li>🌡️ 27.75: Schedules opened from the Heating screen go back to the Heating screen.</li>', '<li>🌡️ 27.75\xa0: les plannings ouverts depuis l’écran Heating reviennent à l’écran Heating.</li>'),
     ('>🌡️ Tasmota thermostat (testing)</a>', '>🌡️ Thermostat Tasmota (en test)</a>'),
+    ('<li>🔒 27.76: each thermostat has its own lock: unlocking one leaves the others locked.</li>', '<li>🔒 27.76\xa0: chaque thermostat a son propre verrou\xa0: en déverrouiller un laisse les autres verrouillés.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
