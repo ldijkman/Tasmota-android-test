@@ -814,6 +814,7 @@ T = [
     ('placeholder="Search this page…" aria-label="Search this page"', 'placeholder="Szukaj na tej stronie…" aria-label="Szukaj na tej stronie"'),
     ('<h4>Why safe?</h4>', '<h4>Dlaczego bezpieczna?</h4>'),
     ('I use this app in my own home too, so I do my best to keep it safe, for me and for you. The code is open on GitHub, and every security tip gets fixed.', 'Sam używam tej aplikacji w domu, więc robię, co mogę, żeby była bezpieczna, dla mnie i dla ciebie. Kod jest otwarty na GitHubie, a każda wskazówka dotycząca bezpieczeństwa jest wdrażana.'),
+    ('>📱 Open the app</a></p>', '>📱 Otwórz aplikację</a></p>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

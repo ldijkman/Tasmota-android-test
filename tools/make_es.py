@@ -813,6 +813,7 @@ T = [
     ('placeholder="Search this page…" aria-label="Search this page"', 'placeholder="Buscar en esta página…" aria-label="Buscar en esta página"'),
     ('<h4>Why safe?</h4>', '<h4>¿Por qué segura?</h4>'),
     ('I use this app in my own home too, so I do my best to keep it safe, for me and for you. The code is open on GitHub, and every security tip gets fixed.', 'Uso esta app en mi propia casa también, así que hago lo posible por mantenerla segura, para mí y para ti. El código está abierto en GitHub y cada consejo de seguridad se corrige.'),
+    ('>📱 Open the app</a></p>', '>📱 Abrir la app</a></p>'),
 ]
 
 

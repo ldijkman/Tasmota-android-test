@@ -674,6 +674,7 @@ T = [
     ('placeholder="Search this page…" aria-label="Search this page"', 'placeholder="Rechercher dans la page…" aria-label="Rechercher dans la page"'),
     ('<h4>Why safe?</h4>', '<h4>Pourquoi sûre ?</h4>'),
     ('I use this app in my own home too, so I do my best to keep it safe, for me and for you. The code is open on GitHub, and every security tip gets fixed.', 'J’utilise cette app chez moi aussi, alors je fais de mon mieux pour qu’elle reste sûre, pour moi et pour vous. Le code est ouvert sur GitHub, et chaque conseil de sécurité est corrigé.'),
+    ('>📱 Open the app</a></p>', '>📱 Ouvrir l’app</a></p>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

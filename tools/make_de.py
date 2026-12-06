@@ -673,6 +673,7 @@ T = [
     ('placeholder="Search this page…" aria-label="Search this page"', 'placeholder="Diese Seite durchsuchen…" aria-label="Diese Seite durchsuchen"'),
     ('<h4>Why safe?</h4>', '<h4>Warum sicher?</h4>'),
     ('I use this app in my own home too, so I do my best to keep it safe, for me and for you. The code is open on GitHub, and every security tip gets fixed.', 'Ich nutze diese App auch in meinem eigenen Zuhause, also gebe ich mein Bestes, sie sicher zu halten, für mich und für dich. Der Code ist offen auf GitHub, und jeder Sicherheitstipp wird umgesetzt.'),
+    ('>📱 Open the app</a></p>', '>📱 App öffnen</a></p>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
