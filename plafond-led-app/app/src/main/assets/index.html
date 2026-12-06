@@ -7,7 +7,10 @@
 <title>Plafond LED</title>
 <script>/* hide the half-built page while the big file loads (no flash of the start screen); shows anyway after 4 s */
 document.documentElement.classList.add('ld'); setTimeout(function(){ document.documentElement.classList.remove('ld'); }, 4000);</script>
-<style>html.ld::after{content:'Shelly & Tasmota\A Scan & Control';white-space:pre;position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;text-align:center;padding-top:190px;box-sizing:border-box;font:700 1.15rem/1.5 system-ui,-apple-system,sans-serif;color:var(--ink,#eeeae2);background:var(--bg,#141414) url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><path fill='%23F0A630' d='M24 6c-7.2 0-13 5.8-13 13 0 4.7 2.5 8.5 5.9 10.8V34h14.2v-4.2c3.4-2.3 5.9-6.1 5.9-10.8C37 11.8 31.2 6 24 6z'/><path fill='%23EEEAE2' d='M17 36.5h14v3H17zM19.5 41.5h9v2h-9z'/></svg>") center/120px 120px no-repeat;pointer-events:none}
+<style>.tt-bd{font-size:.7rem;font-weight:600;border:1px solid #3a5f99;color:#7fb0ff;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.tt-bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:10px 4px 4px}.tt-bar>div{height:100%;background:var(--on,#f0a630)}
+.tt-note{font-size:.78rem;color:var(--muted);text-align:center;margin-top:10px}
+html.ld::after{content:'Shelly & Tasmota\A Scan & Control';white-space:pre;position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;text-align:center;padding-top:190px;box-sizing:border-box;font:700 1.15rem/1.5 system-ui,-apple-system,sans-serif;color:var(--ink,#eeeae2);background:var(--bg,#141414) url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><path fill='%23F0A630' d='M24 6c-7.2 0-13 5.8-13 13 0 4.7 2.5 8.5 5.9 10.8V34h14.2v-4.2c3.4-2.3 5.9-6.1 5.9-10.8C37 11.8 31.2 6 24 6z'/><path fill='%23EEEAE2' d='M17 36.5h14v3H17zM19.5 41.5h9v2h-9z'/></svg>") center/120px 120px no-repeat;pointer-events:none}
 html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
 .adn-ble{margin-top:18px;padding-top:12px;border-top:1px solid var(--line, rgba(128,128,128,.3))}
 .lt-tog{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 4px;font-weight:600}.lt-tog small{display:block;font-weight:400;font-size:.78rem;color:var(--muted);margin-top:2px}.lt-tog input{flex:none;width:22px;height:22px;accent-color:var(--on)}
@@ -2469,6 +2472,7 @@ async function fetchEnergy(ip){
     const r = await appGet(urlFor(ip, 'Status 10')), sns = r && r.StatusSNS;
     if (!sns) return null;
     const S = parseSensors(sns); devSens[ip] = S.length ? S : false;
+    tasThParse(ip, sns, S);
     const E = sns.ENERGY;
     if (!E){ devEnergy[ip] = false; return null; }
     return devEnergy[ip] = {w: numSum(E.Power), today: numSum(E.Today), yday: numSum(E.Yesterday), total: numSum(E.Total),
@@ -4104,6 +4108,7 @@ setInterval(() => {
   if (!APP || document.hidden) return;
   const ips = loadDevs().filter(d => d.thermo && (devLive[d.ip] || {}).state !== 'offline' && !thPend[d.ip]).map(d => d.ip);
   if (ips.length) Promise.all(ips.map(fetchThermo)).then(thRedraw);
+  if (!document.getElementById('thermoView').hidden && tasThDevs().length) Promise.all(tasThDevs().filter(d => !tasThT[d.ip]).map(d => fetchEnergy(d.ip))).then(renderThermo);
 }, 10000);
 const thRedraw = () => { renderDevs(); if (!document.getElementById('tileView').hidden) renderTiles();
   if (!document.getElementById('thermoView').hidden) renderThermo(); };
@@ -4269,12 +4274,56 @@ function thSt(T, heat, cap){
   const s = heat ? (T.test ? `would ${v} (test mode)` : w) : (T.test ? `not ${w} (test mode)` : `not ${w}`);
   return cap ? s[0].toUpperCase() + s.slice(1) : s;
 }
-function thNavShow(){ const b = document.getElementById('fnTh'); if (b) b.hidden = !thermoDevs().length; }
+function thNavShow(){ const b = document.getElementById('fnTh'); if (b) b.hidden = !(thermoDevs().length || tasThDevs().length); }
+// ---- Tasmota thermostat driver (needs a Tasmota built with USE_THERMOSTAT; not tested on a real device yet) ----
+// Status 10 → StatusSNS.Thermostat0 {ThermostatModeSet, TempTargetSet, CtrDutyCycleRead}; commands TempTargetSet / ThermostatModeSet
+const devTasTh = {}, tasThT = {};
+function tasThParse(ip, sns, S){
+  const k = Object.keys(sns).find(x => /^Thermostat\d*$/.test(x)), T = k && sns[k];
+  const had = !!devTasTh[ip];
+  if (!T || typeof T !== 'object'){ delete devTasTh[ip]; if (had) thNavShow(); return; }
+  if (tasThT[ip]) return;   // a new setpoint is still waiting to be sent: keep it
+  const t = (S.find(x => x.t === 'temp') || {}).v;
+  devTasTh[ip] = {key: k, mode: +T.ThermostatModeSet || 0, set: T.TempTargetSet != null ? +T.TempTargetSet : null,
+    duty: T.CtrDutyCycleRead != null ? +T.CtrDutyCycleRead : null, temp: t != null ? t : (T.TempMeasuredSet != null ? +T.TempMeasuredSet : null)};
+  if (!had) thNavShow();
+}
+function tasThDevs(){ return loadDevs().filter(d => !shellyOf(d.ip) && devTasTh[d.ip]); }
+function tasThAdj(ip, d){
+  const T = devTasTh[ip]; if (!T || thLocked()) return;
+  T.set = Math.min(30, Math.max(5, Math.round(((T.set != null ? T.set : 20) + d) * 10) / 10)); renderThermo();
+  clearTimeout(tasThT[ip]); tasThT[ip] = setTimeout(async () => {
+    try { await appGet(urlFor(ip, 'TempTargetSet ' + T.set.toFixed(1))); } catch(e){ showToast('Could not reach the Tasmota thermostat', 3000); }
+    delete tasThT[ip]; await fetchEnergy(ip); renderThermo();
+  }, 1200);
+}
+async function tasThMode(ip){
+  const T = devTasTh[ip]; if (!T || thLocked()) return;
+  const on = !(T.mode > 0); T.mode = on ? 1 : 0; renderThermo();
+  try { await appGet(urlFor(ip, 'ThermostatModeSet ' + (on ? 1 : 0))); } catch(e){ showToast('Could not reach the Tasmota thermostat', 3000); }
+  await fetchEnergy(ip); renderThermo();
+}
+function tasThCard(d){
+  const ip = d.ip, T = devTasTh[ip], name = esc(d.friendly || d.name || ip), on = T.mode > 0;
+  const duty = Math.max(0, Math.min(100, Math.round(T.duty || 0))), heat = on && duty > 0;
+  return `<div class="thv${heat ? ' heat' : ''}${on ? '' : ' off'}">
+    <div class="thv-n">${name} <span class="tt-bd">Tasmota</span><button type="button" class="th-lock" data-thlock aria-label="Unlock the thermostat">🔒</button></div>
+    <div class="thv-s">${on ? (heat ? `Heating ${duty}% of the time` : 'Not heating') : 'Thermostat off'} · Tasmota thermostat driver</div>
+    <div class="thv-big thv-dim"><div class="thv-tw"><div class="thv-lbl">Actual Temp.</div><b>${T.temp != null ? (+T.temp).toFixed(1) : '–'}</b><span>°C</span></div>${heat ? '<span class="thv-fl">🔥</span>' : ''}</div>
+    <div class="thv-tl thv-dim">Heating to</div>
+    <div class="thv-adj thv-dim"><button class="pm" aria-label="Lower" onclick="tasThAdj('${ip}',-0.5)">−</button>
+      <span class="thv-chip"><b>${T.set != null ? (+T.set).toFixed(1) : '–'}</b> °C</span>
+      <button class="pm" aria-label="Higher" onclick="tasThAdj('${ip}',0.5)">+</button></div>
+    ${T.duty != null ? `<div class="tt-bar" title="Heater on ${duty}% of each cycle"><div style="width:${duty}%"></div></div>` : ''}
+    <button class="thv-sw" role="switch" aria-checked="${on}" onclick="tasThMode('${ip}')"><span>Thermostat</span><span class="tgl${on ? ' on' : ''}"><span></span></span></button>
+    <div class="tt-note">Needs Tasmota built with USE_THERMOSTAT. Not tested on a real device yet: tell us if it works.</div>
+  </div>`;
+}
 function renderThermo(){
   const body = document.getElementById('thermoBody'); if (!body) return;
-  const devs = thermoDevs();
-  if (!devs.length){ body.innerHTML = '<p class="hint">No thermostat yet. Turn one on in Edit of a Shelly with an Add-on temperature sensor.</p>'; return; }
-  body.innerHTML = devs.map(d => {
+  const devs = thermoDevs(), tdevs = tasThDevs();
+  if (!devs.length && !tdevs.length){ body.innerHTML = '<p class="hint">No thermostat yet. Turn one on in Edit of a Shelly with an Add-on temperature sensor.</p>'; return; }
+  body.innerHTML = tdevs.map(tasThCard).join('') + devs.map(d => {
     const ip = d.ip, T = devThermo[ip], name = esc(d.friendly || d.name || ip);
     if (!T) return `<div class="thv"><div class="thv-n">${name}</div><div class="thv-s">Reading…</div></div>`;
     if (T.err) return `<div class="thv"><div class="thv-n">${name}</div><div class="thv-s" style="color:var(--err)">⚠ Thermostat script is not answering</div></div>`;
@@ -4756,7 +4805,7 @@ function hvShift(dir){
 function openThermo(){
   const v = document.getElementById('thermoView'); renderThermo();
   v.hidden = false; v.scrollTop = 0; document.body.classList.add('noscroll');
-  Promise.all(thermoDevs().map(d => fetchThermo(d.ip))).then(renderThermo);
+  Promise.all(thermoDevs().map(d => fetchThermo(d.ip)).concat(tasThDevs().map(d => fetchEnergy(d.ip)))).then(renderThermo);
 }
 function closeThermo(){
   const v = document.getElementById('thermoView'); if (v.hidden) return;

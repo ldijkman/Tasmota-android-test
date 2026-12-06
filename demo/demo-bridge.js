@@ -48,7 +48,7 @@
   const SUBNET = '10.10.100.';
   const devices = {
     '10.10.100.114': Object.assign(dev('plafond-led', 'Plafond LED', true), { watt: 18, kwh: 41.2 }),
-    '10.10.100.115': Object.assign(dev('keuken', 'Kitchen', false), { sns: { AM2301: { Temperature: 21.4, Humidity: 55 } }, watt: 2100, idle: 1.2, kwh: 312.7 }),
+    '10.10.100.115': Object.assign(dev('keuken', 'Kitchen', false), { sns: { AM2301: { Temperature: 21.4, Humidity: 55 } }, watt: 2100, idle: 1.2, kwh: 312.7, tth: { mode: 1, set: 22.5 } }),   // Tasmota thermostat driver (USE_THERMOSTAT)
     '10.10.100.120': Object.assign(dev('tuin', 'Garden lights', false), { sns: { DS18B20: { Temperature: 6.3 } } }),
     '10.10.100.131': dev('bureau', 'Desk lamp', true),
     '10.10.100.140': Object.assign(dev('garage', 'Garage', false), { protected: true }),   // switch with web password "demo"
@@ -131,10 +131,14 @@
           sns.ENERGY = { TotalStartTime: '2025-01-01T00:00:00', Total: +(d.kwh + (Date.now() % 864e5) / 864e5 * 0.2).toFixed(3), Yesterday: 0.31, Today: +((Date.now() % 864e5) / 864e5 * 0.2).toFixed(3), Power: w, Voltage: 231, Current: +(w / 231).toFixed(3), Factor: 0.93 }; }
         Object.keys(d.sns || {}).forEach(k => { const o = {}; Object.keys(d.sns[k]).forEach(f => { o[f] = +(d.sns[k][f] + (Math.random() - .5) * (f === 'Humidity' ? 2 : .2)).toFixed(1); }); sns[k] = o; });
         if (d.sns) sns.TempUnit = 'C';
+        if (d.tth) { const t = (d.sns.AM2301 || {}).Temperature || 20, duty = d.tth.mode ? Math.max(0, Math.min(100, Math.round((d.tth.set - t) * 40))) : 0;
+          sns.Thermostat0 = { ThermostatModeSet: d.tth.mode, TempTargetSet: d.tth.set, CtrDutyCycleRead: duty }; }
         return { StatusSNS: sns };
       }
       return status(d);
     }
+    if (key === 'temptargetset' && d.tth) { if (arg !== '') d.tth.set = +arg; return { TempTargetSet: d.tth.set }; }
+    if (key === 'thermostatmodeset' && d.tth) { if (arg !== '') d.tth.mode = +arg ? 1 : 0; return { ThermostatModeSet: d.tth.mode }; }
     if (key === 'time') return { Time: localIso() };
     if (key === 'pulsetime1' || key === 'pulsetime') {
       if (arg !== '') { d.pulse = pulseSec(arg); d.offAt = d.on && d.pulse ? Date.now() + d.pulse * 1000 : null; }
