@@ -688,6 +688,7 @@ T = [
     ('For everyone: switch on the house server, scan the QR code, enter the PIN. That is all.', 'Pour tous\xa0: activez le serveur maison, scannez le QR code, entrez le PIN. C’est tout.'),
     ('For nerds: every browser loads the same app page from port 8800. Only the house server talks to the switches, over plain http on your home Wi-Fi: no cloud. The Android phone (Java) and the PC version (Python) do the same job.', 'Pour les geeks\xa0: chaque navigateur charge la même page de l’app depuis le port 8800. Seul le serveur maison parle aux interrupteurs, en http simple sur votre Wi-Fi\xa0: pas de cloud. Le téléphone Android (Java) et la version PC (Python) font le même travail.'),
     ('<span class="krt">House server traffic flow</span>', '<span class="krt">Trafic du serveur maison</span>'),
+    ('Without the house server: the app itself, away from home, through Tailscale. An old phone or tablet at home only passes the traffic on (subnet router). Nothing changes on the router: no open ports.', 'Sans serveur maison\xa0: l’app elle-même, hors de chez vous, via Tailscale. Un vieux téléphone ou une tablette à la maison ne fait que relayer le trafic (routeur de sous-réseau). Rien ne change sur la box\xa0: aucun port ouvert.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

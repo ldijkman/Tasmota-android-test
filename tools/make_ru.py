@@ -1236,6 +1236,7 @@ T = [
     ('For everyone: switch on the house server, scan the QR code, enter the PIN. That is all.', 'Для всех: включите домашний сервер, отсканируйте QR-код, введите PIN. Это всё.'),
     ('For nerds: every browser loads the same app page from port 8800. Only the house server talks to the switches, over plain http on your home Wi-Fi: no cloud. The Android phone (Java) and the PC version (Python) do the same job.', 'Для гиков: каждый браузер загружает ту же страницу приложения с порта 8800. Только домашний сервер говорит с выключателями, обычным http в вашем Wi-Fi: без облака. Android-телефон (Java) и версия для ПК (Python) делают одну и ту же работу.'),
     ('<span class="krt">House server traffic flow</span>', '<span class="krt">Трафик домашнего сервера</span>'),
+    ('Without the house server: the app itself, away from home, through Tailscale. An old phone or tablet at home only passes the traffic on (subnet router). Nothing changes on the router: no open ports.', 'Без домашнего сервера: само приложение, вне дома, через Tailscale. Старый телефон или планшет дома только передаёт трафик (subnet router). На роутере ничего не меняется: никаких открытых портов.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

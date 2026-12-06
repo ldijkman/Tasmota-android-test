@@ -827,6 +827,7 @@ T = [
     ('For everyone: switch on the house server, scan the QR code, enter the PIN. That is all.', 'Para todos: activa el servidor de casa, escanea el código QR, introduce el PIN. Eso es todo.'),
     ('For nerds: every browser loads the same app page from port 8800. Only the house server talks to the switches, over plain http on your home Wi-Fi: no cloud. The Android phone (Java) and the PC version (Python) do the same job.', 'Para frikis: cada navegador carga la misma página de la app desde el puerto 8800. Solo el servidor de casa habla con los interruptores, por http normal en tu Wi-Fi: sin nube. El móvil Android (Java) y la versión de PC (Python) hacen el mismo trabajo.'),
     ('<span class="krt">House server traffic flow</span>', '<span class="krt">Tráfico del servidor de casa</span>'),
+    ('Without the house server: the app itself, away from home, through Tailscale. An old phone or tablet at home only passes the traffic on (subnet router). Nothing changes on the router: no open ports.', 'Sin servidor de casa: la propia app, fuera de casa, a través de Tailscale. Un móvil o tablet viejo en casa solo pasa el tráfico (subnet router). En el router no cambia nada: sin puertos abiertos.'),
 ]
 
 
