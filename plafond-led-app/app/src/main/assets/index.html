@@ -1135,8 +1135,7 @@ document.documentElement.classList.add('ld'); setTimeout(function(){ document.do
     <label class="kso-dim" id="ksoDim" hidden><span class="kl">Dim after</span><select id="ksoSel" onchange="setDimAfter(this.value)">
       <option value="0">never</option><option value="1">1 minute</option><option value="2">2 minutes</option><option value="5">5 minutes</option>
       <option value="10">10 minutes</option><option value="30">30 minutes</option></select></label>
-    <label class="kso-dim" id="ksoLvlRow" hidden><span class="kl">Dim to</span><select id="ksoLvl" onchange="setDimLevel(this.value)">
-      <option value="5">5% (darkest)</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="50">50%</option></select></label></div>
+    <label class="kso-dim" id="ksoLvlRow" hidden><span class="kl">Dim to</span><input type="range" id="ksoLvl" min="1" max="100" step="1" style="flex:1;accent-color:var(--on)" oninput="dimPreview(this.value)" onchange="setDimLevel(this.value)"><b id="ksoLvlV" style="min-width:3em;text-align:right;color:var(--ink)"></b></label></div>
   <div class="thm kso" id="fsRow"><div class="tl">Full screen
     <button type="button" class="tgl" id="fsT" role="switch" aria-checked="false" aria-label="Full screen" onclick="setFullscreen(!isFullscreen())"><span></span></button></div>
     <div class="tl" id="homeRow" style="margin-top:12px">Home screen app
@@ -5289,7 +5288,10 @@ async function saveTimezone(){
 // (die tik schakelt niets: hij valt op de dim-laag)
 const keepOn = () => lsGet('tas_keep_on', '') === '1';
 const dimAfter = () => { const v = parseInt(lsGet('tas_dim_after', '5'), 10); return isNaN(v) ? 5 : v; };
-const dimLevel = () => { const v = parseInt(lsGet('tas_dim_level', '20'), 10); return [5, 10, 20, 30, 50].includes(v) ? v : 20; };
+const dimLevel = () => { const v = parseInt(lsGet('tas_dim_level', '20'), 10); return v >= 1 && v <= 100 ? v : 20; };
+// echte helderheid alleen in de Android-app; in een browser (iPad, pc, huisserver) alleen een donkere laag
+const realDim = () => !!(APP && window.Tasmota.screenBrightness && !isPC());
+const dimOpacity = L => realDim() ? Math.max(0, 0.6 - L) : Math.min(0.97, (1 - L) * 0.97);
 let scrT = null;
 function scrBright(v){ if (APP && window.Tasmota.screenBrightness) try { window.Tasmota.screenBrightness(v); } catch(e){} }
 function scrDim(){
@@ -5298,13 +5300,19 @@ function scrDim(){
   o.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); scrWake(); });
   o.addEventListener('click', e => e.stopPropagation());
   // helderheid van het scherm + een donkere laag (die ook in de browser werkt); lager % = donkerder
-  const L = dimLevel() / 100; o.style.opacity = Math.max(0.1, 0.6 - L).toFixed(2);
+  const L = dimLevel() / 100; o.style.opacity = dimOpacity(L).toFixed(2);
   document.body.appendChild(o); scrBright(L); syncBars(true);
 }
 let dimPrevT = null;
-function setDimLevel(v){ lsSet('tas_dim_level', String(v)); toggleMenu(false);   // 2 s voorproefje
-  clearTimeout(dimPrevT); const o = document.getElementById('scrDim'); if (o) o.remove();
-  scrDim(); dimPrevT = setTimeout(scrWake, 2000); }
+function dimLbl(v){ const b = document.getElementById('ksoLvlV'); if (b) b.textContent = v + '%'; }
+function dimPreview(v){   // live while dragging; the menu stays open so the slider can still be moved
+  dimLbl(v); const L = v / 100; scrBright(L);
+  let o = document.getElementById('dimPrev');
+  if (!o){ o = document.createElement('div'); o.id = 'dimPrev'; o.style.cssText = 'position:fixed;inset:0;background:#000;pointer-events:none;z-index:98'; document.body.appendChild(o); }
+  o.style.opacity = dimOpacity(L).toFixed(2);
+  clearTimeout(dimPrevT); dimPrevT = setTimeout(() => { const q = document.getElementById('dimPrev'); if (q) q.remove(); if (!document.getElementById('scrDim')) scrBright(-1); }, 1500);
+}
+function setDimLevel(v){ lsSet('tas_dim_level', String(v)); dimLbl(v); dimPreview(v); }
 function scrWake(){
   const o = document.getElementById('scrDim');
   if (o){ scrBright(-1); syncBars(); setTimeout(() => o.remove(), 50); }   // -1 = helderheid van de telefoon
@@ -5316,7 +5324,7 @@ function applyKeepOn(){
   if (t){ t.classList.toggle('on', on); t.setAttribute('aria-checked', on); }
   const d = document.getElementById('ksoDim'); if (d) d.hidden = !on;
   const lr = document.getElementById('ksoLvlRow'); if (lr) lr.hidden = !on;
-  const lv = document.getElementById('ksoLvl'); if (lv) lv.value = String(dimLevel());
+  const lv = document.getElementById('ksoLvl'); if (lv) lv.value = String(dimLevel()); dimLbl(dimLevel());
   const sel = document.getElementById('ksoSel'); if (sel) sel.value = String(dimAfter());
   if (APP && window.Tasmota.keepScreenOn) try { window.Tasmota.keepScreenOn(on); } catch(e){}
   scrWake();
