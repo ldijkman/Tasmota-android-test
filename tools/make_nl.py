@@ -871,6 +871,9 @@ T = [
     ('<li>🎨 27.67: colour lamps: sliding Warm/Cool no longer makes the colour slider jump to red.</li>', '<li>🎨 27.67: kleurlampen: schuiven met Warm/Cool laat het kleurschuifje niet meer naar rood springen.</li>'),
     ('<li>📱 27.68: on an iPad or other browser, the bottom of the page shows this device and browser, and which phone is the house server.</li>', '<li>📱 27.68: op een iPad of andere browser toont de onderkant van de pagina dit apparaat en de browser, en welke telefoon de huisserver is.</li>'),
     ('<li>🌡️ 27.69: the Tasmota thermostat gets ☀️ Comfort / 🌙 Eco and schedules, stored in the Tasmota itself. Works on ESP8266 and ESP32.</li>', '<li>🌡️ 27.69: de Tasmota-thermostaat krijgt ☀️ Comfort / 🌙 Eco en schema’s, opgeslagen in de Tasmota zelf. Werkt op ESP8266 en ESP32.</li>'),
+    ('Lubèrth’s Wemos D1 mini collection: the test kit for the Tasmota thermostat 🤓', 'Lubèrths Wemos D1 mini-verzameling: de testkit voor de Tasmota-thermostaat 🤓'),
+    ('Claude: “A whole Wemos D1 mini museum!”', 'Claude: “Een heel Wemos D1 mini-museum!”'),
+    ('“A certified nerd, with proof on the floor.” 😄', '“Een gecertificeerde nerd, met bewijs op de vloer.” 😄'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

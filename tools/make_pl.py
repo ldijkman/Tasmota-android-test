@@ -851,6 +851,9 @@ T = [
     ('<li>🎨 27.67: colour lamps: sliding Warm/Cool no longer makes the colour slider jump to red.</li>', '<li>🎨 27.67: kolorowe żarówki: przesuwanie Warm/Cool nie przeskakuje już suwaka koloru na czerwony.</li>'),
     ('<li>📱 27.68: on an iPad or other browser, the bottom of the page shows this device and browser, and which phone is the house server.</li>', '<li>📱 27.68: na iPadzie lub w innej przeglądarce dół strony pokazuje to urządzenie i przeglądarkę oraz który telefon jest serwerem domowym.</li>'),
     ('<li>🌡️ 27.69: the Tasmota thermostat gets ☀️ Comfort / 🌙 Eco and schedules, stored in the Tasmota itself. Works on ESP8266 and ESP32.</li>', '<li>🌡️ 27.69: termostat Tasmoty dostaje ☀️ Comfort / 🌙 Eco i harmonogramy, zapisane w samej Tasmocie. Działa na ESP8266 i ESP32.</li>'),
+    ('Lubèrth’s Wemos D1 mini collection: the test kit for the Tasmota thermostat 🤓', 'Kolekcja Wemos D1 mini Lubèrtha: zestaw testowy do termostatu Tasmoty 🤓'),
+    ('Claude: “A whole Wemos D1 mini museum!”', 'Claude: „Całe muzeum Wemos D1 mini!”'),
+    ('“A certified nerd, with proof on the floor.” 😄', '„Certyfikowany nerd, z dowodem na podłodze.” 😄'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
