@@ -821,6 +821,8 @@ T = [
     ('>🎬 House server on the phone video</a>', '>🎬 Film: serwer domowy na telefonie</a>'),
     ('<li>🟧 27.60: an amber “House server on” strip under the top bar while the house server runs, with its address. Tap it for the QR codes.</li>', '<li>🟧 27.60: pomarańczowy pasek „Serwer domowy włączony” pod górnym paskiem, gdy działa serwer domowy, z jego adresem. Dotknij go, aby zobaczyć kody QR.</li>'),
     ('Chrome on another phone, connected to the house server on an Android phone: Duo Bulb Gen3, colour bulb and a Gen4, with watts.', 'Chrome na innym telefonie, połączony z serwerem domowym na telefonie z Androidem: Duo Bulb Gen3, kolorowa żarówka i Gen4, z watami.'),
+    ('<b>Use a phone without a SIM card</b> for a wall panel or house server. Safer: nobody at the wall can read your texts, login codes (2FA) or WhatsApp, or make calls, and the phone is not reachable from the mobile network. It also wakes up less, saves battery and never uses mobile data: Wi-Fi is all it needs. Sign out of your Google account too, or use a spare one.', '<b>Użyj telefonu bez karty SIM</b> jako panelu ściennego lub serwera domowego. Bezpieczniej: nikt przy ścianie nie przeczyta Twoich SMS-ów, kodów logowania (2FA) ani WhatsAppa, ani nie zadzwoni, a telefon nie jest osiągalny z sieci komórkowej. Rzadziej się też budzi, oszczędza baterię i nigdy nie zużywa danych mobilnych: wystarczy Wi-Fi. Wyloguj się też z konta Google albo użyj zapasowego.'),
+    ('<b>No PC?</b> Since app 27.58 an Android phone can be the house server: ☰ → House server on this phone. ', '<b>Nie masz PC?</b> Od wersji 27.58 serwerem domowym może być telefon z Androidem: ☰ → House server on this phone. '),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

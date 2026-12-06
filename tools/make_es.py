@@ -820,6 +820,8 @@ T = [
     ('>🎬 House server on the phone video</a>', '>🎬 Vídeo: servidor de casa en el móvil</a>'),
     ('<li>🟧 27.60: an amber “House server on” strip under the top bar while the house server runs, with its address. Tap it for the QR codes.</li>', '<li>🟧 27.60: una franja naranja «Servidor de casa activo» bajo la barra superior mientras funciona el servidor de casa, con su dirección. Tócala para ver los códigos QR.</li>'),
     ('Chrome on another phone, connected to the house server on an Android phone: Duo Bulb Gen3, colour bulb and a Gen4, with watts.', 'Chrome en otro móvil, conectado al servidor de casa en un móvil Android: Duo Bulb Gen3, bombilla de color y un Gen4, con vatios.'),
+    ('<b>Use a phone without a SIM card</b> for a wall panel or house server. Safer: nobody at the wall can read your texts, login codes (2FA) or WhatsApp, or make calls, and the phone is not reachable from the mobile network. It also wakes up less, saves battery and never uses mobile data: Wi-Fi is all it needs. Sign out of your Google account too, or use a spare one.', '<b>Usa un móvil sin tarjeta SIM</b> para un panel de pared o un servidor de casa. Más seguro: nadie junto a la pared puede leer tus SMS, códigos de acceso (2FA) o WhatsApp, ni hacer llamadas, y el móvil no es accesible desde la red móvil. Además se despierta menos, ahorra batería y nunca usa datos móviles: solo necesita Wi-Fi. Cierra también la sesión de tu cuenta de Google, o usa una de repuesto.'),
+    ('<b>No PC?</b> Since app 27.58 an Android phone can be the house server: ☰ → House server on this phone. ', '<b>¿Sin PC?</b> Desde la app 27.58 un móvil Android puede ser el servidor de casa: ☰ → House server on this phone. '),
 ]
 
 

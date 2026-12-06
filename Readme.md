@@ -536,6 +536,8 @@ Do **not** open ports on your router to your Tasmota devices. Tasmota has no HTT
 
 **Watch:** [an old phone or tablet as a wall panel, and as Tailscale VPN server, 1.5 minutes with sound](https://ldijkman.github.io/Tasmota-android-test/tasmota-wall-panel.mp4)
 
+> 💡 **Use a phone without a SIM card** for a wall panel or house server. Safer: nobody at the wall can read your texts, login codes (2FA) or WhatsApp, or make calls, and the phone is not reachable from the mobile network. It also wakes up less, saves battery and never uses mobile data: Wi-Fi is all it needs. Sign out of your Google account too, or use a spare one.
+
 Put a spare phone or tablet on the wall as a fixed control panel. Any old Android phone or tablet (Android 7 or newer) will do: it only needs your Wi-Fi, no SIM card. Everything is in the hamburger menu:
 
 | Setting | What it does |
