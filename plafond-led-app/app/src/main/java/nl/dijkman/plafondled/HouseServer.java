@@ -376,6 +376,9 @@ final class HouseServer {
         } catch (Exception ignored) { }
         JSONObject pc = new JSONObject();
         pc.put("token", token); pc.put("version", "Phone " + ver); pc.put("date", date); pc.put("lan", true);
+        String mk = android.os.Build.MANUFACTURER == null ? "" : android.os.Build.MANUFACTURER, md = android.os.Build.MODEL == null ? "" : android.os.Build.MODEL;
+        if (!md.toLowerCase(Locale.ROOT).startsWith(mk.toLowerCase(Locale.ROOT)) && !mk.isEmpty()) md = Character.toUpperCase(mk.charAt(0)) + mk.substring(1) + " " + md;
+        pc.put("server", md.trim() + " · Android " + android.os.Build.VERSION.RELEASE);   // shown at the bottom of the page on the other devices
         html = html.replaceFirst("<script>", java.util.regex.Matcher.quoteReplacement("<script>window.__PC=" + pc + "</script><script src=\"/pc-bridge.js\"></script>\n<script>"));
         html = html.replaceFirst("<title>", "<title>House · ");
         html = html.replaceFirst("<meta charset=\"utf-8\">", java.util.regex.Matcher.quoteReplacement("<meta charset=\"utf-8\">\n<link rel=\"manifest\" href=\"/manifest.json\"><link rel=\"apple-touch-icon\" href=\"/icon-180.png\">"
