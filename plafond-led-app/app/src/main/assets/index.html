@@ -11,6 +11,7 @@ document.documentElement.classList.add('ld'); setTimeout(function(){ document.do
 .adn-ble{margin-top:18px;padding-top:12px;border-top:1px solid var(--line, rgba(128,128,128,.3))}
 .lt-tog{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 4px;font-weight:600}.lt-tog small{display:block;font-weight:400;font-size:.78rem;color:var(--muted);margin-top:2px}.lt-tog input{flex:none;width:22px;height:22px;accent-color:var(--on)}
 .hs-pin{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}.hs-pin label{width:100%;font-weight:600}.hs-pin input{flex:1;min-width:0;font-size:1.2rem;letter-spacing:.3em;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:inherit}.hs-url{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}.hs-url code{font-size:1.05rem;font-weight:700;user-select:all}
+.hs-url{align-items:center;gap:12px}.hs-qr{flex:none;width:112px;height:112px;padding:0;border:0;border-radius:8px;overflow:hidden;background:#fff;cursor:zoom-in}.hs-qr svg{width:100%;height:100%;display:block}.hs-qrbig{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}.hs-qrbig svg{width:min(86vw,86vh,420px);height:auto;border-radius:12px}.hs-qrbig p{color:#fff;margin-top:14px;text-align:center}
 </style>
 <style>
   :root{
@@ -5797,12 +5798,90 @@ function closeSettings(){
   if (document.getElementById('settingsBody').parentNode.id === 'sheetBody') closeSheet();
   else document.getElementById('settingsDetails').open = false;
 }
+// Small QR Code encoder (byte mode, error correction M, versions 1-10), a port of qr_matrix in pc/scan-control.py
+function qrMatrix(text){
+  const ECC = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], BLK = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
+  const data = Array.from(new TextEncoder().encode(text));
+  const rawMod = v => { let r = (16 * v + 128) * v + 64; if (v >= 2){ const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; } return r; };
+  let ver, cap, cc;
+  for (ver = 1; ver <= 10; ver++){ cap = Math.floor(rawMod(ver) / 8) - ECC[ver] * BLK[ver]; cc = ver < 10 ? 8 : 16; if (4 + cc + 8 * data.length <= cap * 8) break; }
+  if (ver > 10) throw new Error('text too long');
+  const bits = [], put = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+  put(4, 4); put(data.length, cc); data.forEach(b => put(b, 8));
+  put(0, Math.min(4, cap * 8 - bits.length));
+  while (bits.length % 8) bits.push(0);
+  const cw = []; for (let i = 0; i < bits.length; i += 8) cw.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+  let pad = 0xEC; while (cw.length < cap){ cw.push(pad); pad ^= 0xEC ^ 0x11; }
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--){ z = (z << 1) ^ ((z >> 7) * 0x11D); z ^= ((y >> i) & 1) * x; } return z; };
+  const deg = ECC[ver], div = new Array(deg - 1).fill(0).concat([1]); let root = 1;
+  for (let k = 0; k < deg; k++){ for (let j = 0; j < deg; j++){ div[j] = mul(div[j], root); if (j + 1 < deg) div[j] ^= div[j + 1]; } root = mul(root, 2); }
+  const rem = dat => { const r = new Array(deg).fill(0); dat.forEach(b => { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => r[i] ^= mul(c, f)); }); return r; };
+  const nb = BLK[ver], raw = Math.floor(rawMod(ver) / 8), nshort = nb - raw % nb, slen = Math.floor(raw / nb);
+  const blocks = []; let k = 0;
+  for (let i = 0; i < nb; i++){
+    let dat = cw.slice(k, k + slen - deg + (i < nshort ? 0 : 1)); k += dat.length;
+    const e = rem(dat); if (i < nshort) dat = dat.concat([0]); blocks.push(dat.concat(e));
+  }
+  const fin = [];
+  for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== slen - deg || j >= nshort) fin.push(b[i]); });
+  const size = ver * 4 + 17, M = [], F = [];
+  for (let y = 0; y < size; y++){ M.push(new Array(size).fill(false)); F.push(new Array(size).fill(false)); }
+  const setf = (x, y, d) => { M[y][x] = d; F[y][x] = true; };
+  for (let i = 0; i < size; i++){ setf(6, i, i % 2 === 0); setf(i, 6, i % 2 === 0); }
+  [[3, 3], [size - 4, 3], [3, size - 4]].forEach(([cx, cy]) => {
+    for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++){ const x = cx + dx, y = cy + dy;
+      if (x >= 0 && x < size && y >= 0 && y < size){ const m = Math.max(Math.abs(dx), Math.abs(dy)); setf(x, y, m !== 2 && m !== 4); } }
+  });
+  if (ver > 1){
+    const n = Math.floor(ver / 7) + 2, step = Math.floor((ver * 4 + n * 2 + 1) / (n * 2 - 2)) * 2, pos = [6]; let p = size - 7;
+    for (let t = 0; t < n - 1; t++){ pos.splice(1, 0, p); p -= step; }
+    pos.forEach(i => pos.forEach(j => {
+      if ((i === 6 && j === 6) || (i === 6 && j === pos[pos.length - 1]) || (i === pos[pos.length - 1] && j === 6)) return;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) setf(i + dx, j + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }));
+  }
+  const fmt = mask => {
+    const d = (0 << 3) | mask; let r = d;
+    for (let t = 0; t < 10; t++) r = (r << 1) ^ ((r >> 9) * 0x537);
+    const b = ((d << 10) | r) ^ 0x5412, bit = i => ((b >> i) & 1) === 1;
+    for (let i = 0; i < 6; i++) setf(8, i, bit(i));
+    setf(8, 7, bit(6)); setf(8, 8, bit(7)); setf(7, 8, bit(8));
+    for (let i = 9; i < 15; i++) setf(14 - i, 8, bit(i));
+    for (let i = 0; i < 8; i++) setf(size - 1 - i, 8, bit(i));
+    for (let i = 8; i < 15; i++) setf(8, size - 15 + i, bit(i));
+    setf(8, size - 8, true);
+  };
+  fmt(0);
+  if (ver >= 7){
+    let r = ver; for (let t = 0; t < 12; t++) r = (r << 1) ^ ((r >> 11) * 0x1F25);
+    const b = (ver << 12) | r;
+    for (let i = 0; i < 18; i++){ const d = ((b >> i) & 1) === 1, a = size - 11 + i % 3, c = Math.floor(i / 3); setf(a, c, d); setf(c, a, d); }
+  }
+  let i = 0, right = size - 1;
+  while (right >= 1){
+    if (right === 6) right = 5;
+    for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++){
+      const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - vert : vert;
+      if (!F[y][x] && i < fin.length * 8){ M[y][x] = ((fin[i >> 3] >> (7 - (i & 7))) & 1) === 1; i++; }
+    }
+    right -= 2;
+  }
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!F[y][x] && (x + y) % 2 === 0) M[y][x] = !M[y][x];
+  fmt(0);
+  return M;
+}
+function qrSvg(text){
+  const m = qrMatrix(text), n = m.length, q = 4, s = n + 2 * q; let d = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m[y][x]) d += `M${x + q} ${y + q}h1v1h-1z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s} ${s}" shape-rendering="crispEdges"><rect width="${s}" height="${s}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
 // ---- House server on this phone: other phones, iPads and PCs at home open the app in their browser ----
 function houseInfo(){ try { return JSON.parse(window.Tasmota.houseInfo()); } catch(e){ return null; } }
 function houseRender(msgTxt){
   const B = document.getElementById('hsBox'), h = houseInfo(); if (!B || !h) return;
-  const urls = (h.urls || []).map(u => { const [a, b] = u.split('  '); return `<div class="hs-url"><code>${esc(a)}</code>${b ? ` <small>${esc(b)}</small>` : ''}
-      <button type="button" class="b-tog" onclick="houseCopy('${esc(a)}')">Copy</button></div>`; }).join('');
+  const urls = (h.urls || []).map(u => { const [a, b] = u.split('  '); let q = ''; try { q = qrSvg(a); } catch(e){}
+    return `<div class="hs-url"><button type="button" class="hs-qr" onclick="houseQrBig(this)" aria-label="QR code, tap to enlarge">${q}</button>
+      <div><code>${esc(a)}</code>${b ? ` <small>${esc(b)}</small>` : ''}<br><button type="button" class="b-tog" onclick="houseCopy('${esc(a)}')">Copy</button></div></div>`; }).join('');
   B.innerHTML = `<p class="hint" style="margin-top:0">Like the PC house server, built in: other phones, an iPad or a PC on your home Wi-Fi open this address in their browser and enter the PIN once. They share the switches, groups and scenes with this phone.</p>
     <label class="lt-tog" style="margin-top:6px"><span>House server${h.running ? ' <b style="color:#4cc38a">on</b>' : ''}<small>${h.running ? 'A notification shows while it runs.' : 'Keep this phone on the charger and on your Wi-Fi.'}</small></span>
       <input type="checkbox" id="hsOn" ${h.on ? 'checked' : ''} onchange="houseToggle(this.checked)"></label>
@@ -5823,6 +5902,10 @@ function houseToggle(on, pinOnly){
   if (r.err) return houseRender('Could not start the house server.');
   if (first) houseShare(true);
   houseRender(pinOnly && pin ? 'PIN saved. Other devices ask for the new PIN.' : (on && !r.running ? 'Could not start: is port 8800 in use?' : ''));
+}
+function houseQrBig(b){
+  const d = document.createElement('div'); d.className = 'hs-qrbig'; d.innerHTML = b.innerHTML + '<p>Scan with the camera of the other phone or iPad</p>';
+  d.onclick = () => d.remove(); document.body.appendChild(d);
 }
 function houseCopy(u){ try { navigator.clipboard.writeText(u); msg('Address copied'); } catch(e){ msg(u); } }
 // this phone's own setup and the house server's shared setup stay the same (same keys as the PC bridge)
