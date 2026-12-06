@@ -1,0 +1,112 @@
+
+// PC bridge: stands in for the Android app (window.Tasmota) and asks the Python program to talk to the switches
+(function () {
+  const PC = window.__PC || {}, T = PC.token;
+  const reply = (id, ok, txt) => { const b = new TextEncoder().encode(String(txt)); let s = ''; b.forEach(c => s += String.fromCharCode(c));
+    if (window.__tasCb) window.__tasCb(id, ok, btoa(s)); };
+  async function api(path, obj, id) {
+    try {
+      const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify(obj) });
+      const j = await r.json(); reply(id, !!j.ok, j.body == null ? '' : j.body);
+    } catch (e) { reply(id, false, 'PC program not reachable: ' + e); }
+  }
+  let hints = '', wifi = null, wifiT = 0, lock = null, ts = null, tsT = 0;
+  if (PC.lan) {
+    // House server: switches, groups, scenes and icons are shared by every device; view settings stay per device
+    const SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock)|hv_devs_(?!open$).+)$/.test(k);
+    const ls = window.localStorage, P = Storage.prototype, oSet = P.setItem, oRem = P.removeItem;
+    let pend = {}, tmr = 0;
+    const push = (o, all) => fetch('/api/store', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ set: o, all: !!all }) }).catch(() => {});
+    const getStore = () => { try { const x = new XMLHttpRequest(); x.open('GET', '/api/store', false); x.setRequestHeader('X-PC-Token', T); x.send(); return x.status === 200 ? JSON.parse(x.responseText || '{}') : null; } catch (e) { return null; } };
+    const mine = () => { const o = {}; for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (SHARE(k)) o[k] = ls.getItem(k); } return o; };
+    const st = getStore();
+    if (st) {
+      if (!Object.keys(st).length) push(mine(), true);                    // first device: its setup becomes the shared one
+      else {
+        Object.keys(mine()).forEach(k => { if (!(k in st)) oRem.call(ls, k); });
+        Object.keys(st).forEach(k => { if (SHARE(k)) oSet.call(ls, k, st[k]); });
+      }
+    }
+    const q = (k, v) => { pend[k] = v; clearTimeout(tmr); tmr = setTimeout(() => { const o = pend; pend = {}; push(o); }, 400); };
+    P.setItem = function (k, v) { oSet.call(this, k, v); if (this === ls && SHARE(k)) q(k, String(v)); };
+    P.removeItem = function (k) { oRem.call(this, k); if (this === ls && SHARE(k)) q(k, null); };
+    // back to this tab: changed on another device? then reload
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible' || Object.keys(pend).length) return;
+      const s2 = getStore(), m = mine(); if (!s2) return;
+      const ks = new Set([...Object.keys(s2), ...Object.keys(m)]);
+      for (const k of ks) if (SHARE(k) && s2[k] !== m[k]) { location.reload(); return; }
+    });
+  }
+  if (PC.lan && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) {
+    // On the PC itself: a button that shows a QR code to open the house server on a phone
+    addEventListener('DOMContentLoaded', () => {
+      const st = document.createElement('style');
+      st.textContent = '#pcQrBtn{position:fixed;right:14px;bottom:14px;z-index:9000;border:0;border-radius:22px;padding:10px 16px;background:#f0a630;color:#111;font:800 15px system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer}'
+        + '#pcQr{position:fixed;inset:0;z-index:9001;background:rgba(5,10,20,.75);display:flex;align-items:center;justify-content:center;padding:14px}'
+        + '#pcQr .b{background:#fff;color:#111;border-radius:18px;padding:18px;max-width:360px;width:100%;max-height:calc(100dvh - 28px);overflow:auto;text-align:center;font:15px/1.45 system-ui,sans-serif}'
+        + '#pcQr img{width:100%;max-width:280px;height:auto;display:block;margin:8px auto}#pcQr code{font-size:15px;font-weight:700;word-break:break-all}'
+        + '#pcQr button{margin-top:10px;border:0;border-radius:18px;padding:10px 22px;background:#f0a630;font-weight:800;cursor:pointer}';
+      document.head.appendChild(st);
+      const b = document.createElement('button'); b.id = 'pcQrBtn'; b.type = 'button'; b.textContent = '📱 Open on phone';
+      b.onclick = async () => {
+        let list = [];
+        try { list = await (await fetch('/api/lan', { headers: { 'X-PC-Token': T } })).json(); } catch (e) {}
+        const d = document.createElement('div'); d.id = 'pcQr';
+        d.innerHTML = '<div class="b"><b style="font-size:18px">Open the app on your phone</b><p style="margin:6px 0">Scan with the phone camera, then enter the PIN once.</p></div>';
+        const box = d.firstChild;
+        list.forEach((u, i) => {
+          const h = document.createElement('div'); const im = document.createElement('img'); im.src = '/qr.svg?i=' + i; im.alt = 'QR code';
+          const c = document.createElement('code'); c.textContent = u; h.append(im, c); box.appendChild(h);
+        });
+        const x = document.createElement('button'); x.textContent = 'Close'; x.onclick = () => d.remove(); box.appendChild(x);
+        d.onclick = e => { if (e.target === d) d.remove(); };
+        document.body.appendChild(d);
+      };
+      document.body.appendChild(b);
+    });
+  }
+  window.Tasmota = {
+    get(url, id) { api('/api/get', { url }, id); },
+    post(url, body, id) { api('/api/post', { url, body }, id); },
+    setAuth(json) { try { fetch('/api/auth', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: json }); } catch (e) {} },
+    scan(id) { this.scanRange('', id); },
+    scanRange(range, id) { api('/api/scan', { range, hints }, id); },
+    scanHints(csv) { hints = csv || ''; },
+    wifiInfo() {
+      if (!wifi || Date.now() - wifiT > 4000) {
+        try { const x = new XMLHttpRequest(); x.open('GET', '/api/wifi', false); x.setRequestHeader('X-PC-Token', T); x.send(); wifi = x.responseText; } catch (e) { wifi = wifi || '{}'; }
+        wifiT = Date.now();
+      }
+      return wifi;
+    },
+    appInfo() { return JSON.stringify({ version: PC.version, code: 0, date: PC.date }); },
+    location(id) {
+      if (!navigator.geolocation) return reply(id, false, 'off');
+      navigator.geolocation.getCurrentPosition(p => reply(id, true, JSON.stringify({ lat: p.coords.latitude, lon: p.coords.longitude, acc: Math.round(p.coords.accuracy) })),
+        e => reply(id, false, e && e.code === 1 ? 'noperm' : 'off'), { timeout: 20000, maximumAge: 1800000 });
+    },
+    openUrl(url) { window.open(url, '_blank', 'noopener'); },
+    openWifi() {}, fixName() {},
+    pendingLink() {
+      const h = (location.hash || '').slice(1).toLowerCase();
+      if (!['thermostat', 'tiles', 'scenes', 'history'].includes(h)) return '';
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      return h;
+    },
+    keepScreenOn(on) {
+      try { if (on && navigator.wakeLock) navigator.wakeLock.request('screen').then(l => lock = l).catch(() => {}); else if (lock) { lock.release(); lock = null; } } catch (e) {}
+    },
+    fullscreen(on) { try { if (on) document.documentElement.requestFullscreen().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} },
+    tailscaleInfo() {
+      if (!ts || Date.now() - tsT > 2500) {
+        try { const x = new XMLHttpRequest(); x.open('GET', '/api/ts', false); x.setRequestHeader('X-PC-Token', T); x.send(); ts = x.responseText; } catch (e) { ts = ts || '{}'; }
+        tsT = Date.now();
+      }
+      return ts;
+    },
+    tailscale(on) { tsT = 0; fetch('/api/tsset', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ on: !!on }) }).then(() => tsT = 0).catch(() => {}); },
+    openTailscale() { window.open('https://login.tailscale.com/admin/machines', '_blank', 'noopener'); },
+    isHomeApp() { return false; }
+  };
+})();

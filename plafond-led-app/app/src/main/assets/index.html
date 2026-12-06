@@ -10,6 +10,7 @@ document.documentElement.classList.add('ld'); setTimeout(function(){ document.do
 <style>html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
 .adn-ble{margin-top:18px;padding-top:12px;border-top:1px solid var(--line, rgba(128,128,128,.3))}
 .lt-tog{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 4px;font-weight:600}.lt-tog small{display:block;font-weight:400;font-size:.78rem;color:var(--muted);margin-top:2px}.lt-tog input{flex:none;width:22px;height:22px;accent-color:var(--on)}
+.hs-pin{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}.hs-pin label{width:100%;font-weight:600}.hs-pin input{flex:1;min-width:0;font-size:1.2rem;letter-spacing:.3em;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:inherit}.hs-url{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}.hs-url code{font-size:1.05rem;font-weight:700;user-select:all}
 </style>
 <style>
   :root{
@@ -1137,6 +1138,9 @@ document.documentElement.classList.add('ld'); setTimeout(function(){ document.do
   <button role="menuitem" onclick="openSheet('addshelly')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
     Add new Shelly <span style="opacity:.6;font-weight:400;font-size:.8em">Gen1–Gen4</span></button>
+  <button role="menuitem" id="mHouse" onclick="openSheet('house')" hidden>
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg>
+    House server on this phone</button>
   <button role="menuitem" onclick="openSheet('share')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></g></svg>
     Share setup</button>
@@ -5740,6 +5744,10 @@ function openSheet(which){
         Donate with PayPal</button>
       <div class="hint" style="margin-top:12px">paypal.me/ldijkman</div>
     </div>`;
+  } else if (which === 'house'){
+    document.getElementById('sheetTitle').textContent = 'House server on this phone';
+    body.innerHTML = '<div id="hsBox"></div>';
+    houseRender();
   } else if (which === 'share'){
     document.getElementById('sheetTitle').textContent = 'Share setup';
     body.innerHTML = shareSheetHtml();
@@ -5789,6 +5797,63 @@ function closeSettings(){
   if (document.getElementById('settingsBody').parentNode.id === 'sheetBody') closeSheet();
   else document.getElementById('settingsDetails').open = false;
 }
+// ---- House server on this phone: other phones, iPads and PCs at home open the app in their browser ----
+function houseInfo(){ try { return JSON.parse(window.Tasmota.houseInfo()); } catch(e){ return null; } }
+function houseRender(msgTxt){
+  const B = document.getElementById('hsBox'), h = houseInfo(); if (!B || !h) return;
+  const urls = (h.urls || []).map(u => { const [a, b] = u.split('  '); return `<div class="hs-url"><code>${esc(a)}</code>${b ? ` <small>${esc(b)}</small>` : ''}
+      <button type="button" class="b-tog" onclick="houseCopy('${esc(a)}')">Copy</button></div>`; }).join('');
+  B.innerHTML = `<p class="hint" style="margin-top:0">Like the PC house server, built in: other phones, an iPad or a PC on your home Wi-Fi open this address in their browser and enter the PIN once. They share the switches, groups and scenes with this phone.</p>
+    <label class="lt-tog" style="margin-top:6px"><span>House server${h.running ? ' <b style="color:#4cc38a">on</b>' : ''}<small>${h.running ? 'A notification shows while it runs.' : 'Keep this phone on the charger and on your Wi-Fi.'}</small></span>
+      <input type="checkbox" id="hsOn" ${h.on ? 'checked' : ''} onchange="houseToggle(this.checked)"></label>
+    <div class="hs-pin"><label for="hsPin">${h.pin ? 'New PIN (optional)' : 'Choose a PIN (4 to 8 digits)'}</label>
+      <input id="hsPin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="${h.pin ? '••••' : '1234'}">
+      ${h.pin ? '<button type="button" class="b-tog" onclick="houseToggle(document.getElementById(\'hsOn\').checked, true)">Save PIN</button>' : ''}</div>
+    ${h.running && urls ? `<p class="adn-chk-h" style="margin-top:14px">Open on the other device</p>${urls}` : ''}
+    ${msgTxt ? `<p class="adn-err">${msgTxt}</p>` : ''}
+    <p class="hint">Only devices with the PIN get in, and only on your own network (or Tailscale). Android may stop it to save battery: allow the app to run in the background (Settings → Apps → Scan &amp; Control → Battery → Unrestricted).</p>`;
+}
+function houseToggle(on, pinOnly){
+  const pin = (document.getElementById('hsPin') || {}).value || '';
+  if (pin && !/^\d{4,8}$/.test(pin)) return houseRender('The PIN must be 4 to 8 digits.');
+  const first = on && !(houseInfo() || {}).running;
+  let r; try { r = JSON.parse(window.Tasmota.houseSet(!!on, pin)); } catch(e){ r = {err: 'start'}; }
+  if (r.err === 'nopin') return houseRender('Choose a PIN first.');
+  if (r.err === 'pin') return houseRender('The PIN must be 4 to 8 digits.');
+  if (r.err) return houseRender('Could not start the house server.');
+  if (first) houseShare(true);
+  houseRender(pinOnly && pin ? 'PIN saved. Other devices ask for the new PIN.' : (on && !r.running ? 'Could not start: is port 8800 in use?' : ''));
+}
+function houseCopy(u){ try { navigator.clipboard.writeText(u); msg('Address copied'); } catch(e){ msg(u); } }
+// this phone's own setup and the house server's shared setup stay the same (same keys as the PC bridge)
+const HS_SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock)|hv_devs_(?!open$).+)$/.test(k);
+function houseMine(){ const o = {}; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (HS_SHARE(k)) o[k] = localStorage.getItem(k); } return o; }
+function houseShare(all){ try { window.Tasmota.houseStoreSet(JSON.stringify(houseMine()), !!all); } catch(e){} }
+(function(){
+  if (!window.Tasmota || !window.Tasmota.houseInfo || isPC()) return;
+  const mi = document.getElementById('mHouse'); if (mi) mi.hidden = false;
+  const h = houseInfo(); if (!h || !h.on) return;
+  const ls = localStorage, P = Storage.prototype, oSet = P.setItem, oRem = P.removeItem;
+  let st = {}; try { st = JSON.parse(window.Tasmota.houseStoreGet() || '{}'); } catch(e){}
+  if (!Object.keys(st).length) houseShare(true);
+  else {
+    let changed = false; const m0 = houseMine();
+    Object.keys(m0).forEach(k => { if (!(k in st)){ oRem.call(ls, k); changed = true; } });
+    Object.keys(st).forEach(k => { if (HS_SHARE(k) && m0[k] !== st[k]){ oSet.call(ls, k, st[k]); changed = true; } });
+    // changed on another device while this app was closed: start once more with the shared setup
+    try { if (changed && !sessionStorage.getItem('hs_rl')){ sessionStorage.setItem('hs_rl', '1'); location.reload(); return; } sessionStorage.removeItem('hs_rl'); } catch(e){}
+  }
+  let pend = {}, tmr = 0;
+  const q = (k, v) => { pend[k] = v; clearTimeout(tmr); tmr = setTimeout(() => { const o = pend; pend = {}; try { window.Tasmota.houseStoreSet(JSON.stringify(o), false); } catch(e){} }, 400); };
+  P.setItem = function(k, v){ oSet.call(this, k, v); if (this === ls && HS_SHARE(k)) q(k, String(v)); };
+  P.removeItem = function(k){ oRem.call(this, k); if (this === ls && HS_SHARE(k)) q(k, null); };
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || Object.keys(pend).length) return;
+    let s2; try { s2 = JSON.parse(window.Tasmota.houseStoreGet() || '{}'); } catch(e){ return; }
+    const m = houseMine(), ks = new Set([...Object.keys(s2), ...Object.keys(m)]);
+    for (const k of ks) if (HS_SHARE(k) && s2[k] !== m[k]){ location.reload(); return; }
+  });
+})();
 function closeSheet(silent){
   const box = document.getElementById('sheetBox'), sb = document.getElementById('settingsBody');
   // instellingen terug onder in de pagina

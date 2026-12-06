@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scan & Control · PIN</title><meta name="theme-color" content="#0e1525"><style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0e1525;color:#e8e4da;font:17px/1.5 system-ui,sans-serif}
+form{width:min(340px,90vw);text-align:center}h1{font-size:1.35rem;margin:0 0 4px}p{color:#a3abbd;margin:0 0 18px}
+input{width:100%;box-sizing:border-box;font:700 2rem system-ui;letter-spacing:.4em;text-align:center;padding:12px;border-radius:14px;border:2px solid #f0a630;background:#16203a;color:#fff}
+button{margin-top:14px;width:100%;padding:13px;border:0;border-radius:14px;background:#f0a630;color:#111;font:800 1.05rem system-ui;cursor:pointer}
+.err{color:#ff8a8a;font-weight:700;min-height:1.5em;margin-top:10px}</style></head><body>
+<form method="post" action="/login"><h1>Shelly &amp; Tasmota Scan &amp; Control</h1><p>Enter the PIN of the house server (the phone or PC that runs it).</p>
+<input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="8" autofocus required>
+<button>Open the app</button><div class="err">%ERR%</div></form></body></html>

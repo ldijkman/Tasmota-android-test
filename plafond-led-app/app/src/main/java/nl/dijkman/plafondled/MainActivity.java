@@ -66,7 +66,9 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        web.addJavascriptInterface(new Bridge(), "Tasmota");
+        bridge = new Bridge();
+        web.addJavascriptInterface(bridge, "Tasmota");
+        houseApi();
         web.loadUrl("file:///android_asset/index.html");
         handleSetupIntent(getIntent());
 
@@ -306,6 +308,11 @@ public class MainActivity extends Activity {
 
     /** Stuurt een resultaat terug naar JavaScript: window.__tasCb(id, ok, base64) */
     private void callback(String id, boolean ok, String body) {
+        if (id != null && id.startsWith("hs:")) {   // an answer for the house server, not for this page
+            Ble.Done d = hsWait.remove(id);
+            if (d != null) d.done(ok, body);
+            return;
+        }
         final String b64 = Base64.encodeToString(body.getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
         final String js = "window.__tasCb && window.__tasCb('" + id.replace("'", "") + "'," + ok + ",'" + b64 + "')";
         web.post(() -> web.evaluateJavascript(js, null));
@@ -356,7 +363,67 @@ public class MainActivity extends Activity {
         try { return java.net.URLEncoder.encode(s == null ? "" : s, "UTF-8"); } catch (Exception e) { return ""; }
     }
 
+    // ---- House server on this phone (HouseServer + HouseService) ----
+    private Bridge bridge;
+    private final java.util.Map<String, Ble.Done> hsWait = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.concurrent.atomic.AtomicLong hsN = new java.util.concurrent.atomic.AtomicLong();
+    private void houseApi() {
+        HouseServer.api = new HouseServer.Api() {
+            @Override public void call(String what, String[] a, Ble.Done d) {
+                String id = "hs:" + hsN.incrementAndGet();
+                hsWait.put(id, d);
+                if (what.equals("get")) bridge.get(a[0], id);
+                else if (what.equals("post")) bridge.post(a[0], a[1], id);
+                else { bridge.scanHints(a.length > 1 ? a[1] : ""); bridge.scanRange(a[0], id); }
+            }
+            @Override public String wifi() { try { return bridge.wifiInfo(); } catch (Exception e) { return "{}"; } }
+            @Override public String ts() { try { return bridge.tailscaleInfo(); } catch (Exception e) { return "{}"; } }
+            @Override public void setAuth(String json) { Auth.setAll(MainActivity.this, json); }
+        };
+        if (HouseServer.wanted(this) && HouseServer.hasPin(this) && !HouseServer.running()) {
+            try { HouseService.start(this); } catch (Exception ignored) { }
+        }
+    }
+    private String houseInfoJson() {
+        try {
+            org.json.JSONObject o = new org.json.JSONObject();
+            o.put("on", HouseServer.wanted(this)); o.put("running", HouseServer.running()); o.put("pin", HouseServer.hasPin(this));
+            o.put("urls", new org.json.JSONArray(HouseServer.urls())); o.put("port", HouseServer.PORT);
+            return o.toString();
+        } catch (Exception e) { return "{}"; }
+    }
+
     private class Bridge {
+        /** Tasmota.houseInfo(): {"on","running","pin","urls":[…],"port"} */
+        @JavascriptInterface
+        public String houseInfo() { return houseInfoJson(); }
+
+        /** Tasmota.houseSet(on, pin): house server on/off; pin (4–8 digits) or "" to keep the old one. Returns houseInfo. */
+        @JavascriptInterface
+        public String houseSet(boolean on, String pin) {
+            if (pin != null && !pin.isEmpty() && !HouseServer.setPin(MainActivity.this, pin)) return "{\"err\":\"pin\"}";
+            if (on && !HouseServer.hasPin(MainActivity.this)) return "{\"err\":\"nopin\"}";
+            HouseServer.setWanted(MainActivity.this, on);
+            if (on) {
+                if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                    runOnUiThread(() -> requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 8));
+                try { HouseService.start(MainActivity.this); } catch (Exception e) { return "{\"err\":\"start\"}"; }
+                for (int i = 0; i < 20 && !HouseServer.running(); i++) { try { Thread.sleep(100); } catch (InterruptedException ignored) { } }
+            } else {
+                HouseService.stop(MainActivity.this);
+                HouseServer.stop();
+            }
+            return houseInfoJson();
+        }
+
+        /** Tasmota.houseStoreGet(): the shared setup of the house server (switches, groups, scenes …) */
+        @JavascriptInterface
+        public String houseStoreGet() { return HouseServer.storeGet(MainActivity.this); }
+
+        /** Tasmota.houseStoreSet(json, all): change the shared setup ({"key": value or null}) */
+        @JavascriptInterface
+        public void houseStoreSet(String json, boolean all) { HouseServer.storeSet(MainActivity.this, json, all); }
+
         /** Tasmota.bleScan(id): Shellys in de buurt via Bluetooth -> {"devs":[{"name","addr","rssi"}]}; fout: noperm, btoff, nosupport */
         @JavascriptInterface
         public void bleScan(final String id) {

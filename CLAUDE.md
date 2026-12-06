@@ -174,6 +174,14 @@ The app compares build numbers, so 27.10 counts as newer than 27.9.
 - `.github/workflows/pc-test.yml` + `pc/test_pc.py`: automatic test on Windows (.py and .exe), macOS and Linux runners, 16 checks incl. the house server (all passed 2 Dec 2026). Humans must still test with real switches.
 - Test locally: fake devices on 127.0.0.2/.3 port 80 and scan range `127.0.0.1-5`; a second "device" = Playwright on the container's own IP.
 
+## House server on the phone (since 27.58, not yet released when written)
+
+- ☰ → "House server on this phone" (`openSheet('house')`, hidden in the PC version): toggle + PIN (4–8 digits, salted SHA-256 in prefs `house`) + the addresses (`http://<wifi ip>:8800`, Tailscale 100.x).
+- `HouseServer.java`: plain `ServerSocket` on port 8800, the same endpoints as the PC version (`/api/get|post|scan|auth|store|wifi|ts`, `/login`, PIN cookie `sc_lan`, `X-PC-Token`). Switch traffic goes through the app's own `Bridge` (`HouseServer.api`, ids `hs:N` in `callback`). http only to private/Tailscale addresses (`allowed`).
+- `HouseService.java`: foreground service (type `specialUse`), notification "House server on", wake + Wi-Fi lock; started again at app start when it was on.
+- `assets/house/` (bridge, PIN page, manifest, sw.js) is **copied from `pc/scan-control.py` by `python3 tools/make_house.py`**: run it after changing those parts of the PC version.
+- The phone's own app shares its setup with the house store (`HS_SHARE` keys, `Tasmota.houseStoreGet/Set`), like the PC bridge.
+
 ## Lubèrth's own setup
 
 - Google Sheet "Shelly thermostat log" with Living room (`…043f98`) and Garage (`…1ae708`) rows; the Garage was called "Thermostaat" before.
