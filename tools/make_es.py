@@ -845,6 +845,8 @@ T = [
     ('<li>💡 27.64: a start screen with the amber lamp instead of a few seconds of black, also after an update and on an iPad.</li>', '<li>💡 27.64: una pantalla de inicio con la lámpara naranja en vez de unos segundos de negro, también tras una actualización y en un iPad.</li>'),
     ('<li>🌡️ 27.66: a thermostat in every normal Tasmota (ESP8266 and ESP32): Edit › Thermostat › Use as thermostat. The app puts a small rule in the Tasmota, and the Heating screen gets −/+ and on/off. It keeps working without Wi-Fi or the app. New: tell us if it works. Try it in the live demo (Kitchen).</li>', '<li>🌡️ 27.66: un termostato en cualquier Tasmota normal (ESP8266 y ESP32): Edit › Thermostat › Use as thermostat. La app pone una pequeña regla en el Tasmota, y la pantalla Heating recibe −/+ y encendido/apagado. Sigue funcionando sin Wi-Fi ni la app. Nuevo: dinos si funciona. Pruébalo en la demo (Kitchen).</li>'),
     ('📱 <b>Easier, since app 27.66:</b> the app does this for you. Edit of the Tasmota › Thermostat › <b>Use as thermostat</b>: it finds your sensor and puts this rule in the Tasmota. Then change the temperature with −/+ on the app’s Heating screen.', '📱 <b>Más fácil, desde la app 27.66:</b> la app lo hace por ti. Edit del Tasmota › Thermostat › <b>Use as thermostat</b>: encuentra tu sensor y pone esta regla en el Tasmota. Luego cambia la temperatura con −/+ en la pantalla Heating de la app.'),
+    ('New: a thermostat in every Tasmota', 'Nuevo: un termostato en cada Tasmota'),
+    ('🎬 <a href="#video-shelly-tasmota-thermostat-rules">Watch the video (2 min)</a>', '🎬 <a href="#video-shelly-tasmota-thermostat-rules">Ver el vídeo (2 min)</a>'),
 ]
 
 

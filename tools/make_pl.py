@@ -846,6 +846,8 @@ T = [
     ('<li>💡 27.64: a start screen with the amber lamp instead of a few seconds of black, also after an update and on an iPad.</li>', '<li>💡 27.64: ekran startowy z pomarańczową lampką zamiast kilku sekund czerni, także po aktualizacji i na iPadzie.</li>'),
     ('<li>🌡️ 27.66: a thermostat in every normal Tasmota (ESP8266 and ESP32): Edit › Thermostat › Use as thermostat. The app puts a small rule in the Tasmota, and the Heating screen gets −/+ and on/off. It keeps working without Wi-Fi or the app. New: tell us if it works. Try it in the live demo (Kitchen).</li>', '<li>🌡️ 27.66: termostat w każdej zwykłej Tasmocie (ESP8266 i ESP32): Edit › Thermostat › Use as thermostat. Aplikacja wgrywa małą regułę do Tasmoty, a ekran Heating dostaje −/+ i wł./wył. Działa dalej bez Wi-Fi i aplikacji. Nowość: daj znać, czy działa. Wypróbuj w demo (Kitchen).</li>'),
     ('📱 <b>Easier, since app 27.66:</b> the app does this for you. Edit of the Tasmota › Thermostat › <b>Use as thermostat</b>: it finds your sensor and puts this rule in the Tasmota. Then change the temperature with −/+ on the app’s Heating screen.', '📱 <b>Prościej, od aplikacji 27.66:</b> aplikacja zrobi to za Ciebie. Edit Tasmoty › Thermostat › <b>Use as thermostat</b>: znajdzie Twój czujnik i wgra tę regułę do Tasmoty. Potem zmieniasz temperaturę przyciskami −/+ na ekranie Heating w aplikacji.'),
+    ('New: a thermostat in every Tasmota', 'Nowość: termostat w każdej Tasmocie'),
+    ('🎬 <a href="#video-shelly-tasmota-thermostat-rules">Watch the video (2 min)</a>', '🎬 <a href="#video-shelly-tasmota-thermostat-rules">Obejrzyj film (2 min)</a>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

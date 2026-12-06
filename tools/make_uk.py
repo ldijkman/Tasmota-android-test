@@ -1216,6 +1216,8 @@ T = [
     ('<li>💡 27.64: a start screen with the amber lamp instead of a few seconds of black, also after an update and on an iPad.</li>', '<li>💡 27.64: стартовий екран з помаранчевою лампою замість кількох секунд чорного, також після оновлення та на iPad.</li>'),
     ('<li>🌡️ 27.66: a thermostat in every normal Tasmota (ESP8266 and ESP32): Edit › Thermostat › Use as thermostat. The app puts a small rule in the Tasmota, and the Heating screen gets −/+ and on/off. It keeps working without Wi-Fi or the app. New: tell us if it works. Try it in the live demo (Kitchen).</li>', '<li>🌡️ 27.66: термостат у кожній звичайній Tasmota (ESP8266 і ESP32): Edit › Thermostat › Use as thermostat. Застосунок записує невелике правило в Tasmota, а екран Heating отримує −/+ і увімк./вимк. Працює й без Wi-Fi чи застосунку. Нове: напишіть, чи працює. Спробуйте в демо (Kitchen).</li>'),
     ('📱 <b>Easier, since app 27.66:</b> the app does this for you. Edit of the Tasmota › Thermostat › <b>Use as thermostat</b>: it finds your sensor and puts this rule in the Tasmota. Then change the temperature with −/+ on the app’s Heating screen.', '📱 <b>Простіше, з версії 27.66:</b> застосунок зробить це за вас. Edit Tasmota › Thermostat › <b>Use as thermostat</b>: він знайде ваш датчик і запише це правило в Tasmota. Потім змінюйте температуру кнопками −/+ на екрані Heating.'),
+    ('New: a thermostat in every Tasmota', 'Нове: термостат у кожній Tasmota'),
+    ('🎬 <a href="#video-shelly-tasmota-thermostat-rules">Watch the video (2 min)</a>', '🎬 <a href="#video-shelly-tasmota-thermostat-rules">Дивитися відео (2 хв)</a>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
