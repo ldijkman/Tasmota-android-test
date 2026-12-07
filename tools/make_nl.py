@@ -905,7 +905,7 @@ T = [
     ('Want this? Tell me in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.', 'Wil je dit? Vertel het in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.'),
     ('<b>27.77</b> Tasmota thermostat: “not answering” only after 3 missed answers in a row (an ESP8266 misses one now and then).', '<b>27.77</b> Tasmota-thermostaat: “reageert niet” pas na 3 gemiste antwoorden op rij (een ESP8266 mist er af en toe een).'),
     ('<h4>7 December <span>', '<h4>7 december <span>'),
-    ('❄️ Coming soon: airco mode (cool). The relay switches on above the set temperature instead of below, for an airco or a fan.', '❄️ Binnenkort: airco-stand (koelen). Het relais schakelt in boven de ingestelde temperatuur in plaats van eronder, voor een airco of een ventilator.'),
+    ('❄️ Coming soon: airco mode (cool). The relay switches on above the set temperature instead of below, for an airco or a fan. Only on/off with the relay: for a device that starts when it gets power, not for an airco with a remote control.', '❄️ Binnenkort: airco-stand (koelen). Het relais schakelt in boven de ingestelde temperatuur in plaats van eronder, voor een airco of een ventilator. Alleen aan/uit met het relais: voor een apparaat dat start als het stroom krijgt, niet voor een airco met afstandsbediening.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

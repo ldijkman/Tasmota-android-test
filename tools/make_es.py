@@ -884,7 +884,7 @@ T = [
     ('Want this? Tell me in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.', '¿Lo quieres? Dímelo en <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.'),
     ('<b>27.77</b> Tasmota thermostat: “not answering” only after 3 missed answers in a row (an ESP8266 misses one now and then).', '<b>27.77</b> Termostato Tasmota: “no responde” solo tras 3 respuestas perdidas seguidas (un ESP8266 pierde una de vez en cuando).'),
     ('<h4>7 December <span>', '<h4>7 de diciembre <span>'),
-    ('❄️ Coming soon: airco mode (cool). The relay switches on above the set temperature instead of below, for an airco or a fan.', '❄️ Próximamente: modo aire acondicionado (enfriar). El relé se enciende por encima de la temperatura fijada en vez de por debajo, para un aire acondicionado o un ventilador.'),
+    ('❄️ Coming soon: airco mode (cool). The relay switches on above the set temperature instead of below, for an airco or a fan. Only on/off with the relay: for a device that starts when it gets power, not for an airco with a remote control.', '❄️ Próximamente: modo aire acondicionado (enfriar). El relé se enciende por encima de la temperatura fijada en vez de por debajo, para un aire acondicionado o un ventilador. Solo encendido/apagado con el relé: para un aparato que arranca al recibir corriente, no para un aire acondicionado con mando a distancia.'),
 ]
 
 

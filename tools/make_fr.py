@@ -745,7 +745,7 @@ T = [
     ('Want this? Tell me in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.', 'Ça vous intéresse ? Dites-le dans <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.'),
     ('<b>27.77</b> Tasmota thermostat: “not answering” only after 3 missed answers in a row (an ESP8266 misses one now and then).', '<b>27.77</b> Thermostat Tasmota : « ne répond pas » seulement après 3 réponses manquées de suite (un ESP8266 en rate une de temps en temps).'),
     ('<h4>7 December <span>', '<h4>7 décembre <span>'),
-    ('❄️ Coming soon: airco mode (cool). The relay switches on above the set temperature instead of below, for an airco or a fan.', '❄️ Bientôt : mode clim (refroidir). Le relais s’allume au-dessus de la température réglée au lieu d’en dessous, pour une clim ou un ventilateur.'),
+    ('❄️ Coming soon: airco mode (cool). The relay switches on above the set temperature instead of below, for an airco or a fan. Only on/off with the relay: for a device that starts when it gets power, not for an airco with a remote control.', '❄️ Bientôt : mode clim (refroidir). Le relais s’allume au-dessus de la température réglée au lieu d’en dessous, pour une clim ou un ventilateur. Seulement marche/arrêt avec le relais : pour un appareil qui démarre quand il reçoit du courant, pas pour une clim avec télécommande.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
