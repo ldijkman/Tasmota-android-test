@@ -872,10 +872,10 @@ T = [
     ('🔧 Build it yourself: a Wemos D1 mini thermostat', '🔧 Zbuduj sam: termostat na Wemos D1 mini'),
     ('<b>Parts:</b> a Wemos D1 mini (ESP8266), a relay shield and a DS18B20 shield, stacked or on a triple base. No soldering.', '<b>Części:</b> Wemos D1 mini (ESP8266), shield z przekaźnikiem i shield DS18B20, złożone razem lub na triple base. Bez lutowania.'),
     ('<b>Flash Tasmota online:</b> in Chrome or Edge on a PC, open <a href="https://tasmota.github.io/install/" target="_blank" rel="noopener">tasmota.github.io/install</a>, plug in the D1 mini with USB and choose Install.', '<b>Wgraj Tasmotę online:</b> w Chrome lub Edge na PC otwórz <a href="https://tasmota.github.io/install/" target="_blank" rel="noopener">tasmota.github.io/install</a>, podłącz D1 mini przez USB i wybierz Install.'),
-    ('<b>Wi-Fi:</b> the installer asks for your Wi-Fi. Or connect to the tasmota-xxxx network and enter it at 192.168.4.1.', '<b>Wi-Fi:</b> instalator pyta o Twoje Wi-Fi. Albo połącz się z siecią tasmota-xxxx i wpisz je na 192.168.4.1.'),
     ('<b>Pins:</b> on the Tasmota page open Console and paste this line (D1 = relay, D2 = DS18B20; check the print on your shields). It restarts and shows the temperature and ON/OFF.', '<b>Piny:</b> na stronie Tasmoty otwórz Console i wklej tę linię (D1 = przekaźnik, D2 = DS18B20; sprawdź nadruk na shieldach). Uruchomi się ponownie i pokaże temperaturę oraz ON/OFF.'),
     ('<b>Check:</b> Information must show <i>HTTP API: Enabled</i>. The app needs it.', '<b>Sprawdź:</b> Information musi pokazywać <i>HTTP API: Enabled</i>. Aplikacja tego potrzebuje.'),
     ('<b>In the app:</b> Scan network › Edit of the D1 mini › Thermostat › Use as thermostat. Then tap Heating.', '<b>W aplikacji:</b> Skanuj sieć › Edytuj przy D1 mini › Termostat › Użyj jako termostat. Potem stuknij Ogrzewanie.'),
+    ('<b>Wi-Fi:</b> right after the install the same page shows <i>Configure Wi-Fi</i>: pick your network, type the password, then <i>Visit device</i>. (Fallback: connect to the tasmota-xxxx network and enter it at 192.168.4.1.)', '<b>Wi-Fi:</b> zaraz po instalacji ta sama strona pokazuje <i>Configure Wi-Fi</i>: wybierz sieć, wpisz hasło, potem <i>Visit device</i>. (Inaczej: połącz się z siecią tasmota-xxxx i wpisz je na 192.168.4.1.)'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
