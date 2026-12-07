@@ -1261,7 +1261,6 @@ T = [
     ('Claude: “A whole Wemos D1 mini museum!”', 'Claude: «Целый музей Wemos D1 mini!»'),
     ('“A certified nerd, with proof on the floor.” 😄', '«Сертифицированный гик, с доказательствами на полу.» 😄'),
     ('AI cost for this project so far:', 'Расходы на ИИ для этого проекта на сегодня:'),
-    ('Claude subscription, €25 per 30 days, since 9 October 2026', 'подписка Claude, 25 € за 30 дней, с 9 октября 2026'),
     ('<li>🌡️ 27.70: the Tasmota thermostat on the device card, a switch margin and a test mode (“Relay switching on”) in Edit, with clear green checkboxes. Tested on a Wemos D1 mini.</li>', '<li>🌡️ 27.70: термостат Tasmota на карточке устройства, запас переключения и тестовый режим («Relay switching on») в Edit, с понятными зелёными галочками. Проверено на Wemos D1 mini.</li>'),
     ('<li>🌡️ 27.71: Tasmota thermostat: − / + no longer jumps back, hold − / + to go faster, schedules say Comfort / Eco, and the icon no longer switches the relay.</li>', '<li>🌡️ 27.71: термостат Tasmota: − / + больше не отскакивает, удержание − / + ускоряется, расписания показывают Comfort / Eco, а иконка больше не переключает реле.</li>'),
     ('<li>🌡️ 27.72: Tasmota thermostat: tap the big number for the number wheel, like the Shelly.</li>', '<li>🌡️ 27.72: термостат Tasmota: нажмите на большое число, чтобы открыть колесо, как у Shelly.</li>'),
