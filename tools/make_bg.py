@@ -1340,6 +1340,7 @@ T = [
     ('<b>27.77</b> Tasmota thermostat: “not answering” only after 3 missed answers in a row (an ESP8266 misses one now and then).', '<b>27.77</b> Термостат Tasmota: „не отговаря“ едва след 3 пропуснати отговора подред (ESP8266 понякога пропуска един).'),
     ('<h4>7 December <span>', '<h4>7 декември <span>'),
     ('❄️ Coming soon: airco mode (cool). The relay switches on above the set temperature instead of below, for an airco or a fan. Only on/off with the relay: for a device that starts when it gets power, not for an airco with a remote control.', '❄️ Скоро: режим климатик (охлаждане). Релето се включва над зададената температура вместо под нея, за климатик или вентилатор. Само вкл./изкл. с релето: за уред, който тръгва, щом получи ток, а не за климатик с дистанционно.'),
+    ('<b>Per switch a checkbox</b> in Edit: ☐ Use MQTT (house server). Off = http, like now (switches that already use Home Assistant stay as they are). On = the app sets the switch’s MQTT host to the house server. So no clash: you choose per switch.', '<b>Отметка за всеки ключ</b> в Редактирай: ☐ Използвай MQTT (домашен сървър). Изкл. = http, както сега (ключовете, които вече ползват Home Assistant, остават както са). Вкл. = приложението задава домашния сървър като MQTT host на ключа. Така няма конфликт: избирате за всеки ключ.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

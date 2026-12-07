@@ -1255,6 +1255,7 @@ T = [
     ('<b>27.77</b> Tasmota thermostat: “not answering” only after 3 missed answers in a row (an ESP8266 misses one now and then).', '<b>27.77</b> Термостат Tasmota: «не відповідає» лише після 3 пропущених відповідей поспіль (ESP8266 іноді пропускає одну).'),
     ('<h4>7 December <span>', '<h4>7 грудня <span>'),
     ('❄️ Coming soon: airco mode (cool). The relay switches on above the set temperature instead of below, for an airco or a fan. Only on/off with the relay: for a device that starts when it gets power, not for an airco with a remote control.', '❄️ Скоро: режим кондиціонера (охолодження). Реле вмикається вище заданої температури, а не нижче, для кондиціонера чи вентилятора. Лише ввімк./вимк. реле: для пристрою, що запускається, коли отримує живлення, а не для кондиціонера з пультом.'),
+    ('<b>Per switch a checkbox</b> in Edit: ☐ Use MQTT (house server). Off = http, like now (switches that already use Home Assistant stay as they are). On = the app sets the switch’s MQTT host to the house server. So no clash: you choose per switch.', '<b>Галочка для кожного вимикача</b> в Редагувати: ☐ Використовувати MQTT (домашній сервер). Вимк. = http, як зараз (вимикачі, що вже працюють із Home Assistant, лишаються як є). Увімк. = застосунок вказує домашній сервер як MQTT host вимикача. Тож без конфлікту: ви обираєте для кожного вимикача.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

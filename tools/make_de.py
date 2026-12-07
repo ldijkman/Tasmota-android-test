@@ -745,6 +745,7 @@ T = [
     ('<b>27.77</b> Tasmota thermostat: “not answering” only after 3 missed answers in a row (an ESP8266 misses one now and then).', '<b>27.77</b> Tasmota-Thermostat: „antwortet nicht“ erst nach 3 verpassten Antworten in Folge (ein ESP8266 verpasst ab und zu eine).'),
     ('<h4>7 December <span>', '<h4>7. Dezember <span>'),
     ('❄️ Coming soon: airco mode (cool). The relay switches on above the set temperature instead of below, for an airco or a fan. Only on/off with the relay: for a device that starts when it gets power, not for an airco with a remote control.', '❄️ Bald: Klima-Modus (kühlen). Das Relais schaltet über der eingestellten Temperatur ein statt darunter, für eine Klimaanlage oder einen Ventilator. Nur Ein/Aus mit dem Relais: für ein Gerät, das bei Strom startet, nicht für eine Klimaanlage mit Fernbedienung.'),
+    ('<b>Per switch a checkbox</b> in Edit: ☐ Use MQTT (house server). Off = http, like now (switches that already use Home Assistant stay as they are). On = the app sets the switch’s MQTT host to the house server. So no clash: you choose per switch.', '<b>Pro Schalter ein Häkchen</b> in Bearbeiten: ☐ MQTT nutzen (Hausserver). Aus = http, wie jetzt (Schalter, die schon Home Assistant nutzen, bleiben, wie sie sind). An = die App setzt den MQTT-Host des Schalters auf den Hausserver. Also kein Konflikt: du wählst pro Schalter.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

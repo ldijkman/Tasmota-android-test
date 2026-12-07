@@ -885,6 +885,7 @@ T = [
     ('<b>27.77</b> Tasmota thermostat: “not answering” only after 3 missed answers in a row (an ESP8266 misses one now and then).', '<b>27.77</b> Termostato Tasmota: “no responde” solo tras 3 respuestas perdidas seguidas (un ESP8266 pierde una de vez en cuando).'),
     ('<h4>7 December <span>', '<h4>7 de diciembre <span>'),
     ('❄️ Coming soon: airco mode (cool). The relay switches on above the set temperature instead of below, for an airco or a fan. Only on/off with the relay: for a device that starts when it gets power, not for an airco with a remote control.', '❄️ Próximamente: modo aire acondicionado (enfriar). El relé se enciende por encima de la temperatura fijada en vez de por debajo, para un aire acondicionado o un ventilador. Solo encendido/apagado con el relé: para un aparato que arranca al recibir corriente, no para un aire acondicionado con mando a distancia.'),
+    ('<b>Per switch a checkbox</b> in Edit: ☐ Use MQTT (house server). Off = http, like now (switches that already use Home Assistant stay as they are). On = the app sets the switch’s MQTT host to the house server. So no clash: you choose per switch.', '<b>Una casilla por interruptor</b> en Editar: ☐ Usar MQTT (servidor de casa). Desmarcada = http, como ahora (los interruptores que ya usan Home Assistant se quedan igual). Marcada = la app pone el host MQTT del interruptor en el servidor de casa. Así no hay choque: eliges por interruptor.'),
 ]
 
 

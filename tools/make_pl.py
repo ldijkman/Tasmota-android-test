@@ -886,6 +886,7 @@ T = [
     ('<b>27.77</b> Tasmota thermostat: “not answering” only after 3 missed answers in a row (an ESP8266 misses one now and then).', '<b>27.77</b> Termostat Tasmota: „nie odpowiada” dopiero po 3 pominiętych odpowiedziach z rzędu (ESP8266 czasem jedną pominie).'),
     ('<h4>7 December <span>', '<h4>7 grudnia <span>'),
     ('❄️ Coming soon: airco mode (cool). The relay switches on above the set temperature instead of below, for an airco or a fan. Only on/off with the relay: for a device that starts when it gets power, not for an airco with a remote control.', '❄️ Wkrótce: tryb klimatyzacji (chłodzenie). Przekaźnik włącza się powyżej ustawionej temperatury zamiast poniżej, dla klimatyzatora lub wentylatora. Tylko wł./wył. przekaźnikiem: dla urządzenia, które startuje po podaniu zasilania, nie dla klimatyzatora z pilotem.'),
+    ('<b>Per switch a checkbox</b> in Edit: ☐ Use MQTT (house server). Off = http, like now (switches that already use Home Assistant stay as they are). On = the app sets the switch’s MQTT host to the house server. So no clash: you choose per switch.', '<b>Pole wyboru dla każdego przełącznika</b> w Edytuj: ☐ Użyj MQTT (serwer domowy). Wył. = http, jak teraz (przełączniki, które już używają Home Assistant, zostają bez zmian). Wł. = aplikacja ustawia host MQTT przełącznika na serwer domowy. Więc bez konfliktu: wybierasz dla każdego przełącznika.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
