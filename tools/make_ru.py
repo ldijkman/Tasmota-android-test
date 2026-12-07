@@ -1292,6 +1292,7 @@ T = [
     ('Want this? Tell me in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.', 'Хотите такое? Напишите в <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.'),
     ('<b>27.77</b> Tasmota thermostat: “not answering” only after 3 missed answers in a row (an ESP8266 misses one now and then).', '<b>27.77</b> Термостат Tasmota: «не отвечает» только после 3 пропущенных ответов подряд (ESP8266 иногда пропускает один).'),
     ('<h4>7 December <span>', '<h4>7 декабря <span>'),
+    ('❄️ Coming soon: airco mode (cool). The relay switches on above the set temperature instead of below, for an airco or a fan.', '❄️ Скоро: режим кондиционера (охлаждение). Реле включается выше заданной температуры, а не ниже, для кондиционера или вентилятора.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
