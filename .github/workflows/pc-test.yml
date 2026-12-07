@@ -9,6 +9,9 @@ on:
       - '.github/workflows/pc-test.yml'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   py:
     name: scan-control.py on ${{ matrix.os }}
