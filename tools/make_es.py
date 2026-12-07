@@ -875,6 +875,7 @@ T = [
     ('<b>Check:</b> Information must show <i>HTTP API: Enabled</i>. The app needs it.', '<b>Comprueba:</b> Information debe mostrar <i>HTTP API: Enabled</i>. La app lo necesita.'),
     ('<b>In the app:</b> Scan network › Edit of the D1 mini › Thermostat › Use as thermostat. Then tap Heating.', '<b>En la app:</b> Escanear red › Editar del D1 mini › Termostato › Usar como termostato. Luego toca Calefacción.'),
     ('<b>Wi-Fi:</b> right after the install the same page shows <i>Configure Wi-Fi</i>: pick your network, type the password, then <i>Visit device</i>. (Fallback: connect to the tasmota-xxxx network and enter it at 192.168.4.1.)', '<b>Wi-Fi:</b> justo después de instalar, la misma página muestra <i>Configure Wi-Fi</i>: elige tu red, escribe la contraseña y luego <i>Visit device</i>. (Si no: conéctate a la red tasmota-xxxx e introdúcelo en 192.168.4.1.)'),
+    ('💡 No port or no connection? Try another USB cable (some only charge). Windows may need the CH340 driver. A D1 mini needs no button; an ESP32: hold BOOT while plugging in.', '💡 ¿Sin puerto o sin conexión? Prueba otro cable USB (algunos solo cargan). Windows puede necesitar el driver CH340. Un D1 mini no necesita botón; un ESP32: mantén BOOT pulsado al conectarlo.'),
 ]
 
 

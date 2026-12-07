@@ -876,6 +876,7 @@ T = [
     ('<b>Check:</b> Information must show <i>HTTP API: Enabled</i>. The app needs it.', '<b>Sprawdź:</b> Information musi pokazywać <i>HTTP API: Enabled</i>. Aplikacja tego potrzebuje.'),
     ('<b>In the app:</b> Scan network › Edit of the D1 mini › Thermostat › Use as thermostat. Then tap Heating.', '<b>W aplikacji:</b> Skanuj sieć › Edytuj przy D1 mini › Termostat › Użyj jako termostat. Potem stuknij Ogrzewanie.'),
     ('<b>Wi-Fi:</b> right after the install the same page shows <i>Configure Wi-Fi</i>: pick your network, type the password, then <i>Visit device</i>. (Fallback: connect to the tasmota-xxxx network and enter it at 192.168.4.1.)', '<b>Wi-Fi:</b> zaraz po instalacji ta sama strona pokazuje <i>Configure Wi-Fi</i>: wybierz sieć, wpisz hasło, potem <i>Visit device</i>. (Inaczej: połącz się z siecią tasmota-xxxx i wpisz je na 192.168.4.1.)'),
+    ('💡 No port or no connection? Try another USB cable (some only charge). Windows may need the CH340 driver. A D1 mini needs no button; an ESP32: hold BOOT while plugging in.', '💡 Brak portu lub połączenia? Spróbuj innego kabla USB (niektóre tylko ładują). Windows może potrzebować sterownika CH340. D1 mini nie potrzebuje przycisku; ESP32: przytrzymaj BOOT podczas podłączania.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
