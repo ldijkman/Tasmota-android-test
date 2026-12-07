@@ -1068,7 +1068,6 @@ T = [
  '</code>. Хранится в выключателе, и после перезапуска тоже.'),
 ('More than one DS18B20? Use the name from the main page, for example <code>',
  'Больше одного DS18B20? Используйте имя с главной страницы, например <code>'),
- 'Сам я это ещё не проверял: мои термостаты — это Shelly. Попробовали? Расскажите в <a'),
 ('. More in the <a href="https://tasmota.github.io/docs/Rules/" target="_blank" rel="noopener">Tasmota Rules docs</a>.',
  '. Подробнее в <a href="https://tasmota.github.io/docs/Rules/" target="_blank" rel="noopener">документации Tasmota Rules</a>.'),
 ('Waterproof probe on a cable. Configure Module: the data pin as <b>DS18x20</b>, with a 4.7 kΩ resistor from data to 3.3 V (a Sonoff TH has it built in).',
@@ -1285,6 +1284,7 @@ T = [
     ('<b>Wi-Fi:</b> right after the install the same page shows <i>Configure Wi-Fi</i>: pick your network, type the password, then <i>Visit device</i>. (Fallback: connect to the tasmota-xxxx network and enter it at 192.168.4.1.)', '<b>Wi-Fi:</b> сразу после установки та же страница покажет <i>Configure Wi-Fi</i>: выберите сеть, введите пароль, затем <i>Visit device</i>. (Иначе: подключитесь к сети tasmota-xxxx и введите его на 192.168.4.1.)'),
     ('💡 No port or no connection? Try another USB cable (some only charge). Windows may need the CH340 driver. A D1 mini needs no button; an ESP32: hold BOOT while plugging in.', '💡 Нет порта или соединения? Попробуйте другой USB-кабель (некоторые только заряжают). Windows может понадобиться драйвер CH340. D1 mini не нужна кнопка; ESP32: держите BOOT при подключении.'),
     ('Tested a little by me on a Wemos D1 mini: it works (my daily thermostats are still Shellys). Tried it? Tell me in <a', 'Немного протестировано мной на Wemos D1 mini: работает (мои повседневные термостаты пока Shelly). Попробовали? Расскажите в <a'),
+    ('Temperature and air pressure (no humidity), on I2C. The Wemos BMP180 shield uses D1 = SCL and D2 = SDA: Configure Module: D1 as <b>I2C SCL</b>, D2 as <b>I2C SDA</b>. ⚠️ The relay shield also uses D1 and the DS18B20 shield D2: move the relay to another pin (many relay shields have a pad to choose), and use either the DS18B20 or the BMP180.', 'Температура и давление (без влажности), по I2C. Шилд Wemos BMP180 использует D1 = SCL и D2 = SDA: Configure Module: D1 как <b>I2C SCL</b>, D2 как <b>I2C SDA</b>. ⚠️ Шилд реле тоже использует D1, а шилд DS18B20 — D2: перенесите реле на другой пин (у многих шилдов реле есть площадка для выбора) и используйте либо DS18B20, либо BMP180.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
