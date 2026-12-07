@@ -4315,6 +4315,7 @@ function ttDevs(){ return loadDevs().filter(d => d.tth && !shellyOf(d.ip)); }
 const ttSensKeys = ip => (devSens[ip] || []).filter(x => x.t === 'temp').map(x => x.n + '#Temperature');
 const ttCmd = (ip, c) => appGet(urlFor(ip, c));
 const ttPower = ip => appGet(urlFor(ip, 'Power')).then(r => setLive(ip, r)).catch(() => {});
+const ttFail = {};
 async function fetchTT(ip, full){
   try {
     const g = ttGen[ip] || 0, P = devTT[ip];
@@ -4330,7 +4331,13 @@ async function fetchTT(ip, full){
     if (test){ const x = await ttCmd(ip, 'Var9').catch(() => null); v9 = x ? String(x.Var9 || '') : ''; }
     devTT[ip] = {lo: n(1), hi: n(2), on: String(R.State || '').toUpperCase() === 'ON', ours: /%mem1%/i.test(R.Rules || ''), test, would: v9 === '1',
       level: /^(comfort|eco)$/.test(M[7]) ? M[7] : '', c: [n(3), n(4)], e: [n(5), n(6)], at: Date.now(), full: light ? P.full : Date.now()};
-  } catch(e){ devTT[ip] = {err: 1}; }
+  } catch(e){
+    /* an ESP8266 misses an answer now and then: keep the last good values, show the error only after 3 misses in a row */
+    const P = devTT[ip]; ttFail[ip] = (ttFail[ip] || 0) + 1;
+    if (P && !P.err && ttFail[ip] < 3) return P;
+    devTT[ip] = {err: 1}; return devTT[ip];
+  }
+  ttFail[ip] = 0;
   return devTT[ip];
 }
 async function ttInstall(ip, k, target){
