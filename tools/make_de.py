@@ -728,6 +728,13 @@ T = [
     ('<li>🌡️ 27.75: Schedules opened from the Heating screen go back to the Heating screen.</li>', '<li>🌡️ 27.75: Zeitpläne, die vom Heating-Bildschirm geöffnet werden, führen zurück zum Heating-Bildschirm.</li>'),
     ('>🌡️ Tasmota thermostat (testing)</a>', '>🌡️ Tasmota-Thermostat (im Test)</a>'),
     ('<li>🔒 27.76: each thermostat has its own lock: unlocking one leaves the others locked.</li>', '<li>🔒 27.76: Jedes Thermostat hat seine eigene Sperre: eines entsperren lässt die anderen gesperrt.</li>'),
+    ('🔧 Build it yourself: a Wemos D1 mini thermostat', '🔧 Selbst bauen: ein Wemos D1 mini Thermostat'),
+    ('<b>Parts:</b> a Wemos D1 mini (ESP8266), a relay shield and a DS18B20 shield, stacked or on a triple base. No soldering.', '<b>Teile:</b> ein Wemos D1 mini (ESP8266), ein Relais-Shield und ein DS18B20-Shield, gestapelt oder auf einer Triple Base. Ohne Löten.'),
+    ('<b>Flash Tasmota online:</b> in Chrome or Edge on a PC, open <a href="https://tasmota.github.io/install/" target="_blank" rel="noopener">tasmota.github.io/install</a>, plug in the D1 mini with USB and choose Install.', '<b>Tasmota online flashen:</b> in Chrome oder Edge am PC <a href="https://tasmota.github.io/install/" target="_blank" rel="noopener">tasmota.github.io/install</a> öffnen, den D1 mini per USB anstecken und Install wählen.'),
+    ('<b>Wi-Fi:</b> the installer asks for your Wi-Fi. Or connect to the tasmota-xxxx network and enter it at 192.168.4.1.', '<b>WLAN:</b> der Installer fragt nach deinem WLAN. Oder mit dem Netz tasmota-xxxx verbinden und es unter 192.168.4.1 eingeben.'),
+    ('<b>Pins:</b> on the Tasmota page open Console and paste this line (D1 = relay, D2 = DS18B20; check the print on your shields). It restarts and shows the temperature and ON/OFF.', '<b>Pins:</b> auf der Tasmota-Seite Console öffnen und diese Zeile einfügen (D1 = Relais, D2 = DS18B20; Aufdruck der Shields prüfen). Er startet neu und zeigt Temperatur und EIN/AUS.'),
+    ('<b>Check:</b> Information must show <i>HTTP API: Enabled</i>. The app needs it.', '<b>Prüfen:</b> Information muss <i>HTTP API: Enabled</i> zeigen. Die App braucht das.'),
+    ('<b>In the app:</b> Scan network › Edit of the D1 mini › Thermostat › Use as thermostat. Then tap Heating.', '<b>In der App:</b> Netzwerk scannen › Bearbeiten beim D1 mini › Thermostat › Als Thermostat nutzen. Dann auf Heizung tippen.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

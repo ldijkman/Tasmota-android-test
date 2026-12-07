@@ -1324,6 +1324,13 @@ T = [
     ('<li>🌡️ 27.75: Schedules opened from the Heating screen go back to the Heating screen.</li>', '<li>🌡️ 27.75: графиците, отворени от екрана Heating, се връщат към екрана Heating.</li>'),
     ('>🌡️ Tasmota thermostat (testing)</a>', '>🌡️ Термостат на Tasmota (тест)</a>'),
     ('<li>🔒 27.76: each thermostat has its own lock: unlocking one leaves the others locked.</li>', '<li>🔒 27.76: всеки термостат има собствено заключване: отключването на един оставя другите заключени.</li>'),
+    ('🔧 Build it yourself: a Wemos D1 mini thermostat', '🔧 Направи си сам: термостат с Wemos D1 mini'),
+    ('<b>Parts:</b> a Wemos D1 mini (ESP8266), a relay shield and a DS18B20 shield, stacked or on a triple base. No soldering.', '<b>Части:</b> Wemos D1 mini (ESP8266), шилд с реле и шилд DS18B20, наредени един върху друг или на triple base. Без запояване.'),
+    ('<b>Flash Tasmota online:</b> in Chrome or Edge on a PC, open <a href="https://tasmota.github.io/install/" target="_blank" rel="noopener">tasmota.github.io/install</a>, plug in the D1 mini with USB and choose Install.', '<b>Качете Tasmota онлайн:</b> в Chrome или Edge на компютър отворете <a href="https://tasmota.github.io/install/" target="_blank" rel="noopener">tasmota.github.io/install</a>, свържете D1 mini с USB и изберете Install.'),
+    ('<b>Wi-Fi:</b> the installer asks for your Wi-Fi. Or connect to the tasmota-xxxx network and enter it at 192.168.4.1.', '<b>Wi-Fi:</b> инсталаторът пита за вашия Wi-Fi. Или се свържете с мрежата tasmota-xxxx и го въведете на 192.168.4.1.'),
+    ('<b>Pins:</b> on the Tasmota page open Console and paste this line (D1 = relay, D2 = DS18B20; check the print on your shields). It restarts and shows the temperature and ON/OFF.', '<b>Пинове:</b> на страницата на Tasmota отворете Console и поставете този ред (D1 = реле, D2 = DS18B20; проверете надписа на шилдовете). Рестартира и показва температурата и ON/OFF.'),
+    ('<b>Check:</b> Information must show <i>HTTP API: Enabled</i>. The app needs it.', '<b>Проверка:</b> Information трябва да показва <i>HTTP API: Enabled</i>. Приложението се нуждае от това.'),
+    ('<b>In the app:</b> Scan network › Edit of the D1 mini › Thermostat › Use as thermostat. Then tap Heating.', '<b>В приложението:</b> Сканирай мрежата › Редактирай при D1 mini › Термостат › Използвай като термостат. После докоснете Отопление.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
