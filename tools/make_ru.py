@@ -1068,7 +1068,6 @@ T = [
  '</code>. Хранится в выключателе, и после перезапуска тоже.'),
 ('More than one DS18B20? Use the name from the main page, for example <code>',
  'Больше одного DS18B20? Используйте имя с главной страницы, например <code>'),
-('Not tested by me yet: my thermostats are Shellys. Tried it? Tell me in <a',
  'Сам я это ещё не проверял: мои термостаты — это Shelly. Попробовали? Расскажите в <a'),
 ('. More in the <a href="https://tasmota.github.io/docs/Rules/" target="_blank" rel="noopener">Tasmota Rules docs</a>.',
  '. Подробнее в <a href="https://tasmota.github.io/docs/Rules/" target="_blank" rel="noopener">документации Tasmota Rules</a>.'),
@@ -1285,6 +1284,7 @@ T = [
     ('<b>In the app:</b> Scan network › Edit of the D1 mini › Thermostat › Use as thermostat. Then tap Heating.', '<b>В приложении:</b> Сканировать сеть › Изменить у D1 mini › Термостат › Использовать как термостат. Затем нажмите Отопление.'),
     ('<b>Wi-Fi:</b> right after the install the same page shows <i>Configure Wi-Fi</i>: pick your network, type the password, then <i>Visit device</i>. (Fallback: connect to the tasmota-xxxx network and enter it at 192.168.4.1.)', '<b>Wi-Fi:</b> сразу после установки та же страница покажет <i>Configure Wi-Fi</i>: выберите сеть, введите пароль, затем <i>Visit device</i>. (Иначе: подключитесь к сети tasmota-xxxx и введите его на 192.168.4.1.)'),
     ('💡 No port or no connection? Try another USB cable (some only charge). Windows may need the CH340 driver. A D1 mini needs no button; an ESP32: hold BOOT while plugging in.', '💡 Нет порта или соединения? Попробуйте другой USB-кабель (некоторые только заряжают). Windows может понадобиться драйвер CH340. D1 mini не нужна кнопка; ESP32: держите BOOT при подключении.'),
+    ('Tested a little by me on a Wemos D1 mini: it works (my daily thermostats are still Shellys). Tried it? Tell me in <a', 'Немного протестировано мной на Wemos D1 mini: работает (мои повседневные термостаты пока Shelly). Попробовали? Расскажите в <a'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

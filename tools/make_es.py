@@ -733,7 +733,6 @@ T = [
 ('Another temperature: <code>', 'Otra temperatura: <code>'),
 ('</code>. Stored in the switch, also after a restart.', '</code>. Guardado en el interruptor, también tras reiniciar.'),
 ('More than one DS18B20? Use the name from the main page, for example <code>', '¿Más de un DS18B20? Usa el nombre de la página principal, por ejemplo <code>'),
-('Not tested by me yet: my thermostats are Shellys. Tried it? Tell me in <a', 'Aún no lo he probado: mis termostatos son Shelly. ¿Lo has probado? Cuéntamelo en <a'),
 ('. More in the <a href="https://tasmota.github.io/docs/Rules/" target="_blank" rel="noopener">Tasmota Rules docs</a>.', '. Más en la <a href="https://tasmota.github.io/docs/Rules/" target="_blank" rel="noopener">documentación de Tasmota Rules</a>.'),
 ('Waterproof probe on a cable. Configure Module: the data pin as <b>DS18x20</b>, with a 4.7 kΩ resistor from data to 3.3 V (a Sonoff TH has it built in).', 'Sonda estanca con cable. Configure Module: el pin de datos como <b>DS18x20</b>, con una resistencia de 4,7 kΩ de datos a 3,3 V (un Sonoff TH ya la lleva).'),
 ('Temperature and humidity. Configure Module: the data pin as <b>AM2301</b> (Tasmota’s name for the DHT22).', 'Temperatura y humedad. Configure Module: el pin de datos como <b>AM2301</b> (el nombre de Tasmota para el DHT22).'),
@@ -876,6 +875,7 @@ T = [
     ('<b>In the app:</b> Scan network › Edit of the D1 mini › Thermostat › Use as thermostat. Then tap Heating.', '<b>En la app:</b> Escanear red › Editar del D1 mini › Termostato › Usar como termostato. Luego toca Calefacción.'),
     ('<b>Wi-Fi:</b> right after the install the same page shows <i>Configure Wi-Fi</i>: pick your network, type the password, then <i>Visit device</i>. (Fallback: connect to the tasmota-xxxx network and enter it at 192.168.4.1.)', '<b>Wi-Fi:</b> justo después de instalar, la misma página muestra <i>Configure Wi-Fi</i>: elige tu red, escribe la contraseña y luego <i>Visit device</i>. (Si no: conéctate a la red tasmota-xxxx e introdúcelo en 192.168.4.1.)'),
     ('💡 No port or no connection? Try another USB cable (some only charge). Windows may need the CH340 driver. A D1 mini needs no button; an ESP32: hold BOOT while plugging in.', '💡 ¿Sin puerto o sin conexión? Prueba otro cable USB (algunos solo cargan). Windows puede necesitar el driver CH340. Un D1 mini no necesita botón; un ESP32: mantén BOOT pulsado al conectarlo.'),
+    ('Tested a little by me on a Wemos D1 mini: it works (my daily thermostats are still Shellys). Tried it? Tell me in <a', 'Probado un poco por mí en un Wemos D1 mini: funciona (mis termostatos de cada día siguen siendo Shelly). ¿Lo probaste? Cuéntamelo en <a'),
 ]
 
 

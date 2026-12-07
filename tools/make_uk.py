@@ -1066,7 +1066,6 @@ T = [
  '</code>. Зберігається в перемикачі, навіть після перезапуску.'),
 ('More than one DS18B20? Use the name from the main page, for example <code>',
  'Більше одного DS18B20? Візьміть назву з головної сторінки, наприклад <code>'),
-('Not tested by me yet: my thermostats are Shellys. Tried it? Tell me in <a',
  'Я ще не перевіряв: мої термостати — Shelly. Спробували? Напишіть у <a'),
 ('. More in the <a href="https://tasmota.github.io/docs/Rules/" target="_blank" rel="noopener">Tasmota Rules docs</a>.',
  '. Більше в <a href="https://tasmota.github.io/docs/Rules/" target="_blank" rel="noopener">документації Tasmota Rules</a>.'),
@@ -1247,6 +1246,7 @@ T = [
     ('<b>In the app:</b> Scan network › Edit of the D1 mini › Thermostat › Use as thermostat. Then tap Heating.', '<b>У застосунку:</b> Сканувати мережу › Редагувати в D1 mini › Термостат › Використовувати як термостат. Потім торкніться Опалення.'),
     ('<b>Wi-Fi:</b> right after the install the same page shows <i>Configure Wi-Fi</i>: pick your network, type the password, then <i>Visit device</i>. (Fallback: connect to the tasmota-xxxx network and enter it at 192.168.4.1.)', '<b>Wi-Fi:</b> одразу після встановлення та сама сторінка покаже <i>Configure Wi-Fi</i>: виберіть мережу, введіть пароль, потім <i>Visit device</i>. (Інакше: підключіться до мережі tasmota-xxxx і введіть його на 192.168.4.1.)'),
     ('💡 No port or no connection? Try another USB cable (some only charge). Windows may need the CH340 driver. A D1 mini needs no button; an ESP32: hold BOOT while plugging in.', '💡 Немає порту чи з’єднання? Спробуйте інший USB-кабель (деякі лише заряджають). Windows може потребувати драйвер CH340. D1 mini не потребує кнопки; ESP32: тримайте BOOT під час підключення.'),
+    ('Tested a little by me on a Wemos D1 mini: it works (my daily thermostats are still Shellys). Tried it? Tell me in <a', 'Трохи протестовано мною на Wemos D1 mini: працює (мої щоденні термостати досі Shelly). Спробували? Розкажіть у <a'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
