@@ -97,3 +97,5 @@ DONE (app, not yet released): no fallback to all rows; chips "Rows in the Sheet 
 - Every browser warns once (self-signed); Chrome still won't install it as an app. A trusted cert needs a domain + Let's Encrypt + router port forward.
 - Not for the internet: at home and over Tailscale the traffic is already private/encrypted. About 1 hour of work + testing on a real phone. A first version was written and thrown away (6 Dec 2026).
 
+
+- 💡 Philips Hue (wish, 7 Dec 2026): find the Hue Bridge on the network, press its button once for a key, then list lamps (`/api/<key>/lights`: count, names, models, on/off, brightness, colour, reachable), sensors and rooms; switch, dim and colour locally, no cloud.
