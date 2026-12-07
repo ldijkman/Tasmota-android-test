@@ -882,6 +882,8 @@ T = [
     ('<b>Plus:</b> instant updates, less Wi-Fi traffic, fewer polls for Shellys that choke on many connections.', '<b>Ventaja:</b> actualizaciones al instante, menos tráfico Wi-Fi, menos consultas para los Shelly que se ahogan con muchas conexiones.'),
     ('<b>Minus:</b> a switch talks to only <b>one</b> broker: if you already use Home Assistant or Mosquitto, it clashes. If the house server is off, the switches keep trying. The phone uses a bit more battery.', '<b>Desventaja:</b> un interruptor habla con <b>un solo</b> broker: si ya usas Home Assistant o Mosquitto, choca. Si el servidor de casa está apagado, los interruptores siguen intentándolo. El móvil gasta algo más de batería.'),
     ('Want this? Tell me in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.', '¿Lo quieres? Dímelo en <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.'),
+    ('<b>27.77</b> Tasmota thermostat: “not answering” only after 3 missed answers in a row (an ESP8266 misses one now and then).', '<b>27.77</b> Termostato Tasmota: “no responde” solo tras 3 respuestas perdidas seguidas (un ESP8266 pierde una de vez en cuando).'),
+    ('<h4>7 December <span>', '<h4>7 de diciembre <span>'),
 ]
 
 

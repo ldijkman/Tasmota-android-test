@@ -743,6 +743,8 @@ T = [
     ('<b>Plus:</b> instant updates, less Wi-Fi traffic, fewer polls for Shellys that choke on many connections.', '<b>Plus :</b> mises à jour immédiates, moins de trafic Wi-Fi, moins de requêtes pour les Shelly qui saturent avec beaucoup de connexions.'),
     ('<b>Minus:</b> a switch talks to only <b>one</b> broker: if you already use Home Assistant or Mosquitto, it clashes. If the house server is off, the switches keep trying. The phone uses a bit more battery.', '<b>Moins :</b> un interrupteur ne parle qu’à <b>un seul</b> broker : si vous utilisez déjà Home Assistant ou Mosquitto, ça entre en conflit. Si le serveur maison est éteint, les interrupteurs continuent d’essayer. Le téléphone consomme un peu plus de batterie.'),
     ('Want this? Tell me in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.', 'Ça vous intéresse ? Dites-le dans <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.'),
+    ('<b>27.77</b> Tasmota thermostat: “not answering” only after 3 missed answers in a row (an ESP8266 misses one now and then).', '<b>27.77</b> Thermostat Tasmota : « ne répond pas » seulement après 3 réponses manquées de suite (un ESP8266 en rate une de temps en temps).'),
+    ('<h4>7 December <span>', '<h4>7 décembre <span>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

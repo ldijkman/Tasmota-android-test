@@ -2433,7 +2433,7 @@ function parseSensors(sns){
   });
   return out.slice(0, 6);
 }
-const fmtSens = x => (x.t === 'hum' ? x.v + x.u : x.v + (x.u.startsWith('°') ? ' ' : ' ') + x.u).replace('.', '.');
+const fmtSens = x => (x.t === 'hum' ? x.v + x.u : x.v + ' ' + x.u);
 // Shelly heeft geen "vandaag"-teller: het totaal bij de eerste meting van de dag is de basis (per telefoon).
 // Herstart de Shelly (totaal kleiner), dan telt vandaag verder vanaf wat er al was.
 function shToday(h, totWh){

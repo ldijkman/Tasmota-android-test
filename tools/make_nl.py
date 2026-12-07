@@ -903,6 +903,8 @@ T = [
     ('<b>Plus:</b> instant updates, less Wi-Fi traffic, fewer polls for Shellys that choke on many connections.', '<b>Plus:</b> meteen bijgewerkt, minder wifi-verkeer, minder vragen voor Shellys die stikken in veel verbindingen.'),
     ('<b>Minus:</b> a switch talks to only <b>one</b> broker: if you already use Home Assistant or Mosquitto, it clashes. If the house server is off, the switches keep trying. The phone uses a bit more battery.', '<b>Min:</b> een schakelaar praat met maar <b>één</b> broker: gebruik je al Home Assistant of Mosquitto, dan botst het. Staat de huisserver uit, dan blijven de schakelaars proberen. De telefoon gebruikt iets meer batterij.'),
     ('Want this? Tell me in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.', 'Wil je dit? Vertel het in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.'),
+    ('<b>27.77</b> Tasmota thermostat: “not answering” only after 3 missed answers in a row (an ESP8266 misses one now and then).', '<b>27.77</b> Tasmota-thermostaat: “reageert niet” pas na 3 gemiste antwoorden op rij (een ESP8266 mist er af en toe een).'),
+    ('<h4>7 December <span>', '<h4>7 december <span>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

@@ -1252,6 +1252,8 @@ T = [
     ('<b>Plus:</b> instant updates, less Wi-Fi traffic, fewer polls for Shellys that choke on many connections.', '<b>Плюс:</b> миттєві оновлення, менше трафіку Wi-Fi, менше запитів до Shelly, які захлинаються від багатьох з’єднань.'),
     ('<b>Minus:</b> a switch talks to only <b>one</b> broker: if you already use Home Assistant or Mosquitto, it clashes. If the house server is off, the switches keep trying. The phone uses a bit more battery.', '<b>Мінус:</b> вимикач працює лише з <b>одним</b> брокером: якщо ви вже використовуєте Home Assistant чи Mosquitto, буде конфлікт. Якщо домашній сервер вимкнено, вимикачі продовжують пробувати. Телефон витрачає трохи більше батареї.'),
     ('Want this? Tell me in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.', 'Хочете таке? Напишіть у <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.'),
+    ('<b>27.77</b> Tasmota thermostat: “not answering” only after 3 missed answers in a row (an ESP8266 misses one now and then).', '<b>27.77</b> Термостат Tasmota: «не відповідає» лише після 3 пропущених відповідей поспіль (ESP8266 іноді пропускає одну).'),
+    ('<h4>7 December <span>', '<h4>7 грудня <span>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
