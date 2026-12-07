@@ -17,7 +17,7 @@ Read this first in every new chat. It is the handover from earlier chats with Cl
 - **Ask before changing the website or the app.** An explicit request ("add…", "change…") counts as the go-ahead.
 - **Ask before every app release.** He answers "Yes".
 - **Short answers.** He dislikes long text. English only (he prefers it, also for all software).
-- **Blur private data in published screenshots**: IP addresses, Wi-Fi names, MACs, hostnames, email addresses, the middle of Google form and sheet links, and "storage used" bars.
+- **Replace private data in published screenshots with made-up but realistic values** (no blur; Lubèrth dislikes blur, 7 Dec 2026): paint over the text in the same font and colour. IP addresses → the demo subnet `10.10.100.x`, Wi-Fi names → e.g. `HomeNet`, MACs → e.g. `A8:42:E3:1F:5C:07`, hostnames → e.g. `shelly1g3-a1b2c3`, email addresses → e.g. `name@example.com`, the middle of Google form and sheet links → random letters of the same length, "storage used" bars → hide. Never use someone else's real data.
 - **Never commit secrets.** The signing key and password were shredded; never bring them back.
 - No GitHub traffic stats. No YouTube embeds: videos play from the website itself.
 - Don't draw other companies' logos. The Facebook and YouTube icons in the menus are the official ones Lubèrth supplied (`site/img/facebook.png`, `youtube.png`); the Telegram item uses our own group photo (`telegram-group.png`: amber lamp + Telegram badge, no text so it reads at 20 px).
