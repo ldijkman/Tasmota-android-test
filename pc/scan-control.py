@@ -28,7 +28,7 @@ import struct, urllib.parse, zlib
 import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.9'
+VERSION = '1.10'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -265,14 +265,16 @@ def _next_auth(host, method, url, pw):
 def http(url, body=None, connect=4.0, read=6.0, _auth=None, _retry=True):
     """Returns (status, text). Errors are raised, like the Android app reports them.
     A Shelly with a device password asks to log in (401): the password goes along (again)."""
+    put = url.startswith('put:')   # "put:http://..." = HTTP PUT (Philips Hue)
+    if put: url = url[4:]
     data = None if body is None else body.encode('utf-8')
-    method = 'GET' if data is None else 'POST'
+    method = 'GET' if data is None else ('PUT' if put else 'POST')
     host = urllib.parse.urlsplit(url).hostname or ''
     pw = AUTH.get(host) or AUTH.get('*')
     if _auth is None and pw: _auth = _next_auth(host, method, url, pw)
     hdr = {'User-Agent': UA, **({'Content-Type': 'application/json'} if data else {})}
     if _auth: hdr['Authorization'] = _auth
-    req = urllib.request.Request(url, data=data, headers=hdr)
+    req = urllib.request.Request(url, data=data, headers=hdr, method=method)
     try:
         with urllib.request.urlopen(req, timeout=max(connect, read)) as r:
             return r.status, r.read().decode('utf-8', 'replace')
@@ -282,12 +284,12 @@ def http(url, body=None, connect=4.0, read=6.0, _auth=None, _retry=True):
         if e.code == 401 and pw and ch and _retry:
             with CHAL_LOCK: CHAL[host] = [ch, 1]
             a = auth_header(ch, method, url, pw, ncnum=1)
-            if a: return http(url, body, connect, read, a, _retry=False)
+            if a: return http(('put:' if put else '') + url, body, connect, read, a, _retry=False)
         return e.code, txt
 
 
 def do_get(url, body=None):
-    if not allowed(url): return {'ok': False, 'body': 'Blocked: only addresses in your own network (or https)'}
+    if not allowed(url[4:] if url.startswith('put:') else url): return {'ok': False, 'body': 'Blocked: only addresses in your own network (or https)'}
     try:
         web = url.lower().startswith('https://')
         code, txt = http(url, body, *( (10, 30) if web else (4, 15 if body is not None else 6) ))

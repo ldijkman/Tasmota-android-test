@@ -59,7 +59,7 @@ final class Auth {
     }
 
     static String hostOf(String url) {
-        try { return new URL(url).getHost(); } catch (Exception e) { return ""; }
+        try { return new URL(url.startsWith("put:") ? url.substring(4) : url).getHost(); } catch (Exception e) { return ""; }
     }
 
     // the last login question per switch: the next request sends the password straight away
@@ -73,19 +73,21 @@ final class Auth {
 
     /** GET (body == null) or POST with JSON. Returns {status code, text}. Logs in when the switch asks for it. */
     static String[] request(String url, String body, int connectMs, int readMs, String pw) throws Exception {
-        String host = hostOf(url), method = body == null ? "GET" : "POST";
+        boolean put = url.startsWith("put:");   // "put:http://…" = HTTP PUT (Philips Hue)
+        if (put) url = url.substring(4);
+        String host = hostOf(url), method = body == null ? "GET" : (put ? "PUT" : "POST");
         boolean hasPw = pw != null && !pw.isEmpty();
         String known = hasPw ? challengeOf(host) : null;
         String[] first = new String[3];
-        String[] r = once(url, body, connectMs, readMs, known == null ? null : authHeader(known, method, url, pw, nextNc(host)), first);
+        String[] r = once(url, body, method, connectMs, readMs, known == null ? null : authHeader(known, method, url, pw, nextNc(host)), first);
         if (!"401".equals(r[0]) || !hasPw || first[2] == null) return r;
         remember(host, first[2]);   // new (or expired) login question: answer it once
         String hdr = authHeader(first[2], method, url, pw, nextNc(host));
         if (hdr == null) return r;
-        return once(url, body, connectMs, readMs, hdr, null);
+        return once(url, body, method, connectMs, readMs, hdr, null);
     }
 
-    private static String[] once(String url, String body, int connectMs, int readMs, String auth, String[] out) throws Exception {
+    private static String[] once(String url, String body, String method, int connectMs, int readMs, String auth, String[] out) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         try {
             c.setConnectTimeout(connectMs);
@@ -94,7 +96,7 @@ final class Auth {
             c.setRequestProperty("User-Agent", "TasmotaScanControl/" + BuildConfig.VERSION_NAME + " (Android)");
             if (auth != null) c.setRequestProperty("Authorization", auth);
             if (body != null) {
-                c.setRequestMethod("POST");
+                c.setRequestMethod(method);
                 c.setDoOutput(true);
                 c.setRequestProperty("Content-Type", "application/json");
                 byte[] b = body.getBytes("UTF-8");

@@ -1158,6 +1158,9 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   <button role="menuitem" onclick="openSheet('addshelly')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
     Add new Shelly <span style="opacity:.6;font-weight:400;font-size:.8em">Gen1–Gen4</span></button>
+  <button role="menuitem" onclick="openSheet('hue')">
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
+    Philips Hue <span style="opacity:.6;font-weight:400;font-size:.8em">test</span></button>
   <button role="menuitem" id="mHouse" onclick="openSheet('house')" hidden>
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg>
     House server on this phone</button>
@@ -6019,6 +6022,85 @@ async function adnTest(ip){
   catch(e){ adnShowSw(''); }
   refreshAllDevs();
 }
+/* ---------- Philips Hue (test, 7 Dec 2026; not tested on a real Bridge yet) ----------
+   Local API v1 of the Hue Bridge: GET /api/config (no key), POST /api {devicetype} after pressing the
+   round button = key, GET /api/<key>/lights, PUT /api/<key>/lights/<id>/state ("put:" prefix in Tasmota.post). */
+let HUE = {}; try { HUE = JSON.parse(localStorage.getItem('tas_hue') || '{}') || {}; } catch(e){}
+let hueLights = null, hueMsg = '', hueBusy = false;
+const hueSave = () => { try { localStorage.setItem('tas_hue', JSON.stringify(HUE)); } catch(e){} };
+const hueUrl = p => `http://${HUE.ip}/api${p}`;
+const hueErr = r => Array.isArray(r) && r[0] && r[0].error ? (r[0].error.description || 'error') : '';
+async function hueFind(){
+  if (hueBusy) return; hueBusy = true; hueMsg = 'Searching your network for a Hue Bridge…'; hueRender();
+  let w = {}; try { w = JSON.parse(window.Tasmota.wifiInfo()); } catch(e){}
+  const ip = w.ip || '', pre = ip.slice(0, ip.lastIndexOf('.') + 1); let found = '';
+  if (!pre){ hueBusy = false; hueMsg = 'No Wi-Fi address: type the Bridge address yourself.'; return hueRender(); }
+  const probe = async n => { if (found) return; try { const r = await appCall('get', [`http://${pre}${n}/api/config`], 7000);
+    if (r && r.bridgeid && !found) found = pre + n; } catch(e){} };
+  for (let n = 1; n < 255 && !found; n += 32){ const b = []; for (let i = n; i < n + 32 && i < 255; i++) b.push(probe(i)); await Promise.all(b); }
+  hueBusy = false;
+  if (found){ HUE = {ip: found}; hueSave(); hueMsg = ''; } else hueMsg = 'No Hue Bridge found. Is it on the same Wi-Fi network? You can also type its address.';
+  hueRender();
+}
+function hueSetIp(){
+  const v = (document.getElementById('hueIp') || {}).value || '';
+  if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(v.trim())){ hueMsg = 'That is not an address like 192.168.1.20.'; return hueRender(); }
+  HUE = {ip: v.trim()}; hueSave(); hueMsg = ''; hueRender();
+}
+async function huePair(){
+  try {
+    const r = await appCall('post', [hueUrl(''), JSON.stringify({devicetype: 'scan_control#phone'})], 12000);
+    const k = Array.isArray(r) && r[0] && r[0].success && r[0].success.username;
+    if (k){ HUE.key = k; hueSave(); hueMsg = ''; hueLights = null; }
+    else hueMsg = /link button/i.test(hueErr(r)) ? 'Press the round button on the Bridge first, then tap Pair within 30 seconds.' : 'Bridge says: ' + esc(hueErr(r) || 'no answer');
+  } catch(e){ hueMsg = 'The Bridge is not answering.'; }
+  hueRender();
+}
+async function hueLoad(){
+  try {
+    const r = await appCall('get', [hueUrl(`/${HUE.key}/lights`)], 9000);
+    if (hueErr(r)){ if (/unauthorized/i.test(hueErr(r))){ delete HUE.key; hueSave(); hueMsg = 'The Bridge forgot this phone: pair again.'; } else hueMsg = esc(hueErr(r)); hueLights = {}; }
+    else { hueLights = r || {}; hueMsg = ''; }
+  } catch(e){ hueLights = {}; hueMsg = 'The Bridge is not answering.'; }
+  hueRender(true);
+}
+let hueT = {};
+function hueSet(id, st, now){
+  const L = hueLights && hueLights[id]; if (L) Object.assign(L.state, st);
+  clearTimeout(hueT[id]);
+  hueT[id] = setTimeout(() => appCall('post', ['put:' + hueUrl(`/${HUE.key}/lights/${id}/state`), JSON.stringify(st)], 9000)
+    .then(r => { if (hueErr(r)){ hueMsg = esc(hueErr(r)); hueRender(true); } }).catch(() => { hueMsg = 'The Bridge is not answering.'; hueRender(true); }), now ? 0 : 250);
+  if (now) hueRender(true);
+}
+function hueForget(){ HUE = {}; hueSave(); hueLights = null; hueMsg = ''; hueRender(); }
+function hueRender(noLoad){
+  const B = document.getElementById('hueBox'); if (!B) return;
+  const msg = hueMsg ? `<p class="${hueBusy ? 'hint' : 'adn-err'}">${hueMsg}</p>` : '';
+  const test = '<p class="hint" style="margin-top:0">🧪 New and not tested on a real Hue Bridge yet. Tried it? Tell us on GitHub.</p>';
+  if (!HUE.ip){
+    B.innerHTML = `${test}<p>Find the Hue Bridge on your Wi-Fi, or type its address.</p>
+      <button type="button" class="b-on" onclick="hueFind()" ${hueBusy ? 'disabled' : ''}>${hueBusy ? 'Searching…' : 'Find Hue Bridge'}</button>
+      <div class="hs-pin" style="margin-top:12px"><label for="hueIp">Bridge address</label><input id="hueIp" inputmode="decimal" placeholder="192.168.1.20">
+      <button type="button" class="b-tog" onclick="hueSetIp()">Use</button></div>${msg}`;
+    return;
+  }
+  if (!HUE.key){
+    B.innerHTML = `${test}<p>Bridge at <code>${esc(HUE.ip)}</code>.</p><p><b>1.</b> Press the round button on top of the Bridge.<br><b>2.</b> Within 30 seconds tap Pair.</p>
+      <button type="button" class="b-on" onclick="huePair()">Pair</button> <button type="button" class="b-tog" onclick="hueForget()">Other Bridge</button>${msg}`;
+    return;
+  }
+  if (!hueLights){ B.innerHTML = `${test}<p class="hint">Loading lamps…</p>`; if (!noLoad) hueLoad(); return; }
+  const ids = Object.keys(hueLights);
+  const rows = ids.map(id => { const L = hueLights[id], st = L.state || {}, off = st.reachable === false;
+    return `<div class="hue-l" style="border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;${off ? 'opacity:.55' : ''}">
+      <label class="lt-tog" style="margin:0"><span>${esc(L.name || 'Lamp ' + id)}<small>${esc(L.productname || L.type || '')}${off ? ' · not reachable' : ''}</small></span>
+      <input type="checkbox" ${st.on ? 'checked' : ''} onchange="hueSet('${esc(id)}', {on: this.checked}, true)"></label>
+      ${st.bri != null ? `<input type="range" min="1" max="254" value="${+st.bri}" aria-label="Brightness" style="width:100%;accent-color:#f0a630" oninput="hueSet('${esc(id)}', {on: true, bri: +this.value})">` : ''}
+      ${st.hue != null ? `<input type="range" min="0" max="65535" value="${+st.hue}" aria-label="Colour" style="width:100%;height:14px;border-radius:7px;-webkit-appearance:none;appearance:none;background:linear-gradient(90deg,red,yellow,lime,cyan,blue,magenta,red)" oninput="hueSet('${esc(id)}', {on: true, hue: +this.value, sat: 254})">` : ''}
+    </div>`; }).join('');
+  B.innerHTML = `${test}<p class="hint">Bridge <code>${esc(HUE.ip)}</code> · ${ids.length} lamp${ids.length === 1 ? '' : 's'}</p>${rows || '<p>No lamps on this Bridge yet.</p>'}${msg}
+    <button type="button" class="b-tog" onclick="hueLights=null;hueRender()">Refresh</button> <button type="button" class="b-tog" onclick="hueForget()">Forget Bridge</button>`;
+}
 function openSheet(which){
   toggleMenu(false);
   const box = document.getElementById('sheetBox'), body = document.getElementById('sheetBody');
@@ -6038,6 +6120,10 @@ function openSheet(which){
         Donate with PayPal</button>
       <div class="hint" style="margin-top:12px">paypal.me/ldijkman</div>
     </div>`;
+  } else if (which === 'hue'){
+    document.getElementById('sheetTitle').textContent = 'Philips Hue (test)';
+    body.innerHTML = '<div id="hueBox"></div>';
+    hueRender();
   } else if (which === 'house'){
     document.getElementById('sheetTitle').textContent = 'House server on this phone';
     body.innerHTML = '<div id="hsBox"></div>';

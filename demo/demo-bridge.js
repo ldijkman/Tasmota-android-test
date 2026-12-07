@@ -400,10 +400,25 @@
     }
     return out.join('\n');
   }
+  // a pretend Philips Hue Bridge (local API v1) at .50: /api/config, pairing, lights
+  const HUEIP = SUBNET + '50', hueL = {
+    '1': {name: 'Sofa lamp', type: 'Extended color light', productname: 'Hue color lamp', state: {on: true, bri: 180, hue: 8000, sat: 200, reachable: true}},
+    '2': {name: 'Hallway', type: 'Dimmable light', productname: 'Hue white lamp', state: {on: false, bri: 120, reachable: true}},
+    '3': {name: 'TV light strip', type: 'Extended color light', productname: 'Hue lightstrip plus', state: {on: true, bri: 90, hue: 46000, sat: 254, reachable: true}}};
+  function hueApi(method, u, body) {
+    const p = u.pathname.replace(/\/+$/, '');
+    if (p === '/api/config') return {name: 'Hue Bridge (demo)', bridgeid: '001788FFFE000DEMO', modelid: 'BSB002', apiversion: '1.66.0'};
+    if (p === '/api' && method === 'POST') return [{success: {username: 'demo-key'}}];
+    let m = p.match(/^\/api\/demo-key\/lights$/); if (m) return hueL;
+    m = p.match(/^\/api\/demo-key\/lights\/(\d+)\/state$/);
+    if (m && hueL[m[1]]) { const b = JSON.parse(body || '{}'); Object.assign(hueL[m[1]].state, b); return Object.keys(b).map(k => ({success: {[`/lights/${m[1]}/state/${k}`]: b[k]}})); }
+    return [{error: {type: 1, description: 'unauthorized user'}}];
+  }
   window.Tasmota = {
     get(url, id) {
       let u; try { u = new URL(url, 'http://' + SUBNET + '114/'); } catch (e) { return reply(id, false, 'java.net.MalformedURLException'); }
       if (u.hostname === 'docs.google.com') return reply(id, true, demoCsv(), 600);   // the demo's 'Google Sheet'
+      if (u.hostname === HUEIP) return reply(id, true, JSON.stringify(hueApi('GET', u)));
       const sh = shellies[u.hostname];
       if (sh) { const r = shellyApi(sh, u); return r && r.__err ? reply(id, false, r.__err) : reply(id, true, r && r.__raw != null ? r.__raw : JSON.stringify(r)); }
       const d = devices[u.hostname];
@@ -419,7 +434,9 @@
       return h;
     },
     post(url, body, id) {   // Shelly RPC with a JSON body (the app uploads the thermostat script this way)
+      const put = url.startsWith('put:'); if (put) url = url.slice(4);   // "put:" = HTTP PUT (Philips Hue)
       let u; try { u = new URL(url); } catch (e) { return reply(id, false, 'java.net.MalformedURLException'); }
+      if (u.hostname === HUEIP) return reply(id, true, JSON.stringify(hueApi(put ? 'PUT' : 'POST', u, body)));
       const sh = shellies[u.hostname];
       if (!sh) return reply(id, false, `java.net.SocketTimeoutException: failed to connect to /${u.hostname}`, 1500);
       let b = {}; try { b = JSON.parse(body || '{}'); } catch (e) {}
