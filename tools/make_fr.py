@@ -757,6 +757,7 @@ T = [
     ('On the phone: slide the brightness and the colour', 'Sur le téléphone : glissez la luminosité et la couleur'),
     ('<b>27.79</b> 💡 Philips Hue lamps as cards on the main screen, under “Philips Hue · test”: each card is labelled <i>Philips Hue · test</i>, with on/off, brightness and colour. Not tested on a real Bridge yet.', '<b>27.79</b> 💡 Les lampes Philips Hue en cartes sur l’écran principal, sous « Philips Hue · test » : chaque carte porte l’étiquette <i>Philips Hue · test</i>, avec marche/arrêt, luminosité et couleur. Pas encore testé sur un vrai Bridge.'),
     ('<h4>8 December <span>', '<h4>8 décembre <span>'),
+    ('App 27.79: Hue lamps as labelled cards on the main screen', 'App 27.79 : les lampes Hue en cartes étiquetées sur l’écran principal'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

@@ -758,6 +758,7 @@ T = [
     ('<a href="#philips-hue">💡 Philips Hue (test)</a>', '<a href="#philips-hue">💡 Philips Hue (Test)</a>'),
     ('<b>27.79</b> 💡 Philips Hue lamps as cards on the main screen, under “Philips Hue · test”: each card is labelled <i>Philips Hue · test</i>, with on/off, brightness and colour. Not tested on a real Bridge yet.', '<b>27.79</b> 💡 Philips-Hue-Lampen als Karten auf dem Hauptbildschirm, unter „Philips Hue · test“: jede Karte trägt das Label <i>Philips Hue · test</i>, mit Ein/Aus, Helligkeit und Farbe. Noch nicht mit einer echten Bridge getestet.'),
     ('<h4>8 December <span>', '<h4>8. Dezember <span>'),
+    ('App 27.79: Hue lamps as labelled cards on the main screen', 'App 27.79: Hue-Lampen als beschriftete Karten auf dem Hauptbildschirm'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

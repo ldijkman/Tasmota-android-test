@@ -1268,6 +1268,7 @@ T = [
     ('<a href="#philips-hue">💡 Philips Hue (test)</a>', '<a href="#philips-hue">💡 Philips Hue (тест)</a>'),
     ('<b>27.79</b> 💡 Philips Hue lamps as cards on the main screen, under “Philips Hue · test”: each card is labelled <i>Philips Hue · test</i>, with on/off, brightness and colour. Not tested on a real Bridge yet.', '<b>27.79</b> 💡 Лампи Philips Hue як картки на головному екрані, під «Philips Hue · test»: кожна картка має мітку <i>Philips Hue · test</i>, з увімк./вимк., яскравістю й кольором. Ще не перевірено на справжньому Bridge.'),
     ('<h4>8 December <span>', '<h4>8 грудня <span>'),
+    ('App 27.79: Hue lamps as labelled cards on the main screen', 'Застосунок 27.79: лампи Hue як картки з міткою на головному екрані'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
