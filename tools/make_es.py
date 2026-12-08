@@ -928,6 +928,7 @@ T = [
     ('Rudolph, help! 🦌', '¡Rodolfo, ayuda! 🦌'),
     ('No cloud needed, ho ho ho! ☁️', 'Sin nube, ¡jo jo jo! ☁️'),
     ('I’m late for Christmas! ⏰', '¡Llego tarde a Navidad! ⏰'),
+    ('Other sensors: see the list of sensors Tasmota supports ›', 'Otros sensores: mira la lista de sensores que admite Tasmota ›'),
 ]
 
 

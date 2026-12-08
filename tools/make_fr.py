@@ -787,6 +787,7 @@ T = [
     ('Rudolph, help! 🦌', 'Rudolph, au secours ! 🦌'),
     ('No cloud needed, ho ho ho! ☁️', 'Pas besoin de cloud, oh oh oh ! ☁️'),
     ('I’m late for Christmas! ⏰', 'Je suis en retard pour Noël ! ⏰'),
+    ('Other sensors: see the list of sensors Tasmota supports ›', 'Autres capteurs : voir la liste des capteurs pris en charge par Tasmota ›'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

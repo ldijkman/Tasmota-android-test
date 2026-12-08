@@ -947,6 +947,7 @@ T = [
     ('Rudolph, help! 🦌', 'Rudolf, help! 🦌'),
     ('No cloud needed, ho ho ho! ☁️', 'Geen cloud nodig, ho ho ho! ☁️'),
     ('I’m late for Christmas! ⏰', 'Ik ben te laat voor kerst! ⏰'),
+    ('Other sensors: see the list of sensors Tasmota supports ›', 'Andere sensoren: zie de lijst met sensoren die Tasmota ondersteunt ›'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

@@ -927,6 +927,7 @@ T = [
     ('Rudolph, help! 🦌', 'Rudolf, pomocy! 🦌'),
     ('No cloud needed, ho ho ho! ☁️', 'Chmura niepotrzebna, ho ho ho! ☁️'),
     ('I’m late for Christmas! ⏰', 'Spóźnię się na Święta! ⏰'),
+    ('Other sensors: see the list of sensors Tasmota supports ›', 'Inne czujniki: zobacz listę czujników obsługiwanych przez Tasmotę ›'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
