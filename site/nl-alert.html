@@ -8,8 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#151515,#f2f2f2);--mut:light-dark(#555,#b5b5b5);--or:#e8501a;--or2:light-dark(#fff1ea,#2a1a12);--line:light-dark(#e6e6e6,#2c2c2c)}
+:root{color-scheme:dark;--bg:#0e1525;--ink:#e8e4da;--mut:#a3abbd;--or:#e8501a;--or2:#141e33;--line:#243150}
 *{box-sizing:border-box;min-width:0}
+a{color:#f0a630}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
@@ -32,7 +33,7 @@ html{scroll-padding-top:72px;scroll-behavior:smooth}
 .open .burger span{background:transparent}
 .open .burger span::before{transform:translateY(6px) rotate(45deg)}
 .open .burger span::after{transform:translateY(-6px) rotate(-45deg)}
-.menu{position:fixed;top:65px;left:0;right:0;z-index:9;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 12px 24px rgba(0,0,0,.12);padding:8px max(5vw,16px) 16px;display:none}
+.menu{position:fixed;top:65px;left:0;right:0;z-index:9;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 12px 24px rgba(0,0,0,.45);padding:8px max(5vw,16px) 16px;display:none}
 .open .menu{display:block}
 .menu a{display:flex;align-items:center;min-height:48px;padding:0 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;font-size:17px}
 .menu a:hover{background:var(--or2)}
