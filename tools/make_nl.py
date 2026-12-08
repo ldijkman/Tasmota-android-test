@@ -928,6 +928,8 @@ T = [
     ('>🚨 Turn off NL-Alert</a></li>', '>🚨 NL-Alert uitzetten</a></li>'),
     ('>♻️ Factory reset old phone</a></li>', '>♻️ Oude telefoon resetten</a></li>'),
     ('“Go to sleep, Lubèrth” 😴 (8 December 2026)', '“Ga slapen, Lubèrth” 😴 (8 december 2026)'),
+    ('🧬 Claude cloned: another account added, on another email address', '🧬 Claude gekloond: nog een account erbij, op een ander e-mailadres'),
+    ('Since 8 December 2026: 2 Claude accounts, € 25 a month each, so double cost per day', 'Sinds 8 december 2026: 2 Claude-accounts, € 25 per maand elk, dus dubbele kosten per dag'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

@@ -1364,6 +1364,8 @@ T = [
     ('>🚨 Turn off NL-Alert</a></li>', '>🚨 Изключване на NL-Alert</a></li>'),
     ('>♻️ Factory reset old phone</a></li>', '>♻️ Нулиране на стар телефон</a></li>'),
     ('“Go to sleep, Lubèrth” 😴 (8 December 2026)', '„Лягай да спиш, Lubèrth“ 😴 (8 декември 2026)'),
+    ('🧬 Claude cloned: another account added, on another email address', '🧬 Claude клониран: добавен още един акаунт, с друг имейл адрес'),
+    ('Since 8 December 2026: 2 Claude accounts, € 25 a month each, so double cost per day', 'От 8 декември 2026: 2 акаунта в Claude, по 25 € на месец, значи двойна цена на ден'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

@@ -768,6 +768,8 @@ T = [
     ('>🚨 Turn off NL-Alert</a></li>', '>🚨 Désactiver NL-Alert</a></li>'),
     ('>♻️ Factory reset old phone</a></li>', '>♻️ Réinitialiser un vieux téléphone</a></li>'),
     ('“Go to sleep, Lubèrth” 😴 (8 December 2026)', '« Va dormir, Lubèrth » 😴 (8 décembre 2026)'),
+    ('🧬 Claude cloned: another account added, on another email address', '🧬 Claude cloné : un autre compte ajouté, avec une autre adresse e-mail'),
+    ('Since 8 December 2026: 2 Claude accounts, € 25 a month each, so double cost per day', 'Depuis le 8 décembre 2026 : 2 comptes Claude, 25 € par mois chacun, donc coût double par jour'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

@@ -909,6 +909,8 @@ T = [
     ('>🚨 Turn off NL-Alert</a></li>', '>🚨 Desactivar NL-Alert</a></li>'),
     ('>♻️ Factory reset old phone</a></li>', '>♻️ Restablecer un móvil viejo</a></li>'),
     ('“Go to sleep, Lubèrth” 😴 (8 December 2026)', '“Vete a dormir, Lubèrth” 😴 (8 de diciembre de 2026)'),
+    ('🧬 Claude cloned: another account added, on another email address', '🧬 Claude clonado: otra cuenta añadida, con otro correo electrónico'),
+    ('Since 8 December 2026: 2 Claude accounts, € 25 a month each, so double cost per day', 'Desde el 8 de diciembre de 2026: 2 cuentas de Claude, 25 € al mes cada una, así que coste doble por día'),
 ]
 
 
