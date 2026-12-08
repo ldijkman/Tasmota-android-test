@@ -4335,7 +4335,8 @@ function thBeep(){
 const thSilent = ip => { const u = thSil[ip]; return u === -1 || (u && u > Date.now()); };
 setInterval(() => {
   let any = false, changed = false;
-  Object.keys(devThermo).forEach(ip => { const T = devThermo[ip], a = !!(thermoOf(ip) && thAlarm(T));
+  const ttA = Object.keys(devTT).map(ip => [ip, !!(ttOf(ip) && thAlarm(devTT[ip]))]);
+  Object.keys(devThermo).map(ip => [ip, !!(thermoOf(ip) && thAlarm(devThermo[ip]))]).concat(ttA).forEach(([ip, a]) => {
     if (!a && thSil[ip]){ delete thSil[ip]; changed = true; }          // waarschuwing weg: stilte vergeten
     if (a && !thSilent(ip)) any = true; });
   if (changed) thSilSave();
@@ -4358,8 +4359,11 @@ function thNavShow(){ const b = document.getElementById('fnTh'); if (b) b.hidden
 // ---- Tasmota thermostat with Rules (every normal Tasmota, ESP8266 and ESP32; no own build needed) ----
 // The app puts Rule1 in the Tasmota: on below Mem1, off above Mem2, heating off when the sensor is quiet for 3 min.
 // The same rule as on the website (#tasmota-thermostat). d.tth = the sensor, e.g. 'DS18B20#Temperature'.
-const TT_RULE = (k, test) => { const on = test ? 'Var9 1' : 'Power1 1', off = test ? 'Var9 0' : 'Power1 0';   // test: only Var9 changes, the relay stays as it is
-  return `ON Tele-${k}<%mem1% DO ${on} ENDON ON Tele-${k}>%mem2% DO ${off} ENDON ON Tele-${k} DO RuleTimer1 180 ENDON ON System#Boot DO RuleTimer1 180 ENDON ON Rules#Timer=1 DO ${off} ENDON`; };
+const TT_RULE = (k, test, cool) => { const on = test ? 'Var9 1' : 'Power1 1', off = test ? 'Var9 0' : 'Power1 0';   // test: only Var9 changes, the relay stays as it is
+  // heating: on below Mem1, off above Mem2; cooling (airco): on above Mem2, off below Mem1
+  const a = cool ? `ON Tele-${k}>%mem2% DO ${on} ENDON ON Tele-${k}<%mem1% DO ${off} ENDON` : `ON Tele-${k}<%mem1% DO ${on} ENDON ON Tele-${k}>%mem2% DO ${off} ENDON`;
+  return `${a} ON Tele-${k} DO RuleTimer1 180 ENDON ON System#Boot DO RuleTimer1 180 ENDON ON Rules#Timer=1 DO ${off} ENDON`; };
+const ttIsCool = r => />%mem2% DO (Power1 1|Var9 1)/i.test(r || '');
 const devTT = {}, ttT = {}, ttGen = {};   // ttGen: counts taps, so an older reading never overwrites a newer tap
 // Comfort / Eco: Mem3/Mem4 = Comfort on below / off above, Mem5/Mem6 = Eco, Mem7 = level. Event c / Event e copies them to Mem1/Mem2.
 // Timers start a rule (Action 3): odd timer = Comfort, even = Eco (the app's schedule n = Timer 2n-1 on, 2n off).
@@ -4388,12 +4392,12 @@ async function fetchTT(ip, full){
     const M = {};   // one after the other: a small ESP8266 answers one request at a time
     for (const i of (light ? [1, 2, 7] : [1, 2, 3, 4, 5, 6, 7])){ const x = await ttCmd(ip, 'Mem' + i); M[i] = x ? String(x['Mem' + i] || '') : ''; }
     if (light){ M[3] = String(P.c[0]); M[4] = String(P.c[1]); M[5] = String(P.e[0]); M[6] = String(P.e[1]); }
-    const r = light ? {Rule1: {State: P.on ? 'ON' : 'OFF', Rules: P.test ? '%mem1% DO Var9 1' : '%mem1%'}} : await ttCmd(ip, 'Rule1');
+    const r = light ? {Rule1: {State: P.on ? 'ON' : 'OFF', Rules: TT_RULE('x', P.test, P.kind === 'cool')}} : await ttCmd(ip, 'Rule1');
     if (ttT[ip] || (ttGen[ip] || 0) !== g) return devTT[ip];   // a newer tap came in while reading: keep what the user set
     const R = (r && r.Rule1) || {}, n = k => parseFloat(M[k]), test = /DO Var9 1/i.test(R.Rules || '');
     let v9 = '';
     if (test){ const x = await ttCmd(ip, 'Var9').catch(() => null); v9 = x ? String(x.Var9 || '') : ''; }
-    devTT[ip] = {lo: n(1), hi: n(2), on: String(R.State || '').toUpperCase() === 'ON', ours: /%mem1%/i.test(R.Rules || ''), test, would: v9 === '1',
+    devTT[ip] = {lo: n(1), hi: n(2), on: String(R.State || '').toUpperCase() === 'ON', ours: /%mem1%/i.test(R.Rules || ''), test, would: v9 === '1', kind: ttIsCool(R.Rules) ? 'cool' : 'heat',
       level: /^(comfort|eco)$/.test(M[7]) ? M[7] : '', c: [n(3), n(4)], e: [n(5), n(6)], at: Date.now(), full: light ? P.full : Date.now()};
   } catch(e){
     /* an ESP8266 misses an answer now and then: keep the last good values, show the error only after 3 misses in a row */
@@ -4402,7 +4406,38 @@ async function fetchTT(ip, full){
     devTT[ip] = {err: 1}; return devTT[ip];
   }
   ttFail[ip] = 0;
+  ttWatch(ip);
   return devTT[ip];
+}
+// Warn if not getting warmer (cooler): checked by the app while it is open, like the Shelly's warning; per phone
+const ttRun = {};
+const ttStuckAll = () => { try { return JSON.parse(localStorage.getItem('tas_ttstuck') || '{}'); } catch(e){ return {}; } };
+const ttStuckMin = ip => { const v = ttStuckAll()[ip]; return v == null ? 60 : +v; };
+function ttWatch(ip){
+  const T = devTT[ip]; if (!T || T.err) return;
+  const cool = T.kind === 'cool', t = ttTemp(ip), relay = (devLive[ip] || {}).state === 'on', run = T.on && (T.test ? T.would : relay);
+  delete T.alarm; delete T.heatMin;
+  if (T.on && devSens[ip] !== undefined && t == null){ T.alarm = 'sensor'; delete ttRun[ip]; return; }
+  if (!run || t == null){ delete ttRun[ip]; return; }
+  const R = ttRun[ip];
+  if (!R || (cool ? t <= R.v - 0.2 : t >= R.v + 0.2)) ttRun[ip] = {t: Date.now(), v: +t};
+  const N = ttStuckMin(ip), min = (Date.now() - ttRun[ip].t) / 60000;
+  if (N && min >= N){ T.alarm = 'stuck'; T.heatMin = Math.round(min); }
+}
+async function ttWriteRule(ip, o){   // Rule1 again with another sensor, test mode or heating/cooling
+  const T = devTT[ip] || {}, k = o.k || ttOf(ip); if (!k) return;
+  const test = o.test !== undefined ? o.test : !!T.test, cool = o.cool !== undefined ? o.cool : T.kind === 'cool';
+  await ttCmd(ip, 'Rule1 ' + TT_RULE(k, test, cool));
+  if (o.k) ttSave(ip, o.k);
+  if (o.test !== undefined || o.cool !== undefined) await ttCmd(ip, 'Backlog Var9 0; Power1 0; TelePeriod 60');
+  delete ttRun[ip]; await fetchTT(ip, true);
+}
+async function ttLvSet(ip, lv, v){   // Comfort or Eco temperature, from Edit
+  const T = devTT[ip] || await fetchTT(ip, true); if (!T || T.err) throw new Error('no answer');
+  const m = isNaN(T.hi - T.lo) ? 0.3 : (T.hi - T.lo) / 2, f = x => x.toFixed(1);
+  const parts = lv === 'eco' ? [`Mem5 ${f(v - m)}`, `Mem6 ${f(v + m)}`] : [`Mem3 ${f(v - m)}`, `Mem4 ${f(v + m)}`];
+  if (T.level === lv) parts.push(`Mem1 ${f(v - m)}`, `Mem2 ${f(v + m)}`);
+  await ttCmd(ip, 'Backlog ' + parts.join('; ') + '; TelePeriod 60'); await fetchTT(ip, true);
 }
 async function ttInstall(ip, k, target){
   const nt = document.getElementById('edTtNote'), step = t => { if (nt) nt.textContent = 'Putting the thermostat in the Tasmota… ' + t; };
@@ -4434,11 +4469,7 @@ function ttAdj(ip, d){
     if (T.level === 'eco'){ T.e = [T.lo, T.hi]; } else if (T.level === 'comfort'){ T.c = [T.lo, T.hi]; } renderThermo(); renderDevs();
   }, 1500);
 }
-async function ttSetRule(ip, test){   // swap Rule1 between normal and test (keeps on/off)
-  const k = ttOf(ip); if (!k) return;
-  await ttCmd(ip, 'Rule1 ' + TT_RULE(k, test)); if (test) await ttCmd(ip, 'Backlog Var9 0; Power1 0');
-  await fetchTT(ip, true);
-}
+async function ttSetRule(ip, test){ return ttWriteRule(ip, {test}); }   // swap Rule1 between normal and test (keeps on/off)
 async function ttMargin(ip, m){   // switch margin: Mem1–Mem6 around their middle
   const T = devTT[ip] || await fetchTT(ip); if (!T || T.err) return;
   const mid = (a, b) => (a + b) / 2, f = v => v.toFixed(1), c = mid(...T.c), e = mid(...T.e), a = mid(T.lo, T.hi);
@@ -4477,16 +4508,17 @@ function ttCard(d){
   if (!T) return `<div class="thv"><div class="thv-n">${name} <span class="tt-bd">Tasmota</span></div><div class="thv-s">Reading…</div></div>`;
   if (T.err) return `<div class="thv"><div class="thv-n">${name} <span class="tt-bd">Tasmota</span></div><div class="thv-s" style="color:var(--err)">⚠ Tasmota is not answering</div></div>`;
   const off = !T.on, relay = (devLive[ip] || {}).state === 'on', heat = !off && (T.test ? T.would : relay), t = ttTemp(ip);
-  const set = (T.lo + T.hi) / 2;
+  const set = (T.lo + T.hi) / 2, cool = T.kind === 'cool', W = cool ? 'cooling' : 'heating', Wc = cool ? 'Cooling' : 'Heating';
   return `<div class="thv${heat ? ' heat' : ''}${off ? ' off' : ''}" data-thip="${ip}">
     <div class="thv-n">${name} <span class="tt-bd">Tasmota</span><button type="button" class="th-lock" data-thlock aria-label="Unlock the thermostat">🔒</button></div>
-    <div class="thv-s">${T.test ? '<i class="th-test">test</i> ' : ''}${off ? 'Thermostat off – no heating' : heat ? (T.test ? 'Would heat (test: the relay stays off)' : 'Heating') : 'Not heating'}${T.level && !off && nextLabel(ip) ? ' · ' + esc(nextLabel(ip)) : ''}${T.ours ? '' : ' · ⚠ Rule1 is not the thermostat rule'}</div>
-    <div class="thv-big thv-dim"><div class="thv-tw"><div class="thv-lbl">Actual Temp.</div><b>${t != null ? (+t).toFixed(1) : '–'}</b><span>°C</span></div>${heat ? '<span class="thv-fl">🔥</span>' : ''}</div>
-    <div class="thv-tl thv-dim">${T.level === 'eco' ? '🌙 Eco – heating to' : T.level === 'comfort' ? '☀️ Comfort – heating to' : 'Heating to'}</div>
+    <div class="thv-s">${T.test ? '<i class="th-test">test</i> ' : ''}${off ? 'Thermostat off – no ' + W : heat ? (T.test ? (cool ? 'Would cool' : 'Would heat') + ' (test: the relay stays off)' : Wc) : 'Not ' + W}${T.level && !off && nextLabel(ip) ? ' · ' + esc(nextLabel(ip)) : ''}${T.ours ? '' : ' · ⚠ Rule1 is not the thermostat rule'}</div>
+    <div class="thv-big thv-dim"><div class="thv-tw"><div class="thv-lbl">Actual Temp.</div><b>${t != null ? (+t).toFixed(1) : '–'}</b><span>°C</span></div>${heat ? `<span class="thv-fl">${cool ? '❄️' : '🔥'}</span>` : ''}</div>
+    ${thAlarm(T) ? `<div class="th-alarm">${thAlarm(T)}${thBeepOn() ? thSilBtns(ip) : ''}</div>` : ''}
+    <div class="thv-tl thv-dim">${T.level === 'eco' ? '🌙 Eco – ' + W + ' to' : T.level === 'comfort' ? '☀️ Comfort – ' + W + ' to' : Wc + ' to'}</div>
     <div class="thv-adj thv-dim"><button class="pm" aria-label="Lower" data-hold="${ip}|tt-" onclick="ttAdj('${ip}',-0.1)">−</button>
       <button class="thv-chip" aria-label="Set the temperature with a wheel" onclick="ttWheel('${ip}')">${T.level === 'eco' ? '🌙' : T.level === 'comfort' ? '☀️' : ''} <b>${isNaN(set) ? '–' : set.toFixed(1)}</b> °C</button>
       <button class="pm" aria-label="Higher" data-hold="${ip}|tt+" onclick="ttAdj('${ip}',0.1)">+</button></div>
-    <div class="thv-hint"><span class="thv-ht">heats below ${isNaN(T.lo) ? '–' : T.lo.toFixed(1)} · stops above ${isNaN(T.hi) ? '–' : T.hi.toFixed(1)} · checks once a minute · tap the number for the wheel</span></div>
+    <div class="thv-hint"><span class="thv-ht">${cool ? `cools above ${isNaN(T.hi) ? '–' : T.hi.toFixed(1)} · stops below ${isNaN(T.lo) ? '–' : T.lo.toFixed(1)}` : `heats below ${isNaN(T.lo) ? '–' : T.lo.toFixed(1)} · stops above ${isNaN(T.hi) ? '–' : T.hi.toFixed(1)}`} · checks once a minute · tap the number for the wheel</span></div>
     ${T.level ? `<div class="thv-row thv-dim"><button class="lvb${T.level === 'comfort' ? ' on' : ''}" onclick="ttLevel('${ip}','comfort')">☀️ Comfort${isNaN(T.c[0]) ? '' : ' ' + ((T.c[0] + T.c[1]) / 2).toFixed(1) + '°'}</button>
       <button class="lvb${T.level === 'eco' ? ' on' : ''}" onclick="ttLevel('${ip}','eco')">🌙 Eco${isNaN(T.e[0]) ? '' : ' ' + ((T.e[0] + T.e[1]) / 2).toFixed(1) + '°'}</button></div>`
       : `<button class="thv-wide" onclick="ttUpgrade('${ip}')">➕ Add Comfort / Eco and schedules</button>`}
@@ -4503,18 +4535,61 @@ async function ttEdit(ip, sh){
   const keys = ttSensKeys(ip), cur = ttOf(ip);
   row.hidden = false;
   const setBox = document.getElementById('edTtSet'), mgEl = document.getElementById('edTtMg'), tst = document.getElementById('edTtTest');
-  let mg = 0.3, mgT = null;
-  const show = on => { tg.classList.toggle('on', on); tg.setAttribute('aria-checked', on); more.hidden = !keys.length || on; setBox.hidden = !on;
-    if (on) ttRule3Fix(ip).then(() => fetchTT(ip, true)).then(T => { if (!T || T.err) return; if (!isNaN(T.hi - T.lo)) mg = Math.round((T.hi - T.lo) / 2 * 10) / 10; mgEl.textContent = '± ' + mg.toFixed(1) + ' °C';
-      tst.classList.toggle('on', !T.test); tst.setAttribute('aria-checked', !T.test); }); };
+  const kindEl = document.getElementById('edTtKind'), cEl = document.getElementById('edTtC'), eEl = document.getElementById('edTtE'), stEl = document.getElementById('edTtState');
+  const stuckEl = document.getElementById('edTtStuck'), lockEl = document.getElementById('edTtLock'), beepEl = document.getElementById('edTtBeep');
+  const chk = (b, v) => { b.classList.toggle('on', v); b.setAttribute('aria-checked', String(v)); };
+  const say = t => { note.textContent = t; }, fail = () => say('Could not reach the Tasmota.');
+  let mg = 0.3, mgT = null; const lv = {comfort: NaN, eco: NaN}, lvT = {};
+  const mgShow = () => { mgEl.textContent = '± ' + mg.toFixed(1) + ' °C';
+    document.getElementById('edTtMgHint').textContent = kindEl.value === 'cool'
+      ? `Cools above target + ${mg.toFixed(1)}, stops below target − ${mg.toFixed(1)}. Smaller = steadier, but the airco switches more often.`
+      : `Heats below target − ${mg.toFixed(1)}, stops above target + ${mg.toFixed(1)}. Smaller = steadier, but the heating switches more often.`; };
+  const kindShow = k => { kindEl.value = k;
+    document.getElementById('edTtKindHint').textContent = k === 'cool' ? 'Cooling (airco): the relay switches on when it is too warm. Tasmota checks once a minute.' : 'Heating: the relay switches on when it is too cold.';
+    document.getElementById('edTtStuckL').innerHTML = (k === 'cool' ? 'Warn if not getting cooler <span style="opacity:.7">(cooling, but the room does not drop 0.2 °C' : 'Warn if not getting warmer <span style="opacity:.7">(heating, but the room does not rise 0.2 °C') + '; checked while the app is open)</span>';
+    mgShow(); };
+  const lvShow = () => { cEl.textContent = isNaN(lv.comfort) ? '– °C' : lv.comfort.toFixed(1) + ' °C'; eEl.textContent = isNaN(lv.eco) ? '– °C' : lv.eco.toFixed(1) + ' °C'; };
+  const fill = T => { if (!T || T.err) return;
+    if (!isNaN(T.hi - T.lo)) mg = Math.round((T.hi - T.lo) / 2 * 10) / 10;
+    kindShow(T.kind === 'cool' ? 'cool' : 'heat'); chk(tst, !!T.test);
+    lv.comfort = (T.c[0] + T.c[1]) / 2; lv.eco = (T.e[0] + T.e[1]) / 2; lvShow();
+    document.getElementById('edTtLv').style.display = T.level ? '' : 'none'; document.getElementById('edTtLvAdd').style.display = T.level ? 'none' : '';
+    const t = ttTemp(ip), set = (T.lo + T.hi) / 2, run = T.on && (T.test ? T.would : (devLive[ip] || {}).state === 'on');
+    stEl.textContent = `${t != null ? (+t).toFixed(1) + ' °C' : 'no temperature'} → ${isNaN(set) ? '–' : set.toFixed(1)} °C${T.level ? ' ' + (T.level === 'eco' ? 'Eco' : 'Comfort') : ''} · ${!T.on ? 'off' : run ? (T.kind === 'cool' ? 'cooling ❄️' : 'heating 🔥') : 'idle'}${T.test ? ' (test)' : ''}`; };
+  const show = on => { chk(tg, on); more.hidden = !keys.length; setBox.hidden = !on;
+    if (on) ttRule3Fix(ip).then(() => fetchTT(ip, true)).then(fill); };
   setBox.querySelectorAll('[data-tmg]').forEach(b => b.onclick = () => {
-    mg = Math.min(1, Math.max(0.1, Math.round((mg + +b.dataset.tmg) * 10) / 10)); mgEl.textContent = '± ' + mg.toFixed(1) + ' °C';
-    clearTimeout(mgT); mgT = setTimeout(() => ttMargin(ip, mg).then(() => { note.textContent = 'Switch margin set to ± ' + mg.toFixed(1) + ' °C.'; }).catch(() => { note.textContent = 'Could not reach the Tasmota.'; }), 1200);
+    mg = Math.min(1, Math.max(0.1, Math.round((mg + +b.dataset.tmg) * 10) / 10)); mgShow();
+    clearTimeout(mgT); mgT = setTimeout(() => ttMargin(ip, mg).then(() => { say('Switch margin set to ± ' + mg.toFixed(1) + ' °C.'); fill(devTT[ip]); }).catch(fail), 1200);
   });
-  tst.onclick = async () => { const relay = tst.getAttribute('aria-checked') !== 'true', on = !relay; tst.classList.toggle('on', relay); tst.setAttribute('aria-checked', relay);
-    try { await ttSetRule(ip, on); note.textContent = on ? 'Test mode on: the relay stays off, the card shows when it would heat.' : 'Test mode off: the thermostat switches the relay again.'; renderDevs(); }
-    catch(e){ note.textContent = 'Could not reach the Tasmota.'; } };
+  kindEl.onchange = async () => { const k = kindEl.value; kindShow(k);
+    try { await ttWriteRule(ip, {cool: k === 'cool'}); say(k === 'cool' ? 'Now cooling (airco): on when too warm.' : 'Now heating: on when too cold.'); fill(devTT[ip]); renderDevs(); } catch(e){ fail(); } };
+  const lvSet = (l, v, wait) => { lv[l] = Math.min(30, Math.max(5, Math.round(v * 10) / 10)); lvShow();
+    clearTimeout(lvT[l]); lvT[l] = setTimeout(() => ttLvSet(ip, l, lv[l]).then(() => { say((l === 'eco' ? 'Eco' : 'Comfort') + ' set to ' + lv[l].toFixed(1) + ' °C.'); fill(devTT[ip]); renderDevs(); }).catch(fail), wait); };
+  setBox.querySelectorAll('[data-tlv]').forEach(b => b.onclick = () => { const l = b.dataset.tlv; if (!isNaN(lv[l])) lvSet(l, lv[l] + +b.dataset.d, 1500); });
+  setBox.querySelectorAll('[data-twh]').forEach(b => b.onclick = () => { const l = b.dataset.twh; if (isNaN(lv[l])) return;
+    wheelPick((l === 'eco' ? '🌙 Eco' : '☀️ Comfort') + ' temperature', lv[l], v => lvSet(l, v, 0)); });
+  document.getElementById('edTtLvAdd').onclick = async () => { await ttUpgrade(ip); fill(await fetchTT(ip, true)); };
+  { const v = String(ttStuckMin(ip)); if (![...stuckEl.options].some(o => o.value === v)) stuckEl.add(new Option(v + ' min', v)); stuckEl.value = v; }
+  stuckEl.onchange = () => { const all = ttStuckAll(), n = +stuckEl.value; all[ip] = n; localStorage.setItem('tas_ttstuck', JSON.stringify(all)); ttWatch(ip); renderDevs();
+    say(n ? `Warns when it ${kindEl.value === 'cool' ? 'cools' : 'heats'} ${n} min without getting ${kindEl.value === 'cool' ? 'cooler' : 'warmer'} (while the app is open).` : 'Warning off.'); };
+  chk(lockEl, thLockOn());
+  lockEl.onclick = () => { const v = !thLockOn(); localStorage.setItem('tas_thlock', v ? '1' : '0'); chk(lockEl, v); thLockShow();
+    say(v ? 'Lock on (this phone): tap 🔒 before changing the thermostat; it locks again after 10 s.' : 'Lock off (this phone).'); };
+  chk(beepEl, thBeepOn());
+  beepEl.onclick = () => { const v = !thBeepOn(); localStorage.setItem('tas_thbeep', v ? '1' : '0'); chk(beepEl, v); if (v) thBeep(); thRedraw();
+    say(v ? 'Warning sound on (this phone): beep beep every 30 s while a warning is active and the app is open.' : 'Warning sound off (this phone).'); };
+  document.getElementById('edTtLog').onclick = () => { const u = 'http://' + hostOf(ip) + '/cs';
+    if (APP && window.Tasmota.openUrl) window.Tasmota.openUrl(u); else window.open(u, '_blank', 'noopener'); };
+  tst.onclick = () => { const v = tst.getAttribute('aria-checked') !== 'true';
+    const go = async () => { chk(tst, v);
+      try { await ttSetRule(ip, v); say(v ? 'Test mode on: the relay stays off, the card shows when it would switch.' : 'Test mode off: the thermostat switches the relay again.'); fill(devTT[ip]); renderDevs(); }
+      catch(e){ chk(tst, !v); fail(); } };
+    if (v) go(); else askConfirm('Turn test mode off? The relay will really switch the heating (or airco).', go, 'Yes, turn off', true); };
+  sel.onchange = async () => { if (!ttOf(ip)) return;
+    try { await ttWriteRule(ip, {k: sel.value}); say('Sensor changed: Rule1 now uses ' + sel.value.split('#')[0] + '.'); fill(devTT[ip]); renderDevs(); } catch(e){ fail(); } };
   sel.innerHTML = keys.map(k => `<option value="${esc(k)}">${esc(k.split('#')[0])}</option>`).join('');
+  if (cur && keys.includes(cur)) sel.value = cur;
   if (!keys.length && !cur){ note.textContent = 'No temperature sensor found on this Tasmota. Connect a DS18B20, DHT22 (AM2301), BME280 or NTC and set its pin in Configure Module.'; tg.disabled = true; show(false); return; }
   tg.disabled = false; show(!!cur);
   note.textContent = cur ? `On: Rule1 in the Tasmota uses ${cur.split('#')[0]}. Change the temperature on the Heating screen.`
@@ -4525,10 +4600,12 @@ async function ttEdit(ip, sh){
       if (!ttOf(ip)){ show(true); tg.style.opacity = '.6'; note.textContent = 'Putting the thermostat in the Tasmota… (about 10 seconds)';   // toggle on straight away
         try { await ttInstall(ip, sel.value || keys[0], 21); } catch(e){ show(false); throw e; } finally { tg.style.opacity = ''; }
         note.textContent = 'Done: ☀️ Comfort 21 °C, 🌙 Eco 17 °C. Change them, and the schedules, on the Heating screen.'; }
-      else { if (!confirm('Remove the thermostat rule (Rule1) from this Tasmota? The switch goes off.')) { tg.disabled = false; return; }
-        show(false); tg.style.opacity = '.6'; note.textContent = 'Removing…';
-        try { await ttRemove(ip); } catch(e){ show(true); throw e; } finally { tg.style.opacity = ''; }
-        note.textContent = 'Removed: the rules are empty and off.'; }
+      else { tg.disabled = false;   // WebView has no confirm(): the app's own question
+        askConfirm('Remove the thermostat rules from this Tasmota? The switch goes off.', async () => {
+          tg.disabled = true; show(false); tg.style.opacity = '.6'; note.textContent = 'Removing…';
+          try { await ttRemove(ip); note.textContent = 'Removed: the rules are empty and off.'; } catch(e){ show(true); note.textContent = 'Could not reach the Tasmota. Try again.'; }
+          finally { tg.style.opacity = ''; tg.disabled = false; } });
+        return; }
     } catch(e){ note.textContent = 'Could not reach the Tasmota. Try again.'; }
     tg.disabled = false;
   };
@@ -5305,19 +5382,31 @@ function editDev(ip){
       <div class="hint" id="edInNote">Reading…</div>
     </div>
     <div id="edTtRow" hidden style="margin-top:14px">
-      <label class="t">Thermostat <span style="opacity:.7">(heating on/off with the temperature sensor on this Tasmota)</span></label>
+      <label class="t">Thermostat <span style="opacity:.7">(heating or airco on/off with the temperature sensor on this Tasmota)</span></label>
       <div class="detrow"><span>Use as thermostat</span><button type="button" class="tt-chk" id="edTtOn" role="checkbox" aria-checked="false" aria-label="Use as thermostat"></button></div>
-      <div id="edTtMore" hidden><div class="detrow"><span>Sensor</span><select id="edTtSen"></select></div></div>
+      <div id="edTtMore" hidden><div class="detrow"><span>Sensor</span><select class="sel" id="edTtSen" style="max-width:62%"></select></div></div>
       <div id="edTtSet" hidden>
+        <div class="detrow"><span>Mode</span><select class="sel" id="edTtKind" style="max-width:62%"><option value="heat">🔥 Heating</option><option value="cool">❄️ Cooling (airco)</option></select></div>
+        <div class="hint" id="edTtKindHint" style="margin:2px 2px 6px">Heating: the relay switches on when it is too cold.</div>
+        <div id="edTtLv">
+          <div class="detrow"><span>☀️ Comfort</span><span class="th-btns"><button type="button" class="th-b" data-tlv="comfort" data-d="-0.1" aria-label="Comfort lower">−</button><button type="button" class="edth-v" id="edTtC" data-twh="comfort" aria-label="Comfort: set with a wheel">– °C</button><button type="button" class="th-b" data-tlv="comfort" data-d="0.1" aria-label="Comfort higher">+</button></span></div>
+          <div class="detrow"><span>🌙 Eco</span><span class="th-btns"><button type="button" class="th-b" data-tlv="eco" data-d="-0.1" aria-label="Eco lower">−</button><button type="button" class="edth-v" id="edTtE" data-twh="eco" aria-label="Eco: set with a wheel">– °C</button><button type="button" class="th-b" data-tlv="eco" data-d="0.1" aria-label="Eco higher">+</button></span></div>
+          <div class="hint" style="margin:2px 2px 6px">Schedules switch between Comfort (on-time) and Eco (off-time).</div>
+        </div>
+        <button type="button" class="b-tog edbtn" id="edTtLvAdd" style="display:none;margin:4px 0 8px">➕ Add Comfort / Eco and schedules</button>
         <div class="detrow"><span>Switch margin <span style="opacity:.7">(± around the target)</span></span><span class="th-btns"><button type="button" class="th-b" data-tmg="-0.1" aria-label="Smaller margin">−</button><b id="edTtMg" style="min-width:64px;text-align:center;align-self:center">± 0.3 °C</b><button type="button" class="th-b" data-tmg="0.1" aria-label="Bigger margin">+</button></span></div>
-        <div class="hint" style="margin:2px 2px 6px">Heats below target − margin, stops above target + margin. Smaller = steadier, but the heating switches more often.</div>
-        <div class="detrow"><span>Relay switching on</span><button type="button" class="tt-chk" id="edTtTest" role="checkbox" aria-checked="true" aria-label="Relay switching on"></button></div>
+        <div class="hint" id="edTtMgHint" style="margin:2px 2px 6px">Heats below target − margin, stops above target + margin. Smaller = steadier, but the heating switches more often.</div>
+        <div class="detrow"><span id="edTtStuckL">Warn if not getting warmer <span style="opacity:.7">(heating, but the room does not rise 0.2 °C; checked while the app is open)</span></span><select class="sel" id="edTtStuck" style="max-width:38%"><option value="0">Off</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="90">90 min</option><option value="120">2 h</option></select></div>
+        <div class="detrow"><span>Lock 🔒 <span style="opacity:.7">(tap 🔒 to change; locks again after 10 s)</span></span><button type="button" class="tt-chk" id="edTtLock" role="checkbox" aria-checked="true" aria-label="Thermostat lock"></button></div>
+        <div class="detrow"><span>Warning sound <span style="opacity:.7">(beep beep every 30 s while the app is open)</span></span><button type="button" class="tt-chk" id="edTtBeep" role="checkbox" aria-checked="true" aria-label="Warning sound"></button></div>
+        <div class="detrow"><span>Test mode <span style="opacity:.7">(the relay never switches; the card shows when it would)</span></span><button type="button" class="tt-chk" id="edTtTest" role="checkbox" aria-checked="false" aria-label="Test mode"></button></div>
+        <div class="detrow"><span id="edTtState"></span><button type="button" class="b-tog edbtn" id="edTtLog" style="flex:none;width:auto;padding:8px 16px">Open console</button></div>
       </div>
       <p class="hint" id="edTtNote"></p>
     </div>
     <div id="edThRow" hidden style="margin-top:14px">
       <label class="t">Thermostat <span style="opacity:.7">(heating or airco on/off with the Add-on temperature sensor)</span></label>
-      <div class="detrow"><span>Use as thermostat</span><button type="button" class="tgl" id="edThOn" role="switch" aria-checked="false" aria-label="Use as thermostat"><span></span></button></div>
+      <div class="detrow"><span>Use as thermostat</span><button type="button" class="tt-chk" id="edThOn" role="checkbox" aria-checked="false" aria-label="Use as thermostat"></button></div>
       <div id="edThMore" hidden>
         <div class="detrow"><span>Mode</span><select class="sel" id="edThKind" style="max-width:62%"><option value="heat">🔥 Heating</option><option value="cool">❄️ Cooling (airco)</option></select></div>
         <div class="hint" id="edThKindHint" style="margin:2px 2px 6px">Heating: the relay switches on when it is too cold.</div>
@@ -5328,9 +5417,9 @@ function editDev(ip){
         <div class="hint" id="edThMgHint" style="margin:2px 2px 6px">Heats below target − 0.3, stops above target + 0.3. Smaller = steadier, but the boiler switches more often.</div>
         <div class="detrow"><span>Sensor</span><select class="sel" id="edThSen" style="max-width:62%"></select></div>
         <div class="detrow"><span id="edThStuckL">Warn if not getting warmer <span style="opacity:.7">(heating, but the room does not rise 0.2 °C)</span></span><select class="sel" id="edThStuck" style="max-width:38%"><option value="0">Off</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="90">90 min</option><option value="120">2 h</option></select></div>
-        <div class="detrow"><span>Lock 🔒 <span style="opacity:.7">(tap 🔒 to change; locks again after 10 s)</span></span><button type="button" class="tgl" id="edThLock" role="switch" aria-checked="true" aria-label="Thermostat lock"><span></span></button></div>
-        <div class="detrow"><span>Warning sound <span style="opacity:.7">(beep beep every 30 s while the app is open)</span></span><button type="button" class="tgl" id="edThBeep" role="switch" aria-checked="true" aria-label="Warning sound"><span></span></button></div>
-        <div class="detrow"><span>Test mode <span style="opacity:.7">(only the log, the relay never switches)</span></span><button type="button" class="tgl" id="edThTest" role="switch" aria-checked="false" aria-label="Test mode"><span></span></button></div>
+        <div class="detrow"><span>Lock 🔒 <span style="opacity:.7">(tap 🔒 to change; locks again after 10 s)</span></span><button type="button" class="tt-chk" id="edThLock" role="checkbox" aria-checked="true" aria-label="Thermostat lock"></button></div>
+        <div class="detrow"><span>Warning sound <span style="opacity:.7">(beep beep every 30 s while the app is open)</span></span><button type="button" class="tt-chk" id="edThBeep" role="checkbox" aria-checked="true" aria-label="Warning sound"></button></div>
+        <div class="detrow"><span>Test mode <span style="opacity:.7">(only the log, the relay never switches)</span></span><button type="button" class="tt-chk" id="edThTest" role="checkbox" aria-checked="false" aria-label="Test mode"></button></div>
         <div class="detrow"><span id="edThState"></span><button type="button" class="b-tog edbtn" id="edThLog" style="flex:none;width:auto;padding:8px 16px">Open log</button></div>
         <div class="detrow" id="edThUpdRow" hidden><span>A newer thermostat script is in the app.</span><button type="button" class="b-tog edbtn" id="edThUpd" style="flex:none;width:auto;padding:8px 16px">Update script</button></div>
       </div>
