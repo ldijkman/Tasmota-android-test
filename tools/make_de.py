@@ -760,6 +760,7 @@ T = [
     ('<h4>8 December <span>', '<h4>8. Dezember <span>'),
     ('App 27.79: Hue lamps as labelled cards on the main screen', 'App 27.79: Hue-Lampen als beschriftete Karten auf dem Hauptbildschirm'),
     ('🪫 Claude sucked me empty. Drained. No AI until Thursday 03:00 😵\u200d💫', '🪫 Claude hat mich leergesaugt. Ausgelaugt. Keine KI bis Donnerstag 03:00 😵\u200d💫'),
+    ('“Claude sucked me empty. Drained.” 🪫 No AI until Thursday (8 December 2026)', '„Claude hat mich leergesaugt. Ausgelaugt.“ 🪫 Keine KI bis Donnerstag (8. Dezember 2026)'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

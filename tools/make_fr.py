@@ -759,6 +759,7 @@ T = [
     ('<h4>8 December <span>', '<h4>8 décembre <span>'),
     ('App 27.79: Hue lamps as labelled cards on the main screen', 'App 27.79 : les lampes Hue en cartes étiquetées sur l’écran principal'),
     ('🪫 Claude sucked me empty. Drained. No AI until Thursday 03:00 😵\u200d💫', '🪫 Claude m’a vidé. À plat. Pas d’IA avant jeudi 03:00 😵\u200d💫'),
+    ('“Claude sucked me empty. Drained.” 🪫 No AI until Thursday (8 December 2026)', '« Claude m’a vidé. À plat. » 🪫 Pas d’IA avant jeudi (8 décembre 2026)'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

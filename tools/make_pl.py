@@ -899,6 +899,7 @@ T = [
     ('<h4>8 December <span>', '<h4>8 grudnia <span>'),
     ('App 27.79: Hue lamps as labelled cards on the main screen', 'Aplikacja 27.79: lampy Hue jako karty z etykietą na ekranie głównym'),
     ('🪫 Claude sucked me empty. Drained. No AI until Thursday 03:00 😵\u200d💫', '🪫 Claude mnie wyssał. Wyczerpany. Bez AI do czwartku 03:00 😵\u200d💫'),
+    ('“Claude sucked me empty. Drained.” 🪫 No AI until Thursday (8 December 2026)', '„Claude mnie wyssał. Wyczerpany.” 🪫 Bez AI do czwartku (8 grudnia 2026)'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
