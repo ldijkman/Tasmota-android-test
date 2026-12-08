@@ -904,6 +904,7 @@ T = [
     ('🐷🔨💸 Smashed another piggy bank: bought a Philips Hue starter kit 💡📦. The real test is coming!', '🐷🔨💸 He vuelto a romper la hucha: compré un kit de inicio Philips Hue 💡📦. ¡Llega la prueba real!'),
     ('😱 Philips is freaking expensive!', '😱 ¡Philips es carísimo!'),
     ('👉 Swipe for more pictures (5) 👈', '👉 Desliza para ver más imágenes (5) 👈'),
+    ('🔌 And 3 Hue smart plugs ordered too. In the app they become cards with just on/off (no brightness or colour), and they repeat the Zigbee signal for lamps further away.', '🔌 Y también pedí 3 enchufes inteligentes Hue. En la app son tarjetas solo con encendido/apagado (sin brillo ni color), y repiten la señal Zigbee para lámparas más lejanas.'),
 ]
 
 

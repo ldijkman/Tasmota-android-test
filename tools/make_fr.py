@@ -763,6 +763,7 @@ T = [
     ('🐷🔨💸 Smashed another piggy bank: bought a Philips Hue starter kit 💡📦. The real test is coming!', '🐷🔨💸 J’ai encore cassé la tirelire : un kit de démarrage Philips Hue acheté 💡📦. Le vrai test arrive !'),
     ('😱 Philips is freaking expensive!', '😱 Philips, c’est hyper cher !'),
     ('👉 Swipe for more pictures (5) 👈', '👉 Balayez pour plus d’images (5) 👈'),
+    ('🔌 And 3 Hue smart plugs ordered too. In the app they become cards with just on/off (no brightness or colour), and they repeat the Zigbee signal for lamps further away.', '🔌 Et 3 prises connectées Hue commandées aussi. Dans l’app, ce sont des cartes avec seulement marche/arrêt (ni luminosité ni couleur), et elles relaient le signal Zigbee pour les lampes plus loin.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

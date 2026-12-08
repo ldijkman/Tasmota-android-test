@@ -1359,6 +1359,7 @@ T = [
     ('🐷🔨💸 Smashed another piggy bank: bought a Philips Hue starter kit 💡📦. The real test is coming!', '🐷🔨💸 Пак счупих касичката: купих стартов комплект Philips Hue 💡📦. Истинският тест идва!'),
     ('😱 Philips is freaking expensive!', '😱 Philips е адски скъп!'),
     ('👉 Swipe for more pictures (5) 👈', '👉 Плъзнете за още снимки (5) 👈'),
+    ('🔌 And 3 Hue smart plugs ordered too. In the app they become cards with just on/off (no brightness or colour), and they repeat the Zigbee signal for lamps further away.', '🔌 И поръчах още 3 смарт контакта Hue. В приложението стават карти само с вкл./изкл. (без яркост и цвят), и усилват Zigbee сигнала за по-далечни лампи.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

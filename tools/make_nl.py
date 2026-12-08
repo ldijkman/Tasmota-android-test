@@ -923,6 +923,7 @@ T = [
     ('🐷🔨💸 Smashed another piggy bank: bought a Philips Hue starter kit 💡📦. The real test is coming!', '🐷🔨💸 Het spaarvarken weer kapotgeslagen: een Philips Hue-startpakket gekocht 💡📦. De echte test komt eraan!'),
     ('😱 Philips is freaking expensive!', '😱 Philips is verrekte duur!'),
     ('👉 Swipe for more pictures (5) 👈', '👉 Veeg voor meer foto’s (5) 👈'),
+    ('🔌 And 3 Hue smart plugs ordered too. In the app they become cards with just on/off (no brightness or colour), and they repeat the Zigbee signal for lamps further away.', '🔌 En ook 3 Hue slimme stekkers besteld. In de app worden het kaarten met alleen aan/uit (geen helderheid of kleur), en ze versterken het Zigbee-signaal voor lampen verderop.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
