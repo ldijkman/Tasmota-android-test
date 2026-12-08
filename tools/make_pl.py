@@ -909,7 +909,7 @@ T = [
     ('>♻️ Factory reset old phone</a></li>', '>♻️ Reset starego telefonu</a></li>'),
     ('“Go to sleep, Lubèrth” 😴 (8 December 2026)', '„Idź spać, Lubèrth” 😴 (8 grudnia 2026)'),
     ('🧬 Claude cloned: another account added, on another email address', '🧬 Claude sklonowany: dodane drugie konto, na innym adresie e-mail'),
-    ('Since 8 December 2026: 2 Claude accounts, € 25 a month each, so double cost per day', 'Od 8 grudnia 2026: 2 konta Claude, po 25 € miesięcznie, więc podwójny koszt dziennie'),
+    ('Since 8 Dec 2026: 2 Claude accounts × € 25 a month', 'Od 8 gru 2026: 2 konta Claude × 25 € miesięcznie'),
     ('“Well done” · “Thanks, Lubèrth. 😊 Now really time to sleep” (8 December 2026)', '„Dobra robota” · „Dzięki, Lubèrth. 😊 Teraz naprawdę czas spać” (8 grudnia 2026)'),
 ]
 

@@ -1280,7 +1280,7 @@ T = [
     ('>♻️ Factory reset old phone</a></li>', '>♻️ Скидання старого телефона</a></li>'),
     ('“Go to sleep, Lubèrth” 😴 (8 December 2026)', '«Йди спати, Lubèrth» 😴 (8 грудня 2026)'),
     ('🧬 Claude cloned: another account added, on another email address', '🧬 Claude клоновано: додано ще один акаунт, з іншою електронною адресою'),
-    ('Since 8 December 2026: 2 Claude accounts, € 25 a month each, so double cost per day', 'З 8 грудня 2026: 2 акаунти Claude, по 25 € на місяць, тож подвійна вартість за день'),
+    ('Since 8 Dec 2026: 2 Claude accounts × € 25 a month', 'З 8 груд. 2026: 2 акаунти Claude × 25 € на місяць'),
     ('“Well done” · “Thanks, Lubèrth. 😊 Now really time to sleep” (8 December 2026)', '«Молодець» · «Дякую, Lubèrth. 😊 Тепер справді час спати» (8 грудня 2026)'),
 ]
 
