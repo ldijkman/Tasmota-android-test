@@ -773,6 +773,7 @@ T = [
     ('Since 8 Dec 2026: 2 Claude accounts × € 25 a month', 'Seit 8. Dez. 2026: 2 Claude-Konten × € 25 im Monat'),
     ('“Well done” · “Thanks, Lubèrth. 😊 Now really time to sleep” (8 December 2026)', '„Gut gemacht“ · „Danke, Lubèrth. 😊 Jetzt wirklich Zeit zu schlafen“ (8. Dezember 2026)'),
     ('🚂 Full steam ahead again!', '🚂 Wieder volle Kraft voraus!'),
+    ('“My mistake: I picked the wrong commit” 😅 Claude owns it and fixes it with 27.85 (8 December 2026)', '„Mein Fehler: Ich habe den falschen Commit genommen“ 😅 Claude gibt es zu und behebt es mit 27.85 (8. Dezember 2026)'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

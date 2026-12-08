@@ -1368,6 +1368,7 @@ T = [
     ('Since 8 Dec 2026: 2 Claude accounts × € 25 a month', 'От 8 дек. 2026: 2 акаунта в Claude × 25 € на месец'),
     ('“Well done” · “Thanks, Lubèrth. 😊 Now really time to sleep” (8 December 2026)', '„Браво“ · „Благодаря, Lubèrth. 😊 Сега наистина е време за сън“ (8 декември 2026)'),
     ('🚂 Full steam ahead again!', '🚂 Отново с пълна пара напред!'),
+    ('“My mistake: I picked the wrong commit” 😅 Claude owns it and fixes it with 27.85 (8 December 2026)', '„Моя грешка: взех грешния commit“ 😅 Claude си признава и го поправя с 27.85 (8 декември 2026)'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
