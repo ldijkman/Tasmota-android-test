@@ -911,6 +911,7 @@ T = [
     ('“Go to sleep, Lubèrth” 😴 (8 December 2026)', '“Vete a dormir, Lubèrth” 😴 (8 de diciembre de 2026)'),
     ('🧬 Claude cloned: another account added, on another email address', '🧬 Claude clonado: otra cuenta añadida, con otro correo electrónico'),
     ('Since 8 December 2026: 2 Claude accounts, € 25 a month each, so double cost per day', 'Desde el 8 de diciembre de 2026: 2 cuentas de Claude, 25 € al mes cada una, así que coste doble por día'),
+    ('“Well done” · “Thanks, Lubèrth. 😊 Now really time to sleep” (8 December 2026)', '“Bien hecho” · “Gracias, Lubèrth. 😊 Ahora sí, a dormir” (8 de diciembre de 2026)'),
 ]
 
 

@@ -1366,6 +1366,7 @@ T = [
     ('“Go to sleep, Lubèrth” 😴 (8 December 2026)', '„Лягай да спиш, Lubèrth“ 😴 (8 декември 2026)'),
     ('🧬 Claude cloned: another account added, on another email address', '🧬 Claude клониран: добавен още един акаунт, с друг имейл адрес'),
     ('Since 8 December 2026: 2 Claude accounts, € 25 a month each, so double cost per day', 'От 8 декември 2026: 2 акаунта в Claude, по 25 € на месец, значи двойна цена на ден'),
+    ('“Well done” · “Thanks, Lubèrth. 😊 Now really time to sleep” (8 December 2026)', '„Браво“ · „Благодаря, Lubèrth. 😊 Сега наистина е време за сън“ (8 декември 2026)'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

@@ -771,6 +771,7 @@ T = [
     ('“Go to sleep, Lubèrth” 😴 (8 December 2026)', '„Geh schlafen, Lubèrth“ 😴 (8. Dezember 2026)'),
     ('🧬 Claude cloned: another account added, on another email address', '🧬 Claude geklont: noch ein Konto dazu, mit einer anderen E-Mail-Adresse'),
     ('Since 8 December 2026: 2 Claude accounts, € 25 a month each, so double cost per day', 'Seit 8. Dezember 2026: 2 Claude-Konten, je € 25 im Monat, also doppelte Kosten pro Tag'),
+    ('“Well done” · “Thanks, Lubèrth. 😊 Now really time to sleep” (8 December 2026)', '„Gut gemacht“ · „Danke, Lubèrth. 😊 Jetzt wirklich Zeit zu schlafen“ (8. Dezember 2026)'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
