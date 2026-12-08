@@ -163,7 +163,7 @@ The app compares build numbers, so 27.10 counts as newer than 27.9.
 - Deep links: `tasmotascan://history` etc., or `open.html#history`.
 - Ideas not done yet: see `TODO.md` (e.g. warning when the app is closed, a 24 h buffer on the Shelly, a one-tap link that fills both Google links in the app).
 
-- 💡 **Philips Hue** (27.78, not tested on a real Bridge; Lubèrth ordered one): ☰ › Philips Hue (`openSheet('hue')`, `hueRender`, `hueFind`, `huePair`, `hueSet`; localStorage `tas_hue` = {ip,key}). HTTP PUT = `Tasmota.post` with a `put:` prefix on the URL (Auth.request, HouseServer.allowed, PC 1.10 `http()`). Demo: Bridge at `10.10.100.50` (`hueApi` in demo-bridge.js). Nerd item `#philips-hue`. Next: rooms/scenes/sensors, Hue lamps as tiles, `tas_hue` in the house store.
+- 💡 **Philips Hue** (27.78, not tested on a real Bridge; Lubèrth ordered one): ☰ › Philips Hue (`openSheet('hue')`, `hueRender`, `hueFind`, `huePair`, `hueSet`; localStorage `tas_hue` = {ip,key}). HTTP PUT = `Tasmota.post` with a `put:` prefix on the URL (Auth.request, HouseServer.allowed, PC 1.10 `http()`). Demo: Bridge at `10.10.100.50` (`hueApi` in demo-bridge.js). Nerd item `#philips-hue`. 27.79: Hue lamps as cards on the main list (`hueCards` in `#hueCards`, labelled "Philips Hue · test", refresh 15 s, a slider being dragged survives a re-render); demo starts paired (`tas_demo_hue`). Next: rooms/scenes/sensors, schedules on the Bridge, Hue in Tiles/Scenes, `tas_hue` in the house store.
 
 ## PC version (since 1 December 2026)
 

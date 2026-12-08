@@ -896,6 +896,8 @@ T = [
     ('The live demo: three pretend Hue lamps', 'La demo en vivo: tres lámparas Hue de mentira'),
     ('On the phone: slide the brightness and the colour', 'En el móvil: desliza el brillo y el color'),
     ('<a href="#philips-hue">💡 Philips Hue (test)</a>', '<a href="#philips-hue">💡 Philips Hue (prueba)</a>'),
+    ('<b>27.79</b> 💡 Philips Hue lamps as cards on the main screen, under “Philips Hue · test”: each card is labelled <i>Philips Hue · test</i>, with on/off, brightness and colour. Not tested on a real Bridge yet.', '<b>27.79</b> 💡 Las lámparas Philips Hue como tarjetas en la pantalla principal, bajo “Philips Hue · test”: cada tarjeta lleva la etiqueta <i>Philips Hue · test</i>, con encendido/apagado, brillo y color. Aún sin probar en un Bridge real.'),
+    ('<h4>8 December <span>', '<h4>8 de diciembre <span>'),
 ]
 
 

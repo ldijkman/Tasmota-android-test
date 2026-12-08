@@ -401,6 +401,7 @@
     return out.join('\n');
   }
   // a pretend Philips Hue Bridge (local API v1) at .50: /api/config, pairing, lights
+  try { if (!localStorage.getItem('tas_demo_hue')) { localStorage.setItem('tas_hue', JSON.stringify({ip: SUBNET + '50', key: 'demo-key'})); localStorage.setItem('tas_demo_hue', '1'); } } catch (e) {}   // the demo starts paired, so the Hue cards show
   const HUEIP = SUBNET + '50', hueL = {
     '1': {name: 'Sofa lamp', type: 'Extended color light', productname: 'Hue color lamp', state: {on: true, bri: 180, hue: 8000, sat: 200, reachable: true}},
     '2': {name: 'Hallway', type: 'Dimmable light', productname: 'Hue white lamp', state: {on: false, bri: 120, reachable: true}},

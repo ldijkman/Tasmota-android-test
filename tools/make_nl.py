@@ -915,6 +915,8 @@ T = [
     ('Find Hue Bridge, or type its address', 'Hue Bridge zoeken, of het adres typen'),
     ('The live demo: three pretend Hue lamps', 'De live demo: drie nep-Hue-lampen'),
     ('On the phone: slide the brightness and the colour', 'Op de telefoon: schuif de helderheid en de kleur'),
+    ('<b>27.79</b> 💡 Philips Hue lamps as cards on the main screen, under “Philips Hue · test”: each card is labelled <i>Philips Hue · test</i>, with on/off, brightness and colour. Not tested on a real Bridge yet.', '<b>27.79</b> 💡 Philips Hue-lampen als kaarten op het hoofdscherm, onder “Philips Hue · test”: elke kaart heeft het label <i>Philips Hue · test</i>, met aan/uit, helderheid en kleur. Nog niet getest op een echte Bridge.'),
+    ('<h4>8 December <span>', '<h4>8 december <span>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

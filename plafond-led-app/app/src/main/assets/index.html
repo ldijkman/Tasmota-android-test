@@ -1693,8 +1693,11 @@ function renderDevs(){
   if (groups.length) html += `<div class="loose-lbl${lh}">Not in a group</div>`;
   html += `<div class="zone loose${lh}${loose.length ? '' : ' empty'}" data-group="">${loose.map(d => devCard(d, cur, grip)).join('')}
     ${groups.length ? '<div class="zone-empty">Drag here to take out of a group</div>' : ''}</div>`;
+  html += `<div id="hueCards">${hueCards()}</div>`;
   html += `<button class="b-tog addgrp" onclick="newGroup()">+ New group</button>`;
+  const hueOld = document.getElementById('hueCards'), hueKeep = hueOld && hueOld.contains(document.activeElement) && document.activeElement.type === 'range';
   list.innerHTML = html;
+  if (hueKeep){ const n = document.getElementById('hueCards'); if (n) n.replaceWith(hueOld); }   /* keep a Hue slider that is being dragged */
   if (!document.getElementById('tileView').hidden) renderTiles();
   renderUpcoming();
   if (!document.getElementById('todayView').hidden) renderToday();
@@ -6056,13 +6059,13 @@ async function huePair(){
   } catch(e){ hueMsg = 'The Bridge is not answering.'; }
   hueRender();
 }
-async function hueLoad(){
+async function hueLoad(quiet){
   try {
     const r = await appCall('get', [hueUrl(`/${HUE.key}/lights`)], 9000);
     if (hueErr(r)){ if (/unauthorized/i.test(hueErr(r))){ delete HUE.key; hueSave(); hueMsg = 'The Bridge forgot this phone: pair again.'; } else hueMsg = esc(hueErr(r)); hueLights = {}; }
     else { hueLights = r || {}; hueMsg = ''; }
-  } catch(e){ hueLights = {}; hueMsg = 'The Bridge is not answering.'; }
-  hueRender(true);
+  } catch(e){ if (!quiet || !hueLights) hueLights = {}; hueMsg = 'The Bridge is not answering.'; }
+  hueAt = Date.now(); hueRender(true); hueCardsUpdate();
 }
 let hueT = {};
 function hueSet(id, st, now){
@@ -6070,9 +6073,9 @@ function hueSet(id, st, now){
   clearTimeout(hueT[id]);
   hueT[id] = setTimeout(() => appCall('post', ['put:' + hueUrl(`/${HUE.key}/lights/${id}/state`), JSON.stringify(st)], 9000)
     .then(r => { if (hueErr(r)){ hueMsg = esc(hueErr(r)); hueRender(true); } }).catch(() => { hueMsg = 'The Bridge is not answering.'; hueRender(true); }), now ? 0 : 250);
-  if (now) hueRender(true);
+  if (now){ hueRender(true); hueCardsUpdate(); }
 }
-function hueForget(){ HUE = {}; hueSave(); hueLights = null; hueMsg = ''; hueRender(); }
+function hueForget(){ HUE = {}; hueSave(); hueLights = null; hueMsg = ''; hueRender(); hueCardsUpdate(); }
 function hueRender(noLoad){
   const B = document.getElementById('hueBox'); if (!B) return;
   const msg = hueMsg ? `<p class="${hueBusy ? 'hint' : 'adn-err'}">${hueMsg}</p>` : '';
@@ -6100,6 +6103,30 @@ function hueRender(noLoad){
     </div>`; }).join('');
   B.innerHTML = `${test}<p class="hint">Bridge <code>${esc(HUE.ip)}</code> · ${ids.length} lamp${ids.length === 1 ? '' : 's'}</p>${rows || '<p>No lamps on this Bridge yet.</p>'}${msg}
     <button type="button" class="b-tog" onclick="hueLights=null;hueRender()">Refresh</button> <button type="button" class="b-tog" onclick="hueForget()">Forget Bridge</button>`;
+}
+/* Hue lamps as device cards on the main list (27.79, test): labelled "Philips Hue · test" */
+let hueAt = 0;
+function hueCards(){
+  if (!HUE.ip || !HUE.key) return '';
+  if (!hueLights || Date.now() - hueAt > 15000){ hueAt = Date.now(); setTimeout(() => hueLoad(true), 0); }
+  const ids = hueLights ? Object.keys(hueLights) : [];
+  if (!ids.length) return '';
+  return `<div class="loose-lbl">Philips Hue <span style="opacity:.7;font-weight:400">· test</span></div><div class="zone loose">` + ids.map(id => {
+    const L = hueLights[id], st = L.state || {}, off = st.reachable === false, on = !!st.on && !off, sid = esc(id);
+    const col = st.hue != null ? `hsl(${Math.round(st.hue / 65535 * 360)} 90% 55%)` : '#f0a630';
+    return `<div class="dev hue-dev" data-hue="${sid}" style="${off ? 'opacity:.55' : ''}">
+      <div class="dfn"><b>${esc(L.name || 'Lamp ' + id)}</b><span class="kb" style="border-color:#7c5cff;color:#b9a6ff">Philips Hue · test</span></div>
+      <div class="hint">${esc(L.productname || L.type || '')}${off ? ' · not reachable' : ''}</div>
+      <button type="button" class="tgl${on ? ' on' : ''}" role="switch" aria-checked="${on}" aria-label="Switch ${esc(L.name || 'lamp')} ${on ? 'off' : 'on'}"
+        style="position:absolute;right:14px;top:14px;${on ? `box-shadow:0 0 14px ${col}` : ''}" onclick="hueSet('${sid}', {on: ${!on}}, true)"><span></span></button>
+      ${st.bri != null ? `<input type="range" min="1" max="254" value="${+st.bri}" aria-label="Brightness" style="width:100%;accent-color:#f0a630;margin-top:8px" oninput="hueSet('${sid}', {on: true, bri: +this.value})">` : ''}
+      ${st.hue != null ? `<input type="range" min="0" max="65535" value="${+st.hue}" aria-label="Colour" style="width:100%;height:12px;border-radius:6px;-webkit-appearance:none;appearance:none;margin-top:6px;background:linear-gradient(90deg,red,yellow,lime,cyan,blue,magenta,red)" oninput="hueSet('${sid}', {on: true, hue: +this.value, sat: 254})">` : ''}
+    </div>`; }).join('') + '</div>';
+}
+function hueCardsUpdate(){
+  const B = document.getElementById('hueCards'); if (!B) return;
+  if (B.contains(document.activeElement) && document.activeElement.type === 'range') return;   /* do not jump while sliding */
+  B.innerHTML = hueCards();
 }
 function openSheet(which){
   toggleMenu(false);
