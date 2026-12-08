@@ -905,6 +905,7 @@ T = [
     ('👉 Swipe for more pictures (5) 👈', '👉 Przesuń, by zobaczyć więcej zdjęć (5) 👈'),
     ('🔌 And 3 Hue smart plugs ordered too. In the app they become cards with just on/off (no brightness or colour), and they repeat the Zigbee signal for lamps further away.', '🔌 Zamówiłem też 3 inteligentne gniazdka Hue. W aplikacji to karty tylko z wł./wył. (bez jasności i koloru), a do tego wzmacniają sygnał Zigbee dla dalszych lamp.'),
     ('And a shit 💩 load of devices for my tiny house 😅', 'I cholernie dużo urządzeń do mojego tiny house 💩😅'),
+    ('>🚨 Turn off NL-Alert</a></li>', '>🚨 Wyłącz NL-Alert</a></li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

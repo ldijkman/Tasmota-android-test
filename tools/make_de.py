@@ -766,6 +766,7 @@ T = [
     ('👉 Swipe for more pictures (5) 👈', '👉 Wischen für mehr Bilder (5) 👈'),
     ('🔌 And 3 Hue smart plugs ordered too. In the app they become cards with just on/off (no brightness or colour), and they repeat the Zigbee signal for lamps further away.', '🔌 Und auch 3 Hue Smart Plugs bestellt. In der App werden sie Karten mit nur Ein/Aus (keine Helligkeit oder Farbe), und sie verstärken das Zigbee-Signal für weiter entfernte Lampen.'),
     ('And a shit 💩 load of devices for my tiny house 😅', 'Und ein Haufen Geräte für mein Tiny House 💩😅'),
+    ('>🚨 Turn off NL-Alert</a></li>', '>🚨 NL-Alert ausschalten</a></li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turn off NL-Alert</title>
+<meta name="description" content="A short how-to guide for switching off NL-Alert emergency alerts on Android phones and wall panels, iPhone and iPad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#151515,#f2f2f2);--mut:light-dark(#555,#b5b5b5);--or:#e8501a;--or2:light-dark(#fff1ea,#2a1a12);--line:light-dark(#e6e6e6,#2c2c2c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1000px;margin:0 auto}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:10px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line)}
+.bar b{font-family:Archivo,sans-serif;font-size:18px}
+.burger{width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.burger:focus-visible,.menu a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.burger span,.burger span::before,.burger span::after{display:block;width:20px;height:2px;background:currentColor;position:relative;transition:transform .2s}
+.burger span::before,.burger span::after{content:"";position:absolute;left:0}
+.burger span::before{top:-6px}.burger span::after{top:6px}
+.open .burger span{background:transparent}
+.open .burger span::before{transform:translateY(6px) rotate(45deg)}
+.open .burger span::after{transform:translateY(-6px) rotate(-45deg)}
+.menu{position:fixed;top:65px;left:0;right:0;z-index:9;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 12px 24px rgba(0,0,0,.12);padding:8px max(5vw,16px) 16px;display:none}
+.open .menu{display:block}
+.menu a{display:flex;align-items:center;min-height:48px;padding:0 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;font-size:17px}
+.menu a:hover{background:var(--or2)}
+.menu a small{margin-left:auto;color:var(--mut);font-weight:400;font-size:14px}
+</style>
+<div id="top">
+<header class="bar">
+  <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span></button>
+  <b>Turn off NL-Alert</b>
+</header>
+<nav class="menu" id="menu" aria-label="Devices">
+  <a href="#android">Android phone <small>Wireless emergency alerts</small></a>
+  <a href="#panel">Android wall panel <small>Settings or app</small></a>
+  <a href="#iphone">iPhone <small>Notifications</small></a>
+  <a href="#ipad">iPad <small>NL-Alert app</small></a>
+  <a href="#tip">Before you switch off</a>
+  <a href="./">← Scan &amp; Control website <small>Lubèrth</small></a>
+</nav>
+</div>
+
+<style>
+.hero{background:var(--or);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+.hero p{font-size:17px;max-width:46ch;margin:14px 0 0;color:#fff7f2}
+.phone{width:100%;max-width:300px;justify-self:center}
+@media(max-width:600px){.hero .wrap{grid-template-columns:1fr}.phone{max-width:220px}}
+</style>
+<section class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>Switch off NL-Alert on every screen</h1>
+      <p>Step-by-step for Android phones, Android wall panels, iPhone and iPad. Open the menu to jump to your device.</p>
+    </div>
+    <svg class="phone" viewBox="0 0 240 300" role="img" aria-label="Phone showing an NL-Alert with its toggle switched off">
+      <rect x="40" y="10" width="140" height="280" rx="24" fill="#1a1a1a"/>
+      <rect x="48" y="22" width="124" height="256" rx="16" fill="#fff"/>
+      <rect x="56" y="40" width="108" height="64" rx="10" fill="#ffe3d6"/>
+      <rect x="64" y="50" width="54" height="8" rx="4" fill="#e8501a"/>
+      <rect x="64" y="66" width="90" height="6" rx="3" fill="#7a3a22"/>
+      <rect x="64" y="78" width="72" height="6" rx="3" fill="#7a3a22"/>
+      <rect x="56" y="124" width="108" height="10" rx="5" fill="#ddd"/>
+      <rect x="56" y="144" width="80" height="10" rx="5" fill="#ddd"/>
+      <rect x="56" y="164" width="96" height="10" rx="5" fill="#ddd"/>
+      <g transform="translate(130 190)">
+        <rect x="0" y="0" width="96" height="52" rx="26" fill="#fff" stroke="#1a1a1a" stroke-width="3"/>
+        <circle cx="26" cy="26" r="19" fill="#bdbdbd"/>
+        <text x="66" y="32" font-family="Archivo,sans-serif" font-weight="800" font-size="17" text-anchor="middle" fill="#1a1a1a">OFF</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<style>
+.dev{border-bottom:1px solid var(--line)}
+.dev h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:6px}
+.dev .lead{color:var(--mut);margin:0 0 18px;max-width:62ch}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;gap:12px;max-width:680px}
+ol.steps li{counter-increment:s;position:relative;padding:14px 16px 14px 60px;background:var(--or2);border-radius:12px}
+ol.steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:32px;height:32px;border-radius:50%;background:var(--or);color:#fff;font:700 16px/32px Archivo,sans-serif;text-align:center}
+.path{font-weight:600}
+.note{margin:16px 0 0;max-width:680px;padding:12px 16px;border-left:4px solid var(--or);color:var(--ink)}
+.top{display:inline-block;margin-top:18px;color:var(--or);font-weight:600}
+</style>
+
+<section class="band dev" id="android"><div class="wrap">
+  <h2>Android phone</h2>
+  <p class="lead">Menu names differ a little per brand. Searching Settings is the fastest way in.</p>
+  <ol class="steps">
+    <li>Open <span class="path">Settings</span> and type <span class="path">emergency</span> in the search bar (in Dutch: <span class="path">noodwaarschuwingen</span>).</li>
+    <li>Tap <span class="path">Wireless emergency alerts</span>. On Samsung: <span class="path">Settings → Safety and emergency → Wireless emergency alerts</span>.</li>
+    <li>Switch off <span class="path">NL-Alert</span>, plus <span class="path">Extreme threats</span>, <span class="path">Severe threats</span> and <span class="path">Test alerts</span> if you see them.</li>
+  </ol>
+  <a class="top" href="#top">Back to top</a>
+</div></section>
+
+<section class="band dev" id="panel"><div class="wrap">
+  <h2>Android wall panel</h2>
+  <p class="lead">A wall-mounted tablet or smart panel only gets NL-Alert one of two ways: a SIM card (cell broadcast) or the NL-Alert app.</p>
+  <ol class="steps">
+    <li>If it has a SIM, follow the <a href="#android">Android phone steps</a> above.</li>
+    <li>No <span class="path">Wireless emergency alerts</span> setting? Open <span class="path">Settings → Apps → NL-Alert → Notifications</span> and switch them off.</li>
+    <li>Or remove the NL-Alert app altogether. Some panels use a locked-down launcher: exit kiosk mode first, or ask your installer.</li>
+  </ol>
+  <a class="top" href="#top">Back to top</a>
+</div></section>
+
+<section class="band dev" id="iphone"><div class="wrap">
+  <h2>iPhone</h2>
+  <p class="lead">The switch is always in the same spot, at the very bottom of Notifications.</p>
+  <ol class="steps">
+    <li>Open <span class="path">Settings → Notifications</span>.</li>
+    <li>Scroll all the way down to <span class="path">Government Alerts</span>.</li>
+    <li>Switch off <span class="path">Emergency Alerts</span> (Dutch: <span class="path">Noodmeldingen</span>) and any test-alert switch.</li>
+    <li>Installed the NL-Alert app too? Also switch off its notifications under <span class="path">Settings → Notifications → NL-Alert</span>.</li>
+  </ol>
+  <a class="top" href="#top">Back to top</a>
+</div></section>
+
+<section class="band dev" id="ipad"><div class="wrap">
+  <h2>iPad</h2>
+  <p class="lead">iPads don't receive NL-Alert by cell broadcast. If yours shows alerts, they come from the NL-Alert app, which uses Critical Alerts.</p>
+  <ol class="steps">
+    <li>Open <span class="path">Settings → Notifications → NL-Alert</span>.</li>
+    <li>Switch off <span class="path">Allow Notifications</span> and <span class="path">Critical Alerts</span>.</li>
+    <li>Or simply delete the NL-Alert app: press and hold its icon, then <span class="path">Remove App</span>.</li>
+  </ol>
+  <a class="top" href="#top">Back to top</a>
+</div></section>
+
+<style>
+.tip{background:var(--or2)}
+.tip h2{font-size:clamp(24px,3vw,30px);margin-bottom:10px}
+.tip p{max-width:62ch;margin:0 0 10px}
+</style>
+<section class="band tip" id="tip"><div class="wrap">
+  <h2>Before you switch off</h2>
+  <p>NL-Alert warns about real danger close by, such as fire, flooding or toxic smoke. On some newer phones the highest alert level can't be switched off; only the test messages can.</p>
+  <p>If it's just the noise, a good middle ground is to switch off only the <b>test alerts</b>, or leave NL-Alert on for at least one phone in the house.</p>
+  <a class="top" href="#top">Back to top</a> · <a class="top" href="./">Scan &amp; Control website</a>
+</div></section>
+
+<script>
+{
+  const root=document.getElementById('top'),btn=document.getElementById('burger'),menu=document.getElementById('menu');
+  const set=o=>{root.classList.toggle('open',o);btn.setAttribute('aria-expanded',o);btn.setAttribute('aria-label',o?'Close menu':'Open menu')};
+  btn.addEventListener('click',()=>set(!root.classList.contains('open')));
+  menu.addEventListener('click',e=>{if(e.target.closest('a'))set(false)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')set(false)});
+  document.addEventListener('click',e=>{if(!root.contains(e.target))set(false)});
+}
+</script>
+</body>
+</html>
