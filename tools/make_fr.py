@@ -773,6 +773,7 @@ T = [
     ('“Well done” · “Thanks, Lubèrth. 😊 Now really time to sleep” (8 December 2026)', '« Bien joué » · « Merci, Lubèrth. 😊 Maintenant, vraiment au lit » (8 décembre 2026)'),
     ('🚂 Full steam ahead again!', '🚂 De nouveau à toute vapeur !'),
     ('“My mistake: I picked the wrong commit” 😅 Claude owns it and fixes it with 27.85 (8 December 2026)', '« Mon erreur : j’ai pris le mauvais commit » 😅 Claude l’admet et corrige avec la 27.85 (8 décembre 2026)'),
+    ('Ouch! Stop it! 😣', 'Aïe ! Arrête ! 😣'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

@@ -1284,6 +1284,7 @@ T = [
     ('“Well done” · “Thanks, Lubèrth. 😊 Now really time to sleep” (8 December 2026)', '«Молодець» · «Дякую, Lubèrth. 😊 Тепер справді час спати» (8 грудня 2026)'),
     ('🚂 Full steam ahead again!', '🚂 Знову повний вперед!'),
     ('“My mistake: I picked the wrong commit” 😅 Claude owns it and fixes it with 27.85 (8 December 2026)', '«Моя помилка: я взяв не той коміт» 😅 Claude визнає це і виправляє у 27.85 (8 грудня 2026)'),
+    ('Ouch! Stop it! 😣', 'Ой! Припини! 😣'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

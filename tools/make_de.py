@@ -774,6 +774,7 @@ T = [
     ('“Well done” · “Thanks, Lubèrth. 😊 Now really time to sleep” (8 December 2026)', '„Gut gemacht“ · „Danke, Lubèrth. 😊 Jetzt wirklich Zeit zu schlafen“ (8. Dezember 2026)'),
     ('🚂 Full steam ahead again!', '🚂 Wieder volle Kraft voraus!'),
     ('“My mistake: I picked the wrong commit” 😅 Claude owns it and fixes it with 27.85 (8 December 2026)', '„Mein Fehler: Ich habe den falschen Commit genommen“ 😅 Claude gibt es zu und behebt es mit 27.85 (8. Dezember 2026)'),
+    ('Ouch! Stop it! 😣', 'Autsch! Hör auf! 😣'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

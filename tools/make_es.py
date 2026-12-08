@@ -914,6 +914,7 @@ T = [
     ('“Well done” · “Thanks, Lubèrth. 😊 Now really time to sleep” (8 December 2026)', '“Bien hecho” · “Gracias, Lubèrth. 😊 Ahora sí, a dormir” (8 de diciembre de 2026)'),
     ('🚂 Full steam ahead again!', '🚂 ¡Otra vez a toda máquina!'),
     ('“My mistake: I picked the wrong commit” 😅 Claude owns it and fixes it with 27.85 (8 December 2026)', '“Mi error: elegí el commit equivocado” 😅 Claude lo admite y lo arregla con la 27.85 (8 de diciembre de 2026)'),
+    ('Ouch! Stop it! 😣', '¡Ay! ¡Para ya! 😣'),
 ]
 
 
