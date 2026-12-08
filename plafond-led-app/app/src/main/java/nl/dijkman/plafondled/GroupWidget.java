@@ -146,13 +146,14 @@ public class GroupWidget extends AppWidgetProvider {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_device);
         String gid = gidFor(c, wid);
         List<JSONObject> m = members(c, gid);
-        int n = m.size(), nOn = 0, nNoWifi = 0, nOther = 0, nErr = 0;
+        int n = m.size(), nOn = 0, nNoWifi = 0, nOther = 0, nErr = 0, nAway = 0;
         boolean allWater = n > 0;
         for (JSONObject o : m) {
             String st = DeviceWidget.state(c, o.optString("ip"));
             if ("on".equals(st)) nOn++;
             else if ("nowifi".equals(st)) nNoWifi++;
             else if ("otherwifi".equals(st)) nOther++;
+            else if ("away".equals(st)) nAway++;
             else if ("err".equals(st) || "locked".equals(st)) nErr++;
             if (!o.optBoolean("water", false)) allWater = false;
         }
@@ -162,7 +163,7 @@ public class GroupWidget extends AppWidgetProvider {
 
         String name = gid == null ? "Choose group" : n == 0 ? "Group" : m.get(0).optString("group", "Group");
         String txt = busy ? "…" : gid == null ? "Tap to set up" : n == 0 ? "No switches"
-                : nNoWifi == n ? "No wifi" : nOther == n ? "Other wifi" : nErr == n ? "Not reachable"
+                : nNoWifi == n ? "No wifi" : nOther == n ? "Other wifi" : nAway == n ? "Away" : nErr == n ? "Not reachable"
                 : nOn == 0 ? "All off" : nOn == n ? "All on" : nOn + " of " + n + " on";
 
         v.setImageViewResource(R.id.wd_icon, R.drawable.ic_group);

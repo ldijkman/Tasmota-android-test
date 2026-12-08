@@ -994,6 +994,11 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   </div>
   </div>
 
+  <div class="card" id="awayCard" style="display:none;border-color:var(--err);margin-bottom:10px">
+    <div style="font-weight:600">🏠 <span id="awayTxt">Not on your home Wi-Fi: switches paused</span></div>
+    <div class="hint" id="awayHint" style="margin-top:6px">No passwords leave the phone here. At home, or with Tailscale on, everything works again.</div>
+    <button class="b-tog" id="awayBtn" style="width:100%;margin-top:10px" onclick="homeAddHere()">This is home too</button>
+  </div>
   <div class="up-card" id="upCard" style="display:none"></div>
   <div class="scenes" id="sceneRow" style="display:none"></div>
   <div class="scene-msg" id="sceneMsg" style="display:none"></div>
@@ -1060,6 +1065,13 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
       </div>
       <p style="margin-top:4px"><label class="t">Default password (Tasmota or Shelly web password)</label><input type="password" id="pw" autocomplete="off" placeholder="empty = no password">
         <span class="hint" style="display:block;margin-top:4px">Scan network tries it on every password-protected Tasmota; a Shelly with a password gets it too. A different password for one switch: set it in Edit. Stays on this phone.</span></p>
+      <div id="homeBox" style="display:none;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:12px 0">
+        <label style="display:flex;align-items:center;gap:10px;font-weight:600;color:var(--ink)"><input type="checkbox" id="hwT" onchange="homeSetOn(this.checked)" style="width:20px;height:20px"> 🔒 Home Wi-Fi check</label>
+        <div class="hint" style="margin-top:6px">Switches only get requests on your home Wi-Fi or with Tailscale on. On another Wi-Fi or mobile data nothing is sent, so no passwords leave the phone. Home = a saved Wi-Fi, or a Wi-Fi where one of your switches answers with its own MAC address.</div>
+        <div id="homeSt" style="margin:8px 0;font-weight:600"></div>
+        <div id="homeList"></div>
+        <button class="b-tog" style="width:100%;margin-top:8px" onclick="homeAddHere()">This is home too</button>
+      </div>
       <p style="margin-top:4px"><label class="t">Scan range (Scan network)</label>
         <select class="sel" id="rangePreset">
           <option value="">Automatic (phone's wifi network)</option>
@@ -1506,6 +1518,41 @@ function showWifi(){
   }
   lastWifi = key;
 }
+// Home Wi-Fi check: banner when away (saved switches get nothing then; see Home.java)
+let homeLast = '';
+function homeInfo(){ try { return JSON.parse(window.Tasmota.homeInfo()); } catch(e){ return {}; } }
+function showHomeWifi(){
+  if (!APP || !window.Tasmota.homeInfo) return;
+  const h = homeInfo(), st = h.state || '', away = st === 'away' || st === 'data';
+  const c = document.getElementById('awayCard'); c.style.display = away ? '' : 'none';
+  document.getElementById('awayTxt').textContent = st === 'data' ? 'On mobile data: switches paused' : 'Not on your home Wi-Fi: switches paused';
+  document.getElementById('awayHint').textContent = st === 'data' ? 'Turn on Tailscale to reach your switches from away.'
+    : 'No passwords leave the phone here. At home, or with Tailscale on, everything works again.' + (h.named ? '' : ' (Allow location so the app can see the Wi-Fi name.)');
+  document.getElementById('awayBtn').style.display = st === 'away' ? '' : 'none';
+  if (homeLast && homeLast !== st && (st === 'home' || st === 'ts')) setTimeout(refreshAllDevs, 300);   // back home: refresh
+  homeLast = st;
+  if (document.getElementById('homeBox')) renderHomeBox(h);
+}
+function homeAddHere(){
+  let r = {}; try { r = JSON.parse(window.Tasmota.homeAdd()); } catch(e){}
+  if (r.ok && !r.named) alert('OK for now. Allow location (Wi-Fi card at the top) so the app can remember this Wi-Fi by name.');
+  showHomeWifi(); setTimeout(refreshAllDevs, 300);
+}
+function renderHomeBox(h){
+  const b = document.getElementById('homeBox'); if (!b) return;
+  if (!APP || !window.Tasmota.homeInfo){ b.style.display = 'none'; return; }
+  h = h || homeInfo(); b.style.display = '';
+  document.getElementById('hwT').checked = h.on !== false;
+  const names = {off:'Off', new:'Not set yet: the first scan with switches makes this Wi-Fi home', home:'On your home Wi-Fi ✓', ts:'Tailscale on ✓',
+    away:'Away: switches paused', data:'Mobile data: switches paused', checking:'Checking…'};
+  document.getElementById('homeSt').textContent = names[h.state] || '';
+  const L = h.homes || [];
+  document.getElementById('homeList').innerHTML = L.length ? L.map((x, i) => `<div style="display:flex;align-items:center;gap:8px;margin:4px 0">
+      <span style="flex:1">📶 ${esc(x.s)}${x.b ? ` <span class="hint" style="font-family:ui-monospace,monospace">${esc(x.b)}</span>` : ''}</span>
+      <button class="b-tog" style="padding:2px 10px" aria-label="Forget this Wi-Fi" onclick="window.Tasmota.homeForget(${i});showHomeWifi()">×</button></div>`).join('')
+    : '<div class="hint">No home Wi-Fi saved yet.</div>';
+}
+function homeSetOn(on){ try { window.Tasmota.homeSetOn(on); } catch(e){} showHomeWifi(); setTimeout(refreshAllDevs, 300); }
 window.__wifiChanged = () => { setTimeout(showWifi, 300); setTimeout(refreshAllDevs, 600); };
 
 // Netwerk scannen op Tasmota-schakelaars (alleen in de app)
@@ -1522,7 +1569,12 @@ function saveDevs(d){ try { localStorage.setItem('tas_devs', JSON.stringify(safe
 function syncAuth(){ const T = window.Tasmota; if (!T || !T.setAuth) return;
   const m = {}; try { const def = localStorage.getItem('tas_pw') || ''; if (def) m['*'] = def;
     loadDevs().forEach(d => { if (d.pw) m[hostOf(d.ip)] = d.pw; }); } catch(e){}
-  try { T.setAuth(JSON.stringify(m)); } catch(e){} }
+  try { T.setAuth(JSON.stringify(m)); } catch(e){}
+  syncHome(); }
+// home Wi-Fi check (Android, Home.java): the MAC of each saved switch, to recognise home without a password
+function syncHome(){ const T = window.Tasmota; if (!T || !T.homeSync) return;
+  const m = {}; try { loadDevs().forEach(d => { if (d.mac && relayOf(d.ip) === 1 && !isLost(d.ip)) m[hostOf(d.ip)] = {m: d.mac, k: d.kind || ''}; }); } catch(e){}
+  try { T.homeSync(JSON.stringify(m)); } catch(e){} }
 const ipNum = ip => ip.split('.').reduce((a,n) => a*256 + (+n), 0);
 let scanNote = '';
 
@@ -6530,6 +6582,7 @@ async function scanNet(){
     // relais 2, 3 … volgen hun apparaat (gevonden of niet)
     Object.values(byIp).forEach(d => { if (relayOf(d.ip) > 1 && byIp[hostOf(d.ip)]) d.missing = byIp[hostOf(d.ip)].missing; });
     saveDevs(Object.values(byIp)); renderScenes();
+    if (found.length && window.Tasmota.homeFirstScan) try { window.Tasmota.homeFirstScan(); showHomeWifi(); } catch(e){}
     scanNote = found.length ? `${found.length} found in ${esc(subnet)}`
                             : `No Tasmota or Shelly found in ${esc(subnet || 'the network')}.`;
     if (movedTxt.length) scanNote += `<br><span style="color:var(--ok, #4caf50)">New address followed: ${movedTxt.join(', ')}</span>`;
@@ -7038,6 +7091,7 @@ if (APP) {
   renderScenes();
   renderDevs(); refreshAllDevs(); setInterval(refreshAllDevs, 30000); syncWidgets();
   if (window.Tasmota.wifiInfo){ document.getElementById('wifiCard').style.display = ''; showWifi(); setInterval(showWifi, 5000); }
+  if (window.Tasmota.homeInfo){ syncHome(); showHomeWifi(); setInterval(showHomeWifi, 4000); }
   if (window.Tasmota.tailscaleInfo){ showTs(); setInterval(showTs, 4000); }
   try { setTitle(localStorage.getItem('tas_name')); } catch(e){}
   liveRefresh = () => {};
