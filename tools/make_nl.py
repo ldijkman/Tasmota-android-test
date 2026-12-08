@@ -921,6 +921,7 @@ T = [
     ('🪫 Claude sucked me empty. Drained. No AI until Thursday 03:00 😵\u200d💫', '🪫 Claude heeft me leeggezogen. Op. Geen AI tot donderdag 03:00 😵\u200d💫'),
     ('“Claude sucked me empty. Drained.” 🪫 No AI until Thursday (8 December 2026)', '“Claude heeft me leeggezogen. Op.” 🪫 Geen AI tot donderdag (8 december 2026)'),
     ('🐷🔨💸 Smashed another piggy bank: bought a Philips Hue starter kit 💡📦. The real test is coming!', '🐷🔨💸 Het spaarvarken weer kapotgeslagen: een Philips Hue-startpakket gekocht 💡📦. De echte test komt eraan!'),
+    ('😱 Philips is freaking expensive!', '😱 Philips is verrekte duur!'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

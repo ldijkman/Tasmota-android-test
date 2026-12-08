@@ -901,6 +901,7 @@ T = [
     ('🪫 Claude sucked me empty. Drained. No AI until Thursday 03:00 😵\u200d💫', '🪫 Claude mnie wyssał. Wyczerpany. Bez AI do czwartku 03:00 😵\u200d💫'),
     ('“Claude sucked me empty. Drained.” 🪫 No AI until Thursday (8 December 2026)', '„Claude mnie wyssał. Wyczerpany.” 🪫 Bez AI do czwartku (8 grudnia 2026)'),
     ('🐷🔨💸 Smashed another piggy bank: bought a Philips Hue starter kit 💡📦. The real test is coming!', '🐷🔨💸 Znowu rozbiłem skarbonkę: kupiłem zestaw startowy Philips Hue 💡📦. Prawdziwy test nadchodzi!'),
+    ('😱 Philips is freaking expensive!', '😱 Philips jest cholernie drogi!'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
