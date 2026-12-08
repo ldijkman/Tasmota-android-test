@@ -12,7 +12,7 @@ website
 # Please visit:
 # - https://ldijkman.github.io/Tasmota-android-test/
 
-<img src="https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/refs/heads/main/Screenshots/tasmota-scan-control-android-app.png" alt="Tasmota Scan & Control: main screen, tiles and schedules">
+<a href="https://ldijkman.github.io/Tasmota-android-test/"><img src="https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/refs/heads/main/Screenshots/tasmota-scan-control-android-app.png" alt="Tasmota Scan & Control: main screen, tiles and schedules (opens the website)"></a>
 
 > [!IMPORTANT]
 > **New signing key since version 24.2 (21 November 2026).**
