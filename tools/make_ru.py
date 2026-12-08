@@ -1303,7 +1303,7 @@ T = [
     ('Find Hue Bridge, or type its address', 'Найти Hue Bridge или ввести адрес'),
     ('The live demo: three pretend Hue lamps', 'Живое демо: три ненастоящие лампы Hue'),
     ('On the phone: slide the brightness and the colour', 'На телефоне: двигайте яркость и цвет'),
-    ('<a href="#philips-hue">💡 Philips Hue (test)</a>', '<a href="#philips-hue">💡 Philips Hue (тест)</a>'),
+    ('<a href="#philips-hue">💡 <span class="huefade">Philips Hue (test)</span></a>', '<a href="#philips-hue">💡 <span class="huefade">Philips Hue (тест)</span></a>'),
     ('<b>27.79</b> 💡 Philips Hue lamps as cards on the main screen, under “Philips Hue · test”: each card is labelled <i>Philips Hue · test</i>, with on/off, brightness and colour. Not tested on a real Bridge yet.', '<b>27.79</b> 💡 Лампы Philips Hue как карточки на главном экране, под «Philips Hue · test»: у каждой карточки метка <i>Philips Hue · test</i>, с вкл./выкл., яркостью и цветом. Ещё не проверено на настоящем Bridge.'),
     ('<h4>8 December <span>', '<h4>8 декабря <span>'),
     ('App 27.79: Hue lamps as labelled cards on the main screen', 'Приложение 27.79: лампы Hue как карточки с меткой на главном экране'),
