@@ -12,6 +12,18 @@ Read this first in every new chat. It is the handover from earlier chats with Cl
 - `safety.md` → `site/safety.html` (built by `python3 tools/make_safety.py`; run it after every edit of safety.md; GitHub strips target=_blank in .md): app safety page (Wolf's review, MobSF score 52/100 B for 27.39, each warning explained); "🔒 App safety" item in all three menus.
 - More background: `Lubèrth.md` (links he shares), `TODO.md` (open ideas), `site/llms.txt` (every app version and feature).
 
+## Handover (8 Dec 2026, end of a long chat)
+
+- **App 27.79** is the latest release (build 414). **Not released yet:** the iPhone drag fix on branch `pending-27.80` (cards stop halfway when dragged on iPhone Safari via the house server; fix = drag listeners on `document` + `noScroll` touchmove blocker). To release: `git cherry-pick pending-27.80`, then the normal release steps (27.80). Lubèrth can delete the old `pending-27.76` branch on GitHub.
+- **Philips Hue** (27.78/27.79, untested): Lubèrth bought a Hue starter kit + 3 Hue smart plugs. When they arrive: test pairing, the cards (plugs = on/off only), then next steps from TODO (rooms, scenes, Bridge schedules `/schedules`, Hue in Tiles/Scenes, `tas_hue` in the house store). Nerd item `#philips-hue` has a 5-picture swipe strip (`.hue-strip`, `img/hue-*.jpg`, swipe hints above/under), piggy-bank and "Philips is freaking expensive" lines.
+- **New pages (English only, not translated):** `site/nl-alert.html` (turn off NL-Alert on Android phones/wall panels, iPhone, iPad) and `site/factory-reset.html` (factory reset old phones/tablets, big warning). Both in the website's dark blue, sticky header with their own ☰, linked to each other and in all three menus ("🚨 Turn off NL-Alert", "♻️ Factory reset old phone"; website menu uses absolute `/Tasmota-android-test/…` links so the language pages work).
+- **Menus:** "💡 Philips Hue (test)" with a rainbow colour fade (`.huefade`, CSS in the shared menu style line in all three menus; also on the Hue nerd heading).
+- **Website extras added 7–8 Dec:** Wemos D1 mini step-by-step guide (flash online, Configure Wi-Fi in the installer, template line with 📋 Copy, HTTP API, 💡 no-port tip, photo), BMP180 in the sensor chooser (amber pin warning), "❄️ airco mode (cool) coming soon" (on/off relay only), nerd idea `#mqtt-idea` (broker on the house server, checkbox per switch), floating red note `#aiOut` "No Ai until Thursday 03:00" (hides itself after 10 Dec 03:00; remove the code later), line under the AI cost ("shit 💩 load of devices for my tiny house"), "drained" screenshot in the Claude strip.
+- **GitHub security:** SECURITY.md, private vulnerability reporting, CodeQL (default setup), Dependabot + malware alerts on; security updates/auto PRs OFF on purpose (they would build releases). 13 CodeQL alerts left = false positives / won't fix.
+- **Translation tools gotcha:** some pairs span two lines in `make_uk/ru/bg.py`; when removing a pair, remove both lines (a broken pair silently stops that page from rebuilding: check `grep -c` on the language page after every run).
+- **Local test servers die between tool calls:** start `python3 -m http.server` and Playwright in the same command.
+- Lubèrth's weekly usage was at 96% on 8 Dec; it resets Thursday.
+
 ## Lubèrth's rules (always)
 
 - **Ask before changing the website or the app.** An explicit request ("add…", "change…") counts as the go-ahead.
