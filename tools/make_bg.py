@@ -1363,6 +1363,7 @@ T = [
     ('And a shit 💩 load of devices for my tiny house 😅', 'И куп устройства за малката ми къщичка 💩😅'),
     ('>🚨 Turn off NL-Alert</a></li>', '>🚨 Изключване на NL-Alert</a></li>'),
     ('>♻️ Factory reset old phone</a></li>', '>♻️ Нулиране на стар телефон</a></li>'),
+    ('“Go to sleep, Lubèrth” 😴 (8 December 2026)', '„Лягай да спиш, Lubèrth“ 😴 (8 декември 2026)'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

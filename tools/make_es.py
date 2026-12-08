@@ -908,6 +908,7 @@ T = [
     ('And a shit 💩 load of devices for my tiny house 😅', 'Y un montón de aparatos para mi tiny house 💩😅'),
     ('>🚨 Turn off NL-Alert</a></li>', '>🚨 Desactivar NL-Alert</a></li>'),
     ('>♻️ Factory reset old phone</a></li>', '>♻️ Restablecer un móvil viejo</a></li>'),
+    ('“Go to sleep, Lubèrth” 😴 (8 December 2026)', '“Vete a dormir, Lubèrth” 😴 (8 de diciembre de 2026)'),
 ]
 
 

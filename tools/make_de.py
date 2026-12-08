@@ -768,6 +768,7 @@ T = [
     ('And a shit 💩 load of devices for my tiny house 😅', 'Und ein Haufen Geräte für mein Tiny House 💩😅'),
     ('>🚨 Turn off NL-Alert</a></li>', '>🚨 NL-Alert ausschalten</a></li>'),
     ('>♻️ Factory reset old phone</a></li>', '>♻️ Altes Handy zurücksetzen</a></li>'),
+    ('“Go to sleep, Lubèrth” 😴 (8 December 2026)', '„Geh schlafen, Lubèrth“ 😴 (8. Dezember 2026)'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

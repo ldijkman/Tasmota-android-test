@@ -767,6 +767,7 @@ T = [
     ('And a shit 💩 load of devices for my tiny house 😅', 'Et une sacrée pile d’appareils pour ma tiny house 💩😅'),
     ('>🚨 Turn off NL-Alert</a></li>', '>🚨 Désactiver NL-Alert</a></li>'),
     ('>♻️ Factory reset old phone</a></li>', '>♻️ Réinitialiser un vieux téléphone</a></li>'),
+    ('“Go to sleep, Lubèrth” 😴 (8 December 2026)', '« Va dormir, Lubèrth » 😴 (8 décembre 2026)'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
