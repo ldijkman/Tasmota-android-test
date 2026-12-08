@@ -891,6 +891,9 @@ T = [
     ('🧪 <b>Not tested on a real Hue Bridge yet</b> (one is on order). It works in the <a href="demo/">live demo</a> with three pretend lamps. Tried it on yours? Tell me in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.', '🧪 <b>Aún no probado en un Hue Bridge real</b> (hay uno pedido). Funciona en la <a href="demo/">demo en vivo</a> con tres lámparas de mentira. ¿Lo probaste en el tuyo? Cuéntalo en <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.'),
     ('<b>How it works:</b> the Hue lamps talk Zigbee to the Bridge; the Bridge has a local API on your network (<code>/api/config</code>, pairing with the button, <code>/api/&lt;key&gt;/lights</code>). Later: rooms, scenes, sensors, and Hue lamps as tiles.', '<b>Cómo funciona:</b> las lámparas Hue hablan Zigbee con el Bridge; el Bridge tiene una API local en tu red (<code>/api/config</code>, emparejar con el botón, <code>/api/&lt;key&gt;/lights</code>). Más adelante: habitaciones, escenas, sensores y lámparas Hue como mosaicos.'),
     ('<b>27.78</b> 💡 Philips Hue (test): ☰ › Philips Hue finds the Hue Bridge, pairs with its button and shows every lamp with on/off, brightness and colour. Local, no cloud. Not tested on a real Bridge yet.', '<b>27.78</b> 💡 Philips Hue (prueba): ☰ › Philips Hue encuentra el Hue Bridge, se empareja con su botón y muestra cada lámpara con encendido/apagado, brillo y color. Local, sin nube. Aún sin probar en un Bridge real.'),
+    ('☰ menu › Philips Hue (test)', '☰ menú › Philips Hue (prueba)'),
+    ('Find Hue Bridge, or type its address', 'Buscar el Hue Bridge o escribir su dirección'),
+    ('The live demo: three pretend Hue lamps', 'La demo en vivo: tres lámparas Hue de mentira'),
 ]
 
 

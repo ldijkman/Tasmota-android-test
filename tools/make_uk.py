@@ -1261,6 +1261,9 @@ T = [
     ('🧪 <b>Not tested on a real Hue Bridge yet</b> (one is on order). It works in the <a href="demo/">live demo</a> with three pretend lamps. Tried it on yours? Tell me in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.', '🧪 <b>Ще не перевірено на справжньому Hue Bridge</b> (один уже замовлено). Працює в <a href="demo/">живому демо</a> з трьома несправжніми лампами. Спробували у себе? Розкажіть у <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.'),
     ('<b>How it works:</b> the Hue lamps talk Zigbee to the Bridge; the Bridge has a local API on your network (<code>/api/config</code>, pairing with the button, <code>/api/&lt;key&gt;/lights</code>). Later: rooms, scenes, sensors, and Hue lamps as tiles.', '<b>Як це працює:</b> лампи Hue говорять із Bridge через Zigbee; Bridge має локальний API у вашій мережі (<code>/api/config</code>, з’єднання кнопкою, <code>/api/&lt;key&gt;/lights</code>). Пізніше: кімнати, сцени, датчики й лампи Hue як плитки.'),
     ('<b>27.78</b> 💡 Philips Hue (test): ☰ › Philips Hue finds the Hue Bridge, pairs with its button and shows every lamp with on/off, brightness and colour. Local, no cloud. Not tested on a real Bridge yet.', '<b>27.78</b> 💡 Philips Hue (тест): ☰ › Philips Hue знаходить Hue Bridge, з’єднується кнопкою і показує кожну лампу з увімк./вимк., яскравістю й кольором. Локально, без хмари. Ще не перевірено на справжньому Bridge.'),
+    ('☰ menu › Philips Hue (test)', '☰ меню › Philips Hue (тест)'),
+    ('Find Hue Bridge, or type its address', 'Знайти Hue Bridge або ввести адресу'),
+    ('The live demo: three pretend Hue lamps', 'Живе демо: три несправжні лампи Hue'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
