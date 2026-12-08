@@ -4177,6 +4177,7 @@ async function thDetect(devs){
 }
 // thermostaat-status vaker verversen (elke 10 s) zolang de app open is
 let ttTick = 0;
+setTimeout(() => { if (ttDevs().length) Promise.all(ttDevs().map(d => Promise.all([fetchTT(d.ip, true), fetchEnergy(d.ip)]))).then(() => renderDevs()); }, 1500);   // Tasmota thermostat: first reading straight away
 setInterval(() => {
   if (!document.hidden && ttDevs().length && (++ttTick % 3 === 0) && document.getElementById('thermoView').hidden)
     Promise.all(ttDevs().filter(d => !ttT[d.ip]).map(d => fetchTT(d.ip))).then(() => renderDevs());
@@ -5152,12 +5153,12 @@ function ttLine(ip){   // Tasmota Rules thermostat on the device card
   if (st === 'offline' || st === 'locked') return '';
   if (!T) return `<div class="th-line"><span class="th-t">Thermostat…</span></div>`;
   if (T.err) return `<div class="th-err">⚠ Tasmota thermostat is not answering</div>`;
-  const off = !T.on, heat = !off && (T.test ? T.would : st === 'on'), t = ttTemp(ip), eco = T.level === 'eco', set = (T.lo + T.hi) / 2;
-  const sub = off ? 'thermostat off – no heating' : (heat ? (T.test ? 'would heat (test)' : 'heating') : 'not heating') + (T.level && nextLabel(ip) ? ' · ' + esc(nextLabel(ip)) : '');
-  return `<div class="th-line${heat && !T.test ? ' heat' : ''}${off ? ' off' : ''}" onclick="event.stopPropagation()">
+  const off = !T.on, heat = !off && (T.test ? T.would : st === 'on'), t = ttTemp(ip), eco = T.level === 'eco', set = (T.lo + T.hi) / 2, W = thW(T);
+  const sub = thAlarm(T) ? thAlarm(T) : off ? 'thermostat off – no ' + W : (heat ? (T.test ? (thCool(T) ? 'would cool' : 'would heat') + ' (test)' : W) : 'not ' + W) + (T.level && nextLabel(ip) ? ' · ' + esc(nextLabel(ip)) : '');
+  return `<div class="th-line${heat && !T.test ? (thCool(T) ? ' cool' : ' heat') : ''}${off ? ' off' : ''}" onclick="event.stopPropagation()">
     <button type="button" class="th-lock" data-thlock aria-label="Unlock the thermostat">🔒</button>
-    <span class="th-t th-dim">${heat ? '🔥' : '🌡️'} ${t != null ? (+t).toFixed(1) : '–'} °C → <b>${isNaN(set) ? '–' : set.toFixed(1)} °C</b>${T.test ? '<i class="th-test">test</i>' : ''}</span>
-    <span class="th-sub">${sub}</span>
+    <span class="th-t th-dim">${heat ? thFx(T) : '🌡️'} ${t != null ? (+t).toFixed(1) : '–'} °C → <b>${isNaN(set) ? '–' : set.toFixed(1)} °C</b>${T.test ? '<i class="th-test">test</i>' : ''}</span>
+    <span class="th-sub${thAlarm(T) ? ' th-sub-al' : ''}">${sub}${thAlarm(T) && thBeepOn() ? ' ' + thSilBtns(ip, true) : ''}</span>
     ${T.level ? `<span class="th-btns th-dim"><button class="th-m${!eco ? ' on' : ''}" onclick="event.stopPropagation();ttLevel('${ip}','comfort')">☀️ Comfort</button><button class="th-m${eco ? ' on' : ''}" onclick="event.stopPropagation();ttLevel('${ip}','eco')">🌙 Eco</button></span>` : ''}
     <span class="th-btns th-dim th-pm"><button class="th-b" aria-label="Lower" data-hold="${ip}|tl-" onclick="event.stopPropagation();ttAdj('${ip}',-0.1)">−</button><button class="th-b" aria-label="Higher" data-hold="${ip}|tl+" onclick="event.stopPropagation();ttAdj('${ip}',0.1)">+</button></span>
     <button class="th-sw" role="switch" aria-checked="${!off}" onclick="event.stopPropagation();ttMode('${ip}')"><span>Thermostat</span><span class="tgl${off ? '' : ' on'}"><span></span></span></button></div>`;
