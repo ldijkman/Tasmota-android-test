@@ -755,6 +755,7 @@ T = [
     ('Find Hue Bridge, or type its address', 'Hue Bridge suchen oder Adresse eintippen'),
     ('The live demo: three pretend Hue lamps', 'Die Live-Demo: drei Schein-Hue-Lampen'),
     ('On the phone: slide the brightness and the colour', 'Auf dem Handy: Helligkeit und Farbe schieben'),
+    ('<a href="#philips-hue">💡 Philips Hue (test)</a>', '<a href="#philips-hue">💡 Philips Hue (Test)</a>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

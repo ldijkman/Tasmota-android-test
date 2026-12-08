@@ -1350,6 +1350,7 @@ T = [
     ('Find Hue Bridge, or type its address', 'Намерете Hue Bridge или въведете адреса'),
     ('The live demo: three pretend Hue lamps', 'Демото на живо: три измислени лампи Hue'),
     ('On the phone: slide the brightness and the colour', 'На телефона: плъзнете яркостта и цвета'),
+    ('<a href="#philips-hue">💡 Philips Hue (test)</a>', '<a href="#philips-hue">💡 Philips Hue (тест)</a>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

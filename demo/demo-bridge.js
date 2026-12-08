@@ -520,6 +520,7 @@
       '<a class="pcnew" href="../#video-shelly-tasmota-iphone-ipad-explained">📱 iPhone &amp; iPad video</a>' +
       '<a href="../#temp-history">🌡️ My live chart</a>' +
       '<a href="../#tasmota-thermostat">🌡️ Tasmota thermostat (testing)</a>' +
+      '<a href="../#philips-hue">💡 Philips Hue (test)</a>' +
       '<a href="../#house-server-flow">🔀 <span class="krt">House server traffic flow</span></a>' +
       '<a class="kitnew" href="../#thermostat-kit">🧰 30 euro thermostat</a>' +
       '<a href="../#raspberry-pi">🍓 <span class="pinew">Pi house server + Tailscale</span></a>' +
