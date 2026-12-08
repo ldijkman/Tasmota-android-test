@@ -16,6 +16,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
 .lt-tog{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 4px;font-weight:600}.lt-tog small{display:block;font-weight:400;font-size:.78rem;color:var(--muted);margin-top:2px}.lt-tog input{flex:none;width:22px;height:22px;accent-color:var(--on)}
 .hs-pin{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}.hs-pin label{width:100%;font-weight:600}.hs-pin input{flex:1;min-width:0;font-size:1.2rem;letter-spacing:.3em;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:inherit}.hs-url{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}.hs-url code{font-size:1.05rem;font-weight:700;user-select:all}
 .hs-url{align-items:center;gap:12px}.hs-qr{flex:none;width:112px;height:112px;padding:0;border:0;border-radius:8px;overflow:hidden;background:#fff;cursor:zoom-in}.hs-qr svg{width:100%;height:100%;display:block}.hs-qrbig{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}.hs-qrbig svg{width:min(86vw,86vh,420px);height:auto;border-radius:12px}.hs-qrbig p{color:#fff;margin-top:14px;text-align:center}
+.th-mini{cursor:pointer}.th-mini .th-lv{font-size:.9rem;color:var(--muted);margin-left:6px;white-space:nowrap}.th-mini .th-go{display:block;margin-top:2px;font-size:.85rem;font-weight:700;color:var(--on)}.th-mini .th-sub{margin-bottom:2px}
 </style>
 <style>
   :root{
@@ -5147,6 +5148,16 @@ function closeThermo(){
   const v = document.getElementById('thermoView'); if (v.hidden) return;
   v.hidden = true; if (document.getElementById('schedView').hidden && document.getElementById('editView').hidden) document.body.classList.remove('noscroll');
 }
+// Device card: only the actual temperature and the active level (Comfort / Eco); a tap opens the big Thermostat screen
+function thMini(ip, o){
+  const lv = o.off ? 'off' : o.level === 'eco' ? '🌙 Eco' : o.level === 'comfort' ? '☀️ Comfort' : 'Target';
+  return `<div class="th-line th-mini${o.heat && !o.test ? (o.cool ? ' cool' : ' heat') : ''}${o.off ? ' off' : ''}" role="button" tabindex="0" aria-label="Open the thermostat"
+      onclick="event.stopPropagation();openThermo()">
+    <span class="th-t">${o.heat ? (o.cool ? '❄️' : '🔥') : '🌡️'} <b>${o.temp != null ? (+o.temp).toFixed(1) : '–'} °C</b>
+      <span class="th-lv">${lv}${o.off || isNaN(o.set) ? '' : ' ' + (+o.set).toFixed(1) + ' °C'}</span>${o.test ? '<i class="th-test">test</i>' : ''}</span>
+    <span class="th-sub${o.al ? ' th-sub-al' : ''}">${o.sub}${o.al && thBeepOn() ? ' ' + thSilBtns(ip, true) : ''}</span>
+    <span class="th-go">Open thermostat ›</span></div>`;
+}
 function ttLine(ip){   // Tasmota Rules thermostat on the device card
   if (!ttOf(ip) || shellyOf(ip)) return '';
   const T = devTT[ip], st = (devLive[ip] || {}).state;
@@ -5155,13 +5166,7 @@ function ttLine(ip){   // Tasmota Rules thermostat on the device card
   if (T.err) return `<div class="th-err">⚠ Tasmota thermostat is not answering</div>`;
   const off = !T.on, heat = !off && (T.test ? T.would : st === 'on'), t = ttTemp(ip), eco = T.level === 'eco', set = (T.lo + T.hi) / 2, W = thW(T);
   const sub = thAlarm(T) ? thAlarm(T) : off ? 'thermostat off – no ' + W : (heat ? (T.test ? (thCool(T) ? 'would cool' : 'would heat') + ' (test)' : W) : 'not ' + W) + (T.level && nextLabel(ip) ? ' · ' + esc(nextLabel(ip)) : '');
-  return `<div class="th-line${heat && !T.test ? (thCool(T) ? ' cool' : ' heat') : ''}${off ? ' off' : ''}" onclick="event.stopPropagation()">
-    <button type="button" class="th-lock" data-thlock aria-label="Unlock the thermostat">🔒</button>
-    <span class="th-t th-dim">${heat ? thFx(T) : '🌡️'} ${t != null ? (+t).toFixed(1) : '–'} °C → <b>${isNaN(set) ? '–' : set.toFixed(1)} °C</b>${T.test ? '<i class="th-test">test</i>' : ''}</span>
-    <span class="th-sub${thAlarm(T) ? ' th-sub-al' : ''}">${sub}${thAlarm(T) && thBeepOn() ? ' ' + thSilBtns(ip, true) : ''}</span>
-    ${T.level ? `<span class="th-btns th-dim"><button class="th-m${!eco ? ' on' : ''}" onclick="event.stopPropagation();ttLevel('${ip}','comfort')">☀️ Comfort</button><button class="th-m${eco ? ' on' : ''}" onclick="event.stopPropagation();ttLevel('${ip}','eco')">🌙 Eco</button></span>` : ''}
-    <span class="th-btns th-dim th-pm"><button class="th-b" aria-label="Lower" data-hold="${ip}|tl-" onclick="event.stopPropagation();ttAdj('${ip}',-0.1)">−</button><button class="th-b" aria-label="Higher" data-hold="${ip}|tl+" onclick="event.stopPropagation();ttAdj('${ip}',0.1)">+</button></span>
-    <button class="th-sw" role="switch" aria-checked="${!off}" onclick="event.stopPropagation();ttMode('${ip}')"><span>Thermostat</span><span class="tgl${off ? '' : ' on'}"><span></span></span></button></div>`;
+  return thMini(ip, {heat, cool: thCool(T), off, test: T.test, temp: t, level: T.level, set, sub, al: !!thAlarm(T)});
 }
 function thermoLine(ip){
   if (!thermoOf(ip)) return '';
@@ -5173,13 +5178,7 @@ function thermoLine(ip){
   const old = (+T.version || 1) < TH_VERSION;
   const sub = thAlarm(T) ? thAlarm(T) : old ? 'update the script in Edit' : off ? 'thermostat off – no ' + thW(T) : heat && !T.test ? thSt(T, heat) + ' · watchdog OK' : thSt(T, heat);
   const eco = T.level === 'eco';
-  return `<div class="th-line${heat && !T.test ? (thCool(T) ? ' cool' : ' heat') : ''}${off ? ' off' : ''}" onclick="event.stopPropagation()">
-    <button type="button" class="th-lock" data-thlock aria-label="Unlock the thermostat">🔒</button>
-    <span class="th-t th-dim">${heat ? thFx(T) : '🌡️'} ${T.temp != null ? (+T.temp).toFixed(1) : '–'} °C → <b>${(+T.set).toFixed(1)} °C</b>${T.test ? '<i class="th-test">test</i>' : ''}</span>
-    <span class="th-sub${thAlarm(T) ? ' th-sub-al' : ''}">${sub}${thAlarm(T) && thBeepOn() ? ' ' + thSilBtns(ip, true) : ''}</span>
-    ${T.level ? `<span class="th-btns th-dim"><button class="th-m${!eco ? ' on' : ''}" onclick="event.stopPropagation();thLevel('${ip}','comfort')">☀️ Comfort</button><button class="th-m${eco ? ' on' : ''}" onclick="event.stopPropagation();thLevel('${ip}','eco')">🌙 Eco</button></span>` : ''}
-    <span class="th-btns th-dim th-pm"><button class="th-b" aria-label="Lower" data-hold="${ip}|c-" onclick="event.stopPropagation();thAdj('${ip}',-0.1)">−</button><button class="th-b" aria-label="Higher" data-hold="${ip}|c+" onclick="event.stopPropagation();thAdj('${ip}',0.1)">+</button></span>
-    <button class="th-sw" role="switch" aria-checked="${!off}" onclick="event.stopPropagation();thMode('${ip}')"><span>Thermostat</span><span class="tgl${off ? '' : ' on'}"><span></span></span></button></div>`;
+  return thMini(ip, {heat, cool: thCool(T), off, test: T.test, temp: T.temp, level: T.level, set: +T.set, sub, al: !!thAlarm(T)});
 }
 // Brede thermostaattegel (over twee kolommen), opgebouwd zoals het blok op de apparaatkaart
 const thWideOk = d => { const T = devThermo[d.ip]; return !!(thermoOf(d.ip) && T && !T.err); };
