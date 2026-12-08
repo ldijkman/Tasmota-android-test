@@ -762,6 +762,7 @@ T = [
     ('“Claude sucked me empty. Drained.” 🪫 No AI until Thursday (8 December 2026)', '« Claude m’a vidé. À plat. » 🪫 Pas d’IA avant jeudi (8 décembre 2026)'),
     ('🐷🔨💸 Smashed another piggy bank: bought a Philips Hue starter kit 💡📦. The real test is coming!', '🐷🔨💸 J’ai encore cassé la tirelire : un kit de démarrage Philips Hue acheté 💡📦. Le vrai test arrive !'),
     ('😱 Philips is freaking expensive!', '😱 Philips, c’est hyper cher !'),
+    ('👉 Swipe for more pictures (5) 👈', '👉 Balayez pour plus d’images (5) 👈'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
