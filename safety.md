@@ -58,7 +58,7 @@ After the review, the app was discussed in a Telegram group. Some points were ri
 
 | Claim | Right? | Facts |
 |---|---|---|
-| Debug build, widgets open to other apps, XSS via setup import, self-updater without limits | ✅ **Right** | Fixed in 27.37–27.39 (see the table above). |
+| Debug build, widgets open to other apps, XSS via setup import, self-updater without limits | ✅ **Right** | <span style="color:#3ddc84">✅ **Fixed in 27.37–27.39** (see the table above).</span> |
 | "Your phone is a mobile device: on another Wi-Fi the app still sends http" | ✅ **Right** | On a hotel or café Wi-Fi with the same kind of addresses, requests (with the Tasmota password in the URL) could reach a stranger's device.<br><span style="color:#3ddc84">✅ **Fixed in 27.81:** the home Wi-Fi check: saved switches only get requests on your home Wi-Fi or over Tailscale.</span> |
 | "Java is dead, he means JavaScript" | ❌ Wrong | The Android part is Java ([`MainActivity.java`](plafond-led-app/app/src/main/java/nl/dijkman/plafondled/MainActivity.java), the widgets). The screen is HTML and JavaScript. Android apps are written in Java and Kotlin. |
 | "Python is the brain" | ❌ Wrong | In the PC version, Python is only a small local proxy: it serves the page and relays http to the switches (the browser blocks that itself because of CORS). All logic is the same HTML/JavaScript as in the Android app. |
