@@ -523,6 +523,7 @@
       '<a href="../#tasmota-thermostat">🌡️ Tasmota thermostat (testing)</a>' +
       '<a href="../#philips-hue">💡 <span class="huefade">Philips Hue (test)</span></a>' +
       '<a href="../nl-alert.html">🚨 Turn off NL-Alert</a>' +
+      '<a href="../factory-reset.html">♻️ Factory reset old phone</a>' +
       '<a href="../#house-server-flow">🔀 <span class="krt">House server traffic flow</span></a>' +
       '<a class="kitnew" href="../#thermostat-kit">🧰 30 euro thermostat</a>' +
       '<a href="../#raspberry-pi">🍓 <span class="pinew">Pi house server + Tailscale</span></a>' +

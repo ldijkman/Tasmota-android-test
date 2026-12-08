@@ -766,6 +766,7 @@ T = [
     ('🔌 And 3 Hue smart plugs ordered too. In the app they become cards with just on/off (no brightness or colour), and they repeat the Zigbee signal for lamps further away.', '🔌 Et 3 prises connectées Hue commandées aussi. Dans l’app, ce sont des cartes avec seulement marche/arrêt (ni luminosité ni couleur), et elles relaient le signal Zigbee pour les lampes plus loin.'),
     ('And a shit 💩 load of devices for my tiny house 😅', 'Et une sacrée pile d’appareils pour ma tiny house 💩😅'),
     ('>🚨 Turn off NL-Alert</a></li>', '>🚨 Désactiver NL-Alert</a></li>'),
+    ('>♻️ Factory reset old phone</a></li>', '>♻️ Réinitialiser un vieux téléphone</a></li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

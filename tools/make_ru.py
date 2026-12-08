@@ -1315,6 +1315,7 @@ T = [
     ('🔌 And 3 Hue smart plugs ordered too. In the app they become cards with just on/off (no brightness or colour), and they repeat the Zigbee signal for lamps further away.', '🔌 И ещё заказал 3 умные розетки Hue. В приложении это карточки только с вкл./выкл. (без яркости и цвета), и они усиливают сигнал Zigbee для дальних ламп.'),
     ('And a shit 💩 load of devices for my tiny house 😅', 'И куча устройств для моего крошечного домика 💩😅'),
     ('>🚨 Turn off NL-Alert</a></li>', '>🚨 Отключить NL-Alert</a></li>'),
+    ('>♻️ Factory reset old phone</a></li>', '>♻️ Сброс старого телефона</a></li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

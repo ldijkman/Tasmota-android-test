@@ -907,6 +907,7 @@ T = [
     ('🔌 And 3 Hue smart plugs ordered too. In the app they become cards with just on/off (no brightness or colour), and they repeat the Zigbee signal for lamps further away.', '🔌 Y también pedí 3 enchufes inteligentes Hue. En la app son tarjetas solo con encendido/apagado (sin brillo ni color), y repiten la señal Zigbee para lámparas más lejanas.'),
     ('And a shit 💩 load of devices for my tiny house 😅', 'Y un montón de aparatos para mi tiny house 💩😅'),
     ('>🚨 Turn off NL-Alert</a></li>', '>🚨 Desactivar NL-Alert</a></li>'),
+    ('>♻️ Factory reset old phone</a></li>', '>♻️ Restablecer un móvil viejo</a></li>'),
 ]
 
 

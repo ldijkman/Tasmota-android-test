@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Factory reset an old phone or tablet</title>
+<meta name="description" content="Step-by-step factory reset for old Android phones and tablets, iPhone and iPad, to reuse them as a wall panel or house server. Warning: all data is erased.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#151515,#f2f2f2);--mut:light-dark(#555,#b5b5b5);--or:#d92d20;--or2:light-dark(#fff0ee,#2a1414);--line:light-dark(#e6e6e6,#2c2c2c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1000px;margin:0 auto}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+#top{position:sticky;top:0;z-index:10}
+.bar{display:flex;align-items:center;gap:12px;padding:10px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line)}
+.bar b{font-family:Archivo,sans-serif;font-size:18px}
+.burger{width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.burger:focus-visible,.menu a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.burger span,.burger span::before,.burger span::after{display:block;width:20px;height:2px;background:currentColor;position:relative;transition:transform .2s}
+.burger span::before,.burger span::after{content:"";position:absolute;left:0}
+.burger span::before{top:-6px}.burger span::after{top:6px}
+.open .burger span{background:transparent}
+.open .burger span::before{transform:translateY(6px) rotate(45deg)}
+.open .burger span::after{transform:translateY(-6px) rotate(-45deg)}
+.menu{position:fixed;top:65px;left:0;right:0;z-index:9;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 12px 24px rgba(0,0,0,.12);padding:8px max(5vw,16px) 16px;display:none}
+.open .menu{display:block}
+.menu a{display:flex;align-items:center;min-height:48px;padding:0 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;font-size:17px}
+.menu a:hover{background:var(--or2)}
+.menu a small{margin-left:auto;color:var(--mut);font-weight:400;font-size:14px}
+</style>
+<div id="top">
+<header class="bar">
+  <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span></button>
+  <b>Factory reset</b>
+</header>
+<nav class="menu" id="menu" aria-label="Devices">
+  <a href="#before">Before you start <small>Backup, accounts</small></a>
+  <a href="#android">Android phone or tablet <small>Settings</small></a>
+  <a href="#android-locked">Android, can't get in <small>Recovery mode</small></a>
+  <a href="#iphone">iPhone or iPad <small>Settings</small></a>
+  <a href="#iold">Old iPhone or iPad <small>iOS 9–14</small></a>
+  <a href="#ilocked">iPhone or iPad, can't get in <small>Computer</small></a>
+  <a href="#after">After the reset <small>Wall panel, house server</small></a>
+  <a href="./nl-alert.html">🚨 Turn off NL-Alert</a>
+  <a href="./">← Scan &amp; Control website <small>Lubèrth</small></a>
+</nav>
+</div>
+
+<style>
+.hero{background:var(--or);color:#fff}
+.hero .wrap{max-width:1000px}
+.hero h1{font-size:clamp(32px,5vw,50px);font-weight:800}
+.hero p{font-size:17px;max-width:56ch;margin:14px 0 0;color:#fff4f2}
+.warn{margin:22px 0 0;background:#fff;color:#7a1010;border:4px solid #fff;border-radius:16px;padding:16px 18px;font:800 clamp(20px,3vw,26px)/1.25 Archivo,sans-serif;box-shadow:0 0 0 4px #7a1010 inset}
+.warn small{display:block;font:600 16px/1.45 Inter,sans-serif;margin-top:6px;color:#3a0b0b}
+.dev{border-bottom:1px solid var(--line)}
+.dev h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:6px}
+.dev .lead{color:var(--mut);margin:0 0 18px;max-width:62ch}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;gap:12px;max-width:680px}
+ol.steps li{counter-increment:s;position:relative;padding:14px 16px 14px 60px;background:var(--or2);border-radius:12px}
+ol.steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:32px;height:32px;border-radius:50%;background:var(--or);color:#fff;font:700 16px/32px Archivo,sans-serif;text-align:center}
+.path{font-weight:600}
+.note{margin:16px 0 0;max-width:680px;padding:12px 16px;border-left:4px solid var(--or);color:var(--ink)}
+.top{display:inline-block;margin-top:18px;color:var(--or);font-weight:600}
+</style>
+<section class="band hero"><div class="wrap">
+  <h1>Factory reset an old phone or tablet</h1>
+  <p>Give an old Android or Apple phone or tablet a clean start, for example as a wall panel or a house server for Scan &amp; Control.</p>
+  <div class="warn">⚠️ A factory reset ERASES EVERYTHING on the device: photos, messages, apps, accounts. It cannot be undone.<small>Back up what you want to keep first. Doing it on the wrong device is a disaster: check twice.</small></div>
+</div></section>
+
+<section class="band dev" id="before"><div class="wrap">
+  <h2>Before you start</h2>
+  <p class="lead">Five minutes now saves hours of trouble later.</p>
+  <ol class="steps">
+    <li><b>Back up</b> photos and anything else you want to keep (Google Photos, iCloud, or copy them to a PC).</li>
+    <li><b>Android: remove the Google account</b> first (<span class="path">Settings → Accounts → Google → Remove account</span>). Otherwise, after the reset the device asks for that old account and password (Factory Reset Protection).</li>
+    <li><b>Apple: turn off Find My</b> and sign out of your Apple ID (<span class="path">Settings → [your name] → Sign Out</span>). Otherwise Activation Lock asks for the old Apple ID.</li>
+    <li>Take out the <b>SIM card</b> and any <b>memory card</b>.</li>
+    <li>Charge the battery to at least <b>50%</b>, or keep it on the charger.</li>
+  </ol>
+  <a class="top" href="#top">Back to top</a>
+</div></section>
+
+<section class="band dev" id="android"><div class="wrap">
+  <h2>Android phone or tablet</h2>
+  <p class="lead">Menu names differ a little per brand and version. Searching Settings for <span class="path">reset</span> is the fastest way in.</p>
+  <ol class="steps">
+    <li>Open <span class="path">Settings</span> and type <span class="path">reset</span> in the search bar (in Dutch: <span class="path">fabrieksinstellingen</span>).</li>
+    <li>Most phones: <span class="path">System → Reset options → Erase all data (factory reset)</span>. Samsung: <span class="path">General management → Reset → Factory data reset</span>.</li>
+    <li>Read the list of what will be erased, tap <span class="path">Reset</span> / <span class="path">Erase all data</span>, and enter your PIN if asked.</li>
+    <li>The device restarts and takes a few minutes. It ends at the welcome screen, like a new phone.</li>
+  </ol>
+  <a class="top" href="#top">Back to top</a>
+</div></section>
+
+<section class="band dev" id="android-locked"><div class="wrap">
+  <h2>Android, can't get in</h2>
+  <p class="lead">Forgot the PIN, or the screen won't start? Use recovery mode. The button combination differs per brand.</p>
+  <ol class="steps">
+    <li>Switch the device off completely.</li>
+    <li>Hold <span class="path">Power + Volume up</span> until a logo or menu appears (some brands: <span class="path">Power + Volume down</span>; old Samsungs: <span class="path">Power + Volume up + Home</span>). On a newer Samsung, plug in a USB cable first.</li>
+    <li>Move with the volume buttons to <span class="path">Wipe data / factory reset</span>, select it with the power button, and confirm.</li>
+    <li>Choose <span class="path">Reboot system now</span> when it's done.</li>
+  </ol>
+  <p class="note">If it then asks for the old Google account, that's Factory Reset Protection: you need that account's email and password.</p>
+  <a class="top" href="#top">Back to top</a>
+</div></section>
+
+<section class="band dev" id="iphone"><div class="wrap">
+  <h2>iPhone or iPad</h2>
+  <p class="lead">For iOS / iPadOS 15 and newer.</p>
+  <ol class="steps">
+    <li>Open <span class="path">Settings → General → Transfer or Reset iPhone</span> (or <span class="path">iPad</span>).</li>
+    <li>Tap <span class="path">Erase All Content and Settings</span>.</li>
+    <li>Enter your passcode and Apple ID password when asked (this also switches off Activation Lock).</li>
+    <li>Wait until the Hello screen appears.</li>
+  </ol>
+  <a class="top" href="#top">Back to top</a>
+</div></section>
+
+<section class="band dev" id="iold"><div class="wrap">
+  <h2>Old iPhone or iPad</h2>
+  <p class="lead">For older devices, like an iPad 2 with iOS 9 up to iOS 14.</p>
+  <ol class="steps">
+    <li>Open <span class="path">Settings → General → Reset</span>.</li>
+    <li>Tap <span class="path">Erase All Content and Settings</span> and confirm twice.</li>
+    <li>Enter the passcode and Apple ID password if asked.</li>
+  </ol>
+  <a class="top" href="#top">Back to top</a>
+</div></section>
+
+<section class="band dev" id="ilocked"><div class="wrap">
+  <h2>iPhone or iPad, can't get in</h2>
+  <p class="lead">Forgot the passcode? Then you need a computer: a Mac (Finder) or a Windows PC with iTunes or the Apple Devices app.</p>
+  <ol class="steps">
+    <li>Connect the device to the computer with a cable.</li>
+    <li>Put it in recovery mode. Face ID iPhones and iPads without a Home button: press Volume up, press Volume down, then hold the side/top button until you see the computer-and-cable screen. With a Home button: hold Home + Power (iPhone 7: Volume down + Power).</li>
+    <li>On the computer choose <span class="path">Restore</span>. It downloads the software and erases the device.</li>
+  </ol>
+  <p class="note">After the restore it may ask for the old Apple ID (Activation Lock). Without it, only Apple can help, with proof of purchase.</p>
+  <a class="top" href="#top">Back to top</a>
+</div></section>
+
+<style>
+.tip{background:var(--or2)}
+.tip h2{font-size:clamp(24px,3vw,30px);margin-bottom:10px}
+.tip p{max-width:62ch;margin:0 0 10px}
+</style>
+<section class="band tip" id="after"><div class="wrap">
+  <h2>After the reset</h2>
+  <p>Set the device up with only Wi-Fi: you can skip the SIM, and for a wall panel you don't need your own Google account or Apple ID.</p>
+  <p>Then <a href="./#video-shelly-tasmota-house-server-on-phone">use it as a house server or wall panel</a> for Scan &amp; Control, and <a href="./nl-alert.html">switch off NL-Alert</a> so it doesn't blast alarms in the night.</p>
+  <a class="top" href="#top">Back to top</a> · <a class="top" href="./">Scan &amp; Control website</a>
+</div></section>
+<script>
+{
+  const root=document.getElementById('top'),btn=document.getElementById('burger'),menu=document.getElementById('menu');
+  const set=o=>{root.classList.toggle('open',o);btn.setAttribute('aria-expanded',o);btn.setAttribute('aria-label',o?'Close menu':'Open menu')};
+  btn.addEventListener('click',()=>set(!root.classList.contains('open')));
+  menu.addEventListener('click',e=>{if(e.target.closest('a'))set(false)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')set(false)});
+  document.addEventListener('click',e=>{if(!root.contains(e.target))set(false)});
+}
+</script>
+</body>
+</html>
