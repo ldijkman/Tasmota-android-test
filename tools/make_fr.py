@@ -771,6 +771,7 @@ T = [
     ('🧬 Claude cloned: another account added, on another email address', '🧬 Claude cloné : un autre compte ajouté, avec une autre adresse e-mail'),
     ('Since 8 Dec 2026: 2 Claude accounts × € 25 a month', 'Depuis le 8 déc. 2026 : 2 comptes Claude × 25 € par mois'),
     ('“Well done” · “Thanks, Lubèrth. 😊 Now really time to sleep” (8 December 2026)', '« Bien joué » · « Merci, Lubèrth. 😊 Maintenant, vraiment au lit » (8 décembre 2026)'),
+    ('🚂 Full steam ahead again!', '🚂 De nouveau à toute vapeur !'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

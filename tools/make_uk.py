@@ -1282,6 +1282,7 @@ T = [
     ('🧬 Claude cloned: another account added, on another email address', '🧬 Claude клоновано: додано ще один акаунт, з іншою електронною адресою'),
     ('Since 8 Dec 2026: 2 Claude accounts × € 25 a month', 'З 8 груд. 2026: 2 акаунти Claude × 25 € на місяць'),
     ('“Well done” · “Thanks, Lubèrth. 😊 Now really time to sleep” (8 December 2026)', '«Молодець» · «Дякую, Lubèrth. 😊 Тепер справді час спати» (8 грудня 2026)'),
+    ('🚂 Full steam ahead again!', '🚂 Знову повний вперед!'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
