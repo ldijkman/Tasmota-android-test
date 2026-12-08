@@ -1285,6 +1285,19 @@ T = [
     ('🚂 Full steam ahead again!', '🚂 Знову повний вперед!'),
     ('“My mistake: I picked the wrong commit” 😅 Claude owns it and fixes it with 27.85 (8 December 2026)', '«Моя помилка: я взяв не той коміт» 😅 Claude визнає це і виправляє у 27.85 (8 грудня 2026)'),
     ('Ouch! Stop it! 😣', 'Ой! Припини! 😣'),
+    ('Ho ho ho! 🎅', 'Хо-хо-хо! 🎅'),
+    ('Hey, that tickles! 😆', 'Гей, лоскотно! 😆'),
+    ('Don’t poke Santa! 😠', 'Не штурхай Санту! 😠'),
+    ('Is your thermostat on Comfort? 🔥', 'Твій термостат на Комфорті? 🔥'),
+    ('Am I on the naughty list now? 😱', 'Я тепер у списку неслухняних? 😱'),
+    ('Shelly or Tasmota? I want both! 🎁', 'Shelly чи Tasmota? Хочу обидва! 🎁'),
+    ('My sleigh runs on Tasmota! 🛷', 'Мої сани працюють на Tasmota! 🛷'),
+    ('Careful, my back! 🤕', 'Обережно, моя спина! 🤕'),
+    ('Have you been nice this year? 📜', 'Ти був чемним цього року? 📜'),
+    ('Merry Christmas! 🎄', 'Веселого Різдва! 🎄'),
+    ('Rudolph, help! 🦌', 'Рудольфе, рятуй! 🦌'),
+    ('No cloud needed, ho ho ho! ☁️', 'Хмара не потрібна, хо-хо-хо! ☁️'),
+    ('I’m late for Christmas! ⏰', 'Я запізнююсь на Різдво! ⏰'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

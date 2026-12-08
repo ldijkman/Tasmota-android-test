@@ -934,6 +934,19 @@ T = [
     ('🚂 Full steam ahead again!', '🚂 Weer volle kracht vooruit!'),
     ('“My mistake: I picked the wrong commit” 😅 Claude owns it and fixes it with 27.85 (8 December 2026)', '“Mijn fout: ik koos de verkeerde commit” 😅 Claude geeft het toe en herstelt het met 27.85 (8 december 2026)'),
     ('Ouch! Stop it! 😣', 'Au! Hou op! 😣'),
+    ('Ho ho ho! 🎅', 'Ho ho ho! 🎅'),
+    ('Hey, that tickles! 😆', 'Hé, dat kriebelt! 😆'),
+    ('Don’t poke Santa! 😠', 'Niet porren in de Kerstman! 😠'),
+    ('Is your thermostat on Comfort? 🔥', 'Staat je thermostaat op Comfort? 🔥'),
+    ('Am I on the naughty list now? 😱', 'Sta ik nu op de stoute lijst? 😱'),
+    ('Shelly or Tasmota? I want both! 🎁', 'Shelly of Tasmota? Ik wil ze allebei! 🎁'),
+    ('My sleigh runs on Tasmota! 🛷', 'Mijn slee draait op Tasmota! 🛷'),
+    ('Careful, my back! 🤕', 'Pas op, mijn rug! 🤕'),
+    ('Have you been nice this year? 📜', 'Ben jij lief geweest dit jaar? 📜'),
+    ('Merry Christmas! 🎄', 'Vrolijk kerstfeest! 🎄'),
+    ('Rudolph, help! 🦌', 'Rudolf, help! 🦌'),
+    ('No cloud needed, ho ho ho! ☁️', 'Geen cloud nodig, ho ho ho! ☁️'),
+    ('I’m late for Christmas! ⏰', 'Ik ben te laat voor kerst! ⏰'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

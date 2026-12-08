@@ -774,6 +774,19 @@ T = [
     ('🚂 Full steam ahead again!', '🚂 De nouveau à toute vapeur !'),
     ('“My mistake: I picked the wrong commit” 😅 Claude owns it and fixes it with 27.85 (8 December 2026)', '« Mon erreur : j’ai pris le mauvais commit » 😅 Claude l’admet et corrige avec la 27.85 (8 décembre 2026)'),
     ('Ouch! Stop it! 😣', 'Aïe ! Arrête ! 😣'),
+    ('Ho ho ho! 🎅', 'Oh oh oh ! 🎅'),
+    ('Hey, that tickles! 😆', 'Hé, ça chatouille ! 😆'),
+    ('Don’t poke Santa! 😠', 'On ne pique pas le Père Noël ! 😠'),
+    ('Is your thermostat on Comfort? 🔥', 'Ton thermostat est sur Confort ? 🔥'),
+    ('Am I on the naughty list now? 😱', 'Je suis sur la liste des vilains ? 😱'),
+    ('Shelly or Tasmota? I want both! 🎁', 'Shelly ou Tasmota ? Je veux les deux ! 🎁'),
+    ('My sleigh runs on Tasmota! 🛷', 'Mon traîneau tourne sous Tasmota ! 🛷'),
+    ('Careful, my back! 🤕', 'Attention, mon dos ! 🤕'),
+    ('Have you been nice this year? 📜', 'As-tu été sage cette année ? 📜'),
+    ('Merry Christmas! 🎄', 'Joyeux Noël ! 🎄'),
+    ('Rudolph, help! 🦌', 'Rudolph, au secours ! 🦌'),
+    ('No cloud needed, ho ho ho! ☁️', 'Pas besoin de cloud, oh oh oh ! ☁️'),
+    ('I’m late for Christmas! ⏰', 'Je suis en retard pour Noël ! ⏰'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

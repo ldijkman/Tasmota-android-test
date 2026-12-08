@@ -915,6 +915,19 @@ T = [
     ('🚂 Full steam ahead again!', '🚂 ¡Otra vez a toda máquina!'),
     ('“My mistake: I picked the wrong commit” 😅 Claude owns it and fixes it with 27.85 (8 December 2026)', '“Mi error: elegí el commit equivocado” 😅 Claude lo admite y lo arregla con la 27.85 (8 de diciembre de 2026)'),
     ('Ouch! Stop it! 😣', '¡Ay! ¡Para ya! 😣'),
+    ('Ho ho ho! 🎅', '¡Jo jo jo! 🎅'),
+    ('Hey, that tickles! 😆', '¡Eh, eso hace cosquillas! 😆'),
+    ('Don’t poke Santa! 😠', '¡No pinches a Papá Noel! 😠'),
+    ('Is your thermostat on Comfort? 🔥', '¿Tu termostato está en Confort? 🔥'),
+    ('Am I on the naughty list now? 😱', '¿Ahora estoy en la lista de los traviesos? 😱'),
+    ('Shelly or Tasmota? I want both! 🎁', '¿Shelly o Tasmota? ¡Quiero los dos! 🎁'),
+    ('My sleigh runs on Tasmota! 🛷', '¡Mi trineo funciona con Tasmota! 🛷'),
+    ('Careful, my back! 🤕', '¡Cuidado, mi espalda! 🤕'),
+    ('Have you been nice this year? 📜', '¿Te has portado bien este año? 📜'),
+    ('Merry Christmas! 🎄', '¡Feliz Navidad! 🎄'),
+    ('Rudolph, help! 🦌', '¡Rodolfo, ayuda! 🦌'),
+    ('No cloud needed, ho ho ho! ☁️', 'Sin nube, ¡jo jo jo! ☁️'),
+    ('I’m late for Christmas! ⏰', '¡Llego tarde a Navidad! ⏰'),
 ]
 
 
