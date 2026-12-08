@@ -465,7 +465,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   .tlink svg{flex:none;width:22px;height:22px}
   .tlink:active{background:var(--line)}
   .tips .b-on{width:100%;margin-top:16px}
-  .upd-chk{position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.55)}
+  .upd-chk{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483000;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.55)}
   .upd-chk-c{max-width:340px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 20px;text-align:center;line-height:1.45}
   .upd-chk-c > b{display:block;font-size:1.05rem;margin:12px 0 6px;color:var(--ink)}
   .upd-chk-c p b{color:var(--ink)}
@@ -3356,7 +3356,10 @@ function updChecking(show){
   let o = document.getElementById('updChk');
   clearInterval(updCheckT);
   if (!show){ if (o) o.remove(); return; }
-  if (!o){ o = document.createElement('div'); o.id = 'updChk'; o.className = 'upd-chk'; o.setAttribute('role', 'status'); document.body.appendChild(o); }
+  if (!o){ o = document.createElement('div'); o.id = 'updChk'; o.className = 'upd-chk'; o.setAttribute('role', 'status'); document.body.appendChild(o);
+    // during the install only the Hide button reacts: every other touch is swallowed here
+    const stop = e => { if (e.target.closest('button')) return; e.preventDefault(); e.stopPropagation(); };
+    ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchmove', 'contextmenu', 'wheel'].forEach(t => o.addEventListener(t, stop, {passive: false, capture: true})); }
   const t0 = Date.now();
   const draw = () => { const sec = Math.round((Date.now() - t0) / 1000);
     o.innerHTML = `<div class="upd-chk-c"><span class="upd-spin" aria-hidden="true"></span>
