@@ -5,7 +5,7 @@ Ideas we talked about and want to build later. Nothing here is in the app yet.
 ## Done in 26.7
 - Thermostat 0.1 °C steps, hold − / + to repeat, send after 1.5 s, wheel picker (Heating screen and Edit), border around the Edit thermostat part.
 
-## 🔒 Home Wi-Fi check (safety, from Wolf's "mobile device" point)
+## 🔒 Home Wi-Fi check (safety, from Wolf's "mobile device" point) — DONE in 27.81 (Android; PC version still open)
 - Only talk to saved switches (app and widgets) on the **home Wi-Fi** (name + router BSSID, more than one allowed) or when **Tailscale** is on.
 - Foreign Wi-Fi or mobile data without Tailscale: send nothing (no passwords leave the phone), banner "Not on your home Wi-Fi: switches paused", widgets show "away".
 - Current Wi-Fi becomes "home" after the first scan; button "This is home too"; on/off in Edit (on by default).
