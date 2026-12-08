@@ -3965,7 +3965,7 @@ function startGrpDrag(e, grip){
   };
   const end = () => {
     clearInterval(scroller);
-    grip.removeEventListener('pointermove', move); grip.removeEventListener('pointerup', end); grip.removeEventListener('pointercancel', end);
+    document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', end); document.removeEventListener('pointercancel', end); document.removeEventListener('touchmove', noScroll);
     ph.parentNode.insertBefore(grp, ph); ph.remove();
     const order = [...list.querySelectorAll('.grp')].map(g => g.dataset.group), byId = {};
     loadGroups().forEach(g => byId[g.id] = g);
@@ -3975,10 +3975,11 @@ function startGrpDrag(e, grip){
     dragging = false; renderPending = false; list.classList.remove('sorting');
     renderDevs();
   };
-  grip.addEventListener('pointermove', move);
-  grip.addEventListener('pointerup', end);
-  grip.addEventListener('pointercancel', end);
+  /* on the document, not the grip: iPhone Safari loses the grip's pointer capture (27.80) */
+  document.addEventListener('pointermove', move); document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+  document.addEventListener('touchmove', noScroll, {passive: false});
 }
+const noScroll = ev => { if (ev.cancelable) ev.preventDefault(); };   /* no page scroll during a drag (iPhone) */
 function startDrag(e, grip){
   e.preventDefault(); e.stopPropagation();
   const card = grip.closest('.dev'), list = document.getElementById('scanList');
@@ -4018,9 +4019,10 @@ function startDrag(e, grip){
   };
   const end = () => {
     clearInterval(scroller);
-    grip.removeEventListener('pointermove', move);
-    grip.removeEventListener('pointerup', end);
-    grip.removeEventListener('pointercancel', end);
+    document.removeEventListener('pointermove', move);
+    document.removeEventListener('pointerup', end);
+    document.removeEventListener('pointercancel', end);
+    document.removeEventListener('touchmove', noScroll);
     ph.parentNode.insertBefore(card, ph); ph.remove(); card.removeAttribute('style');
     // nieuwe volgorde + groep uit de lijst lezen en opslaan
     const byIp = {}; loadDevs().forEach(d => byIp[d.ip] = d);
@@ -4037,9 +4039,10 @@ function startDrag(e, grip){
     dragging = false; renderPending = false;
     renderDevs();
   };
-  grip.addEventListener('pointermove', move);
-  grip.addEventListener('pointerup', end);
-  grip.addEventListener('pointercancel', end);
+  document.addEventListener('pointermove', move);
+  document.addEventListener('pointerup', end);
+  document.addEventListener('pointercancel', end);
+  document.addEventListener('touchmove', noScroll, {passive: false});
 }
 
 // Bewerken: Friendly Name, Device Name (naar Tasmota) en wachtwoord (alleen in de app)
