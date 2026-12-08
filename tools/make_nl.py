@@ -920,7 +920,7 @@ T = [
     ('App 27.79: Hue lamps as labelled cards on the main screen', 'App 27.79: Hue-lampen als kaarten met label op het hoofdscherm'),
     ('🪫 Claude sucked me empty. Drained. No AI until Thursday 03:00 😵\u200d💫', '🪫 Claude heeft me leeggezogen. Op. Geen AI tot donderdag 03:00 😵\u200d💫'),
     ('“Claude sucked me empty. Drained.” 🪫 No AI until Thursday (8 December 2026)', '“Claude heeft me leeggezogen. Op.” 🪫 Geen AI tot donderdag (8 december 2026)'),
-    ('🐷🔨💸 Smashed the piggy bank again: bought a Philips Hue starter kit 💡📦. The real test is coming!', '🐷🔨💸 Het spaarvarken weer kapotgeslagen: een Philips Hue-startpakket gekocht 💡📦. De echte test komt eraan!'),
+    ('🐷🔨💸 Smashed another piggy bank: bought a Philips Hue starter kit 💡📦. The real test is coming!', '🐷🔨💸 Het spaarvarken weer kapotgeslagen: een Philips Hue-startpakket gekocht 💡📦. De echte test komt eraan!'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

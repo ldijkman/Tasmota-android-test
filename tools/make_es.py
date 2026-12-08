@@ -901,7 +901,7 @@ T = [
     ('App 27.79: Hue lamps as labelled cards on the main screen', 'App 27.79: lámparas Hue como tarjetas con etiqueta en la pantalla principal'),
     ('🪫 Claude sucked me empty. Drained. No AI until Thursday 03:00 😵\u200d💫', '🪫 Claude me ha dejado seco. Agotado. Sin IA hasta el jueves a las 03:00 😵\u200d💫'),
     ('“Claude sucked me empty. Drained.” 🪫 No AI until Thursday (8 December 2026)', '“Claude me ha dejado seco. Agotado.” 🪫 Sin IA hasta el jueves (8 de diciembre de 2026)'),
-    ('🐷🔨💸 Smashed the piggy bank again: bought a Philips Hue starter kit 💡📦. The real test is coming!', '🐷🔨💸 He vuelto a romper la hucha: compré un kit de inicio Philips Hue 💡📦. ¡Llega la prueba real!'),
+    ('🐷🔨💸 Smashed another piggy bank: bought a Philips Hue starter kit 💡📦. The real test is coming!', '🐷🔨💸 He vuelto a romper la hucha: compré un kit de inicio Philips Hue 💡📦. ¡Llega la prueba real!'),
 ]
 
 
