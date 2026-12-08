@@ -39,6 +39,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         instance = this;
+        Home.init(this);
         web = new WebView(this);
         web.setBackgroundColor(android.graphics.Color.TRANSPARENT);   // the start screen (lamp) shows until the page paints
         setContentView(web);
@@ -1023,6 +1024,31 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setAuth(String json) { Auth.setAll(MainActivity.this, json); }
 
+        // ---- Home Wi-Fi check (Home.java) ----
+        /** Tasmota.homeInfo(): {on, armed, state, ssid, named, homes} */
+        @JavascriptInterface
+        public String homeInfo() { return Home.info(MainActivity.this); }
+
+        /** Tasmota.homeAdd(): "This is home too" */
+        @JavascriptInterface
+        public String homeAdd() { return Home.addHere(MainActivity.this); }
+
+        /** Tasmota.homeFirstScan(): a scan found switches; the first home when none is known yet */
+        @JavascriptInterface
+        public void homeFirstScan() { Home.firstScan(MainActivity.this); }
+
+        /** Tasmota.homeSync(json): saved switches {host: {m: mac, k: kind}} */
+        @JavascriptInterface
+        public void homeSync(String json) { Home.sync(MainActivity.this, json); }
+
+        /** Tasmota.homeSetOn(on): the check on or off */
+        @JavascriptInterface
+        public void homeSetOn(boolean on) { Home.setOn(MainActivity.this, on); }
+
+        /** Tasmota.homeForget(i): forget a home Wi-Fi */
+        @JavascriptInterface
+        public void homeForget(int i) { Home.forget(MainActivity.this, i); }
+
         /** Tasmota.post(url, json, id): één HTTP POST met JSON (bijv. script-code naar een Shelly) */
         @JavascriptInterface
         public void post(final String url, final String body, final String id) {
@@ -1181,7 +1207,7 @@ public class MainActivity extends Activity {
     /** Vraagt "Status" op: JSONObject = Tasmota, SLOW = geen antwoord op tijd (nog eens proberen), null = niets/geen Tasmota */
     private static Object probe(String ip, int connectMs, int readMs) {
         try {
-            String[] r = httpGet("http://" + ip + "/cm?cmnd=Status", connectMs, readMs);
+            String[] r = scanGet("http://" + ip + "/cm?cmnd=Status", connectMs, readMs);
             int code = Integer.parseInt(r[0]);
             JSONObject o = new JSONObject();
             o.put("ip", ip);
@@ -1213,7 +1239,7 @@ public class MainActivity extends Activity {
     /** Shelly herkennen via /shelly (Gen1: "type", Gen2/3/4: "gen") */
     private static Object shellyProbe(String ip, int connectMs, int readMs) {
         try {
-            String[] r = httpGet("http://" + ip + "/shelly", connectMs, readMs);
+            String[] r = scanGet("http://" + ip + "/shelly", connectMs, readMs);
             if (!"200".equals(r[0])) return null;
             JSONObject j = new JSONObject(r[1]);
             if (!j.has("mac") || !(j.has("type") || j.has("gen"))) return null;
@@ -1247,7 +1273,7 @@ public class MainActivity extends Activity {
             return t.startsWith("SHBDUO") || t.startsWith("SHVIN") ? "g1light" : "switch";
         }
         try {
-            String[] r = httpGet("http://" + ip + "/rpc/Shelly.GetStatus", connectMs, Math.max(readMs, 1500));
+            String[] r = scanGet("http://" + ip + "/rpc/Shelly.GetStatus", connectMs, Math.max(readMs, 1500));
             if (!"200".equals(r[0])) return "switch";
             JSONObject s = new JSONObject(r[1]);
             for (String c : new String[]{"switch", "rgbcct", "cct", "rgbw", "rgb", "light"})
@@ -1278,6 +1304,12 @@ public class MainActivity extends Activity {
     /** Geeft {statuscode, body} terug; vraagt een schakelaar om in te loggen (Shelly met wachtwoord), dan met het wachtwoord */
     private static String[] httpGet(String url, int connectMs, int readMs) throws Exception {
         return Auth.request(url, null, connectMs, readMs, Auth.pwFor(null, Auth.hostOf(url)));
+    }
+
+    /** Scan probe: also on a strange Wi-Fi (to find switches), but a password only goes along on the home Wi-Fi */
+    private static String[] scanGet(String url, int connectMs, int readMs) throws Exception {
+        String h = Auth.hostOf(url);
+        return Auth.requestRaw(url, null, connectMs, readMs, Home.allow(h) ? Auth.pwFor(null, h) : null);
     }
 
     private static String[] httpPost(String url, String body, int connectMs, int readMs) throws Exception {

@@ -128,7 +128,7 @@ public class SceneWidget extends AppWidgetProvider {
             jobs.add(DeviceWidget.POOL.submit(() -> {
                 boolean ok = true;
                 String st = DeviceWidget.request(c, ip, "on".equals(a) ? "Power ON" : "Power OFF");
-                if ("err".equals(st) || "locked".equals(st)) ok = false;
+                if ("err".equals(st) || "locked".equals(st) || "away".equals(st)) ok = false;
                 DeviceWidget.putState(c, ip, st);
                 // schema's pauzeren/hervatten (antwoord bevat geen POWER, dus niet meetellen)
                 if (ok && !timers.isEmpty()) DeviceWidget.request(c, ip, "pause".equals(timers) ? "Timers 0" : "Timers 1");

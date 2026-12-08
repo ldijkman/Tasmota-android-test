@@ -33,6 +33,7 @@ public class HouseService extends Service {
 
     @SuppressWarnings("deprecation")
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        Home.init(this);
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26 && nm != null && nm.getNotificationChannel(CH) == null)
             nm.createNotificationChannel(new NotificationChannel(CH, "House server", NotificationManager.IMPORTANCE_LOW));

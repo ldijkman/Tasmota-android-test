@@ -170,6 +170,7 @@ public class DeviceWidget extends AppWidgetProvider {
             putPulse(c, ip, on ? Math.max(0, rem) : 0);
             return on ? "on" : "off";
         } catch (SecurityException e) { return "locked"; }
+        catch (Home.Away e) { return "away"; }
         catch (Exception e) { return "err"; }
     }
 
@@ -179,6 +180,8 @@ public class DeviceWidget extends AppWidgetProvider {
             JSONObject d = device(c, ip);
             if (d != null && d.optBoolean("sk")) { shellyRequest(c, ip, d, "Power"); return; }
             String pw = d == null ? "" : d.optString("pw", "");
+            Home.init(c);
+            if (!Home.allow(host(ip))) return;
             String url = "http://" + host(ip) + "/cm?" + (pw.isEmpty() ? "" : "user=admin&password=" + URLEncoder.encode(pw, "UTF-8") + "&")
                     + "cmnd=PulseTime" + relay(ip);
             HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
@@ -417,7 +420,8 @@ public class DeviceWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.wd_name, ip == null ? "Choose switch" : label(d, ip));
         String txt = on ? "On" : "off".equals(st) ? "Off" : "busy".equals(st) ? "…"
                 : "locked".equals(st) ? "Password?" : "err".equals(st) ? "Not reachable"
-                : "nowifi".equals(st) ? "No wifi" : "otherwifi".equals(st) ? "Other wifi" : "Tap to switch";
+                : "nowifi".equals(st) ? "No wifi" : "otherwifi".equals(st) ? "Other wifi"
+                : "away".equals(st) ? "Away" : "Tap to switch";
         v.setTextViewText(R.id.wd_state, txt);
         v.setTextColor(R.id.wd_state, col);
         // auto-off loopt: Android-chronometer telt zelf af tot de eindtijd
@@ -480,6 +484,8 @@ public class DeviceWidget extends AppWidgetProvider {
 
     /** Stuurt een commando, geeft "on" | "off" | "locked" | "err" terug */
     static String request(Context c, String ip, String cmd) {
+        Home.init(c);
+        if (!Home.allow(host(ip))) return "away";   // not on the home Wi-Fi: send nothing
         try {
             JSONObject d = device(c, ip);
             if (d != null && d.optBoolean("sk")) return shellyRequest(c, ip, d, cmd);

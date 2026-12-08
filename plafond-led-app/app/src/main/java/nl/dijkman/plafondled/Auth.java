@@ -73,6 +73,12 @@ final class Auth {
 
     /** GET (body == null) or POST with JSON. Returns {status code, text}. Logs in when the switch asks for it. */
     static String[] request(String url, String body, int connectMs, int readMs, String pw) throws Exception {
+        Home.check(hostOf(url));   // home Wi-Fi check: nothing to a switch when away
+        return requestRaw(url, body, connectMs, readMs, pw);
+    }
+
+    /** Without the home Wi-Fi check (the network scan; it sends no password when away) */
+    static String[] requestRaw(String url, String body, int connectMs, int readMs, String pw) throws Exception {
         boolean put = url.startsWith("put:");   // "put:http://…" = HTTP PUT (Philips Hue)
         if (put) url = url.substring(4);
         String host = hostOf(url), method = body == null ? "GET" : (put ? "PUT" : "POST");
