@@ -899,6 +899,7 @@ T = [
     ('<b>27.79</b> 💡 Philips Hue lamps as cards on the main screen, under “Philips Hue · test”: each card is labelled <i>Philips Hue · test</i>, with on/off, brightness and colour. Not tested on a real Bridge yet.', '<b>27.79</b> 💡 Las lámparas Philips Hue como tarjetas en la pantalla principal, bajo “Philips Hue · test”: cada tarjeta lleva la etiqueta <i>Philips Hue · test</i>, con encendido/apagado, brillo y color. Aún sin probar en un Bridge real.'),
     ('<h4>8 December <span>', '<h4>8 de diciembre <span>'),
     ('App 27.79: Hue lamps as labelled cards on the main screen', 'App 27.79: lámparas Hue como tarjetas con etiqueta en la pantalla principal'),
+    ('🪫 Claude sucked me empty. Drained. No AI until Thursday 03:00 😵\u200d💫', '🪫 Claude me ha dejado seco. Agotado. Sin IA hasta el jueves a las 03:00 😵\u200d💫'),
 ]
 
 

@@ -1307,6 +1307,7 @@ T = [
     ('<b>27.79</b> 💡 Philips Hue lamps as cards on the main screen, under “Philips Hue · test”: each card is labelled <i>Philips Hue · test</i>, with on/off, brightness and colour. Not tested on a real Bridge yet.', '<b>27.79</b> 💡 Лампы Philips Hue как карточки на главном экране, под «Philips Hue · test»: у каждой карточки метка <i>Philips Hue · test</i>, с вкл./выкл., яркостью и цветом. Ещё не проверено на настоящем Bridge.'),
     ('<h4>8 December <span>', '<h4>8 декабря <span>'),
     ('App 27.79: Hue lamps as labelled cards on the main screen', 'Приложение 27.79: лампы Hue как карточки с меткой на главном экране'),
+    ('🪫 Claude sucked me empty. Drained. No AI until Thursday 03:00 😵\u200d💫', '🪫 Claude меня высосал. Выжат. Без ИИ до четверга 03:00 😵\u200d💫'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
