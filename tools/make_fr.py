@@ -760,6 +760,7 @@ T = [
     ('App 27.79: Hue lamps as labelled cards on the main screen', 'App 27.79 : les lampes Hue en cartes étiquetées sur l’écran principal'),
     ('🪫 Claude sucked me empty. Drained. No AI until Thursday 03:00 😵\u200d💫', '🪫 Claude m’a vidé. À plat. Pas d’IA avant jeudi 03:00 😵\u200d💫'),
     ('“Claude sucked me empty. Drained.” 🪫 No AI until Thursday (8 December 2026)', '« Claude m’a vidé. À plat. » 🪫 Pas d’IA avant jeudi (8 décembre 2026)'),
+    ('🐷🔨💸 Smashed the piggy bank again: bought a Philips Hue starter kit 💡📦. The real test is coming!', '🐷🔨💸 J’ai encore cassé la tirelire : un kit de démarrage Philips Hue acheté 💡📦. Le vrai test arrive !'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

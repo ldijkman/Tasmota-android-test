@@ -1356,6 +1356,7 @@ T = [
     ('App 27.79: Hue lamps as labelled cards on the main screen', 'Приложение 27.79: лампите Hue като карти с етикет на главния екран'),
     ('🪫 Claude sucked me empty. Drained. No AI until Thursday 03:00 😵\u200d💫', '🪫 Claude ме изсмука. Изцеден. Без ИИ до четвъртък 03:00 😵\u200d💫'),
     ('“Claude sucked me empty. Drained.” 🪫 No AI until Thursday (8 December 2026)', '„Claude ме изсмука. Изцеден.“ 🪫 Без ИИ до четвъртък (8 декември 2026)'),
+    ('🐷🔨💸 Smashed the piggy bank again: bought a Philips Hue starter kit 💡📦. The real test is coming!', '🐷🔨💸 Пак счупих касичката: купих стартов комплект Philips Hue 💡📦. Истинският тест идва!'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
