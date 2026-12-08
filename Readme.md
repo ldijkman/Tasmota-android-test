@@ -9,7 +9,7 @@ Free as is
 
 
 website
- - https://ldijkman.github.io/Tasmota-android-test/
+# - https://ldijkman.github.io/Tasmota-android-test/
 
 <img src="https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/refs/heads/main/Screenshots/tasmota-scan-control-android-app.png" alt="Tasmota Scan & Control: main screen, tiles and schedules">
 
