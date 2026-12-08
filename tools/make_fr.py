@@ -754,6 +754,7 @@ T = [
     ('<b>27.78</b> 💡 Philips Hue (test): ☰ › Philips Hue finds the Hue Bridge, pairs with its button and shows every lamp with on/off, brightness and colour. Local, no cloud. Not tested on a real Bridge yet.', '<b>27.78</b> 💡 Philips Hue (test) : ☰ › Philips Hue trouve le Hue Bridge, s’appaire avec son bouton et affiche chaque lampe avec marche/arrêt, luminosité et couleur. Local, sans cloud. Pas encore testé sur un vrai Bridge.'),
     ('Find Hue Bridge, or type its address', 'Trouver le Hue Bridge, ou taper son adresse'),
     ('The live demo: three pretend Hue lamps', 'La démo en direct : trois fausses lampes Hue'),
+    ('On the phone: slide the brightness and the colour', 'Sur le téléphone : glissez la luminosité et la couleur'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

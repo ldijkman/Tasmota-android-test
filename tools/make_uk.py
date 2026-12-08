@@ -1264,6 +1264,7 @@ T = [
     ('☰ menu › Philips Hue (test)', '☰ меню › Philips Hue (тест)'),
     ('Find Hue Bridge, or type its address', 'Знайти Hue Bridge або ввести адресу'),
     ('The live demo: three pretend Hue lamps', 'Живе демо: три несправжні лампи Hue'),
+    ('On the phone: slide the brightness and the colour', 'На телефоні: посуньте яскравість і колір'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

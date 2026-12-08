@@ -894,6 +894,7 @@ T = [
     ('<b>27.78</b> 💡 Philips Hue (test): ☰ › Philips Hue finds the Hue Bridge, pairs with its button and shows every lamp with on/off, brightness and colour. Local, no cloud. Not tested on a real Bridge yet.', '<b>27.78</b> 💡 Philips Hue (test): ☰ › Philips Hue znajduje Hue Bridge, paruje się przyciskiem i pokazuje każdą lampę z wł./wył., jasnością i kolorem. Lokalnie, bez chmury. Jeszcze nie testowane na prawdziwym Bridge.'),
     ('Find Hue Bridge, or type its address', 'Znajdź Hue Bridge albo wpisz adres'),
     ('The live demo: three pretend Hue lamps', 'Demo na żywo: trzy udawane lampy Hue'),
+    ('On the phone: slide the brightness and the colour', 'Na telefonie: przesuń jasność i kolor'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

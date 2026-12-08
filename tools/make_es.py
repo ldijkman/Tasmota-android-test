@@ -894,6 +894,7 @@ T = [
     ('☰ menu › Philips Hue (test)', '☰ menú › Philips Hue (prueba)'),
     ('Find Hue Bridge, or type its address', 'Buscar el Hue Bridge o escribir su dirección'),
     ('The live demo: three pretend Hue lamps', 'La demo en vivo: tres lámparas Hue de mentira'),
+    ('On the phone: slide the brightness and the colour', 'En el móvil: desliza el brillo y el color'),
 ]
 
 
