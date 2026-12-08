@@ -918,7 +918,7 @@ T = [
     ('<b>27.79</b> 💡 Philips Hue lamps as cards on the main screen, under “Philips Hue · test”: each card is labelled <i>Philips Hue · test</i>, with on/off, brightness and colour. Not tested on a real Bridge yet.', '<b>27.79</b> 💡 Philips Hue-lampen als kaarten op het hoofdscherm, onder “Philips Hue · test”: elke kaart heeft het label <i>Philips Hue · test</i>, met aan/uit, helderheid en kleur. Nog niet getest op een echte Bridge.'),
     ('<h4>8 December <span>', '<h4>8 december <span>'),
     ('App 27.79: Hue lamps as labelled cards on the main screen', 'App 27.79: Hue-lampen als kaarten met label op het hoofdscherm'),
-    ('🪫 Claude sucked me empty. Drained. No AI until Thursday 03:00 😵\u200d💫', '🪫 Claude heeft me leeggezogen. Op. Geen AI tot donderdag 03:00 😵\u200d💫'),
+    ('🪫 Claude sucked me empty. Drained. No Ai until Thursday 03:00 😵\u200d💫', '🪫 Claude heeft me leeggezogen. Op. Geen AI tot donderdag 03:00 😵\u200d💫'),
     ('“Claude sucked me empty. Drained.” 🪫 No AI until Thursday (8 December 2026)', '“Claude heeft me leeggezogen. Op.” 🪫 Geen AI tot donderdag (8 december 2026)'),
     ('🐷🔨💸 Smashed another piggy bank: bought a Philips Hue starter kit 💡📦. The real test is coming!', '🐷🔨💸 Het spaarvarken weer kapotgeslagen: een Philips Hue-startpakket gekocht 💡📦. De echte test komt eraan!'),
     ('😱 Philips is freaking expensive!', '😱 Philips is verrekte duur!'),

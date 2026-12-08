@@ -1354,7 +1354,7 @@ T = [
     ('<b>27.79</b> 💡 Philips Hue lamps as cards on the main screen, under “Philips Hue · test”: each card is labelled <i>Philips Hue · test</i>, with on/off, brightness and colour. Not tested on a real Bridge yet.', '<b>27.79</b> 💡 Лампите Philips Hue като карти на главния екран, под „Philips Hue · test“: всяка карта има етикет <i>Philips Hue · test</i>, с вкл./изкл., яркост и цвят. Още не е тествано с истински Bridge.'),
     ('<h4>8 December <span>', '<h4>8 декември <span>'),
     ('App 27.79: Hue lamps as labelled cards on the main screen', 'Приложение 27.79: лампите Hue като карти с етикет на главния екран'),
-    ('🪫 Claude sucked me empty. Drained. No AI until Thursday 03:00 😵\u200d💫', '🪫 Claude ме изсмука. Изцеден. Без ИИ до четвъртък 03:00 😵\u200d💫'),
+    ('🪫 Claude sucked me empty. Drained. No Ai until Thursday 03:00 😵\u200d💫', '🪫 Claude ме изсмука. Изцеден. Без ИИ до четвъртък 03:00 😵\u200d💫'),
     ('“Claude sucked me empty. Drained.” 🪫 No AI until Thursday (8 December 2026)', '„Claude ме изсмука. Изцеден.“ 🪫 Без ИИ до четвъртък (8 декември 2026)'),
     ('🐷🔨💸 Smashed another piggy bank: bought a Philips Hue starter kit 💡📦. The real test is coming!', '🐷🔨💸 Пак счупих касичката: купих стартов комплект Philips Hue 💡📦. Истинският тест идва!'),
     ('😱 Philips is freaking expensive!', '😱 Philips е адски скъп!'),
