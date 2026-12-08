@@ -26,4 +26,5 @@ Please tell what you found, which version, and how to repeat it. I will answer a
 
 - The APK is a release build (not debuggable); updates only come from this repository's releases.
 - The house server (PC and phone) asks for a PIN and only talks to private and Tailscale addresses.
+- Home Wi-Fi check (Android 27.81): on another Wi-Fi or mobile data without Tailscale, the app, widgets and phone house server send nothing to your switches, so no passwords leave the phone.
 - Read more, with the review by a Tasmota-DE group member and the MobSF scan explained: [App safety](https://ldijkman.github.io/Tasmota-android-test/safety.html).

@@ -24,6 +24,7 @@ He found real issues too. They were fixed the same evening:
 | 27.38 | A widget alarm only works for a switch saved in the app. |
 | 27.39 | **No backups** of the app data (it can hold device passwords): no Google cloud backup, no phone-to-phone copy. On a new phone use ☰ → Share setup. |
 | 27.39 | The widget setup screen only opens for a widget of this app. |
+| 27.81 | **Home Wi-Fi check**: saved switches only get requests on your home Wi-Fi or with Tailscale on. On another Wi-Fi or mobile data nothing is sent (no passwords leave the phone); a banner says "switches paused", widgets say "Away". Home = a saved Wi-Fi (name + router), or a Wi-Fi where one of your own switches answers with its own MAC address (asked without a password). With Tailscale on and a strange Wi-Fi with the same addresses as home, each switch is first asked its MAC. On by default; Settings → 🔒 Home Wi-Fi check. |
 
 ## MobSF score of 27.39: 52/100, grade B
 
@@ -58,7 +59,7 @@ After the review, the app was discussed in a Telegram group. Some points were ri
 | Claim | Right? | Facts |
 |---|---|---|
 | Debug build, widgets open to other apps, XSS via setup import, self-updater without limits | ✅ **Right** | Fixed in 27.37–27.39 (see the table above). |
-| "Your phone is a mobile device: on another Wi-Fi the app still sends http" | ✅ **Right** | On a hotel or café Wi-Fi with the same kind of addresses, requests (with the Tasmota password in the URL) could reach a stranger's device. **Planned:** only talk to saved switches on your home Wi-Fi or over Tailscale. |
+| "Your phone is a mobile device: on another Wi-Fi the app still sends http" | ✅ **Right** | On a hotel or café Wi-Fi with the same kind of addresses, requests (with the Tasmota password in the URL) could reach a stranger's device. **Fixed in 27.81:** the home Wi-Fi check: saved switches only get requests on your home Wi-Fi or over Tailscale. |
 | "Java is dead, he means JavaScript" | ❌ Wrong | The Android part is Java ([`MainActivity.java`](plafond-led-app/app/src/main/java/nl/dijkman/plafondled/MainActivity.java), the widgets). The screen is HTML and JavaScript. Android apps are written in Java and Kotlin. |
 | "Python is the brain" | ❌ Wrong | In the PC version, Python is only a small local proxy: it serves the page and relays http to the switches (the browser blocks that itself because of CORS). All logic is the same HTML/JavaScript as in the Android app. |
 | "Tasmota is written in C#" | ❌ Wrong | Tasmota is C and C++ (Arduino / ESP-IDF). C# does not run on an ESP8266 or ESP32. |
@@ -119,7 +120,7 @@ Please tell us: [GitHub Issues](https://github.com/ldijkman/Tasmota-android-test
 
 - Don't open the app's **Share setup file** from a stranger.
 - Don't send your own setup file **with passwords** to others.
-- Don't control your house on **hotel or café Wi-Fi without Tailscale**.
+- Don't control your house on **hotel or café Wi-Fi without Tailscale**. Since 27.81 the app pauses your switches there by itself (home Wi-Fi check).
 - Don't make your switches reachable from the internet (no "port forwarding" in your router).
 - Don't install the app from other websites or app stores: they could change it.
 

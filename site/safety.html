@@ -92,6 +92,10 @@
 <td>27.39</td>
 <td>The widget setup screen only opens for a widget of this app.</td>
 </tr>
+<tr>
+<td>27.81</td>
+<td><strong>Home Wi-Fi check</strong>: saved switches only get requests on your home Wi-Fi or with Tailscale on. On another Wi-Fi or mobile data nothing is sent (no passwords leave the phone); a banner says "switches paused", widgets say "Away". Home = a saved Wi-Fi (name + router), or a Wi-Fi where one of your own switches answers with its own MAC address (asked without a password). With Tailscale on and a strange Wi-Fi with the same addresses as home, each switch is first asked its MAC. On by default; Settings → 🔒 Home Wi-Fi check.</td>
+</tr>
 </tbody>
 </table></div>
 <h2>MobSF score of 27.39: 52/100, grade B</h2>
@@ -175,7 +179,7 @@
 <tr>
 <td>"Your phone is a mobile device: on another Wi-Fi the app still sends http"</td>
 <td>✅ <strong>Right</strong></td>
-<td>On a hotel or café Wi-Fi with the same kind of addresses, requests (with the Tasmota password in the URL) could reach a stranger's device. <strong>Planned:</strong> only talk to saved switches on your home Wi-Fi or over Tailscale.</td>
+<td>On a hotel or café Wi-Fi with the same kind of addresses, requests (with the Tasmota password in the URL) could reach a stranger's device. <strong>Fixed in 27.81:</strong> the home Wi-Fi check: saved switches only get requests on your home Wi-Fi or over Tailscale.</td>
 </tr>
 <tr>
 <td>"Java is dead, he means JavaScript"</td>
@@ -288,7 +292,7 @@
 <ul>
 <li>Don't open the app's <strong>Share setup file</strong> from a stranger.</li>
 <li>Don't send your own setup file <strong>with passwords</strong> to others.</li>
-<li>Don't control your house on <strong>hotel or café Wi-Fi without Tailscale</strong>.</li>
+<li>Don't control your house on <strong>hotel or café Wi-Fi without Tailscale</strong>. Since 27.81 the app pauses your switches there by itself (home Wi-Fi check).</li>
 <li>Don't make your switches reachable from the internet (no "port forwarding" in your router).</li>
 <li>Don't install the app from other websites or app stores: they could change it.</li>
 </ul>
