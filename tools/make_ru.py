@@ -1313,7 +1313,7 @@ T = [
     ('😱 Philips is freaking expensive!', '😱 Philips чертовски дорогой!'),
     ('👉 Swipe for more pictures (5) 👈', '👉 Листайте, чтобы увидеть больше фото (5) 👈'),
     ('🔌 And 3 Hue smart plugs ordered too. In the app they become cards with just on/off (no brightness or colour), and they repeat the Zigbee signal for lamps further away.', '🔌 И ещё заказал 3 умные розетки Hue. В приложении это карточки только с вкл./выкл. (без яркости и цвета), и они усиливают сигнал Zigbee для дальних ламп.'),
-    ('And a shit load of devices for my tiny house 😅', 'И куча устройств для моего крошечного домика 😅'),
+    ('And a shit 💩 load of devices for my tiny house 😅', 'И куча устройств для моего крошечного домика 💩😅'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

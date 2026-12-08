@@ -924,7 +924,7 @@ T = [
     ('😱 Philips is freaking expensive!', '😱 Philips is verrekte duur!'),
     ('👉 Swipe for more pictures (5) 👈', '👉 Veeg voor meer foto’s (5) 👈'),
     ('🔌 And 3 Hue smart plugs ordered too. In the app they become cards with just on/off (no brightness or colour), and they repeat the Zigbee signal for lamps further away.', '🔌 En ook 3 Hue slimme stekkers besteld. In de app worden het kaarten met alleen aan/uit (geen helderheid of kleur), en ze versterken het Zigbee-signaal voor lampen verderop.'),
-    ('And a shit load of devices for my tiny house 😅', 'En een shitload aan apparaten voor mijn tiny house 😅'),
+    ('And a shit 💩 load of devices for my tiny house 😅', 'En een shitload aan apparaten voor mijn tiny house 💩😅'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

@@ -764,7 +764,7 @@ T = [
     ('😱 Philips is freaking expensive!', '😱 Philips, c’est hyper cher !'),
     ('👉 Swipe for more pictures (5) 👈', '👉 Balayez pour plus d’images (5) 👈'),
     ('🔌 And 3 Hue smart plugs ordered too. In the app they become cards with just on/off (no brightness or colour), and they repeat the Zigbee signal for lamps further away.', '🔌 Et 3 prises connectées Hue commandées aussi. Dans l’app, ce sont des cartes avec seulement marche/arrêt (ni luminosité ni couleur), et elles relaient le signal Zigbee pour les lampes plus loin.'),
-    ('And a shit load of devices for my tiny house 😅', 'Et une sacrée pile d’appareils pour ma tiny house 😅'),
+    ('And a shit 💩 load of devices for my tiny house 😅', 'Et une sacrée pile d’appareils pour ma tiny house 💩😅'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
