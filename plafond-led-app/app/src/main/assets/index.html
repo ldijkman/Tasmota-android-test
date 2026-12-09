@@ -2959,10 +2959,16 @@ function deleteSceneDraft(){
 }
 // ---- "Today": alle schema's van alle schakelaars voor één dag (balken + lijst), en de "Coming up"-kaart ----
 // Gebeurtenissen van één dag: [{min, ip, name, act (1 aan, 0 uit, 2 wissel), sched, how}]
+// switches + Philips Hue lamps, for the "Coming up today" card and the Today view
+function schedDevs(){
+  const hue = HUE.key && hueLights ? hueOrdered().filter(id => hueLights[id]).map(id => { const M = hueMetaOf(id);
+    return {ip: 'hue:' + id, friendly: hueLights[id].name || 'Lamp ' + id, icon: hueIconOf(id), oncolor: okColor(M.oc) ? M.oc : '', hue: 1}; }) : [];
+  return loadDevs().concat(hue);
+}
 function dayEvents(k){
   const out = [], base = new Date(); base.setHours(0, 0, 0, 0); base.setDate(base.getDate() + k);
   const dow = base.getDay();
-  loadDevs().forEach(d => {
+  schedDevs().forEach(d => {
     const S = devSched[d.ip]; if (!S || !S.glob) return;
     const mine = relayTimer(d.ip);
     S.timers.forEach((t, i) => {
@@ -2989,7 +2995,7 @@ const nowMin = () => { const n = new Date(); return n.getHours() * 60 + n.getMin
 // kaart op het hoofdscherm: de volgende 2 tijdstippen (zelfde tijd + actie samengevoegd)
 function renderUpcoming(){
   const el = document.getElementById('upCard'); if (!el || !APP) return;
-  const has = loadDevs().some(d => devSched[d.ip] && devSched[d.ip].timers.some(t => t && +t.Enable));
+  const has = schedDevs().some(d => devSched[d.ip] && devSched[d.ip].timers.some(t => t && +t.Enable));
   if (!has){ el.style.display = 'none'; return; }
   el.style.display = '';
   const now = nowMin(), next = dayEvents(0).filter(e => e.min > now), groups = [];
@@ -3030,7 +3036,7 @@ function closeToday(){
 function todayShift(n){ todayK = Math.max(-1, Math.min(6, todayK + n)); todayAllPast = false; renderToday(); }
 function renderToday(){
   const k = todayK, day = new Date(); day.setDate(day.getDate() + k);
-  const devs = loadDevs(), ev = dayEvents(k), now = k === 0 ? nowMin() : null;
+  const devs = schedDevs(), ev = dayEvents(k), now = k === 0 ? nowMin() : null;
   const S0 = devs.map(d => devSched[d.ip]).find(S => S && S.rise != null);
   document.getElementById('tdTitle').textContent = k === 0 ? 'Today' : k === 1 ? 'Tomorrow' : k === -1 ? 'Yesterday' : day.toLocaleDateString('en-GB', {weekday: 'long'});
   document.getElementById('tdSub').textContent = day.toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short'})
