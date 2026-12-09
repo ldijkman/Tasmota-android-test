@@ -574,6 +574,20 @@ mark.sm{background:#ffd54a;color:#111;border-radius:3px;padding:0 1px}mark.sm.cu
 <script data-goatcounter="https://tasmota-scan-control.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
+<a id="homeBar" href="/Tasmota-android-test/" aria-label="Back to the main page"><span class="hb-l">‹</span> 🏠 <b>Home</b> <span class="hb-s">Shelly &amp; Tasmota Scan &amp; Control</span> <span class="hb-p">· 🤓 Nerd page</span></a>
+<style>/* nerd page only: amber home bar above the top menu */
+#homeBar{position:fixed;top:0;left:0;right:0;height:30px;z-index:72;display:flex;align-items:center;justify-content:center;gap:6px;padding-top:env(safe-area-inset-top);box-sizing:content-box;
+  background:#f0a630;color:#10151f;font-size:.85rem;text-decoration:none;white-space:nowrap;overflow:hidden}
+#homeBar:hover{background:#ffbb47}
+#homeBar .hb-l{font-size:1.2rem;font-weight:800;line-height:1}#homeBar .hb-s,#homeBar .hb-p{opacity:.8}
+@media (max-width:440px){#homeBar .hb-s{display:none}}
+#topBar{top:calc(30px + env(safe-area-inset-top))!important;padding-top:0!important}
+.tb-more{top:calc(30px + env(safe-area-inset-top))!important}
+#topBar .tb-dd{top:100%}
+@media (max-width:760px){#topBar .tb-dd{top:calc(71px + env(safe-area-inset-top))!important}}
+#garland{top:calc(70px + env(safe-area-inset-top))!important}
+nav{margin-top:70px!important}
+</style>
 <div id="topBar" role="navigation" aria-label="Top menu">
   <div class="tb-i"><button type="button" class="tb-b" aria-expanded="false" aria-haspopup="true"><span class="tb-hide">🤖&nbsp;</span>Android ▾</button><ul class="tb-dd"><li><a href="https://github.com/ldijkman/Tasmota-android-test/releases/latest/download/PlafondLED.apk">⬇️ Download APK</a></li><li><a href="intent://open#Intent;scheme=tasmotascan;package=nl.dijkman.plafondled;S.browser_fallback_url=https%3A%2F%2Fgithub.com%2Fldijkman%2FTasmota-android-test%2Freleases%2Flatest%2Fdownload%2FPlafondLED.apk;end">📲 Open the app</a></li><li><a href="#" onclick="event.preventDefault();tbClose();document.getElementById('chg').showModal()">📰 Latest app changes</a></li><li><a href="/Tasmota-android-test/safety.html">🔒 App safety</a></li><li class="tb-sub"><a href="#" role="button" aria-expanded="false">🏠 House server on the phone<span class="tb-ar">»</span></a><ul class="tb-dd"><li><a href="#video-shelly-tasmota-house-server-on-phone">🎬 Video</a></li><li><a href="/Tasmota-android-test/nerd.html#house-server-flow">🔀 Traffic flow</a></li></ul></li><li class="tb-sub"><a href="#" role="button" aria-expanded="false">🧰 Old phone tips<span class="tb-ar">»</span></a><ul class="tb-dd"><li><a href="/Tasmota-android-test/nl-alert.html">🚨 Turn off NL-Alert</a></li><li><a href="/Tasmota-android-test/factory-reset.html">♻️ Factory reset old phone</a></li></ul></li></ul></div>
   <div class="tb-i"><button type="button" class="tb-b" aria-expanded="false" aria-haspopup="true"><span class="tb-hide">🍎&nbsp;</span>Apple ▾</button><ul class="tb-dd"><li><a href="https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py">⬇️ Download scan-control.py (Mac, not tested yet)</a></li><li><a href="#video-shelly-tasmota-iphone-ipad-explained">📱 iPhone &amp; iPad video</a></li><li><a href="/Tasmota-android-test/nerd.html#house-server-flow">🔀 House server traffic flow</a></li><li><a href="/Tasmota-android-test/nerd.html#pc-version">💻 PC as house server</a></li><li><a href="/Tasmota-android-test/nerd.html#raspberry-pi">🍓 Pi house server + Tailscale</a></li></ul></div>
@@ -743,7 +757,7 @@ document.addEventListener('click', e => { if (!e.target.closest('#topBar')) tbCl
 <main id="top">
 <section class="vids brain" id="brainstorm" aria-labelledby="brain-h">
   <div class="wrap">
-    <p class="nerd-skip"><a href="/Tasmota-android-test/">‹ Back to the main page</a></p>
+    
     <span hidden aria-hidden="true"><button type="button" id="lamp" tabindex="-1"></button><span id="lampState"></span></span><!-- the main page lamp script needs these -->
     <p class="nerd-tag">Sorry!, Nerd Alert Section 🤓</p>
     <h2 id="brain-h">Brainstorm, insane in the membrane</h2>
