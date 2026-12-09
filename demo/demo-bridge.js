@@ -440,7 +440,9 @@
     s = p.match(/^\/api\/demo-key\/sensors\/(\d+)\/config$/);
     if (s && hueSen[s[1]] && method === 'PUT') { const b = JSON.parse(body || '{}'); Object.assign(hueSen[s[1]].config, b, b.lat ? {configured: true} : {}); delete hueSen[s[1]].config.lat; delete hueSen[s[1]].config.long; return hueOk('sensors/' + s[1], 'config', b); }
     let m = p.match(/^\/api\/demo-key\/lights$/); if (m) return hueL;
-    m = p.match(/^\/api\/demo-key\/lights\/(\d+)$/); if (m && hueL[m[1]] && method === 'GET') return hueL[m[1]];
+    m = p.match(/^\/api\/demo-key\/lights\/(\d+)$/);
+    if (m && hueL[m[1]] && method === 'PUT') { const b = JSON.parse(body || '{}'); if (b.name) hueL[m[1]].name = String(b.name).slice(0, 32); return [{success: {[`/lights/${m[1]}/name`]: hueL[m[1]].name}}]; }
+    if (m && hueL[m[1]] && method === 'GET') return hueL[m[1]];
     m = p.match(/^\/api\/demo-key\/lights\/(\d+)\/state$/);
     if (m && hueL[m[1]]) { const b = JSON.parse(body || '{}'); Object.assign(hueL[m[1]].state, b);
       if (b.ct != null) hueL[m[1]].state.colormode = 'ct'; else if (b.hue != null || b.xy) hueL[m[1]].state.colormode = 'hs'; return Object.keys(b).map(k => ({success: {[`/lights/${m[1]}/state/${k}`]: b[k]}})); }

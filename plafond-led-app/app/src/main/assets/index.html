@@ -2293,6 +2293,7 @@ function grpClick(id){ if (dpowHeld){ dpowHeld = false; return; } toggleGroup(id
     t = setTimeout(() => { dpowHeld = true; stop();
       if (navigator.vibrate) try { navigator.vibrate(30); } catch(_){}
       if (b.classList.contains('grp-toggle')) renameGroup(b.dataset.gid);
+      else if (b.closest('.hue-dev')) hueEdit(b.closest('.hue-dev').dataset.hue);
       else editDev(b.dataset.ip || b.closest('.dev').dataset.ip); }, 2000);
   });
   list.addEventListener('pointermove', e => { if (btn && (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10)) stop(); });
@@ -4075,7 +4076,7 @@ function startDrag(e, grip){
     card.style.top = (lastY - offY) + 'px';
     const el = document.elementFromPoint(lastX, lastY);
     if (!el || el.closest('.ph')) return;
-    const over = el.closest('.dev');
+    const over = el.closest('.dev:not(.hue-dev)');
     const zone = el.closest('.zone') || (el.closest('.grp') && el.closest('.grp').querySelector('.zone'));
     if (over && over !== card){
       const rr = over.getBoundingClientRect();
@@ -6337,14 +6338,7 @@ function hueRender(noLoad){
   }
   if (!hueLights){ B.innerHTML = `${test}<p class="hint">Loading lamps…</p>`; if (!noLoad) hueLoad(); return; }
   const ids = Object.keys(hueLights);
-  const rows = ids.map(id => { const L = hueLights[id], st = L.state || {}, off = st.reachable === false;
-    return `<div class="hue-l" style="border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;${off ? 'opacity:.55' : ''}">
-      <label class="lt-tog" style="margin:0"><span>${esc(L.name || 'Lamp ' + id)}<small>${esc(L.productname || L.type || '')}${off ? ' · not reachable' : ''}</small></span>
-      <input type="checkbox" ${st.on ? 'checked' : ''} onchange="hueSet('${esc(id)}', {on: this.checked}, true)"></label>
-      ${st.bri != null ? `<input type="range" min="1" max="254" value="${+st.bri}" aria-label="Brightness" style="width:100%;accent-color:#f0a630" oninput="hueSet('${esc(id)}', {on: true, bri: +this.value})">` : ''}
-      ${st.hue != null ? `<input type="range" class="hue-col" min="0" max="65535" value="${+st.hue}" aria-label="Colour" style="width:100%;height:14px;border-radius:7px;-webkit-appearance:none;appearance:none;background:linear-gradient(90deg,red,yellow,lime,cyan,blue,magenta,red);${st.colormode === 'ct' ? 'opacity:.45' : ''}" oninput="hueColour('${esc(id)}', this)">` : ''}
-      ${hueCtSlider(id, L, 'height:14px;border-radius:7px;margin-top:8px;')}
-    </div>`; }).join('');
+  const rows = ids.map(hueRow).join('');
   const busy = hueSearchEnd > Date.now(), left = Math.max(0, Math.round((hueSearchEnd - Date.now()) / 1000));
   const add = `<div style="border:1px dashed var(--line);border-radius:14px;padding:10px 12px;margin:12px 0">
       <b>➕ Add lamps and plugs</b>
@@ -6365,25 +6359,98 @@ function hueCards(){
   ids.forEach(id => { const k = 'hue:' + id, S = devSched[k];   // next switching moment: same code as the other cards
     if ((!S || Date.now() - S.fetched > 5 * 60e3) && !hueSF[k]){ hueSF[k] = 1;
       fetchSched(k).finally(() => { delete hueSF[k]; if (!devSched[k]) devSched[k] = {timers: [], glob: true, t0: Date.now(), at: Date.now(), fetched: Date.now()}; hueCardsUpdate(); }); } });
-  return `<div class="loose-lbl">Philips Hue <span style="opacity:.7;font-weight:400">· test</span></div><div class="zone loose" id="hueZone">` + ids.map(id => {
-    const L = hueLights[id], st = L.state || {}, off = st.reachable === false, on = !!st.on && !off, sid = esc(id);
-    const col = st.colormode === 'ct' && st.ct != null ? hueCtCss(st.ct) : st.hue != null ? `hsl(${Math.round(st.hue / 65535 * 360)} 90% 55%)` : '#f0a630';
-    const nx = nextLabel('hue:' + id), au = hueAutoMin(id), open = hueOpen.has(id);
-    return `<div class="dev hue-dev" data-hue="${sid}" style="${off ? 'opacity:.55;' : ''}padding-left:34px">
-      ${ids.length > 1 ? `<div class="grip hue-grip" aria-label="Drag to move" onpointerdown="hueDragStart(event,this)" onclick="event.stopPropagation()" style="position:absolute;left:6px;top:14px;touch-action:none;cursor:grab">${GRIP_SVG}</div>` : ''}
-      <div class="dfn"><b>${esc(L.name || 'Lamp ' + id)}</b><span class="kb" style="border-color:#7c5cff;color:#b9a6ff">Philips Hue · test</span></div>
-      <div class="hint">${esc(L.productname || L.type || '')}${off ? ' · not reachable' : ''}</div>
-      <button type="button" class="tgl${on ? ' on' : ''}" role="switch" aria-checked="${on}" aria-label="Switch ${esc(L.name || 'lamp')} ${on ? 'off' : 'on'}"
-        style="position:absolute;right:14px;top:14px;${on ? `box-shadow:0 0 14px ${col}` : ''}" onclick="hueSet('${sid}', {on: ${!on}}, true)"><span></span></button>
-      ${st.bri != null ? `<input type="range" min="1" max="254" value="${+st.bri}" aria-label="Brightness" style="width:100%;accent-color:#f0a630;margin-top:8px" oninput="hueSet('${sid}', {on: true, bri: +this.value})">` : ''}
-      ${st.hue != null ? `<input type="range" class="hue-col" min="0" max="65535" value="${+st.hue}" aria-label="Colour" style="width:100%;height:12px;border-radius:6px;-webkit-appearance:none;appearance:none;margin-top:6px;background:linear-gradient(90deg,red,yellow,lime,cyan,blue,magenta,red);${st.colormode === 'ct' ? 'opacity:.45' : ''}" oninput="hueColour('${sid}', this)">` : ''}
-      ${hueCtSlider(id, L, 'margin-top:8px;')}
-      <div class="hint" style="margin-top:6px">${nx ? '🕒 ' + esc(nx) : ''}${nx && au ? ' · ' : ''}${au ? `⏱️ auto-off ${au} min` : ''}</div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px -70px 0 0">
-        <button type="button" class="b-tog" style="padding:6px 12px;font-size:.9rem" onclick="openSchedView('hue:${sid}')">🕒 Schedules</button>
-        <button type="button" class="b-tog" style="padding:6px 12px;font-size:.9rem" aria-expanded="${open}" onclick="hueToggleOpen('${sid}')">${open ? '▾' : '▸'} ⏱️ Auto-off</button></div>
-      ${open ? hueAutoPanel(id) : ''}
-    </div>`; }).join('') + '</div>';
+  return `<div class="loose-lbl">Philips Hue <span style="opacity:.7;font-weight:400">· test</span></div><div class="hue-zone" id="hueZone">` + ids.map(id => hueCard(id, ids.length > 1)).join('') + '</div>';
+}
+/* a Hue lamp or plug as a card like a Tasmota/Shelly switch: icon button (tap = on/off, hold 2 s = edit), brightness row, schedules, auto-off */
+const HUE_CLOCK = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/></svg>';
+const hueMetaAll = () => { try { return JSON.parse(localStorage.getItem('tas_hue_meta') || '{}') || {}; } catch(e){ return {}; } };
+const hueMetaOf = id => hueMetaAll()[id] || {};
+function hueMetaSet(id, m){ const a = hueMetaAll(); a[id] = Object.assign({}, a[id], m); if (!ICONS[a[id].icon]) delete a[id].icon; if (!okColor(a[id].oc)) delete a[id].oc;
+  try { localStorage.setItem('tas_hue_meta', JSON.stringify(a)); } catch(e){} }
+function hueIconOf(id){ const M = hueMetaOf(id), L = (hueLights || {})[id] || {}; if (M.icon && ICONS[M.icon]) return M.icon;
+  return /plug/i.test((L.type || '') + ' ' + (L.productname || '')) ? 'plug' : /strip/i.test(L.productname || '') ? 'strip' : 'bulb'; }
+const hueLampCss = st => st.colormode === 'ct' && st.ct != null ? hueCtCss(st.ct) : st.hue != null ? `hsl(${Math.round(st.hue / 65535 * 360)} ${Math.round((st.sat == null ? 254 : st.sat) / 2.54)}% 60%)` : st.ct != null ? hueCtCss(st.ct) : '';
+function hueOc(id){ const M = hueMetaOf(id); if (okColor(M.oc)) return M.oc; return hueLampCss(((hueLights || {})[id] || {}).state || {}); }   // own colour, else the lamp's own colour
+const hueDot = st => st.hue != null || st.ct != null ? `<i style="background:${hueLampCss(st)}"></i>` : '';
+const hueMin = n => n < 60 || n % 60 ? n + ' min' : n / 60 + ' h';
+function hueCard(id, grip){
+  const L = hueLights[id], st = L.state || {}, off = st.reachable === false, on = !!st.on && !off, sid = esc(id), k = 'hue:' + id;
+  const name = L.name || 'Lamp ' + id, icon = hueIconOf(id), oc = hueOc(id), au = hueAutoMin(id), dim = st.bri != null && !off;
+  const pct = Math.max(1, Math.round((+st.bri || 1) / 2.54)), nx = nextLabel(k);
+  return `<div class="dev hue-dev${off ? ' gone' : ''}${dim ? ' dimmable' : ''}" data-hue="${sid}">
+    ${grip ? `<div class="grip hue-grip" aria-label="Drag to move" onpointerdown="hueDragStart(event,this)" onclick="event.stopPropagation()">${GRIP_SVG}</div>` : ''}
+    <button class="ed" aria-label="Edit" onclick="event.stopPropagation();hueEdit('${sid}')">${PEN_SVG}</button>
+    <div class="dfn"><b>${esc(name)}</b><span class="kb" style="color:#b9a6ff;border-color:color-mix(in srgb,#b9a6ff 45%,transparent)">Philips Hue</span></div>
+    <div class="hint"><span class="dn">${esc(L.productname || L.type || '')}${off ? ' · ' : ''}</span>${off ? '<span class="nt">not reachable</span>' : ''}</div>
+    ${off ? '' : `<button class="dpow${on ? ' on' : ''}${isWater(icon) ? ' water' : ''}${oc ? ' oc' : ''}" role="switch" aria-checked="${on}"${oc ? ` style="--oc:${oc}"` : ''}
+      aria-label="Toggle ${esc(name)}" onclick="event.stopPropagation();hueToggle('${sid}')">${iconSvg(icon, 30)}${au ? `<span class="pbadge" title="Auto-off after ${hueMin(au)}"><svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${HOURGLASS}"/></svg></span>` : ''}</button>`}
+    ${dim ? `<div class="brow${on ? '' : ' off'}" onclick="event.stopPropagation()" onpointerdown="event.stopPropagation()">${SUN_SVG}
+      <input type="range" min="1" max="100" value="${pct}" aria-label="Brightness"${on ? '' : ' disabled'} oninput="hueBri('${sid}', this)">
+      <button type="button" onclick="hueLightOpen('${sid}')" aria-label="Brightness ${pct}%, open light settings">${hueDot(st)}${pct}%${TUNE_SVG}</button></div>` : ''}
+    <button class="sch" onclick="event.stopPropagation();openSchedView('${k}')" aria-label="Schedules for ${esc(name)}">${HUE_CLOCK}<span>${esc(nx) || 'Schedules'}</span></button>
+    ${au ? `<div class="pls pset" role="button" tabindex="0" title="Tap to change auto-off" onclick="event.stopPropagation();hueEdit('${sid}')"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${HOURGLASS}"/></svg>auto-off ${hueMin(au)}</div>` : ''}
+  </div>`;
+}
+function hueToggle(id){ if (dpowHeld){ dpowHeld = false; return; } const L = (hueLights || {})[id]; hueSet(id, {on: !(L && L.state && L.state.on)}, true); }
+function hueBri(id, el){
+  const b = el.parentNode.querySelector('button'); if (b){ const t = [...b.childNodes].find(n => n.nodeType === 3); if (t) t.textContent = el.value + '%'; }
+  hueSet(id, {on: true, bri: Math.max(1, Math.round(+el.value * 2.54))});
+}
+let hueLtId = null;
+function hueLightOpen(id){ hueLtId = id; openSheet('huelight'); }
+function hueRow(id){   // one lamp: on/off, brightness, colour, white (☰ › Philips Hue and the light sheet)
+  const L = hueLights[id], st = L.state || {}, off = st.reachable === false;
+    return `<div class="hue-l" style="border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;${off ? 'opacity:.55' : ''}">
+      <label class="lt-tog" style="margin:0"><span>${esc(L.name || 'Lamp ' + id)}<small>${esc(L.productname || L.type || '')}${off ? ' · not reachable' : ''}</small></span>
+      <input type="checkbox" ${st.on ? 'checked' : ''} onchange="hueSet('${esc(id)}', {on: this.checked}, true)"></label>
+      ${st.bri != null ? `<input type="range" min="1" max="254" value="${+st.bri}" aria-label="Brightness" style="width:100%;accent-color:#f0a630" oninput="hueSet('${esc(id)}', {on: true, bri: +this.value})">` : ''}
+      ${st.hue != null ? `<input type="range" class="hue-col" min="0" max="65535" value="${+st.hue}" aria-label="Colour" style="width:100%;height:14px;border-radius:7px;-webkit-appearance:none;appearance:none;background:linear-gradient(90deg,red,yellow,lime,cyan,blue,magenta,red);${st.colormode === 'ct' ? 'opacity:.45' : ''}" oninput="hueColour('${esc(id)}', this)">` : ''}
+      ${hueCtSlider(id, L, 'height:14px;border-radius:7px;margin-top:8px;')}
+    </div>`;
+}
+// Edit a Hue lamp: name (on the Bridge), icon, on colour, auto-off (same screen as Edit switch)
+function hueEdit(id){
+  const L = (hueLights || {})[id]; if (!L) return;
+  let icon = hueIconOf(id), oc = okColor(hueMetaOf(id).oc) ? hueMetaOf(id).oc.toLowerCase() : '';
+  document.getElementById('evTitle').textContent = L.name || 'Lamp ' + id;
+  document.getElementById('evSub').textContent = 'Edit Philips Hue · Bridge ' + (HUE.ip || '');
+  const au = hueAutoMin(id), opts = [...new Set([0, 5, 10, 15, 30, 60, 120, 240, au])].sort((x, y) => x - y);
+  document.getElementById('editViewBody').innerHTML = `<div class="card ev-card">
+    <label class="t" for="edF">Name <span style="opacity:.7">(stored on the Bridge, also in the Hue app)</span></label>
+    <input type="text" id="edF" maxlength="32" autocomplete="off">
+    <label class="t" id="edIcLbl">Icon <span style="opacity:.7">(the on/off button on the card)</span></label>
+    <button type="button" class="b-tog icbtn" id="edIcon" aria-labelledby="edIcLbl"></button>
+    <label class="t">On colour <span style="opacity:.7">(icon colour when switched on)</span></label>
+    <div class="swatches" id="ocSw">${ON_COLORS.map(c => `<button type="button" class="sw${c ? '' : ' def'}" data-c="${c}" aria-label="${c || 'Automatic'}" ${c ? `style="--c:${c}"` : ''}>${c ? '' : 'A'}</button>`).join('')}</div>
+    <div class="hint" style="margin-top:6px">A = automatic: the colour the lamp has now (amber for a plug or a plain white lamp)</div>
+    <div class="oc-prev"><span>Preview when on</span><span id="ocPrev" style="flex:none"></span></div>
+    <label class="t" for="edPulse">Auto-off <span style="opacity:.7">(after the app switches it on, the Bridge switches it off again)</span></label>
+    <select class="sel" id="edPulse">${opts.map(n => `<option value="${n}"${n === au ? ' selected' : ''}>${n ? hueMin(n) : 'Off'}</option>`).join('')}</select>
+    <div class="hint" id="edMsg"></div>
+  </div>`;
+  document.getElementById('edF').value = L.name || '';
+  const show = () => {
+    document.getElementById('edIcon').innerHTML = `<span class="ic-cur${isWater(icon) ? ' w' : ''}">${iconSvg(icon, 24)}</span><span>${ICONS[icon][0]}</span>
+      <svg class="chev" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M6 9l6 6 6-6"/></svg>`;
+    document.querySelectorAll('#ocSw .sw').forEach(x => x.classList.toggle('sel', x.dataset.c === oc));
+    const c = oc || hueLampCss(L.state || {});
+    document.getElementById('ocPrev').innerHTML = `<span class="dpow on${isWater(icon) ? ' water' : ''}${c ? ' oc' : ''}"${c ? ` style="--oc:${c}"` : ''}>${iconSvg(icon, 30)}</span>`;
+  };
+  show();
+  document.getElementById('edIcon').onclick = () => openIconPicker(icon, k => { icon = k; show(); });
+  document.getElementById('ocSw').onclick = e => { const b = e.target.closest('.sw'); if (!b) return; oc = b.dataset.c; show(); };
+  document.getElementById('evSave').onclick = async () => {
+    const nm = document.getElementById('edF').value.replace(/[<>"\\]/g, '').trim().slice(0, 32), mins = +document.getElementById('edPulse').value || 0;
+    hueMetaSet(id, {icon, oc});
+    if (mins !== hueAutoMin(id)) hueAutoSet(id, mins);
+    if (nm && nm !== L.name){
+      try { await hueW('PUT', `/lights/${id}`, {name: nm}); L.name = nm; }
+      catch(e){ const m = document.getElementById('edMsg'); if (m){ m.style.color = 'var(--err)'; m.textContent = 'The Bridge did not take the new name: ' + (e.message || e); } hueCardsUpdate(true); return; }
+    }
+    closeEditView(); hueCardsUpdate(true);
+  };
+  const v = document.getElementById('editView');
+  v.hidden = false; v.scrollTop = 0; document.body.classList.add('noscroll');
 }
 /* ---- Network scan (☰): every device that answers in a range, with what it is and its names (9 Dec 2026) ---- */
 let netLast = null, netBusy = 0, netTick = null, netErr = '';
@@ -6467,18 +6534,11 @@ function netCopy(btn){
   try { navigator.clipboard.writeText(t).then(ok, () => {}); } catch(e){}
 }
 /* ---- Hue: order (drag), auto-off (9 Dec 2026) ---- */
-const hueOpen = new Set(), hueSF = {};
+const hueSF = {};
 function hueOrdered(){
   const ids = hueLights ? Object.keys(hueLights) : [];
   let o = []; try { o = JSON.parse(localStorage.getItem('tas_hue_order') || '[]'); } catch(e){}
   return ids.slice().sort((a, b) => { const i = o.indexOf(a), j = o.indexOf(b); return (i < 0 ? 999 : i) - (j < 0 ? 999 : j) || (+a - +b); });
-}
-function hueToggleOpen(id){ if (hueOpen.has(id)) hueOpen.delete(id); else hueOpen.add(id); hueCardsUpdate(true); }
-function hueAutoPanel(id){
-  const au = hueAutoMin(id), opts = [...new Set([0, 5, 10, 15, 30, 60, 120, 240, au])].sort((x, y) => x - y);
-  return `<div class="detrow" style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px"><span>⏱️ Auto-off <span style="opacity:.7">(after the app switches it on)</span></span>
-    <select class="sel" style="width:auto" onchange="hueAutoSet('${esc(id)}', +this.value)">${opts.map(n =>
-      `<option value="${n}"${n === au ? ' selected' : ''}>${n ? (n < 60 || n % 60 ? n + ' min' : n / 60 + ' h') : 'Off'}</option>`).join('')}</select></div>`;
 }
 /* ---- Hue on the normal Schedules screen (same as Tasmota and Shelly), key "hue:<lamp id>" (9 Dec 2026) ----
    Clock time = a Bridge schedule (localtime W<days>/T<time>). Sunrise/sunset = a Bridge rule on its Daylight sensor:
@@ -6681,6 +6741,10 @@ function openSheet(which){
         Donate with PayPal</button>
       <div class="hint" style="margin-top:12px">paypal.me/ldijkman</div>
     </div>`;
+  } else if (which === 'huelight'){
+    const L = hueLights && hueLights[hueLtId];
+    document.getElementById('sheetTitle').textContent = L ? L.name || 'Lamp' : 'Philips Hue';
+    body.innerHTML = L ? hueRow(hueLtId) : '';
   } else if (which === 'net'){
     document.getElementById('sheetTitle').textContent = 'Network scan';
     body.innerHTML = '<div id="netBox"></div>';
