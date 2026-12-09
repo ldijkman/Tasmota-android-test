@@ -493,6 +493,9 @@ T = [
     ('I’m late for Christmas! ⏰', 'Je suis en retard pour Noël ! ⏰'),
     ('The nerd stuff has its own page now, so this page stays short.', 'Les trucs de nerd ont maintenant leur propre page, pour que celle-ci reste courte.'),
     ('🤓 Open the nerd page ›', '🤓 Ouvrir la page nerd ›'),
+    ('Hard hat area', 'Port du casque obligatoire'),
+    ('Under heavy construction', 'En plein chantier'),
+    (' · things move every day', ' · ça bouge tous les jours'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

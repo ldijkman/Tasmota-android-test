@@ -497,6 +497,9 @@ T = [
     ('I’m late for Christmas! ⏰', 'Ich bin spät dran für Weihnachten! ⏰'),
     ('The nerd stuff has its own page now, so this page stays short.', 'Das Nerd-Zeug hat jetzt eine eigene Seite, so bleibt diese Seite kurz.'),
     ('🤓 Open the nerd page ›', '🤓 Nerd-Seite öffnen ›'),
+    ('Hard hat area', 'Helmpflicht'),
+    ('Under heavy construction', 'Große Baustelle'),
+    (' · things move every day', ' · jeden Tag ändert sich etwas'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

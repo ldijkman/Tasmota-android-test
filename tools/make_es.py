@@ -635,6 +635,9 @@ T = [
     ('I’m late for Christmas! ⏰', '¡Llego tarde a Navidad! ⏰'),
     ('The nerd stuff has its own page now, so this page stays short.', 'Las cosas de nerd ya tienen su propia página, así esta página queda corta.'),
     ('🤓 Open the nerd page ›', '🤓 Abrir la página nerd ›'),
+    ('Hard hat area', 'Zona de casco obligatorio'),
+    ('Under heavy construction', 'En plena construcción'),
+    (' · things move every day', ' · cada día cambia algo'),
 ]
 
 

@@ -791,6 +791,9 @@ T = [
     ('I’m late for Christmas! ⏰', 'Я опаздываю на Рождество! ⏰'),
     ('The nerd stuff has its own page now, so this page stays short.', 'Всё для нердов теперь на отдельной странице, поэтому эта страница короткая.'),
     ('🤓 Open the nerd page ›', '🤓 Открыть страницу для нердов ›'),
+    ('Hard hat area', 'Зона касок'),
+    ('Under heavy construction', 'Идёт большая стройка'),
+    (' · things move every day', ' · каждый день что-то меняется'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
