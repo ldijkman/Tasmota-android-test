@@ -1728,15 +1728,16 @@ function renderDevs(){
   if (dragging || lightHold || huePtrOn()){ renderPending = true; return; }   // not while dragging, sliding or with a finger on a Hue card
   const list = document.getElementById('scanList'), devs = loadDevs(), groups = loadGroups();
   const cur = ipEl.value.trim(), gids = new Set(groups.map(g => g.id));
+  hueTick();   // Philips Hue: lamps and their next switching times stay fresh
   if (!devs.length && !hueCount()){ gfRender([], []); list.innerHTML = scanNote ? `<div class="hint">${scanNote}</div>` : ''; return; }
-  const grip = devs.length > 1 || groups.length > 0;
+  const grip = devs.length + hueCount() > 1 || groups.length > 0;
   let html = scanNote ? `<div class="hint">${scanNote}</div>` : '';
   const det = showDetails();
   html += `<div class="detrow"><button type="button" class="detbtn" onclick="openShowOpts()" aria-label="Choose what to show">
       <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="9" cy="17" r="2.3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
       Show details &amp; edit buttons</button>
     <button class="tgl${det ? ' on' : ''}" role="switch" aria-checked="${det}" aria-label="Show details and edit buttons" onclick="toggleDetails()"><span></span></button></div>`;
-  gfRender(groups, devs.concat(hueGroupedAsDevs())); const gfSel = groups.length ? gfShown(groups) : null;
+  gfRender(groups, devs.concat(hueAsDevs())); const gfSel = groups.length ? gfShown(groups) : null;
   const opt = showOpts();
   SHOW_ITEMS.forEach(([k]) => list.classList.toggle('h-' + k, !det && !opt[k]));   // aan = alles, uit = alleen aangevinkt
   groups.forEach(g => {
@@ -1761,16 +1762,13 @@ function renderDevs(){
         <div class="zone-empty">Drag switches here</div></div>
     </div>`;
   });
-  const loose = devs.filter(d => !d.group || !gids.has(d.group));
+  const loose = devs.filter(d => !d.group || !gids.has(d.group)), hueLoose = hueIn('');
   const lh = gfSel && !gfSel.has('') ? ' gf-hide' : '';
   if (groups.length) html += `<div class="loose-lbl${lh}">Not in a group</div>`;
-  html += `<div class="zone loose${lh}${loose.length ? '' : ' empty'}" data-group="">${loose.map(d => devCard(d, cur, grip)).join('')}
+  html += `<div class="zone loose${lh}${loose.length || hueLoose.length ? '' : ' empty'}" data-group="">${hueMerge(loose.map(d => devCard(d, cur, grip)), hueLoose)}
     ${groups.length ? '<div class="zone-empty">Drag here to take out of a group</div>' : ''}</div>`;
-  html += `<div id="hueCards"${lh ? ' class="gf-hide"' : ''}>${hueCards()}</div>`;
   html += `<button class="b-tog addgrp" onclick="newGroup()">+ New group</button>`;
-  const hueOld = document.getElementById('hueCards'), hueKeep = hueOld && !hueGrouped() && hueOld.contains(document.activeElement) && /^(range|time|select-one)$/.test(document.activeElement.type);
   list.innerHTML = html;
-  if (hueKeep){ const n = document.getElementById('hueCards'); if (n) n.replaceWith(hueOld); }   /* keep a Hue slider that is being dragged */
   if (!document.getElementById('tileView').hidden) renderTiles();
   renderUpcoming();
   if (!document.getElementById('todayView').hidden) renderToday();
@@ -4062,7 +4060,7 @@ function startGrpDrag(e, grip){
 const noScroll = ev => { if (ev.cancelable) ev.preventDefault(); };   /* no page scroll during a drag (iPhone) */
 function startDrag(e, grip){
   e.preventDefault(); e.stopPropagation();
-  const card = grip.closest('.dev'), list = document.getElementById('scanList'), isHue = card.classList.contains('hue-dev');
+  const card = grip.closest('.dev'), list = document.getElementById('scanList');
   dragging = true;
   const r = card.getBoundingClientRect(), offY = e.clientY - r.top;
   const ph = document.createElement('div'); ph.className = 'ph'; ph.style.height = r.height + 'px';
@@ -4079,7 +4077,6 @@ function startDrag(e, grip){
     card.style.top = (lastY - offY) + 'px';
     const el = document.elementFromPoint(lastX, lastY);
     if (!el || el.closest('.ph')) return;
-    if (!isHue && el.closest('#hueZone')) return;   // switch cards stay out of the Philips Hue list
     const over = el.closest('.dev');
     const zone = el.closest('.zone') || (el.closest('.grp') && el.closest('.grp').querySelector('.zone'));
     if (over && over !== card){
@@ -6369,17 +6366,12 @@ function hueRender(noLoad){
 }
 /* Hue lamps as device cards on the main list (27.79, test): labelled "Philips Hue · test" */
 let hueAt = 0;
-function hueCards(){
-  if (!HUE.ip || !HUE.key) return '';
+function hueTick(){   // refresh the Hue lamps every 15 s, and each lamp's next switching time every 5 min (same code as the other cards)
+  if (!HUE.ip || !HUE.key) return;
   if (!hueLights || Date.now() - hueAt > 15000){ hueAt = Date.now(); setTimeout(() => hueLoad(true), 0); }
-  const all = hueOrdered();
-  if (!all.length) return '';
-  all.forEach(id => { const k = 'hue:' + id, S = devSched[k];   // next switching moment: same code as the other cards
+  hueOrdered().forEach(id => { const k = 'hue:' + id, S = devSched[k];
     if ((!S || Date.now() - S.fetched > 5 * 60e3) && !hueSF[k]){ hueSF[k] = 1;
       fetchSched(k).finally(() => { delete hueSF[k]; if (!devSched[k]) devSched[k] = {timers: [], glob: true, t0: Date.now(), at: Date.now(), fetched: Date.now()}; hueCardsUpdate(); }); } });
-  const ids = hueIn(''), grip = all.length > 1 || loadGroups().length > 0;
-  return `<div class="loose-lbl">Philips Hue</div><div class="zone hue-zone" id="hueZone" data-group="">` + ids.map(id => hueCard(id, grip)).join('')
-    + (ids.length ? '' : '<div class="hint" style="margin:6px 4px">All Hue lamps are in groups. Drag one here to take it out of its group.</div>') + '</div>';
 }
 const HUE_WARN = `<div class="hue-warn" role="note"><b>⚠️ Caution: use at your own risk</b>
   I have never used the Philips Hue app. My bulbs and plugs came new out of the box and I installed them with this app.
@@ -6392,9 +6384,7 @@ function hueIn(gid){   // the Hue lamps in this group ('' = not in a group), in 
   const gids = new Set(loadGroups().map(g => g.id));
   return hueOrdered().filter(id => { const g = hueGroupOf(id); return gid ? g === gid : !g || !gids.has(g); });
 }
-const hueGrouped = () => { if (!hueCount()) return false; const gids = new Set(loadGroups().map(g => g.id)); return Object.keys(hueLights).some(id => gids.has(hueGroupOf(id))); };
-const hueGroupedAsDevs = () => { if (!hueCount()) return []; const gids = new Set(loadGroups().map(g => g.id));
-  return Object.keys(hueLights).filter(id => gids.has(hueGroupOf(id))).map(id => ({ip: 'hue:' + id, group: hueGroupOf(id)})); };   // for the group chip counts
+const hueAsDevs = () => hueCount() ? Object.keys(hueLights).map(id => ({ip: 'hue:' + id, group: hueGroupOf(id)})) : [];   // for the group chip counts
 const hueIsOn = id => { const st = ((hueLights || {})[id] || {}).state || {}; return !!st.on && st.reachable !== false; };
 function hueMerge(cards, hues){   // Hue cards at their saved place among the switch cards of a group
   const out = cards.slice();
@@ -6406,7 +6396,7 @@ function hueDropSave(list){   // after a drag: which group each Hue card is in, 
   if (!list.querySelector('.hue-dev')) return;
   const a = hueMetaAll(), order = [];
   list.querySelectorAll('.zone').forEach(z => {
-    const g = z.id === 'hueZone' ? '' : z.dataset.group || '';
+    const g = z.dataset.group || '';
     [...z.querySelectorAll('.dev')].forEach((c, i) => { const id = c.dataset.hue; if (!id) return; order.push(id);
       a[id] = Object.assign({}, a[id], {pos: i}); if (g) a[id].group = g; else delete a[id].group; });
   });
@@ -6757,13 +6747,10 @@ const huePtrOn = () => huePtr && Date.now() - huePtr < 5000;
 document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.hue-dev')) huePtr = Date.now(); }, true);
 ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { if (!huePtr) return; huePtr = 0;
   setTimeout(() => { if (dragging) return; if (renderPending){ renderPending = false; hueUpd = false; renderDevs(); } else if (hueUpd){ hueUpd = false; hueCardsUpdate(); } }, 80); }, true));
-function hueCardsUpdate(force){
+let hueRT = null;
+function hueCardsUpdate(){   // a Hue lamp changed: redraw the list (several changes at once = one redraw)
   if (dragging || huePtrOn()){ hueUpd = true; return; }   // after letting go
-  if (hueGrouped()) return renderDevs();   // Hue lamps inside groups: redraw the whole list
-  const B = document.getElementById('hueCards'); if (!B) return;
-  const ae = document.activeElement;
-  if (B.contains(ae) && (ae.type === 'range' || (!force && /^(INPUT|SELECT)$/.test(ae.tagName)))) return;   /* do not jump while sliding or typing */
-  B.innerHTML = hueCards();
+  clearTimeout(hueRT); hueRT = setTimeout(renderDevs, 30);
 }
 function openSheet(which){
   toggleMenu(false);
