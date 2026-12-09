@@ -431,6 +431,11 @@
     if (p === '/api/demo-key/schedules') { if (method === 'POST') { const k = String(++hueSchN); hueS[k] = Object.assign({status: 'enabled'}, JSON.parse(body || '{}')); return [{success: {id: k}}]; } return hueS; }
     if (p === '/api/demo-key/rules') { if (method === 'POST') { const k = String(++hueRuleN); hueR[k] = Object.assign({status: 'enabled'}, JSON.parse(body || '{}')); return [{success: {id: k}}]; } return hueR; }
     if (p === '/api/demo-key/sensors') return hueSen;
+    if (p === '/api/demo-key') return {lights: hueL, sensors: hueSen, schedules: hueS, rules: hueR, scenes: {},
+      groups: {'1': {name: 'Living room', type: 'Room', class: 'Living room', lights: ['1', '3']}},
+      config: Object.assign({name: 'Hue Bridge (demo)', bridgeid: '001788FFFE000DEMO', modelid: 'BSB002', apiversion: '1.66.0', swversion: '1966060010',
+        ipaddress: HUEIP, mac: '00:17:88:00:0d:e0', dhcp: true, zigbeechannel: 25, swupdate2: {state: 'noupdates'},
+        whitelist: {'demo-key': {name: 'Scan & Control#phone'}, 'abcdef0123456789': {name: 'Hue#Pixel'}}}, hueCfg, hueNow())};
     let s = p.match(/^\/api\/demo-key\/(schedules|rules)\/(\d+)$/);
     if (s) { const set = s[1] === 'rules' ? hueR : hueS, o = set[s[2]];
       if (!o) return [{error: {type: 3, description: 'resource not available'}}];

@@ -941,6 +941,9 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
 .net-name{font-weight:700;margin-top:4px;overflow-wrap:anywhere}
 .net-main .kb{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.02em;padding:1px 7px;border-radius:6px;border:1px solid var(--line);color:var(--muted)}
 .net-btn{padding:5px 12px;font-size:.85rem;margin-top:6px}
+.hd-kv{border-collapse:collapse;width:100%;font-size:.88rem}.hd-kv th{text-align:left;color:var(--muted);font-weight:600;padding:3px 10px 3px 0;white-space:nowrap;vertical-align:top}.hd-kv td{padding:3px 0;word-break:break-all}
+.hd-scroll{overflow-x:auto}.hd-t{border-collapse:collapse;font-size:.82rem;min-width:100%}.hd-t th{text-align:left;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);padding:4px 8px 4px 0;white-space:nowrap}.hd-t td{padding:4px 8px 4px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+.hd-raw{font-size:.72rem;max-height:50vh;overflow:auto;background:var(--card2,rgba(127,127,127,.1));padding:8px;border-radius:8px;white-space:pre}
 .net-fold{border-top:1px solid var(--line);padding:10px 0}.net-fold summary{cursor:pointer;color:var(--muted);font-weight:600;list-style:none}
 .net-fold summary::-webkit-details-marker{display:none}.net-fold .tri{display:inline-block;transition:transform .15s}.net-fold[open] .tri{transform:rotate(90deg)}
 .net-ok{display:inline-block;margin-top:6px;color:var(--ok,#4caf50);font-size:.85rem;font-weight:600}
@@ -6370,8 +6373,46 @@ function hueRender(noLoad){
       <div class="hs-pin" style="margin-top:10px"><label for="hueSer">Not found? Serial number (6 characters on the lamp or plug)</label><input id="hueSer" autocapitalize="characters" maxlength="70" placeholder="1A2B3C" ${busy ? 'disabled' : ''}>
       <button type="button" class="b-tog" onclick="hueSearch(true)" ${busy ? 'disabled' : ''}>Add by serial</button></div></div>`;
   B.innerHTML = `${test}<p class="hint">Bridge <code>${esc(HUE.ip)}</code> · ${ids.length} lamp${ids.length === 1 ? '' : 's'}</p>${rows || '<p>No lamps on this Bridge yet: add them below.</p>'}${msg}${add}
-    <button type="button" class="b-tog" onclick="hueLights=null;hueRender()">Refresh</button> <button type="button" class="b-tog" onclick="hueForget()">Forget Bridge</button>`;
+    <button type="button" class="b-tog" onclick="hueLights=null;hueRender()">Refresh</button> <button type="button" class="b-tog" onclick="openSheet('huedata')">📋 Show Bridge data</button> <button type="button" class="b-tog" onclick="hueForget()">Forget Bridge</button>`;
 }
+/* ---- Hue: Show Bridge data (the Bridge has no settings page of its own) ---- */
+let hueAll = null;
+async function hueDataLoad(){
+  const B = document.getElementById('hueDataBox'); if (!B) return;
+  B.innerHTML = '<p class="hint">Reading the Bridge…</p>';
+  try { const r = await appCall('get', [hueUrl(`/${HUE.key}`)], 12000);
+    if (hueErr(r)) throw new Error(hueErr(r)); hueAll = r; } catch(e){ hueAll = null; B.innerHTML = `<p class="adn-err">${esc(e.message || 'The Bridge is not answering.')}</p>`; return; }
+  hueDataRender();
+}
+function hueHideKeys(o){   // hide the pairing keys (they work as passwords on your Wi-Fi)
+  const k = HUE.key || '#';
+  return JSON.stringify(o, (n, v) => n === 'whitelist' && v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([id, x], i) => ['key ' + (i + 1) + (id === k ? ' (this phone)' : ''), x])) : v, 2)
+    .split(k).join('•••');
+}
+function hueDataRender(){
+  const B = document.getElementById('hueDataBox'), A = hueAll; if (!B || !A) return;
+  const C = A.config || {}, row = (a, b) => b == null || b === '' ? '' : `<tr><th>${a}</th><td>${esc(String(b))}</td></tr>`;
+  const tbl = (head, list) => list.length ? `<div class="hd-scroll"><table class="hd-t"><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${list.map(r => `<tr>${r.map(v => `<td>${esc(String(v == null ? '' : v))}</td>`).join('')}</tr>`).join('')}</table></div>` : '<p class="hint">None.</p>';
+  const L = Object.entries(A.lights || {}), S = Object.entries(A.sensors || {}), G = Object.entries(A.groups || {}),
+    SC = Object.values(A.schedules || {}), RU = Object.values(A.rules || {}), mine = x => /^SC /.test(x.name || '');
+  const upd = (C.swupdate2 && C.swupdate2.state) || (C.swupdate && C.swupdate.updatestate);
+  B.innerHTML = `
+    <h4>Bridge</h4><table class="hd-kv">${row('Name', C.name)}${row('Model', C.modelid)}${row('Bridge ID', C.bridgeid)}${row('Firmware', C.swversion)}${row('API', C.apiversion)}
+      ${row('Update', upd)}${row('IP address', C.ipaddress)}${row('MAC', C.mac)}${row('DHCP', C.dhcp == null ? null : C.dhcp ? 'on' : 'off')}
+      ${row('Zigbee channel', C.zigbeechannel)}${row('Time zone', C.timezone)}${row('Bridge time', C.localtime && C.localtime.replace('T', ' '))}
+      ${row('Paired apps', C.whitelist ? Object.keys(C.whitelist).length : null)}</table>
+    <h4>Lamps and plugs (${L.length})</h4>${tbl(['#', 'Name', 'Type', 'Model', 'Firmware', 'Reach'], L.map(([id, x]) => [id, x.name, x.type, x.productname || x.modelid, x.swversion, x.state && x.state.reachable === false ? '✗' : '✓']))}
+    <h4>Rooms and zones (${G.length})</h4>${tbl(['#', 'Name', 'Type', 'Lamps'], G.map(([id, x]) => [id, x.name, x.type, (x.lights || []).join(', ')]))}
+    <h4>Sensors (${S.length})</h4>${tbl(['#', 'Name', 'Type'], S.map(([id, x]) => [id, x.name, x.type]))}
+    <h4>Schedules and rules</h4><table class="hd-kv">${row('Schedules', `${SC.length} (${SC.filter(mine).length} from this app)`)}${row('Rules', `${RU.length} (${RU.filter(mine).length} from this app)`)}</table>
+    <details class="net-fold" style="margin-top:12px"><summary><span class="tri">▸</span> Everything (raw data)</summary>
+      <p class="hint" style="margin:6px 0">The pairing keys are hidden (•••).</p>
+      <pre class="hd-raw">${esc(hueHideKeys(A))}</pre></details>
+    <p style="margin-top:12px"><button type="button" class="b-tog" onclick="hueDataLoad()">Refresh</button>
+      <button type="button" class="b-tog" onclick="hueDataCopy(this)">📋 Copy everything</button></p>
+    <p class="hint">Nerd page on the Bridge itself: <code>http://${esc(HUE.ip)}/debug/clip.html</code> (careful: you can change things there).</p>`;
+}
+function hueDataCopy(btn){ if (!hueAll) return; try { navigator.clipboard.writeText(hueHideKeys(hueAll)).then(() => { btn.textContent = '✓ Copied'; }, () => {}); } catch(e){} }
 /* Hue lamps as device cards on the main list (27.79, test): labelled "Philips Hue · test" */
 let hueAt = 0;
 function hueTick(){   // refresh the Hue lamps every 15 s, and each lamp's next switching time every 5 min (same code as the other cards)
@@ -6825,6 +6866,10 @@ function openSheet(which){
     document.getElementById('sheetTitle').textContent = L ? L.name || 'Lamp' : 'Philips Hue';
     body.innerHTML = L ? hueLtHtml(hueLtId) : '';
     hueLtBig();
+  } else if (which === 'huedata'){
+    document.getElementById('sheetTitle').textContent = 'Hue Bridge data';
+    body.innerHTML = '<div id="hueDataBox"></div>';
+    hueDataLoad();
   } else if (which === 'net'){
     document.getElementById('sheetTitle').textContent = 'Network scan';
     body.innerHTML = '<div id="netBox"></div>';
