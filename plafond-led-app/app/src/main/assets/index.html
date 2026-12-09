@@ -6239,9 +6239,37 @@ function hueSet(id, st, now){
   if (now){ hueRender(true); hueCardsUpdate(); }
 }
 function hueForget(){ HUE = {}; hueSave(); hueLights = null; hueMsg = ''; hueRender(); hueCardsUpdate(); }
+// add new lamps and plugs to the Bridge (Zigbee search, like "Add lights" in the Hue app; no account): POST /lights, then GET /lights/new
+let hueSearchEnd = 0;
+async function hueSearch(bySerial){
+  if (hueSearchEnd > Date.now()) return;
+  let body = '{}';
+  if (bySerial){
+    const L = ((document.getElementById('hueSer') || {}).value || '').toUpperCase().split(/[\s,;]+/).filter(Boolean);
+    if (!L.length || L.some(x => !/^[0-9A-F]{6}$/.test(x))){ hueMsg = 'A serial number is 6 letters or digits (0–9, A–F), printed on the lamp or plug. More than one: put a comma between them.'; return hueRender(true); }
+    body = JSON.stringify({deviceid: L.slice(0, 10)});
+  }
+  const before = new Set(Object.keys(hueLights || {}));
+  try { const r = await appCall('post', [hueUrl(`/${HUE.key}/lights`), body], 9000);
+    if (hueErr(r)){ hueMsg = 'Bridge says: ' + esc(hueErr(r)); return hueRender(true); } }
+  catch(e){ hueMsg = 'The Bridge is not answering.'; return hueRender(true); }
+  hueSearchEnd = Date.now() + 45000; hueMsg = '';
+  const tick = async () => {
+    const left = Math.round((hueSearchEnd - Date.now()) / 1000);
+    let scan = '';
+    try { const n = await appCall('get', [hueUrl(`/${HUE.key}/lights/new`)], 6000); scan = (n && n.lastscan) || ''; } catch(e){}
+    if (left > 0 && scan !== 'none' && (scan === 'active' || left > 40)){ hueRender(true); return setTimeout(tick, 5000); }
+    hueSearchEnd = 0; await hueLoad(true);
+    const added = Object.keys(hueLights || {}).filter(id => !before.has(id));
+    hueMsg = added.length ? '✅ Found: ' + added.map(id => esc(hueLights[id].name || 'Lamp ' + id)).join(', ')
+      : 'Nothing new found. Switch the lamp on at the wall (plug: plug it in), keep it near the Bridge and search again. Still nothing? Use its serial number, or reset it (it may still belong to another Bridge).';
+    hueRender(true); hueCardsUpdate();
+  };
+  hueRender(true); setTimeout(tick, 5000);
+}
 function hueRender(noLoad){
   const B = document.getElementById('hueBox'); if (!B) return;
-  const msg = hueMsg ? `<p class="${hueBusy ? 'hint' : 'adn-err'}">${hueMsg}</p>` : '';
+  const msg = hueMsg ? (hueMsg.startsWith('✅') ? `<p style="color:#2fd02a;font-weight:700">${hueMsg}</p>` : `<p class="${hueBusy ? 'hint' : 'adn-err'}">${hueMsg}</p>`) : '';
   const test = '<p class="hint" style="margin-top:0">🧪 New and not tested on a real Hue Bridge yet. Tried it? Tell us on GitHub.</p>';
   if (!HUE.ip){
     B.innerHTML = `${test}<p>Find the Hue Bridge on your Wi-Fi, or type its address.</p>
@@ -6264,7 +6292,14 @@ function hueRender(noLoad){
       ${st.bri != null ? `<input type="range" min="1" max="254" value="${+st.bri}" aria-label="Brightness" style="width:100%;accent-color:#f0a630" oninput="hueSet('${esc(id)}', {on: true, bri: +this.value})">` : ''}
       ${st.hue != null ? `<input type="range" min="0" max="65535" value="${+st.hue}" aria-label="Colour" style="width:100%;height:14px;border-radius:7px;-webkit-appearance:none;appearance:none;background:linear-gradient(90deg,red,yellow,lime,cyan,blue,magenta,red)" oninput="hueSet('${esc(id)}', {on: true, hue: +this.value, sat: 254})">` : ''}
     </div>`; }).join('');
-  B.innerHTML = `${test}<p class="hint">Bridge <code>${esc(HUE.ip)}</code> · ${ids.length} lamp${ids.length === 1 ? '' : 's'}</p>${rows || '<p>No lamps on this Bridge yet.</p>'}${msg}
+  const busy = hueSearchEnd > Date.now(), left = Math.max(0, Math.round((hueSearchEnd - Date.now()) / 1000));
+  const add = `<div style="border:1px dashed var(--line);border-radius:14px;padding:10px 12px;margin:12px 0">
+      <b>➕ Add lamps and plugs</b>
+      <p class="hint" style="margin:4px 0 8px">New Hue lamps must be added to the Bridge once. Switch the lamp on at the wall (plug: plug it in), keep it near the Bridge, then search. No Hue app or account needed.</p>
+      <button type="button" class="b-on" onclick="hueSearch()" ${busy ? 'disabled' : ''}>${busy ? `🔍 Searching… ${left} s` : '🔍 Search new lamps'}</button>
+      <div class="hs-pin" style="margin-top:10px"><label for="hueSer">Not found? Serial number (6 characters on the lamp or plug)</label><input id="hueSer" autocapitalize="characters" maxlength="70" placeholder="1A2B3C" ${busy ? 'disabled' : ''}>
+      <button type="button" class="b-tog" onclick="hueSearch(true)" ${busy ? 'disabled' : ''}>Add by serial</button></div></div>`;
+  B.innerHTML = `${test}<p class="hint">Bridge <code>${esc(HUE.ip)}</code> · ${ids.length} lamp${ids.length === 1 ? '' : 's'}</p>${rows || '<p>No lamps on this Bridge yet: add them below.</p>'}${msg}${add}
     <button type="button" class="b-tog" onclick="hueLights=null;hueRender()">Refresh</button> <button type="button" class="b-tog" onclick="hueForget()">Forget Bridge</button>`;
 }
 /* Hue lamps as device cards on the main list (27.79, test): labelled "Philips Hue · test" */
