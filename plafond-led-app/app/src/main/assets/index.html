@@ -941,6 +941,8 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
 .net-name{font-weight:700;margin-top:4px;overflow-wrap:anywhere}
 .net-main .kb{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.02em;padding:1px 7px;border-radius:6px;border:1px solid var(--line);color:var(--muted)}
 .net-btn{padding:5px 12px;font-size:.85rem;margin-top:6px}
+.net-fold{border-top:1px solid var(--line);padding:10px 0}.net-fold summary{cursor:pointer;color:var(--muted);font-weight:600;list-style:none}
+.net-fold summary::-webkit-details-marker{display:none}.net-fold .tri{display:inline-block;transition:transform .15s}.net-fold[open] .tri{transform:rotate(90deg)}
 .net-ok{display:inline-block;margin-top:6px;color:var(--ok,#4caf50);font-size:.85rem;font-weight:600}
 </style>
 </head>
@@ -6537,11 +6539,16 @@ async function netScan(){
 }
 const NET_KIND = {tasmota: ['Tasmota', '#f0a630'], shelly: ['Shelly', '#38bdf8'], hue: ['Philips Hue Bridge', '#a78bfa'], web: ['Web page', '#9ca3af'], other: ['Device', '#9ca3af']};
 const netName = d => d.name || d.upnp || d.title || d.mdns || d.dns || '';
+let netFoldOpen = false;
 function netOut(){
   if (netErr) return `<p class="adn-err">${esc(netErr)}</p>`;
   if (!netLast) return '';
   const L = netLast.devices || [], mine = new Set(loadDevs().map(d => hostOf(d.ip))), me = netMyIp();
-  const rows = L.map(d => {
+  // answers without a web page and without any name: folded into one row at the bottom (closed at the start)
+  const named = d => d.kind !== 'other' || !!netName(d), rest = L.filter(d => !named(d));
+  const fold = rest.length ? `<details class="net-fold"${netFoldOpen ? ' open' : ''} ontoggle="netFoldOpen = this.open"><summary><span class="tri">▸</span> ${rest.length} more without a name <span style="font-weight:400">(answer, but no web page or name)</span></summary>
+      <div class="hint" style="margin:6px 0 0">${rest.map(d => esc(d.ip) + (d.ip === me ? ' (this phone)' : '')).join(' · ')}</div></details>` : '';
+  const rows = L.filter(named).map(d => {
     const k = NET_KIND[d.kind] || NET_KIND.other, ip = String(d.ip || ''), name = netName(d), sid = esc(ip);
     const more = [d.model, d.umodel && d.umodel !== d.model ? d.umodel : '', d.maker, d.upnp, d.title, d.mdns, d.dns, d.mac ? 'MAC ' + d.mac : '', d.server, d.https ? 'https' : '']
       .filter((x, i, a) => x && x !== name && a.indexOf(x) === i);
@@ -6552,7 +6559,7 @@ function netOut(){
       <div class="net-name">${esc(name || '–')}</div>${more.length ? `<div class="hint">${more.map(esc).join(' · ')}</div>` : ''}${act}</div></div>`; }).join('');
   return `<p class="hint" style="margin-top:12px">${L.length} device${L.length === 1 ? '' : 's'} in ${esc(netLast.subnet || '')} · ${Math.max(1, Math.round((netLast.ms || 0) / 1000))} s
       ${L.length ? `<button type="button" class="b-tog net-btn" style="margin:0 0 0 8px" onclick="netCopy(this)">📋 Copy list</button>` : ''}</p>
-    ${rows || '<p>Nothing answered in this range. Is it the right range?</p>'}
+    ${rows || (rest.length ? '' : '<p>Nothing answered in this range. Is it the right range?</p>')}${fold}
     ${L.length ? '<p class="hint">Tap an address to open its web page. Not every device answers: a computer with a firewall or a sleeping phone can be missing.</p>' : ''}`;
 }
 function netOpen(ev, ip, web){ ev.preventDefault(); if (!web) return false;
