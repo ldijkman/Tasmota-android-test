@@ -6265,12 +6265,29 @@ async function hueLoad(quiet){
 }
 let hueT = {};
 function hueSet(id, st, now){
-  const L = hueLights && hueLights[id], wasOn = !!(L && L.state && L.state.on); if (L) Object.assign(L.state, st);
+  const L = hueLights && hueLights[id], wasOn = !!(L && L.state && L.state.on);
+  if (L){ Object.assign(L.state, st); if (st.ct != null) L.state.colormode = 'ct'; else if (st.hue != null) L.state.colormode = 'hs'; }
   if (st.on === true && !wasOn) hueAutoStart(id); else if (st.on === false) hueAutoStop(id);
   clearTimeout(hueT[id]);
   hueT[id] = setTimeout(() => appCall('post', ['put:' + hueUrl(`/${HUE.key}/lights/${id}/state`), JSON.stringify(st)], 9000)
     .then(r => { if (hueErr(r)){ hueMsg = esc(hueErr(r)); hueRender(true); } }).catch(() => { hueMsg = 'The Bridge is not answering.'; hueRender(true); }), now ? 0 : 250);
   if (now){ hueRender(true); hueCardsUpdate(); }
+}
+// white tone (colour temperature in mired: 153 = cool 6500 K … 500 = warm 2000 K); the slider runs warm → cool
+const hueCtR = L => { const c = ((L.capabilities || {}).control || {}).ct || {}; return [+c.min || 153, +c.max || 500]; };
+const hueCtCss = m => m > 330 ? '#ffb15c' : m > 230 ? '#ffe2b8' : '#e6efff';
+function hueCtSlider(id, L, extra){
+  const st = L.state || {}; if (st.ct == null) return '';
+  const [a, b] = hueCtR(L), v = a + b - Math.min(b, Math.max(a, +st.ct));
+  return `<input type="range" class="hue-ct" min="${a}" max="${b}" value="${v}" aria-label="White tone, warm to cool" style="width:100%;height:12px;border-radius:6px;-webkit-appearance:none;appearance:none;background:linear-gradient(90deg,#ff9f43,#ffd9a0,#fff4e6,#dbe9ff);${extra || ''}${st.colormode && st.colormode !== 'ct' ? 'opacity:.45' : ''}" oninput="hueWhite('${esc(id)}', this)">`;
+}
+function hueWhite(id, el){   // back to white light
+  hueSet(id, {on: true, ct: +el.min + +el.max - +el.value});
+  el.style.opacity = '1'; const c = el.parentElement.querySelector('.hue-col'); if (c) c.style.opacity = '.45';
+}
+function hueColour(id, el){
+  hueSet(id, {on: true, hue: +el.value, sat: 254});
+  el.style.opacity = '1'; const w = el.parentElement.querySelector('.hue-ct'); if (w) w.style.opacity = '.45';
 }
 function hueForget(){ HUE = {}; hueSave(); hueLights = null; hueMsg = ''; hueRender(); hueCardsUpdate(); }
 // add new lamps and plugs to the Bridge (Zigbee search, like "Add lights" in the Hue app; no account): POST /lights, then GET /lights/new
@@ -6325,7 +6342,8 @@ function hueRender(noLoad){
       <label class="lt-tog" style="margin:0"><span>${esc(L.name || 'Lamp ' + id)}<small>${esc(L.productname || L.type || '')}${off ? ' · not reachable' : ''}</small></span>
       <input type="checkbox" ${st.on ? 'checked' : ''} onchange="hueSet('${esc(id)}', {on: this.checked}, true)"></label>
       ${st.bri != null ? `<input type="range" min="1" max="254" value="${+st.bri}" aria-label="Brightness" style="width:100%;accent-color:#f0a630" oninput="hueSet('${esc(id)}', {on: true, bri: +this.value})">` : ''}
-      ${st.hue != null ? `<input type="range" min="0" max="65535" value="${+st.hue}" aria-label="Colour" style="width:100%;height:14px;border-radius:7px;-webkit-appearance:none;appearance:none;background:linear-gradient(90deg,red,yellow,lime,cyan,blue,magenta,red)" oninput="hueSet('${esc(id)}', {on: true, hue: +this.value, sat: 254})">` : ''}
+      ${st.hue != null ? `<input type="range" class="hue-col" min="0" max="65535" value="${+st.hue}" aria-label="Colour" style="width:100%;height:14px;border-radius:7px;-webkit-appearance:none;appearance:none;background:linear-gradient(90deg,red,yellow,lime,cyan,blue,magenta,red);${st.colormode === 'ct' ? 'opacity:.45' : ''}" oninput="hueColour('${esc(id)}', this)">` : ''}
+      ${hueCtSlider(id, L, 'height:14px;border-radius:7px;margin-top:8px;')}
     </div>`; }).join('');
   const busy = hueSearchEnd > Date.now(), left = Math.max(0, Math.round((hueSearchEnd - Date.now()) / 1000));
   const add = `<div style="border:1px dashed var(--line);border-radius:14px;padding:10px 12px;margin:12px 0">
@@ -6349,7 +6367,7 @@ function hueCards(){
       fetchSched(k).finally(() => { delete hueSF[k]; if (!devSched[k]) devSched[k] = {timers: [], glob: true, t0: Date.now(), at: Date.now(), fetched: Date.now()}; hueCardsUpdate(); }); } });
   return `<div class="loose-lbl">Philips Hue <span style="opacity:.7;font-weight:400">· test</span></div><div class="zone loose" id="hueZone">` + ids.map(id => {
     const L = hueLights[id], st = L.state || {}, off = st.reachable === false, on = !!st.on && !off, sid = esc(id);
-    const col = st.hue != null ? `hsl(${Math.round(st.hue / 65535 * 360)} 90% 55%)` : '#f0a630';
+    const col = st.colormode === 'ct' && st.ct != null ? hueCtCss(st.ct) : st.hue != null ? `hsl(${Math.round(st.hue / 65535 * 360)} 90% 55%)` : '#f0a630';
     const nx = nextLabel('hue:' + id), au = hueAutoMin(id), open = hueOpen.has(id);
     return `<div class="dev hue-dev" data-hue="${sid}" style="${off ? 'opacity:.55;' : ''}padding-left:34px">
       ${ids.length > 1 ? `<div class="grip hue-grip" aria-label="Drag to move" onpointerdown="hueDragStart(event,this)" onclick="event.stopPropagation()" style="position:absolute;left:6px;top:14px;touch-action:none;cursor:grab">${GRIP_SVG}</div>` : ''}
@@ -6358,7 +6376,8 @@ function hueCards(){
       <button type="button" class="tgl${on ? ' on' : ''}" role="switch" aria-checked="${on}" aria-label="Switch ${esc(L.name || 'lamp')} ${on ? 'off' : 'on'}"
         style="position:absolute;right:14px;top:14px;${on ? `box-shadow:0 0 14px ${col}` : ''}" onclick="hueSet('${sid}', {on: ${!on}}, true)"><span></span></button>
       ${st.bri != null ? `<input type="range" min="1" max="254" value="${+st.bri}" aria-label="Brightness" style="width:100%;accent-color:#f0a630;margin-top:8px" oninput="hueSet('${sid}', {on: true, bri: +this.value})">` : ''}
-      ${st.hue != null ? `<input type="range" min="0" max="65535" value="${+st.hue}" aria-label="Colour" style="width:100%;height:12px;border-radius:6px;-webkit-appearance:none;appearance:none;margin-top:6px;background:linear-gradient(90deg,red,yellow,lime,cyan,blue,magenta,red)" oninput="hueSet('${sid}', {on: true, hue: +this.value, sat: 254})">` : ''}
+      ${st.hue != null ? `<input type="range" class="hue-col" min="0" max="65535" value="${+st.hue}" aria-label="Colour" style="width:100%;height:12px;border-radius:6px;-webkit-appearance:none;appearance:none;margin-top:6px;background:linear-gradient(90deg,red,yellow,lime,cyan,blue,magenta,red);${st.colormode === 'ct' ? 'opacity:.45' : ''}" oninput="hueColour('${sid}', this)">` : ''}
+      ${hueCtSlider(id, L, 'margin-top:8px;')}
       <div class="hint" style="margin-top:6px">${nx ? '🕒 ' + esc(nx) : ''}${nx && au ? ' · ' : ''}${au ? `⏱️ auto-off ${au} min` : ''}</div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px -70px 0 0">
         <button type="button" class="b-tog" style="padding:6px 12px;font-size:.9rem" onclick="openSchedView('hue:${sid}')">🕒 Schedules</button>

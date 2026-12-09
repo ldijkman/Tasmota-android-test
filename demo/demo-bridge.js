@@ -405,9 +405,9 @@
     const h = JSON.parse(localStorage.getItem('tas_hue') || '{}'); if (h.key === 'demo-key' && h.lat == null) localStorage.setItem('tas_hue', JSON.stringify(Object.assign(h, {lat: 52.37, lon: 4.89})));
   } catch (e) {}   // the demo starts paired (with a location for sunrise/sunset), so the Hue cards show
   const HUEIP = SUBNET + '50', hueL = {
-    '1': {name: 'Sofa lamp', type: 'Extended color light', productname: 'Hue color lamp', state: {on: true, bri: 180, hue: 8000, sat: 200, reachable: true}},
-    '2': {name: 'Hallway', type: 'Dimmable light', productname: 'Hue white lamp', state: {on: false, bri: 120, reachable: true}},
-    '3': {name: 'TV light strip', type: 'Extended color light', productname: 'Hue lightstrip plus', state: {on: true, bri: 90, hue: 46000, sat: 254, reachable: true}}};
+    '1': {name: 'Sofa lamp', type: 'Extended color light', productname: 'Hue color lamp', state: {on: true, bri: 180, hue: 8000, sat: 200, ct: 366, colormode: 'hs', reachable: true}, capabilities: {control: {ct: {min: 153, max: 500}}}},
+    '2': {name: 'Hallway', type: 'Color temperature light', productname: 'Hue white ambiance lamp', state: {on: false, bri: 120, ct: 400, colormode: 'ct', reachable: true}, capabilities: {control: {ct: {min: 153, max: 454}}}},
+    '3': {name: 'TV light strip', type: 'Extended color light', productname: 'Hue lightstrip plus', state: {on: true, bri: 90, hue: 46000, sat: 254, ct: 300, colormode: 'hs', reachable: true}, capabilities: {control: {ct: {min: 153, max: 500}}}}};
   let hueScan = 0, hueSchN = 1, hueRuleN = 2; const hueCfg = {name: 'Hue Bridge (demo)', timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Amsterdam'};
   // schedules and rules in the app's own format (name "SC <lamp> t<n> E|M|T|D|A"): Sofa on 07:00 Mon–Fri, off at sunrise +00:30; TV strip on at sunset −00:15, off 23:30
   const hueS = {'1': {name: 'SC 1 t1 1|0|07:00|0111110|1', description: 'Scan & Control', command: {address: '/api/demo-key/lights/1/state', method: 'PUT', body: {on: true}}, localtime: 'W124/T07:00:00', status: 'enabled'},
@@ -442,7 +442,8 @@
     let m = p.match(/^\/api\/demo-key\/lights$/); if (m) return hueL;
     m = p.match(/^\/api\/demo-key\/lights\/(\d+)$/); if (m && hueL[m[1]] && method === 'GET') return hueL[m[1]];
     m = p.match(/^\/api\/demo-key\/lights\/(\d+)\/state$/);
-    if (m && hueL[m[1]]) { const b = JSON.parse(body || '{}'); Object.assign(hueL[m[1]].state, b); return Object.keys(b).map(k => ({success: {[`/lights/${m[1]}/state/${k}`]: b[k]}})); }
+    if (m && hueL[m[1]]) { const b = JSON.parse(body || '{}'); Object.assign(hueL[m[1]].state, b);
+      if (b.ct != null) hueL[m[1]].state.colormode = 'ct'; else if (b.hue != null || b.xy) hueL[m[1]].state.colormode = 'hs'; return Object.keys(b).map(k => ({success: {[`/lights/${m[1]}/state/${k}`]: b[k]}})); }
     return [{error: {type: 1, description: 'unauthorized user'}}];
   }
   window.Tasmota = {
