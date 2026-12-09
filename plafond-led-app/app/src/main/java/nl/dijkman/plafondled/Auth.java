@@ -59,7 +59,7 @@ final class Auth {
     }
 
     static String hostOf(String url) {
-        try { return new URL(url.startsWith("put:") ? url.substring(4) : url).getHost(); } catch (Exception e) { return ""; }
+        try { return new URL(url.startsWith("put:") || url.startsWith("del:") ? url.substring(4) : url).getHost(); } catch (Exception e) { return ""; }
     }
 
     // the last login question per switch: the next request sends the password straight away
@@ -79,9 +79,10 @@ final class Auth {
 
     /** Without the home Wi-Fi check (the network scan; it sends no password when away) */
     static String[] requestRaw(String url, String body, int connectMs, int readMs, String pw) throws Exception {
-        boolean put = url.startsWith("put:");   // "put:http://…" = HTTP PUT (Philips Hue)
-        if (put) url = url.substring(4);
-        String host = hostOf(url), method = body == null ? "GET" : (put ? "PUT" : "POST");
+        boolean put = url.startsWith("put:"), del = url.startsWith("del:");   // "put:http://…" = HTTP PUT, "del:http://…" = HTTP DELETE (Philips Hue)
+        if (put || del) url = url.substring(4);
+        String host = hostOf(url), method = del ? "DELETE" : body == null ? "GET" : (put ? "PUT" : "POST");
+        if (del) body = null;   // DELETE sends no body
         boolean hasPw = pw != null && !pw.isEmpty();
         String known = hasPw ? challengeOf(host) : null;
         String[] first = new String[3];
@@ -101,8 +102,8 @@ final class Auth {
             c.setInstanceFollowRedirects(true);
             c.setRequestProperty("User-Agent", "TasmotaScanControl/" + BuildConfig.VERSION_NAME + " (Android)");
             if (auth != null) c.setRequestProperty("Authorization", auth);
+            if (!"GET".equals(method)) c.setRequestMethod(method);
             if (body != null) {
-                c.setRequestMethod(method);
                 c.setDoOutput(true);
                 c.setRequestProperty("Content-Type", "application/json");
                 byte[] b = body.getBytes("UTF-8");

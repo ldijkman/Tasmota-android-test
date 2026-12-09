@@ -406,7 +406,8 @@
     '1': {name: 'Sofa lamp', type: 'Extended color light', productname: 'Hue color lamp', state: {on: true, bri: 180, hue: 8000, sat: 200, reachable: true}},
     '2': {name: 'Hallway', type: 'Dimmable light', productname: 'Hue white lamp', state: {on: false, bri: 120, reachable: true}},
     '3': {name: 'TV light strip', type: 'Extended color light', productname: 'Hue lightstrip plus', state: {on: true, bri: 90, hue: 46000, sat: 254, reachable: true}}};
-  let hueScan = 0;
+  let hueScan = 0, hueSchN = 1; const hueCfg = {name: 'Hue Bridge (demo)', timezone: 'Europe/Amsterdam'};
+  const hueS = {'1': {name: 'SC on 07:00 Sofa lamp', description: 'Scan & Control', command: {address: '/api/demo-key/lights/1/state', method: 'PUT', body: {on: true}}, localtime: 'W124/T07:00:00', status: 'enabled'}};
   function hueApi(method, u, body) {
     const p = u.pathname.replace(/\/+$/, '');
     if (p === '/api/config') return {name: 'Hue Bridge (demo)', bridgeid: '001788FFFE000DEMO', modelid: 'BSB002', apiversion: '1.66.0'};
@@ -415,6 +416,9 @@
     if (p === '/api/demo-key/lights/new') { const done = hueScan && Date.now() - hueScan > 8000;
       if (done && !hueL['4']) hueL['4'] = {name: 'Hue smart plug 1', type: 'On/Off plug-in unit', productname: 'Hue smart plug', state: {on: false, reachable: true}};
       return done ? Object.assign({lastscan: new Date().toISOString().slice(0, 19)}, hueL['4'] ? {'4': {name: hueL['4'].name}} : {}) : {lastscan: hueScan ? 'active' : 'none'}; }
+    if (p === '/api/demo-key/config') { if (method === 'PUT') { Object.assign(hueCfg, JSON.parse(body || '{}')); return [{success: {'/config/timezone': hueCfg.timezone}}]; } return hueCfg; }
+    if (p === '/api/demo-key/schedules') { if (method === 'POST') { const k = String(++hueSchN); hueS[k] = Object.assign({status: 'enabled'}, JSON.parse(body || '{}')); return [{success: {id: k}}]; } return hueS; }
+    let s = p.match(/^\/api\/demo-key\/schedules\/(\d+)$/); if (s) { if (method === 'DELETE') { delete hueS[s[1]]; return [{success: `/schedules/${s[1]} deleted`}]; } return hueS[s[1]] || [{error: {type: 3, description: 'resource not available'}}]; }
     let m = p.match(/^\/api\/demo-key\/lights$/); if (m) return hueL;
     m = p.match(/^\/api\/demo-key\/lights\/(\d+)\/state$/);
     if (m && hueL[m[1]]) { const b = JSON.parse(body || '{}'); Object.assign(hueL[m[1]].state, b); return Object.keys(b).map(k => ({success: {[`/lights/${m[1]}/state/${k}`]: b[k]}})); }
@@ -440,9 +444,9 @@
       return h;
     },
     post(url, body, id) {   // Shelly RPC with a JSON body (the app uploads the thermostat script this way)
-      const put = url.startsWith('put:'); if (put) url = url.slice(4);   // "put:" = HTTP PUT (Philips Hue)
+      const put = url.startsWith('put:'), del = url.startsWith('del:'); if (put || del) url = url.slice(4);   // "put:" = HTTP PUT, "del:" = DELETE (Philips Hue)
       let u; try { u = new URL(url); } catch (e) { return reply(id, false, 'java.net.MalformedURLException'); }
-      if (u.hostname === HUEIP) return reply(id, true, JSON.stringify(hueApi(put ? 'PUT' : 'POST', u, body)));
+      if (u.hostname === HUEIP) return reply(id, true, JSON.stringify(hueApi(del ? 'DELETE' : put ? 'PUT' : 'POST', u, body)));
       const sh = shellies[u.hostname];
       if (!sh) return reply(id, false, `java.net.SocketTimeoutException: failed to connect to /${u.hostname}`, 1500);
       let b = {}; try { b = JSON.parse(body || '{}'); } catch (e) {}

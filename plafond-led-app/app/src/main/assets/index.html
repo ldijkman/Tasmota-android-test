@@ -18,6 +18,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
 .hs-url{align-items:center;gap:12px}.hs-qr{flex:none;width:112px;height:112px;padding:0;border:0;border-radius:8px;overflow:hidden;background:#fff;cursor:zoom-in}.hs-qr svg{width:100%;height:100%;display:block}.hs-qrbig{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}.hs-qrbig svg{width:min(86vw,86vh,420px);height:auto;border-radius:12px}.hs-qrbig p{color:#fff;margin-top:14px;text-align:center}
 .th-mini{cursor:pointer}.th-mini .th-lv{font-size:.9rem;color:var(--muted);margin-left:6px;white-space:nowrap}.th-mini .th-go{display:block;margin-top:2px;font-size:.85rem;font-weight:700;color:var(--on)}.th-mini .th-sub{margin-bottom:2px}
 .w-big .w-fx{font-size:1.5rem;align-self:center}.w-big .w-lv{font-size:1rem;font-weight:600;color:var(--on);white-space:nowrap;margin-left:4px}.w-go{display:block;margin-top:6px;font-size:.85rem;font-weight:700;color:var(--on)}
+.hue-days button{opacity:.55}.hue-days button.on{opacity:1;background:#f0a630!important;color:#10151f!important;border-color:#f0a630!important}
 </style>
 <style>
   :root{
@@ -1709,7 +1710,7 @@ function gfRender(groups, devs, rowId){
 }
 const litBefore = {};   // groep-id -> brandde er iets bij de vorige keer tekenen
 function renderDevs(){
-  if (dragging || lightHold){ renderPending = true; return; }
+  if (dragging || lightHold || hueDrag){ renderPending = true; return; }
   const list = document.getElementById('scanList'), devs = loadDevs(), groups = loadGroups();
   const cur = ipEl.value.trim(), gids = new Set(groups.map(g => g.id));
   if (!devs.length){ gfRender([], []); list.innerHTML = scanNote ? `<div class="hint">${scanNote}</div>` : ''; return; }
@@ -1752,7 +1753,7 @@ function renderDevs(){
     ${groups.length ? '<div class="zone-empty">Drag here to take out of a group</div>' : ''}</div>`;
   html += `<div id="hueCards">${hueCards()}</div>`;
   html += `<button class="b-tog addgrp" onclick="newGroup()">+ New group</button>`;
-  const hueOld = document.getElementById('hueCards'), hueKeep = hueOld && hueOld.contains(document.activeElement) && document.activeElement.type === 'range';
+  const hueOld = document.getElementById('hueCards'), hueKeep = hueOld && hueOld.contains(document.activeElement) && /^(range|time|select-one)$/.test(document.activeElement.type);
   list.innerHTML = html;
   if (hueKeep){ const n = document.getElementById('hueCards'); if (n) n.replaceWith(hueOld); }   /* keep a Hue slider that is being dragged */
   if (!document.getElementById('tileView').hidden) renderTiles();
@@ -6232,7 +6233,8 @@ async function hueLoad(quiet){
 }
 let hueT = {};
 function hueSet(id, st, now){
-  const L = hueLights && hueLights[id]; if (L) Object.assign(L.state, st);
+  const L = hueLights && hueLights[id], wasOn = !!(L && L.state && L.state.on); if (L) Object.assign(L.state, st);
+  if (st.on === true && !wasOn) hueAutoStart(id); else if (st.on === false) hueAutoStop(id);
   clearTimeout(hueT[id]);
   hueT[id] = setTimeout(() => appCall('post', ['put:' + hueUrl(`/${HUE.key}/lights/${id}/state`), JSON.stringify(st)], 9000)
     .then(r => { if (hueErr(r)){ hueMsg = esc(hueErr(r)); hueRender(true); } }).catch(() => { hueMsg = 'The Bridge is not answering.'; hueRender(true); }), now ? 0 : 250);
@@ -6307,23 +6309,136 @@ let hueAt = 0;
 function hueCards(){
   if (!HUE.ip || !HUE.key) return '';
   if (!hueLights || Date.now() - hueAt > 15000){ hueAt = Date.now(); setTimeout(() => hueLoad(true), 0); }
-  const ids = hueLights ? Object.keys(hueLights) : [];
+  if (hueLights && hueSch === null){ hueSch = {}; hueSchLoad().then(hueCardsUpdate); }
+  const ids = hueOrdered();
   if (!ids.length) return '';
-  return `<div class="loose-lbl">Philips Hue <span style="opacity:.7;font-weight:400">· test</span></div><div class="zone loose">` + ids.map(id => {
+  return `<div class="loose-lbl">Philips Hue <span style="opacity:.7;font-weight:400">· test</span></div><div class="zone loose" id="hueZone">` + ids.map(id => {
     const L = hueLights[id], st = L.state || {}, off = st.reachable === false, on = !!st.on && !off, sid = esc(id);
     const col = st.hue != null ? `hsl(${Math.round(st.hue / 65535 * 360)} 90% 55%)` : '#f0a630';
-    return `<div class="dev hue-dev" data-hue="${sid}" style="${off ? 'opacity:.55' : ''}">
+    const sch = hueSchOf(id), nx = hueNext(sch), au = hueAutoMin(id), open = hueOpen.has(id);
+    return `<div class="dev hue-dev" data-hue="${sid}" style="${off ? 'opacity:.55;' : ''}padding-left:34px">
+      ${ids.length > 1 ? `<div class="grip hue-grip" aria-label="Drag to move" onpointerdown="hueDragStart(event,this)" onclick="event.stopPropagation()" style="position:absolute;left:6px;top:14px;touch-action:none;cursor:grab">${GRIP_SVG}</div>` : ''}
       <div class="dfn"><b>${esc(L.name || 'Lamp ' + id)}</b><span class="kb" style="border-color:#7c5cff;color:#b9a6ff">Philips Hue · test</span></div>
       <div class="hint">${esc(L.productname || L.type || '')}${off ? ' · not reachable' : ''}</div>
       <button type="button" class="tgl${on ? ' on' : ''}" role="switch" aria-checked="${on}" aria-label="Switch ${esc(L.name || 'lamp')} ${on ? 'off' : 'on'}"
         style="position:absolute;right:14px;top:14px;${on ? `box-shadow:0 0 14px ${col}` : ''}" onclick="hueSet('${sid}', {on: ${!on}}, true)"><span></span></button>
       ${st.bri != null ? `<input type="range" min="1" max="254" value="${+st.bri}" aria-label="Brightness" style="width:100%;accent-color:#f0a630;margin-top:8px" oninput="hueSet('${sid}', {on: true, bri: +this.value})">` : ''}
       ${st.hue != null ? `<input type="range" min="0" max="65535" value="${+st.hue}" aria-label="Colour" style="width:100%;height:12px;border-radius:6px;-webkit-appearance:none;appearance:none;margin-top:6px;background:linear-gradient(90deg,red,yellow,lime,cyan,blue,magenta,red)" oninput="hueSet('${sid}', {on: true, hue: +this.value, sat: 254})">` : ''}
+      <div class="hint" style="margin-top:6px">${nx ? '🕒 next: ' + nx : ''}${nx && au ? ' · ' : ''}${au ? `⏱️ auto-off ${au} min` : ''}</div>
+      <button type="button" class="b-tog" style="margin-top:6px;padding:6px 12px" aria-expanded="${open}" onclick="hueToggleOpen('${sid}')">${open ? '▾' : '▸'} Schedules &amp; auto-off${sch.length ? ` (${sch.length})` : ''}</button>
+      ${open ? hueSchPanel(id, sch) : ''}
     </div>`; }).join('') + '</div>';
 }
-function hueCardsUpdate(){
-  const B = document.getElementById('hueCards'); if (!B) return;
-  if (B.contains(document.activeElement) && document.activeElement.type === 'range') return;   /* do not jump while sliding */
+/* ---- Hue: order (drag), schedules on the Bridge, auto-off (9 Dec 2026) ---- */
+const hueOpen = new Set();
+let hueSch = null;   // the Bridge's schedules {id: schedule}
+const HUE_DAYS = [['Mon', 64], ['Tue', 32], ['Wed', 16], ['Thu', 8], ['Fri', 4], ['Sat', 2], ['Sun', 1]];
+function hueOrdered(){
+  const ids = hueLights ? Object.keys(hueLights) : [];
+  let o = []; try { o = JSON.parse(localStorage.getItem('tas_hue_order') || '[]'); } catch(e){}
+  return ids.slice().sort((a, b) => { const i = o.indexOf(a), j = o.indexOf(b); return (i < 0 ? 999 : i) - (j < 0 ? 999 : j) || (+a - +b); });
+}
+function hueToggleOpen(id){ if (hueOpen.has(id)) hueOpen.delete(id); else { hueOpen.add(id); hueSchLoad().then(hueCardsUpdate); } hueCardsUpdate(true); }
+async function hueSchLoad(){
+  try { const r = await appCall('get', [hueUrl(`/${HUE.key}/schedules`)], 9000); hueSch = hueErr(r) ? {} : (r || {}); } catch(e){ if (!hueSch) hueSch = {}; }
+}
+function hueSchOf(lid){   // weekly schedules for this lamp: localtime "W<days>/T<hh:mm:ss>"
+  return Object.entries(hueSch || {}).map(([k, v]) => { const m = /^W(\d+)\/T(\d\d):(\d\d)/.exec((v && v.localtime) || ''), c = (v && v.command) || {};
+    if (!m || !new RegExp(`/lights/${lid}/state$`).test(c.address || '')) return null;
+    return {sid: k, days: +m[1], h: +m[2], m: +m[3], on: !!(c.body && c.body.on), en: v.status !== 'disabled'}; }).filter(Boolean)
+    .sort((a, b) => a.h * 60 + a.m - b.h * 60 - b.m);
+}
+const hueDaysTxt = d => d === 127 ? 'every day' : d === 124 ? 'Mon–Fri' : d === 3 ? 'Sat–Sun' : HUE_DAYS.filter(([, b]) => d & b).map(([n]) => n).join(' ');
+const hueHM = x => String(x.h).padStart(2, '0') + ':' + String(x.m).padStart(2, '0');
+function hueNext(sch){   // the next switching moment, as text
+  const now = new Date(); let best = null;
+  sch.filter(x => x.en).forEach(x => { for (let dd = 0; dd < 8; dd++){ const t = new Date(now); t.setDate(now.getDate() + dd); t.setHours(x.h, x.m, 0, 0);
+    const bit = HUE_DAYS[(t.getDay() + 6) % 7][1]; if (t > now && (x.days & bit)){ if (!best || t < best.t) best = {t, x}; break; } } });
+  if (!best) return '';
+  const day = best.t.toDateString() === now.toDateString() ? '' : best.t.toDateString() === new Date(now.getTime() + 864e5).toDateString() ? 'tomorrow ' : HUE_DAYS[(best.t.getDay() + 6) % 7][0] + ' ';
+  return (best.x.on ? 'on ' : 'off ') + day + hueHM(best.x);
+}
+function hueSchPanel(id, sch){
+  const sid = esc(id), au = hueAutoMin(id);
+  const rows = sch.map(x => `<div style="display:flex;align-items:center;gap:8px;margin:4px 0">
+      <span style="flex:1">${x.on ? '🟢 On' : '⚫ Off'} <b>${hueHM(x)}</b> · ${hueDaysTxt(x.days)}${x.en ? '' : ' (paused)'}</span>
+      <button type="button" class="b-tog" style="padding:2px 10px" aria-label="Delete this schedule" onclick="hueSchDel('${esc(x.sid)}')">×</button></div>`).join('');
+  return `<div style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px">
+    <div class="hint" style="margin-bottom:6px">Stored on the Bridge: they also run with the phone off.</div>
+    ${rows || '<div class="hint">No schedules yet.</div>'}
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px">
+      <select class="sel" id="hueSA${sid}" style="width:auto"><option value="1">On</option><option value="0">Off</option></select>
+      <span>at</span><input type="time" id="hueST${sid}" value="07:00" style="width:auto">
+    </div>
+    <div class="hue-days" id="hueSD${sid}" style="display:flex;flex-wrap:wrap;gap:4px;margin:6px 0">${HUE_DAYS.map(([n, b]) =>
+      `<button type="button" class="b-tog on" data-b="${b}" aria-pressed="true" style="padding:4px 8px;font-size:.85rem" onclick="this.classList.toggle('on');this.setAttribute('aria-pressed',this.classList.contains('on'))">${n}</button>`).join('')}</div>
+    <button type="button" class="b-on" onclick="hueSchAdd('${sid}')">+ Add schedule</button>
+    <div class="detrow" style="margin-top:10px"><span>⏱️ Auto-off <span style="opacity:.7">(after the app switches it on)</span></span>
+      <select class="sel" style="width:auto" onchange="hueAutoSet('${sid}', +this.value)">${[0, 5, 10, 15, 30, 60, 120, 240].map(n =>
+        `<option value="${n}"${n === au ? ' selected' : ''}>${n ? (n < 60 ? n + ' min' : n / 60 + ' h') : 'Off'}</option>`).join('')}</select></div>
+  </div>`;
+}
+async function hueTz(){   // schedules use the Bridge's clock: give it this phone's time zone when it has none
+  try { const c = await appCall('get', [hueUrl(`/${HUE.key}/config`)], 9000);
+    if (!c.timezone || c.timezone === 'none'){ const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (tz) await appCall('post', ['put:' + hueUrl(`/${HUE.key}/config`), JSON.stringify({timezone: tz})], 9000); } } catch(e){}
+}
+async function hueSchAdd(id){
+  const t = (document.getElementById('hueST' + id) || {}).value || '', on = (document.getElementById('hueSA' + id) || {}).value === '1';
+  let days = 0; document.querySelectorAll(`#hueSD${CSS.escape(id)} button.on`).forEach(b => days |= +b.dataset.b);
+  if (!/^\d\d:\d\d$/.test(t) || !days){ hueMsg = 'Choose a time and at least one day.'; return hueRender(true); }
+  await hueTz();
+  const L = hueLights[id] || {}, name = `SC ${on ? 'on' : 'off'} ${t} ${L.name || id}`.slice(0, 32);
+  try {
+    const r = await appCall('post', [hueUrl(`/${HUE.key}/schedules`), JSON.stringify({name, description: 'Scan & Control',
+      command: {address: `/api/${HUE.key}/lights/${id}/state`, method: 'PUT', body: {on}}, localtime: `W${days}/T${t}:00`, status: 'enabled'})], 9000);
+    if (hueErr(r)){ hueMsg = 'Bridge says: ' + esc(hueErr(r)); hueRender(true); }
+  } catch(e){ hueMsg = 'The Bridge is not answering.'; hueRender(true); }
+  await hueSchLoad(); hueCardsUpdate(true);
+}
+async function hueSchDel(sid){
+  try { await appCall('post', ['del:' + hueUrl(`/${HUE.key}/schedules/${sid}`), ''], 9000); } catch(e){}
+  await hueSchLoad(); hueCardsUpdate(true);
+}
+// Auto-off: when the app switches a lamp on, a one-time timer on the Bridge switches it off again (also with the phone off)
+const hueAutoAll = () => { try { return JSON.parse(localStorage.getItem('tas_hue_auto') || '{}'); } catch(e){ return {}; } };
+const hueAutoMin = id => +hueAutoAll()[id] || 0;
+function hueAutoSet(id, n){ const a = hueAutoAll(); if (n) a[id] = n; else delete a[id]; localStorage.setItem('tas_hue_auto', JSON.stringify(a));
+  if (!n) hueAutoStop(id); else if (hueLights[id] && hueLights[id].state.on) hueAutoStart(id); hueCardsUpdate(true); }
+const hueTimers = (() => { try { return JSON.parse(localStorage.getItem('tas_hue_timers') || '{}'); } catch(e){ return {}; } })();
+const hueTimersSave = () => { try { localStorage.setItem('tas_hue_timers', JSON.stringify(hueTimers)); } catch(e){} };
+async function hueAutoStop(id){ const t = hueTimers[id]; if (!t) return; delete hueTimers[id]; hueTimersSave();
+  try { await appCall('post', ['del:' + hueUrl(`/${HUE.key}/schedules/${t}`), ''], 9000); } catch(e){} }
+async function hueAutoStart(id){
+  const n = hueAutoMin(id); if (!n) return;
+  await hueAutoStop(id);
+  const hh = String(Math.floor(n / 60)).padStart(2, '0'), mm = String(n % 60).padStart(2, '0');
+  try { const r = await appCall('post', [hueUrl(`/${HUE.key}/schedules`), JSON.stringify({name: ('SC auto-off ' + ((hueLights[id] || {}).name || id)).slice(0, 32),
+      description: 'Scan & Control auto-off', command: {address: `/api/${HUE.key}/lights/${id}/state`, method: 'PUT', body: {on: false}},
+      localtime: `PT${hh}:${mm}:00`, status: 'enabled', autodelete: true})], 9000);
+    const k = Array.isArray(r) && r[0] && r[0].success && r[0].success.id; if (k){ hueTimers[id] = k; hueTimersSave(); } } catch(e){}
+}
+// drag a Hue card to another place (among the Hue cards); the order is kept on this phone
+let hueDrag = null;
+function hueDragStart(ev, grip){
+  ev.preventDefault(); const card = grip.closest('.hue-dev'), zone = document.getElementById('hueZone'); if (!card || !zone) return;
+  hueDrag = card; card.classList.add('dragging'); card.style.opacity = '.75';
+  const move = e => { const y = e.clientY;
+    const others = [...zone.querySelectorAll('.hue-dev')].filter(c => c !== card);
+    const after = others.find(c => { const r = c.getBoundingClientRect(); return y < r.top + r.height / 2; });
+    if (after) zone.insertBefore(card, after); else zone.appendChild(card); };
+  const end = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', end); document.removeEventListener('pointercancel', end);
+    document.removeEventListener('touchmove', noScroll);
+    card.classList.remove('dragging'); card.style.opacity = '';
+    localStorage.setItem('tas_hue_order', JSON.stringify([...zone.querySelectorAll('.hue-dev')].map(c => c.dataset.hue)));
+    hueDrag = null; if (renderPending){ renderPending = false; renderDevs(); } };
+  document.addEventListener('pointermove', move); document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+  document.addEventListener('touchmove', noScroll, {passive: false});
+}
+function hueCardsUpdate(force){
+  const B = document.getElementById('hueCards'); if (!B || hueDrag) return;
+  const ae = document.activeElement;
+  if (B.contains(ae) && (ae.type === 'range' || (!force && /^(INPUT|SELECT)$/.test(ae.tagName)))) return;   /* do not jump while sliding or typing */
   B.innerHTML = hueCards();
 }
 function openSheet(which){

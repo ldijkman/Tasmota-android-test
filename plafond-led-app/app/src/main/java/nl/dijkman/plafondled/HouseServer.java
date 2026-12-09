@@ -307,7 +307,7 @@ final class HouseServer {
 
     /** Like the PC version: http only to the home network (and Tailscale); https anywhere (Google Sheets, GitHub, icons). */
     static boolean allowed(String url) {
-        if (url != null && url.startsWith("put:")) url = url.substring(4);   // PUT for Philips Hue
+        if (url != null && (url.startsWith("put:") || url.startsWith("del:"))) url = url.substring(4);   // PUT / DELETE for Philips Hue
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("^(https?)://(\\[[^\\]]+\\]|[^/:?#]+)", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(url == null ? "" : url);
         if (!m.find()) return false;
         if (m.group(1).equalsIgnoreCase("https")) return true;
