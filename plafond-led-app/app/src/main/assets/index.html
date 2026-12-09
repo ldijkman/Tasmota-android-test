@@ -6401,6 +6401,7 @@ function hueDataRender(){
       ${row('Update', upd)}${row('IP address', C.ipaddress)}${row('MAC', C.mac)}${row('DHCP', C.dhcp == null ? null : C.dhcp ? 'on' : 'off')}
       ${row('Zigbee channel', C.zigbeechannel)}${row('Time zone', C.timezone)}${row('Bridge time', C.localtime && C.localtime.replace('T', ' '))}
       ${row('Paired apps', C.whitelist ? Object.keys(C.whitelist).length : null)}</table>
+    <h4>☀ Sunrise and sunset</h4><table class="hd-kv">${hueSunRows(A, row)}</table>
     <h4>Lamps and plugs (${L.length})</h4>${tbl(['#', 'Name', 'Type', 'Model', 'Firmware', 'Reach'], L.map(([id, x]) => [id, x.name, x.type, x.productname || x.modelid, x.swversion, x.state && x.state.reachable === false ? '✗' : '✓']))}
     <h4>Rooms and zones (${G.length})</h4>${tbl(['#', 'Name', 'Type', 'Lamps'], G.map(([id, x]) => [id, x.name, x.type, (x.lights || []).join(', ')]))}
     <h4>Sensors (${S.length})</h4>${tbl(['#', 'Name', 'Type'], S.map(([id, x]) => [id, x.name, x.type]))}
@@ -6411,6 +6412,21 @@ function hueDataRender(){
     <p style="margin-top:12px"><button type="button" class="b-tog" onclick="hueDataLoad()">Refresh</button>
       <button type="button" class="b-tog" onclick="hueDataCopy(this)">📋 Copy everything</button></p>
     <p class="hint">Nerd page on the Bridge itself: <code>http://${esc(HUE.ip)}/debug/clip.html</code> (careful: you can change things there).</p>`;
+}
+function hueSunRows(A, row){
+  const C = A.config || {}, D = Object.values(A.sensors || {}).find(x => x.type === 'Daylight'), dc = (D && D.config) || {}, ds = (D && D.state) || {};
+  const tz = C.timezone && C.timezone !== 'none' ? C.timezone : phoneTz() || 'UTC', lt = C.localtime && C.localtime !== 'none' ? C.localtime : '';
+  const hm = ms => new Intl.DateTimeFormat('sv-SE', {timeZone: tz, hourCycle: 'h23', hour: '2-digit', minute: '2-digit'}).format(new Date(ms));
+  let rise = null, set = null;
+  if (HUE.lat != null && HUE.lon != null){ try { const s = sunRiseSet((lt || new Date().toISOString()).slice(0, 10), +HUE.lat, +HUE.lon); if (s){ rise = hm(s[0]); set = hm(s[1]); } } catch(e){} }
+  const off = v => v == null ? null : (+v > 0 ? '+' : '') + v + ' min';
+  const last = ds.lastupdated && ds.lastupdated !== 'none' ? (() => { try { return new Intl.DateTimeFormat('sv-SE', {timeZone: tz, dateStyle: 'short', timeStyle: 'short'}).format(new Date(ds.lastupdated + 'Z')); } catch(e){ return ds.lastupdated.replace('T', ' ') + ' UTC'; } })() : null;
+  return row('Sunrise today', rise ? rise + ' (calculated)' : 'unknown: no location yet')
+    + row('Sunset today', set ? set + ' (calculated)' : null)
+    + (D ? row('Now', ds.daylight == null ? 'unknown' : ds.daylight ? 'day ☀' : 'night 🌙') + row('Last change', last)
+         + row('Location on Bridge', dc.configured ? 'set' : 'not set') + row('Sunrise offset', off(dc.sunriseoffset)) + row('Sunset offset', off(dc.sunsetoffset))
+       : row('Daylight sensor', 'not found'))
+    + row('Location (this phone)', HUE.lat != null ? `${HUE.lat}, ${HUE.lon}` : 'not asked yet (set a sunrise/sunset schedule)');
 }
 function hueDataCopy(btn){ if (!hueAll) return; try { navigator.clipboard.writeText(hueHideKeys(hueAll)).then(() => { btn.textContent = '✓ Copied'; }, () => {}); } catch(e){} }
 /* Hue lamps as device cards on the main list (27.79, test): labelled "Philips Hue · test" */
