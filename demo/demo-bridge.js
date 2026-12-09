@@ -498,7 +498,7 @@
       '<a href="https://github.com/ldijkman/Tasmota-android-test/releases/latest" style="display:block;text-align:center;margin-top:8px;color:#3ddc84;font-weight:700">Get the Android app</a>' +
       '<a href="../" style="display:block;text-align:center;margin-top:6px;color:#6fb8ff;font-weight:700">🌐 The website</a>' +
       '<a href="../#videos" style="display:block;text-align:center;margin-top:6px;color:#f0a630;font-weight:700">A video says more than a thousand words ▶</a>' +
-      '<a href="../#pc-version" style="display:block;text-align:center;margin-top:6px;color:#ff6b6b;font-weight:700">💻 PC version + house server<br><span style="font-weight:400;font-size:.9em">for Linux, Mac and Windows</span></a>' +
+      '<a href="../nerd.html#pc-version" style="display:block;text-align:center;margin-top:6px;color:#ff6b6b;font-weight:700">💻 PC version + house server<br><span style="font-weight:400;font-size:.9em">for Linux, Mac and Windows</span></a>' +
       '<a href="#" onclick="event.preventDefault();demoWhy()" style="display:block;text-align:center;margin-top:6px;color:#b48cff;font-weight:700">Why free?</a>' +
       '<br><button type="button" class="b-tog" style="margin-top:10px" onclick="demoReset()">Reset demo</button></div>' +
       '<button type="button" onclick="demoShareMain()" aria-label="Share this demo" style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 14px;height:46px;border-radius:12px;border:1.5px solid #f0a630;background:transparent;color:#f0a630;font:inherit;font-weight:700">' +
@@ -515,18 +515,18 @@
       '<a href="thermostat.html">🔥 Live thermostat demo</a>' +
       '<a href="chart.html">📈 Live chart demo</a>' +
       '<a href="../chart-setup.html">🖥️ Chart setup on a PC</a>' +
-      '<style>#fmList,#menuPanel,#dmPan{overflow-x:hidden}.huefade{background-image:linear-gradient(90deg,#ff5a5a,#ffd23f,#4ade80,#38bdf8,#a78bfa,#f472b6,#ff5a5a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:huefade 5s linear infinite}@keyframes huefade{to{background-position:300% 0}}@media (prefers-reduced-motion:reduce){.huefade{animation:none}}.krt{background-image:linear-gradient(90deg,#8a2a2a 0%,#8a2a2a 40%,#ff3030 50%,#8a2a2a 60%,#8a2a2a 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:krt 1.8s ease-in-out infinite alternate}@keyframes krt{from{background-position:100% 0}to{background-position:0 0}}@media (prefers-reduced-motion:reduce){.krt{animation:none;color:#ff5050;-webkit-text-fill-color:#ff5050}}.warnp{display:inline-block;animation:warnp 1.1s ease-in-out infinite}@keyframes warnp{0%,100%{transform:scale(1)}50%{transform:scale(1.4)}}@media (prefers-reduced-motion:reduce){.warnp{animation:none}}.pcnew{color:#ff4d4d!important;font-weight:700;transform-origin:left center;animation:pcbeat 1.3s ease-in-out infinite}@keyframes pcbeat{0%,40%,100%{transform:scale(1)}10%,30%{transform:scale(1.09)}20%{transform:scale(1.02)}}.kitnew{color:#ffb020!important;font-weight:700;transform-origin:left center;animation:pcbeat 1.3s ease-in-out infinite .65s}.pinew{font-weight:800;background:linear-gradient(100deg,#ff5c8a 0%,#ff5c8a 35%,#fff7c2 50%,#ff5c8a 65%,#ff5c8a 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#ff5c8a;animation:pisparkle 2.2s linear infinite}@keyframes pisparkle{0%{background-position:120% 0}100%{background-position:-120% 0}}@media (prefers-reduced-motion:reduce){.pcnew,.kitnew,.pinew{animation:none}}</style><a class="pcnew" href="../#pc-version">💻 PC version</a>' +
+      '<style>#fmList,#menuPanel,#dmPan{overflow-x:hidden}.huefade{background-image:linear-gradient(90deg,#ff5a5a,#ffd23f,#4ade80,#38bdf8,#a78bfa,#f472b6,#ff5a5a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:huefade 5s linear infinite}@keyframes huefade{to{background-position:300% 0}}@media (prefers-reduced-motion:reduce){.huefade{animation:none}}.krt{background-image:linear-gradient(90deg,#8a2a2a 0%,#8a2a2a 40%,#ff3030 50%,#8a2a2a 60%,#8a2a2a 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:krt 1.8s ease-in-out infinite alternate}@keyframes krt{from{background-position:100% 0}to{background-position:0 0}}@media (prefers-reduced-motion:reduce){.krt{animation:none;color:#ff5050;-webkit-text-fill-color:#ff5050}}.warnp{display:inline-block;animation:warnp 1.1s ease-in-out infinite}@keyframes warnp{0%,100%{transform:scale(1)}50%{transform:scale(1.4)}}@media (prefers-reduced-motion:reduce){.warnp{animation:none}}.pcnew{color:#ff4d4d!important;font-weight:700;transform-origin:left center;animation:pcbeat 1.3s ease-in-out infinite}@keyframes pcbeat{0%,40%,100%{transform:scale(1)}10%,30%{transform:scale(1.09)}20%{transform:scale(1.02)}}.kitnew{color:#ffb020!important;font-weight:700;transform-origin:left center;animation:pcbeat 1.3s ease-in-out infinite .65s}.pinew{font-weight:800;background:linear-gradient(100deg,#ff5c8a 0%,#ff5c8a 35%,#fff7c2 50%,#ff5c8a 65%,#ff5c8a 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#ff5c8a;animation:pisparkle 2.2s linear infinite}@keyframes pisparkle{0%{background-position:120% 0}100%{background-position:-120% 0}}@media (prefers-reduced-motion:reduce){.pcnew,.kitnew,.pinew{animation:none}}</style><a class="pcnew" href="../nerd.html#pc-version">💻 PC version</a>' +
       '<a class="pcnew" href="../#video-shelly-tasmota-pc-version">🎬 PC version video</a>' +
       '<a class="pcnew" href="../#video-shelly-tasmota-house-server-on-phone">🎬 House server on the phone video</a>' +
       '<a class="pcnew" href="../#video-shelly-tasmota-iphone-ipad-explained">📱 iPhone &amp; iPad video</a>' +
-      '<a href="../#temp-history">🌡️ My live chart</a>' +
-      '<a href="../#tasmota-thermostat">🌡️ Tasmota thermostat (testing)</a>' +
-      '<a href="../#philips-hue">💡 <span class="huefade">Philips Hue (test)</span></a>' +
+      '<a href="../nerd.html#temp-history">🌡️ My live chart</a>' +
+      '<a href="../nerd.html#tasmota-thermostat">🌡️ Tasmota thermostat (testing)</a>' +
+      '<a href="../nerd.html#philips-hue">💡 <span class="huefade">Philips Hue (test)</span></a>' +
       '<a href="../nl-alert.html">🚨 Turn off NL-Alert</a>' +
       '<a href="../factory-reset.html">♻️ Factory reset old phone</a>' +
-      '<a href="../#house-server-flow">🔀 <span class="krt">House server traffic flow</span></a>' +
+      '<a href="../nerd.html#house-server-flow">🔀 <span class="krt">House server traffic flow</span></a>' +
       '<a class="kitnew" href="../#thermostat-kit">🧰 30 euro thermostat</a>' +
-      '<a href="../#raspberry-pi">🍓 <span class="pinew">Pi house server + Tailscale</span></a>' +
+      '<a href="../nerd.html#raspberry-pi">🍓 <span class="pinew">Pi house server + Tailscale</span></a>' +
       '<a href="../#videos">🎬 Videos</a>' +
       '<a href="https://github.com/ldijkman/Tasmota-android-test/discussions/3">🏆 Hall of Fame</a>' +
       '<a href="../#cmt">💬 Comments</a>' +
@@ -637,7 +637,7 @@
     const hb = document.getElementById('histBody');
     if (hb && !document.getElementById('demoSiteHist')) {
       const w = document.createElement('p'); w.id = 'demoSiteHist'; w.style.cssText = 'text-align:center;margin:6px 16px 28px;line-height:1.5';
-      w.innerHTML = 'These are made-up demo readings.<br><a href="https://ldijkman.github.io/Tasmota-android-test/#temp-history" style="color:#f0a630;font-weight:700">📈 See my real living-room chart on the website</a>';
+      w.innerHTML = 'These are made-up demo readings.<br><a href="https://ldijkman.github.io/Tasmota-android-test/nerd.html#temp-history" style="color:#f0a630;font-weight:700">📈 See my real living-room chart on the website</a>';
       hb.insertAdjacentElement('afterend', w);
     }
   });
