@@ -406,10 +406,15 @@
     '1': {name: 'Sofa lamp', type: 'Extended color light', productname: 'Hue color lamp', state: {on: true, bri: 180, hue: 8000, sat: 200, reachable: true}},
     '2': {name: 'Hallway', type: 'Dimmable light', productname: 'Hue white lamp', state: {on: false, bri: 120, reachable: true}},
     '3': {name: 'TV light strip', type: 'Extended color light', productname: 'Hue lightstrip plus', state: {on: true, bri: 90, hue: 46000, sat: 254, reachable: true}}};
+  let hueScan = 0;
   function hueApi(method, u, body) {
     const p = u.pathname.replace(/\/+$/, '');
     if (p === '/api/config') return {name: 'Hue Bridge (demo)', bridgeid: '001788FFFE000DEMO', modelid: 'BSB002', apiversion: '1.66.0'};
     if (p === '/api' && method === 'POST') return [{success: {username: 'demo-key'}}];
+    if (p === '/api/demo-key/lights' && method === 'POST') { hueScan = Date.now(); return [{success: {'/lights': 'Searching for new devices'}}]; }
+    if (p === '/api/demo-key/lights/new') { const done = hueScan && Date.now() - hueScan > 8000;
+      if (done && !hueL['4']) hueL['4'] = {name: 'Hue smart plug 1', type: 'On/Off plug-in unit', productname: 'Hue smart plug', state: {on: false, reachable: true}};
+      return done ? Object.assign({lastscan: new Date().toISOString().slice(0, 19)}, hueL['4'] ? {'4': {name: hueL['4'].name}} : {}) : {lastscan: hueScan ? 'active' : 'none'}; }
     let m = p.match(/^\/api\/demo-key\/lights$/); if (m) return hueL;
     m = p.match(/^\/api\/demo-key\/lights\/(\d+)\/state$/);
     if (m && hueL[m[1]]) { const b = JSON.parse(body || '{}'); Object.assign(hueL[m[1]].state, b); return Object.keys(b).map(k => ({success: {[`/lights/${m[1]}/state/${k}`]: b[k]}})); }
