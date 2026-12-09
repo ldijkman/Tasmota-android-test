@@ -500,6 +500,7 @@ T = [
     ('Hard hat area', 'Helmpflicht'),
     ('Under heavy construction', 'Große Baustelle'),
     (' · things move every day', ' · jeden Tag ändert sich etwas'),
+    ('Away from home: switches paused, no passwords leave the phone. “This is home too” for a second home Wi-Fi.', 'Nicht zu Hause: Schalter pausiert, keine Passwörter verlassen das Handy. „Das ist auch zu Hause“ für ein zweites Heim-WLAN.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

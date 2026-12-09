@@ -766,6 +766,7 @@ T = [
     ('Hard hat area', 'Зона касок'),
     ('Under heavy construction', 'Йде велике будівництво'),
     (' · things move every day', ' · щодня щось змінюється'),
+    ('Away from home: switches paused, no passwords leave the phone. “This is home too” for a second home Wi-Fi.', 'Не вдома: вимикачі на паузі, жоден пароль не залишає телефон. «Це теж дім» для другого домашнього Wi-Fi.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

@@ -638,6 +638,7 @@ T = [
     ('Hard hat area', 'Zona de casco obligatorio'),
     ('Under heavy construction', 'En plena construcción'),
     (' · things move every day', ' · cada día cambia algo'),
+    ('Away from home: switches paused, no passwords leave the phone. “This is home too” for a second home Wi-Fi.', 'Fuera de casa: interruptores en pausa, ninguna contraseña sale del móvil. “Esto también es casa” para un segundo Wi-Fi de casa.'),
 ]
 
 
