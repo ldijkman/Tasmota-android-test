@@ -1144,6 +1144,65 @@ public class MainActivity extends Activity {
                 }
             }).start();
         }
+
+        /**
+         * Tasmota.netScan(range, id): every device that answers in a range (☰ › Network scan), with what it is and its names.
+         * {subnet, ms, devices:[{ip, web, kind: tasmota|shelly|hue|web|other, name, model, title, server, https, mac, protected,
+         *  dns, mdns, upnp, maker, umodel}]}. Only home network ranges; never sends a password.
+         */
+        @JavascriptInterface
+        public void netScan(final String range, final String id) {
+            new Thread(() -> {
+                ExecutorService pool = Executors.newFixedThreadPool(64);
+                try {
+                    final int[] fr = {1, 254};
+                    final String prefix = rangePrefix(range, fr);
+                    if (prefix == null) { callback(id, false, "No Wi-Fi network: choose a range."); return; }
+                    if (!homeRange(prefix)) { callback(id, false, "Only home network ranges: 10.x, 172.16–31.x or 192.168.x."); return; }
+                    long t0 = System.currentTimeMillis();
+                    final java.util.Map<String, String> loc = new java.util.concurrent.ConcurrentHashMap<>();
+                    Thread ss = new Thread(() -> ssdp(prefix, fr[0], fr[1], loc));
+                    ss.start();
+                    List<Future<JSONObject>> jobs = new ArrayList<>();
+                    for (int i = fr[0]; i <= fr[1]; i++) { final String ip = prefix + i; jobs.add(pool.submit(() -> look(ip))); }
+                    final java.util.Map<String, JSONObject> byIp = new java.util.concurrent.ConcurrentHashMap<>();
+                    for (Future<JSONObject> f : jobs) {
+                        try { JSONObject o = f.get(40, TimeUnit.SECONDS); if (o != null) byIp.put(o.getString("ip"), o); } catch (Exception ignored) { }
+                    }
+                    ss.join(6000);
+                    // UPnP names (TV, printer, router, Hue Bridge …); a device that only answers this search is there too
+                    List<Future<Object>> up = new ArrayList<>();
+                    for (final java.util.Map.Entry<String, String> e : loc.entrySet()) {
+                        up.add(pool.submit(() -> {
+                            JSONObject o = byIp.get(e.getKey());
+                            if (o == null) {
+                                o = new JSONObject().put("ip", e.getKey()).put("web", false).put("kind", "other");
+                                names(e.getKey(), o);
+                                byIp.put(e.getKey(), o);
+                            }
+                            upnp(e.getValue(), o);
+                            return null;
+                        }));
+                    }
+                    for (Future<Object> f : up) { try { f.get(10, TimeUnit.SECONDS); } catch (Exception ignored) { } }
+                    List<JSONObject> list = new ArrayList<>(byIp.values());
+                    Collections.sort(list, (a, b) -> lastPart(a.optString("ip")) - lastPart(b.optString("ip")));
+                    JSONArray out = new JSONArray();
+                    for (JSONObject o : list) out.put(o);
+                    JSONObject res = new JSONObject();
+                    res.put("subnet", fr[0] == 1 && fr[1] == 254 ? prefix + "0/24" : fr[0] == fr[1] ? prefix + fr[0] : prefix + fr[0] + "–" + fr[1]);
+                    res.put("ms", System.currentTimeMillis() - t0);
+                    res.put("devices", out);
+                    callback(id, true, res.toString());
+                } catch (IllegalArgumentException e) {
+                    callback(id, false, "Invalid range: " + range);
+                } catch (Exception e) {
+                    callback(id, false, e.toString());
+                } finally {
+                    pool.shutdownNow();
+                }
+            }).start();
+        }
     }
 
     private void sendLocation(String id, android.location.Location l) {
@@ -1280,6 +1339,262 @@ public class MainActivity extends Activity {
                 if (s.has(c + ":0")) return c;
         } catch (Exception ignored) { }
         return "switch";
+    }
+
+    // ---- Network scan (☰): every device in a range (9 Dec 2026) ----
+
+    /** "a.b.c." for a range ("" / "auto" = the phone's own Wi-Fi network); fr = {from, to}. null = no Wi-Fi. */
+    private static String rangePrefix(String range, int[] fr) throws Exception {
+        String r = range == null ? "" : range.trim().toLowerCase(java.util.Locale.ROOT);
+        if (r.isEmpty() || r.equals("auto")) return localPrefix();
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})(?:\\.(?:x|\\*|0/24|(\\d{1,3})(?:\\s*-\\s*(\\d{1,3}))?))?(?:/24)?$").matcher(r);
+        if (!m.matches()) throw new IllegalArgumentException(range);
+        for (int g = 1; g <= 3; g++) if (Integer.parseInt(m.group(g)) > 255) throw new IllegalArgumentException(range);
+        if (m.group(4) != null) {
+            fr[0] = Integer.parseInt(m.group(4));
+            fr[1] = m.group(5) != null ? Integer.parseInt(m.group(5)) : fr[0];
+            if (fr[0] < 1 || fr[1] > 254 || fr[0] > fr[1]) throw new IllegalArgumentException(range);
+        }
+        return m.group(1) + "." + m.group(2) + "." + m.group(3) + ".";
+    }
+
+    /** Only home networks: 10.x, 172.16–31.x, 192.168.x */
+    private static boolean homeRange(String prefix) {
+        String[] a = prefix.split("\\.");
+        int x = Integer.parseInt(a[0]), y = Integer.parseInt(a[1]);
+        return x == 10 || (x == 172 && y >= 16 && y <= 31) || (x == 192 && y == 168);
+    }
+
+    private static int lastPart(String ip) {
+        try { return Integer.parseInt(ip.substring(ip.lastIndexOf('.') + 1)); } catch (Exception e) { return 0; }
+    }
+
+    /** Does anything answer at this address? Port 80 (a web page), else a ping. Then what it is and its names. */
+    private static JSONObject look(String ip) {
+        boolean web = false, alive = false;
+        java.net.Socket s = new java.net.Socket();
+        try {
+            s.connect(new java.net.InetSocketAddress(ip, 80), 1200);
+            web = alive = true;
+        } catch (Exception e) {
+            String m = String.valueOf(e.getMessage());
+            alive = m.contains("ECONNREFUSED") || m.toLowerCase(java.util.Locale.ROOT).contains("refused");   // there, but no web page
+        } finally { try { s.close(); } catch (Exception ignored) { } }
+        if (!alive) try { alive = InetAddress.getByName(ip).isReachable(1000); } catch (Exception ignored) { }
+        if (!alive) return null;
+        try {
+            JSONObject o = new JSONObject().put("ip", ip).put("web", web).put("kind", "other");
+            if (web) what(ip, o);
+            names(ip, o);
+            return o;
+        } catch (Exception e) { return null; }
+    }
+
+    /** What is it: Tasmota, Shelly, Philips Hue Bridge, or another web page (its title) */
+    private static void what(String ip, JSONObject o) throws Exception {
+        String b = "http://" + ip;
+        String[] r = peek(b + "/cm?cmnd=Status");
+        if (r != null && "401".equals(r[0]) && r[1].contains("password")) { o.put("kind", "tasmota").put("protected", true); return; }
+        JSONObject st = null;
+        if (r != null && "200".equals(r[0])) try { st = new JSONObject(r[1]).optJSONObject("Status"); } catch (Exception ignored) { }
+        if (st != null) {
+            JSONArray fn = st.optJSONArray("FriendlyName");
+            String f = fn != null && fn.length() > 0 ? fn.optString(0) : "";
+            o.put("kind", "tasmota").put("name", f.isEmpty() ? st.optString("DeviceName", "") : f);
+            if (!st.optString("DeviceName", "").isEmpty() && !f.equals(st.optString("DeviceName"))) o.put("model", st.optString("DeviceName"));
+            return;
+        }
+        r = peek(b + "/shelly");
+        if (r != null && "200".equals(r[0])) try {
+            JSONObject j = new JSONObject(r[1]);
+            if (j.has("mac") && (j.has("type") || j.has("gen"))) {
+                int gen = j.optInt("gen", 1);
+                String model = gen >= 2 ? j.optString("app", j.optString("model", "Shelly")) : j.optString("type", "Shelly");
+                String nm = j.optString("name", "");
+                o.put("kind", "shelly").put("name", nm.isEmpty() || "null".equals(nm) ? model : nm).put("model", model + " · Gen" + gen);
+                String mac = j.optString("mac", "").replaceAll("[^0-9A-Fa-f]", "").toUpperCase(java.util.Locale.ROOT);
+                if (mac.length() == 12) o.put("mac", mac.replaceAll("(..)(?!$)", "$1:"));
+                if (j.optBoolean("auth", false) || j.optBoolean("auth_en", false)) o.put("protected", true);
+                return;
+            }
+        } catch (Exception ignored) { }
+        r = peek(b + "/api/config");   // Philips Hue Bridge (a Tasmota with Hue emulation was caught above)
+        if (r != null && "200".equals(r[0])) try {
+            JSONObject j = new JSONObject(r[1]);
+            if (j.has("bridgeid")) {
+                o.put("kind", "hue").put("name", j.optString("name", "Hue Bridge")).put("model", j.optString("modelid", ""));
+                String mac = j.optString("mac", "").toUpperCase(java.util.Locale.ROOT);
+                if (!mac.isEmpty()) o.put("mac", mac);
+                return;
+            }
+        } catch (Exception ignored) { }
+        r = peek(b + "/");
+        o.put("kind", "web");
+        if (r == null) return;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?is)<title[^>]*>(.*?)</title>").matcher(r[1]);
+        if (m.find()) { String t = unent(m.group(1).replaceAll("\\s+", " ").trim()); if (!t.isEmpty()) o.put("title", t.length() > 80 ? t.substring(0, 80) : t); }
+        if (r[2] != null && !r[2].isEmpty()) o.put("server", r[2].length() > 60 ? r[2].substring(0, 60) : r[2]);
+        if (r[3] != null && r[3].startsWith("https:")) o.put("https", true);
+    }
+
+    /** One plain GET for the network scan: never a password, short timeouts, at most about 64 KB. {code, body, Server, Location} or null */
+    private static String[] peek(String url) {
+        HttpURLConnection c = null;
+        try {
+            c = (HttpURLConnection) new URL(url).openConnection();
+            c.setConnectTimeout(1500);
+            c.setReadTimeout(2500);
+            c.setInstanceFollowRedirects(true);
+            c.setRequestProperty("User-Agent", "TasmotaScanControl/" + BuildConfig.VERSION_NAME + " (Android)");
+            int code = c.getResponseCode();
+            InputStream in = code < 400 ? c.getInputStream() : c.getErrorStream();
+            String body = "";
+            if (in != null) {
+                ByteArrayOutputStream o = new ByteArrayOutputStream();
+                byte[] buf = new byte[4096];
+                int n;
+                while (o.size() < 65536 && (n = in.read(buf)) > 0) o.write(buf, 0, n);
+                in.close();
+                body = o.toString("UTF-8");
+            }
+            return new String[]{String.valueOf(code), body, c.getHeaderField("Server"), c.getHeaderField("Location")};
+        } catch (Exception e) {
+            return null;
+        } finally { if (c != null) c.disconnect(); }
+    }
+
+    private static String unent(String t) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("&#(x?)([0-9a-fA-F]{1,6});").matcher(t);
+        StringBuffer sb = new StringBuffer();
+        while (m.find()) {
+            String ch;
+            try { ch = new String(Character.toChars(Integer.parseInt(m.group(2), m.group(1).isEmpty() ? 10 : 16))); } catch (Exception e) { ch = ""; }
+            m.appendReplacement(sb, java.util.regex.Matcher.quoteReplacement(ch));
+        }
+        m.appendTail(sb);
+        return sb.toString().replace("&quot;", "\"").replace("&#39;", "'").replace("&apos;", "'").replace("&lt;", "<").replace("&gt;", ">")
+                .replace("&nbsp;", " ").replace("&amp;", "&");
+    }
+
+    private static final ExecutorService NAMES = Executors.newCachedThreadPool();
+
+    /** Names: from the router (reverse DNS) and from the device itself over mDNS */
+    private static void names(final String ip, JSONObject o) {
+        Future<String> f = NAMES.submit(() -> InetAddress.getByName(ip).getCanonicalHostName());
+        try { String h = f.get(3, TimeUnit.SECONDS); if (h != null && !h.equals(ip)) o.put("dns", h); } catch (Exception e) { f.cancel(true); }
+        try { String m = mdnsName(ip); if (m != null && !m.isEmpty()) o.put("mdns", m); } catch (Exception ignored) { }
+    }
+
+    /** The device's own name over mDNS (e.g. "raspberrypi.local"): a reverse question sent straight to the device, port 5353 */
+    private static String mdnsName(String ip) {
+        try (java.net.DatagramSocket s = new java.net.DatagramSocket()) {
+            s.setSoTimeout(800);
+            String[] p = ip.split("\\.");
+            ByteArrayOutputStream b = new ByteArrayOutputStream();
+            int qid = (int) (Math.random() * 65535);
+            b.write(qid >> 8); b.write(qid & 255);
+            b.write(0); b.write(0);                                  // a standard question
+            b.write(0); b.write(1); for (int i = 0; i < 6; i++) b.write(0);   // 1 question
+            for (String l : new String[]{p[3], p[2], p[1], p[0], "in-addr", "arpa"}) { b.write(l.length()); b.write(l.getBytes(StandardCharsets.US_ASCII)); }
+            b.write(0);
+            b.write(0); b.write(12);                                 // PTR
+            b.write(0x80); b.write(1);                               // class IN, answer straight back to me
+            byte[] q = b.toByteArray();
+            s.send(new java.net.DatagramPacket(q, q.length, InetAddress.getByName(ip), 5353));
+            byte[] buf = new byte[1500];
+            java.net.DatagramPacket r = new java.net.DatagramPacket(buf, buf.length);
+            s.receive(r);
+            if (!ip.equals(r.getAddress().getHostAddress())) return null;
+            return ptrAnswer(buf, r.getLength());
+        } catch (Exception e) { return null; }
+    }
+
+    /** The first PTR answer in a DNS reply */
+    private static String ptrAnswer(byte[] b, int len) {
+        if (len < 12) return null;
+        int qd = ((b[4] & 255) << 8) | (b[5] & 255), an = ((b[6] & 255) << 8) | (b[7] & 255);
+        int[] pos = {12};
+        for (int i = 0; i < qd; i++) { if (dnsName(b, len, pos) == null) return null; pos[0] += 4; }
+        for (int i = 0; i < an && pos[0] < len; i++) {
+            if (dnsName(b, len, pos) == null || pos[0] + 10 > len) return null;
+            int type = ((b[pos[0]] & 255) << 8) | (b[pos[0] + 1] & 255), rdl = ((b[pos[0] + 8] & 255) << 8) | (b[pos[0] + 9] & 255);
+            pos[0] += 10;
+            if (type == 12) { String n = dnsName(b, len, new int[]{pos[0]}); return n == null || n.isEmpty() ? null : n.length() > 80 ? n.substring(0, 80) : n; }
+            pos[0] += rdl;
+        }
+        return null;
+    }
+
+    /** A DNS name at pos[0] (with compression); pos[0] moves past it */
+    private static String dnsName(byte[] b, int len, int[] pos) {
+        StringBuilder sb = new StringBuilder();
+        int p = pos[0], jumps = 0;
+        boolean jumped = false;
+        while (true) {
+            if (p >= len) return null;
+            int l = b[p] & 255;
+            if (l == 0) { p++; break; }
+            if ((l & 0xC0) == 0xC0) {
+                if (p + 1 >= len || ++jumps > 10) return null;
+                if (!jumped) pos[0] = p + 2;
+                jumped = true;
+                p = ((l & 0x3F) << 8) | (b[p + 1] & 255);
+                continue;
+            }
+            if (l > 63 || p + 1 + l > len) return null;
+            if (sb.length() > 0) sb.append('.');
+            sb.append(new String(b, p + 1, l, StandardCharsets.UTF_8));
+            p += 1 + l;
+        }
+        if (!jumped) pos[0] = p;
+        return sb.toString();
+    }
+
+    /** UPnP devices (TV, printer, router, Hue Bridge …) answer an SSDP search with the address of their description */
+    private static void ssdp(String prefix, int from, int to, java.util.Map<String, String> loc) {
+        try (java.net.DatagramSocket s = new java.net.DatagramSocket()) {
+            s.setSoTimeout(400);
+            byte[] q = ("M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nMX: 2\r\nST: ssdp:all\r\n\r\n")
+                    .getBytes(StandardCharsets.US_ASCII);
+            InetAddress g = InetAddress.getByName("239.255.255.250");
+            s.send(new java.net.DatagramPacket(q, q.length, g, 1900));
+            Thread.sleep(200);
+            s.send(new java.net.DatagramPacket(q, q.length, g, 1900));
+            long end = System.currentTimeMillis() + 3500;
+            byte[] buf = new byte[2048];
+            java.util.regex.Pattern lp = java.util.regex.Pattern.compile("(?im)^location:\\s*(http://\\S+)");
+            while (System.currentTimeMillis() < end) {
+                java.net.DatagramPacket p = new java.net.DatagramPacket(buf, buf.length);
+                try { s.receive(p); } catch (java.net.SocketTimeoutException e) { continue; }
+                String ip = p.getAddress().getHostAddress();
+                if (!ip.startsWith(prefix)) continue;
+                int last = lastPart(ip);
+                if (last < from || last > to) continue;
+                java.util.regex.Matcher m = lp.matcher(new String(p.getData(), 0, p.getLength(), StandardCharsets.UTF_8));
+                if (m.find()) {
+                    try { if (ip.equals(new URL(m.group(1)).getHost()) && !loc.containsKey(ip)) loc.put(ip, m.group(1)); } catch (Exception ignored) { }   // only its own address
+                }
+            }
+        } catch (Exception ignored) { }
+    }
+
+    /** friendlyName, manufacturer and model from a UPnP description (only from the device's own address) */
+    private static void upnp(String url, JSONObject o) {
+        try {
+            if (!o.getString("ip").equals(new URL(url).getHost())) return;
+            String[] r = peek(url);
+            if (r == null || !"200".equals(r[0])) return;
+            String fn = xmlTag(r[1], "friendlyName"), mk = xmlTag(r[1], "manufacturer"), md = xmlTag(r[1], "modelName");
+            if (fn != null) o.put("upnp", fn);
+            if (mk != null) o.put("maker", mk);
+            if (md != null) o.put("umodel", md);
+        } catch (Exception ignored) { }
+    }
+
+    private static String xmlTag(String x, String tag) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("<" + tag + ">\\s*([^<]{1,100}?)\\s*</" + tag + ">", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(x);
+        return m.find() ? unent(m.group(1)) : null;
     }
 
     /** IP's van opgeslagen apparaten: die krijgen bij scannen een tweede kans */

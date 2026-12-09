@@ -932,6 +932,14 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
 .gfc{border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:.85em;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .gfc.on{background:#f5a524;border-color:#f5a524;color:#111;font-weight:600}.gfc .n{opacity:.65;margin-left:4px;font-size:.9em}
 .gfhint{font-size:.75em;opacity:.6}.gf-hide{display:none!important}
+.net-row{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding:9px 0}
+.net-ip{flex:0 0 108px;font-family:ui-monospace,monospace;font-size:.85rem;color:var(--on);text-decoration:none;padding-top:3px;overflow-wrap:anywhere}
+.net-ip[aria-disabled]{color:var(--muted)}
+.net-main{flex:1;min-width:0}.net-main .hint{margin:2px 0 0;overflow-wrap:anywhere}
+.net-name{font-weight:700;margin-top:4px;overflow-wrap:anywhere}
+.net-main .kb{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.02em;padding:1px 7px;border-radius:6px;border:1px solid var(--line);color:var(--muted)}
+.net-btn{padding:5px 12px;font-size:.85rem;margin-top:6px}
+.net-ok{display:inline-block;margin-top:6px;color:var(--ok,#4caf50);font-size:.85rem;font-weight:600}
 </style>
 </head>
 <body>
@@ -1176,6 +1184,9 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   <button role="menuitem" onclick="openSheet('hue')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     Philips Hue <span style="opacity:.6;font-weight:400;font-size:.8em">test</span></button>
+  <button role="menuitem" id="mNet" onclick="openSheet('net')" hidden>
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5M8 11h6M11 8v6"/></g></svg>
+    Network scan <span style="opacity:.6;font-weight:400;font-size:.8em">all devices</span></button>
   <button role="menuitem" id="mHouse" onclick="openSheet('house')" hidden>
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg>
     House server on this phone</button>
@@ -6201,6 +6212,24 @@ const hueSave = () => { try { localStorage.setItem('tas_hue', JSON.stringify(HUE
 const hueUrl = p => `http://${HUE.ip}/api${p}`;
 const hueErr = r => Array.isArray(r) && r[0] && r[0].error ? (r[0].error.description || 'error') : '';
 async function hueFind(){
+  if (hueBusy) return;
+  if (!(APP && window.Tasmota.netScan)) return hueFindOld();
+  hueBusy = true; hueMsg = 'Searching your network for a Hue Bridge… (10–30 s)'; hueRender();
+  const ranges = [''], ph = netPhonePrefix();   // the phone's own network first, then the networks of your saved switches
+  loadDevs().forEach(d => { const p = netPrefixOf(d.ip); if (p && p !== ph && !ranges.includes(p + 'x')) ranges.push(p + 'x'); });
+  let found = [];
+  for (const r of ranges){
+    try { const res = await appCall('netScan', [r], 120000); found = ((res && res.devices) || []).filter(d => d.kind === 'hue'); if (!netLast) netLast = res; } catch(e){}
+    if (found.length) break;
+  }
+  hueBusy = false;
+  if (found.length === 1){ HUE = {ip: found[0].ip}; hueSave(); hueMsg = ''; }
+  else if (found.length > 1) hueMsg = '✅ More than one Hue Bridge: tap the one to use.<br>' + found.map(d =>
+    `<button type="button" class="b-tog net-btn" onclick="netUseHue('${esc(d.ip)}')">${esc(d.name || 'Hue Bridge')} · ${esc(d.ip)}</button>`).join(' ');
+  else hueMsg = 'No Hue Bridge found. Try ☰ › Network scan with another range, or type its address.';
+  hueRender();
+}
+async function hueFindOld(){   // PC version and house server: probe the computer's own network
   if (hueBusy) return; hueBusy = true; hueMsg = 'Searching your network for a Hue Bridge…'; hueRender();
   let w = {}; try { w = JSON.parse(window.Tasmota.wifiInfo()); } catch(e){}
   const ip = w.ip || '', pre = ip.slice(0, ip.lastIndexOf('.') + 1); let found = '';
@@ -6280,7 +6309,8 @@ function hueRender(noLoad){
     B.innerHTML = `${test}<p>Find the Hue Bridge on your Wi-Fi, or type its address.</p>
       <button type="button" class="b-on" onclick="hueFind()" ${hueBusy ? 'disabled' : ''}>${hueBusy ? 'Searching…' : 'Find Hue Bridge'}</button>
       <div class="hs-pin" style="margin-top:12px"><label for="hueIp">Bridge address</label><input id="hueIp" inputmode="decimal" placeholder="192.168.1.20">
-      <button type="button" class="b-tog" onclick="hueSetIp()">Use</button></div>${msg}`;
+      <button type="button" class="b-tog" onclick="hueSetIp()">Use</button></div>${msg}
+      ${APP && window.Tasmota.netScan ? `<button type="button" class="b-tog net-btn" onclick="openSheet('net')">🔎 Network scan: show all devices</button>` : ''}`;
     return;
   }
   if (!HUE.key){
@@ -6335,6 +6365,87 @@ function hueCards(){
         <button type="button" class="b-tog" style="padding:6px 12px;font-size:.9rem" aria-expanded="${open}" onclick="hueToggleOpen('${sid}')">${open ? '▾' : '▸'} ⏱️ Auto-off</button></div>
       ${open ? hueAutoPanel(id) : ''}
     </div>`; }).join('') + '</div>';
+}
+/* ---- Network scan (☰): every device that answers in a range, with what it is and its names (9 Dec 2026) ---- */
+let netLast = null, netBusy = 0, netTick = null, netErr = '';
+function netPrefixOf(ip){ const m = /^(\d{1,3}\.\d{1,3}\.\d{1,3})\.\d{1,3}$/.exec(hostOf(ip || '')); return m ? m[1] + '.' : ''; }
+function netMyIp(){ try { return JSON.parse(window.Tasmota.wifiInfo()).ip || ''; } catch(e){ return ''; } }
+function netPhonePrefix(){ return netPrefixOf(netMyIp()); }
+function netRanges(){   // [value, label]: this phone's network, where your switches and Hue Bridge are, Settings, common routers
+  const out = [], seen = new Set(), add = (v, t) => { if (seen.has(v)) return; seen.add(v); out.push([v, t]); };
+  const ph = netPhonePrefix();
+  out.push(['', ph ? `This phone's network (${ph}x)` : "This phone's network"]); if (ph) seen.add(ph + 'x');
+  const mine = {}; loadDevs().forEach(d => { if (relayOf(d.ip) > 1) return; const p = netPrefixOf(d.ip); if (p) mine[p] = (mine[p] || 0) + 1; });
+  Object.keys(mine).forEach(p => add(p + 'x', `${p}x – ${mine[p]} of your switches`));
+  if (HUE.ip && netPrefixOf(HUE.ip)) add(netPrefixOf(HUE.ip) + 'x', `${netPrefixOf(HUE.ip)}x – your Hue Bridge`);
+  const rs = (rangeEl.value || '').trim(), pr = rs && parseRange(rs); if (pr && !pr.auto) add(rs, `${rs} – scan range in Settings`);
+  [...document.querySelectorAll('#rangePreset option')].forEach(o => { if (o.value && o.value !== 'custom') add(o.value, o.textContent); });
+  out.push(['custom', 'Other range…']);
+  return out;
+}
+function netRender(){
+  const B = document.getElementById('netBox'); if (!B) return;
+  let cur = ''; try { cur = localStorage.getItem('tas_net_range') || ''; } catch(e){}
+  const R = netRanges(), known = R.some(([v]) => v === cur);
+  B.innerHTML = `<p class="hint" style="margin-top:0">Shows every device that answers in a range: switches, Hue Bridge, router, printer, TV, phones and computers. Names come from the device itself or from your router.</p>
+    <label for="netRange" class="hint">Range</label>
+    <select class="sel" id="netRange" onchange="netPick()">${R.map(([v, t]) => `<option value="${esc(v)}"${(known ? v === cur : v === 'custom') ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>
+    <input id="netCustom" style="margin-top:6px" placeholder="e.g. 192.168.1.x or 192.168.1.50-120" autocapitalize="off" autocomplete="off" spellcheck="false" value="${known ? '' : esc(cur)}"${known ? ' hidden' : ''}>
+    <button type="button" class="b-on" id="netGo" style="margin-top:10px;width:100%" onclick="netScan()"${netBusy ? ' disabled' : ''}>${netBusy ? netBusyTxt() : '🔎 Scan'}</button>
+    <div id="netOut">${netOut()}</div>`;
+}
+const netBusyTxt = () => `🔎 Scanning… ${Math.round((Date.now() - netBusy) / 1000)} s`;
+function netPick(){ const c = document.getElementById('netCustom'); c.hidden = document.getElementById('netRange').value !== 'custom'; if (!c.hidden) c.focus(); }
+async function netScan(){
+  if (netBusy) return;
+  const sel = document.getElementById('netRange').value, r = sel === 'custom' ? (document.getElementById('netCustom').value || '').trim() : sel;
+  const pr = parseRange(r);
+  if (sel === 'custom' && (!pr || pr.auto)){ netErr = 'Type a range like 192.168.1.x or 192.168.1.50-120.'; netLast = null; return netRender(); }
+  try { localStorage.setItem('tas_net_range', r); } catch(e){}
+  netBusy = Date.now(); netErr = ''; netRender();
+  clearInterval(netTick); netTick = setInterval(() => { const b = document.getElementById('netGo'); if (b && netBusy) b.textContent = netBusyTxt(); }, 1000);
+  try { netLast = await appCall('netScan', [r], 120000); }
+  catch(e){ netLast = null; netErr = 'Scan failed: ' + String(e && e.message || e); }
+  clearInterval(netTick); netBusy = 0; netRender();
+}
+const NET_KIND = {tasmota: ['Tasmota', '#f0a630'], shelly: ['Shelly', '#38bdf8'], hue: ['Philips Hue Bridge', '#a78bfa'], web: ['Web page', '#9ca3af'], other: ['Device', '#9ca3af']};
+const netName = d => d.name || d.upnp || d.title || d.mdns || d.dns || '';
+function netOut(){
+  if (netErr) return `<p class="adn-err">${esc(netErr)}</p>`;
+  if (!netLast) return '';
+  const L = netLast.devices || [], mine = new Set(loadDevs().map(d => hostOf(d.ip))), me = netMyIp();
+  const rows = L.map(d => {
+    const k = NET_KIND[d.kind] || NET_KIND.other, ip = String(d.ip || ''), name = netName(d), sid = esc(ip);
+    const more = [d.model, d.umodel && d.umodel !== d.model ? d.umodel : '', d.maker, d.upnp, d.title, d.mdns, d.dns, d.mac ? 'MAC ' + d.mac : '', d.server, d.https ? 'https' : '']
+      .filter((x, i, a) => x && x !== name && a.indexOf(x) === i);
+    const act = d.kind === 'hue' ? (HUE.ip === ip ? '<span class="net-ok">✓ your Hue Bridge</span>' : `<button type="button" class="b-tog net-btn" onclick="netUseHue('${sid}')">Use this Bridge</button>`)
+      : d.kind === 'tasmota' || d.kind === 'shelly' ? (mine.has(ip) ? '<span class="net-ok">✓ in your list</span>' : `<button type="button" class="b-tog net-btn" onclick="netAdd('${sid}', this)">+ Add to my list</button>`) : '';
+    return `<div class="net-row"><a class="net-ip" href="http://${sid}/"${d.web ? '' : ' aria-disabled="true"'} onclick="return netOpen(event, '${sid}', ${!!d.web})">${sid}</a>
+      <div class="net-main"><span class="kb" style="border-color:${k[1]};color:${k[1]}">${k[0]}${d.protected ? ' 🔒' : ''}</span>${ip === me ? ' <span class="kb">this phone</span>' : ''}
+      <div class="net-name">${esc(name || '–')}</div>${more.length ? `<div class="hint">${more.map(esc).join(' · ')}</div>` : ''}${act}</div></div>`; }).join('');
+  return `<p class="hint" style="margin-top:12px">${L.length} device${L.length === 1 ? '' : 's'} in ${esc(netLast.subnet || '')} · ${Math.max(1, Math.round((netLast.ms || 0) / 1000))} s
+      ${L.length ? `<button type="button" class="b-tog net-btn" style="margin:0 0 0 8px" onclick="netCopy(this)">📋 Copy list</button>` : ''}</p>
+    ${rows || '<p>Nothing answered in this range. Is it the right range?</p>'}
+    ${L.length ? '<p class="hint">Tap an address to open its web page. Not every device answers: a computer with a firewall or a sleeping phone can be missing.</p>' : ''}`;
+}
+function netOpen(ev, ip, web){ ev.preventDefault(); if (!web) return false;
+  const u = 'http://' + ip + '/'; if (APP && window.Tasmota.openUrl) window.Tasmota.openUrl(u); else window.open(u, '_blank', 'noopener'); return false; }
+function netUseHue(ip){ if (HUE.ip !== ip) HUE = {ip}; hueSave(); hueLights = null; hueMsg = ''; openSheet('hue'); }
+async function netAdd(ip, btn){   // a Tasmota or Shelly from the list: same details as the normal scan
+  if (btn){ btn.disabled = true; btn.textContent = 'Adding…'; }
+  try {
+    const r = await appCall('scanRange', [ip], 30000), f = safeList((r && r.devices) || [], ['pw'])[0];
+    if (!f) throw new Error('no answer');
+    if (!f.mac){ const m = await fetchMac(ip, null); if (m) f.mac = m; }
+    const all = loadDevs();
+    if (!all.some(d => d.ip === ip)){ all.push(Object.assign(f, {missing: false, seen: Date.now()})); saveDevs(all); }
+    renderDevs(); refreshAllDevs(); netRender();
+  } catch(e){ if (btn){ btn.disabled = false; btn.textContent = 'Not added: try again'; } }
+}
+function netCopy(btn){
+  const t = ((netLast && netLast.devices) || []).map(d => [d.ip, (NET_KIND[d.kind] || NET_KIND.other)[0], netName(d)].filter(Boolean).join('  ')).join('\n');
+  const ok = () => { if (btn) btn.textContent = '✓ Copied'; };
+  try { navigator.clipboard.writeText(t).then(ok, () => {}); } catch(e){}
 }
 /* ---- Hue: order (drag), auto-off (9 Dec 2026) ---- */
 const hueOpen = new Set(), hueSF = {};
@@ -6551,6 +6662,10 @@ function openSheet(which){
         Donate with PayPal</button>
       <div class="hint" style="margin-top:12px">paypal.me/ldijkman</div>
     </div>`;
+  } else if (which === 'net'){
+    document.getElementById('sheetTitle').textContent = 'Network scan';
+    body.innerHTML = '<div id="netBox"></div>';
+    netRender();
   } else if (which === 'hue'){
     document.getElementById('sheetTitle').textContent = 'Philips Hue (test)';
     body.innerHTML = '<div id="hueBox"></div>';
@@ -6732,6 +6847,7 @@ function houseCopy(u){ try { navigator.clipboard.writeText(u); msg('Address copi
 const HS_SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock)|hv_devs_(?!open$).+)$/.test(k);
 function houseMine(){ const o = {}; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (HS_SHARE(k)) o[k] = localStorage.getItem(k); } return o; }
 function houseShare(all){ try { window.Tasmota.houseStoreSet(JSON.stringify(houseMine()), !!all); } catch(e){} }
+(function(){ const m = document.getElementById('mNet'); if (m && window.Tasmota && window.Tasmota.netScan) m.hidden = false; })();   // ☰ › Network scan (Android app)
 (function(){
   if (!window.Tasmota || !window.Tasmota.houseInfo || isPC()) return;
   const mi = document.getElementById('mHouse'); if (mi) mi.hidden = false;

@@ -488,6 +488,22 @@
       const r = (range || '').trim();
       reply(id, true, JSON.stringify({ subnet: r && r !== 'auto' ? r : SUBNET + '0/24', devices: found }), 1800);
     },
+    netScan(range, id) {   // ☰ › Network scan: the demo's switches, its Hue Bridge and a few other devices
+      const r = (range || '').trim();
+      if (inRange(range, SUBNET + '1') === null) return reply(id, false, 'Invalid range: ' + range, 50);
+      const extra = [
+        {ip: SUBNET + '1', web: true, kind: 'web', title: 'Router', dns: 'router.lan', upnp: 'Home router', maker: 'Demo'},
+        {ip: SUBNET + '23', web: false, kind: 'other', dns: 'galaxy-s21.lan'},
+        {ip: HUEIP, web: true, kind: 'hue', name: 'Hue Bridge (demo)', model: 'BSB002', mac: 'EC:B5:FA:00:0D:E0', upnp: 'Philips hue (' + HUEIP + ')', umodel: 'Philips hue bridge 2015'},
+        {ip: SUBNET + '60', web: true, kind: 'web', title: 'Scan & Control', mdns: 'raspberrypi.local', dns: 'raspberrypi.lan'},
+        {ip: SUBNET + '70', web: true, kind: 'web', title: 'Printer status', upnp: 'Office printer'},
+        {ip: SUBNET + '80', web: false, kind: 'other', upnp: 'Living room TV', umodel: 'Smart TV'}];
+      const list = extra.concat(
+        Object.keys(devices).map(ip => { const d = devices[ip]; return d.protected ? {ip, web: true, kind: 'tasmota', protected: true} : {ip, web: true, kind: 'tasmota', name: d.friendly || d.name, model: d.name}; }),
+        Object.keys(shellies).map(ip => { const sh = shellies[ip]; return {ip, web: true, kind: 'shelly', name: sh.name || sh.app, model: sh.app + ' · Gen' + sh.gen, mac: sh.mac.replace(/(..)(?!$)/g, '$1:')}; }))
+        .filter(d => inRange(range, d.ip)).sort((a, b) => +a.ip.split('.')[3] - +b.ip.split('.')[3]);
+      reply(id, true, JSON.stringify({subnet: r && r !== 'auto' ? r : SUBNET + '0/24', ms: 6400, devices: list}), 2500);
+    },
     wifiInfo() { return JSON.stringify({ ssid: 'Demo-WiFi', ip: SUBNET + '23', status: 'ok', perm: true, loc: true }); },
     location(id) { reply(id, true, JSON.stringify({ lat: 52.37, lon: 4.89, acc: 25 }), 600); },
     appInfo() { return JSON.stringify({ version: 'demo', code: 0, date: 'browser demo (simulated switches)' }); },
