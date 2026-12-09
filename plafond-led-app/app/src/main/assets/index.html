@@ -6296,11 +6296,11 @@ const hueCtR = L => { const c = ((L.capabilities || {}).control || {}).ct || {};
 const hueCtCss = m => m > 330 ? '#ffb15c' : m > 230 ? '#ffe2b8' : '#e6efff';
 function hueCtSlider(id, L, extra){
   const st = L.state || {}; if (st.ct == null) return '';
-  const [a, b] = hueCtR(L), v = a + b - Math.min(b, Math.max(a, +st.ct));
-  return `<input type="range" class="hue-ct" min="${a}" max="${b}" value="${v}" aria-label="White tone, warm to cool" style="width:100%;height:12px;border-radius:6px;-webkit-appearance:none;appearance:none;background:linear-gradient(90deg,#ff9f43,#ffd9a0,#fff4e6,#dbe9ff);${extra || ''}${st.colormode && st.colormode !== 'ct' ? 'opacity:.45' : ''}" oninput="hueWhite('${esc(id)}', this)">`;
+  const [a, b] = hueCtR(L), v = Math.min(b, Math.max(a, +st.ct));
+  return `<input type="range" class="hue-ct" min="${a}" max="${b}" value="${v}" aria-label="White tone, cool to warm" style="width:100%;height:12px;border-radius:6px;-webkit-appearance:none;appearance:none;background:linear-gradient(90deg,#dbe9ff,#fff4e6,#ffd9a0,#ff9f43);${extra || ''}${st.colormode && st.colormode !== 'ct' ? 'opacity:.45' : ''}" oninput="hueWhite('${esc(id)}', this)">`;
 }
 function hueWhite(id, el){   // back to white light
-  hueSet(id, {on: true, ct: +el.min + +el.max - +el.value});
+  hueSet(id, {on: true, ct: +el.value});
   el.style.opacity = '1'; const c = el.parentElement.querySelector('.hue-col'); if (c) c.style.opacity = '.45';
 }
 function hueColour(id, el){
@@ -6413,7 +6413,7 @@ function hueMetaSet(id, m){ const a = hueMetaAll(); a[id] = Object.assign({}, a[
 function hueIconOf(id){ const M = hueMetaOf(id), L = (hueLights || {})[id] || {}; if (M.icon && ICONS[M.icon]) return M.icon;
   return /plug/i.test((L.type || '') + ' ' + (L.productname || '')) ? 'plug' : /strip/i.test(L.productname || '') ? 'strip' : 'bulb'; }
 const hueLampCss = st => st.colormode === 'ct' && st.ct != null ? hueCtCss(st.ct) : st.hue != null ? `hsl(${Math.round(st.hue / 65535 * 360)} ${Math.round((st.sat == null ? 254 : st.sat) / 2.54)}% 60%)` : st.ct != null ? hueCtCss(st.ct) : '';
-function hueOc(id){ const M = hueMetaOf(id); if (okColor(M.oc)) return M.oc; return hueLampCss(((hueLights || {})[id] || {}).state || {}); }   // own colour, else the lamp's own colour
+function hueOc(id){ const M = hueMetaOf(id); if (okColor(M.oc)) return M.oc; if (M.plain) return ''; return hueLampCss(((hueLights || {})[id] || {}).state || {}); }   // own colour, else the lamp's own colour
 const hueDot = st => st.hue != null || st.ct != null ? `<i style="background:${hueLampCss(st)}"></i>` : '';
 const hueMin = n => n < 60 || n % 60 ? n + ' min' : n / 60 + ' h';
 function hueCard(id, grip){
@@ -6440,6 +6440,42 @@ function hueBri(id, el){
   hueSet(id, {on: true, bri: Math.max(1, Math.round(+el.value * 2.54))});
 }
 let hueLtId = null;
+// Hue light screen, built like the Tasmota/Shelly light screen (openLight)
+function hueLtHtml(id){
+  const L = hueLights[id], st = L.state || {}, sid = esc(id), M = hueMetaOf(id), [a, b] = hueCtR(L);
+  const pct = Math.max(1, Math.round((+st.bri || 1) / 2.54)), hdeg = Math.round((+st.hue || 0) / 65535 * 359);
+  return `<div class="lt">
+    <div class="big" id="ltBig"></div>
+    ${st.bri != null ? `<h4>Brightness</h4><input type="range" class="r-b" id="ltDim" min="1" max="100" value="${pct}" aria-label="Brightness"
+      oninput="document.getElementById('ltPct').textContent=this.value+'%';hueSet('${sid}',{on:true,bri:Math.max(1,Math.round(this.value*2.54))})" onchange="hueCardsUpdate()">
+    <div class="lbl2"><span>1%</span><span>100%</span></div>` : ''}
+    ${st.ct != null ? `<h4>White</h4><input type="range" class="r-ct" id="ltCt" min="${a}" max="${b}" value="${Math.min(b, Math.max(a, +st.ct))}" aria-label="White, cool to warm"
+      oninput="hueSet('${sid}',{on:true,ct:+this.value})" onchange="hueCardsUpdate()"><div class="lbl2"><span>Cool</span><span>Warm</span></div>` : ''}
+    ${st.hue != null ? `<h4 class="lt-ch">Colour <span class="lt-cur" id="ltCur"><i></i><span></span></span></h4><input type="range" class="r-h" id="ltHue" min="0" max="359" value="${hdeg}" aria-label="Colour"
+      oninput="lightCur(this.value,100);hueSet('${sid}',{on:true,hue:Math.round(this.value/359*65535),sat:254})" onchange="hueCardsUpdate()">
+      <div class="csw">${LT_COLORS.map(([h, sat]) => `<button type="button" style="background:${hsvHex(h, sat, 100)}" aria-label="Colour"
+        onclick="lightCur(${h},${sat});hueSet('${sid}',{on:true,hue:${Math.round(h / 359 * 65535)},sat:${Math.round(sat * 2.54)}},true)"></button>`).join('')}</div>` : ''}
+    ${st.bri != null ? `<h4>Presets</h4><div class="pre">${LT_PRESETS.map(([n, dim, ct, c]) => `<button type="button" onclick="huePreset('${sid}',${dim},${ct})"><i style="background:${c}"></i>${n}</button>`).join('')}</div>` : ''}
+    ${st.hue != null || st.ct != null ? `<label class="lt-tog"><span>Icon in the light colour<small>The icon on the card shows the colour the lamp has now.</small></span>
+      <input type="checkbox" class="sw" ${M.plain ? '' : 'checked'} onchange="hueMetaSet('${sid}',{plain:!this.checked});hueLtBig();hueCardsUpdate()"></label>` : ''}
+  </div>`;
+}
+function hueLtBig(){
+  const big = document.getElementById('ltBig'), id = hueLtId, L = hueLights && hueLights[id]; if (!big || !L) return;
+  const st = L.state || {}, on = !!st.on && st.reachable !== false, oc = hueOc(id), pct = Math.max(1, Math.round((+st.bri || 1) / 2.54));
+  big.innerHTML = `<span class="dpow${on ? ' on' : ''}${oc ? ' oc' : ''}" role="switch" aria-checked="${on}" style="cursor:pointer${oc ? ';--oc:' + oc : ''}"
+      onclick="hueToggle('${esc(id)}');hueLtBig()">${iconSvg(hueIconOf(id), 30)}</span>
+    <div><b id="ltPct">${st.bri != null ? pct + '%' : on ? 'On' : 'Off'}</b><small>${on ? 'On' : 'Off · tap the lamp to switch on'}</small></div>`;
+  if (st.hue != null && st.colormode !== 'ct') lightCur(Math.round((+st.hue || 0) / 65535 * 359), Math.round((st.sat == null ? 254 : st.sat) / 2.54));
+  else if (document.getElementById('ltCur')) lightCur(0, 0);
+}
+function huePreset(id, dim, ct){
+  const L = hueLights[id]; if (!L) return; const st = L.state || {}, [a, b] = hueCtR(L), o = {on: true, bri: Math.max(1, Math.round(dim * 2.54))};
+  if (st.ct != null) o.ct = Math.min(b, Math.max(a, ct));
+  hueSet(id, o, true);
+  const d = document.getElementById('ltDim'); if (d) d.value = dim; const c = document.getElementById('ltCt'); if (c && o.ct) c.value = o.ct;
+  hueLtBig();
+}
 function hueLightOpen(id){ hueLtId = id; openSheet('huelight'); }
 function hueRow(id){   // one lamp: on/off, brightness, colour, white (☰ › Philips Hue and the light sheet)
   const L = hueLights[id], st = L.state || {}, off = st.reachable === false;
@@ -6781,7 +6817,8 @@ function openSheet(which){
   } else if (which === 'huelight'){
     const L = hueLights && hueLights[hueLtId];
     document.getElementById('sheetTitle').textContent = L ? L.name || 'Lamp' : 'Philips Hue';
-    body.innerHTML = L ? hueRow(hueLtId) : '';
+    body.innerHTML = L ? hueLtHtml(hueLtId) : '';
+    hueLtBig();
   } else if (which === 'net'){
     document.getElementById('sheetTitle').textContent = 'Network scan';
     body.innerHTML = '<div id="netBox"></div>';
