@@ -1535,10 +1535,13 @@ function showHomeWifi(){
   homeLast = st;
   if (document.getElementById('homeBox')) renderHomeBox(h);
 }
-function homeAddHere(){
-  let r = {}; try { r = JSON.parse(window.Tasmota.homeAdd()); } catch(e){}
-  if (r.ok && !r.named) alert('OK for now. Allow location (Wi-Fi card at the top) so the app can remember this Wi-Fi by name.');
-  showHomeWifi(); setTimeout(refreshAllDevs, 300);
+function homeAddHere(){   // "This is home too": ask first, it lets the switch passwords go out on this Wi-Fi
+  const h = homeInfo(), name = h.ssid ? `<b>“${esc(h.ssid)}”</b>` : 'this Wi-Fi';
+  askConfirm(`Are you sure ${name} is your home Wi-Fi?<br><span class="hint">Your switches (and their passwords) will get requests on this Wi-Fi. Only say yes on your own Wi-Fi, not in a hotel or café.</span>`, () => {
+    let r = {}; try { r = JSON.parse(window.Tasmota.homeAdd()); } catch(e){}
+    if (r.ok && !r.named) askConfirm('OK for now. Allow location (Wi-Fi card at the top) so the app can remember this Wi-Fi by name.', () => {}, 'OK', false, '');
+    showHomeWifi(); setTimeout(refreshAllDevs, 300);
+  }, 'Yes', false, 'No');
 }
 function renderHomeBox(h){
   const b = document.getElementById('homeBox'); if (!b) return;
