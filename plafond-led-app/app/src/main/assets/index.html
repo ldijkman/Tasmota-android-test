@@ -18,7 +18,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
 .hs-url{align-items:center;gap:12px}.hs-qr{flex:none;width:112px;height:112px;padding:0;border:0;border-radius:8px;overflow:hidden;background:#fff;cursor:zoom-in}.hs-qr svg{width:100%;height:100%;display:block}.hs-qrbig{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}.hs-qrbig svg{width:min(86vw,86vh,420px);height:auto;border-radius:12px}.hs-qrbig p{color:#fff;margin-top:14px;text-align:center}
 .th-mini{cursor:pointer}.th-mini .th-lv{font-size:.9rem;color:var(--muted);margin-left:6px;white-space:nowrap}.th-mini .th-go{display:block;margin-top:2px;font-size:.85rem;font-weight:700;color:var(--on)}.th-mini .th-sub{margin-bottom:2px}
 .w-big .w-fx{font-size:1.5rem;align-self:center}.w-big .w-lv{font-size:1rem;font-weight:600;color:var(--on);white-space:nowrap;margin-left:4px}.w-go{display:block;margin-top:6px;font-size:.85rem;font-weight:700;color:var(--on)}
-.hue-days button{opacity:.55}.hue-days button.on{opacity:1;background:#f0a630!important;color:#10151f!important;border-color:#f0a630!important}
+
 </style>
 <style>
   :root{
@@ -1381,7 +1381,7 @@ function relayCmd(key, cmd){
 function devPw(ip){ const all = loadDevs(), d = all.find(x => x.ip === ip) || all.find(x => x.ip === hostOf(ip)); return (d && d.pw) || pwEl.value; }
 function url(cmd){
   const key = ipEl.value.trim(), p = devPw(key);
-  if (shellyOf(key)) return urlFor(key, cmd);   // Shelly: vertaald (schema's, tijd, locatie, aan/uit)
+  if (shellyOf(key) || hueKey(key)) return urlFor(key, cmd);   // Shelly / Hue: vertaald (schema's, tijd, locatie, aan/uit)
   const pw = p ? `user=admin&password=${encodeURIComponent(p)}&` : '';
   // Via de Termux mini-server (http://localhost:8080): zelfde adres, dus geen CORS
   if (location.protocol === 'http:') return `/cm?${pw}cmnd=${encodeURIComponent(relayCmd(key, cmd))}`;
@@ -1413,6 +1413,8 @@ const appGet = u => {
   if (u.startsWith('shellypulse:')) return shellyPulse(u.slice(12));
   if (u.startsWith('shellylight:')) return shellyLight(JSON.parse(decodeURIComponent(u.slice(12))));
   if (u.startsWith('shellysched:')) return shellySched(JSON.parse(decodeURIComponent(u.slice(12))));
+  if (u.startsWith('huesched:')) return hueSched(JSON.parse(decodeURIComponent(u.slice(9))));
+  if (u.startsWith('huex:')) return Promise.reject(new Error('not supported on Hue'));
   if (u.startsWith('shellybacklog:')) return (async () => { let r = {}; for (const x of JSON.parse(decodeURIComponent(u.slice(14)))) r = await appGet(x); return r; })();
   if (u.startsWith('shellyname:')) return appCall('get', [u.slice(11)], 9000).then(() => ({}));
   if (!u.startsWith('shelly:')) return appCall('get', [u], 9000);
@@ -2216,6 +2218,7 @@ function sunRiseSet(ymd, lat, lon){
 // soort apparaat: 'shelly' (met generatie) of Tasmota
 function shellyOf(ip){ try { const d = loadDevs().find(x => x.ip === ip); return d && d.kind === 'shelly' ? d : null; } catch(e){ return null; } }
 function urlFor(ip, cmd){
+  const hl = hueKey(ip); if (hl) return hueCmdUrl(hl, cmd);   // Philips Hue lamp: translated in hueSched()
   const sh = shellyOf(ip);
   if (sh){
     // alleen aan/uit/stand; de rest is Tasmota en wordt overgeslagen
@@ -6309,13 +6312,15 @@ let hueAt = 0;
 function hueCards(){
   if (!HUE.ip || !HUE.key) return '';
   if (!hueLights || Date.now() - hueAt > 15000){ hueAt = Date.now(); setTimeout(() => hueLoad(true), 0); }
-  if (hueLights && hueSch === null){ hueSch = {}; hueSchLoad().then(hueCardsUpdate); }
   const ids = hueOrdered();
   if (!ids.length) return '';
+  ids.forEach(id => { const k = 'hue:' + id, S = devSched[k];   // next switching moment: same code as the other cards
+    if ((!S || Date.now() - S.fetched > 5 * 60e3) && !hueSF[k]){ hueSF[k] = 1;
+      fetchSched(k).finally(() => { delete hueSF[k]; if (!devSched[k]) devSched[k] = {timers: [], glob: true, t0: Date.now(), at: Date.now(), fetched: Date.now()}; hueCardsUpdate(); }); } });
   return `<div class="loose-lbl">Philips Hue <span style="opacity:.7;font-weight:400">· test</span></div><div class="zone loose" id="hueZone">` + ids.map(id => {
     const L = hueLights[id], st = L.state || {}, off = st.reachable === false, on = !!st.on && !off, sid = esc(id);
     const col = st.hue != null ? `hsl(${Math.round(st.hue / 65535 * 360)} 90% 55%)` : '#f0a630';
-    const sch = hueSchOf(id), nx = hueNext(sch), au = hueAutoMin(id), open = hueOpen.has(id);
+    const nx = nextLabel('hue:' + id), au = hueAutoMin(id), open = hueOpen.has(id);
     return `<div class="dev hue-dev" data-hue="${sid}" style="${off ? 'opacity:.55;' : ''}padding-left:34px">
       ${ids.length > 1 ? `<div class="grip hue-grip" aria-label="Drag to move" onpointerdown="hueDragStart(event,this)" onclick="event.stopPropagation()" style="position:absolute;left:6px;top:14px;touch-action:none;cursor:grab">${GRIP_SVG}</div>` : ''}
       <div class="dfn"><b>${esc(L.name || 'Lamp ' + id)}</b><span class="kb" style="border-color:#7c5cff;color:#b9a6ff">Philips Hue · test</span></div>
@@ -6324,81 +6329,167 @@ function hueCards(){
         style="position:absolute;right:14px;top:14px;${on ? `box-shadow:0 0 14px ${col}` : ''}" onclick="hueSet('${sid}', {on: ${!on}}, true)"><span></span></button>
       ${st.bri != null ? `<input type="range" min="1" max="254" value="${+st.bri}" aria-label="Brightness" style="width:100%;accent-color:#f0a630;margin-top:8px" oninput="hueSet('${sid}', {on: true, bri: +this.value})">` : ''}
       ${st.hue != null ? `<input type="range" min="0" max="65535" value="${+st.hue}" aria-label="Colour" style="width:100%;height:12px;border-radius:6px;-webkit-appearance:none;appearance:none;margin-top:6px;background:linear-gradient(90deg,red,yellow,lime,cyan,blue,magenta,red)" oninput="hueSet('${sid}', {on: true, hue: +this.value, sat: 254})">` : ''}
-      <div class="hint" style="margin-top:6px">${nx ? '🕒 next: ' + nx : ''}${nx && au ? ' · ' : ''}${au ? `⏱️ auto-off ${au} min` : ''}</div>
-      <button type="button" class="b-tog" style="margin-top:6px;padding:6px 12px" aria-expanded="${open}" onclick="hueToggleOpen('${sid}')">${open ? '▾' : '▸'} Schedules &amp; auto-off${sch.length ? ` (${sch.length})` : ''}</button>
-      ${open ? hueSchPanel(id, sch) : ''}
+      <div class="hint" style="margin-top:6px">${nx ? '🕒 ' + esc(nx) : ''}${nx && au ? ' · ' : ''}${au ? `⏱️ auto-off ${au} min` : ''}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px -70px 0 0">
+        <button type="button" class="b-tog" style="padding:6px 12px;font-size:.9rem" onclick="openSchedView('hue:${sid}')">🕒 Schedules</button>
+        <button type="button" class="b-tog" style="padding:6px 12px;font-size:.9rem" aria-expanded="${open}" onclick="hueToggleOpen('${sid}')">${open ? '▾' : '▸'} ⏱️ Auto-off</button></div>
+      ${open ? hueAutoPanel(id) : ''}
     </div>`; }).join('') + '</div>';
 }
-/* ---- Hue: order (drag), schedules on the Bridge, auto-off (9 Dec 2026) ---- */
-const hueOpen = new Set();
-let hueSch = null;   // the Bridge's schedules {id: schedule}
-const HUE_DAYS = [['Mon', 64], ['Tue', 32], ['Wed', 16], ['Thu', 8], ['Fri', 4], ['Sat', 2], ['Sun', 1]];
+/* ---- Hue: order (drag), auto-off (9 Dec 2026) ---- */
+const hueOpen = new Set(), hueSF = {};
 function hueOrdered(){
   const ids = hueLights ? Object.keys(hueLights) : [];
   let o = []; try { o = JSON.parse(localStorage.getItem('tas_hue_order') || '[]'); } catch(e){}
   return ids.slice().sort((a, b) => { const i = o.indexOf(a), j = o.indexOf(b); return (i < 0 ? 999 : i) - (j < 0 ? 999 : j) || (+a - +b); });
 }
-function hueToggleOpen(id){ if (hueOpen.has(id)) hueOpen.delete(id); else { hueOpen.add(id); hueSchLoad().then(hueCardsUpdate); } hueCardsUpdate(true); }
-async function hueSchLoad(){
-  try { const r = await appCall('get', [hueUrl(`/${HUE.key}/schedules`)], 9000); hueSch = hueErr(r) ? {} : (r || {}); } catch(e){ if (!hueSch) hueSch = {}; }
+function hueToggleOpen(id){ if (hueOpen.has(id)) hueOpen.delete(id); else hueOpen.add(id); hueCardsUpdate(true); }
+function hueAutoPanel(id){
+  const au = hueAutoMin(id), opts = [...new Set([0, 5, 10, 15, 30, 60, 120, 240, au])].sort((x, y) => x - y);
+  return `<div class="detrow" style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px"><span>⏱️ Auto-off <span style="opacity:.7">(after the app switches it on)</span></span>
+    <select class="sel" style="width:auto" onchange="hueAutoSet('${esc(id)}', +this.value)">${opts.map(n =>
+      `<option value="${n}"${n === au ? ' selected' : ''}>${n ? (n < 60 || n % 60 ? n + ' min' : n / 60 + ' h') : 'Off'}</option>`).join('')}</select></div>`;
 }
-function hueSchOf(lid){   // weekly schedules for this lamp: localtime "W<days>/T<hh:mm:ss>"
-  return Object.entries(hueSch || {}).map(([k, v]) => { const m = /^W(\d+)\/T(\d\d):(\d\d)/.exec((v && v.localtime) || ''), c = (v && v.command) || {};
-    if (!m || !new RegExp(`/lights/${lid}/state$`).test(c.address || '')) return null;
-    return {sid: k, days: +m[1], h: +m[2], m: +m[3], on: !!(c.body && c.body.on), en: v.status !== 'disabled'}; }).filter(Boolean)
-    .sort((a, b) => a.h * 60 + a.m - b.h * 60 - b.m);
+/* ---- Hue on the normal Schedules screen (same as Tasmota and Shelly), key "hue:<lamp id>" (9 Dec 2026) ----
+   Clock time = a Bridge schedule (localtime W<days>/T<time>). Sunrise/sunset = a Bridge rule on its Daylight sensor:
+   "+ offset" = a ddx delay in the rule; "− offset" = the sensor's sunriseoffset/sunsetoffset (shared, −120…120 min, only ever lowered).
+   The slot is kept in the object's name: "SC <lamp> t<n> E|M|T|D|A" (max 32 characters). It all runs on the Bridge, also with the phone off. */
+function hueKey(ip){ const m = /^hue:(\d+)$/.exec(String(ip || '')); return m ? m[1] : null; }
+function hueCmdUrl(l, cmd){
+  const t = String(cmd).trim(), S = a => 'huesched:' + encodeURIComponent(JSON.stringify({l, a}));
+  let m;
+  if ((m = t.match(/^Power1?(?:\s+(on|off|toggle|1|0|2))?$/i))) return S({pw: ({'1': 'on', '0': 'off', '2': 'toggle'})[m[1]] || (m[1] || '').toLowerCase()});
+  if (/^Timers$/i.test(t)) return S({list: 1});
+  if ((m = t.match(/^Timers\s+(0|1|on|off)$/i))) return S({all: /^(1|on)$/i.test(m[1])});
+  if ((m = t.match(/^Timer(\d{1,2})\s+(\{.*\})$/i))) return S({n: +m[1], t: JSON.parse(m[2])});
+  if (/^(Status\s+7|Time)$/i.test(t)) return S({tim: 1});
+  if ((m = t.match(/^(Latitude|Longitude)\s+(-?[\d.]+)$/i))) return S({loc: {[m[1].toLowerCase() === 'latitude' ? 'lat' : 'lon']: +m[2]}});
+  if (/^(TimeStd|TimeDst|Timezone)\b/i.test(t)) return S({tz: 1});
+  return 'huex:' + t;
 }
-const hueDaysTxt = d => d === 127 ? 'every day' : d === 124 ? 'Mon–Fri' : d === 3 ? 'Sat–Sun' : HUE_DAYS.filter(([, b]) => d & b).map(([n]) => n).join(' ');
-const hueHM = x => String(x.h).padStart(2, '0') + ':' + String(x.m).padStart(2, '0');
-function hueNext(sch){   // the next switching moment, as text
-  const now = new Date(); let best = null;
-  sch.filter(x => x.en).forEach(x => { for (let dd = 0; dd < 8; dd++){ const t = new Date(now); t.setDate(now.getDate() + dd); t.setHours(x.h, x.m, 0, 0);
-    const bit = HUE_DAYS[(t.getDay() + 6) % 7][1]; if (t > now && (x.days & bit)){ if (!best || t < best.t) best = {t, x}; break; } } });
-  if (!best) return '';
-  const day = best.t.toDateString() === now.toDateString() ? '' : best.t.toDateString() === new Date(now.getTime() + 864e5).toDateString() ? 'tomorrow ' : HUE_DAYS[(best.t.getDay() + 6) % 7][0] + ' ';
-  return (best.x.on ? 'on ' : 'off ') + day + hueHM(best.x);
+const hueG = p => appCall('get', [hueUrl(`/${HUE.key}${p}`)], 9000).then(r => { const e = hueErr(r); if (e) throw new Error(e); return r || {}; });
+const hueW = (how, p, b) => appCall('post', [(how === 'PUT' ? 'put:' : how === 'DELETE' ? 'del:' : '') + hueUrl(`/${HUE.key}${p}`), how === 'DELETE' ? '' : JSON.stringify(b)], 9000)
+  .then(r => { const e = hueErr(r); if (e) throw new Error('Bridge says: ' + e); return r; });
+let hueObjC = null;   // schedules, rules, Daylight sensor and clock of the Bridge; one read shared by all cards (4 s)
+function hueObjs(fresh){
+  if (!fresh && hueObjC && Date.now() - hueObjC.at < 4000) return hueObjC.p;
+  const p = Promise.all([hueG('/schedules'), hueG('/rules'), hueG('/sensors'), hueG('/config')]).then(([s, r, sen, cfg]) => {
+    const dl = Object.keys(sen).find(k => sen[k] && sen[k].type === 'Daylight') || '1';
+    return {s, r, dl, sun: Object.assign({}, (sen[dl] || {}).config), cfg};
+  });
+  hueObjC = {at: Date.now(), p}; p.catch(() => { if (hueObjC && hueObjC.p === p) hueObjC = null; });
+  return p;
 }
-function hueSchPanel(id, sch){
-  const sid = esc(id), au = hueAutoMin(id);
-  const rows = sch.map(x => `<div style="display:flex;align-items:center;gap:8px;margin:4px 0">
-      <span style="flex:1">${x.on ? '🟢 On' : '⚫ Off'} <b>${hueHM(x)}</b> · ${hueDaysTxt(x.days)}${x.en ? '' : ' (paused)'}</span>
-      <button type="button" class="b-tog" style="padding:2px 10px" aria-label="Delete this schedule" onclick="hueSchDel('${esc(x.sid)}')">×</button></div>`).join('');
-  return `<div style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px">
-    <div class="hint" style="margin-bottom:6px">Stored on the Bridge: they also run with the phone off.</div>
-    ${rows || '<div class="hint">No schedules yet.</div>'}
-    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px">
-      <select class="sel" id="hueSA${sid}" style="width:auto"><option value="1">On</option><option value="0">Off</option></select>
-      <span>at</span><input type="time" id="hueST${sid}" value="07:00" style="width:auto">
-    </div>
-    <div class="hue-days" id="hueSD${sid}" style="display:flex;flex-wrap:wrap;gap:4px;margin:6px 0">${HUE_DAYS.map(([n, b]) =>
-      `<button type="button" class="b-tog on" data-b="${b}" aria-pressed="true" style="padding:4px 8px;font-size:.85rem" onclick="this.classList.toggle('on');this.setAttribute('aria-pressed',this.classList.contains('on'))">${n}</button>`).join('')}</div>
-    <button type="button" class="b-on" onclick="hueSchAdd('${sid}')">+ Add schedule</button>
-    <div class="detrow" style="margin-top:10px"><span>⏱️ Auto-off <span style="opacity:.7">(after the app switches it on)</span></span>
-      <select class="sel" style="width:auto" onchange="hueAutoSet('${sid}', +this.value)">${[0, 5, 10, 15, 30, 60, 120, 240].map(n =>
-        `<option value="${n}"${n === au ? ' selected' : ''}>${n ? (n < 60 ? n + ' min' : n / 60 + ' h') : 'Off'}</option>`).join('')}</select></div>
-  </div>`;
+const HUE_RE = /^SC (\d+) t(\d{1,2}) ([01])\|([012])\|([+-]?\d\d:\d\d)\|([01]{7})\|([01])$/;
+function hueMine(O, l){   // our schedules and rules (all lamps, or lamp l)
+  const out = [];
+  for (const [kind, set] of [['s', O.s], ['r', O.r]]) for (const [id, o] of Object.entries(set || {})){
+    const m = HUE_RE.exec((o && o.name) || ''); if (!m || (l != null && m[1] !== String(l))) continue;
+    out.push({kind, id, o, l: m[1], n: +m[2], v: {E: +m[3], M: +m[4], T: m[5], D: m[6], A: +m[7]}, on: o.status === 'enabled'});
+  }
+  return out;
 }
-async function hueTz(){   // schedules use the Bridge's clock: give it this phone's time zone when it has none
-  try { const c = await appCall('get', [hueUrl(`/${HUE.key}/config`)], 9000);
-    if (!c.timezone || c.timezone === 'none'){ const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      if (tz) await appCall('post', ['put:' + hueUrl(`/${HUE.key}/config`), JSON.stringify({timezone: tz})], 9000); } } catch(e){}
+const hueMask = D => [...D].reduce((x, c, i) => c === '1' ? x + (i ? 1 << (7 - i) : 1) : x, 0);   // Days "SMTWTFS" → Hue bits Mon=64 … Sun=1
+const hueOff = T => { const m = /^([+-]?)(\d\d):(\d\d)$/.exec(T) || []; const v = (+m[2] || 0) * 60 + (+m[3] || 0); return m[1] === '-' ? -v : v; };
+const huePT = n => 'PT' + [Math.floor(n / 60), n % 60, 0].map(x => String(x).padStart(2, '0')).join(':');
+const hueLL = (lat, lon) => ({lat: Math.abs(lat).toFixed(4) + (lat < 0 ? 'S' : 'N'), long: Math.abs(lon).toFixed(4) + (lon < 0 ? 'W' : 'E')});
+const huePath = x => `/${x.kind === 's' ? 'schedules' : 'rules'}/${x.id}`;
+function hueBody(l, n, v, live, O){
+  const name = `SC ${l} t${n} ${v.E}|${v.M}|${v.T}|${v.D}|${v.A}`, mask = hueMask(v.D), status = live ? 'enabled' : 'disabled';
+  const act = {address: `/lights/${l}/state`, method: 'PUT', body: {on: !!v.A}};
+  if (!v.M) return {name, description: 'Scan & Control', command: Object.assign({}, act, {address: `/api/${HUE.key}${act.address}`}),
+    localtime: `W${mask || 127}/T${v.T}:00`, status};
+  const rise = v.M === 1, so = +(rise ? O.sun.sunriseoffset : O.sun.sunsetoffset) || 0, dly = Math.max(0, hueOff(v.T) - so), a = `/sensors/${O.dl}/state/daylight`;
+  const c = [{address: a, operator: 'eq', value: rise ? 'true' : 'false'}, dly ? {address: a, operator: 'ddx', value: huePT(dly)} : {address: a, operator: 'dx'}];
+  if (mask && mask !== 127) c.push({address: '/config/localtime', operator: 'in', value: `W${mask}/T00:00:00/T23:59:59`});
+  return {name, conditions: c, actions: [act], status};
 }
-async function hueSchAdd(id){
-  const t = (document.getElementById('hueST' + id) || {}).value || '', on = (document.getElementById('hueSA' + id) || {}).value === '1';
-  let days = 0; document.querySelectorAll(`#hueSD${CSS.escape(id)} button.on`).forEach(b => days |= +b.dataset.b);
-  if (!/^\d\d:\d\d$/.test(t) || !days){ hueMsg = 'Choose a time and at least one day.'; return hueRender(true); }
-  await hueTz();
-  const L = hueLights[id] || {}, name = `SC ${on ? 'on' : 'off'} ${t} ${L.name || id}`.slice(0, 32);
-  try {
-    const r = await appCall('post', [hueUrl(`/${HUE.key}/schedules`), JSON.stringify({name, description: 'Scan & Control',
-      command: {address: `/api/${HUE.key}/lights/${id}/state`, method: 'PUT', body: {on}}, localtime: `W${days}/T${t}:00`, status: 'enabled'})], 9000);
-    if (hueErr(r)){ hueMsg = 'Bridge says: ' + esc(hueErr(r)); hueRender(true); }
-  } catch(e){ hueMsg = 'The Bridge is not answering.'; hueRender(true); }
-  await hueSchLoad(); hueCardsUpdate(true);
+async function hueTz(O){   // schedules use the Bridge's clock: give it this phone's time zone when it has none
+  if (O.cfg.timezone && O.cfg.timezone !== 'none') return;
+  const tz = phoneTz(); if (tz){ await hueW('PUT', '/config', {timezone: tz}); O.cfg.timezone = tz; }
 }
-async function hueSchDel(sid){
-  try { await appCall('post', ['del:' + hueUrl(`/${HUE.key}/schedules/${sid}`), ''], 9000); } catch(e){}
-  await hueSchLoad(); hueCardsUpdate(true);
+let hueLocTried = 0;
+async function hueLocate(){   // phone location → this phone (sun times on screen) and the Bridge (Daylight sensor)
+  if (HUE.lat != null && HUE.lon != null) return hueLL(HUE.lat, HUE.lon);
+  if (!(APP && window.Tasmota.location) || Date.now() - hueLocTried < 60000) return null;
+  hueLocTried = Date.now();
+  try { const p = await appCall('location', [], 25000); HUE.lat = +(+p.lat).toFixed(4); HUE.lon = +(+p.lon).toFixed(4); hueSave(); return hueLL(HUE.lat, HUE.lon); }
+  catch(e){ return null; }
+}
+let hueFixing = null;
+function hueFix(O){ return hueFixing || (hueFixing = hueFix2(O).finally(() => { hueFixing = null; })); }
+async function hueFix2(O){   // after saving (and quietly when reading): Daylight offsets, location and rule delays correct
+  const sun = hueMine(O).filter(x => x.kind === 'r'); if (!sun.length) return;
+  const cfg = {};
+  for (const [M, k] of [[1, 'sunriseoffset'], [2, 'sunsetoffset']]){
+    const offs = sun.filter(x => x.v.M === M && x.v.E).map(x => hueOff(x.v.T)), cur = +O.sun[k] || 0;
+    if (offs.length && Math.min(...offs) < cur) cfg[k] = Math.max(-120, Math.min(...offs));
+  }
+  if (sun.some(x => x.v.E) && (O.sun.configured === false || HUE.lat == null)) Object.assign(cfg, await hueLocate() || {});
+  if (Object.keys(cfg).length){ await hueW('PUT', `/sensors/${O.dl}/config`, cfg); Object.assign(O.sun, cfg, cfg.lat ? {configured: true} : {}); }
+  const sig = c => (c || []).map(x => x.address + ' ' + x.operator + ' ' + (x.value == null ? '' : x.value)).join(';');
+  for (const x of sun){ const b = hueBody(x.l, x.n, x.v, x.on, O);
+    if (sig(b.conditions) !== sig(x.o.conditions)) await hueW('PUT', huePath(x), {conditions: b.conditions, actions: b.actions}); }
+  hueObjC = null;
+}
+async function hueSched({l, a}){
+  if (!HUE.ip || !HUE.key) throw new Error('Hue Bridge not paired');
+  const tas = (v, n) => v ? {Enable: v.E, Mode: v.M, Time: v.T, Window: 0, Days: v.D, Repeat: 1, Output: 1, Action: v.A}
+    : {Enable: 0, Mode: 0, Time: '00:00', Window: 0, Days: '0000000', Repeat: 1, Output: 1, Action: n % 2 ? 1 : 0};
+  if (a.pw != null){
+    if (a.pw){ const L = (hueLights || {})[l], on = a.pw === 'toggle' ? !(L && L.state && L.state.on) : a.pw === 'on'; hueSet(l, {on}, true); return {POWER: on ? 'ON' : 'OFF'}; }
+    const r = await hueG(`/lights/${l}`); return {POWER: r.state && r.state.on ? 'ON' : 'OFF'};
+  }
+  if (a.list){
+    const O = await hueObjs(), mine = hueMine(O, l), out = {};
+    for (let n = 1; n <= 16; n++){ const x = mine.find(y => y.n === n); out['Timer' + n] = tas(x && x.v, n); }
+    const used = mine.filter(x => x.v.E && /1/.test(x.v.D));
+    out.Timers = used.length && !used.some(x => x.on) ? 'OFF' : 'ON';
+    hueFix(O).catch(() => {});
+    return out;
+  }
+  if (a.n){
+    const n = a.n, t = a.t || {}, M = [1, 2].includes(+t.Mode) ? +t.Mode : 0;
+    let T = String(t.Time || '00:00').trim(); if (!/^[+-]?\d{1,2}:\d\d$/.test(T)) T = '00:00';
+    T = T.replace(/^([+-]?)(\d):/, '$10$2:'); if (!M || T === '-00:00') T = T.replace(/^[+-]/, '');
+    const v = {E: +t.Enable ? 1 : 0, M, T, D: [...String(t.Days || '').padEnd(7, '0')].slice(0, 7).map(c => c !== '0' && c !== '-' ? '1' : '0').join(''), A: +t.Action === 0 ? 0 : 1};
+    const O = await hueObjs(true), old = hueMine(O, l).filter(x => x.n === n);
+    if (!old.length && !v.E) return {['Timer' + n]: tas(v, n)};   // never used: keep the Bridge clean
+    const live = !!(v.E && /1/.test(v.D)), kind = M ? 'r' : 's', keep = old.find(x => x.kind === kind);
+    for (const x of old) if (x !== keep) await hueW('DELETE', huePath(x));
+    if (keep && keep.on === live && ['E', 'M', 'T', 'D', 'A'].every(k => String(keep.v[k]) === String(v[k]))) return {['Timer' + n]: tas(v, n)};
+    if (live) await hueTz(O);
+    const b = hueBody(l, n, v, live, O);
+    if (keep) await hueW('PUT', huePath(keep), kind === 's' ? {name: b.name, command: b.command, localtime: b.localtime, status: b.status}
+                                                    : {name: b.name, conditions: b.conditions, actions: b.actions, status: b.status});
+    else await hueW('POST', kind === 's' ? '/schedules' : '/rules', b);
+    hueObjC = null;
+    return {['Timer' + n]: tas(v, n)};
+  }
+  if (a.all != null){
+    const O = await hueObjs(true);
+    for (const x of hueMine(O, l)){ const live = !!(a.all && x.v.E && /1/.test(x.v.D)); if (x.on !== live) await hueW('PUT', huePath(x), {status: live ? 'enabled' : 'disabled'}); }
+    hueObjC = null;
+    if (a.all) await hueFix(await hueObjs(true));
+    return {Timers: a.all ? 'ON' : 'OFF'};
+  }
+  if (a.loc){
+    Object.assign(HUE, a.loc); hueSave();
+    if (HUE.lat != null && HUE.lon != null){ const O = await hueObjs(); await hueW('PUT', `/sensors/${O.dl}/config`, hueLL(HUE.lat, HUE.lon)); hueObjC = null; }
+    return a.loc.lat != null ? {Latitude: a.loc.lat} : {Longitude: a.loc.lon};
+  }
+  if (a.tz){ await hueTz(await hueObjs()); return {Timezone: phoneTz()}; }
+  if (a.tim){
+    const O = await hueObjs(), lt = O.cfg.localtime;
+    if (!lt || lt === 'none') return {StatusTIM: {}};
+    const tz = O.cfg.timezone && O.cfg.timezone !== 'none' ? O.cfg.timezone : phoneTz() || 'UTC', tim = {UTC: O.cfg.UTC, Local: lt, Timezone: tz};
+    if (HUE.lat != null && HUE.lon != null){
+      const sun = sunRiseSet(lt.slice(0, 10), +HUE.lat, +HUE.lon), fmt = ms => new Intl.DateTimeFormat('sv-SE', {timeZone: tz, hourCycle: 'h23', hour: '2-digit', minute: '2-digit'}).format(new Date(ms));
+      if (sun){ tim.Sunrise = fmt(sun[0]); tim.Sunset = fmt(sun[1]); }
+    }
+    return {StatusTIM: tim};
+  }
+  throw new Error('not supported on Hue');
 }
 // Auto-off: when the app switches a lamp on, a one-time timer on the Bridge switches it off again (also with the phone off)
 const hueAutoAll = () => { try { return JSON.parse(localStorage.getItem('tas_hue_auto') || '{}'); } catch(e){ return {}; } };
@@ -6854,7 +6945,7 @@ function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&l
 function pickDev(ip, fn, noScroll){
   clearReachMsg();   // melding hoorde bij het vorige apparaat
   ipEl.value = ip;
-  try { localStorage.setItem('tas_ip', ip); localStorage.setItem('tas_name', fn); } catch(e){}
+  if (!hueKey(ip)) try { localStorage.setItem('tas_ip', ip); localStorage.setItem('tas_name', fn); } catch(e){}
   setTitle(fn);
   renderDevs();
   const p = refresh().then(syncTime);
@@ -6865,7 +6956,8 @@ function pickDev(ip, fn, noScroll){
 // Het apparaat wordt tijdelijk het actieve; bij sluiten keert het vorige terug.
 let schedPrev = null;
 function openSchedView(ip){
-  const d = loadDevs().find(x => x.ip === ip) || (ip === ipEl.value.trim() ? {ip, friendly: document.querySelector('h1').textContent} : null);
+  const hl = hueKey(ip), d = hl ? (hueLights && hueLights[hl] ? {ip, friendly: hueLights[hl].name || 'Lamp ' + hl} : null)
+    : loadDevs().find(x => x.ip === ip) || (ip === ipEl.value.trim() ? {ip, friendly: document.querySelector('h1').textContent} : null);
   if (!d) return;
   const name = d.friendly || d.name || ip, cur = ipEl.value.trim();
   schedPrev = cur !== ip ? {ip: cur, name: document.querySelector('h1').textContent} : null;
@@ -6890,22 +6982,25 @@ function openSchedView(ip){
 let copyIp = null;
 function fillCopyFrom(ip){
   copyIp = ip;
-  const n = loadDevs().filter(d => d.ip !== ip).length;
+  const n = loadDevs().filter(d => d.ip !== ip).length + hueCopyDevs().length;
   document.getElementById('copyFrom').value = '';
   document.getElementById('copyPickTxt').textContent = '— choose a switch —';
   document.getElementById('copyMsg').textContent = n ? '' : 'No other switches saved yet.';
   document.getElementById('copyBtn').disabled = !n;
   document.getElementById('copyPick').disabled = !n;
 }
+// Hue lamps (other than the one being edited) as sources for "Copy schedules from"
+function hueCopyDevs(){ return HUE.key && hueLights ? hueOrdered().map(id => ({ip: 'hue:' + id, friendly: hueLights[id].name || 'Lamp ' + id, hue: 1})).filter(d => d.ip !== copyIp) : []; }
 function openPicker(){
-  const groups = loadGroups(), devs = loadDevs().filter(d => d.ip !== copyIp), cur = document.getElementById('copyFrom').value;
-  const item = d => `<button type="button" class="pick-item${d.ip === cur ? ' sel' : ''}" data-ip="${d.ip}">
-      <span class="pi-name">${esc(d.friendly || d.name || d.ip)}</span><span class="pi-ip">${d.ip}</span></button>`;
+  const groups = loadGroups(), hd = hueCopyDevs(), devs = loadDevs().filter(d => d.ip !== copyIp).concat(hd), cur = document.getElementById('copyFrom').value;
+  const item = d => `<button type="button" class="pick-item${d.ip === cur ? ' sel' : ''}" data-ip="${esc(d.ip)}">
+      <span class="pi-name">${esc(d.friendly || d.name || d.ip)}</span><span class="pi-ip">${d.hue ? 'Philips Hue' : d.ip}</span></button>`;
   let html = '';
   groups.forEach(g => { const m = devs.filter(d => d.group === g.id);
     if (m.length) html += `<div class="pick-grp"${g.color ? ` style="color:${g.color}"` : ''}>${esc(g.name)}</div>${m.map(item).join('')}`; });
-  const loose = devs.filter(d => !d.group || !groups.some(g => g.id === d.group));
+  const loose = devs.filter(d => !d.hue && (!d.group || !groups.some(g => g.id === d.group)));
   if (loose.length) html += (groups.length ? '<div class="pick-grp">Not in a group</div>' : '') + loose.map(item).join('');
+  if (hd.length) html += '<div class="pick-grp">Philips Hue</div>' + hd.map(item).join('');
   const box = document.getElementById('pickBox'), list = document.getElementById('pickList');
   list.innerHTML = html;
   list.onclick = e => {
@@ -6923,7 +7018,7 @@ async function copySchedules(){
   const src = document.getElementById('copyFrom').value, m = document.getElementById('copyMsg'), btn = document.getElementById('copyBtn');
   const say = (t, c='') => { m.textContent = t; m.style.color = c; };
   if (!src){ say('Choose a switch first.', 'var(--err)'); return; }
-  const d = loadDevs().find(x => x.ip === src), name = d ? (d.friendly || d.name || src) : src;
+  const d = loadDevs().concat(hueCopyDevs()).find(x => x.ip === src), name = d ? (d.friendly || d.name || src) : src;
   btn.disabled = true; say('Reading schedules from ' + name + '…');
   try {
     const r = await appGet(urlFor(src, 'Timers'));
@@ -6937,7 +7032,7 @@ function closeSchedView(){
   const v = document.getElementById('schedView'); if (v.hidden) return;
   document.getElementById('schedHome').after(document.getElementById('schedSection'));
   v.hidden = true; document.body.classList.remove('noscroll');
-  if (schedPrev){ const p = schedPrev; schedPrev = null; pickDev(p.ip, p.name, true); }
+  if (schedPrev){ const p = schedPrev; schedPrev = null; if (p.ip) pickDev(p.ip, p.name, true); else { ipEl.value = ''; setTitle(p.name); renderDevs(); } }
   else loadTimers().catch(() => {});   // niet-opgeslagen wijzigingen weggooien: opnieuw uit de schakelaar lezen
   if (schedFromTh){ schedFromTh = 0; openThermo(); }   // opened from the Heating screen: back to it
 }
@@ -6949,13 +7044,16 @@ function showSchedFor(){
   const name = document.querySelector('h1').textContent;
   const ip = ipEl.value.trim();
   // IP is een link naar de Timers-pagina van Tasmota (http://ip/tm); bij een Shelly naar zijn eigen webpagina
-  el.innerHTML = `Schedules for <b>${esc(name)}</b><a class="ip iplink" href="http://${esc(hostOf(ip))}/${shellyOf(ip) ? '' : 'tm'}" target="_blank" rel="noopener"
+  const hl = hueKey(ip);
+  el.innerHTML = hl ? `Schedules for <b>${esc(name)}</b><span class="ip">Philips Hue · Bridge ${esc(HUE.ip || '')}</span>` : `Schedules for <b>${esc(name)}</b><a class="ip iplink" href="http://${esc(hostOf(ip))}/${shellyOf(ip) ? '' : 'tm'}" target="_blank" rel="noopener"
     onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">${esc(hostOf(ip))}${relayOf(ip) > 1 ? ' · relay ' + relayOf(ip) : ''}</a>`;
   const btn = document.getElementById('saveSchedBtn');
   if (btn) btn.innerHTML = `Save schedules to <span class="nm">${esc(name)}</span>`;
   showPulseNote(ip);
-  if (APP && ip) fetchPulse(ip).then(() => showPulseNote(ip));
+  if (APP && ip && !hl) fetchPulse(ip).then(() => showPulseNote(ip));
   setupRelaySelects(ip);
+  const note = document.getElementById('schedRelayNote');
+  if (hl && note){ note.hidden = false; note.textContent = 'Stored on the Philips Hue Bridge: they also run with the phone off. Sunrise and sunset use the Bridge\'s daylight sensor (location from this phone).'; }
 }
 // Apparaat met meer relais: per schema kiezen welk relais het schakelt (de 16 timers zijn gedeeld)
 function setupRelaySelects(key){
@@ -7216,7 +7314,11 @@ async function doSaveTimers(){
     await send('Timers 1');
     msg('Schedules saved to ' + document.querySelector('h1').textContent + '.', 'ok');
     // alle relais van dit apparaat opnieuw lezen: een schema kan van relais gewisseld zijn
-    if (APP){ const h = hostOf(ipEl.value.trim());
+    const hk = ipEl.value.trim();
+    if (APP && hueKey(hk)){ fetchSched(hk).then(() => hueCardsUpdate(true)); syncTime();
+      const sun = SCHEDS.some(n => document.getElementById('en' + n).checked && (+document.getElementById('on' + n + '_m').value || +document.getElementById('off' + n + '_m').value));
+      if (sun && HUE.lat == null) msg('Saved. ⚠ Sunrise/sunset needs a location: allow Location for this app, then tap Save again.', 'err'); }
+    else if (APP){ const h = hostOf(hk);
       Promise.all(loadDevs().filter(d => hostOf(d.ip) === h).map(d => fetchSched(d.ip))).then(renderDevs); }
   } catch(e){ msg('Save failed: switch not reachable.', 'err'); }
 }

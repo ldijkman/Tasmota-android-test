@@ -401,13 +401,24 @@
     return out.join('\n');
   }
   // a pretend Philips Hue Bridge (local API v1) at .50: /api/config, pairing, lights
-  try { if (!localStorage.getItem('tas_demo_hue')) { localStorage.setItem('tas_hue', JSON.stringify({ip: SUBNET + '50', key: 'demo-key'})); localStorage.setItem('tas_demo_hue', '1'); } } catch (e) {}   // the demo starts paired, so the Hue cards show
+  try { if (!localStorage.getItem('tas_demo_hue')) { localStorage.setItem('tas_hue', JSON.stringify({ip: SUBNET + '50', key: 'demo-key', lat: 52.37, lon: 4.89})); localStorage.setItem('tas_demo_hue', '1'); }
+    const h = JSON.parse(localStorage.getItem('tas_hue') || '{}'); if (h.key === 'demo-key' && h.lat == null) localStorage.setItem('tas_hue', JSON.stringify(Object.assign(h, {lat: 52.37, lon: 4.89})));
+  } catch (e) {}   // the demo starts paired (with a location for sunrise/sunset), so the Hue cards show
   const HUEIP = SUBNET + '50', hueL = {
     '1': {name: 'Sofa lamp', type: 'Extended color light', productname: 'Hue color lamp', state: {on: true, bri: 180, hue: 8000, sat: 200, reachable: true}},
     '2': {name: 'Hallway', type: 'Dimmable light', productname: 'Hue white lamp', state: {on: false, bri: 120, reachable: true}},
     '3': {name: 'TV light strip', type: 'Extended color light', productname: 'Hue lightstrip plus', state: {on: true, bri: 90, hue: 46000, sat: 254, reachable: true}}};
-  let hueScan = 0, hueSchN = 1; const hueCfg = {name: 'Hue Bridge (demo)', timezone: 'Europe/Amsterdam'};
-  const hueS = {'1': {name: 'SC on 07:00 Sofa lamp', description: 'Scan & Control', command: {address: '/api/demo-key/lights/1/state', method: 'PUT', body: {on: true}}, localtime: 'W124/T07:00:00', status: 'enabled'}};
+  let hueScan = 0, hueSchN = 1, hueRuleN = 2; const hueCfg = {name: 'Hue Bridge (demo)', timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Amsterdam'};
+  // schedules and rules in the app's own format (name "SC <lamp> t<n> E|M|T|D|A"): Sofa on 07:00 Mon–Fri, off at sunrise +00:30; TV strip on at sunset −00:15, off 23:30
+  const hueS = {'1': {name: 'SC 1 t1 1|0|07:00|0111110|1', description: 'Scan & Control', command: {address: '/api/demo-key/lights/1/state', method: 'PUT', body: {on: true}}, localtime: 'W124/T07:00:00', status: 'enabled'},
+    '2': {name: 'SC 3 t2 1|0|23:30|1111111|0', description: 'Scan & Control', command: {address: '/api/demo-key/lights/3/state', method: 'PUT', body: {on: false}}, localtime: 'W127/T23:30:00', status: 'enabled'}};
+  hueSchN = 2;
+  const DL = '/sensors/1/state/daylight', hueR = {
+    '1': {name: 'SC 1 t2 1|1|00:30|0111110|0', status: 'enabled', conditions: [{address: DL, operator: 'eq', value: 'true'}, {address: DL, operator: 'dx'}, {address: '/config/localtime', operator: 'in', value: 'W124/T00:00:00/T23:59:59'}], actions: [{address: '/lights/1/state', method: 'PUT', body: {on: false}}]},
+    '2': {name: 'SC 3 t1 1|2|-00:15|1111111|1', status: 'enabled', conditions: [{address: DL, operator: 'eq', value: 'false'}, {address: DL, operator: 'ddx', value: 'PT00:15:00'}], actions: [{address: '/lights/3/state', method: 'PUT', body: {on: true}}]}};
+  const hueSen = {'1': {name: 'Daylight', type: 'Daylight', modelid: 'PHDL00', manufacturername: 'Signify Netherlands B.V.', state: {daylight: true, lastupdated: 'none'}, config: {on: true, configured: true, sunriseoffset: 30, sunsetoffset: -30}}};
+  const hueNow = () => { const d = new Date(); return {localtime: new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19), UTC: d.toISOString().slice(0, 19)}; };
+  const hueOk = (kind, id, b) => Object.keys(b).map(k => ({success: {[`/${kind}/${id}/${k}`]: b[k]}}));
   function hueApi(method, u, body) {
     const p = u.pathname.replace(/\/+$/, '');
     if (p === '/api/config') return {name: 'Hue Bridge (demo)', bridgeid: '001788FFFE000DEMO', modelid: 'BSB002', apiversion: '1.66.0'};
@@ -416,10 +427,20 @@
     if (p === '/api/demo-key/lights/new') { const done = hueScan && Date.now() - hueScan > 8000;
       if (done && !hueL['4']) hueL['4'] = {name: 'Hue smart plug 1', type: 'On/Off plug-in unit', productname: 'Hue smart plug', state: {on: false, reachable: true}};
       return done ? Object.assign({lastscan: new Date().toISOString().slice(0, 19)}, hueL['4'] ? {'4': {name: hueL['4'].name}} : {}) : {lastscan: hueScan ? 'active' : 'none'}; }
-    if (p === '/api/demo-key/config') { if (method === 'PUT') { Object.assign(hueCfg, JSON.parse(body || '{}')); return [{success: {'/config/timezone': hueCfg.timezone}}]; } return hueCfg; }
+    if (p === '/api/demo-key/config') { if (method === 'PUT') { Object.assign(hueCfg, JSON.parse(body || '{}')); return [{success: {'/config/timezone': hueCfg.timezone}}]; } return Object.assign({}, hueCfg, hueNow()); }
     if (p === '/api/demo-key/schedules') { if (method === 'POST') { const k = String(++hueSchN); hueS[k] = Object.assign({status: 'enabled'}, JSON.parse(body || '{}')); return [{success: {id: k}}]; } return hueS; }
-    let s = p.match(/^\/api\/demo-key\/schedules\/(\d+)$/); if (s) { if (method === 'DELETE') { delete hueS[s[1]]; return [{success: `/schedules/${s[1]} deleted`}]; } return hueS[s[1]] || [{error: {type: 3, description: 'resource not available'}}]; }
+    if (p === '/api/demo-key/rules') { if (method === 'POST') { const k = String(++hueRuleN); hueR[k] = Object.assign({status: 'enabled'}, JSON.parse(body || '{}')); return [{success: {id: k}}]; } return hueR; }
+    if (p === '/api/demo-key/sensors') return hueSen;
+    let s = p.match(/^\/api\/demo-key\/(schedules|rules)\/(\d+)$/);
+    if (s) { const set = s[1] === 'rules' ? hueR : hueS, o = set[s[2]];
+      if (!o) return [{error: {type: 3, description: 'resource not available'}}];
+      if (method === 'DELETE') { delete set[s[2]]; return [{success: `/${s[1]}/${s[2]} deleted`}]; }
+      if (method === 'PUT') { const b = JSON.parse(body || '{}'); Object.assign(o, b); return hueOk(s[1], s[2], b); }
+      return o; }
+    s = p.match(/^\/api\/demo-key\/sensors\/(\d+)\/config$/);
+    if (s && hueSen[s[1]] && method === 'PUT') { const b = JSON.parse(body || '{}'); Object.assign(hueSen[s[1]].config, b, b.lat ? {configured: true} : {}); delete hueSen[s[1]].config.lat; delete hueSen[s[1]].config.long; return hueOk('sensors/' + s[1], 'config', b); }
     let m = p.match(/^\/api\/demo-key\/lights$/); if (m) return hueL;
+    m = p.match(/^\/api\/demo-key\/lights\/(\d+)$/); if (m && hueL[m[1]] && method === 'GET') return hueL[m[1]];
     m = p.match(/^\/api\/demo-key\/lights\/(\d+)\/state$/);
     if (m && hueL[m[1]]) { const b = JSON.parse(body || '{}'); Object.assign(hueL[m[1]].state, b); return Object.keys(b).map(k => ({success: {[`/lights/${m[1]}/state/${k}`]: b[k]}})); }
     return [{error: {type: 1, description: 'unauthorized user'}}];
