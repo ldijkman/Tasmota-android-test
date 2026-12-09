@@ -6378,7 +6378,7 @@ function hueCards(){
     if ((!S || Date.now() - S.fetched > 5 * 60e3) && !hueSF[k]){ hueSF[k] = 1;
       fetchSched(k).finally(() => { delete hueSF[k]; if (!devSched[k]) devSched[k] = {timers: [], glob: true, t0: Date.now(), at: Date.now(), fetched: Date.now()}; hueCardsUpdate(); }); } });
   const ids = hueIn(''), grip = all.length > 1 || loadGroups().length > 0;
-  return `<div class="loose-lbl">Philips Hue</div>${HUE_WARN}<div class="zone hue-zone" id="hueZone" data-group="">` + ids.map(id => hueCard(id, grip)).join('')
+  return `<div class="loose-lbl">Philips Hue</div><div class="zone hue-zone" id="hueZone" data-group="">` + ids.map(id => hueCard(id, grip)).join('')
     + (ids.length ? '' : '<div class="hint" style="margin:6px 4px">All Hue lamps are in groups. Drag one here to take it out of its group.</div>') + '</div>';
 }
 const HUE_WARN = `<div class="hue-warn" role="note"><b>⚠️ Caution: use at your own risk</b>
