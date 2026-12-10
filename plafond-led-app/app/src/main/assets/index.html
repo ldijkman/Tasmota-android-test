@@ -6350,6 +6350,7 @@ function hueSet(id, st, now){
   const wait = now ? 0 : Math.max(0, 200 - (Date.now() - (hueSent[id] || 0)));
   if (!wait) hueSend(id); else if (!hueT[id]) hueT[id] = setTimeout(() => hueSend(id), wait);
   if (now){ hueRender(true); hueCardsUpdate(); }
+  if (id === hueLtId && document.getElementById('ltBig')) hueLtBig();   // light screen: the big lamp follows the sliders straight away
 }
 // white tone (colour temperature in mired: 153 = cool 6500 K … 500 = warm 2000 K); the slider runs warm → cool
 const hueCtR = L => { const c = ((L.capabilities || {}).control || {}).ct || {}; return [+c.min || 153, +c.max || 500]; };
