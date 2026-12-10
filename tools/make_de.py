@@ -480,6 +480,8 @@ T = [
     ('Since 8 Dec 2026: 2 Claude accounts × € 25 a month', 'Seit 8. Dez. 2026: 2 Claude-Konten × € 25 im Monat'),
     ('“Well done” · “Thanks, Lubèrth. 😊 Now really time to sleep” (8 December 2026)', '„Gut gemacht“ · „Danke, Lubèrth. 😊 Jetzt wirklich Zeit zu schlafen“ (8. Dezember 2026)'),
     ('🚂 Full steam ahead again!', '🚂 Wieder volle Kraft voraus!'),
+    ('🐘 Other apps: 150 MB. Ours: ', '🐘 Andere Apps: 150 MB. Unsere: '),
+    (', smaller than one cat photo 🐱 Diet works 💪', ', kleiner als ein Katzenfoto 🐱 Die Diät wirkt 💪'),
     ('“My mistake: I picked the wrong commit” 😅 Claude owns it and fixes it with 27.85 (8 December 2026)', '„Mein Fehler: Ich habe den falschen Commit genommen“ 😅 Claude gibt es zu und behebt es mit 27.85 (8. Dezember 2026)'),
     ('Ouch! Stop it! 😣', 'Autsch! Hör auf! 😣'),
     ('Ho ho ho! 🎅', 'Ho ho ho! 🎅'),

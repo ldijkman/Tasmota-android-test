@@ -806,6 +806,8 @@ T = [
     ('Since 8 Dec 2026: 2 Claude accounts × € 25 a month', 'От 8 дек. 2026: 2 акаунта в Claude × 25 € на месец'),
     ('“Well done” · “Thanks, Lubèrth. 😊 Now really time to sleep” (8 December 2026)', '„Браво“ · „Благодаря, Lubèrth. 😊 Сега наистина е време за сън“ (8 декември 2026)'),
     ('🚂 Full steam ahead again!', '🚂 Отново с пълна пара напред!'),
+    ('🐘 Other apps: 150 MB. Ours: ', '🐘 Другите приложения: 150 MB. Нашето: '),
+    (', smaller than one cat photo 🐱 Diet works 💪', ', по-малко от една снимка на котка 🐱 Диетата работи 💪'),
     ('“My mistake: I picked the wrong commit” 😅 Claude owns it and fixes it with 27.85 (8 December 2026)', '„Моя грешка: взех грешния commit“ 😅 Claude си признава и го поправя с 27.85 (8 декември 2026)'),
     ('Ouch! Stop it! 😣', 'Ох! Спри! 😣'),
     ('Ho ho ho! 🎅', 'Хо-хо-хо! 🎅'),
