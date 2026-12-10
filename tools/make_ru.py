@@ -826,6 +826,7 @@ T = [
     ('An unknown device on the network? Must be an elf! 🧝', 'Неизвестное устройство в сети? Наверное, эльф! 🧝'),
     ('My network scan never sends a password, ho ho ho! 🔒', 'Моё сканирование сети никогда не отправляет пароль, хо-хо-хо! 🔒'),
     ('“Hard to keep up with you reading and testing” 😄 Two videos, two app releases and PC 1.12 in one night (10 December 2026)', '«Трудно успевать за твоим чтением и тестированием» 😄 Два видео, два выпуска приложения и PC 1.12 за одну ночь (10 декабря 2026)'),
+    ('“Scan on PC OK now” · “Now go to work, Lubèrth!” 😄 Network scan in PC 1.12 tested on a real network (10 December 2026)', '«Сканирование на ПК теперь ок» · «А теперь на работу, Lubèrth!» 😄 Сканирование сети в PC 1.12 проверено в настоящей сети (10 декабря 2026)'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

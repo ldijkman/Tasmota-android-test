@@ -532,6 +532,7 @@ T = [
     ('An unknown device on the network? Must be an elf! 🧝', 'Ein unbekanntes Gerät im Netzwerk? Bestimmt ein Wichtel! 🧝'),
     ('My network scan never sends a password, ho ho ho! 🔒', 'Mein Netzwerkscan sendet nie ein Passwort, ho ho ho! 🔒'),
     ('“Hard to keep up with you reading and testing” 😄 Two videos, two app releases and PC 1.12 in one night (10 December 2026)', '„Schwer mitzuhalten bei deinem Lesen und Testen“ 😄 Zwei Videos, zwei App-Releases und PC 1.12 in einer Nacht (10. Dezember 2026)'),
+    ('“Scan on PC OK now” · “Now go to work, Lubèrth!” 😄 Network scan in PC 1.12 tested on a real network (10 December 2026)', '„Scan auf dem PC jetzt ok“ · „Jetzt ab zur Arbeit, Lubèrth!“ 😄 Netzwerkscan in PC 1.12 im echten Netzwerk getestet (10. Dezember 2026)'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

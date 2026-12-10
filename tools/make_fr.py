@@ -528,6 +528,7 @@ T = [
     ('An unknown device on the network? Must be an elf! 🧝', 'Un appareil inconnu sur le réseau\xa0? Sûrement un lutin\xa0! 🧝'),
     ('My network scan never sends a password, ho ho ho! 🔒', 'Mon scan réseau n’envoie jamais de mot de passe, ho ho ho\xa0! 🔒'),
     ('“Hard to keep up with you reading and testing” 😄 Two videos, two app releases and PC 1.12 in one night (10 December 2026)', '«\xa0Difficile de suivre tes lectures et tes tests\xa0» 😄 Deux vidéos, deux versions de l’app et PC 1.12 en une nuit (10 décembre 2026)'),
+    ('“Scan on PC OK now” · “Now go to work, Lubèrth!” 😄 Network scan in PC 1.12 tested on a real network (10 December 2026)', '«\xa0Scan sur PC OK maintenant\xa0» · «\xa0Maintenant, au travail, Lubèrth\xa0!\xa0» 😄 Scan réseau de PC 1.12 testé sur un vrai réseau (10 décembre 2026)'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
