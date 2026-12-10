@@ -532,6 +532,7 @@ T = [
     ('>🧩 OpenBeken on Action (LSC) devices</a></li>', '>🧩 OpenBeken sur les appareils Action (LSC)</a></li>'),
     ('🔗 Linked cards get a mode: Same, ⇄ Opposite or ☝️ One on (one on switches the others off).', '🔗 Les cartes liées ont un mode\xa0: Pareil, ⇄ Inverse ou ☝️ Une seule allumée (en allumer une éteint les autres).'),
     ('⬇️ Old PC: Windows 7 / 32-bit exe', '⬇️ Vieux PC : exe Windows 7 / 32 bits'),
+    ('🪟 New: PC version for Windows 7 32-bit · ', '🪟 Nouveau : version PC pour Windows 7 32 bits · '),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

@@ -696,6 +696,8 @@ T = [
     ('>🧩 OpenBeken on Action (LSC) devices</a></li>', '>🧩 OpenBeken op Action (LSC)-apparaten</a></li>'),
     ('🔗 Linked cards get a mode: Same, ⇄ Opposite or ☝️ One on (one on switches the others off).', '🔗 Gekoppelde kaarten krijgen een modus: Zelfde, ⇄ Tegengesteld of ☝️ Eén aan (één aan zet de andere uit).'),
     ('⬇️ Old PC: Windows 7 / 32-bit exe', '⬇️ Oude pc: Windows 7 / 32-bit exe'),
+    ('🪟 New: PC version for Windows 7 32-bit · ', '🪟 Nieuw: pc-versie voor Windows 7 32-bit · '),
+    ('📸 Photos</a>', '📸 Foto’s</a>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

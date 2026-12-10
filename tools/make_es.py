@@ -674,6 +674,8 @@ T = [
     ('>🧩 OpenBeken on Action (LSC) devices</a></li>', '>🧩 OpenBeken en dispositivos de Action (LSC)</a></li>'),
     ('🔗 Linked cards get a mode: Same, ⇄ Opposite or ☝️ One on (one on switches the others off).', '🔗 Las tarjetas enlazadas tienen un modo: Igual, ⇄ Opuesto o ☝️ Solo una (encender una apaga las demás).'),
     ('⬇️ Old PC: Windows 7 / 32-bit exe', '⬇️ PC antiguo: exe Windows 7 / 32 bits'),
+    ('🪟 New: PC version for Windows 7 32-bit · ', '🪟 Nuevo: versión para PC con Windows 7 32 bits · '),
+    ('📸 Photos</a>', '📸 Fotos</a>'),
 ]
 
 

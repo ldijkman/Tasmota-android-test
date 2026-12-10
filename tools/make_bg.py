@@ -862,6 +862,8 @@ T = [
     ('>🧩 OpenBeken on Action (LSC) devices</a></li>', '>🧩 OpenBeken на устройства от Action (LSC)</a></li>'),
     ('🔗 Linked cards get a mode: Same, ⇄ Opposite or ☝️ One on (one on switches the others off).', '🔗 Свързаните карти получават режим: Заедно, ⇄ Обратно или ☝️ Само една (включването на една изключва другите).'),
     ('⬇️ Old PC: Windows 7 / 32-bit exe', '⬇️ Стар компютър: exe за Windows 7 / 32-бит'),
+    ('🪟 New: PC version for Windows 7 32-bit · ', '🪟 Ново: версия за компютър с Windows 7 32-бит · '),
+    ('📸 Photos</a>', '📸 Снимки</a>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
