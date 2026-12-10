@@ -196,7 +196,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   #scanCard{padding:12px}
   #scanCard .detrow{margin:8px 2px 0}
   /* 10 Dec 2026: floating pencil = "Show details & edit buttons", always in reach (tap = on/off, hold = what stays visible) */
-  #detFab{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom, 0px) + 14px);z-index:6;width:40px;height:40px;opacity:.55;border-radius:50%;
+  #detFab{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom, 0px) + 3px);z-index:6;width:40px;height:40px;opacity:.55;border-radius:50%;
     display:grid;place-items:center;border:1px solid var(--line);background:var(--card);color:var(--muted);box-shadow:0 2px 8px rgba(0,0,0,.25);
     cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:background .15s,color .15s,opacity .15s}
   #detFab:active{opacity:1}
@@ -1746,10 +1746,7 @@ function renderDevs(){
   let html = scanNote ? `<div class="hint">${scanNote}</div>` : '';
   const det = showDetails();
   detFabSet(det);
-  html += `<div class="detrow"><button type="button" class="detbtn" onclick="openShowOpts()" aria-label="Choose what to show">
-      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="9" cy="17" r="2.3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
-      Show details &amp; edit buttons</button>
-    <button class="tgl${det ? ' on' : ''}" role="switch" aria-checked="${det}" aria-label="Show details and edit buttons" onclick="toggleDetails()"><span></span></button></div>`;
+  // the old 'Show details & edit buttons' row is gone: the floating pencil does it (tap = on/off, hold = what stays visible)
   gfRender(groups, devs.concat(hueAsDevs())); const gfSel = groups.length ? gfShown(groups) : null;
   const opt = showOpts();
   SHOW_ITEMS.forEach(([k]) => list.classList.toggle('h-' + k, !det && !opt[k]));   // aan = alles, uit = alleen aangevinkt
@@ -3288,7 +3285,7 @@ const TIPS = [
     ['Tap group name', 'Fold the group in or out.'],
     ['Group switch', 'Switch the whole group on or off.'],
     ['Drag ⋮⋮', 'Move a switch, also into another group. <i>The ⋮⋮ next to a group name moves the whole group.</i><br><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/tasmota-groups.mp4" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">Video: groups, details and removing a switch (1.5 min)</a>'],
-    ['Show details', 'The switch shows or hides the extra lines. <i>Tap the text next to it to choose what stays visible.</i>']]],
+    ['✏️ Pencil (bottom right)', 'Tap it to show or hide the extra lines and edit buttons. <i>Hold it 1 second to choose what stays visible.</i>']]],
   ['Tiles and Scenes', [
     ['Tap tile', 'Switch on or off.'],
     ['Hold tile', 'Edit the switch.'],
