@@ -660,7 +660,7 @@ T = [
     ('New: Network scan, every device on your Wi-Fi', 'Nowość: skan sieci, każde urządzenie w Twoim Wi-Fi'),
     ('🎬 ☰ › Network scan: a link to the Network scan video.', '🎬 ☰ › Skan sieci: link do filmu o skanie sieci.'),
     ('🔎 New: Network scan in Scan &amp; Control · ', '🔎 Nowość: skan sieci w Scan &amp; Control · '),
-    ('🎬 Watch the video</a></span></span>', '🎬 Obejrzyj film</a></span></span>'),
+    ('🎬 Watch the video</a><br>🪟', '🎬 Obejrzyj film</a><br>🪟'),
     ('I scanned the North Pole network: 254 elves found! 🔎🧝', 'Przeskanowałem sieć Bieguna Północnego: znalazłem 254 elfy! 🔎🧝'),
     ('Network scan found my sleigh at 10.10.100.25! 🛷', 'Skan sieci znalazł moje sanie pod 10.10.100.25! 🛷'),
     ('Even my reindeer have an IP address! 🦌🔎', 'Nawet moje renifery mają adres IP! 🦌🔎'),

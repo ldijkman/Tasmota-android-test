@@ -851,7 +851,7 @@ T = [
     ('New: Network scan, every device on your Wi-Fi', 'Ново: сканиране на мрежата, всяко устройство във вашия Wi-Fi'),
     ('🎬 ☰ › Network scan: a link to the Network scan video.', '🎬 ☰ › Сканиране на мрежата: връзка към видеото за сканирането на мрежата.'),
     ('🔎 New: Network scan in Scan &amp; Control · ', '🔎 Ново: сканиране на мрежата в Scan &amp; Control · '),
-    ('🎬 Watch the video</a></span></span>', '🎬 Гледайте видеото</a></span></span>'),
+    ('🎬 Watch the video</a><br>🪟', '🎬 Гледайте видеото</a><br>🪟'),
     ('I scanned the North Pole network: 254 elves found! 🔎🧝', 'Сканирах мрежата на Северния полюс: намерени 254 елфа! 🔎🧝'),
     ('Network scan found my sleigh at 10.10.100.25! 🛷', 'Сканирането на мрежата намери шейната ми на 10.10.100.25! 🛷'),
     ('Even my reindeer have an IP address! 🦌🔎', 'Дори елените ми имат IP адрес! 🦌🔎'),

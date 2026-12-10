@@ -685,7 +685,7 @@ T = [
     ('New: Network scan, every device on your Wi-Fi', 'Nieuw: netwerkscan, elk apparaat op je wifi'),
     ('🎬 ☰ › Network scan: a link to the Network scan video.', '🎬 ☰ › Netwerkscan: een link naar de netwerkscan-video.'),
     ('🔎 New: Network scan in Scan &amp; Control · ', '🔎 Nieuw: netwerkscan in Scan &amp; Control · '),
-    ('🎬 Watch the video</a></span></span>', '🎬 Bekijk de video</a></span></span>'),
+    ('🎬 Watch the video</a><br>🪟', '🎬 Bekijk de video</a><br>🪟'),
     ('I scanned the North Pole network: 254 elves found! 🔎🧝', 'Ik heb het Noordpool-netwerk gescand: 254 elfjes gevonden! 🔎🧝'),
     ('Network scan found my sleigh at 10.10.100.25! 🛷', 'De netwerkscan vond mijn slee op 10.10.100.25! 🛷'),
     ('Even my reindeer have an IP address! 🦌🔎', 'Zelfs mijn rendieren hebben een IP-adres! 🦌🔎'),
