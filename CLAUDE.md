@@ -31,7 +31,8 @@ Read this first in every new chat. It is the handover from earlier chats with Cl
     - Java `Tasmota.netScan(range)`: port 80 / ping sweep (64 threads), `what()` (Tasmota, Shelly, Hue `/api/config`, page title), `names()` (reverse DNS + mDNS PTR sent straight to the device), `ssdp()` + `upnp()` (friendlyName).
     - Only 10.x / 172.16–31.x / 192.168.x; never sends a password.
     - `hueFind` uses it (phone's network, then the networks of saved switches). The PC version and house server have no netScan: menu item hidden, `hueFindOld`.
-- **App 28.01** (versionCode 358, 10 Dec 2026) = latest: no `.detrow` in the list; `#detOpts` floating pill bottom centre (made in `detFabSet`, visible only while details are on, opens `openShowOpts`).
+- **App 28.02** (versionCode 359, 10 Dec 2026) = latest: `hueSet` calls `hueLtBig()` when the light screen of that lamp is open (big icon follows the sliders).
+- **App 28.01** (versionCode 358, 10 Dec 2026): no `.detrow` in the list; `#detOpts` floating pill bottom centre (made in `detFabSet`, visible only while details are on, opens `openShowOpts`).
 - **App 28.00** (versionCode 357, 10 Dec 2026): `.detrow` button back in `renderDevs` without the `.tgl` switch (opens `openShowOpts`); menu `.mn-head` sticky ✕ (`.mn-x`) + `.mn-close` kept last by `toggleMenu`; `.menu` aligned to the column on wide screens. Santa: 10 Hue lines + 4 IKEA lines on the website.
 - **App 27.99** (versionCode 356, 10 Dec 2026): old `.detrow` in `renderDevs` removed (pencil only); `#detFab` bottom 3 px; `showToast` for Details on/off; `@media (min-width:600px)` puts `.burger`, `.fnav`, `.apptitle`, `#detFab` (and demo `.dm-btn`/`.dm-pan`) at `calc(50% - 260px)`. Santa on the website has 3 Philips Hue lines (8 languages).
 - **App 27.98** (versionCode 355, 10 Dec 2026): `#detFab` 40 px, opacity .55 (1 while pressed).
