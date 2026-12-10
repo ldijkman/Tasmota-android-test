@@ -654,6 +654,7 @@ T = [
     ('💡 New: Philips Hue · ', '💡 Nowość: Philips Hue · '),
     ('🎬 Watch the Hue video', '🎬 Obejrzyj film o Hue'),
     ('🤓 Hue section', '🤓 Sekcja Hue'),
+    ('💡 Philips Hue section: pictures and info', '💡 Sekcja Philips Hue: zdjęcia i informacje'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

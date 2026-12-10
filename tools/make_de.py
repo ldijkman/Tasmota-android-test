@@ -519,6 +519,7 @@ T = [
     ('💡 New: Philips Hue · ', '💡 Neu: Philips Hue · '),
     ('🎬 Watch the Hue video', '🎬 Hue-Video ansehen'),
     ('🤓 Hue section', '🤓 Hue-Abschnitt'),
+    ('💡 Philips Hue section: pictures and info', '💡 Philips-Hue-Abschnitt: Bilder und Infos'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

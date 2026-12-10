@@ -1674,7 +1674,7 @@ Rule1 1</pre>
         I have never used the Philips Hue app. My bulbs and plugs came new out of the box and I installed them with my app.
         I don't know what my app's schedules and settings do to timers, scenes or routines you made in the Hue app.</div>
       <div class="vgrid" style="margin:6px 0 14px">
-      <button class="vcard" data-v="shelly-tasmota-philips-hue.mp4"><span class="fr"><img src="img/poster-philips-hue.jpg" alt="" loading="lazy" width="432" height="540"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></span></span><b>New: Philips Hue in the app</b><span class="len">3 min</span></button>
+      <button class="vcard" data-v="shelly-tasmota-philips-hue.mp4" data-guide="/Tasmota-android-test/nerd.html#philips-hue" data-gt="💡 Philips Hue section: pictures and info"><span class="fr"><img src="img/poster-philips-hue.jpg" alt="" loading="lazy" width="432" height="540"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></span></span><b>New: Philips Hue in the app</b><span class="len">3 min</span></button>
       </div>
       <p style="color:#f0a630;font-weight:600">🐷🔨💸 Smashed another piggy bank: bought a Philips Hue starter kit 💡📦. The real test is coming!</p>
       <p style="color:#e5484d;font-weight:600">😱 Philips is freaking expensive!</p>
@@ -1812,7 +1812,7 @@ sudo systemctl enable --now scan-control" data-msg="✓ Copied. Paste it in the 
   </form>
   <video id="pv" controls playsinline preload="none"></video>
   <button type="button" id="pUnmute" hidden>🔊 Tap for sound</button>
-  <a id="pGuide" class="pguide" hidden href="/Tasmota-android-test/chart-setup.html">📖 Step-by-step guide with screenshots</a>
+  <a id="pGuide" class="pguide" hidden onclick="this.closest('dialog').close()" href="/Tasmota-android-test/chart-setup.html">📖 Step-by-step guide with screenshots</a>
 </dialog>
 
 </main>
@@ -2019,7 +2019,7 @@ pv.addEventListener('volumechange', () => { if (!pv.muted) unm.hidden = true; })
 function playAt(i){
   vi = (i + vcards.length) % vcards.length; const b = vcards[vi];
   dlg.classList.toggle('wide', b.hasAttribute('data-wide'));
-  { const g = document.getElementById('pGuide'); g.hidden = !b.dataset.guide; dlg.classList.toggle('hasguide', !!b.dataset.guide); if (b.dataset.guide) g.href = b.dataset.guide; }
+  { const g = document.getElementById('pGuide'); g.hidden = !b.dataset.guide; dlg.classList.toggle('hasguide', !!b.dataset.guide); if (b.dataset.guide) g.href = b.dataset.guide; if (!g.dataset.def) g.dataset.def = g.textContent; g.textContent = b.dataset.gt || g.dataset.def; }
   pv.src = b.dataset.v; pv.play().catch(() => {
     // geen tik gedaan (link geopend): browsers spelen dan alleen zonder geluid af
     pv.muted = true; pv.play().then(() => { unm.hidden = false; }).catch(() => {}); });

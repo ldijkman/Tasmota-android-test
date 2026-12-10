@@ -657,6 +657,7 @@ T = [
     ('💡 New: Philips Hue · ', '💡 Nuevo: Philips Hue · '),
     ('🎬 Watch the Hue video', '🎬 Ver el vídeo de Hue'),
     ('🤓 Hue section', '🤓 Sección Hue'),
+    ('💡 Philips Hue section: pictures and info', '💡 Sección Philips Hue: fotos e información'),
 ]
 
 
