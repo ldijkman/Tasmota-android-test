@@ -842,6 +842,9 @@ T = [
     ('Old-school size: 331 KB, like it had to fit on a floppy 💾 (10 December 2026)', 'Размер като едно време: 331 KB, сякаш трябва да се побере на дискета 💾 (10 декември 2026)'),
     ('Runs on 🤖 Android', 'Работи на 🤖 Android'),
     ('New: Philips Hue in the app', 'Ново: Philips Hue в приложението'),
+    ('💡 New: Philips Hue · ', '💡 Ново: Philips Hue · '),
+    ('🎬 Watch the Hue video', '🎬 Гледайте видеото за Hue'),
+    ('🤓 Hue section', '🤓 Раздел Hue'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

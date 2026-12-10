@@ -654,6 +654,9 @@ T = [
     ('Old-school size: 331 KB, like it had to fit on a floppy 💾 (10 December 2026)', 'Tamaño de los de antes: 331 KB, como si tuviera que caber en un disquete 💾 (10 de diciembre de 2026)'),
     ('Runs on 🤖 Android', 'Funciona en 🤖 Android'),
     ('New: Philips Hue in the app', 'Nuevo: Philips Hue en la app'),
+    ('💡 New: Philips Hue · ', '💡 Nuevo: Philips Hue · '),
+    ('🎬 Watch the Hue video', '🎬 Ver el vídeo de Hue'),
+    ('🤓 Hue section', '🤓 Sección Hue'),
 ]
 
 

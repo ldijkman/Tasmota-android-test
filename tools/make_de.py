@@ -516,6 +516,9 @@ T = [
     ('Old-school size: 331 KB, like it had to fit on a floppy 💾 (10 December 2026)', 'Größe wie früher: 331 KB, als müsste es auf eine Diskette passen 💾 (10. Dezember 2026)'),
     ('Runs on 🤖 Android', 'Läuft auf 🤖 Android'),
     ('New: Philips Hue in the app', 'Neu: Philips Hue in der App'),
+    ('💡 New: Philips Hue · ', '💡 Neu: Philips Hue · '),
+    ('🎬 Watch the Hue video', '🎬 Hue-Video ansehen'),
+    ('🤓 Hue section', '🤓 Hue-Abschnitt'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
