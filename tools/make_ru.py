@@ -814,6 +814,7 @@ T = [
     ('🎬 Watch the Hue video', '🎬 Смотреть видео о Hue'),
     ('🤓 Hue section', '🤓 Раздел Hue'),
     ('💡 Philips Hue section: pictures and info', '💡 Раздел Philips Hue: фото и информация'),
+    ('📲 Back to the app', '📲 Назад в приложение'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
