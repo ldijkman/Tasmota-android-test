@@ -55,7 +55,7 @@ website
 
 ---
 
-## What it can do (version 28.02)
+## What it can do (version 28.03)
 
 **Find and control**
 - Scans your network and finds Tasmota switches and sockets in about 10 seconds
