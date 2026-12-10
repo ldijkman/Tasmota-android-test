@@ -695,6 +695,7 @@ T = [
     ('“Scan on PC OK now” · “Now go to work, Lubèrth!” 😄 Network scan in PC 1.12 tested on a real network (10 December 2026)', '“Scan op pc nu ok” · “Ga nu naar je werk, Lubèrth!” 😄 Netwerkscan in PC 1.12 getest op een echt netwerk (10 december 2026)'),
     ('>🧩 OpenBeken on Action (LSC) devices</a></li>', '>🧩 OpenBeken op Action (LSC)-apparaten</a></li>'),
     ('🔗 Linked cards get a mode: Same, ⇄ Opposite or ☝️ One on (one on switches the others off).', '🔗 Gekoppelde kaarten krijgen een modus: Zelfde, ⇄ Tegengesteld of ☝️ Eén aan (één aan zet de andere uit).'),
+    ('⬇️ Old PC: Windows 7 / 32-bit exe', '⬇️ Oude pc: Windows 7 / 32-bit exe'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

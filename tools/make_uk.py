@@ -801,6 +801,7 @@ T = [
     ('“Scan on PC OK now” · “Now go to work, Lubèrth!” 😄 Network scan in PC 1.12 tested on a real network (10 December 2026)', '«Сканування на ПК тепер ок» · «А тепер на роботу, Lubèrth!» 😄 Сканування мережі в PC 1.12 перевірено в справжній мережі (10 грудня 2026)'),
     ('>🧩 OpenBeken on Action (LSC) devices</a></li>', '>🧩 OpenBeken на пристроях Action (LSC)</a></li>'),
     ('🔗 Linked cards get a mode: Same, ⇄ Opposite or ☝️ One on (one on switches the others off).', '🔗 Пов’язані картки отримали режим: Разом, ⇄ Навпаки або ☝️ Лише одна (увімкнення однієї вимикає інші).'),
+    ('⬇️ Old PC: Windows 7 / 32-bit exe', '⬇️ Старий ПК: exe для Windows 7 / 32-біт'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
