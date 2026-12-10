@@ -3534,6 +3534,8 @@ setInterval(() => {
   document.querySelectorAll('[data-pring]').forEach(el => { const f = pulseFrac(el.dataset.pring); if (f != null) el.style.setProperty('--pf', f.toFixed(4)); });
   document.querySelectorAll('.pcd').forEach(el => { const l = pulseLeft(el.dataset.ip);
     if (l == null || l <= 0){ ended = true; el.textContent = '0:00'; } else el.textContent = mmss(l); });
+  document.querySelectorAll('.hcd').forEach(el => { const l = typeof hueLeft === 'function' ? hueLeft(el.dataset.hue) : null;
+    if (l == null || l <= 0){ el.textContent = '0:00'; if (!el.dataset.done){ el.dataset.done = 1; setTimeout(() => { try { hueAt = 0; hueLoad(true); } catch(_){} }, 2000); } } else el.textContent = mmss(l); });
   if (ended) setTimeout(refreshAllDevs, 1500);
 }, 1000);
 // ---- Tegelweergave: grote knoppen per schakelaar, per groep ----
@@ -6621,7 +6623,7 @@ function hueCard(id, grip){
       <input type="range" min="1" max="100" value="${pct}" aria-label="Brightness"${on ? '' : ' disabled'} oninput="hueBri('${sid}', this)">
       <button type="button" onclick="hueLightOpen('${sid}')" aria-label="Brightness ${pct}%, open light settings">${hueDot(st)}${pct}%${TUNE_SVG}</button></div>` : ''}
     <button class="sch" onclick="event.stopPropagation();openSchedView('${k}')" aria-label="Schedules for ${esc(name)}">${HUE_CLOCK}<span>${esc(nx) || 'Schedules'}</span></button>
-    ${au ? `<div class="pls pset" role="button" tabindex="0" title="Tap to change auto-off" onclick="event.stopPropagation();hueEdit('${sid}')"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${HOURGLASS}"/></svg>auto-off ${hueMin(au)}</div>` : ''}
+    ${au ? (hueLeft(id) != null ? `<div class="pls" role="button" tabindex="0" title="Tap to change auto-off" onclick="event.stopPropagation();hueEdit('${sid}')"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${HOURGLASS}"/></svg>off in <span class="hcd" data-hue="${sid}">${mmss(hueLeft(id))}</span></div>` : `<div class="pls pset" role="button" tabindex="0" title="Tap to change auto-off" onclick="event.stopPropagation();hueEdit('${sid}')"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${HOURGLASS}"/></svg>auto-off ${hueMin(au)}</div>`) : ''}
   </div>`;
 }
 function hueToggle(id){ if (dpowHeld){ dpowHeld = false; return; } const L = (hueLights || {})[id], on = !(L && L.state && L.state.on); hueSet(id, {on}, true); linkFollow('hue:' + id, on); }
@@ -6965,7 +6967,11 @@ function hueAutoSet(id, n){ const a = hueAutoAll(); if (n) a[id] = n; else delet
   if (!n) hueAutoStop(id); else if (hueLights[id] && hueLights[id].state.on) hueAutoStart(id); hueCardsUpdate(true); }
 const hueTimers = (() => { try { return JSON.parse(localStorage.getItem('tas_hue_timers') || '{}'); } catch(e){ return {}; } })();
 const hueTimersSave = () => { try { localStorage.setItem('tas_hue_timers', JSON.stringify(hueTimers)); } catch(e){} };
-async function hueAutoStop(id){ const t = hueTimers[id]; if (!t) return; delete hueTimers[id]; hueTimersSave();
+/* 28.08: when the auto-off ends, per lamp (ms), so the card can count down like a Tasmota card */
+const hueEnd = (() => { try { return JSON.parse(localStorage.getItem('tas_hue_tend') || '{}'); } catch(e){ return {}; } })();
+const hueEndSave = () => { try { localStorage.setItem('tas_hue_tend', JSON.stringify(hueEnd)); } catch(e){} };
+const hueLeft = id => { const e = hueEnd[id], L = hueLights && hueLights[id]; if (!e || !L || !L.state || !L.state.on) return null; const l = (e - Date.now()) / 1000; return l > 0 ? l : 0; };
+async function hueAutoStop(id){ if (hueEnd[id]){ delete hueEnd[id]; hueEndSave(); } const t = hueTimers[id]; if (!t) return; delete hueTimers[id]; hueTimersSave();
   try { await appCall('post', ['del:' + hueUrl(`/${HUE.key}/schedules/${t}`), ''], 9000); } catch(e){} }
 async function hueAutoStart(id){
   const n = hueAutoMin(id); if (!n) return;
@@ -6974,7 +6980,7 @@ async function hueAutoStart(id){
   try { const r = await appCall('post', [hueUrl(`/${HUE.key}/schedules`), JSON.stringify({name: ('SC auto-off ' + ((hueLights[id] || {}).name || id)).slice(0, 32),
       description: 'Scan & Control auto-off', command: {address: `/api/${HUE.key}/lights/${id}/state`, method: 'PUT', body: {on: false}},
       localtime: `PT${hh}:${mm}:00`, status: 'enabled', autodelete: true})], 9000);
-    const k = Array.isArray(r) && r[0] && r[0].success && r[0].success.id; if (k){ hueTimers[id] = k; hueTimersSave(); } } catch(e){}
+    const k = Array.isArray(r) && r[0] && r[0].success && r[0].success.id; if (k){ hueTimers[id] = k; hueTimersSave(); hueEnd[id] = Date.now() + n * 60000; hueEndSave(); hueCardsUpdate(); } } catch(e){}
 }
 // drag a Hue card to another place (among the Hue cards); the order is kept on this phone
 // a finger (or mouse button) down on a Hue card: redraw after letting go, so a tap is never lost
