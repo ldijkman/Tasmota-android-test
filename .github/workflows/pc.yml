@@ -60,10 +60,10 @@ jobs:
           # take the x86 UCRT DLLs from the Windows 10 SDK on the runner and pack them into the exe.
           $ucrt = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\Redist" -Recurse -Directory -Filter x86 | Where-Object { $_.FullName -match 'ucrt\\DLLs\\x86$' } | Select-Object -First 1
           if (-not $ucrt) { Write-Error "UCRT x86 DLLs not found"; exit 1 }
-          Write-Host "UCRT from $($ucrt.FullName)"
-          $args = @()
-          Get-ChildItem $ucrt.FullName -Filter *.dll | ForEach-Object { $args += "--add-binary"; $args += "$($_.FullName);." }
-          pyinstaller --onefile --name ScanControl-win7-32bit @args pc/scan-control.py
+          Write-Host "UCRT from $($ucrt.FullName)"; Get-ChildItem $ucrt.FullName -Filter *.dll | Measure-Object | ForEach-Object { Write-Host "UCRT dlls: $($_.Count)" }
+          $extra = @()
+          Get-ChildItem $ucrt.FullName -Filter *.dll | ForEach-Object { $extra += "--add-binary"; $extra += "$($_.FullName);." }
+          pyinstaller --onefile --name ScanControl-win7-32bit @extra pc/scan-control.py
       - name: Quick start test (--help)
         run: dist\ScanControl-win7-32bit.exe --help
       - name: Upload to the release "pc"
