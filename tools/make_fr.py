@@ -527,6 +527,7 @@ T = [
     ('Even my reindeer have an IP address! 🦌🔎', 'Même mes rennes ont une adresse IP\xa0! 🦌🔎'),
     ('An unknown device on the network? Must be an elf! 🧝', 'Un appareil inconnu sur le réseau\xa0? Sûrement un lutin\xa0! 🧝'),
     ('My network scan never sends a password, ho ho ho! 🔒', 'Mon scan réseau n’envoie jamais de mot de passe, ho ho ho\xa0! 🔒'),
+    ('“Hard to keep up with you reading and testing” 😄 Two videos, two app releases and PC 1.12 in one night (10 December 2026)', '«\xa0Difficile de suivre tes lectures et tes tests\xa0» 😄 Deux vidéos, deux versions de l’app et PC 1.12 en une nuit (10 décembre 2026)'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

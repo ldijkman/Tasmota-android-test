@@ -797,6 +797,7 @@ T = [
     ('Even my reindeer have an IP address! 🦌🔎', 'Навіть мої олені мають IP-адресу! 🦌🔎'),
     ('An unknown device on the network? Must be an elf! 🧝', 'Невідомий пристрій у мережі? Мабуть, ельф! 🧝'),
     ('My network scan never sends a password, ho ho ho! 🔒', 'Моє сканування мережі ніколи не надсилає пароль, хо-хо-хо! 🔒'),
+    ('“Hard to keep up with you reading and testing” 😄 Two videos, two app releases and PC 1.12 in one night (10 December 2026)', '«Важко встигати за твоїм читанням і тестуванням» 😄 Два відео, два випуски застосунку і PC 1.12 за одну ніч (10 грудня 2026)'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

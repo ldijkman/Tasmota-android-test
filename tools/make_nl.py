@@ -691,6 +691,7 @@ T = [
     ('Even my reindeer have an IP address! 🦌🔎', 'Zelfs mijn rendieren hebben een IP-adres! 🦌🔎'),
     ('An unknown device on the network? Must be an elf! 🧝', 'Een onbekend apparaat op het netwerk? Vast een elfje! 🧝'),
     ('My network scan never sends a password, ho ho ho! 🔒', 'Mijn netwerkscan stuurt nooit een wachtwoord, ho ho ho! 🔒'),
+    ('“Hard to keep up with you reading and testing” 😄 Two videos, two app releases and PC 1.12 in one night (10 December 2026)', '“Moeilijk bij te houden, al dat lezen en testen van jou” 😄 Twee video’s, twee app-releases en PC 1.12 in één nacht (10 december 2026)'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

@@ -669,6 +669,7 @@ T = [
     ('Even my reindeer have an IP address! 🦌🔎', '¡Hasta mis renos tienen una dirección IP! 🦌🔎'),
     ('An unknown device on the network? Must be an elf! 🧝', '¿Un dispositivo desconocido en la red? ¡Seguro que es un elfo! 🧝'),
     ('My network scan never sends a password, ho ho ho! 🔒', '¡Mi escaneo de red nunca envía una contraseña, jo jo jo! 🔒'),
+    ('“Hard to keep up with you reading and testing” 😄 Two videos, two app releases and PC 1.12 in one night (10 December 2026)', '«Cuesta seguirte el ritmo leyendo y probando» 😄 Dos vídeos, dos versiones de la app y PC 1.12 en una noche (10 de diciembre de 2026)'),
 ]
 
 
