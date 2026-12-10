@@ -201,6 +201,10 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   #upCard{padding:10px 14px}
   #scanCard{padding:12px}
   #scanCard .detrow{margin:8px 2px 0}
+  .kb.lk{background:color-mix(in srgb, var(--on) 18%, transparent);color:var(--ink);border-color:color-mix(in srgb, var(--on) 50%, transparent)}
+  .lk-row{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-weight:600}
+  .lk-row:last-of-type{border-bottom:0}
+  .lk-row input{width:20px;height:20px;accent-color:var(--on);flex:none}
   /* 10 Dec 2026: floating pencil = "Show details & edit buttons", always in reach (tap = on/off, hold = what stays visible) */
   #detFab{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom, 0px) + 3px);z-index:6;width:40px;height:40px;opacity:.55;border-radius:50%;
     display:grid;place-items:center;border:1px solid var(--line);background:var(--card);color:var(--muted);box-shadow:0 2px 8px rgba(0,0,0,.25);
@@ -1687,7 +1691,7 @@ function devCard(d, cur, grip){
       ${grip ? `<div class="grip" aria-label="Drag to move" onpointerdown="startDrag(event,this)" onclick="event.stopPropagation()">${GRIP_SVG}</div>` : ''}
       <button class="ed" aria-label="Edit" onclick="event.stopPropagation();editDev('${d.ip}')">${PEN_SVG}</button>
       <button class="x" aria-label="Remove" onclick="event.stopPropagation();removeDev('${d.ip}')">×</button>
-      <div class="dfn"><b>${esc(d.friendly || (d.kind === 'shelly' ? d.model || 'Shelly' : d.protected ? 'Password protected' : '–'))}</b>${d.kind === 'shelly' ? `<span class="kb">Shelly${d.gen ? ' Gen' + d.gen : ''}</span>` : ''}</div>
+      <div class="dfn"><b>${esc(d.friendly || (d.kind === 'shelly' ? d.model || 'Shelly' : d.protected ? 'Password protected' : '–'))}</b>${d.kind === 'shelly' ? `<span class="kb">Shelly${d.gen ? ' Gen' + d.gen : ''}</span>` : ''}${linkChip(d.ip)}</div>
       ${(() => { const nm = esc(d.name || ''), note = devNote(d);
         return nm || note ? `<div class="hint">${nm ? `<span class="dn">${nm}${note ? ' · ' : ''}</span>` : ''}${note ? `<span class="nt">${note}</span>` : ''}</div>` : ''; })()}
       ${devSwitch(d)}
@@ -2339,7 +2343,7 @@ async function quickToggle(ip){
   const L = devLive[ip] = devLive[ip] || {};
   if (L.busy) return;
   L.busy = true; renderDevs();
-  try { setLive(ip, await appGet(urlFor(ip, 'Power TOGGLE'))); }
+  try { setLive(ip, await appGet(urlFor(ip, 'Power TOGGLE'))); linkFollow(ip, (devLive[ip] || {}).state === 'on'); }
   catch(e){ liveError(ip, e); }
   if (L.state === 'on' && devPulse[ip] && devPulse[ip].set) await fetchPulse(ip);
   L.busy = false; renderDevs();
@@ -5429,7 +5433,53 @@ function thEdit(ip, sh){
   logB.onclick = () => { if (!script) return; const u = `${h}/script/${script.id}/log`;
     if (window.Tasmota && window.Tasmota.openUrl) window.Tasmota.openUrl(u); else window.open(u, '_blank'); };
 }
-function editDev(ip){
+/* ---- 🔗 Linked cards (10 Dec 2026): tap one, the linked ones switch on/off with it (app only) ----
+   localStorage tas_links = [[key, key, …], …]; key = switch ip or 'hue:<lamp id>' */
+function linksLoad(){ try { const a = JSON.parse(localStorage.getItem('tas_links') || '[]'); return Array.isArray(a) ? a.filter(g => Array.isArray(g) && g.length > 1) : []; } catch(e){ return []; } }
+function linksSave(a){ lsSet('tas_links', JSON.stringify(a.filter(g => g.length > 1))); }
+function linkOf(k){ return linksLoad().find(g => g.includes(k)) || []; }
+function linkName(k){
+  if (k.startsWith('hue:')){ const L = (hueLights || {})[k.slice(4)]; return L ? L.name || 'Lamp' : 'Hue lamp'; }
+  const d = loadDevs().find(x => x.ip === k); return d ? d.friendly || d.name || k : k;
+}
+function linkChip(k){
+  const g = linkOf(k).filter(x => x !== k); if (!g.length) return '';
+  const t = g.map(linkName).join(', ');
+  return `<span class="kb lk" title="Switches together with ${esc(t)}">🔗 ${esc(g.length === 1 ? t : g.length + ' linked')}</span>`;
+}
+function linkSet(k, other, on){
+  let a = linksLoad(); const gk = a.find(g => g.includes(k)), go = a.find(g => g.includes(other));
+  if (on){
+    if (gk && go && gk === go) return;
+    a = a.filter(g => g !== gk && g !== go);
+    a.push([...new Set([...(gk || [k]), ...(go || [other])])]);
+  } else if (gk && gk.includes(other)){
+    gk.splice(gk.indexOf(other), 1);
+  }
+  linksSave(a); renderDevs();
+}
+async function linkFollow(k, on){   // k was switched by a tap: the linked cards follow (on/off only)
+  const g = linkOf(k).filter(x => x !== k); if (!g.length) return;
+  await Promise.all(g.map(async x => {
+    if (x.startsWith('hue:')){ if ((hueLights || {})[x.slice(4)]) hueSet(x.slice(4), {on}, true); return; }
+    if (!loadDevs().some(d => d.ip === x)) return;
+    try { setLive(x, await appGet(urlFor(x, on ? 'Power ON' : 'Power OFF'))); } catch(e){ liveError(x, e); }
+  }));
+  renderDevs();
+}
+function linkBoxAdd(k){
+  const body = document.getElementById('editViewBody'); if (!body) return;
+  const me = linkOf(k);
+  const all = loadDevs().filter(d => d.ip !== k && !thermoOf(d.ip) && !ttOf(d.ip)).map(d => [d.ip, d.friendly || d.name || d.ip])
+    .concat(Object.keys(hueLights || {}).map(id => ['hue:' + id, (hueLights[id].name || 'Lamp ' + id) + ' · Hue']).filter(([x]) => x !== k));
+  if (!all.length) return;
+  body.insertAdjacentHTML('beforeend', `<div class="card ev-card lk-box">
+    <label class="t">🔗 Switch together with <span style="opacity:.7">(tap this card: the ticked ones go on or off too)</span></label>
+    ${all.map(([x, n]) => `<label class="lk-row"><input type="checkbox" ${me.includes(x) ? 'checked' : ''} onchange="linkSet('${esc(k)}','${esc(x)}',this.checked)"><span>${esc(n)}</span></label>`).join('')}
+    <div class="hint" style="margin-top:6px">Only taps in this app. A wall switch or a schedule still switches one lamp.</div></div>`);
+}
+function editDev(ip){ editDevBase(ip); linkBoxAdd(ip); }
+function editDevBase(ip){
   const d = loadDevs().find(x => x.ip === ip); if (!d) return;
   const before = {fn: d.friendly || '', dn: d.name || ''};
   document.getElementById('evTitle').textContent = d.friendly || d.name || ip;
@@ -6538,7 +6588,7 @@ function hueCard(id, grip){
   return `<div class="dev hue-dev${off ? ' gone' : ''}${dim ? ' dimmable' : ''}" data-hue="${sid}">
     ${grip ? `<div class="grip hue-grip" aria-label="Drag to move" onpointerdown="startDrag(event,this)" onclick="event.stopPropagation()">${GRIP_SVG}</div>` : ''}
     <button class="ed" aria-label="Edit" onclick="event.stopPropagation();hueEdit('${sid}')">${PEN_SVG}</button>
-    <div class="dfn"><b>${esc(name)}</b><span class="kb">Philips Hue</span></div>
+    <div class="dfn"><b>${esc(name)}</b><span class="kb">Philips Hue</span>${linkChip(k)}</div>
     <div class="hint"><span class="dn">${esc(L.productname || L.type || '')}${off ? ' · ' : ''}</span>${off ? '<span class="nt">not reachable</span>' : ''}</div>
     ${off ? '' : `<button class="dpow${on ? ' on' : ''}${isWater(icon) ? ' water' : ''}${oc ? ' oc' : ''}" role="switch" aria-checked="${on}"${oc ? ` style="--oc:${oc}"` : ''}
       aria-label="Toggle ${esc(name)}" onclick="event.stopPropagation();hueToggle('${sid}')">${iconSvg(icon, 30)}${au ? `<span class="pbadge" title="Auto-off after ${hueMin(au)}"><svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${HOURGLASS}"/></svg></span>` : ''}</button>`}
@@ -6549,7 +6599,7 @@ function hueCard(id, grip){
     ${au ? `<div class="pls pset" role="button" tabindex="0" title="Tap to change auto-off" onclick="event.stopPropagation();hueEdit('${sid}')"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${HOURGLASS}"/></svg>auto-off ${hueMin(au)}</div>` : ''}
   </div>`;
 }
-function hueToggle(id){ if (dpowHeld){ dpowHeld = false; return; } const L = (hueLights || {})[id]; hueSet(id, {on: !(L && L.state && L.state.on)}, true); }
+function hueToggle(id){ if (dpowHeld){ dpowHeld = false; return; } const L = (hueLights || {})[id], on = !(L && L.state && L.state.on); hueSet(id, {on}, true); linkFollow('hue:' + id, on); }
 function hueBri(id, el){
   const b = el.parentNode.querySelector('button'); if (b){ const t = [...b.childNodes].find(n => n.nodeType === 3); if (t) t.textContent = el.value + '%'; }
   hueSet(id, {on: true, bri: Math.max(1, Math.round(+el.value * 2.54))});
@@ -6603,7 +6653,8 @@ function hueRow(id){   // one lamp: on/off, brightness, colour, white (☰ › P
     </div>`;
 }
 // Edit a Hue lamp: name (on the Bridge), icon, on colour, auto-off (same screen as Edit switch)
-function hueEdit(id){
+function hueEdit(id){ hueEditBase(id); linkBoxAdd('hue:' + id); }
+function hueEditBase(id){
   const L = (hueLights || {})[id]; if (!L) return;
   let icon = hueIconOf(id), oc = okColor(hueMetaOf(id).oc) ? hueMetaOf(id).oc.toLowerCase() : '';
   document.getElementById('evTitle').textContent = L.name || 'Lamp ' + id;
@@ -7120,7 +7171,7 @@ function houseQrBig(b){
 }
 function houseCopy(u){ try { navigator.clipboard.writeText(u); msg('Address copied'); } catch(e){ msg(u); } }
 // this phone's own setup and the house server's shared setup stay the same (same keys as the PC bridge)
-const HS_SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock)|hv_devs_(?!open$).+)$/.test(k);
+const HS_SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links)|hv_devs_(?!open$).+)$/.test(k);
 function houseMine(){ const o = {}; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (HS_SHARE(k)) o[k] = localStorage.getItem(k); } return o; }
 function houseShare(all){ try { window.Tasmota.houseStoreSet(JSON.stringify(houseMine()), !!all); } catch(e){} }
 (function(){ const m = document.getElementById('mNet'); if (m && window.Tasmota && window.Tasmota.netScan) m.hidden = false; })();   // ☰ › Network scan (Android app)
