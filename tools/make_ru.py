@@ -809,6 +809,7 @@ T = [
     ('Away from home: switches paused, no passwords leave the phone. “This is home too” for a second home Wi-Fi.', 'Не дома: выключатели на паузе, ни один пароль не покидает телефон. «Это тоже дом» для второго домашнего Wi-Fi.'),
     ('Old-school size: 331 KB, like it had to fit on a floppy 💾 (10 December 2026)', 'Размер как в старые времена: 331 КБ, будто должно поместиться на дискету 💾 (10 декабря 2026)'),
     ('Runs on 🤖 Android', 'Работает на 🤖 Android'),
+    ('New: Philips Hue in the app', 'Новое: Philips Hue в приложении'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
