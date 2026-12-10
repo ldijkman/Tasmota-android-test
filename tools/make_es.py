@@ -661,6 +661,7 @@ T = [
     ('📲 Back to the app', '📲 Volver a la app'),
     ('🎬 ☰ › Philips Hue: a link to the Philips Hue video under the caution.', '🎬 ☰ › Philips Hue: un enlace al vídeo de Philips Hue bajo el aviso.'),
     ('New: Network scan, every device on your Wi-Fi', 'Nuevo: escaneo de red, cada dispositivo en tu wifi'),
+    ('🎬 ☰ › Network scan: a link to the Network scan video.', '🎬 ☰ › Escaneo de red: un enlace al vídeo del escaneo de red.'),
 ]
 
 

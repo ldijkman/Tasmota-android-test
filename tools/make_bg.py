@@ -849,6 +849,7 @@ T = [
     ('📲 Back to the app', '📲 Обратно към приложението'),
     ('🎬 ☰ › Philips Hue: a link to the Philips Hue video under the caution.', '🎬 ☰ › Philips Hue: връзка към видеото за Philips Hue под предупреждението.'),
     ('New: Network scan, every device on your Wi-Fi', 'Ново: сканиране на мрежата, всяко устройство във вашия Wi-Fi'),
+    ('🎬 ☰ › Network scan: a link to the Network scan video.', '🎬 ☰ › Сканиране на мрежата: връзка към видеото за сканирането на мрежата.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

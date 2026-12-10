@@ -523,6 +523,7 @@ T = [
     ('📲 Back to the app', '📲 Zurück zur App'),
     ('🎬 ☰ › Philips Hue: a link to the Philips Hue video under the caution.', '🎬 ☰ › Philips Hue: ein Link zum Philips-Hue-Video unter dem Warnhinweis.'),
     ('New: Network scan, every device on your Wi-Fi', 'Neu: Netzwerkscan, jedes Gerät in deinem WLAN'),
+    ('🎬 ☰ › Network scan: a link to the Network scan video.', '🎬 ☰ › Netzwerkscan: ein Link zum Netzwerkscan-Video.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
