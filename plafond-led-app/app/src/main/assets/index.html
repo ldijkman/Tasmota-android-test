@@ -136,7 +136,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   /* kort scherm (liggend of klein): menu niet hoger dan het scherm, zelf scrollen */
   .menu{max-height:calc(100vh - env(safe-area-inset-top, 0px) - 74px);max-height:calc(100dvh - env(safe-area-inset-top, 0px) - 74px);
     overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-  .menu[hidden]{display:none}
+  .menu[hidden]{display:none}.menu button[hidden],.menu a[hidden]{display:none}
   /* 10 Dec 2026: clear way to close the menu: ✕ on top (stays in sight while the menu scrolls) and a Close button at the bottom */
   .menu .mn-head{position:sticky;top:-6px;z-index:1;display:flex;align-items:center;justify-content:space-between;margin:-6px -6px 4px;padding:6px 6px 6px 14px;background:var(--card);border-bottom:1px solid var(--line)}
   .menu .mn-head b{font-size:.85rem;color:var(--muted)}
@@ -6731,6 +6731,7 @@ const netBusyTxt = () => `🔎 Scanning… ${Math.round((Date.now() - netBusy) /
 function netPick(){ const c = document.getElementById('netCustom'); c.hidden = document.getElementById('netRange').value !== 'custom'; if (!c.hidden) c.focus(); }
 async function netScan(){
   if (netBusy) return;
+  if (!(window.Tasmota && window.Tasmota.netScan)){ netErr = 'Network scan needs the Android app or the PC version 1.12 or newer.'; netLast = null; return netRender(); }
   const sel = document.getElementById('netRange').value, r = sel === 'custom' ? (document.getElementById('netCustom').value || '').trim() : sel;
   const pr = parseRange(r);
   if (sel === 'custom' && (!pr || pr.auto)){ netErr = 'Type a range like 192.168.1.x or 192.168.1.50-120.'; netLast = null; return netRender(); }
