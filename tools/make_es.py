@@ -659,6 +659,7 @@ T = [
     ('🤓 Hue section', '🤓 Sección Hue'),
     ('💡 Philips Hue section: pictures and info', '💡 Sección Philips Hue: fotos e información'),
     ('📲 Back to the app', '📲 Volver a la app'),
+    ('🎬 ☰ › Philips Hue: a link to the Philips Hue video under the caution.', '🎬 ☰ › Philips Hue: un enlace al vídeo de Philips Hue bajo el aviso.'),
 ]
 
 

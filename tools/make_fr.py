@@ -517,6 +517,7 @@ T = [
     ('🤓 Hue section', '🤓 Section Hue'),
     ('💡 Philips Hue section: pictures and info', '💡 Section Philips Hue\xa0: photos et infos'),
     ('📲 Back to the app', '📲 Retour à l’app'),
+    ('🎬 ☰ › Philips Hue: a link to the Philips Hue video under the caution.', '🎬 ☰ › Philips Hue\xa0: un lien vers la vidéo Philips Hue sous l’avertissement.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
