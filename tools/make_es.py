@@ -652,6 +652,7 @@ T = [
     (' · things move every day', ' · cada día cambia algo'),
     ('Away from home: switches paused, no passwords leave the phone. “This is home too” for a second home Wi-Fi.', 'Fuera de casa: interruptores en pausa, ninguna contraseña sale del móvil. “Esto también es casa” para un segundo Wi-Fi de casa.'),
     ('Old-school size: 331 KB, like it had to fit on a floppy 💾 (10 December 2026)', 'Tamaño de los de antes: 331 KB, como si tuviera que caber en un disquete 💾 (10 de diciembre de 2026)'),
+    ('Runs on 🤖 Android', 'Funciona en 🤖 Android'),
 ]
 
 

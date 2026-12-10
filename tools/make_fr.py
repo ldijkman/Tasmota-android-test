@@ -510,6 +510,7 @@ T = [
     (' · things move every day', ' · ça bouge tous les jours'),
     ('Away from home: switches paused, no passwords leave the phone. “This is home too” for a second home Wi-Fi.', 'Hors de chez vous : interrupteurs en pause, aucun mot de passe ne quitte le téléphone. « C’est aussi chez moi » pour un deuxième Wi-Fi de la maison.'),
     ('Old-school size: 331 KB, like it had to fit on a floppy 💾 (10 December 2026)', 'Taille à l’ancienne : 331 Ko, comme s’il fallait tenir sur une disquette 💾 (10 décembre 2026)'),
+    ('Runs on 🤖 Android', 'Fonctionne sur 🤖 Android'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

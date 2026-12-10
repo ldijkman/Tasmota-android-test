@@ -514,6 +514,7 @@ T = [
     (' · things move every day', ' · jeden Tag ändert sich etwas'),
     ('Away from home: switches paused, no passwords leave the phone. “This is home too” for a second home Wi-Fi.', 'Nicht zu Hause: Schalter pausiert, keine Passwörter verlassen das Handy. „Das ist auch zu Hause“ für ein zweites Heim-WLAN.'),
     ('Old-school size: 331 KB, like it had to fit on a floppy 💾 (10 December 2026)', 'Größe wie früher: 331 KB, als müsste es auf eine Diskette passen 💾 (10. Dezember 2026)'),
+    ('Runs on 🤖 Android', 'Läuft auf 🤖 Android'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
