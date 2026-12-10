@@ -860,6 +860,7 @@ T = [
     ('“Hard to keep up with you reading and testing” 😄 Two videos, two app releases and PC 1.12 in one night (10 December 2026)', '„Трудно е да смогна с четенето и тестването ти“ 😄 Две видеа, две версии на приложението и PC 1.12 за една нощ (10 декември 2026)'),
     ('“Scan on PC OK now” · “Now go to work, Lubèrth!” 😄 Network scan in PC 1.12 tested on a real network (10 December 2026)', '„Сканирането на компютъра вече е ок“ · „А сега на работа, Lubèrth!“ 😄 Сканирането на мрежата в PC 1.12 е тествано в истинска мрежа (10 декември 2026)'),
     ('>🧩 OpenBeken on Action (LSC) devices</a></li>', '>🧩 OpenBeken на устройства от Action (LSC)</a></li>'),
+    ('🔗 Linked cards get a mode: Same, ⇄ Opposite or ☝️ One on (one on switches the others off).', '🔗 Свързаните карти получават режим: Заедно, ⇄ Обратно или ☝️ Само една (включването на една изключва другите).'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
