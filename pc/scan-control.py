@@ -24,11 +24,11 @@ always get the newest version; without internet the cached copy is used.
 Free, no cloud, no account. https://ldijkman.github.io/Tasmota-android-test/
 """
 import argparse, base64, concurrent.futures as cf, hashlib, hmac, ipaddress, json, os, platform, re, secrets, shutil, socket
-import struct, urllib.parse, zlib
+import html as htmllib, struct, urllib.parse, zlib
 import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.11'
+VERSION = '1.12'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -68,7 +68,7 @@ def load_app():
     # served over http://, the app would think it runs on the Termux mini-server: use the bridge instead
     html = html.replace("if (location.protocol === 'http:') return `/cm?", "if (!APP && location.protocol === 'http:') return `/cm?")
     boot = ('<script>window.__PC=%s</script><script src="/pc-bridge.js"></script>\n<script>'
-            % json.dumps({'token': TOKEN, 'version': 'PC ' + VERSION, 'date': APP_DATE or '?', 'lan': LAN}))
+            % json.dumps({'token': TOKEN, 'version': 'PC ' + VERSION, 'date': APP_DATE or '?', 'lan': LAN, 'netscan': True}))
     html = html.replace('<script>', boot, 1)
     html = html.replace('<title>', '<title>PC · ', 1)
     # installable web app: own icon, full screen (iPhone/iPad: Add to Home Screen; Chrome: Install app, needs https)
@@ -190,6 +190,8 @@ BRIDGE_JS = r"""
     openTailscale() { window.open('https://login.tailscale.com/admin/machines', '_blank', 'noopener'); },
     isHomeApp() { return false; }
   };
+  // ☰ › Network scan: only where the server can do it (the PC version, since 1.12; not the phone's house server yet)
+  if (PC.netscan) window.Tasmota.netScan = (range, id) => api('/api/netscan', { range }, id);
 })();
 """
 
@@ -407,6 +409,261 @@ def do_scan(rng, hints):
         ips = slow
     label = prefix + '0/24' if (a, b) == (1, 254) else prefix + str(a) if a == b else '%s%d–%d' % (prefix, a, b)
     return {'ok': True, 'body': json.dumps({'subnet': label, 'devices': found})}
+
+
+# ---------- ☰ › Network scan (since 1.12): every device that answers in a range, like the Android app ----------
+# {subnet, ms, devices:[{ip, web, kind: tasmota|shelly|hue|web|other, name, model, title, server, https, mac, protected,
+#  dns, mdns, upnp, maker, umodel}]}. Only home network ranges; never sends a password (no AUTH here, a plain GET).
+NOWIN = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
+
+
+def home_range(prefix):
+    a = prefix.split('.')
+    x, y = int(a[0]), int(a[1])
+    return x == 10 or (x == 172 and 16 <= y <= 31) or (x == 192 and y == 168)
+
+
+class _NoHttps(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not newurl.lower().startswith('http://'): return None   # a move to https: only note it, don't follow
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_PEEK = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoHttps())
+
+
+def peek(url):
+    """One plain GET: never a password, short timeouts, at most 64 KB. (code, body, Server, Location) or None"""
+    try:
+        r = _PEEK.open(urllib.request.Request(url, headers={'User-Agent': UA}), timeout=2.5)
+        code, hd, body = r.status, r.headers, r.read(65536)
+    except urllib.error.HTTPError as e:
+        code, hd = e.code, e.headers
+        try: body = e.read(65536)
+        except Exception: body = b''
+    except Exception:
+        return None
+    return str(code), body.decode('utf-8', 'replace'), (hd.get('Server') or '') if hd else '', (hd.get('Location') or '') if hd else ''
+
+
+def ping(ip):
+    sysname = platform.system()
+    cmd = (['ping', '-n', '1', '-w', '1000', ip] if sysname == 'Windows' else
+           ['ping', '-c', '1', '-t', '1', ip] if sysname == 'Darwin' else ['ping', '-c', '1', '-W', '1', ip])
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=4, creationflags=NOWIN)
+        return r.returncode == 0 and 'ttl=' in r.stdout.lower()     # Windows also says 0 for "unreachable": look for a real reply
+    except Exception:
+        return False
+
+
+def what(ip, o):
+    """What is it: Tasmota, Shelly, Philips Hue Bridge, or another web page (its title)"""
+    b = 'http://' + ip
+    r = peek(b + '/cm?cmnd=Status')
+    if r and r[0] == '401' and 'password' in r[1]: o.update(kind='tasmota', protected=True); return
+    st = None
+    if r and r[0] == '200':
+        try: st = json.loads(r[1]).get('Status')
+        except Exception: pass
+    if isinstance(st, dict):
+        fn = st.get('FriendlyName') or []
+        f = fn[0] if fn else ''
+        o.update(kind='tasmota', name=f or st.get('DeviceName', ''))
+        if st.get('DeviceName') and st.get('DeviceName') != f: o['model'] = st.get('DeviceName')
+        return
+    r = peek(b + '/shelly')
+    if r and r[0] == '200':
+        try:
+            j = json.loads(r[1])
+            if 'mac' in j and ('type' in j or 'gen' in j):
+                gen = int(j.get('gen', 1) or 1)
+                model = (j.get('app') or j.get('model') or 'Shelly') if gen >= 2 else j.get('type', 'Shelly')
+                nm = j.get('name') or ''
+                o.update(kind='shelly', name=model if nm in ('', 'null') else nm, model='%s · Gen%d' % (model, gen))
+                mac = re.sub(r'[^0-9A-Fa-f]', '', str(j.get('mac', ''))).upper()
+                if len(mac) == 12: o['mac'] = ':'.join(mac[i:i + 2] for i in range(0, 12, 2))
+                if j.get('auth') or j.get('auth_en'): o['protected'] = True
+                return
+        except Exception:
+            pass
+    r = peek(b + '/api/config')   # Philips Hue Bridge (a Tasmota with Hue emulation was caught above)
+    if r and r[0] == '200':
+        try:
+            j = json.loads(r[1])
+            if 'bridgeid' in j:
+                o.update(kind='hue', name=j.get('name', 'Hue Bridge'), model=j.get('modelid', ''))
+                if j.get('mac'): o['mac'] = str(j['mac']).upper()
+                return
+        except Exception:
+            pass
+    r = peek(b + '/')
+    o['kind'] = 'web'
+    if not r: return
+    m = re.search(r'(?is)<title[^>]*>(.*?)</title>', r[1])
+    if m:
+        t = htmllib.unescape(re.sub(r'\s+', ' ', m.group(1)).strip())
+        if t: o['title'] = t[:80]
+    if r[2]: o['server'] = r[2][:60]
+    if r[3].lower().startswith('https:'): o['https'] = True
+
+
+def _dns_name(b, pos):
+    """A DNS name at pos (with compression): (name, position after it) or (None, pos)"""
+    out, p, jumps, end = [], pos, 0, None
+    while True:
+        if p >= len(b): return None, pos
+        l = b[p]
+        if l == 0: p += 1; break
+        if l & 0xC0 == 0xC0:
+            if p + 1 >= len(b) or jumps > 10: return None, pos
+            if end is None: end = p + 2
+            jumps += 1; p = ((l & 0x3F) << 8) | b[p + 1]; continue
+        if l > 63 or p + 1 + l > len(b): return None, pos
+        out.append(b[p + 1:p + 1 + l].decode('utf-8', 'replace')); p += 1 + l
+    return '.'.join(out), (end if end is not None else p)
+
+
+def mdns_name(ip):
+    """The device's own name over mDNS (e.g. "raspberrypi.local"): a reverse question sent straight to the device, port 5353"""
+    try:
+        q = struct.pack('>HHHHHH', secrets.randbelow(65535), 0, 1, 0, 0, 0)
+        for l in ip.split('.')[::-1] + ['in-addr', 'arpa']: q += bytes([len(l)]) + l.encode('ascii')
+        q += b'\0' + struct.pack('>HH', 12, 0x8001)          # PTR, class IN, answer straight back to me
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.settimeout(0.8); s.sendto(q, (ip, 5353))
+            b, addr = s.recvfrom(1500)
+        if addr[0] != ip or len(b) < 12: return None
+        qd, an = struct.unpack('>HH', b[4:8]); pos = 12
+        for _ in range(qd):
+            n, pos = _dns_name(b, pos)
+            if n is None: return None
+            pos += 4
+        for _ in range(an):
+            n, pos = _dns_name(b, pos)
+            if n is None or pos + 10 > len(b): return None
+            typ, rdl = struct.unpack('>H', b[pos:pos + 2])[0], struct.unpack('>H', b[pos + 8:pos + 10])[0]; pos += 10
+            if typ == 12:
+                n, _ = _dns_name(b, pos)
+                return n[:80] if n else None
+            pos += rdl
+    except Exception:
+        pass
+    return None
+
+
+_NAMES = cf.ThreadPoolExecutor(16)
+
+
+def names(ip, o):
+    """Names: from the router (reverse DNS) and from the device itself over mDNS"""
+    f = _NAMES.submit(lambda: socket.gethostbyaddr(ip)[0])
+    try:
+        h = f.result(3)
+        if h and h != ip: o['dns'] = h
+    except Exception:
+        pass
+    m = mdns_name(ip)
+    if m: o['mdns'] = m
+
+
+def look(ip):
+    """Does anything answer here? Port 80 (a web page), else a ping. Then what it is and its names."""
+    web = alive = False
+    try:
+        with socket.create_connection((ip, 80), timeout=1.2): web = alive = True
+    except ConnectionRefusedError:
+        alive = True                       # there, but no web page
+    except OSError:
+        pass
+    if not alive: alive = ping(ip)
+    if not alive: return None
+    o = {'ip': ip, 'web': web, 'kind': 'other'}
+    try:
+        if web: what(ip, o)
+        names(ip, o)
+    except Exception:
+        pass
+    return o
+
+
+def ssdp(prefix, a, b, loc):
+    """UPnP devices (TV, printer, router, Hue Bridge …) answer an SSDP search with the address of their description"""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 2)
+            try: s.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_IF, socket.inet_aton(local_ip()))
+            except OSError: pass
+            s.settimeout(0.4)
+            q = b'M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: "ssdp:discover"\r\nMX: 2\r\nST: ssdp:all\r\n\r\n'
+            s.sendto(q, ('239.255.255.250', 1900)); time.sleep(0.2); s.sendto(q, ('239.255.255.250', 1900))
+            end = time.time() + 3.5
+            while time.time() < end:
+                try: d, addr = s.recvfrom(2048)
+                except socket.timeout: continue
+                ip = addr[0]
+                if not ip.startswith(prefix) or not a <= int(ip.rsplit('.', 1)[1]) <= b: continue
+                m = re.search(r'(?im)^location:\s*(http://\S+)', d.decode('utf-8', 'replace'))
+                if m and urllib.parse.urlsplit(m.group(1)).hostname == ip: loc.setdefault(ip, m.group(1))   # only its own address
+    except Exception:
+        pass
+
+
+def upnp(url, o):
+    """friendlyName, manufacturer and model from a UPnP description (only from the device's own address)"""
+    if urllib.parse.urlsplit(url).hostname != o['ip']: return
+    r = peek(url)
+    if not r or r[0] != '200': return
+    for tag, key in (('friendlyName', 'upnp'), ('manufacturer', 'maker'), ('modelName', 'umodel')):
+        m = re.search(r'<%s>\s*([^<]{1,100}?)\s*</%s>' % (tag, tag), r[1], re.I)
+        if m: o[key] = htmllib.unescape(m.group(1))
+
+
+def arp_table():
+    """ip -> MAC from this computer's neighbour table (a PC can see MACs, unlike Android 10+)"""
+    sysname, out = platform.system(), ''
+    for cmd in ((['arp', '-a'],) if sysname == 'Windows' else (['arp', '-an'],) if sysname == 'Darwin' else (['ip', 'neigh'], ['arp', '-an'])):
+        try: out = subprocess.run(cmd, capture_output=True, text=True, timeout=5, creationflags=NOWIN).stdout
+        except Exception: out = ''
+        if out: break
+    if not out and os.path.isfile('/proc/net/arp'):
+        try: out = open('/proc/net/arp').read()
+        except Exception: pass
+    t = {}
+    for line in out.splitlines():
+        ip = re.search(r'\b(\d{1,3}(?:\.\d{1,3}){3})\b', line)
+        mac = re.search(r'\b([0-9A-Fa-f]{1,2}(?:[:-][0-9A-Fa-f]{1,2}){5})\b', line)
+        if not ip or not mac: continue
+        m = ':'.join(x.zfill(2) for x in re.split('[:-]', mac.group(1))).upper()
+        if m in ('00:00:00:00:00:00', 'FF:FF:FF:FF:FF:FF'): continue
+        t[ip.group(1)] = m
+    return t
+
+
+def do_netscan(rng):
+    p = parse_range(rng)
+    if not p: return {'ok': False, 'body': 'Invalid range: ' + str(rng)}
+    prefix, a, b = p
+    if not home_range(prefix): return {'ok': False, 'body': 'Only home network ranges: 10.x, 172.16–31.x or 192.168.x.'}
+    t0 = time.time()
+    loc = {}
+    ss = threading.Thread(target=ssdp, args=(prefix, a, b, loc), daemon=True); ss.start()
+    with cf.ThreadPoolExecutor(64) as pool:
+        by_ip = {o['ip']: o for o in pool.map(look, [prefix + str(i) for i in range(a, b + 1)]) if o}
+        ss.join(6)
+        arp = arp_table()
+        extra = [ip for ip in list(loc) + list(arp) if ip not in by_ip and ip.startswith(prefix) and a <= int(ip.rsplit('.', 1)[1]) <= b]
+        for ip in dict.fromkeys(extra):    # answered the UPnP search, or this PC talked to it: there too, with its names
+            o = by_ip[ip] = {'ip': ip, 'web': False, 'kind': 'other'}
+            pool.submit(names, ip, o)
+    with cf.ThreadPoolExecutor(16) as pool:
+        for ip, url in loc.items():
+            if ip in by_ip: pool.submit(upnp, url, by_ip[ip])
+    for ip, o in by_ip.items():
+        if 'mac' not in o and ip in arp: o['mac'] = arp[ip]
+    lst = sorted(by_ip.values(), key=lambda o: int(o['ip'].rsplit('.', 1)[1]))
+    label = prefix + '0/24' if (a, b) == (1, 254) else prefix + str(a) if a == b else '%s%d–%d' % (prefix, a, b)
+    return {'ok': True, 'body': json.dumps({'subnet': label, 'ms': int((time.time() - t0) * 1000), 'devices': lst})}
 
 
 # ---------- Wi-Fi name (best effort) ----------
@@ -831,6 +1088,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == '/api/get': r = do_get(str(q.get('url', '')))
         elif self.path == '/api/post': r = do_get(str(q.get('url', '')), str(q.get('body') or '{}'))
         elif self.path == '/api/scan': r = do_scan(q.get('range', ''), q.get('hints', ''))
+        elif self.path == '/api/netscan': r = do_netscan(str(q.get('range', '')))
         elif self.path == '/api/auth':
             AUTH.clear(); AUTH.update({str(k): str(v) for k, v in q.items() if v}); auth_save()
             r = {'ok': True, 'body': ''}

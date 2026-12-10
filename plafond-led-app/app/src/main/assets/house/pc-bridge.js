@@ -109,4 +109,6 @@
     openTailscale() { window.open('https://login.tailscale.com/admin/machines', '_blank', 'noopener'); },
     isHomeApp() { return false; }
   };
+  // ☰ › Network scan: only where the server can do it (the PC version, since 1.12; not the phone's house server yet)
+  if (PC.netscan) window.Tasmota.netScan = (range, id) => api('/api/netscan', { range }, id);
 })();
