@@ -844,7 +844,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   .lt .lt-cur{display:inline-flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-family:ui-monospace,monospace;font-size:.82rem;color:var(--ink);font-weight:600}
   .lt .lt-cur i{display:block;width:46px;height:24px;border-radius:8px;border:2px solid var(--line)}
   .lt .lterr{color:#e57373;font-size:.82rem;margin-top:10px}
-  .grip{position:absolute;left:0;top:0;bottom:0;width:36px;display:flex;align-items:center;justify-content:center;
+  .grip{-webkit-user-select:none;user-select:none;-webkit-user-drag:none;position:absolute;left:0;top:0;bottom:0;width:36px;display:flex;align-items:center;justify-content:center;
     color:var(--muted);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
   .grip:active{color:var(--on)}
   .sorting .dev{transition:transform .15s ease}
@@ -1641,6 +1641,11 @@ let scanNote = '';
 try { if (!localStorage.getItem('tas_devs_ordered')){
   saveDevs(loadDevs().sort((a,b) => ipNum(a.ip) - ipNum(b.ip))); localStorage.setItem('tas_devs_ordered','1'); } } catch(e){}
 let dragging = false, renderPending = false;
+/* 10 Dec 2026: a left-button drag on a PC (Windows 8.1 Chrome) could start the browser's own drag of selected text,
+   which cancels our pointer drag; the right button worked. Block native drag + text selection while we drag. */
+document.addEventListener('dragstart', e => { if (dragging || e.target.closest && e.target.closest('.grip, .ggrip, .dev.dragging')) e.preventDefault(); }, true);
+document.addEventListener('selectstart', e => { if (dragging) e.preventDefault(); }, true);
+const dragNoSel = () => { try { const s = window.getSelection && window.getSelection(); if (s && s.removeAllRanges) s.removeAllRanges(); } catch(_){} };
 // Groepen (labels): [{id, name}], apparaat heeft d.group = id
 function loadGroups(){ try { return safeList(JSON.parse(localStorage.getItem('tas_groups') || '[]')); } catch(e){ return []; } }
 function saveGroups(g){ try { localStorage.setItem('tas_groups', JSON.stringify(g)); } catch(e){} syncWidgets(); }
@@ -4081,7 +4086,7 @@ function nextLabel(ip){
 // De kaart zweeft mee; een stippel-plek laat zien waar hij landt, ook in een andere groep.
 // Een hele groep verslepen: tijdens het slepen klappen alle groepen in, daarna weer zoals ze waren
 function startGrpDrag(e, grip){
-  e.preventDefault(); e.stopPropagation();
+  e.preventDefault(); e.stopPropagation(); dragNoSel();
   const grp = grip.closest('.grp'), list = document.getElementById('scanList');
   dragging = true; list.classList.add('sorting');
   list.querySelectorAll('.grp').forEach(g => g.classList.add('collapsed'));   // alleen in beeld, niet opgeslagen
@@ -4125,7 +4130,7 @@ function startGrpDrag(e, grip){
 }
 const noScroll = ev => { if (ev.cancelable) ev.preventDefault(); };   /* no page scroll during a drag (iPhone) */
 function startDrag(e, grip){
-  e.preventDefault(); e.stopPropagation();
+  e.preventDefault(); e.stopPropagation(); dragNoSel();
   const card = grip.closest('.dev'), list = document.getElementById('scanList');
   dragging = true;
   const r = card.getBoundingClientRect(), offY = e.clientY - r.top;
