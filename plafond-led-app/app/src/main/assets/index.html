@@ -202,7 +202,8 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   #scanCard{padding:12px}
   #scanCard .detrow{margin:8px 2px 0}
   .kb.lk{background:color-mix(in srgb, var(--on) 18%, transparent);color:var(--ink);border-color:color-mix(in srgb, var(--on) 50%, transparent)}
-  .lk-row{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-weight:600}
+  .lk-modes{display:flex;gap:6px;margin:6px 0 8px}.lk-modes button{flex:1;padding:9px 4px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}.lk-modes button.on{background:color-mix(in srgb, var(--on) 25%, transparent);border-color:var(--on)}
+.lk-row{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-weight:600}
   .lk-row:last-of-type{border-bottom:0}
   .lk-row input{width:20px;height:20px;accent-color:var(--on);flex:none}
   /* 10 Dec 2026: floating pencil = "Show details & edit buttons", always in reach (tap = on/off, hold = what stays visible) */
@@ -5434,7 +5435,18 @@ function thEdit(ip, sh){
     if (window.Tasmota && window.Tasmota.openUrl) window.Tasmota.openUrl(u); else window.open(u, '_blank'); };
 }
 /* ---- 🔗 Linked cards (10 Dec 2026): tap one, the linked ones switch on/off with it (app only) ----
-   localStorage tas_links = [[key, key, …], …]; key = switch ip or 'hue:<lamp id>' */
+   localStorage tas_links = [[key, key, …], …]; key = switch ip or 'hue:<lamp id>'
+   28.06: a mode per link in tas_link_mode = {key: 'opp'|'one'} (every member of a link has the same; none = 'same')
+   same 🔗 = the others follow · opp ⇄ = the others do the opposite · one ☝️ = on switches the others off (off does nothing) */
+const LINK_MODES = {same: ['🔗', 'Same', 'Switches together with'], opp: ['⇄', 'Opposite', 'Switches opposite to'], one: ['☝️', 'One on', 'Only one on with']};
+function linkModes(){ try { const o = JSON.parse(localStorage.getItem('tas_link_mode') || '{}'); return o && typeof o === 'object' ? o : {}; } catch(e){ return {}; } }
+function linkMode(k){ const m = linkModes(), g = linkOf(k); for (const x of (g.length ? g : [k])) if (LINK_MODES[m[x]] && m[x] !== 'same') return m[x]; return 'same'; }
+function linkModeSet(k, mode, keep){   // the whole link gets this mode
+  const m = linkModes(), g = linkOf(k);
+  for (const x of (g.length ? g : [k])){ if (mode === 'same') delete m[x]; else m[x] = mode; }
+  lsSet('tas_link_mode', JSON.stringify(m));
+  if (!keep){ renderDevs(); const b = document.querySelector('.lk-box'); if (b){ b.remove(); linkBoxAdd(k); } }
+}
 function linksLoad(){ try { const a = JSON.parse(localStorage.getItem('tas_links') || '[]'); return Array.isArray(a) ? a.filter(g => Array.isArray(g) && g.length > 1) : []; } catch(e){ return []; } }
 function linksSave(a){ lsSet('tas_links', JSON.stringify(a.filter(g => g.length > 1))); }
 function linkOf(k){ return linksLoad().find(g => g.includes(k)) || []; }
@@ -5444,10 +5456,11 @@ function linkName(k){
 }
 function linkChip(k){
   const g = linkOf(k).filter(x => x !== k); if (!g.length) return '';
-  const t = g.map(linkName).join(', ');
-  return `<span class="kb lk" title="Switches together with ${esc(t)}">🔗 ${esc(g.length === 1 ? t : g.length + ' linked')}</span>`;
+  const t = g.map(linkName).join(', '), M = LINK_MODES[linkMode(k)];
+  return `<span class="kb lk" title="${M[2]} ${esc(t)}">${M[0]} ${esc(g.length === 1 ? t : g.length + ' linked')}</span>`;
 }
 function linkSet(k, other, on){
+  const mode = linkMode(k);
   let a = linksLoad(); const gk = a.find(g => g.includes(k)), go = a.find(g => g.includes(other));
   if (on){
     if (gk && go && gk === go) return;
@@ -5455,11 +5468,15 @@ function linkSet(k, other, on){
     a.push([...new Set([...(gk || [k]), ...(go || [other])])]);
   } else if (gk && gk.includes(other)){
     gk.splice(gk.indexOf(other), 1);
+    const m = linkModes(); delete m[other]; lsSet('tas_link_mode', JSON.stringify(m));   // it leaves the link: plain again
   }
-  linksSave(a); renderDevs();
+  linksSave(a); if (on) linkModeSet(k, mode, true); renderDevs();
 }
-async function linkFollow(k, on){   // k was switched by a tap: the linked cards follow (on/off only)
+async function linkFollow(k, on){   // k was switched by a tap: the linked cards follow, do the opposite, or go off (mode)
   const g = linkOf(k).filter(x => x !== k); if (!g.length) return;
+  const mode = linkMode(k);
+  if (mode === 'one' && !on) return;               // only one on: switching one off leaves the others alone
+  if (mode !== 'same') on = !on;                  // opposite, or 'one' with on → the others off
   await Promise.all(g.map(async x => {
     if (x.startsWith('hue:')){ if ((hueLights || {})[x.slice(4)]) hueSet(x.slice(4), {on}, true); return; }
     if (!loadDevs().some(d => d.ip === x)) return;
@@ -5474,9 +5491,11 @@ function linkBoxAdd(k){
     .concat(Object.keys(hueLights || {}).map(id => ['hue:' + id, (hueLights[id].name || 'Lamp ' + id) + ' · Hue']).filter(([x]) => x !== k));
   if (!all.length) return;
   body.insertAdjacentHTML('beforeend', `<div class="card ev-card lk-box">
-    <label class="t">🔗 Switch together with <span style="opacity:.7">(tap this card: the ticked ones go on or off too)</span></label>
+    <label class="t">🔗 Linked cards <span style="opacity:.7">(when you tap this card)</span></label>
+    <div class="lk-modes">${Object.entries(LINK_MODES).map(([m, [ic, n]]) => `<button type="button" class="${linkMode(k) === m ? 'on' : ''}" onclick="linkModeSet('${esc(k)}','${m}')">${ic} ${n}</button>`).join('')}</div>
+    <div class="hint" style="margin-bottom:4px">${{same: 'The ticked ones go on or off together with this card.', opp: 'The ticked ones do the opposite: this one on = they go off, this one off = they go on.', one: 'Only one on: switching this one on switches the ticked ones off. Switching it off changes nothing.'}[linkMode(k)]}</div>
     ${all.map(([x, n]) => `<label class="lk-row"><input type="checkbox" ${me.includes(x) ? 'checked' : ''} onchange="linkSet('${esc(k)}','${esc(x)}',this.checked)"><span>${esc(n)}</span></label>`).join('')}
-    <div class="hint" style="margin-top:6px">Only taps in this app. A wall switch or a schedule still switches one lamp.</div></div>`);
+    <div class="hint" style="margin-top:6px">Only taps in this app. A wall switch, a schedule or a widget still switches one lamp. Two things that must never be on together (a motor up/down)? Use the switch's own interlock (Tasmota <code>Interlock</code>), not this.</div></div>`);
 }
 function editDev(ip){ editDevBase(ip); linkBoxAdd(ip); }
 function editDevBase(ip){
@@ -7174,7 +7193,7 @@ function houseQrBig(b){
 }
 function houseCopy(u){ try { navigator.clipboard.writeText(u); msg('Address copied'); } catch(e){ msg(u); } }
 // this phone's own setup and the house server's shared setup stay the same (same keys as the PC bridge)
-const HS_SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links)|hv_devs_(?!open$).+)$/.test(k);
+const HS_SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode)|hv_devs_(?!open$).+)$/.test(k);
 function houseMine(){ const o = {}; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (HS_SHARE(k)) o[k] = localStorage.getItem(k); } return o; }
 function houseShare(all){ try { window.Tasmota.houseStoreSet(JSON.stringify(houseMine()), !!all); } catch(e){} }
 (function(){ const m = document.getElementById('mNet'); if (m && window.Tasmota && window.Tasmota.netScan) m.hidden = false; })();   // ☰ › Network scan (Android app)
