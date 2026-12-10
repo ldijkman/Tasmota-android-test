@@ -6542,7 +6542,8 @@ function hueTick(){   // refresh the Hue lamps every 15 s, and each lamp's next 
 }
 const HUE_WARN = `<div class="hue-warn" role="note"><b>⚠️ Caution: use at your own risk</b>
   I have never used the Philips Hue app. My bulbs and plugs came new out of the box and I installed them with this app.
-  I don't know what this app's schedules and settings do to timers, scenes or routines you made in the Hue app.</div>`;
+  I don't know what this app's schedules and settings do to timers, scenes or routines you made in the Hue app.</div>
+  <p style="margin:8px 0 4px"><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-philips-hue" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🎬 Video: Philips Hue in the app (3 min)</a></p>`;
 // Hue lamps in groups (kept on this phone in tas_hue_meta: group + place in the group)
 const hueCount = () => HUE.key && hueLights ? Object.keys(hueLights).length : 0;
 const hueGroupOf = id => hueMetaOf(id).group || '';
