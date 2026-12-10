@@ -686,6 +686,11 @@ T = [
     ('🎬 ☰ › Network scan: a link to the Network scan video.', '🎬 ☰ › Netwerkscan: een link naar de netwerkscan-video.'),
     ('🔎 New: Network scan in Scan &amp; Control · ', '🔎 Nieuw: netwerkscan in Scan &amp; Control · '),
     ('🎬 Watch the video</a></span></span>', '🎬 Bekijk de video</a></span></span>'),
+    ('I scanned the North Pole network: 254 elves found! 🔎🧝', 'Ik heb het Noordpool-netwerk gescand: 254 elfjes gevonden! 🔎🧝'),
+    ('Network scan found my sleigh at 10.10.100.25! 🛷', 'De netwerkscan vond mijn slee op 10.10.100.25! 🛷'),
+    ('Even my reindeer have an IP address! 🦌🔎', 'Zelfs mijn rendieren hebben een IP-adres! 🦌🔎'),
+    ('An unknown device on the network? Must be an elf! 🧝', 'Een onbekend apparaat op het netwerk? Vast een elfje! 🧝'),
+    ('My network scan never sends a password, ho ho ho! 🔒', 'Mijn netwerkscan stuurt nooit een wachtwoord, ho ho ho! 🔒'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

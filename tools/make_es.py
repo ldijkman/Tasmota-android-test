@@ -664,6 +664,11 @@ T = [
     ('🎬 ☰ › Network scan: a link to the Network scan video.', '🎬 ☰ › Escaneo de red: un enlace al vídeo del escaneo de red.'),
     ('🔎 New: Network scan in Scan &amp; Control · ', '🔎 Nuevo: escaneo de red en Scan &amp; Control · '),
     ('🎬 Watch the video</a></span></span>', '🎬 Ver el vídeo</a></span></span>'),
+    ('I scanned the North Pole network: 254 elves found! 🔎🧝', '¡He escaneado la red del Polo Norte: 254 elfos encontrados! 🔎🧝'),
+    ('Network scan found my sleigh at 10.10.100.25! 🛷', '¡El escaneo de red encontró mi trineo en 10.10.100.25! 🛷'),
+    ('Even my reindeer have an IP address! 🦌🔎', '¡Hasta mis renos tienen una dirección IP! 🦌🔎'),
+    ('An unknown device on the network? Must be an elf! 🧝', '¿Un dispositivo desconocido en la red? ¡Seguro que es un elfo! 🧝'),
+    ('My network scan never sends a password, ho ho ho! 🔒', '¡Mi escaneo de red nunca envía una contraseña, jo jo jo! 🔒'),
 ]
 
 

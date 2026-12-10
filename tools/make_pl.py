@@ -661,6 +661,11 @@ T = [
     ('🎬 ☰ › Network scan: a link to the Network scan video.', '🎬 ☰ › Skan sieci: link do filmu o skanie sieci.'),
     ('🔎 New: Network scan in Scan &amp; Control · ', '🔎 Nowość: skan sieci w Scan &amp; Control · '),
     ('🎬 Watch the video</a></span></span>', '🎬 Obejrzyj film</a></span></span>'),
+    ('I scanned the North Pole network: 254 elves found! 🔎🧝', 'Przeskanowałem sieć Bieguna Północnego: znalazłem 254 elfy! 🔎🧝'),
+    ('Network scan found my sleigh at 10.10.100.25! 🛷', 'Skan sieci znalazł moje sanie pod 10.10.100.25! 🛷'),
+    ('Even my reindeer have an IP address! 🦌🔎', 'Nawet moje renifery mają adres IP! 🦌🔎'),
+    ('An unknown device on the network? Must be an elf! 🧝', 'Nieznane urządzenie w sieci? Pewnie elf! 🧝'),
+    ('My network scan never sends a password, ho ho ho! 🔒', 'Mój skan sieci nigdy nie wysyła hasła, ho ho ho! 🔒'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

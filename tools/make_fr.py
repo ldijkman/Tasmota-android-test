@@ -522,6 +522,11 @@ T = [
     ('🎬 ☰ › Network scan: a link to the Network scan video.', '🎬 ☰ › Scan réseau\xa0: un lien vers la vidéo du scan réseau.'),
     ('🔎 New: Network scan in Scan &amp; Control · ', '🔎 Nouveau\xa0: scan réseau dans Scan &amp; Control · '),
     ('🎬 Watch the video</a></span></span>', '🎬 Voir la vidéo</a></span></span>'),
+    ('I scanned the North Pole network: 254 elves found! 🔎🧝', 'J’ai scanné le réseau du pôle Nord\xa0: 254 lutins trouvés\xa0! 🔎🧝'),
+    ('Network scan found my sleigh at 10.10.100.25! 🛷', 'Le scan réseau a trouvé mon traîneau sur 10.10.100.25\xa0! 🛷'),
+    ('Even my reindeer have an IP address! 🦌🔎', 'Même mes rennes ont une adresse IP\xa0! 🦌🔎'),
+    ('An unknown device on the network? Must be an elf! 🧝', 'Un appareil inconnu sur le réseau\xa0? Sûrement un lutin\xa0! 🧝'),
+    ('My network scan never sends a password, ho ho ho! 🔒', 'Mon scan réseau n’envoie jamais de mot de passe, ho ho ho\xa0! 🔒'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
