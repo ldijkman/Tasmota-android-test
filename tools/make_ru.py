@@ -832,6 +832,7 @@ T = [
     ('⬇️ Old PC: Windows 7 / 32-bit exe', '⬇️ Старый ПК: exe для Windows 7 / 32-бит'),
     ('🪟 New: PC version for Windows 7 32-bit · ', '🪟 Новое: версия для ПК с Windows 7 32-бит · '),
     ('📸 Photos</a>', '📸 Фото</a>'),
+    ('<b>28.07</b> 🖱️ Dragging cards with the left mouse button on a PC works again (the browser’s own text drag no longer cancels it).', '<b>28.07</b> 🖱️ Перетаскивание карточек левой кнопкой мыши на ПК снова работает (собственное перетаскивание текста браузером больше не отменяет его).'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

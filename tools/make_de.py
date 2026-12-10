@@ -538,6 +538,7 @@ T = [
     ('⬇️ Old PC: Windows 7 / 32-bit exe', '⬇️ Alter PC: Windows 7 / 32-Bit-exe'),
     ('🪟 New: PC version for Windows 7 32-bit · ', '🪟 Neu: PC-Version für Windows 7 32-Bit · '),
     ('📸 Photos</a>', '📸 Fotos</a>'),
+    ('<b>28.07</b> 🖱️ Dragging cards with the left mouse button on a PC works again (the browser’s own text drag no longer cancels it).', '<b>28.07</b> 🖱️ Karten mit der linken Maustaste am PC ziehen geht wieder (das eigene Text-Ziehen des Browsers bricht es nicht mehr ab).'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

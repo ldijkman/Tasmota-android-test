@@ -533,6 +533,7 @@ T = [
     ('🔗 Linked cards get a mode: Same, ⇄ Opposite or ☝️ One on (one on switches the others off).', '🔗 Les cartes liées ont un mode\xa0: Pareil, ⇄ Inverse ou ☝️ Une seule allumée (en allumer une éteint les autres).'),
     ('⬇️ Old PC: Windows 7 / 32-bit exe', '⬇️ Vieux PC : exe Windows 7 / 32 bits'),
     ('🪟 New: PC version for Windows 7 32-bit · ', '🪟 Nouveau : version PC pour Windows 7 32 bits · '),
+    ('<b>28.07</b> 🖱️ Dragging cards with the left mouse button on a PC works again (the browser’s own text drag no longer cancels it).', '<b>28.07</b> 🖱️ Glisser les cartes avec le bouton gauche de la souris sur un PC fonctionne à nouveau (le glisser de texte du navigateur ne l’annule plus).'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
