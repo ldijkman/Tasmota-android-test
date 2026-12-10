@@ -657,6 +657,7 @@ T = [
     ('💡 Philips Hue section: pictures and info', '💡 Sekcja Philips Hue: zdjęcia i informacje'),
     ('📲 Back to the app', '📲 Wróć do aplikacji'),
     ('🎬 ☰ › Philips Hue: a link to the Philips Hue video under the caution.', '🎬 ☰ › Philips Hue: link do filmu o Philips Hue pod ostrzeżeniem.'),
+    ('New: Network scan, every device on your Wi-Fi', 'Nowość: skan sieci, każde urządzenie w Twoim Wi-Fi'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
