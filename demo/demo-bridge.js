@@ -560,6 +560,7 @@
     // floating menu with handy links (bottom left, so it does not cover the app's own buttons)
     document.body.insertAdjacentHTML('beforeend',
       '<style>.dm-btn{position:fixed;left:14px;bottom:18px;width:52px;height:52px;border-radius:50%;border:2px solid #f0a630;background:#111;color:#f0a630;display:grid;place-items:center;z-index:9000;box-shadow:0 4px 14px rgba(0,0,0,.5);cursor:pointer}' +
+      '@media (min-width:600px){body .dm-btn,body .dm-pan{left:calc(50% - 260px)}}' +
       '.dm-pan{position:fixed;left:14px;bottom:80px;z-index:9000;background:#1b1b1b;border:1.5px solid #f0a630;border-radius:16px;padding:8px;min-width:240px;max-height:calc(100vh - 100px);max-height:calc(100dvh - 100px);overflow-y:auto;overscroll-behavior:contain;box-shadow:0 8px 28px rgba(0,0,0,.6)}' +
       '.dm-pan a{display:block;padding:8px 14px;font-size:15px;border-radius:10px;color:#eee;text-decoration:none;font-weight:600}.dm-pan a:hover,.dm-pan a:focus{background:#111;color:#f0a630}</style>' +
       '<button type="button" class="dm-btn" id="dmBtn" aria-label="Handy links" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>' +

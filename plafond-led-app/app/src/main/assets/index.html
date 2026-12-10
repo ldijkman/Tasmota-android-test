@@ -202,6 +202,13 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   #detFab:active{opacity:1}
   #detFab.on{background:var(--on);color:var(--on-ink,#1a1a1a);border-color:transparent}
   #detFab[hidden]{display:none}
+  /* wide screens (PC, tablet, live demo): header buttons, title and pencil stay at the edges of the 520 px column */
+  @media (min-width:600px){
+    .burger{right:calc(50% - 260px)}
+    .fnav{right:calc(50% - 260px + 54px)}
+    body:has(.topbar:not([hidden])) .apptitle, body.tb-on .apptitle{left:calc(50% - 260px)}
+    #detFab{right:calc(50% - 260px)}
+  }
   body:has(.schedview:not([hidden])) .apptitle{display:none}
   /* same without :has() for old browsers (Android 4–6 via the house server) */
   body.sv-on .apptitle{display:none}
@@ -3869,7 +3876,7 @@ function detFabSet(det){
     b.addEventListener('pointerdown', () => { held = false; clearTimeout(t); t = setTimeout(() => { held = true; try { navigator.vibrate && navigator.vibrate(20); } catch(e){} openShowOpts(); }, 1000); });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => clearTimeout(t)));
     b.addEventListener('contextmenu', e => e.preventDefault());
-    b.addEventListener('click', () => { if (held){ held = false; return; } toggleDetails(); msg(showDetails() ? 'Details on' : 'Details off'); });
+    b.addEventListener('click', () => { if (held){ held = false; return; } toggleDetails(); showToast(showDetails() ? '✏️ Details on' : '✏️ Details off', 1500); });
     document.body.appendChild(b);
   }
   const sc = document.getElementById('scanCard');
