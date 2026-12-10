@@ -303,5 +303,6 @@ document.getElementById('share').onclick = () => {
   (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(t, () => prompt('Copy this link:', url));
 };
 </script>
+<script>/* live demo always opens in a new tab or window (10 Dec 2026) */document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;try{var u=new URL(a.getAttribute("href"),location.href);if(/\/demo\/(index\.html)?$/.test(u.pathname)&&!/\/demo\//.test(location.pathname)){e.preventDefault();window.open(u.href,"_blank","noopener");}}catch(x){}},true);</script>
 </body>
 </html>
