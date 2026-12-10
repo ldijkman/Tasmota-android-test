@@ -677,6 +677,7 @@ T = [
     ('🪟 New: PC version for Windows 7 32-bit · ', '🪟 Nuevo: versión para PC con Windows 7 32 bits · '),
     ('📸 Photos</a>', '📸 Fotos</a>'),
     ('<b>28.07</b> 🖱️ Dragging cards with the left mouse button on a PC works again (the browser’s own text drag no longer cancels it).', '<b>28.07</b> 🖱️ Arrastrar tarjetas con el botón izquierdo del ratón en un PC vuelve a funcionar (el arrastre de texto del navegador ya no lo cancela).'),
+    ('<b>28.08</b> ⏳ Hue cards count down the auto-off (“off in 4:58”), like Tasmota cards.', '<b>28.08</b> ⏳ Las tarjetas Hue muestran la cuenta atrás del apagado automático (“se apaga en 4:58”), como las de Tasmota.'),
 ]
 
 

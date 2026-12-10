@@ -539,6 +539,7 @@ T = [
     ('🪟 New: PC version for Windows 7 32-bit · ', '🪟 Neu: PC-Version für Windows 7 32-Bit · '),
     ('📸 Photos</a>', '📸 Fotos</a>'),
     ('<b>28.07</b> 🖱️ Dragging cards with the left mouse button on a PC works again (the browser’s own text drag no longer cancels it).', '<b>28.07</b> 🖱️ Karten mit der linken Maustaste am PC ziehen geht wieder (das eigene Text-Ziehen des Browsers bricht es nicht mehr ab).'),
+    ('<b>28.08</b> ⏳ Hue cards count down the auto-off (“off in 4:58”), like Tasmota cards.', '<b>28.08</b> ⏳ Hue-Karten zählen das Auto-Aus herunter („aus in 4:58“), wie Tasmota-Karten.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

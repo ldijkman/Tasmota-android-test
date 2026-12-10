@@ -833,6 +833,7 @@ T = [
     ('🪟 New: PC version for Windows 7 32-bit · ', '🪟 Новое: версия для ПК с Windows 7 32-бит · '),
     ('📸 Photos</a>', '📸 Фото</a>'),
     ('<b>28.07</b> 🖱️ Dragging cards with the left mouse button on a PC works again (the browser’s own text drag no longer cancels it).', '<b>28.07</b> 🖱️ Перетаскивание карточек левой кнопкой мыши на ПК снова работает (собственное перетаскивание текста браузером больше не отменяет его).'),
+    ('<b>28.08</b> ⏳ Hue cards count down the auto-off (“off in 4:58”), like Tasmota cards.', '<b>28.08</b> ⏳ Карточки Hue показывают обратный отсчёт автовыключения («выкл. через 4:58»), как карточки Tasmota.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

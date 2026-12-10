@@ -534,6 +534,7 @@ T = [
     ('⬇️ Old PC: Windows 7 / 32-bit exe', '⬇️ Vieux PC : exe Windows 7 / 32 bits'),
     ('🪟 New: PC version for Windows 7 32-bit · ', '🪟 Nouveau : version PC pour Windows 7 32 bits · '),
     ('<b>28.07</b> 🖱️ Dragging cards with the left mouse button on a PC works again (the browser’s own text drag no longer cancels it).', '<b>28.07</b> 🖱️ Glisser les cartes avec le bouton gauche de la souris sur un PC fonctionne à nouveau (le glisser de texte du navigateur ne l’annule plus).'),
+    ('<b>28.08</b> ⏳ Hue cards count down the auto-off (“off in 4:58”), like Tasmota cards.', '<b>28.08</b> ⏳ Les cartes Hue affichent le compte à rebours de l’arrêt auto (« arrêt dans 4:58 »), comme les cartes Tasmota.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
