@@ -779,6 +779,7 @@ T = [
     ('Under heavy construction', 'Йде велике будівництво'),
     (' · things move every day', ' · щодня щось змінюється'),
     ('Away from home: switches paused, no passwords leave the phone. “This is home too” for a second home Wi-Fi.', 'Не вдома: вимикачі на паузі, жоден пароль не залишає телефон. «Це теж дім» для другого домашнього Wi-Fi.'),
+    ('Old-school size: 331 KB, like it had to fit on a floppy 💾 (10 December 2026)', 'Розмір як колись: 331 КБ, наче мав вміститися на дискету 💾 (10 грудня 2026)'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

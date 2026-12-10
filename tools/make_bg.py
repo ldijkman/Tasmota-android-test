@@ -839,6 +839,7 @@ T = [
     ('Under heavy construction', 'В процес на голям строеж'),
     (' · things move every day', ' · всеки ден нещо се променя'),
     ('Away from home: switches paused, no passwords leave the phone. “This is home too” for a second home Wi-Fi.', 'Извън дома: ключовете са на пауза, никакви пароли не напускат телефона. „Това също е дом“ за втори домашен Wi-Fi.'),
+    ('Old-school size: 331 KB, like it had to fit on a floppy 💾 (10 December 2026)', 'Размер като едно време: 331 KB, сякаш трябва да се побере на дискета 💾 (10 декември 2026)'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
