@@ -641,7 +641,7 @@ T = [
     ('“Well done” · “Thanks, Lubèrth. 😊 Now really time to sleep” (8 December 2026)', '“Goed gedaan” · “Dank je, Lubèrth. 😊 Nu echt tijd om te slapen” (8 december 2026)'),
     ('🚂 Full steam ahead again!', '🚂 Weer volle kracht vooruit!'),
     ('🐘 Other apps: 150 MB. Ours: ', '🐘 Andere apps: 150 MB. De onze: '),
-    (', smaller than one cat photo 🐱 Diet works 💪', ', kleiner dan één kattenfoto 🐱 Het dieet werkt 💪'),
+    (', smaller than one cat photo 🐱', ', kleiner dan één kattenfoto 🐱'),
     ('“My mistake: I picked the wrong commit” 😅 Claude owns it and fixes it with 27.85 (8 December 2026)', '“Mijn fout: ik koos de verkeerde commit” 😅 Claude geeft het toe en herstelt het met 27.85 (8 december 2026)'),
     ('Ouch! Stop it! 😣', 'Au! Hou op! 😣'),
     ('Ho ho ho! 🎅', 'Ho ho ho! 🎅'),

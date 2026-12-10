@@ -477,7 +477,7 @@ T = [
     ('“Well done” · “Thanks, Lubèrth. 😊 Now really time to sleep” (8 December 2026)', '« Bien joué » · « Merci, Lubèrth. 😊 Maintenant, vraiment au lit » (8 décembre 2026)'),
     ('🚂 Full steam ahead again!', '🚂 De nouveau à toute vapeur !'),
     ('🐘 Other apps: 150 MB. Ours: ', '🐘 Les autres applis : 150 Mo. La nôtre : '),
-    (', smaller than one cat photo 🐱 Diet works 💪', ', plus petite qu’une photo de chat 🐱 Le régime marche 💪'),
+    (', smaller than one cat photo 🐱', ', plus petite qu’une photo de chat 🐱'),
     ('“My mistake: I picked the wrong commit” 😅 Claude owns it and fixes it with 27.85 (8 December 2026)', '« Mon erreur : j’ai pris le mauvais commit » 😅 Claude l’admet et corrige avec la 27.85 (8 décembre 2026)'),
     ('Ouch! Stop it! 😣', 'Aïe ! Arrête ! 😣'),
     ('Ho ho ho! 🎅', 'Oh oh oh ! 🎅'),

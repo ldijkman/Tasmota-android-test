@@ -775,7 +775,7 @@ T = [
     ('“Well done” · “Thanks, Lubèrth. 😊 Now really time to sleep” (8 December 2026)', '«Молодец» · «Спасибо, Lubèrth. 😊 Теперь правда пора спать» (8 декабря 2026)'),
     ('🚂 Full steam ahead again!', '🚂 Снова полный вперёд!'),
     ('🐘 Other apps: 150 MB. Ours: ', '🐘 Другие приложения: 150 МБ. Наше: '),
-    (', smaller than one cat photo 🐱 Diet works 💪', ', меньше одного фото кота 🐱 Диета работает 💪'),
+    (', smaller than one cat photo 🐱', ', меньше одного фото кота 🐱'),
     ('“My mistake: I picked the wrong commit” 😅 Claude owns it and fixes it with 27.85 (8 December 2026)', '«Моя ошибка: я взял не тот коммит» 😅 Claude признаёт это и исправляет в 27.85 (8 декабря 2026)'),
     ('Ouch! Stop it! 😣', 'Ой! Прекрати! 😣'),
     ('Ho ho ho! 🎅', 'Хо-хо-хо! 🎅'),
