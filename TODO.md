@@ -100,6 +100,6 @@ DONE (app, not yet released): no fallback to all rows; chips "Rows in the Sheet 
 
 - 💡 Philips Hue (wish, 7 Dec 2026): find the Hue Bridge on the network, press its button once for a key, then list lamps (`/api/<key>/lights`: count, names, models, on/off, brightness, colour, reachable), sensors and rooms; switch, dim and colour locally, no cloud.
 
-- 💡 IKEA (future wish, 8 Dec 2026): DIRIGERA hub (Zigbee TRÅDFRI + new Matter-over-Thread KAJPLATS bulbs since Nov 2025). No official API: unofficial local https API on port 8443 with a pairing button (community libs, e.g. dirigera python, DirigeraClient Java), or via Matter. Do after Hue works on Lubèrth's real Bridge.
+- 💡 IKEA (future wish, 8 Dec 2026): DIRIGERA hub (Zigbee TRÅDFRI + new Matter-over-Thread KAJPLATS bulbs since Nov 2025). No official API: unofficial local https API on port 8443 with a pairing button (community libs, e.g. dirigera python, DirigeraClient Java), or via Matter. Lubèrth ordered DIRIGERA + KAJPLATS bulbs + a wall socket (10 Dec 2026): build it now, like Hue.
 
 - 📱 iPhone drag fix: DONE in 27.80 (8 Dec 2026), tested OK on Apple.
