@@ -195,6 +195,12 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   #upCard{padding:10px 14px}
   #scanCard{padding:12px}
   #scanCard .detrow{margin:8px 2px 0}
+  /* 10 Dec 2026: floating pencil = "Show details & edit buttons", always in reach (tap = on/off, hold = what stays visible) */
+  #detFab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom, 0px) + 16px);z-index:6;width:50px;height:50px;border-radius:50%;
+    display:grid;place-items:center;border:1px solid var(--line);background:var(--card);color:var(--muted);box-shadow:0 4px 14px rgba(0,0,0,.3);
+    cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:background .15s,color .15s}
+  #detFab.on{background:var(--on);color:var(--on-ink,#1a1a1a);border-color:transparent}
+  #detFab[hidden]{display:none}
   body:has(.schedview:not([hidden])) .apptitle{display:none}
   /* same without :has() for old browsers (Android 4–6 via the house server) */
   body.sv-on .apptitle{display:none}
@@ -1738,6 +1744,7 @@ function renderDevs(){
   const grip = devs.length + hueCount() > 1 || groups.length > 0;
   let html = scanNote ? `<div class="hint">${scanNote}</div>` : '';
   const det = showDetails();
+  detFabSet(det);
   html += `<div class="detrow"><button type="button" class="detbtn" onclick="openShowOpts()" aria-label="Choose what to show">
       <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="9" cy="17" r="2.3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
       Show details &amp; edit buttons</button>
@@ -3854,6 +3861,23 @@ function openShowOpts(){
     try { localStorage.setItem('tas_details', '0'); } catch(e){}
     renderDevs();
   }, 'Save', false, 'Cancel');
+}
+function detFabSet(det){
+  let b = document.getElementById('detFab');
+  if (!b){
+    b = document.createElement('button'); b.type = 'button'; b.id = 'detFab';
+    b.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
+    let t = null, held = false;
+    b.addEventListener('pointerdown', () => { held = false; clearTimeout(t); t = setTimeout(() => { held = true; try { navigator.vibrate && navigator.vibrate(20); } catch(e){} openShowOpts(); }, 1000); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => clearTimeout(t)));
+    b.addEventListener('contextmenu', e => e.preventDefault());
+    b.addEventListener('click', () => { if (held){ held = false; return; } toggleDetails(); msg(showDetails() ? 'Details on' : 'Details off'); });
+    document.body.appendChild(b);
+  }
+  const sc = document.getElementById('scanCard');
+  b.hidden = !sc || sc.style.display === 'none';
+  b.classList.toggle('on', det);
+  b.setAttribute('aria-pressed', det); b.setAttribute('aria-label', 'Show details and edit buttons (hold: choose what stays visible)');
 }
 function toggleDetails(){
   const on = !showDetails();
@@ -7786,7 +7810,7 @@ function loadStatus(){ document.getElementById('fStatus').src = url('Status 0') 
 if (APP) {
   // In de app werkt de status gewoon; de iframe-noodoplossing is dan overbodig
   document.getElementById('liveCard').style.display = 'none';
-  document.getElementById('scanCard').style.display = '';
+  document.getElementById('scanCard').style.display = ''; if (loadDevs().length || hueCount()) detFabSet(showDetails());
   document.getElementById('fNav').hidden = false; document.getElementById('topBar').hidden = false; thNavShow();
   renderScenes();
   renderDevs(); refreshAllDevs(); setInterval(refreshAllDevs, 30000); syncWidgets();
