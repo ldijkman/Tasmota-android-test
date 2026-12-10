@@ -520,6 +520,8 @@ T = [
     ('🎬 ☰ › Philips Hue: a link to the Philips Hue video under the caution.', '🎬 ☰ › Philips Hue\xa0: un lien vers la vidéo Philips Hue sous l’avertissement.'),
     ('New: Network scan, every device on your Wi-Fi', 'Nouveau\xa0: scan réseau, chaque appareil sur ton Wi-Fi'),
     ('🎬 ☰ › Network scan: a link to the Network scan video.', '🎬 ☰ › Scan réseau\xa0: un lien vers la vidéo du scan réseau.'),
+    ('🔎 New: Network scan in Scan &amp; Control · ', '🔎 Nouveau\xa0: scan réseau dans Scan &amp; Control · '),
+    ('🎬 Watch the video</a></span></span>', '🎬 Voir la vidéo</a></span></span>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
