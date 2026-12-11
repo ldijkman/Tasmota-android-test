@@ -1239,6 +1239,9 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   <button role="menuitem" onclick="pickSetup()">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>
     Import setup</button>
+  <button role="menuitem" onclick="openSheet('copyfrom')">
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="13" rx="1.5"/><rect x="14" y="7" width="7" height="13" rx="1.5"/><path d="M10 10.5h4M12.5 9l1.5 1.5-1.5 1.5"/></g></svg>
+    Copy from a phone <span style="opacity:.6;font-weight:400;font-size:.8em">same Wi-Fi</span></button>
   <button role="menuitem" onclick="openSheet('tips')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2.2h5c.1-1 .5-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>
     Tips</button>
@@ -3174,7 +3177,8 @@ function shareSheetHtml(){
       <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></g></svg>Share…</button>
       <button type="button" class="b-tog" onclick="shareSetup(true)">
       <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 3h11l3 3v15H5zM8 3v6h8V3M8 21v-7h8v7"/></svg>Save as file</button></div>
-    <div class="xs-note">Share sends it with Quick Share, WhatsApp, email or Drive.<br>Save as file keeps a backup, for example in Downloads.</div>`;
+    ${APP && window.Tasmota.shareStart ? `<div class="xs-btns" style="margin-top:8px"><button type="button" class="b-tog" onclick="shareWifiStart()">📡 Share on this Wi-Fi (2 min)</button></div><div id="swBox"></div>` : ''}
+    <div class="xs-note">Share sends it with Quick Share, WhatsApp, email or Drive.<br>Save as file keeps a backup, for example in Downloads.${APP && window.Tasmota.shareStart ? '<br><b>Share on this Wi-Fi</b>: the other phone taps ☰ › Copy from a phone and types the code.' : ''}</div>`;
 }
 const checkedParts = () => [...document.querySelectorAll('#xsList input:checked')].map(i => i.dataset.k);
 function buildSetup(parts){
@@ -7048,6 +7052,66 @@ function fnPick(i){
   adn = {kind: x.k.kind}; adn.nets = FN.nets;
   adnPick(x.n.ssid);
 }
+/* ---------- 28.11: copy the setup from another phone on the same Wi-Fi ----------
+   Phone A: Share setup › Share on this Wi-Fi → ShareServer (Java) on port 8801 for 2 minutes, with a 4-digit code.
+   Phone B: ☰ › Copy from a phone → looks for phones that share right now (/share/hello), asks the code, gets the setup → Import. */
+let swT = null;
+function swName(){
+  let n = ''; try { const a = JSON.parse(Tasmota.appInfo()); n = [a.maker, a.model].filter(Boolean).join(' '); } catch(e){}
+  return n || 'Phone';
+}
+function shareWifiStart(){
+  const parts = checkedParts(); if (!parts.length){ showToast('Tick at least one item'); return; }
+  const code = String(1000 + Math.floor(Math.random() * 9000));
+  const r = Tasmota.shareStart(JSON.stringify(buildSetup(parts)), code, swName(), 120);
+  const B = document.getElementById('swBox'); if (!B) return;
+  if (r !== 'ok'){ B.innerHTML = `<p class="adn-err">Could not start sharing (${esc(r)}).</p>`; return; }
+  const draw = () => { const L = document.getElementById('swBox'); const left = Tasmota.shareLeft ? Tasmota.shareLeft() : 0;
+    if (!L || left <= 0){ clearInterval(swT); swT = null; if (L) L.innerHTML = '<p class="hint">Sharing stopped.</p>'; else { try { Tasmota.shareStop(); } catch(e){} } return; }   /* sheet closed = stop sharing */
+    L.innerHTML = `<div class="adn-chk" style="margin-top:10px;text-align:center"><p style="margin:0 0 4px">On the other phone: ☰ › <b>Copy from a phone</b>, then type this code:</p>
+      <div style="font:800 2.6rem/1.1 system-ui;letter-spacing:.25em;color:#f0a630;margin:6px 0">${code}</div>
+      <p class="hint" style="margin:0 0 8px">Shared as “${esc(swName())}” · ${mmss(left)} left</p>
+      <button type="button" class="b-tog" onclick="shareWifiStop()">Stop sharing</button></div>`; };
+  clearInterval(swT); draw(); swT = setInterval(draw, 1000);
+}
+function shareWifiStop(){ try { Tasmota.shareStop(); } catch(e){} clearInterval(swT); swT = null; const L = document.getElementById('swBox'); if (L) L.innerHTML = '<p class="hint">Sharing stopped.</p>'; }
+let CF = {found: [], busy: false};
+async function cfFind(){
+  const B = document.getElementById('cfBox'); if (!B || CF.busy) return;
+  if (!APP){ B.innerHTML = '<p>Copying from another phone works in the Android app. Here: use ☰ › Import setup with a setup file.</p>'; return; }
+  let w = {}; try { w = JSON.parse(window.Tasmota.wifiInfo()); } catch(e){}
+  const ip = w.ip || '', pre = ip.slice(0, ip.lastIndexOf('.') + 1);
+  B.innerHTML = `<p>On the <b>other</b> phone: ☰ › Share setup › <b>📡 Share on this Wi-Fi</b>. Both phones must be on the same Wi-Fi.</p><div id="cfList"><p class="hint">Looking for a phone that shares…</p></div><button type="button" class="b-tog adn-b" onclick="cfFind()">Search again</button>`;
+  if (!pre){ document.getElementById('cfList').innerHTML = '<p class="adn-err">No Wi-Fi address: connect to your Wi-Fi first.</p>'; return; }
+  CF = {found: [], busy: true};
+  const probe = async n => { const h = pre + n; if (h === ip) return;
+    try { const r = await appCall('get', [`http://${h}:${8801}/share/hello`], 3000);
+      if (r && r.app === 'scancontrol-share' && !CF.found.some(f => f.ip === h)){ CF.found.push({ip: h, name: r.name || h, left: r.left || 0}); cfDraw(); } } catch(e){} };
+  for (let n = 1; n < 255; n += 64){ const b = []; for (let i = n; i < n + 64 && i < 255; i++) b.push(probe(i)); await Promise.all(b); }
+  CF.busy = false; cfDraw(true);
+}
+function cfDraw(done){
+  const L = document.getElementById('cfList'); if (!L) return;
+  if (!CF.found.length){ L.innerHTML = done ? '<p class="adn-err">No phone is sharing right now. On the other phone tap Share on this Wi-Fi, then Search again.</p>' : '<p class="hint">Looking for a phone that shares…</p>'; return; }
+  L.innerHTML = CF.found.map((f, i) => `<button type="button" class="adn-net" onclick="cfPick(${i})">${ADN_WIFI}<span>${esc(f.name)}<small>${esc(f.ip)} · sharing</small></span></button>`).join('')
+    + '<div id="cfCode"></div>';
+}
+function cfPick(i){
+  const f = CF.found[i], C = document.getElementById('cfCode'); if (!f || !C) return;
+  C.innerHTML = `<div class="adn-chk" style="margin-top:10px"><label for="cfIn"><b>Code</b> shown on “${esc(f.name)}”</label>
+    <input id="cfIn" inputmode="numeric" maxlength="4" placeholder="1234" style="font-size:1.6rem;letter-spacing:.3em;text-align:center;width:100%;margin:6px 0">
+    <button type="button" class="b-on adn-b" onclick="cfGet(${i})">Copy setup</button><p id="cfMsg" class="hint"></p></div>`;
+  setTimeout(() => { const x = document.getElementById('cfIn'); if (x) x.focus(); }, 100);
+}
+async function cfGet(i){
+  const f = CF.found[i], v = (document.getElementById('cfIn') || {}).value || '', M = document.getElementById('cfMsg');
+  if (!/^\d{4}$/.test(v.trim())){ if (M) M.textContent = 'Type the 4 digits.'; return; }
+  if (M) M.textContent = 'Copying…';
+  try { const r = await appCall('get', [`http://${f.ip}:${8801}/share/get?code=${v.trim()}`], 8000);
+    if (!r || !r.parts){ if (M) M.textContent = 'Wrong code, or sharing has stopped.'; return; }
+    gotSetup(JSON.stringify(r));
+  } catch(e){ if (M) M.textContent = 'Wrong code, or sharing has stopped.'; }
+}
 function openSheet(which){
   toggleMenu(false);
   const box = document.getElementById('sheetBox'), body = document.getElementById('sheetBody');
@@ -7091,6 +7155,10 @@ function openSheet(which){
   } else if (which === 'share'){
     document.getElementById('sheetTitle').textContent = 'Share setup';
     body.innerHTML = shareSheetHtml();
+  } else if (which === 'copyfrom'){
+    document.getElementById('sheetTitle').textContent = 'Copy from a phone';
+    body.innerHTML = '<div id="cfBox"></div>';
+    cfFind();
   } else if (which === 'findnew'){
     document.getElementById('sheetTitle').textContent = 'Find new devices';
     body.innerHTML = '<div id="fnBox"></div>';
