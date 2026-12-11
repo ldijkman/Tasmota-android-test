@@ -103,3 +103,5 @@ DONE (app, not yet released): no fallback to all rows; chips "Rows in the Sheet 
 - 💡 IKEA (future wish, 8 Dec 2026): DIRIGERA hub (Zigbee TRÅDFRI + new Matter-over-Thread KAJPLATS bulbs since Nov 2025). No official API: unofficial local https API on port 8443 with a pairing button (community libs, e.g. dirigera python, DirigeraClient Java), or via Matter. Lubèrth ordered DIRIGERA + KAJPLATS bulbs + a wall socket (10 Dec 2026): build it now, like Hue.
 
 - 📱 iPhone drag fix: DONE in 27.80 (8 Dec 2026), tested OK on Apple.
+
+- 🍓 Pi SD image (wish, 11 Dec 2026, Lubèrth chose it): GitHub Actions workflow downloads Raspberry Pi OS Lite (arm64), loop-mounts it (sudo on ubuntu runner), adds pc/scan-control.py + systemd service `scan-control` (`--lan --no-open`, enabled), hostname `scancontrol`, compresses to .img.xz (~450 MB) and uploads it to a release tag `pi` (pre-release, never latest). Wi-Fi/user via Raspberry Pi Imager's OS customisation. House server PIN: set on first visit (`http://scancontrol.local:8800`). Website: nerd item #raspberry-pi gets the download + steps. Lubèrth tests it on a real Pi.
