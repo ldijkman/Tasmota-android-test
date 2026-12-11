@@ -696,7 +696,7 @@ T = [
     ('>🧩 OpenBeken on Action (LSC) devices</a></li>', '>🧩 OpenBeken op Action (LSC)-apparaten</a></li>'),
     ('🔗 Linked cards get a mode: Same, ⇄ Opposite or ☝️ One on (one on switches the others off).', '🔗 Gekoppelde kaarten krijgen een modus: Zelfde, ⇄ Tegengesteld of ☝️ Eén aan (één aan zet de andere uit).'),
     ('⬇️ Old PC: Windows 7 / 32-bit exe', '⬇️ Oude pc: Windows 7 / 32-bit exe'),
-    ('🪟 New: PC version for Windows 7 32-bit · ', '🪟 Nieuw: pc-versie voor Windows 7 32-bit · '),
+    ('🪟 New: PC version for Windows 7 / 8.1 32-bit · ', '🪟 Nieuw: pc-versie voor Windows 7 / 8.1 32-bit · '),
     ('📸 Photos</a>', '📸 Foto’s</a>'),
     ('<b>28.07</b> 🖱️ Dragging cards with the left mouse button on a PC works again (the browser’s own text drag no longer cancels it).', '<b>28.07</b> 🖱️ Kaarten slepen met de linkermuisknop op een pc werkt weer (het eigen tekst-slepen van de browser breekt het niet meer af).'),
     ('<b>28.08</b> ⏳ Hue cards count down the auto-off (“off in 4:58”), like Tasmota cards.', '<b>28.08</b> ⏳ Hue-kaarten tellen de auto-uit af (“uit over 4:58”), net als Tasmota-kaarten.'),

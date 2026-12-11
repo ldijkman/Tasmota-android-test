@@ -802,7 +802,7 @@ T = [
     ('>🧩 OpenBeken on Action (LSC) devices</a></li>', '>🧩 OpenBeken на пристроях Action (LSC)</a></li>'),
     ('🔗 Linked cards get a mode: Same, ⇄ Opposite or ☝️ One on (one on switches the others off).', '🔗 Пов’язані картки отримали режим: Разом, ⇄ Навпаки або ☝️ Лише одна (увімкнення однієї вимикає інші).'),
     ('⬇️ Old PC: Windows 7 / 32-bit exe', '⬇️ Старий ПК: exe для Windows 7 / 32-біт'),
-    ('🪟 New: PC version for Windows 7 32-bit · ', '🪟 Нове: версія для ПК з Windows 7 32-біт · '),
+    ('🪟 New: PC version for Windows 7 / 8.1 32-bit · ', '🪟 Нове: версія для ПК з Windows 7 / 8.1 32-біт · '),
     ('📸 Photos</a>', '📸 Фото</a>'),
     ('<b>28.07</b> 🖱️ Dragging cards with the left mouse button on a PC works again (the browser’s own text drag no longer cancels it).', '<b>28.07</b> 🖱️ Перетягування карток лівою кнопкою миші на ПК знову працює (власне перетягування тексту браузером більше не скасовує його).'),
     ('<b>28.08</b> ⏳ Hue cards count down the auto-off (“off in 4:58”), like Tasmota cards.', '<b>28.08</b> ⏳ Картки Hue показують зворотний відлік автовимкнення («вимк. за 4:58»), як картки Tasmota.'),
