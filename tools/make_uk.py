@@ -811,6 +811,7 @@ T = [
     ('New: Find new devices, set up a new switch', 'Нове: Знайти нові пристрої, налаштувати новий вимикач'),
     ('<b>28.10</b> The group buttons (All / Living / …) now sit under Scan network and its info text, right above your groups.', '<b>28.10</b> Кнопки груп (Усі / Вітальня / …) тепер під Сканувати мережу та інфотекстом, просто над вашими групами.'),
     ('<b>28.11</b> 📲 Copy the setup from another phone on the same Wi-Fi: Share setup › 📡 Share on this Wi-Fi shows a code for 2 minutes; the other phone taps ☰ › Copy from a phone and types it.', '<b>28.11</b> 📲 Копіювання налаштувань з іншого телефона в тій самій Wi-Fi: Поділитися налаштуваннями › 📡 Поділитися в цій Wi-Fi показує код на 2 хвилини; інший телефон торкається ☰ › Копіювати з телефона і вводить його.'),
+    ('New: Copy your setup from another phone', 'Нове: Скопіюйте налаштування з іншого телефона'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

@@ -545,6 +545,7 @@ T = [
     ('New: Find new devices, set up a new switch', 'Neu: Neue Geräte finden, einen neuen Schalter einrichten'),
     ('<b>28.10</b> The group buttons (All / Living / …) now sit under Scan network and its info text, right above your groups.', '<b>28.10</b> Die Gruppenknöpfe (Alle / Wohnzimmer / …) stehen jetzt unter Netzwerk scannen und dem Infotext, direkt über deinen Gruppen.'),
     ('<b>28.11</b> 📲 Copy the setup from another phone on the same Wi-Fi: Share setup › 📡 Share on this Wi-Fi shows a code for 2 minutes; the other phone taps ☰ › Copy from a phone and types it.', '<b>28.11</b> 📲 Die Einrichtung von einem anderen Handy im selben WLAN kopieren: Einrichtung teilen › 📡 In diesem WLAN teilen zeigt 2 Minuten lang einen Code; das andere Handy tippt ☰ › Von einem Handy kopieren und gibt ihn ein.'),
+    ('New: Copy your setup from another phone', 'Neu: Deine Einrichtung von einem anderen Handy kopieren'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
