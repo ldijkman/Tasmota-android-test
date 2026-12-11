@@ -836,6 +836,7 @@ T = [
     ('<b>28.08</b> ⏳ Hue cards count down the auto-off (“off in 4:58”), like Tasmota cards.', '<b>28.08</b> ⏳ Карточки Hue показывают обратный отсчёт автовыключения («выкл. через 4:58»), как карточки Tasmota.'),
     ('<b>28.09</b> 📡 ☰ › Find new devices: one Wi-Fi scan for new or reset devices. Tasmota and Shelly go straight into the setup; OpenBeken, WLED, ESPHome and Tuya get a short how-to.', '<b>28.09</b> 📡 ☰ › Найти новые устройства: одно сканирование Wi-Fi для новых или сброшенных устройств. Tasmota и Shelly сразу переходят к настройке; OpenBeken, WLED, ESPHome и Tuya получают короткую инструкцию.'),
     ('<h4>11 December <span>', '<h4>11 декабря <span>'),
+    ('New: Find new devices, set up a new switch', 'Новое: Найти новые устройства, настроить новый выключатель'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

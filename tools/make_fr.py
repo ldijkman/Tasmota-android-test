@@ -537,6 +537,7 @@ T = [
     ('<b>28.08</b> ⏳ Hue cards count down the auto-off (“off in 4:58”), like Tasmota cards.', '<b>28.08</b> ⏳ Les cartes Hue affichent le compte à rebours de l’arrêt auto (« arrêt dans 4:58 »), comme les cartes Tasmota.'),
     ('<b>28.09</b> 📡 ☰ › Find new devices: one Wi-Fi scan for new or reset devices. Tasmota and Shelly go straight into the setup; OpenBeken, WLED, ESPHome and Tuya get a short how-to.', '<b>28.09</b> 📡 ☰ › Trouver de nouveaux appareils : un seul scan Wi-Fi pour les appareils neufs ou réinitialisés. Tasmota et Shelly passent directement à la configuration ; OpenBeken, WLED, ESPHome et Tuya ont un court guide.'),
     ('<h4>11 December <span>', '<h4>11 décembre <span>'),
+    ('New: Find new devices, set up a new switch', 'Nouveau : Trouver de nouveaux appareils, configurer un interrupteur'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
