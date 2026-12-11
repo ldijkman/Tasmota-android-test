@@ -421,6 +421,13 @@ public class MainActivity extends Activity {
         /** Tasmota.houseStoreGet(): the shared setup of the house server (switches, groups, scenes …) */
         @JavascriptInterface
         public String houseStoreGet() { return HouseServer.storeGet(MainActivity.this); }
+        // 28.11: "Copy from a phone on this Wi-Fi": share the setup for a short time on port 8801, with a 4-digit code
+        @JavascriptInterface
+        public String shareStart(String json, String code, String name, int secs) { return ShareServer.start(json, code, name, secs); }
+        @JavascriptInterface
+        public void shareStop() { ShareServer.stop(); }
+        @JavascriptInterface
+        public int shareLeft() { return ShareServer.left(); }
 
         /** Tasmota.houseStoreSet(json, all): change the shared setup ({"key": value or null}) */
         @JavascriptInterface
