@@ -543,6 +543,7 @@ T = [
     ('<b>28.09</b> 📡 ☰ › Find new devices: one Wi-Fi scan for new or reset devices. Tasmota and Shelly go straight into the setup; OpenBeken, WLED, ESPHome and Tuya get a short how-to.', '<b>28.09</b> 📡 ☰ › Neue Geräte finden: ein WLAN-Scan für neue oder zurückgesetzte Geräte. Tasmota und Shelly gehen direkt in die Einrichtung; OpenBeken, WLED, ESPHome und Tuya bekommen eine kurze Anleitung.'),
     ('<h4>11 December <span>', '<h4>11. Dezember <span>'),
     ('New: Find new devices, set up a new switch', 'Neu: Neue Geräte finden, einen neuen Schalter einrichten'),
+    ('<b>28.10</b> The group buttons (All / Living / …) now sit under Scan network and its info text, right above your groups.', '<b>28.10</b> Die Gruppenknöpfe (Alle / Wohnzimmer / …) stehen jetzt unter Netzwerk scannen und dem Infotext, direkt über deinen Gruppen.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

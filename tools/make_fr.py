@@ -538,6 +538,7 @@ T = [
     ('<b>28.09</b> 📡 ☰ › Find new devices: one Wi-Fi scan for new or reset devices. Tasmota and Shelly go straight into the setup; OpenBeken, WLED, ESPHome and Tuya get a short how-to.', '<b>28.09</b> 📡 ☰ › Trouver de nouveaux appareils : un seul scan Wi-Fi pour les appareils neufs ou réinitialisés. Tasmota et Shelly passent directement à la configuration ; OpenBeken, WLED, ESPHome et Tuya ont un court guide.'),
     ('<h4>11 December <span>', '<h4>11 décembre <span>'),
     ('New: Find new devices, set up a new switch', 'Nouveau : Trouver de nouveaux appareils, configurer un interrupteur'),
+    ('<b>28.10</b> The group buttons (All / Living / …) now sit under Scan network and its info text, right above your groups.', '<b>28.10</b> Les boutons de groupe (Tous / Salon / …) sont maintenant sous Scanner le réseau et son texte d’info, juste au-dessus de vos groupes.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

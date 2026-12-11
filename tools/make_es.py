@@ -681,6 +681,7 @@ T = [
     ('<b>28.09</b> 📡 ☰ › Find new devices: one Wi-Fi scan for new or reset devices. Tasmota and Shelly go straight into the setup; OpenBeken, WLED, ESPHome and Tuya get a short how-to.', '<b>28.09</b> 📡 ☰ › Buscar dispositivos nuevos: un solo escaneo Wi-Fi para dispositivos nuevos o restablecidos. Tasmota y Shelly van directo a la configuración; OpenBeken, WLED, ESPHome y Tuya reciben una breve guía.'),
     ('<h4>11 December <span>', '<h4>11 de diciembre <span>'),
     ('New: Find new devices, set up a new switch', 'Nuevo: Buscar dispositivos nuevos, configurar un interruptor'),
+    ('<b>28.10</b> The group buttons (All / Living / …) now sit under Scan network and its info text, right above your groups.', '<b>28.10</b> Los botones de grupo (Todos / Salón / …) están ahora bajo Escanear red y su texto informativo, justo encima de tus grupos.'),
 ]
 
 

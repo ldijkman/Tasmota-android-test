@@ -809,6 +809,7 @@ T = [
     ('<b>28.09</b> 📡 ☰ › Find new devices: one Wi-Fi scan for new or reset devices. Tasmota and Shelly go straight into the setup; OpenBeken, WLED, ESPHome and Tuya get a short how-to.', '<b>28.09</b> 📡 ☰ › Знайти нові пристрої: одне сканування Wi-Fi для нових або скинутих пристроїв. Tasmota і Shelly одразу переходять до налаштування; OpenBeken, WLED, ESPHome і Tuya отримують коротку інструкцію.'),
     ('<h4>11 December <span>', '<h4>11 грудня <span>'),
     ('New: Find new devices, set up a new switch', 'Нове: Знайти нові пристрої, налаштувати новий вимикач'),
+    ('<b>28.10</b> The group buttons (All / Living / …) now sit under Scan network and its info text, right above your groups.', '<b>28.10</b> Кнопки груп (Усі / Вітальня / …) тепер під Сканувати мережу та інфотекстом, просто над вашими групами.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
