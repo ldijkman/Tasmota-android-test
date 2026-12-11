@@ -681,6 +681,7 @@ T = [
     ('<b>28.10</b> The group buttons (All / Living / …) now sit under Scan network and its info text, right above your groups.', '<b>28.10</b> Przyciski grup (Wszystkie / Salon / …) są teraz pod Skanuj sieć i tekstem informacyjnym, tuż nad grupami.'),
     ('<b>28.11</b> 📲 Copy the setup from another phone on the same Wi-Fi: Share setup › 📡 Share on this Wi-Fi shows a code for 2 minutes; the other phone taps ☰ › Copy from a phone and types it.', '<b>28.11</b> 📲 Kopiowanie ustawień z innego telefonu w tej samej sieci Wi-Fi: Udostępnij ustawienia › 📡 Udostępnij w tej sieci pokazuje kod przez 2 minuty; drugi telefon stuka ☰ › Kopiuj z telefonu i wpisuje go.'),
     ('New: Copy your setup from another phone', 'Nowość: Skopiuj ustawienia z innego telefonu'),
+    ('<b>28.12</b> 📡 “(same Wi-Fi)” in small blue after Share setup and Copy from a phone, and a 🎬 video link in both screens.', '<b>28.12</b> 📡 „(ta sama sieć Wi-Fi)” małym niebieskim po Udostępnij ustawienia i Kopiuj z telefonu oraz link 🎬 do filmu na obu ekranach.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

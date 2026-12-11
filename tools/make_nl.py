@@ -706,6 +706,7 @@ T = [
     ('<b>28.10</b> The group buttons (All / Living / …) now sit under Scan network and its info text, right above your groups.', '<b>28.10</b> De groepknoppen (Alles / Woonkamer / …) staan nu onder Netwerk scannen en de infotekst, vlak boven je groepen.'),
     ('<b>28.11</b> 📲 Copy the setup from another phone on the same Wi-Fi: Share setup › 📡 Share on this Wi-Fi shows a code for 2 minutes; the other phone taps ☰ › Copy from a phone and types it.', '<b>28.11</b> 📲 De setup kopiëren van een andere telefoon op dezelfde wifi: Setup delen › 📡 Delen op deze wifi toont 2 minuten een code; de andere telefoon tikt ☰ › Kopiëren van een telefoon en typt hem in.'),
     ('New: Copy your setup from another phone', 'Nieuw: Je setup kopiëren van een andere telefoon'),
+    ('<b>28.12</b> 📡 “(same Wi-Fi)” in small blue after Share setup and Copy from a phone, and a 🎬 video link in both screens.', '<b>28.12</b> 📡 “(zelfde wifi)” klein in blauw achter Setup delen en Kopiëren van een telefoon, en een 🎬 videolink in beide schermen.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
