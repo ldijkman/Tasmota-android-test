@@ -1214,6 +1214,9 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   <button role="menuitem" onclick="openSheet('settings')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
     Settings</button>
+  <button role="menuitem" onclick="openSheet('findnew')">
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a14.5 14.5 0 0 1 20 0"/><circle cx="12" cy="19.5" r="1.3" fill="currentColor"/></svg>
+    Find new devices <span style="opacity:.6;font-weight:400;font-size:.8em">Wi-Fi</span></button>
   <button role="menuitem" onclick="openSheet('add')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
     Add new Tasmota</button>
@@ -6994,6 +6997,55 @@ function hueCardsUpdate(){   // a Hue lamp changed: redraw the list (several cha
   if (dragging || huePtrOn()){ hueUpd = true; return; }   // after letting go
   clearTimeout(hueRT); hueRT = setTimeout(renderDevs, 30);
 }
+/* ---------- Find new devices (28.09): one Wi-Fi scan for the hotspots of new or reset devices ----------
+   Tasmota and Shelly go straight into the normal setup (adnPick); OpenBeken, WLED, ESPHome, Tuya get a short how-to. */
+const FN_KINDS = [
+  {re: /^tasmota[-_]/i, kind: 'tasmota', label: 'Tasmota', go: true},
+  {re: /^shelly/i, kind: 'shelly', label: 'Shelly', go: true},
+  {re: /^openbk/i, kind: 'obk', label: 'OpenBeken', how: 'Connect the phone to this Wi-Fi, open <b>192.168.4.1</b> in the browser, then Config › Configure WiFi.'},
+  {re: /^wled[-_ ]?ap/i, kind: 'wled', label: 'WLED', how: 'Connect the phone to this Wi-Fi (password <b>wled1234</b>), open <b>4.3.2.1</b> in the browser, then WiFi Settings.'},
+  {re: /esphome|^.*-fallback hotspot$/i, kind: 'esphome', label: 'ESPHome', how: 'Connect the phone to this Wi-Fi and pick your home Wi-Fi on the page that opens (captive portal).'},
+  {re: /^(smartlife|smart ?life|tuya|lsc)[-_ ]?/i, kind: 'tuya', label: 'Tuya / LSC', how: 'Tuya cloud firmware: set it up with OpenBeken first (see the nerd page) or in the Tuya / LSC app.'},
+];
+let FN = {nets: []};
+const fnKind = ss => FN_KINDS.find(k => k.re.test(ss || ''));
+async function fnStart(){
+  const B = document.getElementById('fnBox'); if (!B) return;
+  if (!(APP && window.Tasmota.wifiScan)){
+    B.innerHTML = '<p>Finding new devices works in the Android app: it looks for the Wi-Fi hotspots that new or reset devices make.</p><p class="hint">Devices already on your Wi-Fi: use <b>Scan network</b> or ☰ › Network scan.</p>'; return; }
+  B.innerHTML = '<p>Plug in the new or reset device. It makes its own Wi-Fi (for example <b>tasmota-…</b> or <b>Shelly…</b>). Tap it to give it your home Wi-Fi.</p><div id="fnList"><p class="hint">Looking for new devices nearby…</p></div><button type="button" class="b-tog adn-b" onclick="fnStart()">Search again</button>';
+  const L = document.getElementById('fnList');
+  let r;
+  try { r = await appCall('wifiScan', [], 20000); }
+  catch(e){
+    const why = String(e.message);
+    L.innerHTML = (why === 'noperm' || why === 'off')
+      ? `<p class="adn-err">${why === 'off' ? 'Turn on Location on the phone' : 'Allow the app to use location'}: Android needs it to show nearby Wi-Fi networks.</p><button type="button" class="b-on adn-b" onclick="window.Tasmota.fixName()">Fix it</button>`
+      : `<p class="adn-err">${why === 'wifioff' ? 'Turn on Wi-Fi first.' : 'Could not search for Wi-Fi networks.'}</p>`;
+    return;
+  }
+  FN.nets = (r && r.nets) || [];
+  const found = FN.nets.map(n => ({n, k: fnKind(n.ssid)})).filter(x => x.k).sort((a, b) => b.n.level - a.n.level);
+  if (!found.length){ L.innerHTML = '<p class="adn-err">No new device found nearby. Is it in setup mode? Tasmota: press its button 6 times. Shelly: hold the button about 10 s. Then search again.</p>'; return; }
+  const sig = l => l > -60 ? 'close by' : l > -75 ? 'in range' : 'far away';
+  L.innerHTML = found.map(({n, k}, i) => `<button type="button" class="adn-net" onclick="fnPick(${i})">${ADN_WIFI}<span>${esc(n.ssid)}<small><b>${esc(k.label)}</b> · ${sig(n.level)}${k.go ? ' · tap to set up' : ''}</small></span></button>`).join('')
+    + '<div id="fnHow"></div>';
+  FN.found = found;
+}
+function fnPick(i){
+  const x = (FN.found || [])[i]; if (!x) return;
+  if (!x.k.go){
+    const H = document.getElementById('fnHow');
+    if (H) H.innerHTML = `<div class="adn-chk" style="margin-top:10px"><p><b>${esc(x.k.label)}: ${esc(x.n.ssid)}</b></p><p>${x.k.how}</p><p class="hint">Once it is on your Wi-Fi, ☰ › Network scan finds it.</p></div>`;
+    return;
+  }
+  if (x.k.kind === 'shelly' && !window.Tasmota.setupShelly){ showToast('This app version cannot set up a Shelly', 3000); return; }
+  document.getElementById('sheetTitle').textContent = x.k.kind === 'shelly' ? 'Add new Shelly' : 'Add new Tasmota';
+  const body = document.getElementById('fnBox').parentNode;
+  body.innerHTML = '<div id="adn"></div>';
+  adn = {kind: x.k.kind}; adn.nets = FN.nets;
+  adnPick(x.n.ssid);
+}
 function openSheet(which){
   toggleMenu(false);
   const box = document.getElementById('sheetBox'), body = document.getElementById('sheetBody');
@@ -7037,6 +7089,10 @@ function openSheet(which){
   } else if (which === 'share'){
     document.getElementById('sheetTitle').textContent = 'Share setup';
     body.innerHTML = shareSheetHtml();
+  } else if (which === 'findnew'){
+    document.getElementById('sheetTitle').textContent = 'Find new devices';
+    body.innerHTML = '<div id="fnBox"></div>';
+    fnStart();
   } else if (which === 'addshelly'){
     document.getElementById('sheetTitle').textContent = 'Add new Shelly';
     body.innerHTML = '<div id="adn"></div>';
