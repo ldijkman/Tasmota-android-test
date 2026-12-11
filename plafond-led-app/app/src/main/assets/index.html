@@ -1053,13 +1053,14 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   <div class="scene-msg" id="sceneMsg" style="display:none"></div>
 
   <div class="card" id="scanCard" style="display:none">
-    <div class="gfrow" id="gfRow" hidden></div>
     <div class="scanrow">
       <button class="b-tog" id="scanBtn" onclick="scanNet()">Scan network</button>
       <button class="rangebtn" type="button" onclick="openSheet('settings')" aria-label="Change scan range">
       <span id="scanRangeLbl"></span>
       <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg></button>
     </div>
+    <div id="scanNoteBox"></div>
+    <div class="gfrow" id="gfRow" hidden style="margin:10px 0 0"></div>
     <div id="scanList" style="margin-top:10px"></div>
   </div>
 
@@ -1775,9 +1776,10 @@ function renderDevs(){
   const list = document.getElementById('scanList'), devs = loadDevs(), groups = loadGroups();
   const cur = ipEl.value.trim(), gids = new Set(groups.map(g => g.id));
   hueTick();   // Philips Hue: lamps and their next switching times stay fresh
-  if (!devs.length && !hueCount()){ gfRender([], []); list.innerHTML = scanNote ? `<div class="hint">${scanNote}</div>` : ''; return; }
+  { const nb = document.getElementById('scanNoteBox'); if (nb) nb.innerHTML = scanNote ? `<div class="hint" style="margin-top:10px">${scanNote}</div>` : ''; }   /* 28.10: note under Scan network, above the group buttons */
+  if (!devs.length && !hueCount()){ gfRender([], []); list.innerHTML = ''; return; }
   const grip = devs.length + hueCount() > 1 || groups.length > 0;
-  let html = scanNote ? `<div class="hint">${scanNote}</div>` : '';
+  let html = '';
   const det = showDetails();
   detFabSet(det);
   // 'Show details & edit buttons' is now a floating button at the bottom centre, only while the pencil is on (detFabSet)
