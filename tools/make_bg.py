@@ -870,6 +870,7 @@ T = [
     ('<h4>11 December <span>', '<h4>11 декември <span>'),
     ('New: Find new devices, set up a new switch', 'Ново: Намери нови устройства, настрой нов ключ'),
     ('<b>28.10</b> The group buttons (All / Living / …) now sit under Scan network and its info text, right above your groups.', '<b>28.10</b> Бутоните за групи (Всички / Хол / …) вече са под Сканирай мрежата и инфо текста, точно над групите ви.'),
+    ('<b>28.11</b> 📲 Copy the setup from another phone on the same Wi-Fi: Share setup › 📡 Share on this Wi-Fi shows a code for 2 minutes; the other phone taps ☰ › Copy from a phone and types it.', '<b>28.11</b> 📲 Копиране на настройките от друг телефон в същия Wi-Fi: Сподели настройките › 📡 Сподели в този Wi-Fi показва код за 2 минути; другият телефон докосва ☰ › Копирай от телефон и го въвежда.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

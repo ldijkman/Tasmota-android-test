@@ -539,6 +539,7 @@ T = [
     ('<h4>11 December <span>', '<h4>11 décembre <span>'),
     ('New: Find new devices, set up a new switch', 'Nouveau : Trouver de nouveaux appareils, configurer un interrupteur'),
     ('<b>28.10</b> The group buttons (All / Living / …) now sit under Scan network and its info text, right above your groups.', '<b>28.10</b> Les boutons de groupe (Tous / Salon / …) sont maintenant sous Scanner le réseau et son texte d’info, juste au-dessus de vos groupes.'),
+    ('<b>28.11</b> 📲 Copy the setup from another phone on the same Wi-Fi: Share setup › 📡 Share on this Wi-Fi shows a code for 2 minutes; the other phone taps ☰ › Copy from a phone and types it.', '<b>28.11</b> 📲 Copier la configuration depuis un autre téléphone sur le même Wi-Fi : Partager la config › 📡 Partager sur ce Wi-Fi affiche un code pendant 2 minutes ; l’autre téléphone touche ☰ › Copier depuis un téléphone et le tape.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

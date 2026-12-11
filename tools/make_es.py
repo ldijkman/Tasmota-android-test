@@ -682,6 +682,7 @@ T = [
     ('<h4>11 December <span>', '<h4>11 de diciembre <span>'),
     ('New: Find new devices, set up a new switch', 'Nuevo: Buscar dispositivos nuevos, configurar un interruptor'),
     ('<b>28.10</b> The group buttons (All / Living / …) now sit under Scan network and its info text, right above your groups.', '<b>28.10</b> Los botones de grupo (Todos / Salón / …) están ahora bajo Escanear red y su texto informativo, justo encima de tus grupos.'),
+    ('<b>28.11</b> 📲 Copy the setup from another phone on the same Wi-Fi: Share setup › 📡 Share on this Wi-Fi shows a code for 2 minutes; the other phone taps ☰ › Copy from a phone and types it.', '<b>28.11</b> 📲 Copiar la configuración desde otro móvil en el mismo Wi-Fi: Compartir configuración › 📡 Compartir en este Wi-Fi muestra un código durante 2 minutos; el otro móvil toca ☰ › Copiar de un móvil y lo escribe.'),
 ]
 
 

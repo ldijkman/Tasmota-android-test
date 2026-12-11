@@ -704,6 +704,7 @@ T = [
     ('<h4>11 December <span>', '<h4>11 december <span>'),
     ('New: Find new devices, set up a new switch', 'Nieuw: Nieuwe apparaten zoeken, een nieuwe schakelaar instellen'),
     ('<b>28.10</b> The group buttons (All / Living / …) now sit under Scan network and its info text, right above your groups.', '<b>28.10</b> De groepknoppen (Alles / Woonkamer / …) staan nu onder Netwerk scannen en de infotekst, vlak boven je groepen.'),
+    ('<b>28.11</b> 📲 Copy the setup from another phone on the same Wi-Fi: Share setup › 📡 Share on this Wi-Fi shows a code for 2 minutes; the other phone taps ☰ › Copy from a phone and types it.', '<b>28.11</b> 📲 De setup kopiëren van een andere telefoon op dezelfde wifi: Setup delen › 📡 Delen op deze wifi toont 2 minuten een code; de andere telefoon tikt ☰ › Kopiëren van een telefoon en typt hem in.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
