@@ -6224,8 +6224,12 @@ async function adnFind(S, show){
     // nieuw = adres was er nog niet, of er zit nu een ander apparaat (ander MAC-adres) op dat adres
     const devs = loadDevs().filter(d => !d.missing && relayOf(d.ip) <= 1);
     // eerst op MAC-adres (ook een gereset apparaat dat al bekend was, op zijn oude of een nieuw adres)
-    const same = adn.suf && devs.find(d => d.mac && d.mac.replace(/:/g, '').endsWith(adn.suf));
-    const nw = devs.filter(d => !(d.ip in (adn.before || {})) || (d.mac && adn.before[d.ip] && d.mac !== adn.before[d.ip]));
+    const sufOk = d => d.mac && d.mac.replace(/[:-]/g, '').toUpperCase().endsWith(adn.suf);
+    const same = adn.suf && devs.find(sufOk);
+    let nw = devs.filter(d => !(d.ip in (adn.before || {})) || (d.mac && adn.before[d.ip] && d.mac !== adn.before[d.ip]));
+    // 28.14: we know the MAC end (from the Wi-Fi or Bluetooth name): never take another device with a different MAC.
+    // A new device without a known MAC only on the last try, and only when it is the only one.
+    if (adn.suf){ nw = nw.filter(d => !d.mac); if (i < 3 || nw.length !== 1) nw = []; }
     if (same && adn.prev) return adnAsk(same);
     if (same || nw.length) return adnDone(same || nw[0]);
     if (!adnEl()) return;   // venster gesloten
