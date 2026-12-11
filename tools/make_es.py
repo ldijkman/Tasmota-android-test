@@ -678,6 +678,8 @@ T = [
     ('📸 Photos</a>', '📸 Fotos</a>'),
     ('<b>28.07</b> 🖱️ Dragging cards with the left mouse button on a PC works again (the browser’s own text drag no longer cancels it).', '<b>28.07</b> 🖱️ Arrastrar tarjetas con el botón izquierdo del ratón en un PC vuelve a funcionar (el arrastre de texto del navegador ya no lo cancela).'),
     ('<b>28.08</b> ⏳ Hue cards count down the auto-off (“off in 4:58”), like Tasmota cards.', '<b>28.08</b> ⏳ Las tarjetas Hue muestran la cuenta atrás del apagado automático (“se apaga en 4:58”), como las de Tasmota.'),
+    ('<b>28.09</b> 📡 ☰ › Find new devices: one Wi-Fi scan for new or reset devices. Tasmota and Shelly go straight into the setup; OpenBeken, WLED, ESPHome and Tuya get a short how-to.', '<b>28.09</b> 📡 ☰ › Buscar dispositivos nuevos: un solo escaneo Wi-Fi para dispositivos nuevos o restablecidos. Tasmota y Shelly van directo a la configuración; OpenBeken, WLED, ESPHome y Tuya reciben una breve guía.'),
+    ('<h4>11 December <span>', '<h4>11 de diciembre <span>'),
 ]
 
 

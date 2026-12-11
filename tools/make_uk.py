@@ -806,6 +806,8 @@ T = [
     ('📸 Photos</a>', '📸 Фото</a>'),
     ('<b>28.07</b> 🖱️ Dragging cards with the left mouse button on a PC works again (the browser’s own text drag no longer cancels it).', '<b>28.07</b> 🖱️ Перетягування карток лівою кнопкою миші на ПК знову працює (власне перетягування тексту браузером більше не скасовує його).'),
     ('<b>28.08</b> ⏳ Hue cards count down the auto-off (“off in 4:58”), like Tasmota cards.', '<b>28.08</b> ⏳ Картки Hue показують зворотний відлік автовимкнення («вимк. за 4:58»), як картки Tasmota.'),
+    ('<b>28.09</b> 📡 ☰ › Find new devices: one Wi-Fi scan for new or reset devices. Tasmota and Shelly go straight into the setup; OpenBeken, WLED, ESPHome and Tuya get a short how-to.', '<b>28.09</b> 📡 ☰ › Знайти нові пристрої: одне сканування Wi-Fi для нових або скинутих пристроїв. Tasmota і Shelly одразу переходять до налаштування; OpenBeken, WLED, ESPHome і Tuya отримують коротку інструкцію.'),
+    ('<h4>11 December <span>', '<h4>11 грудня <span>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

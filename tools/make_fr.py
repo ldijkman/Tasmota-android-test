@@ -535,6 +535,8 @@ T = [
     ('🪟 New: PC version for Windows 7 32-bit · ', '🪟 Nouveau : version PC pour Windows 7 32 bits · '),
     ('<b>28.07</b> 🖱️ Dragging cards with the left mouse button on a PC works again (the browser’s own text drag no longer cancels it).', '<b>28.07</b> 🖱️ Glisser les cartes avec le bouton gauche de la souris sur un PC fonctionne à nouveau (le glisser de texte du navigateur ne l’annule plus).'),
     ('<b>28.08</b> ⏳ Hue cards count down the auto-off (“off in 4:58”), like Tasmota cards.', '<b>28.08</b> ⏳ Les cartes Hue affichent le compte à rebours de l’arrêt auto (« arrêt dans 4:58 »), comme les cartes Tasmota.'),
+    ('<b>28.09</b> 📡 ☰ › Find new devices: one Wi-Fi scan for new or reset devices. Tasmota and Shelly go straight into the setup; OpenBeken, WLED, ESPHome and Tuya get a short how-to.', '<b>28.09</b> 📡 ☰ › Trouver de nouveaux appareils : un seul scan Wi-Fi pour les appareils neufs ou réinitialisés. Tasmota et Shelly passent directement à la configuration ; OpenBeken, WLED, ESPHome et Tuya ont un court guide.'),
+    ('<h4>11 December <span>', '<h4>11 décembre <span>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
