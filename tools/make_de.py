@@ -548,6 +548,7 @@ T = [
     ('New: Copy your setup from another phone', 'Neu: Deine Einrichtung von einem anderen Handy kopieren'),
     ('<b>28.12</b> 📡 “(same Wi-Fi)” in small blue after Share setup and Copy from a phone, and a 🎬 video link in both screens.', '<b>28.12</b> 📡 „(gleiches WLAN)“ klein in Blau hinter Setup teilen und Von einem Handy kopieren, und ein 🎬 Videolink in beiden Ansichten.'),
     ('<b>28.13</b> 📶 ☰ › Find new devices also searches with Bluetooth: new or reset Shelly Gen2, Gen3 and Gen4 get your Wi-Fi without the phone leaving your home Wi-Fi.', '<b>28.13</b> 📶 ☰ › Neue Geräte finden sucht auch per Bluetooth: neue oder zurückgesetzte Shelly Gen2, Gen3 und Gen4 bekommen dein WLAN, ohne dass das Handy dein Heim-WLAN verlässt.'),
+    ('<b>28.14</b> 🐞 Adding a new device: the name no longer goes to another new device on your Wi-Fi (it now checks the MAC address).', '<b>28.14</b> 🐞 Neues Gerät hinzufügen: der Name geht nicht mehr an ein anderes neues Gerät im WLAN (die App prüft jetzt die MAC-Adresse).'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

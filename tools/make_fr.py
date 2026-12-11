@@ -543,6 +543,7 @@ T = [
     ('New: Copy your setup from another phone', 'Nouveau : Copier votre config depuis un autre téléphone'),
     ('<b>28.12</b> 📡 “(same Wi-Fi)” in small blue after Share setup and Copy from a phone, and a 🎬 video link in both screens.', '<b>28.12</b> 📡 « (même Wi-Fi) » en petit bleu après Partager la config et Copier depuis un téléphone, et un lien 🎬 vers la vidéo dans les deux écrans.'),
     ('<b>28.13</b> 📶 ☰ › Find new devices also searches with Bluetooth: new or reset Shelly Gen2, Gen3 and Gen4 get your Wi-Fi without the phone leaving your home Wi-Fi.', '<b>28.13</b> 📶 ☰ › Trouver de nouveaux appareils cherche aussi en Bluetooth : les Shelly Gen2, Gen3 et Gen4 neufs ou réinitialisés reçoivent votre Wi-Fi sans que le téléphone quitte votre Wi-Fi.'),
+    ('<b>28.14</b> 🐞 Adding a new device: the name no longer goes to another new device on your Wi-Fi (it now checks the MAC address).', '<b>28.14</b> 🐞 Ajout d’un nouvel appareil : le nom ne va plus à un autre nouvel appareil du Wi-Fi (l’app vérifie maintenant l’adresse MAC).'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

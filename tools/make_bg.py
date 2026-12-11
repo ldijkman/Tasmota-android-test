@@ -874,6 +874,7 @@ T = [
     ('New: Copy your setup from another phone', 'Ново: Копирай настройките си от друг телефон'),
     ('<b>28.12</b> 📡 “(same Wi-Fi)” in small blue after Share setup and Copy from a phone, and a 🎬 video link in both screens.', '<b>28.12</b> 📡 „(същата Wi-Fi)“ дребно в синьо след „Споделяне на настройките“ и „Копиране от телефон“, и 🎬 връзка към видеото на двата екрана.'),
     ('<b>28.13</b> 📶 ☰ › Find new devices also searches with Bluetooth: new or reset Shelly Gen2, Gen3 and Gen4 get your Wi-Fi without the phone leaving your home Wi-Fi.', '<b>28.13</b> 📶 ☰ › Намиране на нови устройства търси и през Bluetooth: нови или нулирани Shelly Gen2, Gen3 и Gen4 получават вашата Wi-Fi, без телефонът да напуска домашната Wi-Fi.'),
+    ('<b>28.14</b> 🐞 Adding a new device: the name no longer goes to another new device on your Wi-Fi (it now checks the MAC address).', '<b>28.14</b> 🐞 Добавяне на ново устройство: името вече не отива на друго ново устройство в Wi-Fi (приложението вече проверява MAC адреса).'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
