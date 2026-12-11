@@ -1235,13 +1235,13 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
     House server on this phone</button>
   <button role="menuitem" onclick="openSheet('share')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></g></svg>
-    Share setup</button>
+    Share setup <span style="color:#4ea8ff;font-weight:400;font-size:.72em;margin-left:4px">(same Wi-Fi)</span></button>
   <button role="menuitem" onclick="pickSetup()">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>
     Import setup</button>
   <button role="menuitem" onclick="openSheet('copyfrom')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="13" rx="1.5"/><rect x="14" y="7" width="7" height="13" rx="1.5"/><path d="M10 10.5h4M12.5 9l1.5 1.5-1.5 1.5"/></g></svg>
-    Copy from a phone <span style="opacity:.6;font-weight:400;font-size:.8em">same Wi-Fi</span></button>
+    Copy from a phone <span style="color:#4ea8ff;font-weight:400;font-size:.72em;margin-left:4px">(same Wi-Fi)</span></button>
   <button role="menuitem" onclick="openSheet('tips')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2.2h5c.1-1 .5-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>
     Tips</button>
@@ -3171,6 +3171,7 @@ function setupParts(){
 }
 function shareSheetHtml(){
   return `<p class="xs-from">Choose what to send. The other phone or tablet opens the file with this app.</p>
+    <p style="margin:0 0 8px"><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-copy-from-phone" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🎬 Video: Copy from a phone (1 min)</a></p>
     <div class="xs-list" id="xsList">${setupParts().map(p => `<label class="${p.n ? '' : 'na'}"><input type="checkbox" data-k="${p.k}"${p.n && p.on ? ' checked' : ''}${p.n ? '' : ' disabled'}>
       <span><b>${p.t}</b><small>${esc(p.d)}</small></span></label>`).join('')}</div>
     <div class="xs-btns"><button type="button" class="b-on" onclick="shareSetup()">
@@ -7081,7 +7082,7 @@ async function cfFind(){
   if (!APP){ B.innerHTML = '<p>Copying from another phone works in the Android app. Here: use ☰ › Import setup with a setup file.</p>'; return; }
   let w = {}; try { w = JSON.parse(window.Tasmota.wifiInfo()); } catch(e){}
   const ip = w.ip || '', pre = ip.slice(0, ip.lastIndexOf('.') + 1);
-  B.innerHTML = `<p>On the <b>other</b> phone: ☰ › Share setup › <b>📡 Share on this Wi-Fi</b>. Both phones must be on the same Wi-Fi.</p><div id="cfList"><p class="hint">Looking for a phone that shares…</p></div><button type="button" class="b-tog adn-b" onclick="cfFind()">Search again</button>`;
+  B.innerHTML = `<p style="margin:0 0 8px"><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-copy-from-phone" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🎬 Video: Copy from a phone (1 min)</a></p><p>On the <b>other</b> phone: ☰ › Share setup › <b>📡 Share on this Wi-Fi</b>. Both phones must be on the same Wi-Fi.</p><div id="cfList"><p class="hint">Looking for a phone that shares…</p></div><button type="button" class="b-tog adn-b" onclick="cfFind()">Search again</button>`;
   if (!pre){ document.getElementById('cfList').innerHTML = '<p class="adn-err">No Wi-Fi address: connect to your Wi-Fi first.</p>'; return; }
   CF = {found: [], busy: true};
   const probe = async n => { const h = pre + n; if (h === ip) return;
