@@ -685,6 +685,7 @@ T = [
     ('<b>28.11</b> 📲 Copy the setup from another phone on the same Wi-Fi: Share setup › 📡 Share on this Wi-Fi shows a code for 2 minutes; the other phone taps ☰ › Copy from a phone and types it.', '<b>28.11</b> 📲 Copiar la configuración desde otro móvil en el mismo Wi-Fi: Compartir configuración › 📡 Compartir en este Wi-Fi muestra un código durante 2 minutos; el otro móvil toca ☰ › Copiar de un móvil y lo escribe.'),
     ('New: Copy your setup from another phone', 'Nuevo: Copia tu configuración desde otro móvil'),
     ('<b>28.12</b> 📡 “(same Wi-Fi)” in small blue after Share setup and Copy from a phone, and a 🎬 video link in both screens.', '<b>28.12</b> 📡 «(misma Wi-Fi)» en azul pequeño tras Compartir configuración y Copiar desde un teléfono, y un enlace 🎬 al vídeo en ambas pantallas.'),
+    ('<b>28.13</b> 📶 ☰ › Find new devices also searches with Bluetooth: new or reset Shelly Gen2, Gen3 and Gen4 get your Wi-Fi without the phone leaving your home Wi-Fi.', '<b>28.13</b> 📶 ☰ › Buscar dispositivos nuevos también busca por Bluetooth: los Shelly Gen2, Gen3 y Gen4 nuevos o reiniciados reciben tu Wi-Fi sin que el teléfono salga de tu Wi-Fi de casa.'),
 ]
 
 

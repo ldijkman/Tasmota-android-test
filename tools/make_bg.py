@@ -873,6 +873,7 @@ T = [
     ('<b>28.11</b> 📲 Copy the setup from another phone on the same Wi-Fi: Share setup › 📡 Share on this Wi-Fi shows a code for 2 minutes; the other phone taps ☰ › Copy from a phone and types it.', '<b>28.11</b> 📲 Копиране на настройките от друг телефон в същия Wi-Fi: Сподели настройките › 📡 Сподели в този Wi-Fi показва код за 2 минути; другият телефон докосва ☰ › Копирай от телефон и го въвежда.'),
     ('New: Copy your setup from another phone', 'Ново: Копирай настройките си от друг телефон'),
     ('<b>28.12</b> 📡 “(same Wi-Fi)” in small blue after Share setup and Copy from a phone, and a 🎬 video link in both screens.', '<b>28.12</b> 📡 „(същата Wi-Fi)“ дребно в синьо след „Споделяне на настройките“ и „Копиране от телефон“, и 🎬 връзка към видеото на двата екрана.'),
+    ('<b>28.13</b> 📶 ☰ › Find new devices also searches with Bluetooth: new or reset Shelly Gen2, Gen3 and Gen4 get your Wi-Fi without the phone leaving your home Wi-Fi.', '<b>28.13</b> 📶 ☰ › Намиране на нови устройства търси и през Bluetooth: нови или нулирани Shelly Gen2, Gen3 и Gen4 получават вашата Wi-Fi, без телефонът да напуска домашната Wi-Fi.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

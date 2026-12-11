@@ -7020,11 +7020,14 @@ async function fnStart(){
   const B = document.getElementById('fnBox'); if (!B) return;
   if (!(APP && window.Tasmota.wifiScan)){
     B.innerHTML = '<p>Finding new devices works in the Android app: it looks for the Wi-Fi hotspots that new or reset devices make.</p><p class="hint">Devices already on your Wi-Fi: use <b>Scan network</b> or ☰ › Network scan.</p>'; return; }
-  B.innerHTML = '<p>Plug in the new or reset device. It makes its own Wi-Fi (for example <b>tasmota-…</b> or <b>Shelly…</b>). Tap it to give it your home Wi-Fi.</p><div id="fnList"><p class="hint">Looking for new devices nearby…</p></div><button type="button" class="b-tog adn-b" onclick="fnStart()">Search again</button>';
+  B.innerHTML = '<p>Plug in the new or reset device. It makes its own Wi-Fi (for example <b>tasmota-…</b> or <b>Shelly…</b>). Tap it to give it your home Wi-Fi.</p><div id="fnList"><p class="hint">Looking for new devices nearby…</p></div><button type="button" class="b-tog adn-b" onclick="fnStart()">Search again</button>'
+    + (window.Tasmota.bleScan ? `<div class="adn-ble"><p class="adn-chk-h">${ADN_BT}Bluetooth</p><p class="hint">New or reset Shelly Gen2, Gen3 and Gen4 (also Gen3 bulbs) can get your Wi-Fi over Bluetooth. Your phone stays on your home Wi-Fi.</p><div id="fnBleList"></div><button type="button" class="b-tog adn-b" onclick="fnBle()">${ADN_BT}Search with Bluetooth</button></div>` : '');
   const L = document.getElementById('fnList');
   let r;
-  try { r = await appCall('wifiScan', [], 20000); }
+  // Bluetooth after the Wi-Fi scan: two permission questions at the same time get lost on Android
+  try { r = await appCall('wifiScan', [], 20000); setTimeout(fnBle, 0); }
   catch(e){
+    setTimeout(fnBle, 0);
     const why = String(e.message);
     L.innerHTML = (why === 'noperm' || why === 'off')
       ? `<p class="adn-err">${why === 'off' ? 'Turn on Location on the phone' : 'Allow the app to use location'}: Android needs it to show nearby Wi-Fi networks.</p><button type="button" class="b-on adn-b" onclick="window.Tasmota.fixName()">Fix it</button>`
@@ -7038,6 +7041,38 @@ async function fnStart(){
   L.innerHTML = found.map(({n, k}, i) => `<button type="button" class="adn-net" onclick="fnPick(${i})">${ADN_WIFI}<span>${esc(n.ssid)}<small><b>${esc(k.label)}</b> · ${sig(n.level)}${k.go ? ' · tap to set up' : ''}</small></span></button>`).join('')
     + '<div id="fnHow"></div>';
   FN.found = found;
+}
+/* 28.13: Bluetooth part of Find new devices (Shelly Gen2+ via Tasmota.bleScan / bleSetupShelly, same as adnBleScan) */
+let fnBleBusy = false;
+async function fnBle(){
+  const L = document.getElementById('fnBleList'); if (!L || fnBleBusy) return;
+  fnBleBusy = true;
+  L.innerHTML = '<p class="hint">Looking for Shellys over Bluetooth (6 seconds)…</p>';
+  let r;
+  try { r = await appCall('bleScan', [], 30000); }
+  catch(e){
+    fnBleBusy = false;
+    const why = String(e.message), M = document.getElementById('fnBleList'); if (!M) return;
+    M.innerHTML = `<p class="adn-err">${why === 'btoff' ? 'Turn on Bluetooth to find Shellys over Bluetooth.' : why === 'nosupport' ? 'This phone has no Bluetooth LE.'
+      : why === 'locoff' ? 'Turn on Location on the phone: older Android needs it for Bluetooth.' : why === 'noperm' ? 'Allow the app to use Bluetooth (nearby devices).' : 'Bluetooth search failed.'}</p>`
+      + (why === 'noperm' ? '<button type="button" class="b-on adn-b" onclick="window.Tasmota.fixName()">Fix it</button>' : '');
+    return;
+  }
+  fnBleBusy = false;
+  const M = document.getElementById('fnBleList'); if (!M) return;
+  const list = ((r && r.devs) || []).sort((a, b) => b.rssi - a.rssi);
+  FN.bles = list;
+  if (!list.length){ M.innerHTML = '<p class="hint">No Shelly found over Bluetooth. Only a new or reset Shelly shows here (bulbs: off, then on/off 2× with 3 s between, then on).</p>'; return; }
+  M.innerHTML = list.map((n, i) => `<button type="button" class="adn-net" onclick="fnPickBle(${i})">${ADN_BT}<span>${esc(n.name)}<small><b>Shelly</b> · Bluetooth · ${n.rssi > -60 ? 'close by' : n.rssi > -80 ? 'in range' : 'far away'} · tap to set up</small></span></button>`).join('');
+}
+function fnPickBle(i){
+  const n = (FN.bles || [])[i]; if (!n) return;
+  if (!window.Tasmota.bleSetupShelly){ showToast('This app version cannot set up a Shelly over Bluetooth', 3000); return; }
+  document.getElementById('sheetTitle').textContent = 'Add new Shelly';
+  const body = document.getElementById('fnBox').parentNode;
+  body.innerHTML = '<div id="adn"></div>';
+  adn = {kind: 'shelly'}; adn.nets = FN.nets;
+  adnPick(n.name); adn.ble = n.addr;
 }
 function fnPick(i){
   const x = (FN.found || [])[i]; if (!x) return;
