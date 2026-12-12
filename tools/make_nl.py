@@ -725,6 +725,8 @@ T = [
     ("demo/</span><small>Tap to close</small>'", "demo/</span><small>Tik om te sluiten</small>'"),
     ('New: IKEA lamps and plugs in Scan &amp; Control (test) · ', 'Nieuw: IKEA-lampen en -stekkers in Scan &amp; Control (test) · '),
     ('>🤓 IKEA section</a>', '>🤓 IKEA-sectie</a>'),
+    ('New: IKEA lamps and plugs in the app', 'Nieuw: IKEA-lampen en -stekkers in de app'),
+    ('🤓 IKEA section: pictures and info', '🤓 IKEA-sectie: foto’s en info'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

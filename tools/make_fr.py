@@ -560,6 +560,8 @@ T = [
     ("demo/</span><small>Tap to close</small>'", "demo/</span><small>Touchez pour fermer</small>'"),
     ('New: IKEA lamps and plugs in Scan &amp; Control (test) · ', 'Nouveau\xa0: lampes et prises IKEA dans Scan &amp; Control (test) · '),
     ('>🤓 IKEA section</a>', '>🤓 Section IKEA</a>'),
+    ('New: IKEA lamps and plugs in the app', 'Nouveau\xa0: lampes et prises IKEA dans l’app'),
+    ('🤓 IKEA section: pictures and info', '🤓 Section IKEA\xa0: photos et infos'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

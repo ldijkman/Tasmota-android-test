@@ -703,6 +703,8 @@ T = [
     ("demo/</span><small>Tap to close</small>'", "demo/</span><small>Toca para cerrar</small>'"),
     ('New: IKEA lamps and plugs in Scan &amp; Control (test) · ', 'Nuevo: lámparas y enchufes IKEA en Scan &amp; Control (prueba) · '),
     ('>🤓 IKEA section</a>', '>🤓 Sección IKEA</a>'),
+    ('New: IKEA lamps and plugs in the app', 'Nuevo: lámparas y enchufes IKEA en la app'),
+    ('🤓 IKEA section: pictures and info', '🤓 Sección IKEA: fotos e información'),
 ]
 
 

@@ -468,7 +468,7 @@
   // IKEA DIRIGERA hub (28.21): https :8443 in the real app (Ikea.java); here a simulated hub at .60, starts paired
   const IKEAIP = SUBNET + '60';
   try { if (!localStorage.getItem('tas_demo_ikea')) { localStorage.setItem('tas_ikea', JSON.stringify({ip: IKEAIP})); localStorage.setItem('tas_demo_ikea', '1'); } } catch (e) {}
-  let ikeaTok = true, ikeaCode = 0;
+  let ikeaTok = (() => { try { return !!(JSON.parse(localStorage.getItem('tas_ikea') || '{}').ip); } catch (e) { return false; } })(), ikeaCode = 0;
   const ikA = (name, model, extra) => Object.assign({customName: name, model, manufacturer: 'IKEA of Sweden', firmwareVersion: '1.0.17', isOn: false}, extra);
   const ikeaD = [
     {id: 'ik-1', type: 'light', deviceType: 'light', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'isOn', 'lightLevel', 'colorTemperature', 'colorHue', 'colorSaturation']},
