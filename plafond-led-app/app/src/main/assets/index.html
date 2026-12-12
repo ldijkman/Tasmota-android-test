@@ -212,6 +212,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
     display:grid;place-items:center;border:1px solid var(--line);background:var(--card);color:var(--muted);box-shadow:0 2px 8px rgba(0,0,0,.25);
     cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:background .15s,color .15s,opacity .15s}
   #detFab:active,#detFab:hover{opacity:1}
+  body:has(#pcQrBtn) #detFab{bottom:72px}   /* PC version house server: the pencil above the Open on phone button */
   @media (hover:hover) and (pointer:fine){ #detFab{width:64px;height:64px} #detFab svg{width:30px;height:30px} }   /* big pencil only with a mouse (PC, live demo), not on phones */
   #mTip{position:fixed;z-index:1000;max-width:240px;padding:7px 10px;border-radius:10px;background:#222;color:#fff;font-size:.8rem;line-height:1.35;
     box-shadow:0 3px 12px rgba(0,0,0,.35);pointer-events:none;white-space:pre-line}
