@@ -882,6 +882,7 @@ T = [
     ('<b>Today view:</b> every switch as a bar, the red line is now. Slide under the hours: a thin blue line shows the time and which switches are on then. Tap a bar to open the schedules of that switch. <span class="tdtap">Tap to enlarge</span>', '<b>Изглед „Днес“:</b> всеки ключ е лента, червената линия е сега. Плъзнете под часовете: тънка синя линия показва часа и кои ключове са включени тогава. Докоснете лента, за да отворите графиците на този ключ. <span class="tdtap">Докоснете за уголемяване</span>'),
     ("c.dataset.close || 'Tap to close'", "c.dataset.close || 'Докоснете за затваряне'"),
     ('<b>28.16</b> 🕒 Today view: the slider is a grey line with a blue ball right under the blue line, and it stays where you put it. The red “now” line is thinner, with the current time under it.', '<b>28.16</b> 🕒 Изглед „Днес“: плъзгачът е сива линия със синьо топче точно под синята линия и остава там, където го поставите. Червената линия „сега“ е по-тънка, с текущия час под нея.'),
+    ('<b>28.17</b> 🕒 Today view: every hour under the bars has a number (0 6 12 18 24 big, 3 9 15 21 small, the rest tiny).', '<b>28.17</b> 🕒 Изглед „Днес“: всеки час под лентите има число (0 6 12 18 24 големи, 3 9 15 21 малки, останалите мънички).'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

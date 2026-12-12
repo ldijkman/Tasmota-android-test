@@ -694,6 +694,7 @@ T = [
     ('<b>Today view:</b> every switch as a bar, the red line is now. Slide under the hours: a thin blue line shows the time and which switches are on then. Tap a bar to open the schedules of that switch. <span class="tdtap">Tap to enlarge</span>', '<b>Vista Hoy:</b> cada interruptor como una barra, la línea roja es ahora. Desliza bajo las horas: una fina línea azul muestra la hora y qué interruptores están encendidos entonces. Toca una barra para abrir los horarios de ese interruptor. <span class="tdtap">Toca para ampliar</span>'),
     ("c.dataset.close || 'Tap to close'", "c.dataset.close || 'Toca para cerrar'"),
     ('<b>28.16</b> 🕒 Today view: the slider is a grey line with a blue ball right under the blue line, and it stays where you put it. The red “now” line is thinner, with the current time under it.', '<b>28.16</b> 🕒 Vista Hoy: el deslizador es una línea gris con una bola azul justo bajo la línea azul, y se queda donde lo pones. La línea roja de “ahora” es más fina, con la hora actual debajo.'),
+    ('<b>28.17</b> 🕒 Today view: every hour under the bars has a number (0 6 12 18 24 big, 3 9 15 21 small, the rest tiny).', '<b>28.17</b> 🕒 Vista Hoy: cada hora bajo las barras tiene un número (0 6 12 18 24 grandes, 3 9 15 21 pequeños, el resto diminutos).'),
 ]
 
 

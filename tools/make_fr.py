@@ -551,6 +551,7 @@ T = [
     ('<b>Today view:</b> every switch as a bar, the red line is now. Slide under the hours: a thin blue line shows the time and which switches are on then. Tap a bar to open the schedules of that switch. <span class="tdtap">Tap to enlarge</span>', '<b>Vue Aujourd’hui :</b> chaque interrupteur en barre, la ligne rouge est maintenant. Glissez sous les heures : une fine ligne bleue montre l’heure et les interrupteurs allumés à ce moment. Touchez une barre pour ouvrir les horaires de cet interrupteur. <span class="tdtap">Touchez pour agrandir</span>'),
     ("c.dataset.close || 'Tap to close'", "c.dataset.close || 'Touchez pour fermer'"),
     ('<b>28.16</b> 🕒 Today view: the slider is a grey line with a blue ball right under the blue line, and it stays where you put it. The red “now” line is thinner, with the current time under it.', '<b>28.16</b> 🕒 Vue Aujourd’hui : le curseur est une ligne grise avec une boule bleue juste sous la ligne bleue, et il reste où vous le mettez. La ligne rouge « maintenant » est plus fine, avec l’heure actuelle dessous.'),
+    ('<b>28.17</b> 🕒 Today view: every hour under the bars has a number (0 6 12 18 24 big, 3 9 15 21 small, the rest tiny).', '<b>28.17</b> 🕒 Vue Aujourd’hui : chaque heure sous les barres a un chiffre (0 6 12 18 24 en grand, 3 9 15 21 en petit, le reste minuscule).'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
