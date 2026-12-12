@@ -882,6 +882,7 @@ T = [
     ('<b>28.18</b> Scan network and the range button now sit right under the Wi-Fi / Tailscale cards, above “Coming up today”.', '<b>28.18</b> „Сканиране на мрежата“ и бутонът за обхват вече са точно под картите Wi-Fi / Tailscale, над „Днес предстои“.'),
     ('Shelly 1PM Gen3 and Gen4: both tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">', 'Shelly 1PM Gen3 и Gen4: и двата тествани, настроени през Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
     ('rel="noopener">▶ Try it in the live demo</a>', 'rel="noopener">▶ Опитайте в живото демо</a>'),
+    ('<b>28.19</b> 🖱️ With a mouse (PC version, live demo): a bigger pencil and short help bubbles on buttons (Settings › Mouse help bubbles turns them off). Phones stay as they were.', '<b>28.19</b> 🖱️ С мишка (версия за компютър, живо демо): по-голям молив и кратки подсказки на бутоните (Настройки › Mouse help bubbles ги изключва). Телефоните остават както бяха.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
