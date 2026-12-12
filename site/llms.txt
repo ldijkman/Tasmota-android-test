@@ -159,6 +159,7 @@ Features:
 - App 28.17 (12 Dec 2026): Today view .td-hours shows all 25 hours: multiples of 6 normal, 3/9/15/21 class mi (small), the rest class mi2 (tiny).
 - App 28.18 (12 Dec 2026): new card #scanTop right under #netRow (Wi-Fi / Tailscale) holds .scanrow (Scan network + range) and #scanNoteBox; shown together with #scanCard, which keeps #gfRow (group buttons) and #scanList.
 - App 28.19 (12 Dec 2026): mouse only ((hover:hover) and (pointer:fine), pointerType mouse): #detFab 64 px; help bubbles #mTip from the MTIPS list (selector → text, shown at once on pointerover, title= removed to avoid the slow browser hint), e.g. card icon 'Tap: switch on or off / Hold 2 s: edit this device', group name 'Hold 2 s: edit name and colour'. Settings › 🖱️ Mouse help bubbles (#mTipRow, localStorage tas_mtips '0' = off). Phones unchanged.
+- App 28.31 (13 Dec 2026): IKEA auto-off counts down the exact time (1 min = 1:00); the app switches off at 0:00 while open, the hub scene (whole minutes only) at the next full minute is the backup.
 - App 28.30 (13 Dec 2026): IKEA sensor cards show "🕒 updated HH:MM" (the hub's lastSeen; date when not today; red after 3 hours), also with details off.
 - App 28.29 (13 Dec 2026): Hue and IKEA auto-off use the same choice as Tasmota/Shelly (Off, 1 min … 3 hours, Other… 1–1080 min). Fix: after "Other…" the auto-off list no longer shrinks to a tiny arrow.
 - App 28.28 (12 Dec 2026): IKEA sensor battery (🔋 %, red under 20 %) is its own item in "Show when switched off" (hold the pencil): ticked by default, so it shows with details off.

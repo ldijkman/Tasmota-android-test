@@ -14,6 +14,7 @@ Read this first in every new chat. It is the handover from earlier chats with Cl
 
 ## Handover (10 Dec 2026)
 
+- **App 28.31** (versionCode 388, 13 Dec 2026): IKEA auto-off `ikeaTm[id]` = {sc, end: exact ms, at: hub scene minute}; countdown uses `end`; the 1 s ticker (`.icd`) calls `ikeaSet(id,{isOn:false},true)` at 0:00 if still on; `ikeaAutoClean` uses `at`. Lubèrth can delete `pending-28.31`.
 - **App 28.30** (versionCode 387, 13 Dec 2026): `ikeaSeenTxt(d)` under the values on `ikeaSensorCard` (`d.lastSeen`, 24 h HH:MM, date if not today, red > 3 h; class `.hint.ikea-seen`, excluded from the `.h-dn` hide rules). Demo ik-5 has `lastSeen`. Not checked whether the real hub sends lastSeen for TIMMERFLOTTE. Lubèrth can delete `pending-28.30`.
 - **App 28.29** (versionCode 386, 13 Dec 2026): `AO_LIST`, `aoSelHtml(min)`, `aoSelChg`, `aoSelMin` (minutes) for `hueEditBase` + `ikeaEditBase` auto-off (same list as Tasmota's `edPulse`, Other… 1–1080 min); CSS `.edpulse select{min-width:0}` + `#editView .edpulse input{width:90px}` (Other… squeezed the select). IKEA/Hue bulbs have no device off-delay: auto-off = hub scene / Bridge timer, only started by our app. Lubèrth can delete `pending-28.29`.
 - **App 28.28** (versionCode 385, 12 Dec 2026): SHOW_ITEMS `bat` "Battery (IKEA sensors)" (default on); `ikeaSensorCard` battery in `<span class="bat">` (red under 20 %); CSS `.h-bat .dev .bat`, `.h-dn` hint rule skips hints with `.bat`. Lubèrth can delete `pending-28.28`.
