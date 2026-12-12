@@ -684,6 +684,8 @@ T = [
     ('<b>28.12</b> 📡 “(same Wi-Fi)” in small blue after Share setup and Copy from a phone, and a 🎬 video link in both screens.', '<b>28.12</b> 📡 „(ta sama sieć Wi-Fi)” małym niebieskim po Udostępnij ustawienia i Kopiuj z telefonu oraz link 🎬 do filmu na obu ekranach.'),
     ('<b>28.13</b> 📶 ☰ › Find new devices also searches with Bluetooth: new or reset Shelly Gen2, Gen3 and Gen4 get your Wi-Fi without the phone leaving your home Wi-Fi.', '<b>28.13</b> 📶 ☰ › Znajdź nowe urządzenia szuka też przez Bluetooth: nowe lub zresetowane Shelly Gen2, Gen3 i Gen4 dostają Twoje Wi-Fi, a telefon zostaje w domowej sieci Wi-Fi.'),
     ('<b>28.14</b> 🐞 Adding a new device: the name no longer goes to another new device on your Wi-Fi (it now checks the MAC address).', '<b>28.14</b> 🐞 Dodawanie nowego urządzenia: nazwa nie trafia już do innego nowego urządzenia w Wi-Fi (aplikacja sprawdza teraz adres MAC).'),
+    ('<b>28.15</b> 🧪 New ☰ › Experimental with 🔒 Router check: which doors your router opened from the internet to your devices. Today view: a slider under the hours shows a thin blue line with the time and which switches are on then.', '<b>28.15</b> 🧪 Nowe ☰ › Eksperymentalne z 🔒 Sprawdzeniem routera: które drzwi router otworzył z internetu do Twoich urządzeń. Widok Dziś: suwak pod godzinami pokazuje cienką niebieską linię z godziną i które przełączniki są wtedy włączone.'),
+    ('<h4>12 December <span>', '<h4>12 grudnia <span>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

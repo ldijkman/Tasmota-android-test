@@ -709,6 +709,8 @@ T = [
     ('<b>28.12</b> 📡 “(same Wi-Fi)” in small blue after Share setup and Copy from a phone, and a 🎬 video link in both screens.', '<b>28.12</b> 📡 “(zelfde wifi)” klein in blauw achter Setup delen en Kopiëren van een telefoon, en een 🎬 videolink in beide schermen.'),
     ('<b>28.13</b> 📶 ☰ › Find new devices also searches with Bluetooth: new or reset Shelly Gen2, Gen3 and Gen4 get your Wi-Fi without the phone leaving your home Wi-Fi.', '<b>28.13</b> 📶 ☰ › Nieuwe apparaten zoeken zoekt ook via Bluetooth: nieuwe of gereset Shelly Gen2, Gen3 en Gen4 krijgen je wifi zonder dat de telefoon je thuis-wifi verlaat.'),
     ('<b>28.14</b> 🐞 Adding a new device: the name no longer goes to another new device on your Wi-Fi (it now checks the MAC address).', '<b>28.14</b> 🐞 Nieuw apparaat toevoegen: de naam gaat niet meer naar een ander nieuw apparaat op je wifi (de app controleert nu het MAC-adres).'),
+    ('<b>28.15</b> 🧪 New ☰ › Experimental with 🔒 Router check: which doors your router opened from the internet to your devices. Today view: a slider under the hours shows a thin blue line with the time and which switches are on then.', '<b>28.15</b> 🧪 Nieuw ☰ › Experimenteel met 🔒 Routercheck: welke deuren je router vanaf internet naar je apparaten heeft geopend. Vandaag-scherm: een schuifje onder de uren toont een dunne blauwe lijn met de tijd en welke schakelaars dan aan zijn.'),
+    ('<h4>12 December <span>', '<h4>12 december <span>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

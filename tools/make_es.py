@@ -687,6 +687,8 @@ T = [
     ('<b>28.12</b> 📡 “(same Wi-Fi)” in small blue after Share setup and Copy from a phone, and a 🎬 video link in both screens.', '<b>28.12</b> 📡 «(misma Wi-Fi)» en azul pequeño tras Compartir configuración y Copiar desde un teléfono, y un enlace 🎬 al vídeo en ambas pantallas.'),
     ('<b>28.13</b> 📶 ☰ › Find new devices also searches with Bluetooth: new or reset Shelly Gen2, Gen3 and Gen4 get your Wi-Fi without the phone leaving your home Wi-Fi.', '<b>28.13</b> 📶 ☰ › Buscar dispositivos nuevos también busca por Bluetooth: los Shelly Gen2, Gen3 y Gen4 nuevos o reiniciados reciben tu Wi-Fi sin que el teléfono salga de tu Wi-Fi de casa.'),
     ('<b>28.14</b> 🐞 Adding a new device: the name no longer goes to another new device on your Wi-Fi (it now checks the MAC address).', '<b>28.14</b> 🐞 Añadir un dispositivo nuevo: el nombre ya no va a otro dispositivo nuevo de tu Wi-Fi (la app comprueba ahora la dirección MAC).'),
+    ('<b>28.15</b> 🧪 New ☰ › Experimental with 🔒 Router check: which doors your router opened from the internet to your devices. Today view: a slider under the hours shows a thin blue line with the time and which switches are on then.', '<b>28.15</b> 🧪 Nuevo ☰ › Experimental con 🔒 Revisión del router: qué puertas abrió tu router desde internet hacia tus dispositivos. Vista Hoy: un deslizador bajo las horas muestra una fina línea azul con la hora y qué interruptores están encendidos entonces.'),
+    ('<h4>12 December <span>', '<h4>12 de diciembre <span>'),
 ]
 
 

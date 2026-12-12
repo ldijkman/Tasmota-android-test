@@ -875,6 +875,8 @@ T = [
     ('<b>28.12</b> 📡 “(same Wi-Fi)” in small blue after Share setup and Copy from a phone, and a 🎬 video link in both screens.', '<b>28.12</b> 📡 „(същата Wi-Fi)“ дребно в синьо след „Споделяне на настройките“ и „Копиране от телефон“, и 🎬 връзка към видеото на двата екрана.'),
     ('<b>28.13</b> 📶 ☰ › Find new devices also searches with Bluetooth: new or reset Shelly Gen2, Gen3 and Gen4 get your Wi-Fi without the phone leaving your home Wi-Fi.', '<b>28.13</b> 📶 ☰ › Намиране на нови устройства търси и през Bluetooth: нови или нулирани Shelly Gen2, Gen3 и Gen4 получават вашата Wi-Fi, без телефонът да напуска домашната Wi-Fi.'),
     ('<b>28.14</b> 🐞 Adding a new device: the name no longer goes to another new device on your Wi-Fi (it now checks the MAC address).', '<b>28.14</b> 🐞 Добавяне на ново устройство: името вече не отива на друго ново устройство в Wi-Fi (приложението вече проверява MAC адреса).'),
+    ('<b>28.15</b> 🧪 New ☰ › Experimental with 🔒 Router check: which doors your router opened from the internet to your devices. Today view: a slider under the hours shows a thin blue line with the time and which switches are on then.', '<b>28.15</b> 🧪 Ново ☰ › Експериментално с 🔒 Проверка на рутера: кои врати рутерът е отворил от интернет към вашите устройства. Изглед „Днес“: плъзгач под часовете показва тънка синя линия с часа и кои ключове са включени тогава.'),
+    ('<h4>12 December <span>', '<h4>12 декември <span>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

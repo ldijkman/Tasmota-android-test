@@ -815,6 +815,8 @@ T = [
     ('<b>28.12</b> 📡 “(same Wi-Fi)” in small blue after Share setup and Copy from a phone, and a 🎬 video link in both screens.', '<b>28.12</b> 📡 «(та сама Wi-Fi)» дрібним синім після «Поділитися налаштуваннями» та «Копіювати з телефона», і 🎬 посилання на відео на обох екранах.'),
     ('<b>28.13</b> 📶 ☰ › Find new devices also searches with Bluetooth: new or reset Shelly Gen2, Gen3 and Gen4 get your Wi-Fi without the phone leaving your home Wi-Fi.', '<b>28.13</b> 📶 ☰ › Знайти нові пристрої шукає також через Bluetooth: нові або скинуті Shelly Gen2, Gen3 і Gen4 отримують вашу Wi-Fi, а телефон лишається в домашній Wi-Fi.'),
     ('<b>28.14</b> 🐞 Adding a new device: the name no longer goes to another new device on your Wi-Fi (it now checks the MAC address).', '<b>28.14</b> 🐞 Додавання нового пристрою: назва більше не потрапляє на інший новий пристрій у Wi-Fi (застосунок тепер перевіряє MAC-адресу).'),
+    ('<b>28.15</b> 🧪 New ☰ › Experimental with 🔒 Router check: which doors your router opened from the internet to your devices. Today view: a slider under the hours shows a thin blue line with the time and which switches are on then.', '<b>28.15</b> 🧪 Нове ☰ › Експериментальне з 🔒 Перевіркою роутера: які двері роутер відкрив з інтернету до ваших пристроїв. Екран «Сьогодні»: повзунок під годинами показує тонку синю лінію з часом і які вимикачі тоді увімкнені.'),
+    ('<h4>12 December <span>', '<h4>12 грудня <span>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
