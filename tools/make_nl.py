@@ -715,6 +715,7 @@ T = [
     ('aria-label="Show the Today view large"', 'aria-label="Vandaag-scherm groot tonen"'),
     ('<b>Today view:</b> every switch as a bar, the red line is now. Slide under the hours: a thin blue line shows the time and which switches are on then. <span class="tdtap">Tap to enlarge</span>', '<b>Vandaag-scherm:</b> elke schakelaar als balk, de rode lijn is nu. Schuif onder de uren: een dunne blauwe lijn toont de tijd en welke schakelaars dan aan zijn. <span class="tdtap">Tik om te vergroten</span>'),
     ("c.dataset.close || 'Tap to close'", "c.dataset.close || 'Tik om te sluiten'"),
+    ('<b>28.16</b> 🕒 Today view: the slider is a grey line with a blue ball right under the blue line, and it stays where you put it. The red “now” line is thinner, with the current time under it.', '<b>28.16</b> 🕒 Vandaag-scherm: het schuifje is een grijze lijn met een blauw bolletje precies onder de blauwe lijn, en het blijft staan waar je het zet. De rode “nu”-lijn is dunner, met de huidige tijd eronder.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

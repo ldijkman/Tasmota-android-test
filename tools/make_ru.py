@@ -849,6 +849,7 @@ T = [
     ('aria-label="Show the Today view large"', 'aria-label="Показать экран «Сегодня» крупно"'),
     ('<b>Today view:</b> every switch as a bar, the red line is now. Slide under the hours: a thin blue line shows the time and which switches are on then. <span class="tdtap">Tap to enlarge</span>', '<b>Экран «Сегодня»:</b> каждый выключатель — полоса, красная линия — сейчас. Сдвиньте под часами: тонкая синяя линия показывает время и какие выключатели тогда включены. <span class="tdtap">Нажмите, чтобы увеличить</span>'),
     ("c.dataset.close || 'Tap to close'", "c.dataset.close || 'Нажмите, чтобы закрыть'"),
+    ('<b>28.16</b> 🕒 Today view: the slider is a grey line with a blue ball right under the blue line, and it stays where you put it. The red “now” line is thinner, with the current time under it.', '<b>28.16</b> 🕒 Экран «Сегодня»: ползунок — серая линия с синим шариком точно под синей линией, и он остаётся там, где вы его поставили. Красная линия «сейчас» тоньше, под ней текущее время.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

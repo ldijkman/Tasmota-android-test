@@ -550,6 +550,7 @@ T = [
     ('aria-label="Show the Today view large"', 'aria-label="Afficher la vue Aujourd’hui en grand"'),
     ('<b>Today view:</b> every switch as a bar, the red line is now. Slide under the hours: a thin blue line shows the time and which switches are on then. <span class="tdtap">Tap to enlarge</span>', '<b>Vue Aujourd’hui :</b> chaque interrupteur en barre, la ligne rouge est maintenant. Glissez sous les heures : une fine ligne bleue montre l’heure et les interrupteurs allumés à ce moment. <span class="tdtap">Touchez pour agrandir</span>'),
     ("c.dataset.close || 'Tap to close'", "c.dataset.close || 'Touchez pour fermer'"),
+    ('<b>28.16</b> 🕒 Today view: the slider is a grey line with a blue ball right under the blue line, and it stays where you put it. The red “now” line is thinner, with the current time under it.', '<b>28.16</b> 🕒 Vue Aujourd’hui : le curseur est une ligne grise avec une boule bleue juste sous la ligne bleue, et il reste où vous le mettez. La ligne rouge « maintenant » est plus fine, avec l’heure actuelle dessous.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
