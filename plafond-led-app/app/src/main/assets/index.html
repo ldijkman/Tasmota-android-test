@@ -554,7 +554,11 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   .td-seg{position:absolute;top:0;bottom:0;background:var(--on)}
   .td-seg.w{background:var(--water)}
   .td-bar .ps{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;font-size:.62rem;color:var(--muted)}
-  .td-sl{display:block;width:calc(100% - 118px);margin:6px 0 0 118px;height:28px;accent-color:#2f6fd6}
+  .td-sl{display:block;width:calc(100% - 118px);margin:6px 0 0 118px;height:28px;-webkit-appearance:none;appearance:none;background:transparent}
+  .td-sl::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#3a3a3a}
+  .td-sl::-moz-range-track{height:4px;border-radius:2px;background:#3a3a3a}
+  .td-sl::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:#2f6fd6;border:0}
+  .td-sl::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#2f6fd6;border:0}
   .td-pick{position:absolute;top:0;bottom:46px;width:1px;background:#2f6fd6;pointer-events:none}
   .td-pick b{position:absolute;top:-24px;left:50%;transform:translateX(-50%);background:#2f6fd6;color:#fff;font-size:.72rem;padding:2px 7px;border-radius:9px;white-space:nowrap}
   .td-row.on .n{color:#5b95ec}
@@ -3083,8 +3087,10 @@ function openToday(){
   const v = document.getElementById('todayView');
   v.hidden = false; v.scrollTop = 0; document.body.classList.add('noscroll');
 }
+let tdPickM = null;   // time picked with the slider; stays until Today is closed
 function closeToday(){
   const v = document.getElementById('todayView'); if (v.hidden) return;
+  tdPickM = null;
   v.hidden = true; document.body.classList.remove('noscroll');
 }
 function todayShift(n){ todayK = Math.max(-1, Math.min(6, todayK + n)); todayAllPast = false; renderToday(); }
@@ -3116,7 +3122,7 @@ function renderToday(){
     ${rows.map(r => `<div class="td-row" data-ip="${r.d.ip}"><span class="n">${evName(r.d.friendly || r.d.name || r.d.ip, !!(thermoOf(r.d.ip) || ttOf(r.d.ip)))}</span><div class="td-bar">${
       r.paused ? '<span class="ps">schedules paused</span>' : r.segs.map(g => `<div class="td-seg${isWater(r.d.icon) ? ' w' : ''}" style="left:${P(g[0])};width:${P(g[1] - g[0])}${okColor(r.d.oncolor) ? ';background:' + r.d.oncolor : ''}"></div>`).join('')}</div></div>`).join('')}
     <div class="td-hours">${[0,6,12,18,24].map(h => `<span style="left:${P(h*60)}">${h}</span>`).join('')}</div>
-    <input type="range" class="td-sl" min="0" max="1439" step="5" value="${now != null ? now - now % 5 : 720}" aria-label="Pick a time" oninput="tdPick(+this.value)">
+    <input type="range" class="td-sl" min="0" max="1439" step="5" value="${tdPickM != null ? tdPickM : now != null ? now - now % 5 : 720}" aria-label="Pick a time" oninput="tdPick(+this.value)">
     <div class="td-pick" id="tdPick" hidden><b></b></div>
 ${now != null ? `<div class="td-now" style="left:calc(118px + (100% - 118px) * ${(now / 1440).toFixed(4)})"></div>` : ''}</div></div>` : '';
   const line = (e, past) => `<div class="td-ev${past ? ' past' : ''}" data-ip="${e.ip}"><span class="t">${hhmm(e.min)}</span>${evDot(e)}<span>${evName(e.name, e.th)} ${actWord(e.act, e.th)}<small>${esc(e.how)}</small></span></div>`;
@@ -3138,10 +3144,12 @@ ${now != null ? `<div class="td-now" style="left:calc(118px + (100% - 118px) * $
   const note = missing ? `<div class="td-foot">${missing} switch${missing > 1 ? 'es' : ''} not read yet (not reachable or still loading).</div>` : '';
   const body = document.getElementById('todayBody');
   body.innerHTML = bars + list + foot + note;
+  if (tdPickM != null) tdPick(tdPickM);
   body.onclick = e => { const r = e.target.closest('[data-ip]'); if (!r) return; closeToday(); openSchedView(r.dataset.ip); };
 }
 // Slider under the hours: thin blue line + time at the top; names of switches that are on then turn blue
 function tdPick(m){
+  tdPickM = m;
   const L = document.getElementById('tdPick'); if (!L) return;
   L.hidden = false; L.style.left = `calc(118px + (100% - 118px) * ${(m / 1440).toFixed(4)})`;
   let n = 0;
