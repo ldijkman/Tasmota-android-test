@@ -112,6 +112,7 @@ DONE (app, not yet released): no fallback to all rows; chips "Rows in the Sheet 
     - Pairing: OAuth with PKCE (`/v1/oauth/authorize` with a code_challenge, press the button under the hub, then `/v1/oauth/token`) → Bearer token. Like the Hue link button.
     - `GET /v1/devices` = all bulbs/plugs. `PATCH /v1/devices/<id>` with `[{"attributes":{"isOn":true}}]` (also lightLevel, colour). Websocket `wss://<hub-ip>:8443/v1` pushes changes.
     - Matter doesn't help: the app can't speak Matter, use the hub API. Start IKEA in a new chat.
+  - **Next (Lubèrth chose 12 Dec 2026, 28.22 works on his real hub):** (a) IKEA schedules on the hub (plan below), (b) auto-off, linked cards (`linkFollow`/`linkBoxAdd` for key `ikea:<id>`), IKEA in Tiles and Scenes. Small: header text "· 1 lamp and plug" → "· 1 device" / "· N devices" in `ikeaRender`.
   - **Schedules:** the hub runs them itself (also with the phone off) as scenes with a trigger: time of day + days, or sunrise/sunset with offset (`/v1/scenes`, see Leggin/dirigera). Plan: same Schedules screen as Tasmota/Shelly/Hue, one hidden scene per slot (named like Hue `SC <lamp> t<n>`). Test on the real hub: negative offsets, max number of scenes.
 
 - 📱 iPhone drag fix: DONE in 27.80 (8 Dec 2026), tested OK on Apple.
