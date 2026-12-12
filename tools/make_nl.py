@@ -711,6 +711,10 @@ T = [
     ('<b>28.14</b> 🐞 Adding a new device: the name no longer goes to another new device on your Wi-Fi (it now checks the MAC address).', '<b>28.14</b> 🐞 Nieuw apparaat toevoegen: de naam gaat niet meer naar een ander nieuw apparaat op je wifi (de app controleert nu het MAC-adres).'),
     ('<b>28.15</b> 🧪 New ☰ › Experimental with 🔒 Router check: which doors your router opened from the internet to your devices. Today view: a slider under the hours shows a thin blue line with the time and which switches are on then.', '<b>28.15</b> 🧪 Nieuw ☰ › Experimenteel met 🔒 Routercheck: welke deuren je router vanaf internet naar je apparaten heeft geopend. Vandaag-scherm: een schuifje onder de uren toont een dunne blauwe lijn met de tijd en welke schakelaars dan aan zijn.'),
     ('<h4>12 December <span>', '<h4>12 december <span>'),
+    ('alt="Today view with bars per switch, a red line for now and a slider under the hours"', 'alt="Vandaag-scherm met balken per schakelaar, een rode lijn voor nu en een schuifje onder de uren"'),
+    ('aria-label="Show the Today view large"', 'aria-label="Vandaag-scherm groot tonen"'),
+    ('<b>Today view:</b> every switch as a bar, the red line is now. Slide under the hours: a thin blue line shows the time and which switches are on then. <span class="tdtap">Tap to enlarge</span>', '<b>Vandaag-scherm:</b> elke schakelaar als balk, de rode lijn is nu. Schuif onder de uren: een dunne blauwe lijn toont de tijd en welke schakelaars dan aan zijn. <span class="tdtap">Tik om te vergroten</span>'),
+    ("c.dataset.close || 'Tap to close'", "c.dataset.close || 'Tik om te sluiten'"),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

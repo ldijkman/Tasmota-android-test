@@ -689,6 +689,10 @@ T = [
     ('<b>28.14</b> 🐞 Adding a new device: the name no longer goes to another new device on your Wi-Fi (it now checks the MAC address).', '<b>28.14</b> 🐞 Añadir un dispositivo nuevo: el nombre ya no va a otro dispositivo nuevo de tu Wi-Fi (la app comprueba ahora la dirección MAC).'),
     ('<b>28.15</b> 🧪 New ☰ › Experimental with 🔒 Router check: which doors your router opened from the internet to your devices. Today view: a slider under the hours shows a thin blue line with the time and which switches are on then.', '<b>28.15</b> 🧪 Nuevo ☰ › Experimental con 🔒 Revisión del router: qué puertas abrió tu router desde internet hacia tus dispositivos. Vista Hoy: un deslizador bajo las horas muestra una fina línea azul con la hora y qué interruptores están encendidos entonces.'),
     ('<h4>12 December <span>', '<h4>12 de diciembre <span>'),
+    ('alt="Today view with bars per switch, a red line for now and a slider under the hours"', 'alt="Vista Hoy con barras por interruptor, una línea roja para ahora y un deslizador bajo las horas"'),
+    ('aria-label="Show the Today view large"', 'aria-label="Ver la vista Hoy en grande"'),
+    ('<b>Today view:</b> every switch as a bar, the red line is now. Slide under the hours: a thin blue line shows the time and which switches are on then. <span class="tdtap">Tap to enlarge</span>', '<b>Vista Hoy:</b> cada interruptor como una barra, la línea roja es ahora. Desliza bajo las horas: una fina línea azul muestra la hora y qué interruptores están encendidos entonces. <span class="tdtap">Toca para ampliar</span>'),
+    ("c.dataset.close || 'Tap to close'", "c.dataset.close || 'Toca para cerrar'"),
 ]
 
 

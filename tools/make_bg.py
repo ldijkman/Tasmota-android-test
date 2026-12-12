@@ -877,6 +877,10 @@ T = [
     ('<b>28.14</b> 🐞 Adding a new device: the name no longer goes to another new device on your Wi-Fi (it now checks the MAC address).', '<b>28.14</b> 🐞 Добавяне на ново устройство: името вече не отива на друго ново устройство в Wi-Fi (приложението вече проверява MAC адреса).'),
     ('<b>28.15</b> 🧪 New ☰ › Experimental with 🔒 Router check: which doors your router opened from the internet to your devices. Today view: a slider under the hours shows a thin blue line with the time and which switches are on then.', '<b>28.15</b> 🧪 Ново ☰ › Експериментално с 🔒 Проверка на рутера: кои врати рутерът е отворил от интернет към вашите устройства. Изглед „Днес“: плъзгач под часовете показва тънка синя линия с часа и кои ключове са включени тогава.'),
     ('<h4>12 December <span>', '<h4>12 декември <span>'),
+    ('alt="Today view with bars per switch, a red line for now and a slider under the hours"', 'alt="Изглед „Днес“ с ленти за всеки ключ, червена линия за сега и плъзгач под часовете"'),
+    ('aria-label="Show the Today view large"', 'aria-label="Покажи изгледа „Днес“ в голям размер"'),
+    ('<b>Today view:</b> every switch as a bar, the red line is now. Slide under the hours: a thin blue line shows the time and which switches are on then. <span class="tdtap">Tap to enlarge</span>', '<b>Изглед „Днес“:</b> всеки ключ е лента, червената линия е сега. Плъзнете под часовете: тънка синя линия показва часа и кои ключове са включени тогава. <span class="tdtap">Докоснете за уголемяване</span>'),
+    ("c.dataset.close || 'Tap to close'", "c.dataset.close || 'Докоснете за затваряне'"),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

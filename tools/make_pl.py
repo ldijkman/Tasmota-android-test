@@ -686,6 +686,10 @@ T = [
     ('<b>28.14</b> 🐞 Adding a new device: the name no longer goes to another new device on your Wi-Fi (it now checks the MAC address).', '<b>28.14</b> 🐞 Dodawanie nowego urządzenia: nazwa nie trafia już do innego nowego urządzenia w Wi-Fi (aplikacja sprawdza teraz adres MAC).'),
     ('<b>28.15</b> 🧪 New ☰ › Experimental with 🔒 Router check: which doors your router opened from the internet to your devices. Today view: a slider under the hours shows a thin blue line with the time and which switches are on then.', '<b>28.15</b> 🧪 Nowe ☰ › Eksperymentalne z 🔒 Sprawdzeniem routera: które drzwi router otworzył z internetu do Twoich urządzeń. Widok Dziś: suwak pod godzinami pokazuje cienką niebieską linię z godziną i które przełączniki są wtedy włączone.'),
     ('<h4>12 December <span>', '<h4>12 grudnia <span>'),
+    ('alt="Today view with bars per switch, a red line for now and a slider under the hours"', 'alt="Widok Dziś z paskami dla każdego przełącznika, czerwoną linią „teraz” i suwakiem pod godzinami"'),
+    ('aria-label="Show the Today view large"', 'aria-label="Pokaż widok Dziś w powiększeniu"'),
+    ('<b>Today view:</b> every switch as a bar, the red line is now. Slide under the hours: a thin blue line shows the time and which switches are on then. <span class="tdtap">Tap to enlarge</span>', '<b>Widok Dziś:</b> każdy przełącznik jako pasek, czerwona linia to teraz. Przesuń pod godzinami: cienka niebieska linia pokazuje godzinę i które przełączniki są wtedy włączone. <span class="tdtap">Dotknij, aby powiększyć</span>'),
+    ("c.dataset.close || 'Tap to close'", "c.dataset.close || 'Dotknij, aby zamknąć'"),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

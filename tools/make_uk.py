@@ -817,6 +817,10 @@ T = [
     ('<b>28.14</b> 🐞 Adding a new device: the name no longer goes to another new device on your Wi-Fi (it now checks the MAC address).', '<b>28.14</b> 🐞 Додавання нового пристрою: назва більше не потрапляє на інший новий пристрій у Wi-Fi (застосунок тепер перевіряє MAC-адресу).'),
     ('<b>28.15</b> 🧪 New ☰ › Experimental with 🔒 Router check: which doors your router opened from the internet to your devices. Today view: a slider under the hours shows a thin blue line with the time and which switches are on then.', '<b>28.15</b> 🧪 Нове ☰ › Експериментальне з 🔒 Перевіркою роутера: які двері роутер відкрив з інтернету до ваших пристроїв. Екран «Сьогодні»: повзунок під годинами показує тонку синю лінію з часом і які вимикачі тоді увімкнені.'),
     ('<h4>12 December <span>', '<h4>12 грудня <span>'),
+    ('alt="Today view with bars per switch, a red line for now and a slider under the hours"', 'alt="Екран «Сьогодні» зі смугами для кожного вимикача, червоною лінією «зараз» і повзунком під годинами"'),
+    ('aria-label="Show the Today view large"', 'aria-label="Показати екран «Сьогодні» великим"'),
+    ('<b>Today view:</b> every switch as a bar, the red line is now. Slide under the hours: a thin blue line shows the time and which switches are on then. <span class="tdtap">Tap to enlarge</span>', '<b>Екран «Сьогодні»:</b> кожен вимикач — смуга, червона лінія — зараз. Посуньте під годинами: тонка синя лінія показує час і які вимикачі тоді увімкнені. <span class="tdtap">Торкніться, щоб збільшити</span>'),
+    ("c.dataset.close || 'Tap to close'", "c.dataset.close || 'Торкніться, щоб закрити'"),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

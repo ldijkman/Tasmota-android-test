@@ -546,6 +546,10 @@ T = [
     ('<b>28.14</b> 🐞 Adding a new device: the name no longer goes to another new device on your Wi-Fi (it now checks the MAC address).', '<b>28.14</b> 🐞 Ajout d’un nouvel appareil : le nom ne va plus à un autre nouvel appareil du Wi-Fi (l’app vérifie maintenant l’adresse MAC).'),
     ('<b>28.15</b> 🧪 New ☰ › Experimental with 🔒 Router check: which doors your router opened from the internet to your devices. Today view: a slider under the hours shows a thin blue line with the time and which switches are on then.', '<b>28.15</b> 🧪 Nouveau ☰ › Expérimental avec 🔒 Vérif. du routeur : quelles portes votre routeur a ouvertes depuis Internet vers vos appareils. Vue Aujourd’hui : un curseur sous les heures montre une fine ligne bleue avec l’heure et les interrupteurs allumés à ce moment.'),
     ('<h4>12 December <span>', '<h4>12 décembre <span>'),
+    ('alt="Today view with bars per switch, a red line for now and a slider under the hours"', 'alt="Vue Aujourd’hui avec une barre par interrupteur, une ligne rouge pour maintenant et un curseur sous les heures"'),
+    ('aria-label="Show the Today view large"', 'aria-label="Afficher la vue Aujourd’hui en grand"'),
+    ('<b>Today view:</b> every switch as a bar, the red line is now. Slide under the hours: a thin blue line shows the time and which switches are on then. <span class="tdtap">Tap to enlarge</span>', '<b>Vue Aujourd’hui :</b> chaque interrupteur en barre, la ligne rouge est maintenant. Glissez sous les heures : une fine ligne bleue montre l’heure et les interrupteurs allumés à ce moment. <span class="tdtap">Touchez pour agrandir</span>'),
+    ("c.dataset.close || 'Tap to close'", "c.dataset.close || 'Touchez pour fermer'"),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
