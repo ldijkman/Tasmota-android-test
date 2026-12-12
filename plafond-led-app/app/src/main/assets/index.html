@@ -3654,7 +3654,9 @@ setInterval(() => {
   document.querySelectorAll('.hcd').forEach(el => { const l = typeof hueLeft === 'function' ? hueLeft(el.dataset.hue) : null;
     if (l == null || l <= 0){ el.textContent = '0:00'; if (!el.dataset.done){ el.dataset.done = 1; setTimeout(() => { try { hueAt = 0; hueLoad(true); } catch(_){} }, 2000); } } else el.textContent = mmss(l); });
   document.querySelectorAll('.icd').forEach(el => { const l = typeof ikeaLeft === 'function' ? ikeaLeft(el.dataset.ikea) : null;
-    if (l == null || l <= 0){ el.textContent = '0:00'; if (!el.dataset.done){ el.dataset.done = 1; setTimeout(() => { try { ikeaAt = 0; ikeaLoad(true); } catch(_){} }, 3000); } } else el.textContent = mmss(l); });
+    if (l == null || l <= 0){ el.textContent = '0:00'; if (!el.dataset.done){ el.dataset.done = 1; const id = el.dataset.ikea;
+      try { if (l != null && ikeaIsOn(id)) ikeaSet(id, {isOn: false}, true); } catch(_){}   // exact time; the hub scene is the backup
+      setTimeout(() => { try { ikeaAt = 0; ikeaLoad(true); } catch(_){} }, 3000); } } else el.textContent = mmss(l); });
   if (ended) setTimeout(refreshAllDevs, 1500);
 }, 1000);
 // ---- Tegelweergave: grote knoppen per schakelaar, per groep ----
@@ -7441,14 +7443,15 @@ async function ikeaAutoStop(id){ const t = ikeaTm[id]; if (!t) return; delete ik
 async function ikeaAutoStart(id){
   const n = ikeaAutoMin(id); if (!n) return;
   await ikeaAutoStop(id);
-  const end = new Date(Math.ceil((Date.now() + n * 60000) / 60000) * 60000), p = x => String(x).padStart(2, '0');
+  // the hub only knows whole minutes: its scene runs at the next full minute (backup); the app itself switches off at the exact time (28.31)
+  const exact = Date.now() + n * 60000, end = new Date(Math.ceil(exact / 60000) * 60000), p = x => String(x).padStart(2, '0');
   try { const r = await ikeaCall('POST', '/scenes', {info: {name: 'SC auto-off', icon: 'scenes_moon'}, type: 'userScene',
       triggers: [{type: 'time', disabled: false, trigger: {days: [IKEA_DAYS[end.getDay()]], time: p(end.getHours()) + ':' + p(end.getMinutes())}}],
       actions: [{type: 'device', deviceId: id, attributes: {isOn: false}}]});
-    if (r && r.id){ ikeaTm[id] = {sc: r.id, end: end.getTime()}; ikeaTmSave(); ikeaCardsUpdate(); } } catch(e){}
+    if (r && r.id){ ikeaTm[id] = {sc: r.id, end: exact, at: end.getTime()}; ikeaTmSave(); ikeaCardsUpdate(); } } catch(e){}
 }
 function ikeaAutoClean(){   // auto-off scenes that have run: remove them (else they would run again next week)
-  Object.keys(ikeaTm).forEach(id => { const t = ikeaTm[id]; if (t && Date.now() > t.end + 90000){ delete ikeaTm[id]; ikeaTmSave(); ikeaCall('DELETE', '/scenes/' + encodeURIComponent(t.sc)).catch(() => {}); } });
+  Object.keys(ikeaTm).forEach(id => { const t = ikeaTm[id]; if (t && Date.now() > (t.at || t.end) + 90000){ delete ikeaTm[id]; ikeaTmSave(); ikeaCall('DELETE', '/scenes/' + encodeURIComponent(t.sc)).catch(() => {}); } });
 }
 const ikeaMin = n => n < 60 || n % 60 ? n + ' min' : n / 60 + ' h';
 // IKEA lamps and plugs as switch-like entries for Tiles, Scenes, links and Today
