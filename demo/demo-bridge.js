@@ -478,14 +478,22 @@
     {id: 'ik-3', type: 'outlet', deviceType: 'outlet', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'isOn']},
       attributes: ikA('Christmas tree', 'TRETAKT Smart plug', {isOn: true})},
     {id: 'ik-hub', type: 'gateway', deviceType: 'gateway', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'permittingJoin', 'time', 'timezone']},
-      attributes: ikA('DIRIGERA', 'DIRIGERA Hub for smart products', {permittingJoin: false})}];
-  let ikeaJoinAt = 0;
+      attributes: ikA('DIRIGERA', 'DIRIGERA Hub for smart products', {permittingJoin: false, coordinates: {latitude: 52.37, longitude: 4.89}})}];
+  let ikeaJoinAt = 0, ikeaScN = 1;
+  const ikeaSc = [{id: 'sc-1', type: 'userScene', info: {name: 'SC t1 1|2|-00:15|1111111|1', icon: 'scenes_sun_horizon'},
+    triggers: [{type: 'sunriseSunset', disabled: false, trigger: {days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], type: 'sunset', offset: -15}}],
+    actions: [{type: 'device', deviceId: 'ik-3', attributes: {isOn: true}}]}];
   function ikeaApi(method, path, body) {
     if (!ikeaTok) return [401, 'not paired'];
     if (path === '/v1/devices' && method === 'GET') {   // demo: a TRÅDFRI bulb joins 8 s after the search starts
       if (ikeaJoinAt && Date.now() - ikeaJoinAt > 8000 && !ikeaD.find(x => x.id === 'ik-4')) ikeaD.push({id: 'ik-4', type: 'light', deviceType: 'light', isReachable: true,
         capabilities: {canSend: [], canReceive: ['customName', 'isOn', 'lightLevel', 'colorTemperature']}, attributes: ikA('TRADFRI bulb', 'TRADFRI bulb E27 WS globe 806lm', {isOn: true, lightLevel: 100, colorMode: 'temperature', colorTemperature: 2700, colorTemperatureMin: 4000, colorTemperatureMax: 2202})});
       return [200, JSON.stringify(ikeaD)]; }
+    if (path === '/v1/scenes' && method === 'GET') return [200, JSON.stringify(ikeaSc)];
+    if (path === '/v1/scenes' && method === 'POST') { const o = Object.assign({id: 'sc-' + (++ikeaScN)}, JSON.parse(body || '{}')); ikeaSc.push(o); return [201, JSON.stringify({id: o.id})]; }
+    const sm = path.match(/^\/v1\/scenes\/([\w-]+)$/);
+    if (sm) { const i = ikeaSc.findIndex(x => x.id === sm[1]); if (method === 'DELETE') { if (i >= 0) ikeaSc.splice(i, 1); return [202, '']; }
+      if (method === 'PUT' && i >= 0) { ikeaSc[i] = Object.assign({id: sm[1]}, JSON.parse(body || '{}')); return [202, '']; } return [404, 'not found']; }
     const m = path.match(/^\/v1\/devices\/([\w-]+)$/), d = m && ikeaD.find(x => x.id === decodeURIComponent(m[1]));
     if (d && method === 'PATCH') { (JSON.parse(body || '[]') || []).forEach(x => { const a = x.attributes || {}; if (a.permittingJoin === true) ikeaJoinAt = Date.now(); Object.assign(d.attributes, a);
       if (a.colorTemperature != null) d.attributes.colorMode = 'temperature'; else if (a.colorHue != null) d.attributes.colorMode = 'color'; }); return [202, '']; }
