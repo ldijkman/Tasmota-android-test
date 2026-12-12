@@ -118,6 +118,41 @@ final class Ikea {
         return raw(ip, m, path, body, tok, false, pin, null);
     }
 
+    /** The hub's Thread network (for Matter bulbs). The dataset holds the network key: it stays in Java.
+     *  Returns {state, configured, name, channel, pan, xpan, hasKey, agent}. */
+    static JSONObject thread(Context c, String ip) throws Exception {
+        String[] r = request(c, ip, "GET", "/v1/hub/thread", null);
+        if (!r[0].startsWith("2")) throw new Exception("HTTP " + r[0] + " " + r[1]);
+        JSONObject o = new JSONObject(r[1]), out = new JSONObject();
+        out.put("state", o.optString("threadState", ""));
+        out.put("configured", o.optBoolean("configured", false));
+        out.put("agent", o.optString("borderAgentID", "").isEmpty() ? "" : "yes");
+        String hex = o.optString("operationalDataSet", "");
+        byte[] ds = hexBytes(hex);
+        synchronized (Ikea.class) { DATASET = ds; }
+        for (int i = 0; i + 1 < ds.length; ) {
+            int t = ds[i] & 0xff, n = ds[i + 1] & 0xff, v = i + 2;
+            if (v + n > ds.length) break;
+            if (t == 0 && n >= 3) out.put("channel", ((ds[v + 1] & 0xff) << 8) | (ds[v + 2] & 0xff));
+            if (t == 1 && n == 2) out.put("pan", String.format("0x%04x", ((ds[v] & 0xff) << 8) | (ds[v + 1] & 0xff)));
+            if (t == 2) { StringBuilder sb = new StringBuilder(); for (int k = 0; k < n; k++) sb.append(String.format("%02x", ds[v + k])); out.put("xpan", sb.toString()); }
+            if (t == 3) out.put("name", new String(ds, v, n, StandardCharsets.UTF_8));
+            if (t == 5) out.put("hasKey", n == 16);
+            i = v + n;
+        }
+        out.put("dsLen", ds.length);
+        return out;
+    }
+
+    static byte[] DATASET = new byte[0];   // last read Thread dataset (step 2: handed to a new Matter bulb)
+
+    private static byte[] hexBytes(String h) {
+        if (h == null || h.length() % 2 != 0 || !h.matches("[0-9a-fA-F]*")) return new byte[0];
+        byte[] b = new byte[h.length() / 2];
+        for (int i = 0; i < b.length; i++) b[i] = (byte) Integer.parseInt(h.substring(i * 2, i * 2 + 2), 16);
+        return b;
+    }
+
     /** Hosts in prefix (e.g. "192.168.1.") with port 8443 open and a TLS answer: [{ip, cn}] */
     static JSONArray find(String prefix) throws Exception {
         if (prefix == null || !prefix.matches("\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.") || !isPrivate(prefix + "1")) throw new Exception("bad range");

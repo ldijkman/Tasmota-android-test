@@ -501,6 +501,8 @@
     ikeaPairFinish(ip, id) { const ok = ikeaCode && Date.now() - ikeaCode > 5000; if (ok) { ikeaTok = true; ikeaCode = 0; } reply(id, true, JSON.stringify({paired: !!ok})); },   // demo: "button pressed" after 5 s
     ikeaPaired(ip) { return ip === IKEAIP && ikeaTok; },
     ikeaForget() { ikeaTok = false; },
+    ikeaThread(ip, id) { reply(id, true, JSON.stringify({state: 'threadConnected', configured: true, agent: 'yes', name: 'DIRIGERA-demo', channel: 15, pan: '0x1a2b', xpan: 'dead00beef00cafe', hasKey: true, dsLen: 106}), 600); },
+    scanCode(id) { reply(id, true, JSON.stringify('MT:Y.K9042C00KA0648G00'), 1200); },   // demo: the Matter spec's example code
     ikeaFind(prefix, id) { reply(id, true, JSON.stringify({hubs: [{ip: IKEAIP, cn: 'CN=gw2-demo-dirigera'}]}), 2500); },
     get(url, id) {
       let u; try { u = new URL(url, 'http://' + SUBNET + '114/'); } catch (e) { return reply(id, false, 'java.net.MalformedURLException'); }

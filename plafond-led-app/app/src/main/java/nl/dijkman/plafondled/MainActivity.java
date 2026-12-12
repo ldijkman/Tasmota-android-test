@@ -1199,6 +1199,30 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void ikeaForget(String ip) { Ikea.forget(MainActivity.this, ip); }
 
+        /** Tasmota.ikeaThread(ip, id): the hub's Thread network, without the network key */
+        @JavascriptInterface
+        public void ikeaThread(final String ip, final String id) {
+            new Thread(() -> {
+                try { callback(id, true, Ikea.thread(MainActivity.this, ip).toString()); }
+                catch (Exception e) { callback(id, false, e.toString()); }
+            }).start();
+        }
+
+        /** Tasmota.scanCode(id): Google's code scanner (no camera permission for this app); ok = the text in the QR code */
+        @JavascriptInterface
+        public void scanCode(final String id) {
+            runOnUiThread(() -> {
+                try {
+                    com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions o = new com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions.Builder()
+                            .setBarcodeFormats(com.google.mlkit.vision.barcode.common.Barcode.FORMAT_QR_CODE).build();
+                    com.google.mlkit.vision.codescanner.GmsBarcodeScanning.getClient(MainActivity.this, o).startScan()
+                            .addOnSuccessListener(b -> callback(id, true, org.json.JSONObject.quote(b.getRawValue() == null ? "" : b.getRawValue())))
+                            .addOnCanceledListener(() -> callback(id, false, "cancelled"))
+                            .addOnFailureListener(e -> callback(id, false, e.toString()));
+                } catch (Throwable e) { callback(id, false, e.toString()); }
+            });
+        }
+
         /** Tasmota.ikeaFind(prefix, id): {hubs:[{ip, cn}]} = addresses with port 8443 open (prefix like "192.168.1.") */
         @JavascriptInterface
         public void ikeaFind(final String prefix, final String id) {

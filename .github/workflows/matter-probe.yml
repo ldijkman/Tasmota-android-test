@@ -1,0 +1,21 @@
+name: Matter SDK probe (test branch only)
+on:
+  push:
+    branches: [pending-matter]
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Download and list the Matter controller library
+        run: |
+          set -x
+          B=https://dl.google.com/android/maven2/com/google/matter/matter-android-demo-sdk/1.0
+          curl -sSfL -o sdk.aar $B/matter-android-demo-sdk-1.0.aar
+          curl -sSfL $B/matter-android-demo-sdk-1.0.pom
+          ls -la sdk.aar; mkdir x && cd x && unzip -q ../sdk.aar && find . -name "*.so" -exec ls -la {} \; ; ls -la
+          jar tf classes.jar | grep -E "^(chip/devicecontroller|chip/platform)/[A-Za-z]+\.class$" | sort
+          for c in chip.devicecontroller.ChipDeviceController chip.devicecontroller.ControllerParams 'chip.devicecontroller.ControllerParams$Builder' chip.devicecontroller.NetworkCredentials 'chip.devicecontroller.NetworkCredentials$ThreadCredentials' chip.platform.AndroidChipPlatform chip.platform.AndroidBleManager chip.platform.BleCallback 'chip.devicecontroller.ChipDeviceController$CompletionListener' chip.devicecontroller.GetConnectedDeviceCallbackJni chip.devicecontroller.GetConnectedDeviceCallbackJni\$GetConnectedDeviceCallback 'chip.devicecontroller.ChipClusters$DefaultClusterCallback' ; do echo "=== $c"; javap -cp classes.jar -public "$c" 2>&1 | head -120; done
+          echo "=== OnOff/Level/Color commands"; for c in OnOffCluster LevelControlCluster ColorControlCluster; do javap -cp classes.jar -public "chip.devicecontroller.ChipClusters\$$c" 2>&1 | grep -E "public void (on|off|toggle|moveToLevelWithOnOff|moveToLevel|moveToHueAndSaturation|moveToColorTemperature|read(OnOff|CurrentLevel|CurrentHue|CurrentSaturation|ColorTemperatureMireds)Attribute)\(" ; done
