@@ -208,11 +208,11 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   .lk-row:last-of-type{border-bottom:0}
   .lk-row input{width:20px;height:20px;accent-color:var(--on);flex:none}
   /* 10 Dec 2026: floating pencil = "Show details & edit buttons", always in reach (tap = on/off, hold = what stays visible) */
-  #detFab{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom, 0px) + 3px);z-index:6;width:64px;height:64px;opacity:.55;border-radius:50%;
+  #detFab{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom, 0px) + 3px);z-index:6;width:40px;height:40px;opacity:.55;border-radius:50%;
     display:grid;place-items:center;border:1px solid var(--line);background:var(--card);color:var(--muted);box-shadow:0 2px 8px rgba(0,0,0,.25);
     cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:background .15s,color .15s,opacity .15s}
   #detFab:active,#detFab:hover{opacity:1}
-  #detFab svg{width:30px;height:30px}
+  @media (hover:hover) and (pointer:fine){ #detFab{width:64px;height:64px} #detFab svg{width:30px;height:30px} }   /* big pencil only with a mouse (PC, live demo), not on phones */
   #mTip{position:fixed;z-index:1000;max-width:240px;padding:7px 10px;border-radius:10px;background:#222;color:#fff;font-size:.8rem;line-height:1.35;
     box-shadow:0 3px 12px rgba(0,0,0,.35);pointer-events:none;white-space:pre-line}
   #detFab.on{background:var(--on);color:var(--on-ink,#1a1a1a);border-color:transparent}
@@ -1141,6 +1141,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
         <div id="homeList"></div>
         <button class="b-tog" style="width:100%;margin-top:8px" onclick="homeAddHere()">This is home too</button>
       </div>
+      <label id="mTipRow" hidden style="display:flex;align-items:center;gap:10px;font-weight:600;color:var(--ink);margin:12px 0"><input type="checkbox" id="mTipT" onchange="mTipSet(this.checked)" style="width:20px;height:20px"> 🖱️ Mouse help bubbles</label>
       <p style="margin-top:4px"><label class="t">Scan range (Scan network)</label>
         <select class="sel" id="rangePreset">
           <option value="">Automatic (phone's wifi network)</option>
@@ -3201,8 +3202,12 @@ const MTIPS = [
   ['.td-row', 'Open the schedules of this switch'],
 ];
 let mTipEl = null;
+const mTipOn = () => { try { return localStorage.getItem('tas_mtips') !== '0'; } catch(e){ return true; } };
+function mTipSet(on){ try { localStorage.setItem('tas_mtips', on ? '1' : '0'); } catch(e){} if (!on && mTipEl) mTipEl.hidden = true; }
+(() => { const r = document.getElementById('mTipRow'), t = document.getElementById('mTipT');   // only with a mouse
+  if (r && matchMedia('(hover:hover) and (pointer:fine)').matches){ r.hidden = false; r.style.display = 'flex'; if (t) t.checked = mTipOn(); } else if (r) r.style.display = 'none'; })();
 document.addEventListener('pointerover', e => {
-  if (e.pointerType !== 'mouse') return;
+  if (e.pointerType !== 'mouse' || !mTipOn()) return;
   let hit = null, txt = '';
   for (const [sel, t] of MTIPS){ const el = e.target.closest && e.target.closest(sel); if (el){ hit = el; txt = t; break; } }
   if (!hit){ if (mTipEl) mTipEl.hidden = true; return; }
