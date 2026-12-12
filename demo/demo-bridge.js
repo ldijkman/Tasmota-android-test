@@ -260,14 +260,18 @@
       try { if (typeof closeSheet === 'function') closeSheet(true); } catch (e) {}
       setTimeout(() => openSchedView(SUBNET + '153'), 1200); }, 300);   // a moment more: the device list must be complete too
   });
-  if (/^#today$/i.test(location.hash || '')) window.addEventListener('load', () => {   // demo/#today: the Today view with all schedules
+  // demo/#today: the Today view with all schedules (on a fresh load, and when only the #today part of the address changes)
+  const demoToday = () => {
+    if (!/^#today$/i.test(location.hash || '')) return;
     let n = 0; const t = setInterval(() => { n++;
       const ready = typeof openToday === 'function' && typeof devSched === 'object' && Object.keys(devSched).length >= 3;
       if (!ready && n < 40) return; clearInterval(t);
       try { history.replaceState(null, '', location.pathname); } catch (e) {}
       try { if (typeof closeSheet === 'function') closeSheet(true); } catch (e) {}
-      setTimeout(() => openToday(), 800); }, 300);
-  });
+      setTimeout(() => { try { openToday(); } catch (e) {} }, ready && n > 1 ? 800 : 0); }, 300);
+  };
+  window.addEventListener('load', demoToday);
+  window.addEventListener('hashchange', demoToday);
   if (/^#(thermostat|tiles|scenes|history)$/i.test(location.hash || '')) window.addEventListener('load', () => {
     const want = location.hash.slice(1).toLowerCase(); let n = 0;
     const t = setInterval(() => {
