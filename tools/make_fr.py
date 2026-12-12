@@ -555,6 +555,9 @@ T = [
     ('New today: All of today slider, Router check, mouse help', 'Nouveau aujourd’hui : curseur dans Tout aujourd’hui, vérif. du routeur, aide souris'),
     ('data-gt="▶ Try All of today in the live demo"', 'data-gt="▶ Essayez Tout aujourd’hui dans la démo en direct"'),
     ('<b>28.20</b> 🕒 “Coming up today” starts folded at every app start (shows the next time; tap to open).', '<b>28.20</b> 🕒 « À venir aujourd’hui » démarre replié à chaque lancement de l’app (affiche la prochaine heure ; touchez pour ouvrir).'),
+    ('<span>Live demo on your phone<br>Tap to enlarge</span>', '<span>Démo en direct sur votre téléphone<br>Touchez pour agrandir</span>'),
+    ("'<b>Open the live demo on your phone</b><br>Scan with the phone camera.<br>", "'<b>Ouvrez la démo en direct sur votre téléphone</b><br>Scannez avec l’appareil photo du téléphone.<br>"),
+    ("demo/</span><small>Tap to close</small>'", "demo/</span><small>Touchez pour fermer</small>'"),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

@@ -560,6 +560,9 @@ T = [
     ('New today: All of today slider, Router check, mouse help', 'Neu heute: Schieber in Alles von heute, Router-Check, Maushilfe'),
     ('data-gt="▶ Try All of today in the live demo"', 'data-gt="▶ Alles von heute in der Live-Demo ausprobieren"'),
     ('<b>28.20</b> 🕒 “Coming up today” starts folded at every app start (shows the next time; tap to open).', '<b>28.20</b> 🕒 „Heute noch“ startet bei jedem App-Start eingeklappt (zeigt die nächste Zeit; tippen zum Öffnen).'),
+    ('<span>Live demo on your phone<br>Tap to enlarge</span>', '<span>Live-Demo auf dem Handy<br>Tippen zum Vergrößern</span>'),
+    ("'<b>Open the live demo on your phone</b><br>Scan with the phone camera.<br>", "'<b>Öffne die Live-Demo auf deinem Handy</b><br>Mit der Handykamera scannen.<br>"),
+    ("demo/</span><small>Tap to close</small>'", "demo/</span><small>Tippen zum Schließen</small>'"),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

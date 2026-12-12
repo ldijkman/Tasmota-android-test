@@ -695,6 +695,9 @@ T = [
     ('New today: All of today slider, Router check, mouse help', 'Nowe dziś: suwak w Cały dzień, sprawdzenie routera, pomoc myszy'),
     ('data-gt="▶ Try All of today in the live demo"', 'data-gt="▶ Wypróbuj Cały dzień w demo na żywo"'),
     ('<b>28.20</b> 🕒 “Coming up today” starts folded at every app start (shows the next time; tap to open).', '<b>28.20</b> 🕒 „Dziś jeszcze” przy każdym uruchomieniu aplikacji jest zwinięte (pokazuje następną godzinę; dotknij, aby otworzyć).'),
+    ('<span>Live demo on your phone<br>Tap to enlarge</span>', '<span>Demo na żywo w telefonie<br>Dotknij, aby powiększyć</span>'),
+    ("'<b>Open the live demo on your phone</b><br>Scan with the phone camera.<br>", "'<b>Otwórz demo na żywo w telefonie</b><br>Zeskanuj aparatem telefonu.<br>"),
+    ("demo/</span><small>Tap to close</small>'", "demo/</span><small>Dotknij, aby zamknąć</small>'"),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

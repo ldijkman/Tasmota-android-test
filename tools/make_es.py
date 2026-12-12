@@ -698,6 +698,9 @@ T = [
     ('New today: All of today slider, Router check, mouse help', 'Nuevo hoy: deslizador en Todo hoy, revisión del router, ayuda del ratón'),
     ('data-gt="▶ Try All of today in the live demo"', 'data-gt="▶ Prueba Todo hoy en la demo en vivo"'),
     ('<b>28.20</b> 🕒 “Coming up today” starts folded at every app start (shows the next time; tap to open).', '<b>28.20</b> 🕒 “Hoy todavía” empieza plegado en cada inicio de la app (muestra la próxima hora; toca para abrir).'),
+    ('<span>Live demo on your phone<br>Tap to enlarge</span>', '<span>Demo en vivo en tu teléfono<br>Toca para ampliar</span>'),
+    ("'<b>Open the live demo on your phone</b><br>Scan with the phone camera.<br>", "'<b>Abre la demo en vivo en tu teléfono</b><br>Escanea con la cámara del teléfono.<br>"),
+    ("demo/</span><small>Tap to close</small>'", "demo/</span><small>Toca para cerrar</small>'"),
 ]
 
 
