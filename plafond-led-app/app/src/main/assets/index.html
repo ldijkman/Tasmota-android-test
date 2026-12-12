@@ -213,9 +213,8 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
     cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:background .15s,color .15s,opacity .15s}
   #detFab:active,#detFab:hover{opacity:1}
   #detFab svg{width:30px;height:30px}
-  #detTip{position:fixed;z-index:7;right:12px;bottom:calc(env(safe-area-inset-bottom, 0px) + 74px);max-width:240px;padding:7px 10px;border-radius:10px;
-    background:#222;color:#fff;font-size:.8rem;line-height:1.35;box-shadow:0 3px 12px rgba(0,0,0,.35);pointer-events:none;white-space:pre-line}
-  @media (min-width:600px){ #detTip{right:calc(50% - 260px)} }
+  #mTip{position:fixed;z-index:1000;max-width:240px;padding:7px 10px;border-radius:10px;background:#222;color:#fff;font-size:.8rem;line-height:1.35;
+    box-shadow:0 3px 12px rgba(0,0,0,.35);pointer-events:none;white-space:pre-line}
   #detFab.on{background:var(--on);color:var(--on-ink,#1a1a1a);border-color:transparent}
   #detFab[hidden]{display:none}
   /* while the pencil is on: "Show details & edit buttons" floats at the bottom centre (opens what stays visible) */
@@ -3170,6 +3169,53 @@ function tdPick(m){
     r.classList.toggle('on', on); if (on) n++; });
   L.firstChild.textContent = `${hhmm(m)} · ${n} on`;
 }
+/* ---------- Mouse hints (28.19): a short help bubble straight away when the mouse is on a button (PC version, live demo). ----------
+   Phones have no mouse, so they never see these. First match wins. */
+const MTIPS = [
+  ['#detFab', 'Show / hide all device card info\nHold 1 s: choose what to show'],
+  ['#detOpts', 'Choose what each card shows'],
+  ['#burger', 'Menu: settings, add devices, Philips Hue, Network scan, share…'],
+  ['.fnav-b[aria-label="Open Tiles"], .hd-jump[aria-label="Open Tiles"]', 'Tiles: big buttons for all your switches'],
+  ['.fnav-b[aria-label="Open Scenes"], .hd-jump[aria-label="Open Scenes"]', 'Scenes: switch several devices with one tap'],
+  ['#fnTh', 'Heating: your thermostats'],
+  ['#scanBtn', 'Look for Tasmota and Shelly devices on your Wi-Fi'],
+  ['.rangebtn', 'Which addresses to scan'],
+  ['#wifiCard', 'The Wi-Fi this phone is on'],
+  ['#tsCard', 'Tailscale: reach your switches from outside the house'],
+  ['.up-all', 'All of today: a bar per switch, with a time slider'],
+  ['.gfc', 'Show only this group\nHold: pick more groups'],
+  ['.dev .grip, .hue-dev .grip', 'Drag to move this card'],
+  ['.ggrip', 'Drag to move this group'],
+  ['.grp-toggle', 'Fold or unfold this group'],
+  ['.grp-head .tgl', 'Switch the whole group on or off'],
+  ['.grp-head .gbtn[aria-label="Rename group"]', 'Rename this group'],
+  ['.grp-head .gbtn[aria-label="Delete group"]', 'Delete this group (the switches stay)'],
+  ['.dpow', 'Switch on or off'],
+  ['.dev .ed', 'Edit: name, icon, colour, group, auto-off, thermostat…'],
+  ['.dev .x', 'Remove this card from the list'],
+  ['.dev .sch', 'Schedules of this switch'],
+  ['.ipa', 'Open the device’s own web page'],
+  ['.brow', 'Brightness'],
+  ['.td-sl', 'Slide: see what is on at any time of the day'],
+  ['.td-row', 'Open the schedules of this switch'],
+];
+let mTipEl = null;
+document.addEventListener('pointerover', e => {
+  if (e.pointerType !== 'mouse') return;
+  let hit = null, txt = '';
+  for (const [sel, t] of MTIPS){ const el = e.target.closest && e.target.closest(sel); if (el){ hit = el; txt = t; break; } }
+  if (!hit){ if (mTipEl) mTipEl.hidden = true; return; }
+  if (!mTipEl){ mTipEl = document.createElement('div'); mTipEl.id = 'mTip'; mTipEl.setAttribute('aria-hidden', 'true'); document.body.appendChild(mTipEl); }
+  if (hit.title){ hit.dataset.ttl = hit.title; hit.removeAttribute('title'); }   // no second (slow) browser hint
+  mTipEl.textContent = txt; mTipEl.hidden = false;
+  const r = hit.getBoundingClientRect(), w = mTipEl.offsetWidth, h = mTipEl.offsetHeight;
+  let x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8), y = r.top - h - 8;
+  if (y < 8) y = r.bottom + 8;
+  mTipEl.style.left = x + 'px'; mTipEl.style.top = y + 'px';
+}, true);
+document.addEventListener('pointerdown', () => { if (mTipEl) mTipEl.hidden = true; }, true);
+document.addEventListener('pointerout', e => { if (!e.relatedTarget && mTipEl) mTipEl.hidden = true; }, true);
+document.addEventListener('scroll', () => { if (mTipEl) mTipEl.hidden = true; }, true);
 // Korte melding onderin, verdwijnt vanzelf
 // ---- Instellingen delen: groepen, namen, scènes, pictogrammen naar een ander toestel ----
 const SETUP_APP = 'tasmota-scan-control';
@@ -3948,11 +3994,6 @@ function detFabSet(det){
     b = document.createElement('button'); b.type = 'button'; b.id = 'detFab';
     // mouse-over hint at once (a title= tooltip waits about 2 s)
     b.setAttribute('aria-label', 'Show or hide all device card info. Hold 1 second: choose what to show');
-    b.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse') return;
-      let tip = document.getElementById('detTip');
-      if (!tip){ tip = document.createElement('div'); tip.id = 'detTip'; tip.setAttribute('aria-hidden', 'true'); document.body.appendChild(tip); }
-      tip.textContent = 'Show / hide all device card info\nHold 1 s: choose what to show'; tip.hidden = false; });
-    b.addEventListener('pointerleave', () => { const tip = document.getElementById('detTip'); if (tip) tip.hidden = true; });
     b.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
     let t = null, held = false;
     b.addEventListener('pointerdown', () => { held = false; clearTimeout(t); t = setTimeout(() => { held = true; try { navigator.vibrate && navigator.vibrate(20); } catch(e){} openShowOpts(); }, 1000); });
