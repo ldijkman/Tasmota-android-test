@@ -15,3 +15,62 @@ To get the title bar back, run this and click the window again:
 ```
 xprop -format _MOTIF_WM_HINTS 32c -set _MOTIF_WM_HINTS "0x2, 0x0, 0x1, 0x0, 0x0"
 ```
+
+## 2. NPO 1 / 2 / 3 live wall (`npo-wall.sh`)
+
+Video only: no tabs, no address bar, no title bars. Needs Chromium, `xdotool` and `xprop`.
+
+Save the script as `npo-wall.sh`, then `chmod +x npo-wall.sh`.
+
+- `./npo-wall.sh`: 1 big left, 2 small right (default)
+- `./npo-wall.sh row`: 3 side by side
+- `./npo-wall.sh col`: 3 stacked on the left
+- Close a window: click it and press Alt+F4.
+
+```bash
+#!/usr/bin/env bash
+# NPO 1 / 2 / 3 live wall: video only, no tabs, no address bar, no title bars.
+# Usage:  ./npo-wall.sh            (1 big left, 2 small right; default)
+#         ./npo-wall.sh row        (3 side by side)
+#         ./npo-wall.sh col        (3 stacked on the left)
+# Close a window: click it and press Alt+F4.
+set -u
+layout="${1:-focus}"
+
+BROWSER=""
+for b in chromium chromium-browser google-chrome; do
+  command -v "$b" >/dev/null 2>&1 && { BROWSER="$b"; break; }
+done
+[ -z "$BROWSER" ] && { echo "Chromium not found."; exit 1; }
+command -v xdotool >/dev/null 2>&1 || { echo "Install xdotool first:  sudo apt install xdotool"; exit 1; }
+command -v xprop   >/dev/null 2>&1 || { echo "Install xprop first:    sudo apt install x11-utils"; exit 1; }
+
+read -r SW SH < <(xdotool getdisplaygeometry)
+
+# Each entry: x y width height  (all windows exactly 16:9)
+case "$layout" in
+  row)
+    w=$((SW/3)); h=$((w*9/16))
+    geo=("0 0 $w $h" "$w 0 $w $h" "$((2*w)) 0 $w $h") ;;
+  col)
+    h=$((SH/3)); w=$((h*16/9))
+    geo=("0 0 $w $h" "0 $h $w $h" "0 $((2*h)) $w $h") ;;
+  *)
+    bw=$((SW*2/3)); bh=$((bw*9/16)); sw=$((SW-bw)); sh=$((bh/2))
+    geo=("0 0 $bw $bh" "$bw 0 $sw $sh" "$bw $sh $sw $sh") ;;
+esac
+
+for n in 1 2 3; do
+  "$BROWSER" --app="https://npo.nl/start/live/npo$n" >/dev/null 2>&1 &
+done
+
+for n in 1 2 3; do
+  # wait (max 30 s) for the app window whose title is "NPO n | NPO Start"
+  wid=$(timeout 30 xdotool search --sync --onlyvisible --name "^NPO $n \| NPO Start\$" | tail -n1)
+  [ -z "$wid" ] && { echo "NPO $n window not found."; continue; }
+  read -r x y w h <<< "${geo[$((n-1))]}"
+  # remove the window manager's title bar and border
+  xprop -id "$wid" -f _MOTIF_WM_HINTS 32c -set _MOTIF_WM_HINTS "2, 0, 0, 0, 0"
+  xdotool windowmove "$wid" "$x" "$y" windowsize "$wid" "$w" "$h"
+done
+```
