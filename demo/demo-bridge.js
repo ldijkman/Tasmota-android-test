@@ -611,6 +611,27 @@
       b.onclick = e => { e.stopPropagation(); pn.hidden = !pn.hidden; b.setAttribute('aria-expanded', String(!pn.hidden)); };
       document.addEventListener('click', e => { if (!pn.hidden && !pn.contains(e.target)){ pn.hidden = true; b.setAttribute('aria-expanded', 'false'); } });
       document.addEventListener('keydown', e => { if (e.key === 'Escape'){ pn.hidden = true; b.setAttribute('aria-expanded', 'false'); } }); }
+    // 📱 Open on phone (only with a mouse: on a phone you are already there): QR code of this demo
+    if (matchMedia('(hover:hover) and (pointer:fine)').matches){
+      document.body.insertAdjacentHTML('beforeend',
+        '<style>#demoQrBtn{position:fixed;right:14px;bottom:14px;z-index:9000;border:0;border-radius:22px;padding:10px 16px;background:#f0a630;color:#111;font:800 15px system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer}' +
+        '@media (min-width:600px){#demoQrBtn{right:calc(50% - 260px)}}' +
+        'body:has(#demoQrBtn) #detFab{bottom:72px}' +
+        '#demoQr{position:fixed;inset:0;z-index:9001;background:rgba(5,10,20,.75);display:flex;align-items:center;justify-content:center;padding:14px}' +
+        '#demoQr .b{background:#fff;color:#111;border-radius:18px;padding:18px;max-width:340px;width:100%;text-align:center;font:15px/1.45 system-ui,sans-serif}' +
+        '#demoQr img{width:100%;max-width:260px;height:auto;display:block;margin:8px auto;background:#fff}' +
+        '#demoQr button{margin-top:10px;border:0;border-radius:18px;padding:10px 22px;background:#f0a630;font-weight:800;cursor:pointer}</style>' +
+        '<button type="button" id="demoQrBtn">📱 Open on phone</button>');
+      document.getElementById('demoQrBtn').onclick = () => {
+        const d = document.createElement('div'); d.id = 'demoQr';
+        d.innerHTML = '<div class="b"><b style="font-size:18px">Open the live demo on your phone</b>' +
+          '<p style="margin:6px 0">Scan with the phone camera.</p><img src="../img/qr-demo.svg" alt="QR code of the live demo" width="260" height="260">' +
+          '<p style="margin:4px 0;font-size:13px;word-break:break-all">ldijkman.github.io/Tasmota-android-test/demo/</p>' +
+          '<p style="margin:6px 0;font-size:13px;color:#555">The real app: Android, free, no cloud.</p><button type="button">Close</button></div>';
+        d.onclick = e => { if (e.target === d || e.target.tagName === 'BUTTON') d.remove(); };
+        document.body.appendChild(d);
+      };
+    }
     // also in the hamburger menu
     const menu = document.getElementById('menu');
     if (menu) menu.insertAdjacentHTML('beforeend',
