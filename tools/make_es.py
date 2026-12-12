@@ -695,6 +695,7 @@ T = [
     ("c.dataset.close || 'Tap to close'", "c.dataset.close || 'Toca para cerrar'"),
     ('<b>28.16</b> 🕒 Today view: the slider is a grey line with a blue ball right under the blue line, and it stays where you put it. The red “now” line is thinner, with the current time under it.', '<b>28.16</b> 🕒 Vista Hoy: el deslizador es una línea gris con una bola azul justo bajo la línea azul, y se queda donde lo pones. La línea roja de “ahora” es más fina, con la hora actual debajo.'),
     ('<b>28.17</b> 🕒 Today view: every hour under the bars has a number (0 6 12 18 24 big, 3 9 15 21 small, the rest tiny).', '<b>28.17</b> 🕒 Vista Hoy: cada hora bajo las barras tiene un número (0 6 12 18 24 grandes, 3 9 15 21 pequeños, el resto diminutos).'),
+    ('<b>28.18</b> Scan network and the range button now sit right under the Wi-Fi / Tailscale cards, above “Coming up today”.', '<b>28.18</b> Escanear red y el botón de rango están ahora justo debajo de las tarjetas Wi-Fi / Tailscale, encima de “Hoy todavía”.'),
 ]
 
 

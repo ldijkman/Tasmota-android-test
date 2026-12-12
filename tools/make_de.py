@@ -557,6 +557,7 @@ T = [
     ("c.dataset.close || 'Tap to close'", "c.dataset.close || 'Tippen zum Schließen'"),
     ('<b>28.16</b> 🕒 Today view: the slider is a grey line with a blue ball right under the blue line, and it stays where you put it. The red “now” line is thinner, with the current time under it.', '<b>28.16</b> 🕒 Heute-Ansicht: der Schieber ist eine graue Linie mit einer blauen Kugel genau unter der blauen Linie und bleibt, wo du ihn hinstellst. Die rote „Jetzt“-Linie ist dünner, mit der aktuellen Uhrzeit darunter.'),
     ('<b>28.17</b> 🕒 Today view: every hour under the bars has a number (0 6 12 18 24 big, 3 9 15 21 small, the rest tiny).', '<b>28.17</b> 🕒 Heute-Ansicht: jede Stunde unter den Balken hat eine Zahl (0 6 12 18 24 groß, 3 9 15 21 klein, der Rest winzig).'),
+    ('<b>28.18</b> Scan network and the range button now sit right under the Wi-Fi / Tailscale cards, above “Coming up today”.', '<b>28.18</b> Netzwerk scannen und die Bereichstaste stehen jetzt direkt unter den WLAN- / Tailscale-Karten, über „Heute noch“.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

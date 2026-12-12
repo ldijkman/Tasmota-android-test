@@ -692,6 +692,7 @@ T = [
     ("c.dataset.close || 'Tap to close'", "c.dataset.close || 'Dotknij, aby zamknąć'"),
     ('<b>28.16</b> 🕒 Today view: the slider is a grey line with a blue ball right under the blue line, and it stays where you put it. The red “now” line is thinner, with the current time under it.', '<b>28.16</b> 🕒 Widok Dziś: suwak to szara linia z niebieską kulką dokładnie pod niebieską linią i zostaje tam, gdzie go ustawisz. Czerwona linia „teraz” jest cieńsza, z aktualną godziną pod spodem.'),
     ('<b>28.17</b> 🕒 Today view: every hour under the bars has a number (0 6 12 18 24 big, 3 9 15 21 small, the rest tiny).', '<b>28.17</b> 🕒 Widok Dziś: każda godzina pod paskami ma liczbę (0 6 12 18 24 duże, 3 9 15 21 małe, reszta malutka).'),
+    ('<b>28.18</b> Scan network and the range button now sit right under the Wi-Fi / Tailscale cards, above “Coming up today”.', '<b>28.18</b> Skanuj sieć i przycisk zakresu są teraz tuż pod kartami Wi-Fi / Tailscale, nad „Dziś jeszcze”.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

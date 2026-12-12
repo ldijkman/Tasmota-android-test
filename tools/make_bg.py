@@ -883,6 +883,7 @@ T = [
     ("c.dataset.close || 'Tap to close'", "c.dataset.close || 'Докоснете за затваряне'"),
     ('<b>28.16</b> 🕒 Today view: the slider is a grey line with a blue ball right under the blue line, and it stays where you put it. The red “now” line is thinner, with the current time under it.', '<b>28.16</b> 🕒 Изглед „Днес“: плъзгачът е сива линия със синьо топче точно под синята линия и остава там, където го поставите. Червената линия „сега“ е по-тънка, с текущия час под нея.'),
     ('<b>28.17</b> 🕒 Today view: every hour under the bars has a number (0 6 12 18 24 big, 3 9 15 21 small, the rest tiny).', '<b>28.17</b> 🕒 Изглед „Днес“: всеки час под лентите има число (0 6 12 18 24 големи, 3 9 15 21 малки, останалите мънички).'),
+    ('<b>28.18</b> Scan network and the range button now sit right under the Wi-Fi / Tailscale cards, above “Coming up today”.', '<b>28.18</b> „Сканиране на мрежата“ и бутонът за обхват вече са точно под картите Wi-Fi / Tailscale, над „Днес предстои“.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

@@ -717,6 +717,7 @@ T = [
     ("c.dataset.close || 'Tap to close'", "c.dataset.close || 'Tik om te sluiten'"),
     ('<b>28.16</b> 🕒 Today view: the slider is a grey line with a blue ball right under the blue line, and it stays where you put it. The red “now” line is thinner, with the current time under it.', '<b>28.16</b> 🕒 Vandaag-scherm: het schuifje is een grijze lijn met een blauw bolletje precies onder de blauwe lijn, en het blijft staan waar je het zet. De rode “nu”-lijn is dunner, met de huidige tijd eronder.'),
     ('<b>28.17</b> 🕒 Today view: every hour under the bars has a number (0 6 12 18 24 big, 3 9 15 21 small, the rest tiny).', '<b>28.17</b> 🕒 Vandaag-scherm: elk uur onder de balken heeft een getal (0 6 12 18 24 groot, 3 9 15 21 klein, de rest heel klein).'),
+    ('<b>28.18</b> Scan network and the range button now sit right under the Wi-Fi / Tailscale cards, above “Coming up today”.', '<b>28.18</b> Netwerk scannen en de bereikknop staan nu direct onder de wifi- / Tailscale-kaarten, boven “Vandaag nog”.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
