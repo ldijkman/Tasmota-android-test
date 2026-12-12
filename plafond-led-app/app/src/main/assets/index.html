@@ -196,7 +196,8 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   body.hs-on main{padding-top:calc(env(safe-area-inset-top, 0px) + 28px)}
   body.hs-on.tb-on main,body.hs-on:has(.topbar:not([hidden])) main{padding-top:calc(env(safe-area-inset-top, 0px) + 90px)}
   /* compacte bovenkant */
-  .netrow.split, #upCard, #scanCard{margin-bottom:10px}
+  .netrow.split, #upCard, #scanCard, #scanTop{margin-bottom:10px}
+  #scanTop{padding:12px}
   .netrow.split > .card{padding-top:10px;padding-bottom:10px}
   #upCard{padding:10px 14px}
   #scanCard{padding:12px}
@@ -1054,6 +1055,17 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   </div>
   </div>
 
+  <!-- 28.18: Scan network + range right under the Wi-Fi / Tailscale cards -->
+  <div class="card" id="scanTop" style="display:none">
+    <div class="scanrow">
+      <button class="b-tog" id="scanBtn" onclick="scanNet()">Scan network</button>
+      <button class="rangebtn" type="button" onclick="openSheet('settings')" aria-label="Change scan range">
+      <span id="scanRangeLbl"></span>
+      <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg></button>
+    </div>
+    <div id="scanNoteBox"></div>
+  </div>
+
   <div class="card" id="awayCard" style="display:none;border-color:var(--err);margin-bottom:10px">
     <div style="font-weight:600">🏠 <span id="awayTxt">Not on your home Wi-Fi: switches paused</span></div>
     <div class="hint" id="awayHint" style="margin-top:6px">No passwords leave the phone here. At home, or with Tailscale on, everything works again.</div>
@@ -1064,14 +1076,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   <div class="scene-msg" id="sceneMsg" style="display:none"></div>
 
   <div class="card" id="scanCard" style="display:none">
-    <div class="scanrow">
-      <button class="b-tog" id="scanBtn" onclick="scanNet()">Scan network</button>
-      <button class="rangebtn" type="button" onclick="openSheet('settings')" aria-label="Change scan range">
-      <span id="scanRangeLbl"></span>
-      <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></svg></button>
-    </div>
-    <div id="scanNoteBox"></div>
-    <div class="gfrow" id="gfRow" hidden style="margin:10px 0 0"></div>
+    <div class="gfrow" id="gfRow" hidden style="margin:0 0 0"></div>
     <div id="scanList" style="margin-top:10px"></div>
   </div>
 
@@ -8161,7 +8166,7 @@ function loadStatus(){ document.getElementById('fStatus').src = url('Status 0') 
 if (APP) {
   // In de app werkt de status gewoon; de iframe-noodoplossing is dan overbodig
   document.getElementById('liveCard').style.display = 'none';
-  document.getElementById('scanCard').style.display = ''; if (loadDevs().length || hueCount()) detFabSet(showDetails());
+  document.getElementById('scanCard').style.display = ''; document.getElementById('scanTop').style.display = ''; if (loadDevs().length || hueCount()) detFabSet(showDetails());
   document.getElementById('fNav').hidden = false; document.getElementById('topBar').hidden = false; thNavShow();
   renderScenes();
   renderDevs(); refreshAllDevs(); setInterval(refreshAllDevs, 30000); syncWidgets();
