@@ -7117,7 +7117,7 @@ function hueCardsUpdate(){   // a Hue lamp changed: redraw the list (several cha
    GET /v1/devices → bulbs (type light) and plugs (deviceType outlet); PATCH /v1/devices/<id> [{attributes:{…}}], one attribute kind per PATCH.
    localStorage tas_ikea = {ip}; tas_ikea_meta = {id: {group, pos}}. Cards labelled "IKEA · test" on the main list (groups + drag like Hue). */
 let IKEA = {}; try { IKEA = JSON.parse(localStorage.getItem('tas_ikea') || '{}') || {}; } catch(e){}
-let ikeaDevs = null, ikeaMsg = '', ikeaBusy = false, ikeaAt = 0, ikeaSig = '', ikeaPairEnd = 0, ikeaLtId = null;
+let ikeaHub = null, ikeaJoinEnd = 0, ikeaDevs = null, ikeaMsg = '', ikeaBusy = false, ikeaAt = 0, ikeaSig = '', ikeaPairEnd = 0, ikeaLtId = null;
 const ikeaSave = () => { try { localStorage.setItem('tas_ikea', JSON.stringify(IKEA)); } catch(e){} };
 const ikeaOk = () => !!(window.Tasmota && window.Tasmota.ikea);   // the Android app (and the demo); not yet the PC version / house server
 let ikeaP = null;   // cached: does this phone have a token for IKEA.ip (null = ask Java again)
@@ -7162,6 +7162,7 @@ function ikeaForget(){ ikeaP = null; try { window.Tasmota.ikeaForget(IKEA.ip || 
 async function ikeaLoad(quiet){
   try {
     const r = await ikeaCall('GET', '/devices'), m = {};
+    ikeaHub = (Array.isArray(r) ? r : []).find(d => d && (d.type === 'gateway' || d.deviceType === 'gateway')) || null;
     (Array.isArray(r) ? r : []).filter(d => d && d.id && (d.type === 'light' || d.deviceType === 'light' || d.deviceType === 'outlet') && !d.isHidden).forEach(d => { m[d.id] = d; });
     Object.keys(ikeaPend).forEach(id => { if (m[id]) Object.assign(m[id].attributes, ikeaPend[id]); });   // a slider still being sent wins
     ikeaDevs = m; if (!/^✅/.test(ikeaMsg)) ikeaMsg = '';
@@ -7238,7 +7239,7 @@ function ikeaRender(noLoad){
   if (!ikeaDevs){ B.innerHTML = `${warn}<p class="hint">Loading lamps and plugs…</p>`; if (!noLoad) ikeaLoad(); return; }
   const ids = ikeaOrdered();
   B.innerHTML = `${warn}<p class="hint">Hub <code>${esc(IKEA.ip)}</code> · ${ids.length} lamp${ids.length === 1 ? '' : 's'} and plug${ids.length === 1 ? '' : 's'}</p>
-    ${ids.map(ikeaRow).join('') || '<p>No lamps or plugs on the hub yet. Add them with the IKEA Home smart app first (adding new devices from this app comes later).</p>'}${msg}
+    ${ids.map(ikeaRow).join('') || '<p>No lamps or plugs on the hub yet: add them below.</p>'}${msg}${ikeaAddHtml()}
     <button type="button" class="b-tog" onclick="ikeaDevs=null;ikeaRender()">Refresh</button> <button type="button" class="b-tog" onclick="ikeaForget()">Forget hub</button>`;
 }
 function ikeaRow(id){
@@ -7249,6 +7250,35 @@ function ikeaRow(id){
     ${A.lightLevel != null ? `<input type="range" min="1" max="100" value="${+A.lightLevel}" aria-label="Brightness" style="width:100%;accent-color:#f0a630" oninput="ikeaSet('${sid}', {lightLevel: +this.value})">` : ''}
     ${ikeaIsLight(d) ? `<button type="button" class="b-tog" style="margin-top:6px" onclick="ikeaLightOpen('${sid}')">Colour and white…</button>` : ''}
   </div>`;
+}
+// add new lamps and plugs (28.22, test): the hub accepts the attribute permittingJoin (seen in canReceive). Opens the hub's Zigbee network
+// for 60 s; new devices show up in GET /devices. Matter devices (KAJPLATS) need their QR code: only the IKEA Home smart app can do that.
+function ikeaAddHtml(){
+  const busy = ikeaJoinEnd > Date.now(), left = Math.max(0, Math.round((ikeaJoinEnd - Date.now()) / 1000));
+  return `<div style="border:1px dashed var(--line);border-radius:14px;padding:10px 12px;margin:12px 0">
+    <b>➕ Add lamps and plugs</b> <span class="hint">(test)</span>
+    <p class="hint" style="margin:4px 0 8px">For <b>Zigbee</b> devices (TRÅDFRI bulbs, TRETAKT plug): tap Search, then reset the lamp: switch it off and on 6 times at the wall (plug: hold its button 5 s until it blinks). Keep it close to the hub.<br>
+    <b>KAJPLATS</b> bulbs (Matter, with a QR code on the box): this app can't add those; use the IKEA Home smart app once, then they show up here.</p>
+    <button type="button" class="b-on" onclick="ikeaJoin()" ${busy || !ikeaHub ? 'disabled' : ''}>${busy ? `🔍 Searching… ${left} s` : '🔍 Search new lamps and plugs'}</button>
+    ${ikeaHub ? '' : '<p class="hint">Hub not found in its own device list: refresh first.</p>'}</div>`;
+}
+async function ikeaJoin(){
+  if (!ikeaHub || ikeaJoinEnd > Date.now()) return;
+  const before = new Set(Object.keys(ikeaDevs || {})), hid = encodeURIComponent(ikeaHub.id);
+  try { await ikeaCall('PATCH', '/devices/' + hid, [{attributes: {permittingJoin: true}}]); }
+  catch(e){ ikeaMsg = 'The hub did not accept the search: ' + esc(String(e.message || e).slice(0, 120)) + '. Use the IKEA Home smart app to add this device.'; return ikeaRender(true); }
+  ikeaJoinEnd = Date.now() + 60000; ikeaMsg = ''; ikeaRender(true);
+  const tick = async () => {
+    await ikeaLoad(true);
+    const added = Object.keys(ikeaDevs || {}).filter(id => !before.has(id));
+    if (!added.length && Date.now() < ikeaJoinEnd){ ikeaRender(true); return setTimeout(tick, 5000); }
+    ikeaJoinEnd = 0;
+    try { await ikeaCall('PATCH', '/devices/' + hid, [{attributes: {permittingJoin: false}}]); } catch(e){}
+    ikeaMsg = added.length ? '✅ Found: ' + added.map(id => esc(ikeaName(ikeaDevs[id]))).join(', ')
+      : 'Nothing new found. Reset the lamp again (6 times off/on), keep it close to the hub and search again. KAJPLATS (Matter): use the IKEA app.';
+    ikeaRender(true); ikeaCardsUpdate();
+  };
+  setTimeout(tick, 5000);
 }
 const IKEA_WARN = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b>
   IKEA has no official API for the DIRIGERA hub. This app uses the same unofficial local API as community projects; a hub update can break it.</div>`;

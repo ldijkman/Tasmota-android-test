@@ -476,12 +476,18 @@
     {id: 'ik-2', type: 'light', deviceType: 'light', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'isOn', 'lightLevel', 'colorTemperature']},
       attributes: ikA('Hall ceiling', 'KAJPLATS E27 WS globe 1055 lm', {lightLevel: 100, colorMode: 'temperature', colorTemperature: 3000, colorTemperatureMin: 153, colorTemperatureMax: 454})},
     {id: 'ik-3', type: 'outlet', deviceType: 'outlet', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'isOn']},
-      attributes: ikA('Christmas tree', 'TRETAKT Smart plug', {isOn: true})}];
+      attributes: ikA('Christmas tree', 'TRETAKT Smart plug', {isOn: true})},
+    {id: 'ik-hub', type: 'gateway', deviceType: 'gateway', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'permittingJoin', 'time', 'timezone']},
+      attributes: ikA('DIRIGERA', 'DIRIGERA Hub for smart products', {permittingJoin: false})}];
+  let ikeaJoinAt = 0;
   function ikeaApi(method, path, body) {
     if (!ikeaTok) return [401, 'not paired'];
-    if (path === '/v1/devices' && method === 'GET') return [200, JSON.stringify(ikeaD)];
+    if (path === '/v1/devices' && method === 'GET') {   // demo: a TRÅDFRI bulb joins 8 s after the search starts
+      if (ikeaJoinAt && Date.now() - ikeaJoinAt > 8000 && !ikeaD.find(x => x.id === 'ik-4')) ikeaD.push({id: 'ik-4', type: 'light', deviceType: 'light', isReachable: true,
+        capabilities: {canSend: [], canReceive: ['customName', 'isOn', 'lightLevel', 'colorTemperature']}, attributes: ikA('TRADFRI bulb', 'TRADFRI bulb E27 WS globe 806lm', {isOn: true, lightLevel: 100, colorMode: 'temperature', colorTemperature: 2700, colorTemperatureMin: 4000, colorTemperatureMax: 2202})});
+      return [200, JSON.stringify(ikeaD)]; }
     const m = path.match(/^\/v1\/devices\/([\w-]+)$/), d = m && ikeaD.find(x => x.id === decodeURIComponent(m[1]));
-    if (d && method === 'PATCH') { (JSON.parse(body || '[]') || []).forEach(x => { const a = x.attributes || {}; Object.assign(d.attributes, a);
+    if (d && method === 'PATCH') { (JSON.parse(body || '[]') || []).forEach(x => { const a = x.attributes || {}; if (a.permittingJoin === true) ikeaJoinAt = Date.now(); Object.assign(d.attributes, a);
       if (a.colorTemperature != null) d.attributes.colorMode = 'temperature'; else if (a.colorHue != null) d.attributes.colorMode = 'color'; }); return [202, '']; }
     if (d) return [200, JSON.stringify(d)];
     return [404, 'not found'];
