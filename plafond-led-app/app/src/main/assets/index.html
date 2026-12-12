@@ -7496,7 +7496,7 @@ function ikeaCard(id, grip){
   return `<div class="dev ikea-dev${off ? ' gone' : ''}${dim ? ' dimmable' : ''}" data-ikea="${sid}">
     ${grip ? `<div class="grip" aria-label="Drag to move" onpointerdown="startDrag(event,this)" onclick="event.stopPropagation()">${GRIP_SVG}</div>` : ''}
     <button class="ed" aria-label="Edit" onclick="event.stopPropagation();ikeaEdit('${sid}')">${PEN_SVG}</button>
-    <div class="dfn"><b>${esc(name)}</b><span class="kb">IKEA · test</span>${linkChip(k)}</div>
+    <div class="dfn"><b>${esc(name)}</b><span class="kb">IKEA</span>${linkChip(k)}</div>
     <div class="hint"><span class="dn">${esc(A.model || '')}${off ? ' · ' : ''}</span>${off ? '<span class="nt">not reachable</span>' : ''}</div>
     ${off ? '' : `<button class="dpow${on ? ' on' : ''}${oc ? ' oc' : ''}" role="switch" aria-checked="${on}"${oc ? ` style="--oc:${oc}"` : ''}
       aria-label="Toggle ${esc(name)}" onclick="event.stopPropagation();ikeaToggle('${sid}')">${iconSvg(icon, 30)}${au ? `<span class="pbadge" title="Auto-off after ${ikeaMin(au)}"><svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${HOURGLASS}"/></svg></span>` : ''}</button>`}
