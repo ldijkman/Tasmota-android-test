@@ -702,6 +702,7 @@ T = [
     ('>🤓 IKEA section</a>', '>🤓 Sekcja IKEA</a>'),
     ('New: IKEA lamps and plugs in the app', 'Nowość: lampy i wtyczki IKEA w aplikacji'),
     ('🤓 IKEA section: pictures and info', '🤓 Sekcja IKEA: zdjęcia i informacje'),
+    ('<h4>13 December <span>', '<h4>13 grudnia <span>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

@@ -705,6 +705,7 @@ T = [
     ('>🤓 IKEA section</a>', '>🤓 Sección IKEA</a>'),
     ('New: IKEA lamps and plugs in the app', 'Nuevo: lámparas y enchufes IKEA en la app'),
     ('🤓 IKEA section: pictures and info', '🤓 Sección IKEA: fotos e información'),
+    ('<h4>13 December <span>', '<h4>13 de diciembre <span>'),
 ]
 
 

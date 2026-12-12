@@ -562,6 +562,7 @@ T = [
     ('>🤓 IKEA section</a>', '>🤓 Section IKEA</a>'),
     ('New: IKEA lamps and plugs in the app', 'Nouveau\xa0: lampes et prises IKEA dans l’app'),
     ('🤓 IKEA section: pictures and info', '🤓 Section IKEA\xa0: photos et infos'),
+    ('<h4>13 December <span>', '<h4>13 décembre <span>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
