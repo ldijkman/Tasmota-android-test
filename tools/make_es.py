@@ -695,6 +695,8 @@ T = [
     ('Shelly 1PM Gen3 and Gen4: both tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">', 'Shelly 1PM Gen3 y Gen4: ambos probados, configurados por Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
     ('rel="noopener">▶ Try it in the live demo</a>', 'rel="noopener">▶ Pruébalo en la demo en vivo</a>'),
     ('<b>28.19</b> 🖱️ With a mouse (PC version, live demo): a bigger pencil and short help bubbles on buttons (Settings › Mouse help bubbles turns them off). Phones stay as they were.', '<b>28.19</b> 🖱️ Con ratón (versión PC, demo en vivo): un lápiz más grande y breves globos de ayuda en los botones (Ajustes › Mouse help bubbles los apaga). Los teléfonos siguen igual.'),
+    ('New today: All of today slider, Router check, mouse help', 'Nuevo hoy: deslizador en Todo hoy, revisión del router, ayuda del ratón'),
+    ('data-gt="▶ Try All of today in the live demo"', 'data-gt="▶ Prueba Todo hoy en la demo en vivo"'),
 ]
 
 

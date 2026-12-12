@@ -717,6 +717,8 @@ T = [
     ('Shelly 1PM Gen3 and Gen4: both tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">', 'Shelly 1PM Gen3 en Gen4: allebei getest, ingesteld via Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
     ('rel="noopener">▶ Try it in the live demo</a>', 'rel="noopener">▶ Probeer het in de live demo</a>'),
     ('<b>28.19</b> 🖱️ With a mouse (PC version, live demo): a bigger pencil and short help bubbles on buttons (Settings › Mouse help bubbles turns them off). Phones stay as they were.', '<b>28.19</b> 🖱️ Met een muis (pc-versie, live demo): een groter potlood en korte hulpballonnetjes op knoppen (Instellingen › Mouse help bubbles zet ze uit). Telefoons blijven zoals ze waren.'),
+    ('New today: All of today slider, Router check, mouse help', 'Nieuw vandaag: schuifje in Alles van vandaag, routercheck, muishulp'),
+    ('data-gt="▶ Try All of today in the live demo"', 'data-gt="▶ Probeer Alles van vandaag in de live demo"'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

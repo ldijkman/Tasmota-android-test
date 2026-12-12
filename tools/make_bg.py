@@ -883,6 +883,8 @@ T = [
     ('Shelly 1PM Gen3 and Gen4: both tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">', 'Shelly 1PM Gen3 и Gen4: и двата тествани, настроени през Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
     ('rel="noopener">▶ Try it in the live demo</a>', 'rel="noopener">▶ Опитайте в живото демо</a>'),
     ('<b>28.19</b> 🖱️ With a mouse (PC version, live demo): a bigger pencil and short help bubbles on buttons (Settings › Mouse help bubbles turns them off). Phones stay as they were.', '<b>28.19</b> 🖱️ С мишка (версия за компютър, живо демо): по-голям молив и кратки подсказки на бутоните (Настройки › Mouse help bubbles ги изключва). Телефоните остават както бяха.'),
+    ('New today: All of today slider, Router check, mouse help', 'Ново днес: плъзгач в „Целият ден“, проверка на рутера, помощ за мишката'),
+    ('data-gt="▶ Try All of today in the live demo"', 'data-gt="▶ Опитайте „Целият ден“ в живото демо"'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
