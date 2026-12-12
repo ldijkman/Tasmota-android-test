@@ -1466,7 +1466,7 @@ function relayCmd(key, cmd){
 function devPw(ip){ const all = loadDevs(), d = all.find(x => x.ip === ip) || all.find(x => x.ip === hostOf(ip)); return (d && d.pw) || pwEl.value; }
 function url(cmd){
   const key = ipEl.value.trim(), p = devPw(key);
-  if (shellyOf(key) || hueKey(key)) return urlFor(key, cmd);   // Shelly / Hue: vertaald (schema's, tijd, locatie, aan/uit)
+  if (shellyOf(key) || hueKey(key) || ikeaKey(key)) return urlFor(key, cmd);   // Shelly / Hue: vertaald (schema's, tijd, locatie, aan/uit)
   const pw = p ? `user=admin&password=${encodeURIComponent(p)}&` : '';
   // Via de Termux mini-server (http://localhost:8080): zelfde adres, dus geen CORS
   if (location.protocol === 'http:') return `/cm?${pw}cmnd=${encodeURIComponent(relayCmd(key, cmd))}`;
@@ -1500,6 +1500,8 @@ const appGet = u => {
   if (u.startsWith('shellysched:')) return shellySched(JSON.parse(decodeURIComponent(u.slice(12))));
   if (u.startsWith('huesched:')) return hueSched(JSON.parse(decodeURIComponent(u.slice(9))));
   if (u.startsWith('huex:')) return Promise.reject(new Error('not supported on Hue'));
+  if (u.startsWith('ikeasched:')) return ikeaSched(JSON.parse(decodeURIComponent(u.slice(10))));
+  if (u.startsWith('ikeax:')) return Promise.reject(new Error('not supported on IKEA'));
   if (u.startsWith('shellybacklog:')) return (async () => { let r = {}; for (const x of JSON.parse(decodeURIComponent(u.slice(14)))) r = await appGet(x); return r; })();
   if (u.startsWith('shellyname:')) return appCall('get', [u.slice(11)], 9000).then(() => ({}));
   if (!u.startsWith('shelly:')) return appCall('get', [u], 9000);
@@ -1979,6 +1981,7 @@ function devNote(d){
 }
 // Staat dit apparaat aan? (live stand, anders laatst bekende stand uit de scan)
 function isOn(d){
+  if (d && ikeaKey(d.ip)) return ikeaIsOn(ikeaKey(d.ip));   // IKEA (Tiles, Scenes)
   const st = (devLive[d.ip] || {}).state;
   if (st) return st === 'on';
   return !d.missing && d.power !== undefined && d.power !== '' && /1/.test(d.power);
@@ -2309,6 +2312,7 @@ function sunRiseSet(ymd, lat, lon){
 function shellyOf(ip){ try { const d = loadDevs().find(x => x.ip === ip); return d && d.kind === 'shelly' ? d : null; } catch(e){ return null; } }
 function urlFor(ip, cmd){
   const hl = hueKey(ip); if (hl) return hueCmdUrl(hl, cmd);   // Philips Hue lamp: translated in hueSched()
+  const ik = ikeaKey(ip); if (ik) return ikeaCmdUrl(ik, cmd);   // IKEA lamp/plug: translated in ikeaSched()
   const sh = shellyOf(ip);
   if (sh){
     // alleen aan/uit/stand; de rest is Tasmota en wordt overgeslagen
@@ -2373,7 +2377,7 @@ function grpClick(id){ if (dpowHeld){ dpowHeld = false; return; } toggleGroup(id
       if (navigator.vibrate) try { navigator.vibrate(30); } catch(_){}
       if (b.classList.contains('grp-toggle')) renameGroup(b.dataset.gid);
       else if (b.closest('.hue-dev')) hueEdit(b.closest('.hue-dev').dataset.hue);
-      else if (b.closest('.ikea-dev')) ikeaLightOpen(b.closest('.ikea-dev').dataset.ikea);
+      else if (b.closest('.ikea-dev')) ikeaEdit(b.closest('.ikea-dev').dataset.ikea);
       else editDev(b.dataset.ip || b.closest('.dev').dataset.ip); }, 2000);
   });
   list.addEventListener('pointermove', e => { if (btn && (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10)) stop(); });
@@ -2381,6 +2385,7 @@ function grpClick(id){ if (dpowHeld){ dpowHeld = false; return; } toggleGroup(id
   list.addEventListener('contextmenu', e => { if (e.target.closest('.dpow, .grp-toggle, .dev .dfn')) e.preventDefault(); });
 })();
 async function quickToggle(ip){
+  if (ikeaKey(ip)){ dpowHeld = false; ikeaToggle(ikeaKey(ip)); return; }   // IKEA tile
   const T = devThermo[ip];
   if (thermoOf(ip) && T && !T.err && !T.test){ showToast('Thermostat: use − / + or On/Off', 2500); return; }
   { const R = devTT[ip]; if (ttOf(ip) && R && !R.err && R.on && !R.test){ showToast('Thermostat: use − / + or On/Off', 2500); return; } }   // Tasmota Rules thermostat: icon does not switch the relay   // thermostaat: icoon schakelt niet (per ongeluk tikken)
@@ -2838,7 +2843,7 @@ async function runScene(id){
   const sc = loadScenes().find(x => x.id === id); if (!sc) return;
   const btns = [...document.querySelectorAll(`.scbtn[data-id="${id}"]`)];
   if (btns.some(b => b.classList.contains('run'))) return;
-  const devs = loadDevs();
+  const devs = loadDevs().concat(ikeaDevList());
   const jobs = devs.map(d => [d, (sc.acts || {})[d.ip] || (sc.others ? 'off' : null)]).filter(j => j[1]);
   const timerDevs = sc.timers ? devs.filter(d => (sc.acts || {})[d.ip] || sc.others) : [];
   btns.forEach(b => { b.classList.remove('done'); b.classList.add('run'); });
@@ -2932,7 +2937,7 @@ function closeSceneView(){
   if (document.getElementById('scenesView').hidden && document.getElementById('tileView').hidden) document.body.classList.remove('noscroll');
 }
 function renderSceneDraft(){
-  const D = sceneDraft, devs = loadDevs(), groups = loadGroups(), body = document.getElementById('sceneBody');
+  const D = sceneDraft, devs = loadDevs().concat(ikeaDevList()), groups = loadGroups(), body = document.getElementById('sceneBody');
   const row = d => { const v = D.acts[d.ip] || 'keep';
     return `<div class="sc-row"><span class="ic">${iconSvg(d.icon, 22)}</span><span class="n">${esc(d.friendly || d.name || d.ip)}</span>
       <div class="seg3" data-ip="${d.ip}">${[['on','On'],['off','Off'],['keep','–']].map(([k, t]) =>
@@ -3040,7 +3045,7 @@ function deleteSceneDraft(){
 function schedDevs(){
   const hue = HUE.key && hueLights ? hueOrdered().filter(id => hueLights[id]).map(id => { const M = hueMetaOf(id);
     return {ip: 'hue:' + id, friendly: hueLights[id].name || 'Lamp ' + id, icon: hueIconOf(id), oncolor: okColor(M.oc) ? M.oc : '', hue: 1}; }) : [];
-  return loadDevs().concat(hue);
+  return loadDevs().concat(hue, ikeaDevList());
 }
 function dayEvents(k){
   const out = [], base = new Date(); base.setHours(0, 0, 0, 0); base.setDate(base.getDate() + k);
@@ -3645,6 +3650,8 @@ setInterval(() => {
     if (l == null || l <= 0){ ended = true; el.textContent = '0:00'; } else el.textContent = mmss(l); });
   document.querySelectorAll('.hcd').forEach(el => { const l = typeof hueLeft === 'function' ? hueLeft(el.dataset.hue) : null;
     if (l == null || l <= 0){ el.textContent = '0:00'; if (!el.dataset.done){ el.dataset.done = 1; setTimeout(() => { try { hueAt = 0; hueLoad(true); } catch(_){} }, 2000); } } else el.textContent = mmss(l); });
+  document.querySelectorAll('.icd').forEach(el => { const l = typeof ikeaLeft === 'function' ? ikeaLeft(el.dataset.ikea) : null;
+    if (l == null || l <= 0){ el.textContent = '0:00'; if (!el.dataset.done){ el.dataset.done = 1; setTimeout(() => { try { ikeaAt = 0; ikeaLoad(true); } catch(_){} }, 3000); } } else el.textContent = mmss(l); });
   if (ended) setTimeout(refreshAllDevs, 1500);
 }, 1000);
 // ---- Tegelweergave: grote knoppen per schakelaar, per groep ----
@@ -3916,7 +3923,7 @@ function tileHtml(d){
 }
 const thFirst = l => [...l.filter(thWideOk), ...l.filter(d => !thWideOk(d))];   // brede thermostaattegel bovenaan de groep
 function renderTiles(){
-  const body = document.getElementById('tileBody'), devs = loadDevs(), groups = loadGroups();
+  const body = document.getElementById('tileBody'), devs = loadDevs().concat(ikeaDevList()), groups = loadGroups();
   gfRender(devs.length ? groups : [], devs, 'tvGfRow'); const gfSel = groups.length ? gfShown(groups) : null;
   if (!devs.length){ body.innerHTML = '<div class="hint" style="padding:20px 4px">No switches saved yet. Scan the network first.</div>'; return; }
   let html = '';
@@ -5571,6 +5578,7 @@ function linksSave(a){ lsSet('tas_links', JSON.stringify(a.filter(g => g.length 
 function linkOf(k){ return linksLoad().find(g => g.includes(k)) || []; }
 function linkName(k){
   if (k.startsWith('hue:')){ const L = (hueLights || {})[k.slice(4)]; return L ? L.name || 'Lamp' : 'Hue lamp'; }
+  if (ikeaKey(k)){ const d = (ikeaDevs || {})[ikeaKey(k)]; return d ? ikeaName(d) : 'IKEA'; }
   const d = loadDevs().find(x => x.ip === k); return d ? d.friendly || d.name || k : k;
 }
 function linkChip(k){
@@ -5598,6 +5606,7 @@ async function linkFollow(k, on){   // k was switched by a tap: the linked cards
   if (mode !== 'same') on = !on;                  // opposite, or 'one' with on → the others off
   await Promise.all(g.map(async x => {
     if (x.startsWith('hue:')){ if ((hueLights || {})[x.slice(4)]) hueSet(x.slice(4), {on}, true); return; }
+    if (ikeaKey(x)){ const i = ikeaKey(x); if ((ikeaDevs || {})[i]){ ikeaSet(i, {isOn: on}, true); if (on) ikeaAutoStart(i); else ikeaAutoStop(i); } return; }
     if (!loadDevs().some(d => d.ip === x)) return;
     try { setLive(x, await appGet(urlFor(x, on ? 'Power ON' : 'Power OFF'))); } catch(e){ liveError(x, e); }
   }));
@@ -5607,7 +5616,8 @@ function linkBoxAdd(k){
   const body = document.getElementById('editViewBody'); if (!body) return;
   const me = linkOf(k);
   const all = loadDevs().filter(d => d.ip !== k && !thermoOf(d.ip) && !ttOf(d.ip)).map(d => [d.ip, d.friendly || d.name || d.ip])
-    .concat(Object.keys(hueLights || {}).map(id => ['hue:' + id, (hueLights[id].name || 'Lamp ' + id) + ' · Hue']).filter(([x]) => x !== k));
+    .concat(Object.keys(hueLights || {}).map(id => ['hue:' + id, (hueLights[id].name || 'Lamp ' + id) + ' · Hue']).filter(([x]) => x !== k))
+    .concat(ikeaDevList().map(d => [d.ip, d.friendly + ' · IKEA']).filter(([x]) => x !== k));
   if (!all.length) return;
   body.insertAdjacentHTML('beforeend', `<div class="card ev-card lk-box">
     <label class="t">🔗 Linked cards <span style="opacity:.7">(when you tap this card)</span></label>
@@ -5616,7 +5626,7 @@ function linkBoxAdd(k){
     ${all.map(([x, n]) => `<label class="lk-row"><input type="checkbox" ${me.includes(x) ? 'checked' : ''} onchange="linkSet('${esc(k)}','${esc(x)}',this.checked)"><span>${esc(n)}</span></label>`).join('')}
     <div class="hint" style="margin-top:6px">Only taps in this app. A wall switch, a schedule or a widget still switches one lamp. Two things that must never be on together (a motor up/down)? Use the switch's own interlock (Tasmota <code>Interlock</code>), not this.</div></div>`);
 }
-function editDev(ip){ editDevBase(ip); linkBoxAdd(ip); }
+function editDev(ip){ if (ikeaKey(ip)) return ikeaEdit(ikeaKey(ip)); editDevBase(ip); linkBoxAdd(ip); }
 function editDevBase(ip){
   const d = loadDevs().find(x => x.ip === ip); if (!d) return;
   const before = {fn: d.friendly || '', dn: d.name || ''};
@@ -7171,7 +7181,7 @@ async function ikeaLoad(quiet){
   const sig = JSON.stringify(ikeaDevs) + ikeaMsg;
   if (!quiet || sig !== ikeaSig){ ikeaSig = sig; ikeaRender(true); ikeaCardsUpdate(); }
 }
-function ikeaTick(){ if (ikeaPaired() && (!ikeaDevs || Date.now() - ikeaAt > 15000)){ ikeaAt = Date.now(); setTimeout(() => ikeaLoad(true), 0); } }
+function ikeaTick(){ if (!ikeaPaired()) return; if (!ikeaDevs || Date.now() - ikeaAt > 15000){ ikeaAt = Date.now(); setTimeout(() => { ikeaLoad(true); ikeaAutoClean(); }, 0); } if (ikeaDevs) ikeaSchedTick(); }
 // colour temperature: the hub talks Kelvin; some bulbs (KAJPLATS) give their limits in mired. Sliders run in mired: cool left → warm right (like Hue)
 const ikeaK = v => v > 0 && v < 1000 ? Math.round(1e6 / v) : +v;
 function ikeaCtR(A){ const a = ikeaK(+A.colorTemperatureMin || 0), b = ikeaK(+A.colorTemperatureMax || 0);
@@ -7210,7 +7220,8 @@ function ikeaSet(id, a, now){
   if (now){ ikeaRender(true); ikeaCardsUpdate(); }
   if (id === ikeaLtId && document.getElementById('ltBig')) ikeaLtBig();
 }
-function ikeaToggle(id){ if (dpowHeld){ dpowHeld = false; return; } const d = (ikeaDevs || {})[id]; if (!d) return; ikeaSet(id, {isOn: !(d.attributes || {}).isOn}, true); }
+function ikeaToggle(id){ if (dpowHeld){ dpowHeld = false; return; } const d = (ikeaDevs || {})[id]; if (!d) return; const on = !(d.attributes || {}).isOn;
+  ikeaSet(id, {isOn: on}, true); if (on) ikeaAutoStart(id); else ikeaAutoStop(id); linkFollow('ikea:' + id, on); }
 function ikeaBri(id, el){
   const b = el.parentNode.querySelector('button'); if (b){ const t = [...b.childNodes].find(n => n.nodeType === 3); if (t) t.textContent = el.value + '%'; }
   ikeaSet(id, {lightLevel: Math.max(1, Math.min(100, +el.value))});
@@ -7238,7 +7249,7 @@ function ikeaRender(noLoad){
   }
   if (!ikeaDevs){ B.innerHTML = `${warn}<p class="hint">Loading lamps and plugs…</p>`; if (!noLoad) ikeaLoad(); return; }
   const ids = ikeaOrdered();
-  B.innerHTML = `${warn}<p class="hint">Hub <code>${esc(IKEA.ip)}</code> · ${ids.length} lamp${ids.length === 1 ? '' : 's'} and plug${ids.length === 1 ? '' : 's'}</p>
+  B.innerHTML = `${warn}<p class="hint">Hub <code>${esc(IKEA.ip)}</code> · ${ids.length} device${ids.length === 1 ? '' : 's'}</p>
     ${ids.map(ikeaRow).join('') || '<p>No lamps or plugs on the hub yet: add them below.</p>'}${msg}${ikeaAddHtml()}
     <button type="button" class="b-tog" onclick="ikeaDevs=null;ikeaRender()">Refresh</button> <button type="button" class="b-tog" onclick="ikeaForget()">Forget hub</button>`;
 }
@@ -7280,6 +7291,185 @@ async function ikeaJoin(){
   };
   setTimeout(tick, 5000);
 }
+/* ---- IKEA 28.23: schedules on the hub (scenes), auto-off, links, edit screen, Tiles and Scenes ----
+   Key 'ikea:<device id>' works like a switch's ip in the shared code (urlFor → ikeaCmdUrl → 'ikeasched:' → ikeaSched, same Tasmota commands as Hue).
+   A schedule slot = one hub scene named "SC t<n> E|M|T|D|A" with one action for that device; time trigger or sunriseSunset trigger. */
+function ikeaKey(ip){ const m = /^ikea:(.+)$/.exec(String(ip || '')); return m ? m[1] : null; }
+const IKEA_RE = /^SC t(\d{1,2}) ([01])\|([012])\|([+-]?\d\d:\d\d)\|([01]{7})\|([01])$/;
+const IKEA_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+function ikeaCmdUrl(id, cmd){
+  const t = String(cmd).trim(), S = a => 'ikeasched:' + encodeURIComponent(JSON.stringify({id, a}));
+  let m;
+  if ((m = t.match(/^Power1?(?:\s+(on|off|toggle|1|0|2))?$/i))) return S({pw: ({'1': 'on', '0': 'off', '2': 'toggle'})[m[1]] || (m[1] || '').toLowerCase()});
+  if (/^Timers$/i.test(t)) return S({list: 1});
+  if ((m = t.match(/^Timers\s+(0|1|on|off)$/i))) return S({all: /^(1|on)$/i.test(m[1])});
+  if ((m = t.match(/^Timer(\d{1,2})\s+(\{.*\})$/i))) return S({n: +m[1], t: JSON.parse(m[2])});
+  if (/^(Status\s+7|Time)$/i.test(t)) return S({tim: 1});
+  if ((m = t.match(/^(Latitude|Longitude)\s+(-?[\d.]+)$/i))) return S({loc: {[m[1].toLowerCase() === 'latitude' ? 'lat' : 'lon']: +m[2]}});
+  if (/^(TimeStd|TimeDst|Timezone)\b/i.test(t)) return S({tz: 1});
+  return 'ikeax:' + t;
+}
+let ikeaScC = null;   // the hub's scenes, one read shared by all cards (4 s)
+function ikeaScenes(fresh){
+  if (!fresh && ikeaScC && Date.now() - ikeaScC.at < 4000) return ikeaScC.p;
+  const p = ikeaCall('GET', '/scenes').then(r => Array.isArray(r) ? r : []);
+  ikeaScC = {at: Date.now(), p}; p.catch(() => { if (ikeaScC && ikeaScC.p === p) ikeaScC = null; });
+  return p;
+}
+const ikeaActDev = s => { const a = (s.actions || [])[0] || {}; return a.deviceId || a.id || ''; };
+function ikeaMine(S, id){
+  const out = [];
+  for (const s of S){ const m = IKEA_RE.exec(((s.info || {}).name) || ''); if (!m || ikeaActDev(s) !== id) continue;
+    const tr = (s.triggers || []).find(x => x.type === 'time' || x.type === 'sunriseSunset');
+    out.push({s, n: +m[1], v: {E: +m[2], M: +m[3], T: m[4], D: m[5], A: +m[6]}, on: !!tr && !tr.disabled}); }
+  return out;
+}
+function ikeaSceneBody(id, n, v, live){
+  let days = IKEA_DAYS.filter((_, i) => v.D[i] === '1'); if (!days.length) days = IKEA_DAYS.slice();
+  const sgn = v.T.startsWith('-') ? -1 : 1, [h, mi] = v.T.replace(/^[+-]/, '').split(':').map(Number);
+  const trigger = v.M ? {type: 'sunriseSunset', disabled: !live, trigger: {days, type: v.M === 1 ? 'sunrise' : 'sunset', offset: sgn * (h * 60 + mi)}}
+    : {type: 'time', disabled: !live, trigger: {days, time: v.T}};
+  return {info: {name: `SC t${n} ${v.E}|${v.M}|${v.T}|${v.D}|${v.A}`, icon: v.A ? 'scenes_sun_horizon' : 'scenes_moon'}, type: 'userScene',
+    triggers: [trigger], actions: [{type: 'device', deviceId: id, attributes: {isOn: !!v.A}}]};
+}
+function ikeaHubLL(){ const c = ikeaHub && ikeaHub.attributes && ikeaHub.attributes.coordinates; return c && c.latitude != null ? [+c.latitude, +c.longitude] : IKEA.lat != null ? [+IKEA.lat, +IKEA.lon] : null; }
+async function ikeaSched({id, a}){
+  if (!ikeaPaired()) throw new Error('IKEA hub not paired');
+  const tas = (v, n) => v ? {Enable: v.E, Mode: v.M, Time: v.T, Window: 0, Days: v.D, Repeat: 1, Output: 1, Action: v.A}
+    : {Enable: 0, Mode: 0, Time: '00:00', Window: 0, Days: '0000000', Repeat: 1, Output: 1, Action: n % 2 ? 1 : 0};
+  if (a.pw != null){
+    if (!ikeaDevs) await ikeaLoad(true);
+    const d = (ikeaDevs || {})[id]; if (!d) throw new Error('IKEA device not found');
+    if (a.pw){ const on = a.pw === 'toggle' ? !(d.attributes || {}).isOn : a.pw === 'on'; ikeaSet(id, {isOn: on}, true); if (on) ikeaAutoStart(id); else ikeaAutoStop(id); return {POWER: on ? 'ON' : 'OFF'}; }
+    return {POWER: (d.attributes || {}).isOn ? 'ON' : 'OFF'};
+  }
+  if (a.list){
+    const mine = ikeaMine(await ikeaScenes(), id), out = {};
+    for (let n = 1; n <= 16; n++){ const x = mine.find(y => y.n === n); out['Timer' + n] = tas(x && x.v, n); }
+    const used = mine.filter(x => x.v.E && /1/.test(x.v.D));
+    out.Timers = used.length && !used.some(x => x.on) ? 'OFF' : 'ON';
+    return out;
+  }
+  if (a.n){
+    const n = a.n, t = a.t || {}, M = [1, 2].includes(+t.Mode) ? +t.Mode : 0;
+    let T = String(t.Time || '00:00').trim(); if (!/^[+-]?\d{1,2}:\d\d$/.test(T)) T = '00:00';
+    T = T.replace(/^([+-]?)(\d):/, '$10$2:'); if (!M || T === '-00:00') T = T.replace(/^[+-]/, '');
+    const v = {E: +t.Enable ? 1 : 0, M, T, D: [...String(t.Days || '').padEnd(7, '0')].slice(0, 7).map(c => c !== '0' && c !== '-' ? '1' : '0').join(''), A: +t.Action === 0 ? 0 : 1};
+    const old = ikeaMine(await ikeaScenes(true), id).filter(x => x.n === n);
+    if (!old.length && !v.E) return {['Timer' + n]: tas(v, n)};
+    const live = !!(v.E && /1/.test(v.D)), keep = old[0];
+    for (const x of old.slice(1)) await ikeaCall('DELETE', '/scenes/' + encodeURIComponent(x.s.id));
+    if (keep && keep.on === live && ['E', 'M', 'T', 'D', 'A'].every(k => String(keep.v[k]) === String(v[k]))) return {['Timer' + n]: tas(v, n)};
+    if (!v.E && keep){ await ikeaCall('DELETE', '/scenes/' + encodeURIComponent(keep.s.id)); ikeaScC = null; return {['Timer' + n]: tas(v, n)}; }
+    const b = ikeaSceneBody(id, n, v, live);
+    if (keep) await ikeaCall('PUT', '/scenes/' + encodeURIComponent(keep.s.id), b); else await ikeaCall('POST', '/scenes', b);
+    ikeaScC = null;
+    return {['Timer' + n]: tas(v, n)};
+  }
+  if (a.all != null){
+    for (const x of ikeaMine(await ikeaScenes(true), id)){ const live = !!(a.all && x.v.E && /1/.test(x.v.D));
+      if (x.on !== live) await ikeaCall('PUT', '/scenes/' + encodeURIComponent(x.s.id), ikeaSceneBody(id, x.n, x.v, live)); }
+    ikeaScC = null; return {Timers: a.all ? 'ON' : 'OFF'};
+  }
+  if (a.loc){
+    Object.assign(IKEA, a.loc); ikeaSave();
+    const c = ikeaHub && ikeaHub.attributes && ikeaHub.attributes.coordinates;
+    if (IKEA.lat != null && IKEA.lon != null && ikeaHub && !(c && c.latitude != null))   // the hub has no location yet (normally the IKEA app sets it)
+      try { await ikeaCall('PATCH', '/devices/' + encodeURIComponent(ikeaHub.id), [{attributes: {coordinates: {latitude: +IKEA.lat, longitude: +IKEA.lon, accuracy: 100}}}]); } catch(e){}
+    return a.loc.lat != null ? {Latitude: a.loc.lat} : {Longitude: a.loc.lon};
+  }
+  if (a.tz) return {Timezone: phoneTz()};
+  if (a.tim){   // the hub's clock = this phone's clock (same home); sun times from the hub's location
+    const now = new Date(), p = x => String(x).padStart(2, '0'), tz = phoneTz() || 'UTC';
+    const tim = {Local: `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}T${p(now.getHours())}:${p(now.getMinutes())}:${p(now.getSeconds())}`, Timezone: tz};
+    const ll = ikeaHubLL();
+    if (ll){ const s = sunRiseSet(tim.Local.slice(0, 10), ll[0], ll[1]), f = ms => { const d = new Date(ms); return p(d.getHours()) + ':' + p(d.getMinutes()); }; if (s){ tim.Sunrise = f(s[0]); tim.Sunset = f(s[1]); } }
+    return {StatusTIM: tim};
+  }
+  throw new Error('not supported on IKEA');
+}
+// next switching time on the cards (same code as the other cards), refreshed every 5 min
+const ikeaSF = {};
+function ikeaSchedTick(){
+  ikeaOrdered().forEach(id => { const k = 'ikea:' + id, S = devSched[k];
+    if ((!S || Date.now() - S.fetched > 5 * 60e3) && !ikeaSF[k]){ ikeaSF[k] = 1;
+      fetchSched(k).finally(() => { delete ikeaSF[k]; if (!devSched[k]) devSched[k] = {timers: [], glob: true, t0: Date.now(), at: Date.now(), fetched: Date.now()}; ikeaCardsUpdate(); }); } });
+}
+// Auto-off: when the app switches it on, a one-time scene on the hub switches it off again (also with the phone off)
+const ikeaAutoAll = () => { try { return JSON.parse(localStorage.getItem('tas_ikea_auto') || '{}') || {}; } catch(e){ return {}; } };
+const ikeaAutoMin = id => +ikeaAutoAll()[id] || 0;
+const ikeaTm = (() => { try { return JSON.parse(localStorage.getItem('tas_ikea_timers') || '{}') || {}; } catch(e){ return {}; } })();   // id → {sc: scene id, end: ms}
+const ikeaTmSave = () => { try { localStorage.setItem('tas_ikea_timers', JSON.stringify(ikeaTm)); } catch(e){} };
+const ikeaLeft = id => { const t = ikeaTm[id]; if (!t || !ikeaIsOn(id)) return null; const l = (t.end - Date.now()) / 1000; return l > 0 ? l : 0; };
+function ikeaAutoSet(id, n){ const a = ikeaAutoAll(); if (n) a[id] = n; else delete a[id]; try { localStorage.setItem('tas_ikea_auto', JSON.stringify(a)); } catch(e){}
+  if (!n) ikeaAutoStop(id); else if (ikeaIsOn(id)) ikeaAutoStart(id); ikeaCardsUpdate(); }
+async function ikeaAutoStop(id){ const t = ikeaTm[id]; if (!t) return; delete ikeaTm[id]; ikeaTmSave();
+  try { await ikeaCall('DELETE', '/scenes/' + encodeURIComponent(t.sc)); } catch(e){} }
+async function ikeaAutoStart(id){
+  const n = ikeaAutoMin(id); if (!n) return;
+  await ikeaAutoStop(id);
+  const end = new Date(Math.ceil((Date.now() + n * 60000) / 60000) * 60000), p = x => String(x).padStart(2, '0');
+  try { const r = await ikeaCall('POST', '/scenes', {info: {name: 'SC auto-off', icon: 'scenes_moon'}, type: 'userScene',
+      triggers: [{type: 'time', disabled: false, trigger: {days: [IKEA_DAYS[end.getDay()]], time: p(end.getHours()) + ':' + p(end.getMinutes())}}],
+      actions: [{type: 'device', deviceId: id, attributes: {isOn: false}}]});
+    if (r && r.id){ ikeaTm[id] = {sc: r.id, end: end.getTime()}; ikeaTmSave(); ikeaCardsUpdate(); } } catch(e){}
+}
+function ikeaAutoClean(){   // auto-off scenes that have run: remove them (else they would run again next week)
+  Object.keys(ikeaTm).forEach(id => { const t = ikeaTm[id]; if (t && Date.now() > t.end + 90000){ delete ikeaTm[id]; ikeaTmSave(); ikeaCall('DELETE', '/scenes/' + encodeURIComponent(t.sc)).catch(() => {}); } });
+}
+const ikeaMin = n => n < 60 || n % 60 ? n + ' min' : n / 60 + ' h';
+// IKEA lamps and plugs as switch-like entries for Tiles, Scenes, links and Today
+function ikeaDevList(){
+  return ikeaCount() ? ikeaOrdered().filter(id => ikeaDevs[id]).map(id => { const M = ikeaMetaOf(id);
+    return {ip: 'ikea:' + id, friendly: ikeaName(ikeaDevs[id]), icon: ikeaIconOf(id), oncolor: okColor(M.oc) ? M.oc : '', group: M.group || '', ikea: 1}; }) : [];
+}
+function ikeaIconOf(id){ const M = ikeaMetaOf(id), d = (ikeaDevs || {})[id] || {}; return M.icon && ICONS[M.icon] ? M.icon : ikeaIsLight(d) ? 'bulb' : 'plug'; }
+function ikeaOc(id){ const M = ikeaMetaOf(id), d = (ikeaDevs || {})[id] || {}; if (okColor(M.oc)) return M.oc; if (M.plain || !ikeaIsLight(d)) return ''; return ikeaCss(d.attributes || {}); }
+function ikeaMetaSet(id, m){ const a = ikeaMetaAll(); a[id] = Object.assign({}, a[id], m); if (!ICONS[a[id].icon]) delete a[id].icon; if (!okColor(a[id].oc)) delete a[id].oc;
+  try { localStorage.setItem('tas_ikea_meta', JSON.stringify(a)); } catch(e){} }
+// Edit (pencil, or hold the icon/name 2 s): name on the hub, icon, on colour, auto-off, linked cards
+function ikeaEdit(id){ ikeaEditBase(id); linkBoxAdd('ikea:' + id); }
+function ikeaEditBase(id){
+  const d = (ikeaDevs || {})[id]; if (!d) return;
+  let icon = ikeaIconOf(id), oc = okColor(ikeaMetaOf(id).oc) ? ikeaMetaOf(id).oc.toLowerCase() : '';
+  document.getElementById('evTitle').textContent = ikeaName(d);
+  document.getElementById('evSub').textContent = 'Edit IKEA · hub ' + (IKEA.ip || '');
+  const au = ikeaAutoMin(id), opts = [...new Set([0, 5, 10, 15, 30, 60, 120, 240, au])].sort((x, y) => x - y);
+  document.getElementById('editViewBody').innerHTML = `<div class="card ev-card">
+    <label class="t" for="edF">Name <span style="opacity:.7">(stored on the hub, also in the IKEA app)</span></label>
+    <input type="text" id="edF" maxlength="40" autocomplete="off">
+    <label class="t" id="edIcLbl">Icon <span style="opacity:.7">(the on/off button on the card)</span></label>
+    <button type="button" class="b-tog icbtn" id="edIcon" aria-labelledby="edIcLbl"></button>
+    <label class="t">On colour <span style="opacity:.7">(icon colour when switched on)</span></label>
+    <div class="swatches" id="ocSw">${ON_COLORS.map(c => `<button type="button" class="sw${c ? '' : ' def'}" data-c="${c}" aria-label="${c || 'Automatic'}" ${c ? `style="--c:${c}"` : ''}>${c ? '' : 'A'}</button>`).join('')}</div>
+    <div class="hint" style="margin-top:6px">A = automatic: the colour the lamp has now (amber for a plug)</div>
+    <div class="oc-prev"><span>Preview when on</span><span id="ocPrev" style="flex:none"></span></div>
+    <label class="t" for="edPulse">Auto-off <span style="opacity:.7">(after the app switches it on, the hub switches it off again)</span></label>
+    <select class="sel" id="edPulse">${opts.map(n => `<option value="${n}"${n === au ? ' selected' : ''}>${n ? ikeaMin(n) : 'Off'}</option>`).join('')}</select>
+    ${ikeaIsLight(d) ? `<button type="button" class="b-tog" style="margin-top:12px" onclick="closeEditView();ikeaLightOpen('${esc(id)}')">💡 Brightness, white and colour…</button>` : ''}
+    <div class="hint" id="edMsg"></div>
+  </div>`;
+  document.getElementById('edF').value = ikeaName(d);
+  const show = () => {
+    document.getElementById('edIcon').innerHTML = `<span class="ic-cur${isWater(icon) ? ' w' : ''}">${iconSvg(icon, 24)}</span><span>${ICONS[icon][0]}</span>
+      <svg class="chev" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M6 9l6 6 6-6"/></svg>`;
+    document.querySelectorAll('#ocSw .sw').forEach(x => x.classList.toggle('sel', x.dataset.c === oc));
+    const c = oc || (ikeaIsLight(d) ? ikeaCss(d.attributes || {}) : '');
+    document.getElementById('ocPrev').innerHTML = `<span class="dpow on${isWater(icon) ? ' water' : ''}${c ? ' oc' : ''}"${c ? ` style="--oc:${c}"` : ''}>${iconSvg(icon, 30)}</span>`;
+  };
+  show();
+  document.getElementById('edIcon').onclick = () => openIconPicker(icon, k => { icon = k; show(); });
+  document.getElementById('ocSw').onclick = e => { const b = e.target.closest('.sw'); if (!b) return; oc = b.dataset.c; show(); };
+  document.getElementById('evSave').onclick = () => {
+    const nm = document.getElementById('edF').value.replace(/[<>"\\]/g, '').trim().slice(0, 40), mins = +document.getElementById('edPulse').value || 0;
+    ikeaMetaSet(id, {icon, oc});
+    if (mins !== ikeaAutoMin(id)) ikeaAutoSet(id, mins);
+    if (nm && nm !== ikeaName(d)) ikeaSet(id, {customName: nm}, true);
+    closeEditView(); ikeaCardsUpdate();
+  };
+  const v = document.getElementById('editView');
+  v.hidden = false; v.scrollTop = 0; document.body.classList.add('noscroll');
+}
 const IKEA_WARN = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b>
   IKEA has no official API for the DIRIGERA hub. This app uses the same unofficial local API as community projects; a hub update can break it.</div>`;
 // cards on the main list, in groups and dragged like Hue cards
@@ -7302,17 +7492,20 @@ function ikeaDropSave(list){
 }
 function ikeaCard(id, grip){
   const d = ikeaDevs[id], A = d.attributes || {}, off = d.isReachable === false, on = !!A.isOn && !off, sid = esc(id), name = ikeaName(d);
-  const light = ikeaIsLight(d), icon = light ? 'bulb' : 'plug', oc = light ? ikeaCss(A) : '', dim = A.lightLevel != null && !off, pct = Math.max(1, +A.lightLevel || 1);
+  const light = ikeaIsLight(d), icon = ikeaIconOf(id), oc = ikeaOc(id), dim = A.lightLevel != null && !off, pct = Math.max(1, +A.lightLevel || 1), k = 'ikea:' + id, nx = nextLabel(k), au = ikeaAutoMin(id);
   return `<div class="dev ikea-dev${off ? ' gone' : ''}${dim ? ' dimmable' : ''}" data-ikea="${sid}">
     ${grip ? `<div class="grip" aria-label="Drag to move" onpointerdown="startDrag(event,this)" onclick="event.stopPropagation()">${GRIP_SVG}</div>` : ''}
-    <button class="ed" aria-label="Edit" onclick="event.stopPropagation();ikeaLightOpen('${sid}')">${PEN_SVG}</button>
-    <div class="dfn"><b>${esc(name)}</b><span class="kb">IKEA · test</span></div>
+    <button class="ed" aria-label="Edit" onclick="event.stopPropagation();ikeaEdit('${sid}')">${PEN_SVG}</button>
+    <div class="dfn"><b>${esc(name)}</b><span class="kb">IKEA · test</span>${linkChip(k)}</div>
     <div class="hint"><span class="dn">${esc(A.model || '')}${off ? ' · ' : ''}</span>${off ? '<span class="nt">not reachable</span>' : ''}</div>
     ${off ? '' : `<button class="dpow${on ? ' on' : ''}${oc ? ' oc' : ''}" role="switch" aria-checked="${on}"${oc ? ` style="--oc:${oc}"` : ''}
-      aria-label="Toggle ${esc(name)}" onclick="event.stopPropagation();ikeaToggle('${sid}')">${iconSvg(icon, 30)}</button>`}
+      aria-label="Toggle ${esc(name)}" onclick="event.stopPropagation();ikeaToggle('${sid}')">${iconSvg(icon, 30)}${au ? `<span class="pbadge" title="Auto-off after ${ikeaMin(au)}"><svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${HOURGLASS}"/></svg></span>` : ''}</button>`}
     ${dim ? `<div class="brow${on ? '' : ' off'}" onclick="event.stopPropagation()" onpointerdown="event.stopPropagation()">${SUN_SVG}
       <input type="range" min="1" max="100" value="${pct}" aria-label="Brightness"${on ? '' : ' disabled'} oninput="ikeaBri('${sid}', this)">
-      <button type="button" onclick="ikeaLightOpen('${sid}')" aria-label="Brightness ${pct}%, open light settings">${oc ? `<i style="background:${oc}"></i>` : ''}${pct}%${TUNE_SVG}</button></div>` : ''}
+      <button type="button" onclick="ikeaLightOpen('${sid}')" aria-label="Brightness ${pct}%, open light settings">${ikeaCss(A) ? `<i style="background:${ikeaCss(A)}"></i>` : ''}${pct}%${TUNE_SVG}</button></div>` : ''}
+    <button class="sch" onclick="event.stopPropagation();openSchedView('${k}')" aria-label="Schedules for ${esc(name)}">${HUE_CLOCK}<span>${esc(nx) || 'Schedules'}</span></button>
+    ${au ? (ikeaLeft(id) != null ? `<div class="pls" role="button" tabindex="0" onclick="event.stopPropagation();ikeaEdit('${sid}')"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${HOURGLASS}"/></svg>off in <span class="icd" data-ikea="${sid}">${mmss(ikeaLeft(id))}</span></div>`
+      : `<div class="pls pset" role="button" tabindex="0" onclick="event.stopPropagation();ikeaEdit('${sid}')"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${HOURGLASS}"/></svg>auto-off ${ikeaMin(au)}</div>`) : ''}
   </div>`;
 }
 // light screen (reuses the .lt light screen of Tasmota/Shelly/Hue) + name on the hub
@@ -7341,7 +7534,7 @@ function ikeaLtBig(){
   const big = document.getElementById('ltBig'), id = ikeaLtId, d = ikeaDevs && ikeaDevs[id]; if (!big || !d) return;
   const A = d.attributes || {}, on = !!A.isOn && d.isReachable !== false, oc = ikeaIsLight(d) ? ikeaCss(A) : '';
   big.innerHTML = `<span class="dpow${on ? ' on' : ''}${oc ? ' oc' : ''}" role="switch" aria-checked="${on}" style="cursor:pointer${oc ? ';--oc:' + oc : ''}"
-      onclick="ikeaToggle('${esc(id)}');ikeaLtBig()">${iconSvg(ikeaIsLight(d) ? 'bulb' : 'plug', 30)}</span>
+      onclick="ikeaToggle('${esc(id)}');ikeaLtBig()">${iconSvg(ikeaIconOf(id), 30)}</span>
     <div><b id="ltPct">${A.lightLevel != null ? Math.max(1, +A.lightLevel) + '%' : on ? 'On' : 'Off'}</b><small>${on ? 'On' : 'Off · tap the lamp to switch on'}</small></div>`;
   if (A.colorMode === 'color' && A.colorHue != null) lightCur(Math.round(+A.colorHue), Math.round((A.colorSaturation == null ? 1 : +A.colorSaturation) * 100));
   else if (document.getElementById('ltCur')) lightCur(0, 0);
@@ -7988,7 +8181,7 @@ function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&l
 function pickDev(ip, fn, noScroll){
   clearReachMsg();   // melding hoorde bij het vorige apparaat
   ipEl.value = ip;
-  if (!hueKey(ip)) try { localStorage.setItem('tas_ip', ip); localStorage.setItem('tas_name', fn); } catch(e){}
+  if (!hueKey(ip) && !ikeaKey(ip)) try { localStorage.setItem('tas_ip', ip); localStorage.setItem('tas_name', fn); } catch(e){}
   setTitle(fn);
   renderDevs();
   const p = refresh().then(syncTime);
@@ -8000,6 +8193,7 @@ function pickDev(ip, fn, noScroll){
 let schedPrev = null;
 function openSchedView(ip){
   const hl = hueKey(ip), d = hl ? (hueLights && hueLights[hl] ? {ip, friendly: hueLights[hl].name || 'Lamp ' + hl} : null)
+    : ikeaKey(ip) ? ikeaDevList().find(x => x.ip === ip) || null
     : loadDevs().find(x => x.ip === ip) || (ip === ipEl.value.trim() ? {ip, friendly: document.querySelector('h1').textContent} : null);
   if (!d) return;
   const name = d.friendly || d.name || ip, cur = ipEl.value.trim();
@@ -8033,11 +8227,11 @@ function fillCopyFrom(ip){
   document.getElementById('copyPick').disabled = !n;
 }
 // Hue lamps (other than the one being edited) as sources for "Copy schedules from"
-function hueCopyDevs(){ return HUE.key && hueLights ? hueOrdered().map(id => ({ip: 'hue:' + id, friendly: hueLights[id].name || 'Lamp ' + id, hue: 1})).filter(d => d.ip !== copyIp) : []; }
+function hueCopyDevs(){ return (HUE.key && hueLights ? hueOrdered().map(id => ({ip: 'hue:' + id, friendly: hueLights[id].name || 'Lamp ' + id, hue: 1})) : []).concat(ikeaDevList()).filter(d => d.ip !== copyIp); }
 function openPicker(){
   const groups = loadGroups(), hd = hueCopyDevs(), devs = loadDevs().filter(d => d.ip !== copyIp).concat(hd), cur = document.getElementById('copyFrom').value;
   const item = d => `<button type="button" class="pick-item${d.ip === cur ? ' sel' : ''}" data-ip="${esc(d.ip)}">
-      <span class="pi-name">${esc(d.friendly || d.name || d.ip)}</span><span class="pi-ip">${d.hue ? 'Philips Hue' : d.ip}</span></button>`;
+      <span class="pi-name">${esc(d.friendly || d.name || d.ip)}</span><span class="pi-ip">${d.hue ? 'Philips Hue' : d.ikea ? 'IKEA' : d.ip}</span></button>`;
   let html = '';
   groups.forEach(g => { const m = devs.filter(d => d.group === g.id);
     if (m.length) html += `<div class="pick-grp"${g.color ? ` style="color:${g.color}"` : ''}>${esc(g.name)}</div>${m.map(item).join('')}`; });
@@ -8087,8 +8281,8 @@ function showSchedFor(){
   const name = document.querySelector('h1').textContent;
   const ip = ipEl.value.trim();
   // IP is een link naar de Timers-pagina van Tasmota (http://ip/tm); bij een Shelly naar zijn eigen webpagina
-  const hl = hueKey(ip);
-  el.innerHTML = hl ? `Schedules for <b>${esc(name)}</b><span class="ip">Philips Hue · Bridge ${esc(HUE.ip || '')}</span>` : `Schedules for <b>${esc(name)}</b><a class="ip iplink" href="http://${esc(hostOf(ip))}/${shellyOf(ip) ? '' : 'tm'}" target="_blank" rel="noopener"
+  const hl = hueKey(ip) || ikeaKey(ip);
+  el.innerHTML = hl ? `Schedules for <b>${esc(name)}</b><span class="ip">${ikeaKey(ip) ? 'IKEA · hub ' + esc(IKEA.ip || '') : 'Philips Hue · Bridge ' + esc(HUE.ip || '')}</span>` : `Schedules for <b>${esc(name)}</b><a class="ip iplink" href="http://${esc(hostOf(ip))}/${shellyOf(ip) ? '' : 'tm'}" target="_blank" rel="noopener"
     onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">${esc(hostOf(ip))}${relayOf(ip) > 1 ? ' · relay ' + relayOf(ip) : ''}</a>`;
   const btn = document.getElementById('saveSchedBtn');
   if (btn) btn.innerHTML = `Save schedules to <span class="nm">${esc(name)}</span>`;
@@ -8096,7 +8290,8 @@ function showSchedFor(){
   if (APP && ip && !hl) fetchPulse(ip).then(() => showPulseNote(ip));
   setupRelaySelects(ip);
   const note = document.getElementById('schedRelayNote');
-  if (hl && note){ note.hidden = false; note.textContent = 'Stored on the Philips Hue Bridge: they also run with the phone off. Sunrise and sunset use the Bridge\'s daylight sensor (location from this phone).'; }
+  if (hl && note){ note.hidden = false; note.textContent = ikeaKey(ip) ? 'Stored on the IKEA hub as scenes ("SC t1 …"): they also run with the phone off. Sunrise and sunset use the hub\'s location.'
+    : 'Stored on the Philips Hue Bridge: they also run with the phone off. Sunrise and sunset use the Bridge\'s daylight sensor (location from this phone).'; }
 }
 // Apparaat met meer relais: per schema kiezen welk relais het schakelt (de 16 timers zijn gedeeld)
 function setupRelaySelects(key){
@@ -8358,7 +8553,8 @@ async function doSaveTimers(){
     msg('Schedules saved to ' + document.querySelector('h1').textContent + '.', 'ok');
     // alle relais van dit apparaat opnieuw lezen: een schema kan van relais gewisseld zijn
     const hk = ipEl.value.trim();
-    if (APP && hueKey(hk)){ fetchSched(hk).then(() => hueCardsUpdate(true)); syncTime();
+    if (APP && ikeaKey(hk)){ fetchSched(hk).then(() => ikeaCardsUpdate()); syncTime(); }
+    else if (APP && hueKey(hk)){ fetchSched(hk).then(() => hueCardsUpdate(true)); syncTime();
       const sun = SCHEDS.some(n => document.getElementById('en' + n).checked && (+document.getElementById('on' + n + '_m').value || +document.getElementById('off' + n + '_m').value));
       if (sun && HUE.lat == null) msg('Saved. ⚠ Sunrise/sunset needs a location: allow Location for this app, then tap Save again.', 'err'); }
     else if (APP){ const h = hostOf(hk);
