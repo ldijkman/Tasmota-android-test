@@ -5,6 +5,7 @@ APK='https://github.com/ldijkman/Tasmota-android-test/releases/latest/download/P
 OPEN='intent://open#Intent;scheme=tasmotascan;package=nl.dijkman.plafondled;S.browser_fallback_url=https%3A%2F%2Fgithub.com%2Fldijkman%2FTasmota-android-test%2Freleases%2Flatest%2Fdownload%2FPlafondLED.apk;end'
 FB='<img src="img/facebook.png" alt="" width="18" height="18" style="vertical-align:-4px;margin-right:6px;border-radius:50%">'
 YT='<img src="img/youtube.png" alt="" width="18" height="18" style="vertical-align:-4px;margin-right:6px">'
+IK='<img src="/Tasmota-android-test/img/ikea-home.png" alt="" width="16" height="20" style="vertical-align:-4px;margin-right:4px;border-radius:3px">'
 TG='<img src="img/telegram-group.png" alt="" width="18" height="18" style="vertical-align:-4px;margin-right:6px">'
 D=lambda i: f"js:document.getElementById('{i}').showModal()"
 M=[
@@ -17,7 +18,7 @@ M=[
  ('🌡️','Thermostat',[('🌡️ 30 euro thermostat','#thermostat-kit'),('🔥 Shelly thermostat (script in the Shelly)','/Tasmota-android-test/nerd.html#brainstorm'),('🛡️ How the heating stays safe','/Tasmota-android-test/nerd.html#frost-guard'),('🌡️ Tasmota thermostat (testing)','/Tasmota-android-test/nerd.html#tasmota-thermostat'),('📷 Thermostat screenshots','/Tasmota-android-test/nerd.html#thermo-shots'),
    ('📈 Temperature chart',[('📈 Live chart','/Tasmota-android-test/nerd.html#temp-history'),('🖥️ Chart setup on a PC','/Tasmota-android-test/chart-setup.html')])]),
  ('🎮','Demo',[('▶️ Live demo','demo/'),('🔥 Live thermostat demo','demo/#thermostat'),('📈 Live chart demo','demo/#history')]),
-  ('🤓','Nerd',[('🤓 The nerd page','/Tasmota-android-test/nerd.html'),('💡 Philips Hue (test)','/Tasmota-android-test/nerd.html#philips-hue'),('🪑 IKEA KAJPLATS (ordered)','/Tasmota-android-test/nerd.html#ikea'),('🧩 OpenBeken (Action LSC)','/Tasmota-android-test/nerd.html#openbeken'),('🔀 House server traffic flow','/Tasmota-android-test/nerd.html#house-server-flow'),('📡 MQTT idea','/Tasmota-android-test/nerd.html#mqtt-idea'),('💡🤯 Brainstorm','#brainstorm'),
+  ('🤓','Nerd',[('🤓 The nerd page','/Tasmota-android-test/nerd.html'),('💡 Philips Hue (test)','/Tasmota-android-test/nerd.html#philips-hue'),(IK+'IKEA KAJPLATS (in the app, test)','/Tasmota-android-test/nerd.html#ikea'),('🧩 OpenBeken (Action LSC)','/Tasmota-android-test/nerd.html#openbeken'),('🔀 House server traffic flow','/Tasmota-android-test/nerd.html#house-server-flow'),('📡 MQTT idea','/Tasmota-android-test/nerd.html#mqtt-idea'),('💡🤯 Brainstorm','#brainstorm'),
    ('📷 Screenshots',[('Tasmota','#shots'),('Shelly','#shelly-shots'),('Thermostat','/Tasmota-android-test/nerd.html#thermo-shots')])]),
  ('📚','More',[('✨ Features','#features'),('🎬 Videos','#videos'),('❓ Questions','#faq'),('💬 Comments','#cmt'),
    ('🐙 GitHub',[('Discussions','https://github.com/ldijkman/Tasmota-android-test/discussions'),('Issues','https://github.com/ldijkman/Tasmota-android-test/issues'),('Source code','https://github.com/ldijkman/Tasmota-android-test/tree/main/plafond-led-app')]),
