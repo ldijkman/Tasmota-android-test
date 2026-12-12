@@ -101,6 +101,17 @@ DONE (app, not yet released): no fallback to all rows; chips "Rows in the Sheet 
 - 💡 Philips Hue (wish, 7 Dec 2026): find the Hue Bridge on the network, press its button once for a key, then list lamps (`/api/<key>/lights`: count, names, models, on/off, brightness, colour, reachable), sensors and rooms; switch, dim and colour locally, no cloud.
 
 - 💡 IKEA (future wish, 8 Dec 2026): DIRIGERA hub (Zigbee TRÅDFRI + new Matter-over-Thread KAJPLATS bulbs since Nov 2025). No official API: unofficial local https API on port 8443 with a pairing button (community libs, e.g. dirigera python, DirigeraClient Java), or via Matter. Lubèrth ordered DIRIGERA + KAJPLATS bulbs + a wall socket (10 Dec 2026): build it now, like Hue.
+  - **Projects to copy from (12 Dec 2026, all unofficial, reverse-engineered; firmware updates may break them):**
+    - Python [Leggin/dirigera](https://github.com/Leggin/dirigera) (`pip install dirigera`): the easiest code to read, most others build on it.
+    - TypeScript [lpgera/dirigera](https://github.com/lpgera/dirigera) (`npx dirigera authenticate` gets a token).
+    - Java dvdgeisler/DirigeraClient (dump tool in its releases), Rust crate `dirigera` (token tool).
+    - Home Assistant nrbrt/dirigera_platform (HACS; fork of the abandoned sanjoyg one), Homey favoretti/net.favoretti.ikea.dirigera, Node-RED node-red-contrib-dirigera.
+    - Docs: [wjtje/DIRIGERA](https://github.com/wjtje/DIRIGERA) (hub info, how to get a token).
+  - **API notes:**
+    - Base `https://<hub-ip>:8443/v1/`, self-signed cert: pin it at pairing, trust only that hub.
+    - Pairing: OAuth with PKCE (`/v1/oauth/authorize` with a code_challenge, press the button under the hub, then `/v1/oauth/token`) → Bearer token. Like the Hue link button.
+    - `GET /v1/devices` = all bulbs/plugs. `PATCH /v1/devices/<id>` with `[{"attributes":{"isOn":true}}]` (also lightLevel, colour). Websocket `wss://<hub-ip>:8443/v1` pushes changes.
+    - Matter doesn't help: the app can't speak Matter, use the hub API. Start IKEA in a new chat.
 
 - 📱 iPhone drag fix: DONE in 27.80 (8 Dec 2026), tested OK on Apple.
 
