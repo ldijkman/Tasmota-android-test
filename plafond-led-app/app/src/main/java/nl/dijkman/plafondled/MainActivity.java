@@ -1153,6 +1153,19 @@ public class MainActivity extends Activity {
         }
 
         /**
+         * Tasmota.routerCheck(id) (☰ › Experimental, 28.15): asks the router over UPnP which doors it opened from the internet.
+         * {upnp:false} when no router answers; else {router, model, ext, maps:[{ext, proto, ip, port, desc, on}]}.
+         * Only talks to a router on a home network address; sends nothing else.
+         */
+        @JavascriptInterface
+        public void routerCheck(final String id) {
+            new Thread(() -> {
+                try { callback(id, true, router().toString()); }
+                catch (Exception e) { callback(id, false, e.toString()); }
+            }).start();
+        }
+
+        /**
          * Tasmota.netScan(range, id): every device that answers in a range (☰ › Network scan), with what it is and its names.
          * {subnet, ms, devices:[{ip, web, kind: tasmota|shelly|hue|web|other, name, model, title, server, https, mac, protected,
          *  dns, mdns, upnp, maker, umodel}]}. Only home network ranges; never sends a password.
@@ -1584,6 +1597,95 @@ public class MainActivity extends Activity {
                 }
             }
         } catch (Exception ignored) { }
+    }
+
+    /** UPnP router (Internet Gateway Device): find it, then list its port mappings */
+    private static JSONObject router() throws Exception {
+        JSONObject res = new JSONObject().put("upnp", false);
+        String loc = null;
+        try (java.net.DatagramSocket s = new java.net.DatagramSocket()) {
+            s.setSoTimeout(500);
+            InetAddress g = InetAddress.getByName("239.255.255.250");
+            for (String st : new String[]{"urn:schemas-upnp-org:device:InternetGatewayDevice:1", "urn:schemas-upnp-org:device:InternetGatewayDevice:2",
+                    "urn:schemas-upnp-org:service:WANIPConnection:1", "urn:schemas-upnp-org:service:WANPPPConnection:1"}) {
+                byte[] q = ("M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nMX: 2\r\nST: " + st + "\r\n\r\n").getBytes(StandardCharsets.US_ASCII);
+                s.send(new java.net.DatagramPacket(q, q.length, g, 1900));
+            }
+            long end = System.currentTimeMillis() + 3000;
+            byte[] buf = new byte[2048];
+            java.util.regex.Pattern lp = java.util.regex.Pattern.compile("(?im)^location:\\s*(http://\\S+)");
+            while (loc == null && System.currentTimeMillis() < end) {
+                java.net.DatagramPacket p = new java.net.DatagramPacket(buf, buf.length);
+                try { s.receive(p); } catch (java.net.SocketTimeoutException e) { continue; }
+                String ip = p.getAddress().getHostAddress();
+                if (!homeRange(ip.substring(0, ip.lastIndexOf('.') + 1))) continue;
+                java.util.regex.Matcher m = lp.matcher(new String(p.getData(), 0, p.getLength(), StandardCharsets.UTF_8));
+                if (m.find()) { try { if (ip.equals(new URL(m.group(1)).getHost())) loc = m.group(1); } catch (Exception ignored) { } }
+            }
+        }
+        if (loc == null) return res;
+        URL base = new URL(loc);
+        res.put("upnp", true).put("router", base.getHost());
+        String[] d = peek(loc);
+        if (d == null || !"200".equals(d[0])) return res.put("err", "no description");
+        String x = d[1];
+        String fn = xmlTag(x, "friendlyName"), md = xmlTag(x, "modelName"), mk = xmlTag(x, "manufacturer");
+        if (fn != null) res.put("name", fn);
+        res.put("model", ((mk != null ? mk + " " : "") + (md != null ? md : "")).trim());
+        // the WANIPConnection or WANPPPConnection service and its control address
+        String type = null, ctl = null;
+        java.util.regex.Matcher sm = java.util.regex.Pattern.compile("(?is)<service>(.*?)</service>").matcher(x);
+        while (sm.find()) {
+            String b = sm.group(1), t = xmlTag(b, "serviceType");
+            if (t != null && (t.contains("WANIPConnection") || t.contains("WANPPPConnection"))) {
+                type = t; ctl = xmlTag(b, "controlURL");
+                if (t.contains("WANIPConnection")) break;
+            }
+        }
+        if (ctl == null) return res.put("err", "no WAN service");
+        URL cu = new URL(base, ctl);
+        if (!cu.getHost().equals(base.getHost())) return res.put("err", "other host");
+        String ext = soapTag(soap(cu, type, "GetExternalIPAddress", ""), "NewExternalIPAddress");
+        if (ext != null) res.put("ext", ext);
+        JSONArray maps = new JSONArray();
+        for (int i = 0; i < 100; i++) {
+            String r = soap(cu, type, "GetGenericPortMappingEntry", "<NewPortMappingIndex>" + i + "</NewPortMappingIndex>");
+            String ep = soapTag(r, "NewExternalPort");
+            if (r == null || ep == null) break;
+            maps.put(new JSONObject().put("ext", ep).put("proto", soapTag(r, "NewProtocol"))
+                    .put("ip", soapTag(r, "NewInternalClient")).put("port", soapTag(r, "NewInternalPort"))
+                    .put("desc", soapTag(r, "NewPortMappingDescription")).put("on", !"0".equals(soapTag(r, "NewEnabled"))));
+        }
+        return res.put("maps", maps).put("service", type);
+    }
+
+    private static String soapTag(String x, String tag) {
+        if (x == null) return null;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("<(?:\\w+:)?" + tag + "[^>]*>\\s*([^<]{0,200}?)\\s*</", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(x);
+        return m.find() ? unent(m.group(1)) : null;
+    }
+
+    /** One UPnP SOAP call; null on an error answer (for example "no more entries") */
+    private static String soap(URL u, String type, String action, String args) {
+        HttpURLConnection c = null;
+        try {
+            byte[] body = ("<?xml version=\"1.0\"?><s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\" s:encodingStyle=\"http://schemas.xmlsoap.org/soap/encoding/\">"
+                    + "<s:Body><u:" + action + " xmlns:u=\"" + type + "\">" + args + "</u:" + action + "></s:Body></s:Envelope>").getBytes(StandardCharsets.UTF_8);
+            c = (HttpURLConnection) u.openConnection();
+            c.setConnectTimeout(2000); c.setReadTimeout(3000);
+            c.setRequestMethod("POST"); c.setDoOutput(true);
+            c.setRequestProperty("Content-Type", "text/xml; charset=\"utf-8\"");
+            c.setRequestProperty("SOAPAction", "\"" + type + "#" + action + "\"");
+            c.getOutputStream().write(body);
+            if (c.getResponseCode() != 200) return null;
+            InputStream in = c.getInputStream();
+            ByteArrayOutputStream o = new ByteArrayOutputStream();
+            byte[] buf = new byte[4096]; int n;
+            while (o.size() < 65536 && (n = in.read(buf)) > 0) o.write(buf, 0, n);
+            in.close();
+            return o.toString("UTF-8");
+        } catch (Exception e) { return null; }
+        finally { if (c != null) c.disconnect(); }
     }
 
     /** friendlyName, manufacturer and model from a UPnP description (only from the device's own address) */

@@ -1230,6 +1230,9 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   <button role="menuitem" id="mNet" onclick="openSheet('net')" hidden>
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5M8 11h6M11 8v6"/></g></svg>
     Network scan <span style="opacity:.6;font-weight:400;font-size:.8em">all devices</span></button>
+  <button role="menuitem" id="mExp" onclick="openSheet('exp')">
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 15h9"/></svg>
+    Experimental <span style="color:#c58cff;font-weight:400;font-size:.72em;margin-left:4px">try at your own risk</span></button>
   <button role="menuitem" id="mHouse" onclick="openSheet('house')" hidden>
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg>
     House server on this phone</button>
@@ -7152,6 +7155,46 @@ async function cfGet(i){
     gotSetup(JSON.stringify(r));
   } catch(e){ if (M) M.textContent = 'Wrong code, or sharing has stopped.'; }
 }
+/* ---------- 28.15: ☰ › Experimental. First item: Router check (UPnP: which doors does the router open from the internet?) ---------- */
+function expHtml(){
+  return `<p class="hint">New things to try. They may change or go away. Tell me on Telegram if they work for you.</p>
+    <div class="adn-chk"><p class="adn-chk-h">🔒 Router check</p>
+      <p>Asks your router which doors it opened from the internet to a device in your house (port forwarding over UPnP). An open door to a Tasmota, Shelly, Hue Bridge or house server lets anyone on the internet switch it.</p>
+      <div id="expOut"></div>
+      <button type="button" class="b-on adn-b" onclick="expRouter()">Check my router</button></div>`;
+}
+function expWho(ip){
+  const d = loadDevs().find(x => hostOf(x.ip) === ip);
+  if (d) return {name: d.friendly || d.name || ip, dev: true};
+  if (HUE.ip === ip) return {name: 'Philips Hue Bridge', dev: true};
+  try { if (JSON.parse(Tasmota.wifiInfo()).ip === ip) return {name: 'this phone', dev: true}; } catch(e){}
+  return {name: '', dev: false};
+}
+function expMask(ip){ const p = String(ip || '').split('.'); return p.length === 4 ? `${p[0]}.•••.•••.${p[3]}` : esc(ip); }
+async function expRouter(){
+  const O = document.getElementById('expOut'); if (!O) return;
+  if (!(APP && window.Tasmota.routerCheck)){ O.innerHTML = '<p class="adn-err">The router check works in the Android app.</p>'; return; }
+  O.innerHTML = '<p class="hint">Asking the router (about 5 seconds)…</p>';
+  let r;
+  try { r = await appCall('routerCheck', [], 60000); }
+  catch(e){ O.innerHTML = `<p class="adn-err">Router check failed: ${esc(String(e.message))}</p>`; return; }
+  const O2 = document.getElementById('expOut'); if (!O2) return;
+  const hand = '<p class="hint">Doors you made by hand in the router\'s own page are not always listed here. To be sure, look there under “Port forwarding”.</p>';
+  if (!r || !r.upnp){ O2.innerHTML = '<p style="color:#4cc38a;font-weight:700">✅ No router answered over UPnP.</p><p>Good: devices in your house cannot open doors by themselves.</p>' + hand; return; }
+  const head = `<p><b>${esc(r.name || 'Router')}</b>${r.model ? ' · ' + esc(r.model) : ''}<br><span class="hint">at ${esc(r.router)}${r.ext ? ` · internet address <span onclick="this.textContent='${esc(r.ext)}'" style="text-decoration:underline dotted;cursor:pointer">${expMask(r.ext)}</span> (tap to show)` : ''}</span></p>`;
+  if (r.err){ O2.innerHTML = head + `<p class="adn-err">The router answers but does not list its doors (${esc(r.err)}).</p>` + hand; return; }
+  const maps = r.maps || [];
+  if (!maps.length){ O2.innerHTML = head + '<p style="color:#4cc38a;font-weight:700">✅ No open doors over UPnP.</p><p class="hint">UPnP is on in the router: a device or app could still open one later. Run this check again now and then.</p>' + hand; return; }
+  const risky = p => [80, 443, 8080, 8800, 8801, 8443].includes(+p);
+  let bad = 0;
+  const rows = maps.map(m => {
+    const w = expWho(m.ip), danger = w.dev && risky(m.port); if (danger && m.on) bad++;
+    return `<li class="${!m.on ? 'wait' : danger ? 'bad' : 'warn'}"><i>${!m.on ? '' : danger ? '×' : '!'}</i><span>${esc(m.proto || '')} ${esc(m.ext)} → ${esc(m.ip)}:${esc(m.port)}${w.name ? ' <b>' + esc(w.name) + '</b>' : ''}<small>${esc(m.desc || 'no description')}${m.on ? '' : ' · switched off'}${danger ? ' · <b>anyone on the internet can open this device</b>' : ''}</small></span></li>`;
+  }).join('');
+  O2.innerHTML = head + `<p class="${bad ? 'adn-err' : ''}" style="font-weight:700">${bad ? `❌ ${bad} open door${bad > 1 ? 's' : ''} to your devices!` : `⚠️ ${maps.length} open door${maps.length > 1 ? 's' : ''} (not to your switches)`}</p>
+    <ul class="adn-steps">${rows}</ul>
+    <p class="hint">Close a door in the router's page (Port forwarding / UPnP), or turn UPnP off in the router. To reach your switches from outside, use Tailscale instead (see the website).</p>` + hand;
+}
 function openSheet(which){
   toggleMenu(false);
   const box = document.getElementById('sheetBox'), body = document.getElementById('sheetBody');
@@ -7180,6 +7223,9 @@ function openSheet(which){
     document.getElementById('sheetTitle').textContent = 'Hue Bridge data';
     body.innerHTML = '<div id="hueDataBox"></div>';
     hueDataLoad();
+  } else if (which === 'exp'){
+    document.getElementById('sheetTitle').textContent = 'Experimental';
+    body.innerHTML = expHtml();
   } else if (which === 'net'){
     document.getElementById('sheetTitle').textContent = 'Network scan';
     body.innerHTML = '<div id="netBox"></div>';
