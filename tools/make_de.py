@@ -555,6 +555,7 @@ T = [
     ('<b>28.17</b> 🕒 Today view: every hour under the bars has a number (0 6 12 18 24 big, 3 9 15 21 small, the rest tiny).', '<b>28.17</b> 🕒 Heute-Ansicht: jede Stunde unter den Balken hat eine Zahl (0 6 12 18 24 groß, 3 9 15 21 klein, der Rest winzig).'),
     ('<b>28.18</b> Scan network and the range button now sit right under the Wi-Fi / Tailscale cards, above “Coming up today”.', '<b>28.18</b> Netzwerk scannen und die Bereichstaste stehen jetzt direkt unter den WLAN- / Tailscale-Karten, über „Heute noch“.'),
     ('Shelly 1PM Gen3 and Gen4: both tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">', 'Shelly 1PM Gen3 und Gen4: beide getestet, per Bluetooth eingerichtet <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
+    ('rel="noopener">▶ Try it in the live demo</a>', 'rel="noopener">▶ Probier es in der Live-Demo</a>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

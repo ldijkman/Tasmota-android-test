@@ -260,6 +260,14 @@
       try { if (typeof closeSheet === 'function') closeSheet(true); } catch (e) {}
       setTimeout(() => openSchedView(SUBNET + '153'), 1200); }, 300);   // a moment more: the device list must be complete too
   });
+  if (/^#today$/i.test(location.hash || '')) window.addEventListener('load', () => {   // demo/#today: the Today view with all schedules
+    let n = 0; const t = setInterval(() => { n++;
+      const ready = typeof openToday === 'function' && typeof devSched === 'object' && Object.keys(devSched).length >= 3;
+      if (!ready && n < 40) return; clearInterval(t);
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      try { if (typeof closeSheet === 'function') closeSheet(true); } catch (e) {}
+      setTimeout(() => openToday(), 800); }, 300);
+  });
   if (/^#(thermostat|tiles|scenes|history)$/i.test(location.hash || '')) window.addEventListener('load', () => {
     const want = location.hash.slice(1).toLowerCase(); let n = 0;
     const t = setInterval(() => {

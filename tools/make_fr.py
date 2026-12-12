@@ -550,6 +550,7 @@ T = [
     ('<b>28.17</b> 🕒 Today view: every hour under the bars has a number (0 6 12 18 24 big, 3 9 15 21 small, the rest tiny).', '<b>28.17</b> 🕒 Vue Aujourd’hui : chaque heure sous les barres a un chiffre (0 6 12 18 24 en grand, 3 9 15 21 en petit, le reste minuscule).'),
     ('<b>28.18</b> Scan network and the range button now sit right under the Wi-Fi / Tailscale cards, above “Coming up today”.', '<b>28.18</b> Scanner le réseau et le bouton de plage sont maintenant juste sous les cartes Wi-Fi / Tailscale, au-dessus de « À venir aujourd’hui ».'),
     ('Shelly 1PM Gen3 and Gen4: both tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">', 'Shelly 1PM Gen3 et Gen4 : les deux testés, configurés en Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
+    ('rel="noopener">▶ Try it in the live demo</a>', 'rel="noopener">▶ Essayez-le dans la démo en direct</a>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

@@ -821,6 +821,7 @@ T = [
     ('<b>28.17</b> 🕒 Today view: every hour under the bars has a number (0 6 12 18 24 big, 3 9 15 21 small, the rest tiny).', '<b>28.17</b> 🕒 Екран «Сьогодні»: кожна година під смугами має число (0 6 12 18 24 великі, 3 9 15 21 малі, решта крихітні).'),
     ('<b>28.18</b> Scan network and the range button now sit right under the Wi-Fi / Tailscale cards, above “Coming up today”.', '<b>28.18</b> «Сканувати мережу» і кнопка діапазону тепер одразу під картками Wi-Fi / Tailscale, над «Сьогодні ще».'),
     ('Shelly 1PM Gen3 and Gen4: both tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">', 'Shelly 1PM Gen3 і Gen4: обидва перевірені, налаштовані через Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
+    ('rel="noopener">▶ Try it in the live demo</a>', 'rel="noopener">▶ Спробуйте в живому демо</a>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
