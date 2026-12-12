@@ -26,9 +26,10 @@ Free, no cloud, no account. https://ldijkman.github.io/Tasmota-android-test/
 import argparse, base64, concurrent.futures as cf, hashlib, hmac, ipaddress, json, os, platform, re, secrets, shutil, socket
 import html as htmllib, struct, urllib.parse, zlib
 import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowser
+import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.12'
+VERSION = '1.13'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -68,7 +69,7 @@ def load_app():
     # served over http://, the app would think it runs on the Termux mini-server: use the bridge instead
     html = html.replace("if (location.protocol === 'http:') return `/cm?", "if (!APP && location.protocol === 'http:') return `/cm?")
     boot = ('<script>window.__PC=%s</script><script src="/pc-bridge.js"></script>\n<script>'
-            % json.dumps({'token': TOKEN, 'version': 'PC ' + VERSION, 'date': APP_DATE or '?', 'lan': LAN, 'netscan': True}))
+            % json.dumps({'token': TOKEN, 'version': 'PC ' + VERSION, 'date': APP_DATE or '?', 'lan': LAN, 'netscan': True, 'ikea': True}))
     html = html.replace('<script>', boot, 1)
     html = html.replace('<title>', '<title>PC · ', 1)
     # installable web app: own icon, full screen (iPhone/iPad: Add to Home Screen; Chrome: Install app, needs https)
@@ -192,6 +193,18 @@ BRIDGE_JS = r"""
   };
   // ☰ › Network scan: only where the server can do it (the PC version, since 1.12; not the phone's house server yet)
   if (PC.netscan) window.Tasmota.netScan = (range, id) => api('/api/netscan', { range }, id);
+  // IKEA DIRIGERA hub (PC 1.13): https :8443, the hub's certificate pinned at pairing, the token stays in the Python program
+  if (PC.ikea) Object.assign(window.Tasmota, {
+    ikea(ip, method, path, body, id) { api('/api/ikea', { ip, method, path, body }, id); },
+    ikeaPairStart(ip, id) { api('/api/ikeapairstart', { ip }, id); },
+    ikeaPairFinish(ip, id) { api('/api/ikeapairfinish', { ip }, id); },
+    ikeaFind(prefix, id) { api('/api/ikeafind', { prefix }, id); },
+    ikeaForget(ip) { fetch('/api/ikeaforget', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ ip }) }).catch(() => {}); },
+    ikeaPaired(ip) {
+      try { const x = new XMLHttpRequest(); x.open('POST', '/api/ikeapaired', false); x.setRequestHeader('Content-Type', 'application/json'); x.setRequestHeader('X-PC-Token', T);
+        x.send(JSON.stringify({ ip })); return x.status === 200 && JSON.parse(x.responseText).body === 'yes'; } catch (e) { return false; }
+    }
+  });
 })();
 """
 
@@ -226,6 +239,114 @@ def auth_save():
         with open(AUTHF, 'w', encoding='utf-8') as f: json.dump(AUTH, f)
         if os.name != 'nt': os.chmod(AUTHF, 0o600)
     except Exception: pass
+
+
+
+# ---------- IKEA DIRIGERA hub (PC 1.13; same as Ikea.java in the Android app) ----------
+# Unofficial local API https://<hub>:8443/v1/…, self-signed certificate: its SHA-256 is remembered at pairing
+# (trust on first use) and after that only that certificate is trusted. Token + fingerprint in ~/.scan-control/ikea.json (0600).
+IKEAF = os.path.join(CACHE, 'ikea.json')
+IKEA = {}            # ip -> {'tok': token, 'pin': sha256 of the hub's certificate}
+_IKEA_PEND = {}      # ip -> (code, verifier) while waiting for the button under the hub
+_IKEA_ALPHA = '_-~.ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
+
+
+def ikea_load():
+    try:
+        with open(IKEAF, encoding='utf-8') as f: IKEA.update(json.load(f))
+    except Exception: pass
+
+
+def ikea_save():
+    try:
+        os.makedirs(CACHE, exist_ok=True)
+        with open(IKEAF, 'w', encoding='utf-8') as f: json.dump(IKEA, f)
+        if os.name != 'nt': os.chmod(IKEAF, 0o600)
+    except Exception: pass
+
+
+def ikea_ip_ok(ip):
+    try:
+        a = ipaddress.ip_address(ip)
+        return a.version == 4 and (a.is_private or a.is_loopback)
+    except Exception: return False
+
+
+def ikea_raw(ip, method, path, body=None, tok=None, form=False, pin=None):
+    """One request. pin=None: first contact (accept the certificate, return its fingerprint). Returns (status, text, fingerprint)."""
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT); ctx.check_hostname = False; ctx.verify_mode = ssl.CERT_NONE
+    c = httpclient.HTTPSConnection(ip, 8443, context=ctx, timeout=9)
+    try:
+        c.connect()
+        fp = hashlib.sha256(c.sock.getpeercert(True)).hexdigest()
+        if pin is not None and fp != pin: raise RuntimeError('this is not the hub you paired with (certificate changed)')
+        h = {'Accept': 'application/json', 'User-Agent': UA}
+        if tok: h['Authorization'] = 'Bearer ' + tok
+        data = None
+        if body is not None:
+            data = body.encode('utf-8'); h['Content-Type'] = 'application/x-www-form-urlencoded' if form else 'application/json'
+        c.request(method, path, body=data, headers=h)
+        r = c.getresponse()
+        return r.status, r.read().decode('utf-8', 'replace'), fp
+    finally:
+        c.close()
+
+
+def ikea_pair_start(ip):
+    if not ikea_ip_ok(ip): return {'ok': False, 'body': 'not a home network address'}
+    try:
+        ver = ''.join(_IKEA_ALPHA[b % len(_IKEA_ALPHA)] for b in os.urandom(128))
+        ch = base64.urlsafe_b64encode(hashlib.sha256(ver.encode('ascii')).digest()).rstrip(b'=').decode('ascii')
+        st, txt, fp = ikea_raw(ip, 'GET', '/v1/oauth/authorize?audience=homesmart.local&response_type=code&code_challenge=%s&code_challenge_method=S256' % ch)
+        if st >= 300: return {'ok': False, 'body': 'HTTP %d %s' % (st, txt[:200])}
+        _IKEA_PEND[ip] = (json.loads(txt)['code'], ver)
+        IKEA[ip] = {'pin': fp, 'tok': ''}; ikea_save()
+        return {'ok': True, 'body': '{"ok":true}'}
+    except Exception as e:
+        return {'ok': False, 'body': str(e)}
+
+
+def ikea_pair_finish(ip):
+    p = _IKEA_PEND.get(ip)
+    if not p or ip not in IKEA: return {'ok': False, 'body': 'start pairing first'}
+    try:
+        form = urllib.parse.urlencode({'code': p[0], 'name': 'Scan & Control PC ' + socket.gethostname()[:20], 'grant_type': 'authorization_code', 'code_verifier': p[1]})
+        st, txt, _ = ikea_raw(ip, 'POST', '/v1/oauth/token', form, form=True, pin=IKEA[ip]['pin'])
+        tok = json.loads(txt).get('access_token', '') if st < 300 else ''
+        if tok:
+            IKEA[ip]['tok'] = tok; ikea_save(); _IKEA_PEND.pop(ip, None)
+        return {'ok': True, 'body': json.dumps({'paired': bool(tok)})}
+    except Exception as e:
+        return {'ok': False, 'body': str(e)}
+
+
+def ikea_request(ip, method, path, body):
+    m = str(method or 'GET').upper()
+    if not ikea_ip_ok(ip): return {'ok': False, 'body': 'not a home network address'}
+    if not path.startswith('/v1/') or any(c in path for c in '\r\n '): return {'ok': False, 'body': 'bad path'}
+    if m not in ('GET', 'PATCH', 'POST', 'PUT', 'DELETE'): return {'ok': False, 'body': 'bad method'}
+    h = IKEA.get(ip) or {}
+    if not h.get('tok') or not h.get('pin'): return {'ok': False, 'body': 'HTTP 401 not paired'}
+    try:
+        st, txt, _ = ikea_raw(ip, m, path, body or None, tok=h['tok'], pin=h['pin'])
+        return {'ok': st < 400, 'body': (txt or '{}') if st < 400 else 'HTTP %d %s' % (st, txt[:300])}
+    except Exception as e:
+        return {'ok': False, 'body': str(e)}
+
+
+def ikea_find(prefix):
+    """Addresses in prefix (e.g. '192.168.1.') with port 8443 open and a TLS answer: {hubs:[{ip, cn}]}"""
+    if not re.fullmatch(r'\d{1,3}\.\d{1,3}\.\d{1,3}\.', prefix or '') or not ikea_ip_ok(prefix + '1'): return {'ok': False, 'body': 'bad range'}
+    def probe(i):
+        ip = prefix + str(i)
+        try:
+            with socket.create_connection((ip, 8443), timeout=0.7): pass
+            ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT); ctx.check_hostname = False; ctx.verify_mode = ssl.CERT_NONE
+            with socket.create_connection((ip, 8443), timeout=2.5) as raw, ctx.wrap_socket(raw) as t: t.getpeercert(True)
+            return {'ip': ip, 'cn': ''}
+        except Exception: return None
+    with cf.ThreadPoolExecutor(64) as ex: hubs = [h for h in ex.map(probe, range(1, 255)) if h]
+    return {'ok': True, 'body': json.dumps({'hubs': hubs})}
 
 
 def auth_header(challenge, method, url, pw, user='admin', ncnum=1):
@@ -1089,6 +1210,14 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == '/api/post': r = do_get(str(q.get('url', '')), str(q.get('body') or '{}'))
         elif self.path == '/api/scan': r = do_scan(q.get('range', ''), q.get('hints', ''))
         elif self.path == '/api/netscan': r = do_netscan(str(q.get('range', '')))
+        elif self.path == '/api/ikea': r = ikea_request(str(q.get('ip', '')), q.get('method'), str(q.get('path', '')), q.get('body') or None)
+        elif self.path == '/api/ikeapairstart': r = ikea_pair_start(str(q.get('ip', '')))
+        elif self.path == '/api/ikeapairfinish': r = ikea_pair_finish(str(q.get('ip', '')))
+        elif self.path == '/api/ikeafind': r = ikea_find(str(q.get('prefix', '')))
+        elif self.path == '/api/ikeapaired':
+            h = IKEA.get(str(q.get('ip', ''))) or {}; r = {'ok': True, 'body': 'yes' if h.get('tok') and h.get('pin') else 'no'}
+        elif self.path == '/api/ikeaforget':
+            IKEA.pop(str(q.get('ip', '')), None); _IKEA_PEND.pop(str(q.get('ip', '')), None); ikea_save(); r = {'ok': True, 'body': ''}
         elif self.path == '/api/auth':
             AUTH.clear(); AUTH.update({str(k): str(v) for k, v in q.items() if v}); auth_save()
             r = {'ok': True, 'body': ''}
@@ -1131,6 +1260,7 @@ def main():
     ap.add_argument('--lan', action='store_true', help='house server: every phone, tablet or PC at home can open the app (with a PIN)')
     ap.add_argument('--pin', metavar='PIN', help='with --lan: set a new PIN (4 to 8 digits)')
     a = ap.parse_args()
+    ikea_load()   # IKEA hub pairing (token + certificate fingerprint)
     auth_load()   # device passwords from last time (Shelly login), so the page needs no reload after a restart
     global LOCAL, LAN
     LOCAL = a.local or ''
