@@ -745,7 +745,9 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   /* per onderdeel verbergen (keuze in "Show on cards"); h-* klassen op de lijst */
   .h-mac .dev .macl{display:none}
   .h-dn .dev .dn, .h-ip .dev .ip:not(.macl), .h-time .dev .dtime, .h-meta .dev .meta:not(.dtime):not(.rst):not(.fw):not(.warn):not(.radio), .h-rst .dev .rst, .h-fw .dev .fw, .h-fw .dev .radio, .h-next .dev .sch, .h-kb .dev .kb{display:none}
-  .h-dn .dev .hint:not(:has(.nt)){display:none}
+  .h-dn .dev .hint:not(:has(.nt)):not(:has(.bat)){display:none}
+  .h-dn.h-bat .dev .hint:not(:has(.nt)){display:none}
+  .h-bat .dev .bat{display:none}
   .h-pulse .dev .pls:not(.pset), .h-pset .dev .pset{display:none}
   .dev .pls.pset{color:var(--muted);font-weight:500}
   .h-edit .dev .ed, .h-edit .dev .x, .h-gedit .grp-head .gbtn, .h-ggrip .grp-head .ggrip{display:none}
@@ -3990,11 +3992,12 @@ const SHOW_ITEMS = [['kb','Shelly label','Shelly Gen3'],['dn','Device name','Kam
   ['pset','Auto-off setting','⏳ auto-off 15 min'],
   ['energy','Energy','⚡ 42 W · 0.35 kWh today'],
   ['sensors','Sensors','🌡 21.4 °C · 55%'],
+  ['bat','Battery (IKEA sensors)','🔋 87 %'],
   ['time','Time and sunrise / sunset','16:43 · 07:26–17:18'],['meta','Wifi signal and uptime','70% · up 141 d'],['rst','Last restart reason','↻ last restart: power on · 12 boots'],['fw','Firmware version (Shelly: also AP, Bluetooth, MQTT)','Tasmota 14.3.0 · Shelly 2.2.0'],
   ['edit','Edit ✎ and remove × on switches',''],['gedit','Edit ✎ and delete 🗑 on groups',''],['ggrip','Drag ⋮⋮ on groups','']];
 function showOpts(){
   let o = {}; try { o = JSON.parse(localStorage.getItem('tas_show_off') || '{}'); } catch(e){}
-  SHOW_ITEMS.forEach(([k]) => { if (o[k] === undefined) o[k] = ['kb', 'next', 'energy', 'pulse', 'ggrip', 'sensors'].includes(k); });   // standaard: compacte lijst (groepen verslepen blijft zichtbaar)
+  SHOW_ITEMS.forEach(([k]) => { if (o[k] === undefined) o[k] = ['kb', 'next', 'energy', 'pulse', 'ggrip', 'sensors', 'bat'].includes(k); });   // standaard: compacte lijst (groepen verslepen blijft zichtbaar)
   return o;
 }
 function openShowOpts(){
@@ -7597,7 +7600,7 @@ function ikeaSensorCard(id, grip){
     ${grip ? `<div class="grip" aria-label="Drag to move" onpointerdown="startDrag(event,this)" onclick="event.stopPropagation()">${GRIP_SVG}</div>` : ''}
     <button class="ed" aria-label="Edit" onclick="event.stopPropagation();ikeaEdit('${sid}')">${PEN_SVG}</button>
     <div class="dfn"><b>${esc(name)}</b><span class="kb">IKEA</span></div>
-    <div class="hint"><span class="dn">${esc(A.model || '')}${C.bat != null ? ' · 🔋 ' + Math.round(C.bat) + ' %' : ''}${off ? ' · ' : ''}</span>${off ? '<span class="nt">not reachable</span>' : ''}</div>
+    <div class="hint"><span class="dn">${esc(A.model || '')}${C.bat != null || off ? ' · ' : ''}</span>${C.bat != null ? `<span class="bat"${C.bat < 20 ? ' style="color:var(--err);font-weight:700"' : ''}>🔋 ${Math.round(C.bat)} %${off ? ' · ' : ''}</span>` : ''}${off ? '<span class="nt">not reachable</span>' : ''}</div>
     ${off ? '' : `<div class="ikea-clim" style="font-size:1.35rem;margin:8px 0 2px;color:var(--ink)">${val || '<span class="hint">no reading yet</span>'}</div>`}
   </div>`;
 }
