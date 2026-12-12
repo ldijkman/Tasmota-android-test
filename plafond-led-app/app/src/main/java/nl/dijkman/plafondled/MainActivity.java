@@ -308,6 +308,13 @@ public class MainActivity extends Activity {
         web.post(() -> web.evaluateJavascript("window.__updStatus && window.__updStatus(" + status + ",'" + m + "')", null));
     }
 
+    /** Matter test: one progress line to the page */
+    void mtStep(String t) {
+        if (web == null) return;
+        final String b64 = Base64.encodeToString((t == null ? "" : t).getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
+        web.post(() -> web.evaluateJavascript("window.__mtStep && window.__mtStep('" + b64 + "')", null));
+    }
+
     /** Stuurt een resultaat terug naar JavaScript: window.__tasCb(id, ok, base64) */
     private void callback(String id, boolean ok, String body) {
         if (id != null && id.startsWith("hs:")) {   // an answer for the house server, not for this page
@@ -1222,6 +1229,29 @@ public class MainActivity extends Activity {
                 } catch (Throwable e) { callback(id, false, e.toString()); }
             });
         }
+
+        // ---- Matter test (Matter.java): this app as a Matter controller for KAJPLATS bulbs ----
+        /** Tasmota.matterInfo(): {arch, nodes:[{id, name}], busy} */
+        @JavascriptInterface
+        public String matterInfo() { return Matter.info(MainActivity.this).toString(); }
+
+        /** Tasmota.matterAdd(disc, shortDisc, pin, name, id): progress lines go to window.__mtStep(text) */
+        @JavascriptInterface
+        public void matterAdd(final int disc, final int shortDisc, final String pin, final String name, final String id) {
+            if (!bleAllowed()) { runOnUiThread(() -> requestPermissions(blePerms(), 7)); callback(id, false, "noperm"); return; }
+            Matter.add(MainActivity.this, disc, shortDisc, Long.parseLong(pin), name,
+                    (ok, t) -> mtStep(t), (ok, t) -> callback(id, ok, ok ? t : t));
+        }
+
+        /** Tasmota.matterCmd(node, cmd, id): on | off | toggle | level:N | ct:M | hs:H,S */
+        @JavascriptInterface
+        public void matterCmd(final String node, final String cmd, final String id) {
+            Matter.command(MainActivity.this, Long.parseLong(node), cmd, (ok, t) -> callback(id, ok, t));
+        }
+
+        /** Tasmota.matterForget(node): only removes it from this app's list (the bulb keeps its settings until reset) */
+        @JavascriptInterface
+        public void matterForget(String node) { Matter.forget(MainActivity.this, Long.parseLong(node)); }
 
         /** Tasmota.ikeaFind(prefix, id): {hubs:[{ip, cn}]} = addresses with port 8443 open (prefix like "192.168.1.") */
         @JavascriptInterface

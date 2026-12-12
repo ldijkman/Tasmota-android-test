@@ -7330,9 +7330,42 @@ function mtHtml(){
       ${row('Setup PIN', '••••' + String(P.pin).slice(-4))}${row('Connects by', rv)}</table>` : ''}
     ${T ? `<table class="hd-kv">${row('Hub Thread network', esc(T.name || '?'))}${row('State', esc(T.state || '?'))}${row('Channel', T.channel)}${row('PAN ID', esc(T.pan || ''))}
       ${row('Network key', T.hasKey ? '✓ present (kept in the app, never shown)' : '✗ not found')}</table>` : ''}
-    ${P && T && T.hasKey ? '<p style="color:#2fd02a;font-weight:700">✅ Step 1 OK: code and Thread network read. Step 2 (add the bulb) comes in the next test version.</p>' : ''}
+    ${P && T && T.hasKey ? (window.Tasmota.matterAdd ? `<p style="color:#2fd02a;font-weight:700">✅ Step 1 OK.</p>
+      <b>Step 2: add this bulb</b>
+      <p class="hint" style="margin:4px 0 8px">Switch the bulb on (a new or reset bulb waits 15 minutes; reset = 6 times off/on). Keep the phone within 2 metres. Adding takes up to 2 minutes. The bulb joins your hub's Thread network, but this app controls it, not the IKEA app.</p>
+      <div class="hs-pin"><label for="mtName">Name</label><input id="mtName" maxlength="30" value="KAJPLATS 1" style="letter-spacing:normal;text-align:left"></div>
+      <button type="button" class="b-on" style="margin-top:8px" onclick="mtAdd()" ${mtBusy ? 'disabled' : ''}>${mtBusy ? '⏳ Adding…' : '➕ Add this bulb'}</button>`
+      : '<p style="color:#2fd02a;font-weight:700">✅ Step 1 OK. Adding needs the test app version with Matter.</p>') : ''}
+    ${mtLog.length ? `<pre class="hd-raw" style="white-space:pre-wrap;max-height:180px;overflow:auto">${esc(mtLog.join('\n'))}</pre>` : ''}
+    ${mtNodesHtml()}
   </div>`;
 }
+let mtBusy = false, mtLog = [];
+window.__mtStep = b64 => { try { const t = new TextDecoder().decode(Uint8Array.from(atob(b64), c => c.charCodeAt(0))); mtLog.push(new Date().toTimeString().slice(0, 8) + ' ' + t); if (mtLog.length > 40) mtLog.shift(); ikeaRender(true); } catch(e){} };
+async function mtAdd(){
+  if (mtBusy || !mtLast) return;
+  const P = mtLast, name = ((document.getElementById('mtName') || {}).value || '').trim().slice(0, 30);
+  mtBusy = true; mtLog = []; mtMsg = ''; ikeaRender(true);
+  try { const n = await appCall('matterAdd', [P.disc == null ? -1 : P.disc, P.short, String(P.pin), name], 300000); mtMsg = '✅ Added: ' + esc((n && n.name) || name); }
+  catch(e){ const t = String(e.message || e); mtMsg = /noperm/.test(t) ? 'Allow "Nearby devices" (Bluetooth) and tap Add again.' : 'Not added: ' + esc(t.slice(0, 200)); }
+  mtBusy = false; ikeaRender(true);
+}
+function mtNodes(){ try { return (JSON.parse(window.Tasmota.matterInfo()).nodes) || []; } catch(e){ return []; } }
+function mtNodesHtml(){
+  if (!(window.Tasmota && window.Tasmota.matterInfo)) return '';
+  const L = mtNodes(); if (!L.length) return '';
+  return `<h4 style="margin:12px 0 4px">Matter bulbs in this app (test)</h4>` + L.map(n => `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0">
+    <b style="flex:1 1 100%">${esc(n.name || 'Matter lamp')} <span class="hint">node ${esc(String(n.id))}</span></b>
+    <button type="button" class="b-on" onclick="mtCmd('${n.id}','on')">On</button><button type="button" class="b-tog" onclick="mtCmd('${n.id}','off')">Off</button>
+    <button type="button" class="b-tog" onclick="mtCmd('${n.id}','level:40')">40%</button><button type="button" class="b-tog" onclick="mtCmd('${n.id}','level:254')">100%</button>
+    <button type="button" class="b-tog" onclick="mtCmd('${n.id}','hs:0,254')">Red</button><button type="button" class="b-tog" onclick="mtCmd('${n.id}','ct:370')">Warm</button>
+    <button type="button" class="b-tog" onclick="mtForget('${n.id}')">Forget</button></div>`).join('');
+}
+async function mtCmd(node, cmd){
+  try { await appCall('matterCmd', [String(node), cmd], 30000); showToast('✓ ' + esc(cmd), 1500); }
+  catch(e){ showToast('Matter: ' + esc(String(e.message || e).slice(0, 120)), 5000); }
+}
+function mtForget(node){ try { window.Tasmota.matterForget(String(node)); } catch(e){} ikeaRender(true); }
 async function mtThreadLoad(){ try { mtThread = await appCall('ikeaThread', [IKEA.ip], 12000); } catch(e){ mtThread = null; mtMsg = 'Could not read the hub\'s Thread network: ' + esc(String(e.message || e).slice(0, 100)); } }
 async function mtUse(txt){
   try { mtLast = mtDecode(txt); mtMsg = ''; } catch(e){ mtLast = null; mtMsg = esc(e.message); return ikeaRender(true); }

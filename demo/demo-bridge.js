@@ -468,7 +468,7 @@
   // IKEA DIRIGERA hub (28.21): https :8443 in the real app (Ikea.java); here a simulated hub at .60, starts paired
   const IKEAIP = SUBNET + '60';
   try { if (!localStorage.getItem('tas_demo_ikea')) { localStorage.setItem('tas_ikea', JSON.stringify({ip: IKEAIP})); localStorage.setItem('tas_demo_ikea', '1'); } } catch (e) {}
-  let ikeaTok = true, ikeaCode = 0;
+  let ikeaTok = true, ikeaCode = 0, mtNodesD = [];
   const ikA = (name, model, extra) => Object.assign({customName: name, model, manufacturer: 'IKEA of Sweden', firmwareVersion: '1.0.17', isOn: false}, extra);
   const ikeaD = [
     {id: 'ik-1', type: 'light', deviceType: 'light', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'isOn', 'lightLevel', 'colorTemperature', 'colorHue', 'colorSaturation']},
@@ -503,6 +503,14 @@
     ikeaForget() { ikeaTok = false; },
     ikeaThread(ip, id) { reply(id, true, JSON.stringify({state: 'threadConnected', configured: true, agent: 'yes', name: 'DIRIGERA-demo', channel: 15, pan: '0x1a2b', xpan: 'dead00beef00cafe', hasKey: true, dsLen: 106}), 600); },
     scanCode(id) { reply(id, true, JSON.stringify('MT:Y.K9042C00KA0648G00'), 1200); },   // demo: the Matter spec's example code
+    matterInfo() { return JSON.stringify({arch: 'demo', busy: false, nodes: mtNodesD}); },
+    matterAdd(disc, sh, pin, name, id) {   // demo: pretend steps, then a new node
+      const st = ['Starting the Matter controller…', 'Looking for the bulb over Bluetooth…', 'Found it. Connecting…', 'Secure session with the bulb…', 'Paired. Giving it the Thread network of the hub…', 'Step: ThreadNetworkSetup', 'Step: FindOperational', 'Step: SendComplete'];
+      st.forEach((t, i) => setTimeout(() => window.__mtStep && window.__mtStep(btoa(String.fromCharCode(...new TextEncoder().encode(t)))), 400 * (i + 1)));
+      setTimeout(() => { const n = {id: 4096 + mtNodesD.length, name: name || 'Matter lamp'}; mtNodesD.push(n); reply(id, true, JSON.stringify(n)); }, 400 * (st.length + 1));
+    },
+    matterCmd(node, cmd, id) { reply(id, true, '{"ok":true}', 300); },
+    matterForget(node) { mtNodesD = mtNodesD.filter(n => String(n.id) !== String(node)); },
     ikeaFind(prefix, id) { reply(id, true, JSON.stringify({hubs: [{ip: IKEAIP, cn: 'CN=gw2-demo-dirigera'}]}), 2500); },
     get(url, id) {
       let u; try { u = new URL(url, 'http://' + SUBNET + '114/'); } catch (e) { return reply(id, false, 'java.net.MalformedURLException'); }
