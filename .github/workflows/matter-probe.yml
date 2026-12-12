@@ -12,8 +12,9 @@ jobs:
       - name: Download and list the Matter controller library
         run: |
           set -x
-          B=https://dl.google.com/android/maven2/com/google/matter/matter-android-demo-sdk/1.0
-          curl -sSfL -o sdk.aar $B/matter-android-demo-sdk-1.0.aar
+          for u in https://dl.google.com/dl/android/maven2/com/google/matter/group-index.xml https://dl.google.com/android/maven2/com/google/matter/group-index.xml https://repo1.maven.org/maven2/com/google/matter/matter-android-demo-sdk/maven-metadata.xml https://dl.google.com/dl/android/maven2/com/google/matter/matter-android-demo-sdk/1.0/matter-android-demo-sdk-1.0.pom; do echo "--- $u"; curl -sSL -o /dev/stdout -w " [%{http_code}]\n" "$u" | head -c 1500; done
+          B=https://dl.google.com/dl/android/maven2/com/google/matter/matter-android-demo-sdk/1.0
+          curl -sSfL -o sdk.aar $B/matter-android-demo-sdk-1.0.aar || { B=https://repo1.maven.org/maven2/com/google/matter/matter-android-demo-sdk/1.0; curl -sSfL -o sdk.aar $B/matter-android-demo-sdk-1.0.aar; }
           curl -sSfL $B/matter-android-demo-sdk-1.0.pom
           ls -la sdk.aar; mkdir x && cd x && unzip -q ../sdk.aar && find . -name "*.so" -exec ls -la {} \; ; ls -la
           jar tf classes.jar | grep -E "^(chip/devicecontroller|chip/platform)/[A-Za-z]+\.class$" | sort
