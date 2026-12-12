@@ -477,6 +477,8 @@
       attributes: ikA('Hall ceiling', 'KAJPLATS E27 WS globe 1055 lm', {lightLevel: 100, colorMode: 'temperature', colorTemperature: 3000, colorTemperatureMin: 153, colorTemperatureMax: 454})},
     {id: 'ik-3', type: 'outlet', deviceType: 'outlet', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'isOn']},
       attributes: ikA('Christmas tree', 'TRETAKT Smart plug', {isOn: true})},
+    {id: 'ik-5', type: 'sensor', deviceType: 'environmentSensor', isReachable: true, capabilities: {canSend: [], canReceive: ['customName']},
+      attributes: Object.assign(ikA('Bedroom climate', 'TIMMERFLOTTE temp/hmd sensor', {}), {currentTemperature: 19.6, currentRH: 54, batteryPercentage: 87})},
     {id: 'ik-hub', type: 'gateway', deviceType: 'gateway', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'permittingJoin', 'time', 'timezone']},
       attributes: ikA('DIRIGERA', 'DIRIGERA Hub for smart products', {permittingJoin: false, coordinates: {latitude: 52.37, longitude: 4.89}})}];
   let ikeaJoinAt = 0, ikeaScN = 1;
