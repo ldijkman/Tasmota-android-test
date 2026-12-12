@@ -1157,6 +1157,57 @@ public class MainActivity extends Activity {
          * {upnp:false} when no router answers; else {router, model, ext, maps:[{ext, proto, ip, port, desc, on}]}.
          * Only talks to a router on a home network address; sends nothing else.
          */
+        // ---- IKEA DIRIGERA hub (Ikea.java, test 28.21): https :8443 with the certificate pinned at pairing; token stays in Java ----
+        /** Tasmota.ikea(ip, method, path, body, id): one call to the hub; ok = answer text, else "HTTP code text" */
+        @JavascriptInterface
+        public void ikea(final String ip, final String method, final String path, final String body, final String id) {
+            new Thread(() -> {
+                try {
+                    String[] r = Ikea.request(MainActivity.this, ip, method, path, body == null || body.isEmpty() ? null : body);
+                    int code = Integer.parseInt(r[0]);
+                    if (code < 400) callback(id, true, r[1].isEmpty() ? "{}" : r[1]);
+                    else callback(id, false, "HTTP " + code + " " + r[1]);
+                } catch (Exception e) { callback(id, false, e.toString()); }
+            }).start();
+        }
+
+        /** Tasmota.ikeaPairStart(ip, id): asks the hub for a pairing code (then press the button under the hub) */
+        @JavascriptInterface
+        public void ikeaPairStart(final String ip, final String id) {
+            new Thread(() -> {
+                try { Ikea.pairStart(MainActivity.this, ip); callback(id, true, "{\"ok\":true}"); }
+                catch (Exception e) { callback(id, false, e.toString()); }
+            }).start();
+        }
+
+        /** Tasmota.ikeaPairFinish(ip, id): {paired:true|false}; repeat until the button was pressed */
+        @JavascriptInterface
+        public void ikeaPairFinish(final String ip, final String id) {
+            new Thread(() -> {
+                try {
+                    String name = ("Scan & Control " + android.os.Build.MODEL).replaceAll("[^A-Za-z0-9 &._-]", "");
+                    callback(id, true, "{\"paired\":" + Ikea.pairFinish(MainActivity.this, ip, name) + "}");
+                } catch (Exception e) { callback(id, false, e.toString()); }
+            }).start();
+        }
+
+        /** Tasmota.ikeaPaired(ip): this phone has a token for that hub */
+        @JavascriptInterface
+        public boolean ikeaPaired(String ip) { return Ikea.paired(MainActivity.this, ip); }
+
+        /** Tasmota.ikeaForget(ip): forget token and certificate */
+        @JavascriptInterface
+        public void ikeaForget(String ip) { Ikea.forget(MainActivity.this, ip); }
+
+        /** Tasmota.ikeaFind(prefix, id): {hubs:[{ip, cn}]} = addresses with port 8443 open (prefix like "192.168.1.") */
+        @JavascriptInterface
+        public void ikeaFind(final String prefix, final String id) {
+            new Thread(() -> {
+                try { callback(id, true, "{\"hubs\":" + Ikea.find(prefix) + "}"); }
+                catch (Exception e) { callback(id, false, e.toString()); }
+            }).start();
+        }
+
         @JavascriptInterface
         public void routerCheck(final String id) {
             new Thread(() -> {

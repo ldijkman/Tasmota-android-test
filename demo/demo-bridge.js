@@ -465,7 +465,37 @@
       if (b.ct != null) hueL[m[1]].state.colormode = 'ct'; else if (b.hue != null || b.xy) hueL[m[1]].state.colormode = 'hs'; return Object.keys(b).map(k => ({success: {[`/lights/${m[1]}/state/${k}`]: b[k]}})); }
     return [{error: {type: 1, description: 'unauthorized user'}}];
   }
+  // IKEA DIRIGERA hub (28.21): https :8443 in the real app (Ikea.java); here a simulated hub at .60, starts paired
+  const IKEAIP = SUBNET + '60';
+  try { if (!localStorage.getItem('tas_demo_ikea')) { localStorage.setItem('tas_ikea', JSON.stringify({ip: IKEAIP})); localStorage.setItem('tas_demo_ikea', '1'); } } catch (e) {}
+  let ikeaTok = true, ikeaCode = 0;
+  const ikA = (name, model, extra) => Object.assign({customName: name, model, manufacturer: 'IKEA of Sweden', firmwareVersion: '1.0.17', isOn: false}, extra);
+  const ikeaD = [
+    {id: 'ik-1', type: 'light', deviceType: 'light', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'isOn', 'lightLevel', 'colorTemperature', 'colorHue', 'colorSaturation']},
+      attributes: ikA('Sofa lamp', 'KAJPLATS E27 CWS globe 806 lm', {isOn: true, lightLevel: 70, colorMode: 'color', colorHue: 30, colorSaturation: 0.9, colorTemperature: 2700, colorTemperatureMin: 4000, colorTemperatureMax: 2202})},
+    {id: 'ik-2', type: 'light', deviceType: 'light', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'isOn', 'lightLevel', 'colorTemperature']},
+      attributes: ikA('Hall ceiling', 'KAJPLATS E27 WS globe 1055 lm', {lightLevel: 100, colorMode: 'temperature', colorTemperature: 3000, colorTemperatureMin: 153, colorTemperatureMax: 454})},
+    {id: 'ik-3', type: 'outlet', deviceType: 'outlet', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'isOn']},
+      attributes: ikA('Christmas tree', 'TRETAKT Smart plug', {isOn: true})}];
+  function ikeaApi(method, path, body) {
+    if (!ikeaTok) return [401, 'not paired'];
+    if (path === '/v1/devices' && method === 'GET') return [200, JSON.stringify(ikeaD)];
+    const m = path.match(/^\/v1\/devices\/([\w-]+)$/), d = m && ikeaD.find(x => x.id === decodeURIComponent(m[1]));
+    if (d && method === 'PATCH') { (JSON.parse(body || '[]') || []).forEach(x => { const a = x.attributes || {}; Object.assign(d.attributes, a);
+      if (a.colorTemperature != null) d.attributes.colorMode = 'temperature'; else if (a.colorHue != null) d.attributes.colorMode = 'color'; }); return [202, '']; }
+    if (d) return [200, JSON.stringify(d)];
+    return [404, 'not found'];
+  }
   window.Tasmota = {
+    ikea(ip, method, path, body, id) {
+      if (ip !== IKEAIP) return reply(id, false, 'java.net.SocketTimeoutException: failed to connect to /' + ip, 1500);
+      const [c, t] = ikeaApi(method, path, body); reply(id, c < 400, c < 400 ? (t || '{}') : 'HTTP ' + c + ' ' + t);
+    },
+    ikeaPairStart(ip, id) { if (ip !== IKEAIP) return reply(id, false, 'java.net.SocketTimeoutException', 1500); ikeaCode = Date.now(); reply(id, true, '{"ok":true}'); },
+    ikeaPairFinish(ip, id) { const ok = ikeaCode && Date.now() - ikeaCode > 5000; if (ok) { ikeaTok = true; ikeaCode = 0; } reply(id, true, JSON.stringify({paired: !!ok})); },   // demo: "button pressed" after 5 s
+    ikeaPaired(ip) { return ip === IKEAIP && ikeaTok; },
+    ikeaForget() { ikeaTok = false; },
+    ikeaFind(prefix, id) { reply(id, true, JSON.stringify({hubs: [{ip: IKEAIP, cn: 'CN=gw2-demo-dirigera'}]}), 2500); },
     get(url, id) {
       let u; try { u = new URL(url, 'http://' + SUBNET + '114/'); } catch (e) { return reply(id, false, 'java.net.MalformedURLException'); }
       if (u.hostname === 'docs.google.com') return reply(id, true, demoCsv(), 600);   // the demo's 'Google Sheet'
