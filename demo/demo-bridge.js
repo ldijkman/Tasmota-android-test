@@ -484,7 +484,12 @@
   let ikeaJoinAt = 0, ikeaScN = 1;
   const ikeaSc = [{id: 'sc-1', type: 'userScene', info: {name: 'SC t1 1|2|-00:15|1111111|1', icon: 'scenes_sun_horizon'},
     triggers: [{type: 'sunriseSunset', disabled: false, trigger: {days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], type: 'sunset', offset: -15}}],
-    actions: [{type: 'device', deviceId: 'ik-3', attributes: {isOn: true}}]}];
+    actions: [{type: 'device', deviceId: 'ik-3', attributes: {isOn: true}}]},
+    {id: 'sc-ia1', type: 'userScene', info: {name: 'Good morning', icon: 'scenes_wake_up'},
+      triggers: [{type: 'time', disabled: false, trigger: {days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], time: '07:00'}}],
+      actions: [{type: 'device', deviceId: 'ik-2', attributes: {isOn: true, lightLevel: 60}}, {type: 'device', deviceId: 'ik-1', attributes: {isOn: true}}]},
+    {id: 'sc-ia2', type: 'userScene', info: {name: 'Movie night', icon: 'scenes_tv'}, triggers: [{type: 'app'}],
+      actions: [{type: 'device', deviceId: 'ik-1', attributes: {isOn: true, lightLevel: 20}}, {type: 'device', deviceId: 'ik-2', attributes: {isOn: false}}]}];
   function ikeaApi(method, path, body) {
     if (!ikeaTok) return [401, 'not paired'];
     if (path === '/v1/devices' && method === 'GET') {   // demo: a TRÅDFRI bulb joins 8 s after the search starts
