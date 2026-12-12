@@ -697,6 +697,7 @@ T = [
     ('<b>28.19</b> 🖱️ With a mouse (PC version, live demo): a bigger pencil and short help bubbles on buttons (Settings › Mouse help bubbles turns them off). Phones stay as they were.', '<b>28.19</b> 🖱️ Con ratón (versión PC, demo en vivo): un lápiz más grande y breves globos de ayuda en los botones (Ajustes › Mouse help bubbles los apaga). Los teléfonos siguen igual.'),
     ('New today: All of today slider, Router check, mouse help', 'Nuevo hoy: deslizador en Todo hoy, revisión del router, ayuda del ratón'),
     ('data-gt="▶ Try All of today in the live demo"', 'data-gt="▶ Prueba Todo hoy en la demo en vivo"'),
+    ('<b>28.20</b> 🕒 “Coming up today” starts folded at every app start (shows the next time; tap to open).', '<b>28.20</b> 🕒 “Hoy todavía” empieza plegado en cada inicio de la app (muestra la próxima hora; toca para abrir).'),
 ]
 
 

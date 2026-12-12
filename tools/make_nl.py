@@ -719,6 +719,7 @@ T = [
     ('<b>28.19</b> 🖱️ With a mouse (PC version, live demo): a bigger pencil and short help bubbles on buttons (Settings › Mouse help bubbles turns them off). Phones stay as they were.', '<b>28.19</b> 🖱️ Met een muis (pc-versie, live demo): een groter potlood en korte hulpballonnetjes op knoppen (Instellingen › Mouse help bubbles zet ze uit). Telefoons blijven zoals ze waren.'),
     ('New today: All of today slider, Router check, mouse help', 'Nieuw vandaag: schuifje in Alles van vandaag, routercheck, muishulp'),
     ('data-gt="▶ Try All of today in the live demo"', 'data-gt="▶ Probeer Alles van vandaag in de live demo"'),
+    ('<b>28.20</b> 🕒 “Coming up today” starts folded at every app start (shows the next time; tap to open).', '<b>28.20</b> 🕒 “Vandaag nog” start ingeklapt bij elke start van de app (toont de volgende tijd; tik om te openen).'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

@@ -157,3 +157,4 @@ Features:
 - App 28.17 (12 Dec 2026): Today view .td-hours shows all 25 hours: multiples of 6 normal, 3/9/15/21 class mi (small), the rest class mi2 (tiny).
 - App 28.18 (12 Dec 2026): new card #scanTop right under #netRow (Wi-Fi / Tailscale) holds .scanrow (Scan network + range) and #scanNoteBox; shown together with #scanCard, which keeps #gfRow (group buttons) and #scanList.
 - App 28.19 (12 Dec 2026): mouse only ((hover:hover) and (pointer:fine), pointerType mouse): #detFab 64 px; help bubbles #mTip from the MTIPS list (selector → text, shown at once on pointerover, title= removed to avoid the slow browser hint), e.g. card icon 'Tap: switch on or off / Hold 2 s: edit this device', group name 'Hold 2 s: edit name and colour'. Settings › 🖱️ Mouse help bubbles (#mTipRow, localStorage tas_mtips '0' = off). Phones unchanged.
+- App 28.20 (12 Dec 2026): tas_up_fold set to '1' at every page load, so Coming up today (#upCard) starts folded (header shows the next time).

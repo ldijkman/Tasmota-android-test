@@ -3225,6 +3225,7 @@ document.addEventListener('scroll', () => { if (mTipEl) mTipEl.hidden = true; },
 // Korte melding onderin, verdwijnt vanzelf
 // ---- Instellingen delen: groepen, namen, scènes, pictogrammen naar een ander toestel ----
 const SETUP_APP = 'tasmota-scan-control';
+try { localStorage.setItem('tas_up_fold', '1'); } catch(e){}   // 28.20: Coming up today starts folded at every app start (tap to open)
 const SETUP_OPT_KEYS = ['tas_show_off', 'tas_details', 'tas_kwh_price', 'tas_range', 'tas_up_fold', 'tas_theme'];
 // Thema: '' = automatisch (volgt de telefoon), light, dark, blue, black (OLED), forest, warm (nacht)
 const THEMES = {'': 'Auto', light: 'Light', dark: 'Dark', blue: 'Blue', black: 'Black (OLED)', forest: 'Forest', warm: 'Night warm'};

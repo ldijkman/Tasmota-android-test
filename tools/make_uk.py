@@ -825,6 +825,7 @@ T = [
     ('<b>28.19</b> 🖱️ With a mouse (PC version, live demo): a bigger pencil and short help bubbles on buttons (Settings › Mouse help bubbles turns them off). Phones stay as they were.', '<b>28.19</b> 🖱️ З мишею (версія для ПК, живе демо): більший олівець і короткі підказки на кнопках (Налаштування › Mouse help bubbles вимикає їх). Телефони без змін.'),
     ('New today: All of today slider, Router check, mouse help', 'Нове сьогодні: повзунок у «Весь день», перевірка роутера, підказки миші'),
     ('data-gt="▶ Try All of today in the live demo"', 'data-gt="▶ Спробуйте «Весь день» у живому демо"'),
+    ('<b>28.20</b> 🕒 “Coming up today” starts folded at every app start (shows the next time; tap to open).', '<b>28.20</b> 🕒 «Сьогодні ще» згорнуте при кожному запуску застосунку (показує наступний час; торкніться, щоб відкрити).'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
