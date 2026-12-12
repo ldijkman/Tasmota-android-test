@@ -7241,7 +7241,7 @@ function ikeaRender(noLoad){
   const B = document.getElementById('ikeaBox'); if (!B) return;
   const msg = ikeaMsg ? (ikeaMsg.startsWith('✅') ? `<p style="color:#2fd02a;font-weight:700">${ikeaMsg}</p>` : `<p class="${ikeaBusy ? 'hint' : 'adn-err'}">${ikeaMsg}</p>`) : '';
   const warn = IKEA_WARN;
-  if (!ikeaOk()){ B.innerHTML = `${warn}<p>IKEA needs the Android app for now (the hub uses https with its own certificate). The PC version and house server come later.</p>`; return; }
+  if (!ikeaOk()){ B.innerHTML = `${warn}<p>IKEA needs the Android app or the PC version 1.13 or newer (the hub uses https with its own certificate). The house server comes later.</p>`; return; }
   if (!IKEA.ip){
     B.innerHTML = `${warn}<p>Find the DIRIGERA hub on your Wi-Fi, or type its address.</p>
       <button type="button" class="b-on" onclick="ikeaFind()" ${ikeaBusy ? 'disabled' : ''}>${ikeaBusy ? 'Searching…' : 'Find DIRIGERA hub'}</button>
@@ -7262,7 +7262,7 @@ function ikeaRender(noLoad){
   const ids = ikeaOrdered();
   B.innerHTML = `${warn}<p class="hint">Hub <code>${esc(IKEA.ip)}</code> · ${ids.length} device${ids.length === 1 ? '' : 's'}</p>
     ${ids.map(ikeaRow).join('') || '<p>No lamps or plugs on the hub yet: add them below.</p>'}${msg}${ikeaAddHtml()}
-    <button type="button" class="b-tog" onclick="ikeaDevs=null;ikeaRender()">Refresh</button> <button type="button" class="b-tog" onclick="openSheet('ikeadata')">📋 Show hub data</button> <button type="button" class="b-tog" onclick="ikeaForget()">Forget hub</button>`;
+    <button type="button" class="b-tog" onclick="ikeaDevs=null;ikeaRender()">Refresh</button> <button type="button" class="b-tog" onclick="openSheet('ikeatimers')">⏰ Timers on the hub</button> <button type="button" class="b-tog" onclick="openSheet('ikeadata')">📋 Show hub data</button> <button type="button" class="b-tog" onclick="ikeaForget()">Forget hub</button>`;
 }
 function ikeaRow(id){
   const d = ikeaDevs[id], A = d.attributes || {}, off = d.isReachable === false, sid = esc(id);
@@ -7498,6 +7498,58 @@ async function ikeaDataLoad(){
     <p style="margin-top:12px"><button type="button" class="b-tog" onclick="ikeaDataLoad()">Refresh</button> <button type="button" class="b-tog" onclick="ikeaDataCopy(this)">📋 Copy everything</button></p>
     <p class="hint">A device that does not show up as a card? Send a screenshot of this list (or the copied text) to the app maker.</p>`;
 }
+/* ---- ☰ › IKEA › ⏰ Timers on the hub (28.27): every scene with its trigger (ours and the IKEA app's) ---- */
+let ikeaTmRaw = null;
+function ikeaTrigTxt(t){
+  const T = t.trigger || {}, days = Array.isArray(T.days) ? T.days : null;
+  const d = !days || days.length === 7 ? 'every day' : days.length ? IKEA_DAYS.filter(x => days.includes(x)).join(' ') : 'no days';
+  if (t.type === 'time') return `🕒 ${esc(T.time || '?')} · ${d}`;
+  if (t.type === 'sunriseSunset'){ const o = +T.offset || 0, a = Math.abs(o);
+    return `${T.type === 'sunrise' ? '🌅 Sunrise' : '🌇 Sunset'}${o ? ` ${o < 0 ? '−' : '+'} ${Math.floor(a / 60) ? Math.floor(a / 60) + ' h ' : ''}${a % 60 ? a % 60 + ' min' : ''}`.replace(/ $/, '') : ''} · ${d}`; }
+  if (t.type === 'app') return '👆 Started from the app';
+  if (t.type === 'controller') return '🔘 Remote / button';
+  if (t.type === 'sensor') return '📡 Sensor';
+  return '❔ ' + esc(t.type || 'trigger');
+}
+function ikeaActTxt(a){
+  const id = a.deviceId || a.id || '', d = ikeaDevs && ikeaDevs[id], A = a.attributes || {};
+  const nm = d ? ikeaName(d) : (a.type === 'deviceSet' ? 'Room / set' : id || '?');
+  const v = [];
+  if (A.isOn != null) v.push(A.isOn ? 'ON' : 'OFF');
+  if (A.lightLevel != null) v.push(A.lightLevel + '%');
+  if (A.colorTemperature != null) v.push(A.colorTemperature + ' K');
+  if (A.colorHue != null) v.push('colour');
+  return `${esc(nm)}${v.length ? ' → <b>' + v.join(' ') + '</b>' : ''}`;
+}
+function ikeaWhen(x){ if (!x) return ''; const t = new Date(x); return isNaN(t) ? '' : t.toLocaleString([], {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}); }
+async function ikeaTimersLoad(){
+  const B = document.getElementById('ikeaTmBox'); if (!B) return;
+  B.innerHTML = '<p class="hint">Reading the hub…</p>';
+  try { if (!ikeaDevs) await ikeaLoad(); } catch(e){}
+  let L;
+  try { L = await ikeaScenes(true); } catch(e){ B.innerHTML = `<p class="adn-err">${esc(ikeaErrTxt(e))}</p>`; return; }
+  ikeaTmRaw = L;
+  const timed = s => (s.triggers || []).some(t => t.type === 'time' || t.type === 'sunriseSunset');
+  const card = s => {
+    const nm = ((s.info || {}).name) || '(no name)', m = IKEA_RE.exec(nm), ours = !!m || nm === 'SC auto-off';
+    const trs = (s.triggers || []), on = trs.some(t => (t.type === 'time' || t.type === 'sunriseSunset') && !t.disabled);
+    const title = m ? `Schedule ${Math.ceil(+m[1] / 2)} (${+m[2] ? 'on' : 'off'})` : nm === 'SC auto-off' ? '⏱️ Auto-off' : esc(nm);
+    const next = ikeaWhen(s.nextTriggered || s.nextTriggeredAt), last = ikeaWhen(s.lastTriggered || s.lastCompleted);
+    return `<div style="border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;${timed(s) && !on ? 'opacity:.55' : ''}">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${title}</b><span class="kb">${ours ? 'Scan & Control' : 'IKEA app'}</span></div>
+      ${trs.map(t => `<div style="margin-top:4px">${ikeaTrigTxt(t)}${t.disabled ? ' · <span style="color:var(--err)">paused</span>' : ''}</div>`).join('') || '<div class="hint" style="margin-top:4px">No trigger (only started by hand)</div>'}
+      ${(s.actions || []).map(a => `<div class="hint" style="margin-top:2px">${ikeaActTxt(a)}</div>`).join('')}
+      ${next || last ? `<div class="hint" style="margin-top:4px">${next ? 'Next: ' + esc(next) : ''}${next && last ? ' · ' : ''}${last ? 'Last: ' + esc(last) : ''}</div>` : ''}</div>`;
+  };
+  const A = L.filter(timed), Bm = L.filter(s => !timed(s));
+  B.innerHTML = `<p class="hint">Hub ${esc(IKEA.ip || '')} · ${A.length} timer${A.length === 1 ? '' : 's'}. They run on the hub, also when your phone or PC is off.</p>
+    ${A.map(card).join('') || '<p>No timers on the hub yet.</p>'}
+    ${Bm.length ? `<details class="net-fold" style="margin-top:12px"><summary><span class="tri">▸</span> Scenes without a timer (${Bm.length})</summary>${Bm.map(card).join('')}</details>` : ''}
+    <details class="net-fold" style="margin-top:8px"><summary><span class="tri">▸</span> Everything (raw data)</summary><pre class="hd-raw">${esc(JSON.stringify(L, null, 2))}</pre></details>
+    <p style="margin-top:12px"><button type="button" class="b-tog" onclick="ikeaTimersLoad()">Refresh</button> <button type="button" class="b-tog" onclick="ikeaTmCopy(this)">📋 Copy everything</button></p>
+    <p class="hint">Change our timers on the card: 🕒 Schedules. Timers made in the IKEA app: change them in the IKEA app.</p>`;
+}
+function ikeaTmCopy(btn){ try { navigator.clipboard.writeText(JSON.stringify(ikeaTmRaw || [], null, 2)).then(() => { btn.textContent = '✓ Copied'; }, () => {}); } catch(e){} }
 function ikeaDataCopy(btn){ try { navigator.clipboard.writeText(JSON.stringify(ikeaRaw || [], null, 2)).then(() => { btn.textContent = '✓ Copied'; }, () => {}); } catch(e){} }
 const IKEA_WARN = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b>
   IKEA has no official API for the DIRIGERA hub. This app uses the same unofficial local API as community projects; a hub update can break it.</div>`;
@@ -7804,6 +7856,10 @@ function openSheet(which){
     document.getElementById('sheetTitle').textContent = d ? ikeaName(d) : 'IKEA';
     body.innerHTML = d ? ikeaLtHtml(ikeaLtId) : '';
     ikeaLtBig();
+  } else if (which === 'ikeatimers'){
+    document.getElementById('sheetTitle').textContent = 'Timers on the IKEA hub';
+    body.innerHTML = '<div id="ikeaTmBox"></div>';
+    ikeaTimersLoad();
   } else if (which === 'ikeadata'){
     document.getElementById('sheetTitle').textContent = 'IKEA hub data';
     body.innerHTML = '<div id="ikeaDataBox"></div>';
