@@ -554,18 +554,19 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   .td-seg{position:absolute;top:0;bottom:0;background:var(--on)}
   .td-seg.w{background:var(--water)}
   .td-bar .ps{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;font-size:.62rem;color:var(--muted)}
-  .td-sl{display:block;width:calc(100% - 98px);margin:6px -10px 0 108px;height:28px;-webkit-appearance:none;appearance:none;background:transparent}
+  .td-nowt{position:absolute;bottom:31px;transform:translateX(-50%);color:#ff2a2a;font-size:.62rem;font-weight:700;line-height:1;pointer-events:none}
+  .td-sl{display:block;width:calc(100% - 98px);margin:16px -10px 0 108px;height:28px;-webkit-appearance:none;appearance:none;background:transparent}
   .td-sl::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#3a3a3a}
   .td-sl::-moz-range-track{height:4px;border-radius:2px;background:#3a3a3a}
   .td-sl::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:#2f6fd6;border:0}
   .td-sl::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#2f6fd6;border:0}
-  .td-pick{position:absolute;top:0;bottom:46px;width:1px;background:#2f6fd6;pointer-events:none}
+  .td-pick{position:absolute;top:0;bottom:58px;width:1px;background:#2f6fd6;pointer-events:none}
   .td-pick b{position:absolute;top:-24px;left:50%;transform:translateX(-50%);background:#2f6fd6;color:#fff;font-size:.72rem;padding:2px 7px;border-radius:9px;white-space:nowrap}
   .td-row.on .n{color:#5b95ec}
   .td-strip{height:4px;border-radius:2px;margin:0 0 4px 118px}
   .td-hours{position:relative;height:14px;margin-left:118px;font-size:.62rem;color:var(--muted)}
   .td-hours span{position:absolute;transform:translateX(-50%)}
-  .td-now{position:absolute;top:0;bottom:46px;width:1px;background:#ff2a2a;transform:scaleX(.5)}
+  .td-now{position:absolute;top:0;bottom:58px;width:1px;background:#ff2a2a;transform:scaleX(.5)}
   .td-sec{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 2px 2px}
   .td-ev{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:.92rem;cursor:pointer}
   .td-ev small{display:block;color:var(--muted);font-size:.72rem}
@@ -3124,7 +3125,7 @@ function renderToday(){
     <div class="td-hours">${[0,6,12,18,24].map(h => `<span style="left:${P(h*60)}">${h}</span>`).join('')}</div>
     <input type="range" class="td-sl" min="0" max="1439" step="5" value="${tdPickM != null ? tdPickM : now != null ? now - now % 5 : 720}" aria-label="Pick a time" oninput="tdPick(+this.value)">
     <div class="td-pick" id="tdPick" hidden><b></b></div>
-${now != null ? `<div class="td-now" style="left:calc(118px + (100% - 118px) * ${(now / 1440).toFixed(4)})"></div>` : ''}</div></div>` : '';
+${now != null ? `<div class="td-now" style="left:calc(118px + (100% - 118px) * ${(now / 1440).toFixed(4)})"></div><div class="td-nowt" style="left:calc(118px + (100% - 118px) * ${(now / 1440).toFixed(4)})">${hhmm(now)}</div>` : ''}</div></div>` : '';
   const line = (e, past) => `<div class="td-ev${past ? ' past' : ''}" data-ip="${e.ip}"><span class="t">${hhmm(e.min)}</span>${evDot(e)}<span>${evName(e.name, e.th)} ${actWord(e.act, e.th)}<small>${esc(e.how)}</small></span></div>`;
   let list = '';
   if (!ev.length) list = `<div class="card"><div class="hint">No schedules ${k === 0 ? 'today' : 'on this day'}.</div></div>`;
