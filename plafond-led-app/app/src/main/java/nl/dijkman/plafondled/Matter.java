@@ -61,6 +61,7 @@ final class Matter {
 
     static synchronized ChipDeviceController controller(Context c) {
         if (ctl != null) return ctl;
+        if (android.os.Build.VERSION.SDK_INT < 27) throw new UnsatisfiedLinkError("needs Android 8.1 or newer");
         Context a = c.getApplicationContext();
         ChipDeviceController.loadJni();   // UnsatisfiedLinkError on phones without arm64
         platform = new AndroidChipPlatform(new AndroidBleManager(), new PreferencesKeyValueStoreManager(a), new PreferencesConfigurationManager(a),

@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Matter test library needs Android 8.1 (API 27); the app checks this before using it -->
+    <uses-sdk tools:overrideLibrary="com.google.matter" />
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- House server on this phone (other phones, iPads and PCs at home open the app in their browser) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
