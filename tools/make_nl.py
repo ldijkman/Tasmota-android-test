@@ -723,6 +723,8 @@ T = [
     ('<span>Live demo on your phone<br>Tap to enlarge</span>', '<span>Live demo op je telefoon<br>Tik om te vergroten</span>'),
     ("'<b>Open the live demo on your phone</b><br>Scan with the phone camera.<br>", "'<b>Open de live demo op je telefoon</b><br>Scan met de camera van je telefoon.<br>"),
     ("demo/</span><small>Tap to close</small>'", "demo/</span><small>Tik om te sluiten</small>'"),
+    ('New: IKEA lamps and plugs in Scan &amp; Control (test) · ', 'Nieuw: IKEA-lampen en -stekkers in Scan &amp; Control (test) · '),
+    ('>🤓 IKEA section</a>', '>🤓 IKEA-sectie</a>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

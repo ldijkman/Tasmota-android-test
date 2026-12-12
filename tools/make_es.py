@@ -701,6 +701,8 @@ T = [
     ('<span>Live demo on your phone<br>Tap to enlarge</span>', '<span>Demo en vivo en tu teléfono<br>Toca para ampliar</span>'),
     ("'<b>Open the live demo on your phone</b><br>Scan with the phone camera.<br>", "'<b>Abre la demo en vivo en tu teléfono</b><br>Escanea con la cámara del teléfono.<br>"),
     ("demo/</span><small>Tap to close</small>'", "demo/</span><small>Toca para cerrar</small>'"),
+    ('New: IKEA lamps and plugs in Scan &amp; Control (test) · ', 'Nuevo: lámparas y enchufes IKEA en Scan &amp; Control (prueba) · '),
+    ('>🤓 IKEA section</a>', '>🤓 Sección IKEA</a>'),
 ]
 
 

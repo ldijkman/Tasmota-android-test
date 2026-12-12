@@ -829,6 +829,8 @@ T = [
     ('<span>Live demo on your phone<br>Tap to enlarge</span>', '<span>Живе демо на телефоні<br>Торкніться, щоб збільшити</span>'),
     ("'<b>Open the live demo on your phone</b><br>Scan with the phone camera.<br>", "'<b>Відкрийте живе демо на телефоні</b><br>Скануйте камерою телефона.<br>"),
     ("demo/</span><small>Tap to close</small>'", "demo/</span><small>Торкніться, щоб закрити</small>'"),
+    ('New: IKEA lamps and plugs in Scan &amp; Control (test) · ', 'Нове: лампи та розетки IKEA у Scan &amp; Control (тест) · '),
+    ('>🤓 IKEA section</a>', '>🤓 Розділ IKEA</a>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
