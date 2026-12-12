@@ -995,6 +995,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
 .net-fold summary::-webkit-details-marker{display:none}.net-fold .tri{display:inline-block;transition:transform .15s}.net-fold[open] .tri{transform:rotate(90deg)}
 .net-ok{display:inline-block;margin-top:6px;color:var(--ok,#4caf50);font-size:.85rem;font-weight:600}
 </style>
+<style>#schedView.saving .sv-back{opacity:.35}#schedView.saving #saveSchedBtn{opacity:.6}</style>
 </head>
 <body>
 <main>
@@ -8309,8 +8310,12 @@ async function copySchedules(){
   } catch(e){ say(`Could not read schedules from ${name}${/401/.test(e && e.message) ? ' (password?)' : ''}.`, 'var(--err)'); }
   btn.disabled = false;
 }
+let schedSaving = false;   // 28.26: Save schedules runs: Back (arrow, Android back, Close) waits until all are saved
+function schedSavingSet(on){ schedSaving = on; const v = document.getElementById('schedView'); if (v) v.classList.toggle('saving', on);
+  const b = document.getElementById('saveSchedBtn'); if (b) b.disabled = on; }
 function closeSchedView(){
   const v = document.getElementById('schedView'); if (v.hidden) return;
+  if (schedSaving){ showToast('⏳ Still saving the schedules… please wait', 2500); return; }
   document.getElementById('schedHome').after(document.getElementById('schedSection'));
   v.hidden = true; document.body.classList.remove('noscroll');
   if (schedPrev){ const p = schedPrev; schedPrev = null; if (p.ip) pickDev(p.ip, p.name, true); else { ipEl.value = ''; setTitle(p.name); renderDevs(); } }
@@ -8582,6 +8587,8 @@ function saveTimers(){
   };
 }
 async function doSaveTimers(){
+  if (schedSaving) return;
+  schedSavingSet(true);
   msg('Saving…');
   try {
     for (const n of SCHEDS){
@@ -8604,6 +8611,7 @@ async function doSaveTimers(){
     else if (APP){ const h = hostOf(hk);
       Promise.all(loadDevs().filter(d => hostOf(d.ip) === h).map(d => fetchSched(d.ip))).then(renderDevs); }
   } catch(e){ msg('Save failed: switch not reachable.', 'err'); }
+  finally { schedSavingSet(false); }
 }
 
 function findTimers(obj, out={}){
