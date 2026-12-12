@@ -5,7 +5,7 @@ APK='https://github.com/ldijkman/Tasmota-android-test/releases/latest/download/P
 OPEN='intent://open#Intent;scheme=tasmotascan;package=nl.dijkman.plafondled;S.browser_fallback_url=https%3A%2F%2Fgithub.com%2Fldijkman%2FTasmota-android-test%2Freleases%2Flatest%2Fdownload%2FPlafondLED.apk;end'
 FB='<img src="img/facebook.png" alt="" width="18" height="18" style="vertical-align:-4px;margin-right:6px;border-radius:50%">'
 YT='<img src="img/youtube.png" alt="" width="18" height="18" style="vertical-align:-4px;margin-right:6px">'
-IK='<img src="/Tasmota-android-test/img/ikea-home.png" alt="" width="16" height="20" style="vertical-align:-4px;margin-right:4px;border-radius:3px">'
+IK='<img src="/Tasmota-android-test/img/ikea-home.png" alt="" width="16" height="20" style="display:inline-block;vertical-align:-4px;margin-right:4px;border-radius:3px">'
 TG='<img src="img/telegram-group.png" alt="" width="18" height="18" style="vertical-align:-4px;margin-right:6px">'
 D=lambda i: f"js:document.getElementById('{i}').showModal()"
 M=[
