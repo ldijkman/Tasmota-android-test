@@ -745,8 +745,8 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   /* per onderdeel verbergen (keuze in "Show on cards"); h-* klassen op de lijst */
   .h-mac .dev .macl{display:none}
   .h-dn .dev .dn, .h-ip .dev .ip:not(.macl), .h-time .dev .dtime, .h-meta .dev .meta:not(.dtime):not(.rst):not(.fw):not(.warn):not(.radio), .h-rst .dev .rst, .h-fw .dev .fw, .h-fw .dev .radio, .h-next .dev .sch, .h-kb .dev .kb{display:none}
-  .h-dn .dev .hint:not(:has(.nt)):not(:has(.bat)){display:none}
-  .h-dn.h-bat .dev .hint:not(:has(.nt)){display:none}
+  .h-dn .dev .hint:not(:has(.nt)):not(:has(.bat)):not(.ikea-seen){display:none}
+  .h-dn.h-bat .dev .hint:not(:has(.nt)):not(.ikea-seen){display:none}
   .h-bat .dev .bat{display:none}
   .h-pulse .dev .pls:not(.pset), .h-pset .dev .pset{display:none}
   .dev .pls.pset{color:var(--muted);font-weight:500}
@@ -7617,7 +7617,16 @@ function ikeaSensorCard(id, grip){
     <div class="dfn"><b>${esc(name)}</b><span class="kb">IKEA</span></div>
     <div class="hint"><span class="dn">${esc(A.model || '')}${C.bat != null || off ? ' · ' : ''}</span>${C.bat != null ? `<span class="bat"${C.bat < 20 ? ' style="color:var(--err);font-weight:700"' : ''}>🔋 ${Math.round(C.bat)} %${off ? ' · ' : ''}</span>` : ''}${off ? '<span class="nt">not reachable</span>' : ''}</div>
     ${off ? '' : `<div class="ikea-clim" style="font-size:1.35rem;margin:8px 0 2px;color:var(--ink)">${val || '<span class="hint">no reading yet</span>'}</div>`}
+    ${ikeaSeenTxt(d)}
   </div>`;
+}
+// 28.30: when the hub last heard from the sensor (lastSeen); red after 3 hours
+function ikeaSeenTxt(d){
+  const t = new Date(d.lastSeen || (d.attributes || {}).lastSeen || 0); if (!t.getTime()) return '';
+  const age = Date.now() - t.getTime(), today = new Date().toDateString() === t.toDateString();
+  const hm = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
+  const when = today ? hm : t.toLocaleDateString([], {day: 'numeric', month: 'short'}) + ' ' + hm;
+  return `<div class="hint ikea-seen" style="font-size:.8rem;margin-top:2px${age > 3 * 3600e3 ? ';color:var(--err);font-weight:700' : ''}">🕒 updated ${esc(when)}</div>`;
 }
 // light screen (reuses the .lt light screen of Tasmota/Shelly/Hue) + name on the hub
 function ikeaLightOpen(id){ ikeaLtId = id; openSheet('ikealight'); }
