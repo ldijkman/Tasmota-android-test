@@ -425,8 +425,6 @@ T = [
  'Aansluittekening: wc-ventilator op een Shelly 1 Gen3 op 230 V AC, ventilator op O, drukknop op SW'),
 ('Shelly 1 Gen3: tested',
  'Shelly 1 Gen3: getest'),
-('Shelly 1PM Gen4: tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">',
- 'Shelly 1PM Gen4: getest, ingesteld via Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
 ('Shelly bulbs: the Duo Gen3 is tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">',
  'Shelly-lampen: de Duo Gen3 is getest, ingesteld via Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
 ('Relay with power metering.',
@@ -599,8 +597,6 @@ T = [
     ('<b>Use a phone without a SIM card</b> for a wall panel or house server. Safer: nobody at the wall can read your texts, login codes (2FA) or WhatsApp, or make calls, and the phone is not reachable from the mobile network. It also wakes up less, saves battery and never uses mobile data: Wi-Fi is all it needs. Sign out of your Google account too, or use a spare one.', "<b>Gebruik een telefoon zonder simkaart</b> voor een wandpaneel of huisserver. Veiliger: niemand bij de muur kan je sms'jes, inlogcodes (2FA) of WhatsApp lezen of bellen, en de telefoon is niet bereikbaar via het mobiele netwerk. Hij wordt ook minder vaak wakker, spaart de accu en gebruikt nooit mobiele data: wifi is alles wat hij nodig heeft. Log ook uit bij je Google-account, of gebruik een reserve-account."),
     ('<li>💡 27.61: tip in Tips → Wall panel and on the house server screen: use a phone without a SIM card (safer, and it saves battery).</li>', '<li>💡 27.61: tip in Tips → Wall panel en op het huisserver-scherm: gebruik een telefoon zonder simkaart (veiliger, en het spaart de accu).</li>'),
     ('<span class="krt">House server traffic flow</span>', '<span class="krt">Verkeer van de huisserver</span>'),
-('Shelly 1PM Gen3: tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">',
- 'Shelly 1PM Gen3: getest, ingesteld via Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
     ('Update 6 December 2026: tested on an iPad 5th gen (iPadOS 16.7) through the house server. An iPad 2 (iOS 9.3.5) is too old.', 'Update 6 december 2026: getest op een iPad 5e generatie (iPadOS 16.7) via de huisserver. Een iPad 2 (iOS 9.3.5) is te oud.'),
     ('Claude has humour too 😄 (6 December 2026, after the iPad test)', 'Claude heeft ook humor 😄 (6 december 2026, na de iPad-test)'),
     ('🌙 <b>iPad at night:</b> a web page cannot change the real screen brightness, so let the iPad do it. Shortcuts app › Automation › Time of Day <b>23:00</b> → “Set Brightness” 5%, and <b>07:00</b> → 80%. Even darker: Settings › Accessibility › Display &amp; Text Size › <b>Reduce White Point</b>. In the Android app, Menu › Keep screen on › <b>Dim to</b> goes down to 1% for real.', '🌙 <b>iPad ’s nachts:</b> een webpagina kan de echte schermhelderheid niet veranderen, dus laat de iPad het doen. Opdrachten-app › Automatisering › Tijdstip <b>23:00</b> → “Stel helderheid in” 5%, en <b>07:00</b> → 80%. Nog donkerder: Instellingen › Toegankelijkheid › Weergave en tekstgrootte › <b>Verminder wit punt</b>. In de Android-app gaat Menu › Keep screen on › <b>Dim to</b> echt tot 1%.'),
@@ -718,6 +714,7 @@ T = [
     ('<b>28.16</b> 🕒 Today view: the slider is a grey line with a blue ball right under the blue line, and it stays where you put it. The red “now” line is thinner, with the current time under it.', '<b>28.16</b> 🕒 Vandaag-scherm: het schuifje is een grijze lijn met een blauw bolletje precies onder de blauwe lijn, en het blijft staan waar je het zet. De rode “nu”-lijn is dunner, met de huidige tijd eronder.'),
     ('<b>28.17</b> 🕒 Today view: every hour under the bars has a number (0 6 12 18 24 big, 3 9 15 21 small, the rest tiny).', '<b>28.17</b> 🕒 Vandaag-scherm: elk uur onder de balken heeft een getal (0 6 12 18 24 groot, 3 9 15 21 klein, de rest heel klein).'),
     ('<b>28.18</b> Scan network and the range button now sit right under the Wi-Fi / Tailscale cards, above “Coming up today”.', '<b>28.18</b> Netwerk scannen en de bereikknop staan nu direct onder de wifi- / Tailscale-kaarten, boven “Vandaag nog”.'),
+    ('Shelly 1PM Gen3 and Gen4: both tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">', 'Shelly 1PM Gen3 en Gen4: allebei getest, ingesteld via Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

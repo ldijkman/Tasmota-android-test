@@ -417,8 +417,6 @@ T = [
 ('Shelly 1 Gen3: fan on O, push button on SW. Tap for the video.', 'Shelly 1 Gen3: wentylator na O, przycisk na SW. Stuknij, aby zobaczyć film.'),
 ('Wiring drawing: toilet fan on a Shelly 1 Gen3 at 230 V AC, fan on O, push button on SW', 'Schemat: wentylator w toalecie na Shelly 1 Gen3 przy 230 V AC, wentylator na O, przycisk na SW'),
 ('Shelly 1 Gen3: tested', 'Shelly 1 Gen3: przetestowany'),
-('Shelly 1PM Gen4: tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">',
- 'Shelly 1PM Gen4: przetestowany, konfiguracja przez Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
 ('Shelly bulbs: the Duo Gen3 is tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">', 'Żarówki Shelly: Duo Gen3 przetestowana, konfiguracja przez Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
 ('Relay with power metering.', 'Przekaźnik z pomiarem energii.'),
 ('The newest generation.', 'Najnowsza generacja.'),
@@ -574,8 +572,6 @@ T = [
     ('<b>Use a phone without a SIM card</b> for a wall panel or house server. Safer: nobody at the wall can read your texts, login codes (2FA) or WhatsApp, or make calls, and the phone is not reachable from the mobile network. It also wakes up less, saves battery and never uses mobile data: Wi-Fi is all it needs. Sign out of your Google account too, or use a spare one.', '<b>Użyj telefonu bez karty SIM</b> jako panelu ściennego lub serwera domowego. Bezpieczniej: nikt przy ścianie nie przeczyta Twoich SMS-ów, kodów logowania (2FA) ani WhatsAppa, ani nie zadzwoni, a telefon nie jest osiągalny z sieci komórkowej. Rzadziej się też budzi, oszczędza baterię i nigdy nie zużywa danych mobilnych: wystarczy Wi-Fi. Wyloguj się też z konta Google albo użyj zapasowego.'),
     ('<li>💡 27.61: tip in Tips → Wall panel and on the house server screen: use a phone without a SIM card (safer, and it saves battery).</li>', '<li>💡 27.61: wskazówka w Tips → Wall panel i na ekranie serwera domowego: użyj telefonu bez karty SIM (bezpieczniej i oszczędza baterię).</li>'),
     ('<span class="krt">House server traffic flow</span>', '<span class="krt">Ruch serwera domowego</span>'),
-('Shelly 1PM Gen3: tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">',
- 'Shelly 1PM Gen3: przetestowany, konfiguracja przez Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
     ('Update 6 December 2026: tested on an iPad 5th gen (iPadOS 16.7) through the house server. An iPad 2 (iOS 9.3.5) is too old.', 'Aktualizacja 6 grudnia 2026: przetestowane na iPadzie 5. generacji (iPadOS 16.7) przez serwer domowy. iPad 2 (iOS 9.3.5) jest za stary.'),
     ('Claude has humour too 😄 (6 December 2026, after the iPad test)', 'Claude też ma poczucie humoru 😄 (6 grudnia 2026, po teście iPada)'),
     ('🌙 <b>iPad at night:</b> a web page cannot change the real screen brightness, so let the iPad do it. Shortcuts app › Automation › Time of Day <b>23:00</b> → “Set Brightness” 5%, and <b>07:00</b> → 80%. Even darker: Settings › Accessibility › Display &amp; Text Size › <b>Reduce White Point</b>. In the Android app, Menu › Keep screen on › <b>Dim to</b> goes down to 1% for real.', '🌙 <b>iPad w nocy:</b> strona internetowa nie może zmienić prawdziwej jasności ekranu, więc niech zrobi to iPad. Aplikacja Skróty › Automatyzacja › Pora dnia <b>23:00</b> → „Ustaw jasność” 5%, i <b>07:00</b> → 80%. Jeszcze ciemniej: Ustawienia › Dostępność › Ekran i wielkość tekstu › <b>Zmniejsz punkt bieli</b>. W aplikacji na Androida Menu › Keep screen on › <b>Dim to</b> schodzi naprawdę do 1%.'),
@@ -693,6 +689,7 @@ T = [
     ('<b>28.16</b> 🕒 Today view: the slider is a grey line with a blue ball right under the blue line, and it stays where you put it. The red “now” line is thinner, with the current time under it.', '<b>28.16</b> 🕒 Widok Dziś: suwak to szara linia z niebieską kulką dokładnie pod niebieską linią i zostaje tam, gdzie go ustawisz. Czerwona linia „teraz” jest cieńsza, z aktualną godziną pod spodem.'),
     ('<b>28.17</b> 🕒 Today view: every hour under the bars has a number (0 6 12 18 24 big, 3 9 15 21 small, the rest tiny).', '<b>28.17</b> 🕒 Widok Dziś: każda godzina pod paskami ma liczbę (0 6 12 18 24 duże, 3 9 15 21 małe, reszta malutka).'),
     ('<b>28.18</b> Scan network and the range button now sit right under the Wi-Fi / Tailscale cards, above “Coming up today”.', '<b>28.18</b> Skanuj sieć i przycisk zakresu są teraz tuż pod kartami Wi-Fi / Tailscale, nad „Dziś jeszcze”.'),
+    ('Shelly 1PM Gen3 and Gen4: both tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">', 'Shelly 1PM Gen3 i Gen4: oba przetestowane, skonfigurowane przez Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

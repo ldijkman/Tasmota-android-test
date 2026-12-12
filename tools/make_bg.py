@@ -440,8 +440,6 @@ T = [
  'Схема: аспиратор в тоалетната на Shelly 1 Gen3 при 230 V AC, вентилаторът на O, бутонът на SW'),
 ('Shelly 1 Gen3: tested',
  'Shelly 1 Gen3: тестван'),
-('Shelly 1PM Gen4: tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">',
- 'Shelly 1PM Gen4: тестван, настроен през Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
 ('Shelly bulbs: the Duo Gen3 is tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">',
  'Лампи Shelly: Duo Gen3 е тествана, настроена през Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
 ('Relay with power metering.',
@@ -754,8 +752,6 @@ T = [
  '<li>💡 27.61: съвет в Tips → Wall panel и на екрана на домашния сървър: ползвайте телефон без SIM карта (по-безопасно и пести батерия).</li>'),
 ('<span class="krt">House server traffic flow</span>',
  '<span class="krt">Трафикът на домашния сървър</span>'),
-('Shelly 1PM Gen3: tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">',
- 'Shelly 1PM Gen3: тестван, настроен през Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
 ('Update 6 December 2026: tested on an iPad 5th gen (iPadOS 16.7) through the house server. An iPad 2 (iOS 9.3.5) is too old.',
  'Обновление 6 декември 2026 г.: тествано на iPad 5-то поколение (iPadOS 16.7) през домашния сървър. iPad 2 (iOS 9.3.5) е твърде стар.'),
 ('Claude has humour too 😄 (6 December 2026, after the iPad test)',
@@ -884,6 +880,7 @@ T = [
     ('<b>28.16</b> 🕒 Today view: the slider is a grey line with a blue ball right under the blue line, and it stays where you put it. The red “now” line is thinner, with the current time under it.', '<b>28.16</b> 🕒 Изглед „Днес“: плъзгачът е сива линия със синьо топче точно под синята линия и остава там, където го поставите. Червената линия „сега“ е по-тънка, с текущия час под нея.'),
     ('<b>28.17</b> 🕒 Today view: every hour under the bars has a number (0 6 12 18 24 big, 3 9 15 21 small, the rest tiny).', '<b>28.17</b> 🕒 Изглед „Днес“: всеки час под лентите има число (0 6 12 18 24 големи, 3 9 15 21 малки, останалите мънички).'),
     ('<b>28.18</b> Scan network and the range button now sit right under the Wi-Fi / Tailscale cards, above “Coming up today”.', '<b>28.18</b> „Сканиране на мрежата“ и бутонът за обхват вече са точно под картите Wi-Fi / Tailscale, над „Днес предстои“.'),
+    ('Shelly 1PM Gen3 and Gen4: both tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">', 'Shelly 1PM Gen3 и Gen4: и двата тествани, настроени през Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

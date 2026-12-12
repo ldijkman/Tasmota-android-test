@@ -440,8 +440,6 @@ T = [
  'Схема: вентилятор у туалеті на Shelly 1 Gen3 при 230 В AC, вентилятор на O, кнопка на SW'),
 ('Shelly 1 Gen3: tested',
  'Shelly 1 Gen3: перевірено'),
-('Shelly 1PM Gen4: tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">',
- 'Shelly 1PM Gen4: перевірено, налаштування через Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
 ('Shelly bulbs: the Duo Gen3 is tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">',
  'Лампи Shelly: Duo Gen3 перевірена, налаштування через Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
 ('Relay with power metering.',
@@ -705,8 +703,6 @@ T = [
     ('<b>Use a phone without a SIM card</b> for a wall panel or house server. Safer: nobody at the wall can read your texts, login codes (2FA) or WhatsApp, or make calls, and the phone is not reachable from the mobile network. It also wakes up less, saves battery and never uses mobile data: Wi-Fi is all it needs. Sign out of your Google account too, or use a spare one.', '<b>Використовуйте телефон без SIM-картки</b> для настінної панелі чи домашнього сервера. Безпечніше: ніхто біля стіни не прочитає ваші SMS, коди входу (2FA) чи WhatsApp і не зателефонує, а телефон недоступний з мобільної мережі. Він також рідше прокидається, економить батарею і ніколи не витрачає мобільні дані: досить Wi-Fi. Також вийдіть зі свого облікового запису Google або використайте запасний.'),
     ('<li>💡 27.61: tip in Tips → Wall panel and on the house server screen: use a phone without a SIM card (safer, and it saves battery).</li>', '<li>💡 27.61: порада в Tips → Wall panel і на екрані домашнього сервера: використовуйте телефон без SIM-картки (безпечніше і економить батарею).</li>'),
     ('<span class="krt">House server traffic flow</span>', '<span class="krt">Трафік домашнього сервера</span>'),
-('Shelly 1PM Gen3: tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">',
- 'Shelly 1PM Gen3: перевірено, налаштування через Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
     ('Update 6 December 2026: tested on an iPad 5th gen (iPadOS 16.7) through the house server. An iPad 2 (iOS 9.3.5) is too old.', 'Оновлення 6 грудня 2026: перевірено на iPad 5-го покоління (iPadOS 16.7) через домашній сервер. iPad 2 (iOS 9.3.5) застарий.'),
     ('Claude has humour too 😄 (6 December 2026, after the iPad test)', 'Claude теж має гумор 😄 (6 грудня 2026, після тесту iPad)'),
     ('🌙 <b>iPad at night:</b> a web page cannot change the real screen brightness, so let the iPad do it. Shortcuts app › Automation › Time of Day <b>23:00</b> → “Set Brightness” 5%, and <b>07:00</b> → 80%. Even darker: Settings › Accessibility › Display &amp; Text Size › <b>Reduce White Point</b>. In the Android app, Menu › Keep screen on › <b>Dim to</b> goes down to 1% for real.', '🌙 <b>iPad уночі:</b> вебсторінка не може змінити справжню яскравість екрана, тож нехай це робить iPad. Програма «Швидкі команди» › Автоматизація › Час доби <b>23:00</b> → «Встановити яскравість» 5%, і <b>07:00</b> → 80%. Ще темніше: Параметри › Доступність › Дисплей і розмір тексту › <b>Зменшити точку білого</b>. В Android-застосунку Menu › Keep screen on › <b>Dim to</b> справді опускається до 1%.'),
@@ -824,6 +820,7 @@ T = [
     ('<b>28.16</b> 🕒 Today view: the slider is a grey line with a blue ball right under the blue line, and it stays where you put it. The red “now” line is thinner, with the current time under it.', '<b>28.16</b> 🕒 Екран «Сьогодні»: повзунок — сіра лінія з синьою кулькою точно під синьою лінією, і він лишається там, де ви його поставили. Червона лінія «зараз» тонша, під нею поточний час.'),
     ('<b>28.17</b> 🕒 Today view: every hour under the bars has a number (0 6 12 18 24 big, 3 9 15 21 small, the rest tiny).', '<b>28.17</b> 🕒 Екран «Сьогодні»: кожна година під смугами має число (0 6 12 18 24 великі, 3 9 15 21 малі, решта крихітні).'),
     ('<b>28.18</b> Scan network and the range button now sit right under the Wi-Fi / Tailscale cards, above “Coming up today”.', '<b>28.18</b> «Сканувати мережу» і кнопка діапазону тепер одразу під картками Wi-Fi / Tailscale, над «Сьогодні ще».'),
+    ('Shelly 1PM Gen3 and Gen4: both tested, set up over Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">', 'Shelly 1PM Gen3 і Gen4: обидва перевірені, налаштовані через Bluetooth <img class="btico" src="img/smiley-blue-teeth.svg" alt="" width="34" height="21">'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
