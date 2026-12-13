@@ -733,6 +733,7 @@ T = [
     ('Claude: the Linux <i>cat</i> command (about 40 KB) and our app (370 KB) are both smaller than one cat photo 🐱 (13 December 2026)', 'Claude: het Linux-commando <i>cat</i> (ongeveer 40 KB) en onze app (370 KB) zijn allebei kleiner dan één kattenfoto 🐱 (13 december 2026)'),
     ('Claude: the Linux cat command (about 40 KB) and our app (370 KB) are both smaller than one cat photo 🐱 (13 December 2026)', 'Claude: het Linux-commando cat (ongeveer 40 KB) en onze app (370 KB) zijn allebei kleiner dan één kattenfoto 🐱 (13 december 2026)'),
     ('▶ Open on this PC</b>', '▶ Open op deze pc</b>'),
+    ('Santa walks past the floating QR code: “▶ Open on this PC” opens the live demo 🎅 (13 December 2026)', 'De kerstman loopt langs de zwevende QR-code: “▶ Open op deze pc” opent de live demo 🎅 (13 december 2026)'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

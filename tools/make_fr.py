@@ -570,6 +570,7 @@ T = [
     ('Claude: the Linux <i>cat</i> command (about 40 KB) and our app (370 KB) are both smaller than one cat photo 🐱 (13 December 2026)', 'Claude : la commande Linux <i>cat</i> (environ 40 Ko) et notre appli (370 Ko) sont toutes deux plus petites qu’une photo de chat 🐱 (13 décembre 2026)'),
     ('Claude: the Linux cat command (about 40 KB) and our app (370 KB) are both smaller than one cat photo 🐱 (13 December 2026)', 'Claude : la commande Linux cat (environ 40 Ko) et notre appli (370 Ko) sont toutes deux plus petites qu’une photo de chat 🐱 (13 décembre 2026)'),
     ('▶ Open on this PC</b>', '▶ Ouvrir sur ce PC</b>'),
+    ('Santa walks past the floating QR code: “▶ Open on this PC” opens the live demo 🎅 (13 December 2026)', 'Le père Noël passe devant le QR code flottant : « ▶ Ouvrir sur ce PC » ouvre la démo en direct 🎅 (13 décembre 2026)'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

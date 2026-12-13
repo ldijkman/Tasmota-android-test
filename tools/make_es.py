@@ -711,6 +711,7 @@ T = [
     ('Claude: the Linux <i>cat</i> command (about 40 KB) and our app (370 KB) are both smaller than one cat photo 🐱 (13 December 2026)', 'Claude: el comando de Linux <i>cat</i> (unos 40 KB) y nuestra app (370 KB) son más pequeños que una foto de gato 🐱 (13 de diciembre de 2026)'),
     ('Claude: the Linux cat command (about 40 KB) and our app (370 KB) are both smaller than one cat photo 🐱 (13 December 2026)', 'Claude: el comando de Linux cat (unos 40 KB) y nuestra app (370 KB) son más pequeños que una foto de gato 🐱 (13 de diciembre de 2026)'),
     ('▶ Open on this PC</b>', '▶ Abrir en este PC</b>'),
+    ('Santa walks past the floating QR code: “▶ Open on this PC” opens the live demo 🎅 (13 December 2026)', 'Papá Noel pasa junto al código QR flotante: «▶ Abrir en este PC» abre la demo en vivo 🎅 (13 de diciembre de 2026)'),
 ]
 
 

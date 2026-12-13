@@ -898,6 +898,7 @@ T = [
     ('Claude: the Linux <i>cat</i> command (about 40 KB) and our app (370 KB) are both smaller than one cat photo 🐱 (13 December 2026)', 'Claude: командата на Linux <i>cat</i> (около 40 KB) и нашето приложение (370 KB) са по-малки от една снимка на котка 🐱 (13 декември 2026)'),
     ('Claude: the Linux cat command (about 40 KB) and our app (370 KB) are both smaller than one cat photo 🐱 (13 December 2026)', 'Claude: командата на Linux cat (около 40 KB) и нашето приложение (370 KB) са по-малки от една снимка на котка 🐱 (13 декември 2026)'),
     ('▶ Open on this PC</b>', '▶ Отвори на този компютър</b>'),
+    ('Santa walks past the floating QR code: “▶ Open on this PC” opens the live demo 🎅 (13 December 2026)', 'Дядо Коледа минава покрай плаващия QR код: „▶ Отвори на този компютър“ отваря демото на живо 🎅 (13 декември 2026)'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
