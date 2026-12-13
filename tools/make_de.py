@@ -582,6 +582,7 @@ T = [
     ('>⟲ Restart</button>', '>⟲ Neu starten</button>'),
     ('Claude says no: no automatic restart to break the YouTube ads 😇 (13 December 2026)', 'Claude sagt nein: kein automatischer Neustart, um die YouTube-Werbung zu umgehen 😇 (13. Dezember 2026)'),
     ('<h4>14 December <span>', '<h4>14. Dezember <span>'),
+    ('🔘 New: an IKEA button remote toggles my Tasmota Plafond LED (app 28.55)', '🔘 Neu: eine IKEA-Tastenfernbedienung schaltet meine Tasmota Plafond LED (App 28.55)'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
