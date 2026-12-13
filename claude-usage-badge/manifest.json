@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Claude Usage Badge",
+  "version": "1.0.0",
+  "description": "Shows your Claude.ai usage on the toolbar. Only talks to claude.ai, sends nothing anywhere else.",
+  "permissions": ["storage"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://claude.ai/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Claude usage",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" }
+  },
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" }
+}

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { font: 13px system-ui, sans-serif; width: 260px; margin: 12px; color: #222; }
+  h1 { font-size: 14px; margin: 0 0 10px; }
+  .row { margin-bottom: 10px; }
+  .label { display: flex; justify-content: space-between; font-weight: 600; }
+  .bar { height: 8px; background: #eee; border-radius: 4px; overflow: hidden; margin: 4px 0 2px; }
+  .fill { height: 100%; }
+  .sub { color: #666; font-size: 11px; }
+  .err { color: #b3261e; }
+  button { margin-top: 6px; width: 100%; padding: 5px; cursor: pointer; }
+</style>
+</head>
+<body>
+  <h1>Claude usage</h1>
+  <div id="out">Open claude.ai in a tab to load your usage.</div>
+  <button id="refresh">Refresh now</button>
+  <script src="popup.js"></script>
+</body>
+</html>
