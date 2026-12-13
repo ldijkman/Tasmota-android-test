@@ -2500,6 +2500,12 @@ function lightColIcon(ip, on){
   saveDevs(devs); lightShow(ip); renderDevs();
 }
 // gekleurd rondje met de ingestelde kleur (alleen bij kleurlampen die op een kleur staan, niet op wit)
+// 28.41: IKEA lamp tile gets the same brightness pill (tap = light screen with colour / white)
+function ikeaTilePill(d){
+  if (!d.ikea || typeof ikeaDevs === 'undefined' || !ikeaDevs) return ''; const x = ikeaDevs[String(d.ip).slice(5)];
+  if (!x || !ikeaIsLight(x) || x.isReachable === false) return ''; const A = x.attributes || {}; if (A.lightLevel == null) return '';
+  const c = ikeaCss(A); return ` · <span class="tpct">${c ? `<i style="background:${c}"></i>` : ''}${Math.round(+A.lightLevel)}%${TUNE_SVG.replace('13', '11').replace('13', '11')}</span>`;
+}
 function lightDot(ip){ const L = lightOf(ip); return L && L.hasColor && L.s > 0 ? `<i style="background:${hsvHex(L.h || 0, L.s, 100)}"></i>` : ''; }
 const TUNE_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>';
 const SUN_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 7a5 5 0 100 10 5 5 0 000-10zM11 1h2v3h-2zM11 20h2v3h-2zM1 11h3v2H1zM20 11h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zM16.3 17.7l1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z"/></svg>';
@@ -2539,6 +2545,7 @@ const LT_COLORS = [[0, 100], [30, 100], [140, 75], [210, 70], [270, 55], [330, 6
 function hsvHex(h, s, v){ s /= 100; v /= 100; const f = n => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
   return '#' + [f(5), f(3), f(1)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join(''); }
 function openLight(ip){
+  if (String(ip).startsWith('ikea:')) { ikeaLightOpen(ip.slice(5)); return; }   // 28.41: IKEA lamp tile → IKEA light screen
   const L = lightOf(ip), d = loadDevs().find(x => x.ip === ip); if (!L || !d) return;
   openSheet('none'); ltIp = ip;
   document.getElementById('sheetTitle').textContent = d.friendly || d.name || ip;
@@ -3936,7 +3943,7 @@ function tileHtml(d){
   return `<button class="tile${wide ? ' thw' + (thFacts(d.ip).off ? ' thoff' : '') : ''}${on ? ' on' : ''}${isWater(d.icon) ? ' water' : ''}${ocCls(d)}${off ? ' offline' : ''}${L.busy ? ' busy' : ''}" data-ip="${d.ip}"${ocStyle(d)}
       aria-pressed="${on}" aria-label="${esc(d.friendly || d.name || d.ip)} ${on ? 'on' : 'off'}">
     <span class="t-top"><span class="t-ico${pulseRingCls(d.ip, on)}"${pulseRingAttr(d.ip, on)}>${iconSvg(d.icon)}${pulseBadge(d.ip)}</span>
-      <span class="t-st">${off ? (st === 'locked' ? 'password needed' : 'not reachable') : on ? 'On' : 'Off'}${!off && lightOf(d.ip) ? ` · <span class="tpct">${lightDot(d.ip)}${lightOf(d.ip).dim}%${TUNE_SVG.replace('13', '11').replace('13', '11')}</span>` : ''}${on && pulseLeft(d.ip) != null ? ` · <span class="pcd" data-ip="${d.ip}">${mmss(pulseLeft(d.ip))}</span>` : ''}</span></span>
+      <span class="t-st">${off ? (st === 'locked' ? 'password needed' : 'not reachable') : on ? 'On' : 'Off'}${!off && lightOf(d.ip) ? ` · <span class="tpct">${lightDot(d.ip)}${lightOf(d.ip).dim}%${TUNE_SVG.replace('13', '11').replace('13', '11')}</span>` : ''}${!off && !lightOf(d.ip) ? ikeaTilePill(d) : ''}${on && pulseLeft(d.ip) != null ? ` · <span class="pcd" data-ip="${d.ip}">${mmss(pulseLeft(d.ip))}</span>` : ''}</span></span>
     <span class="t-name">${esc(d.friendly || d.name || d.ip)}</span>
     ${!off && sensorShort(d.ip) && sensOn() && !thTile(d.ip) ? `<span class="t-sn">${esc(sensorShort(d.ip))}</span>` : ''}
     ${wide ? thWide(d.ip) : !off ? thTile(d.ip) : ''}
