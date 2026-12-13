@@ -170,6 +170,7 @@ Features:
 - App 28.40 (13 Dec 2026): IKEA sensors (like TIMMERFLOTTE) also show in Tiles, as a read-only tile with temperature, humidity and battery; group counts in Tiles include them.
 - App 28.41 (13 Dec 2026): IKEA lamp tiles show a brightness pill; tap it to open the IKEA light screen (colour, white, presets, auto-off).
 - App 28.42 (13 Dec 2026): ☰ › IKEA has a link to the IKEA video under the red warning.
+- App 28.43 (13 Dec 2026) + PC 1.14: the house server shares Philips Hue and IKEA settings, so other devices see those lamps too; IKEA commands go through the server phone (the hub token stays there).
 - App 28.35 (13 Dec 2026): swiping goes round and round (from the list swipe right to Heating, from Heating swipe left to the list). Fix: a swipe no longer gets stuck halfway when a tile or card is redrawn under the finger.
 - App 28.34 (13 Dec 2026): the swipe between screens follows the finger: the next screen slides in beside it, past a third of the screen (or a quick flick) it snaps over, otherwise it slides back; a small rubber band on the first and last screen.
 - App 28.33 (13 Dec 2026): swipe sideways between the main list, Tiles, Scenes and Heating (left = next, right = back; dots + name at the bottom for a moment). Not on sliders, while dragging, near the screen edges (Android back), on sideways-scrolling rows, or with another screen open on top.
