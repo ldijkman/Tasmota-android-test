@@ -29,8 +29,8 @@ T = [
 ('<a href="/Tasmota-android-test/de/" hreflang="de" lang="de" aria-label="Deutsch" title="Deutsch">',
  '<a href="/Tasmota-android-test/de/" hreflang="de" lang="de" aria-label="Deutsch" title="Deutsch" aria-current="page">'),
 # hero
-('Your Tasmota and Shelly switches, one tap away.', 'Deine Tasmota- und Shelly-Schalter, nur einen Tipp entfernt.'),
-('A free Android app that finds every Tasmota and Shelly switch, plug and lamp on your Wi-Fi in seconds. Switch them, group them, and give them timers that follow sunrise and sunset.', 'Eine kostenlose Android-App, die jeden Tasmota- und Shelly-Schalter, jede Steckdose und jede Lampe in deinem WLAN in Sekunden findet. Schalten, gruppieren und Zeitschaltungen geben, die Sonnenaufgang und Sonnenuntergang folgen.'),
+('Your Tasmota, Shelly, Philips Hue and IKEA lights, one tap away.', 'Deine Tasmota-, Shelly-, Philips-Hue- und IKEA-Lichter, nur einen Tipp entfernt.'),
+('A free Android app that finds every Tasmota and Shelly switch, plug and lamp on your Wi-Fi in seconds, and works with your Philips Hue Bridge and IKEA DIRIGERA hub too. Switch them, group them, and give them timers that follow sunrise and sunset.', 'Eine kostenlose Android-App, die jeden Tasmota- und Shelly-Schalter, jede Steckdose und jede Lampe in deinem WLAN in Sekunden findet und auch mit deiner Philips Hue Bridge und deinem IKEA DIRIGERA-Hub funktioniert. Schalte sie, gruppiere sie und gib ihnen Zeitpläne, die Sonnenauf- und -untergang folgen.'),
 ('<b>Living room</b><span id="lampState">Off. Tap to switch on</span>', '<b>Wohnzimmer</b><span id="lampState">Aus. Zum Einschalten tippen</span>'),
 ('Download for Android <small class="dlv" id="dlv">', 'Für Android herunterladen <small class="dlv" id="dlv">'),
 ('Download for Android <small class="dlv">', 'Für Android herunterladen <small class="dlv">'),
