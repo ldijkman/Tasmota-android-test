@@ -2033,6 +2033,15 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
 #why .why-sc::-webkit-scrollbar-thumb:hover,#aiOut.term > span::-webkit-scrollbar-thumb:hover,#why .tmd::-webkit-scrollbar-thumb:hover,#aiOut.term .tmd::-webkit-scrollbar-thumb:hover{background:#8a8a8a}
 #why .why-sc::-webkit-scrollbar-button,#aiOut.term > span::-webkit-scrollbar-button,#why .tmd::-webkit-scrollbar-button,#aiOut.term .tmd::-webkit-scrollbar-button{display:none;height:0}
 #why > button.twb:focus,#aiOut.term > button.twb:focus{outline:none!important}
+/* base rules repeated here so the live demo (which only copies this block) gets them too */
+#why{position:fixed;overflow:visible}
+#why::backdrop{background:rgba(0,0,0,.75)}
+#why[open]{display:flex;flex-direction:column;max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);box-sizing:border-box}
+#why .why-sc{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#why p{margin:0}#why .why-cof{margin-top:16px;text-align:center}
+#why .why-cof a{display:inline-block;margin:6px 0 4px;padding:9px 18px;border-radius:999px;background:#f0a630;color:#111;font-weight:700;text-decoration:none}
+#why .why-cof small{color:#9a9a9a;font-size:.82rem}#why .why-yt{margin-top:12px;text-align:center;font-size:.9rem}#why .why-yt a{color:#f0a630}
+#why .why-sig{margin-top:12px;text-align:right;font-style:italic;color:#9a9a9a}
 #why .tmb{display:flex;position:absolute;left:0;right:0;top:28px;height:24px;padding-left:4px;background:#2a2a2a;border-bottom:1px solid #151515;color:#dcdcdc;font:13px/24px system-ui,sans-serif;text-align:left;z-index:2}
 #why .tmb > span{padding:0 10px;border-radius:3px;white-space:nowrap}
 #why .tmb .tmf{cursor:pointer;position:relative}
