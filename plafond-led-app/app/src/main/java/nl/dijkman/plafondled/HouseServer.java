@@ -297,6 +297,28 @@ final class HouseServer {
                 reply(out, call("post", q.optString("url"), q.isNull("body") ? "{}" : q.optString("body", "{}"))); return;
             case "/api/scan": reply(out, call("scan", q.optString("range"), q.optString("hints"))); return;
             case "/api/auth": { Api a = api; if (a != null) a.setAuth(r.body); reply(out, new Object[]{true, ""}); return; }
+            // 28.43: IKEA DIRIGERA through this phone. Token + certificate pin stay in this phone's prefs; other devices only get the hub's answers.
+            case "/api/ikea":
+                try {
+                    String[] x = Ikea.request(app, q.optString("ip"), q.optString("method", "GET"), q.optString("path"), q.isNull("body") ? null : q.optString("body", null));
+                    int code = Integer.parseInt(x[0]);
+                    reply(out, new Object[]{code < 400, code < 400 ? (x[1].isEmpty() ? "{}" : x[1]) : "HTTP " + code + " " + (x[1].length() > 300 ? x[1].substring(0, 300) : x[1])});
+                } catch (Exception e) { reply(out, new Object[]{false, e.toString()}); }
+                return;
+            case "/api/ikeapaired": reply(out, new Object[]{true, Ikea.paired(app, q.optString("ip")) ? "yes" : "no"}); return;
+            case "/api/ikeapairstart":
+                try { Ikea.pairStart(app, q.optString("ip")); reply(out, new Object[]{true, "{\"ok\":true}"}); } catch (Exception e) { reply(out, new Object[]{false, e.toString()}); }
+                return;
+            case "/api/ikeapairfinish":
+                try { String nm = ("Scan & Control " + android.os.Build.MODEL).replaceAll("[^A-Za-z0-9 &._-]", "");
+                    reply(out, new Object[]{true, "{\"paired\":" + Ikea.pairFinish(app, q.optString("ip"), nm) + "}"}); } catch (Exception e) { reply(out, new Object[]{false, e.toString()}); }
+                return;
+            case "/api/ikeafind":
+                try { String pf = q.optString("prefix");
+                    if (!pf.matches("\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.") || !Ikea.isPrivate(pf + "1")) { reply(out, new Object[]{false, "bad range"}); return; }
+                    reply(out, new Object[]{true, "{\"hubs\":" + Ikea.find(pf) + "}"}); } catch (Exception e) { reply(out, new Object[]{false, e.toString()}); }
+                return;
+            case "/api/ikeaforget": reply(out, new Object[]{true, ""}); return;   // the pairing stays on the server phone; forget it there
             case "/api/tsset": reply(out, new Object[]{true, ""}); return;   // Tailscale: switch it on the server phone itself
             case "/api/store":
                 storeSet(app, q.has("set") ? String.valueOf(q.optJSONObject("set")) : "{}", q.optBoolean("all"));
@@ -376,7 +398,7 @@ final class HouseServer {
             date = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new java.util.Date(pi.lastUpdateTime));
         } catch (Exception ignored) { }
         JSONObject pc = new JSONObject();
-        pc.put("token", token); pc.put("version", "Phone " + ver); pc.put("date", date); pc.put("lan", true);
+        pc.put("token", token); pc.put("version", "Phone " + ver); pc.put("date", date); pc.put("lan", true); pc.put("ikea", true);   // 28.43: IKEA through this phone (the token stays here)
         String mk = android.os.Build.MANUFACTURER == null ? "" : android.os.Build.MANUFACTURER, md = android.os.Build.MODEL == null ? "" : android.os.Build.MODEL;
         if (!md.toLowerCase(Locale.ROOT).startsWith(mk.toLowerCase(Locale.ROOT)) && !mk.isEmpty()) md = Character.toUpperCase(mk.charAt(0)) + mk.substring(1) + " " + md;
         pc.put("server", md.trim() + " · Android " + android.os.Build.VERSION.RELEASE);   // shown at the bottom of the page on the other devices

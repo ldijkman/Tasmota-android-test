@@ -8236,7 +8236,9 @@ function houseQrBig(b){
 }
 function houseCopy(u){ try { navigator.clipboard.writeText(u); msg('Address copied'); } catch(e){ msg(u); } }
 // this phone's own setup and the house server's shared setup stay the same (same keys as the PC bridge)
-const HS_SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode)|hv_devs_(?!open$).+)$/.test(k);
+// 28.43: Philips Hue + IKEA settings shared too (tas_share_v = the store already knows them)
+const HS_SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto)|hv_devs_(?!open$).+)$/.test(k);
+const HS_NEW2 = k => /^tas_(hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto)$/.test(k);
 function houseMine(){ const o = {}; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (HS_SHARE(k)) o[k] = localStorage.getItem(k); } return o; }
 function houseShare(all){ try { window.Tasmota.houseStoreSet(JSON.stringify(houseMine()), !!all); } catch(e){} }
 (function(){ const m = document.getElementById('mNet'); if (m && window.Tasmota && window.Tasmota.netScan) m.hidden = false; })();   // ☰ › Network scan (Android app)
@@ -8249,6 +8251,8 @@ function houseShare(all){ try { window.Tasmota.houseStoreSet(JSON.stringify(hous
   if (!Object.keys(st).length) houseShare(true);
   else {
     let changed = false; const m0 = houseMine();
+    if (!('tas_share_v' in st)){ const add = {tas_share_v: '2'}; Object.keys(m0).forEach(k => { if (HS_NEW2(k) && !(k in st)) add[k] = m0[k]; });
+      try { window.Tasmota.houseStoreSet(JSON.stringify(add), false); } catch(e){} Object.assign(st, add); }
     Object.keys(m0).forEach(k => { if (!(k in st)){ oRem.call(ls, k); changed = true; } });
     Object.keys(st).forEach(k => { if (HS_SHARE(k) && m0[k] !== st[k]){ oSet.call(ls, k, st[k]); changed = true; } });
     // changed on another device while this app was closed: start once more with the shared setup

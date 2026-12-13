@@ -13,7 +13,9 @@
   let hints = '', wifi = null, wifiT = 0, lock = null, ts = null, tsT = 0;
   if (PC.lan) {
     // House server: switches, groups, scenes and icons are shared by every device; view settings stay per device
-    const SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock)|hv_devs_(?!open$).+)$/.test(k);
+    // 1.14: Philips Hue + IKEA settings shared too; tas_share_v marks a store that already knows them
+    const SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto)|hv_devs_(?!open$).+)$/.test(k);
+    const NEW2 = k => /^tas_(links|link_mode|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto)$/.test(k);
     const ls = window.localStorage, P = Storage.prototype, oSet = P.setItem, oRem = P.removeItem;
     let pend = {}, tmr = 0;
     const push = (o, all) => fetch('/api/store', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ set: o, all: !!all }) }).catch(() => {});
@@ -23,7 +25,9 @@
     if (st) {
       if (!Object.keys(st).length) push(mine(), true);                    // first device: its setup becomes the shared one
       else {
-        Object.keys(mine()).forEach(k => { if (!(k in st)) oRem.call(ls, k); });
+        const m0 = mine(), add = {};
+        if (!('tas_share_v' in st)) { Object.keys(m0).forEach(k => { if (NEW2(k) && !(k in st)) add[k] = m0[k]; }); add.tas_share_v = '2'; push(add); Object.assign(st, add); }
+        Object.keys(m0).forEach(k => { if (!(k in st)) oRem.call(ls, k); });
         Object.keys(st).forEach(k => { if (SHARE(k)) oSet.call(ls, k, st[k]); });
       }
     }
@@ -111,4 +115,16 @@
   };
   // ☰ › Network scan: only where the server can do it (the PC version, since 1.12; not the phone's house server yet)
   if (PC.netscan) window.Tasmota.netScan = (range, id) => api('/api/netscan', { range }, id);
+  // IKEA DIRIGERA hub (PC 1.13): https :8443, the hub's certificate pinned at pairing, the token stays in the Python program
+  if (PC.ikea) Object.assign(window.Tasmota, {
+    ikea(ip, method, path, body, id) { api('/api/ikea', { ip, method, path, body }, id); },
+    ikeaPairStart(ip, id) { api('/api/ikeapairstart', { ip }, id); },
+    ikeaPairFinish(ip, id) { api('/api/ikeapairfinish', { ip }, id); },
+    ikeaFind(prefix, id) { api('/api/ikeafind', { prefix }, id); },
+    ikeaForget(ip) { fetch('/api/ikeaforget', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ ip }) }).catch(() => {}); },
+    ikeaPaired(ip) {
+      try { const x = new XMLHttpRequest(); x.open('POST', '/api/ikeapaired', false); x.setRequestHeader('Content-Type', 'application/json'); x.setRequestHeader('X-PC-Token', T);
+        x.send(JSON.stringify({ ip })); return x.status === 200 && JSON.parse(x.responseText).body === 'yes'; } catch (e) { return false; }
+    }
+  });
 })();
