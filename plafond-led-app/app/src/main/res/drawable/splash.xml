@@ -3,5 +3,5 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item><color android:color="#141414" /></item>
     <item android:gravity="center" android:width="120dp" android:height="120dp" android:drawable="@drawable/splash_bulb" />
-    <item android:gravity="center" android:top="190dp" android:width="300dp" android:height="82dp" android:drawable="@drawable/splash_text" />
+    <item android:gravity="center" android:top="250dp" android:width="300dp" android:height="110dp" android:drawable="@drawable/splash_text" />
 </layer-list>
