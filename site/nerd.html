@@ -2007,9 +2007,31 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   <p class="chg-more"><a href="https://github.com/ldijkman/Tasmota-android-test/commits/main/plafond-led-app" target="_blank" rel="noopener">All changes on GitHub</a></p>
   </div>
 </dialog>
+<style>
+/* 13 Dec 2026: Why free? as a Linux Mint terminal */
+#why{background:#1e1e1e!important;border:1px solid #444!important;border-radius:10px!important;padding:60px 16px 12px!important;color:#e6e6e6!important;font:500 .86rem/1.55 "DejaVu Sans Mono","Ubuntu Mono",Menlo,Consolas,monospace!important;box-shadow:0 10px 34px rgba(0,0,0,.7)}
+#why::before{content:"lubèrth@scan-control: ~/why-free";position:absolute;left:0;right:0;top:0;height:28px;background:#2f2f2f;border-radius:10px 10px 0 0;color:#e0e0e0;font:600 12.5px/28px system-ui,sans-serif;text-align:center}
+#why::after{content:"File      Edit      View      Search      Terminal      Help";white-space:pre;position:absolute;left:0;right:0;top:28px;height:24px;padding-left:12px;background:#2a2a2a;border-bottom:1px solid #151515;color:#dcdcdc;font:13px/24px system-ui,sans-serif;text-align:left;overflow:hidden}
+#why .gdc-x{position:absolute!important;top:4px!important;right:8px!important;left:auto!important;width:20px!important;height:20px!important;min-width:0!important;min-height:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:#1f9ede!important;color:#fff!important;font:700 12px/20px system-ui,sans-serif!important;display:flex!important;align-items:center;justify-content:center;box-shadow:none!important;z-index:2}
+#why .gdc-x::before{content:"\2013      \25A1";white-space:pre;position:absolute;right:32px;top:0;color:#e0e0e0;font:400 15px/20px system-ui,sans-serif;pointer-events:none}
+#why h3,#why h4{font-family:inherit!important;color:#8ae234!important}
+#why h3::before,#why h4::before{content:"## ";color:#729fcf}
+#why p{color:#e6e6e6!important;font-size:.86rem!important}
+#why a{color:#87ceff}
+#why .why-yt a{color:#87ceff!important}
+#why .why-sig{color:#aaa!important}
+#why .tp{margin:0 0 10px!important}#why .tp b{color:#8ae234}#why .tp i{color:#729fcf;font-style:normal;font-weight:700}
+#why .tp.end{margin:14px 0 0!important;cursor:pointer}
+#why .tc{display:inline-block;width:.6em;height:1.05em;vertical-align:-2px;background:#e6e6e6;animation:tcBlink 1s steps(1) infinite}
+@keyframes tcBlink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#why .tc{animation:none}}
+#why .gdc-x:focus{outline:none!important}
+@media (max-width:480px){#why::before{content:"lubèrth: ~/why-free";text-align:left;padding-left:14px}}
+</style>
 <dialog id="why" aria-labelledby="why-h" onclick="if(event.target===this)this.close()">
   <button type="button" class="gdc-x" aria-label="Close" onclick="this.closest('dialog').close()">✕</button>
   <div class="why-sc">
+  <p class="tp"><b>lubèrth@scan-control</b>:<i>~</i>$ cat why-free.txt</p>
   <h3 id="why-h">Why free?</h3>
   <p class="whystart" style="opacity:.75;font-size:.9em;margin-bottom:6px">(This hobby project started on 9 October 2026 with the first APK release.<br>A gazillion questions to Claude made it what it is now.<br>I smashed my piggy bank 🐷🔨 and bought a 💩 load of Shelly devices for testing.)</p>
   <p>I made this app for my own home, for fun. I’m a handy guy with the lowest possible education, and I like home automation that just works. If it helps you too, that makes me happy.</p>
@@ -2024,6 +2046,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   <p class="why-cof">Like the app? <a href="https://paypal.me/ldijkman" target="_blank" rel="noopener">☕ I like coffee</a><br><small>Never required, always appreciated.</small></p>
   <p class="why-yt"><a href="https://youtu.be/AmGVAu9lk6I" target="_blank" rel="noopener" data-yt="AmGVAu9lk6I">Money didn’t matter yesterday</a></p>
   <p class="why-sig">Lubèrth</p>
+  <p class="tp end" role="button" tabindex="0" aria-label="Close" title="Close" onclick="this.closest('dialog').close()" onkeydown="if(event.key==='Enter')this.closest('dialog').close()"><b>lubèrth@scan-control</b>:<i>~</i>$ <span class="tc"></span></p>
 </div>
 </dialog>
 <dialog id="gdc" aria-label="Google Android Developer Console" onclick="if(event.target===this)this.close()">
