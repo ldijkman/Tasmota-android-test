@@ -245,7 +245,8 @@ T = [
 ('>All versions</a>', '>Alle Versionen</a>'),
 ('>Tailscale guide</a>', '>Tailscale-Anleitung</a>'),
 ('>About Tasmota</a>', '>Über Tasmota</a>'),
-('>Open on YouTube</a><button type="button" id="ytClose">Close</button>', '>Auf YouTube öffnen</a><button type="button" id="ytClose">Schließen</button>'),
+('>Open on YouTube</a><span', '>Auf YouTube öffnen</a><span'),
+    ('id="ytClose">Close</button>', 'id="ytClose">Schließen</button>'),
 ('<span class="len">1.5 min</span>', '<span class="len">1,5 Min.</span>'),
 ('<span class="len">1 min</span>', '<span class="len">1 Min.</span>'),
 ('<span class="len">2 min</span>', '<span class="len">2 Min.</span>'),
@@ -576,6 +577,9 @@ T = [
     ('Claude: the Linux cat command (about 40 KB) and our app (370 KB) are both smaller than one cat photo 🐱 (13 December 2026)', 'Claude: der Linux-Befehl cat (etwa 40 KB) und unsere App (370 KB) sind beide kleiner als ein Katzenfoto 🐱 (13. Dezember 2026)'),
     ('▶ Open on this PC</b>', '▶ Auf diesem PC öffnen</b>'),
     ('Santa walks past the floating QR code: “▶ Open on this PC” opens the live demo 🎅 (13 December 2026)', 'Der Weihnachtsmann läuft am schwebenden QR-Code vorbei: „▶ Auf diesem PC öffnen“ öffnet die Live-Demo 🎅 (13. Dezember 2026)'),
+    ('>⏹ Stop</button>', '>⏹ Stopp</button>'),
+    ('>▶ Play</button>', '>▶ Abspielen</button>'),
+    ('>⟲ Restart</button>', '>⟲ Neu starten</button>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

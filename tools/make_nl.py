@@ -359,8 +359,8 @@ T = [
  '>Tailscale-handleiding</a>'),
 ('>About Tasmota</a>',
  '>Over Tasmota</a>'),
-('>Open on YouTube</a><button type="button" id="ytClose">Close</button>',
- '>Open op YouTube</a><button type="button" id="ytClose">Sluiten</button>'),
+('>Open on YouTube</a><span', '>Open op YouTube</a><span'),
+    ('id="ytClose">Close</button>', 'id="ytClose">Sluiten</button>'),
 ('<span class="len">1.5 min</span>',
  '<span class="len">1,5 min</span>'),
 ('>Read the Tailscale VPN guide</a>\n',
@@ -734,6 +734,9 @@ T = [
     ('Claude: the Linux cat command (about 40 KB) and our app (370 KB) are both smaller than one cat photo 🐱 (13 December 2026)', 'Claude: het Linux-commando cat (ongeveer 40 KB) en onze app (370 KB) zijn allebei kleiner dan één kattenfoto 🐱 (13 december 2026)'),
     ('▶ Open on this PC</b>', '▶ Open op deze pc</b>'),
     ('Santa walks past the floating QR code: “▶ Open on this PC” opens the live demo 🎅 (13 December 2026)', 'De kerstman loopt langs de zwevende QR-code: “▶ Open op deze pc” opent de live demo 🎅 (13 december 2026)'),
+    ('>⏹ Stop</button>', '>⏹ Stoppen</button>'),
+    ('>▶ Play</button>', '>▶ Afspelen</button>'),
+    ('>⟲ Restart</button>', '>⟲ Opnieuw</button>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

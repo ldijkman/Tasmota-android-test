@@ -388,8 +388,8 @@ T = [
  '>Про Tasmota</a>'),
 ('aria-label="2 Unlimited video"',
  'aria-label="Відео 2 Unlimited"'),
-('>Open on YouTube</a><button type="button" id="ytClose">Close</button>',
- '>Відкрити на YouTube</a><button type="button" id="ytClose">Закрити</button>'),
+('>Open on YouTube</a><span', '>Відкрити на YouTube</a><span'),
+    ('id="ytClose">Close</button>', 'id="ytClose">Закрити</button>'),
 ("st.textContent = on ? 'On' : 'Off. Tap to switch on';",
  "st.textContent = on ? 'Увімкнено' : 'Вимкнено. Торкніться, щоб увімкнути';"),
 ("el.textContent = 'Downloaded ' + total.toLocaleString('en') + ' times so far.';",
@@ -839,6 +839,9 @@ T = [
     ('Claude: the Linux cat command (about 40 KB) and our app (370 KB) are both smaller than one cat photo 🐱 (13 December 2026)', 'Claude: команда Linux cat (близько 40 КБ) і наш застосунок (370 КБ) менші за одне фото кота 🐱 (13 грудня 2026)'),
     ('▶ Open on this PC</b>', '▶ Відкрити на цьому ПК</b>'),
     ('Santa walks past the floating QR code: “▶ Open on this PC” opens the live demo 🎅 (13 December 2026)', 'Санта проходить повз плаваючий QR-код: «▶ Відкрити на цьому ПК» відкриває живу демо 🎅 (13 грудня 2026)'),
+    ('>⏹ Stop</button>', '>⏹ Стоп</button>'),
+    ('>▶ Play</button>', '>▶ Грати</button>'),
+    ('>⟲ Restart</button>', '>⟲ Спочатку</button>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

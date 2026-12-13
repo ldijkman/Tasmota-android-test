@@ -253,7 +253,8 @@ T = [
 ('>Tailscale guide</a>', '>Guide Tailscale</a>'),
 ('>About Tasmota</a>', '>À propos de Tasmota</a>'),
 ('aria-label="2 Unlimited video"', 'aria-label="Vidéo 2 Unlimited"'),
-('>Open on YouTube</a><button type="button" id="ytClose">Close</button>', '>Ouvrir sur YouTube</a><button type="button" id="ytClose">Fermer</button>'),
+('>Open on YouTube</a><span', '>Ouvrir sur YouTube</a><span'),
+    ('id="ytClose">Close</button>', 'id="ytClose">Fermer</button>'),
 # script texts
 ("st.textContent = on ? 'On' : 'Off. Tap to switch on';", "st.textContent = on ? 'Allumé' : 'Éteint. Touchez pour allumer';"),
 ("el.textContent = 'Downloaded ' + total.toLocaleString('en') + ' times so far.';", "el.textContent = 'Déjà téléchargée ' + total.toLocaleString('fr') + ' fois.';"),
@@ -571,6 +572,9 @@ T = [
     ('Claude: the Linux cat command (about 40 KB) and our app (370 KB) are both smaller than one cat photo 🐱 (13 December 2026)', 'Claude : la commande Linux cat (environ 40 Ko) et notre appli (370 Ko) sont toutes deux plus petites qu’une photo de chat 🐱 (13 décembre 2026)'),
     ('▶ Open on this PC</b>', '▶ Ouvrir sur ce PC</b>'),
     ('Santa walks past the floating QR code: “▶ Open on this PC” opens the live demo 🎅 (13 December 2026)', 'Le père Noël passe devant le QR code flottant : « ▶ Ouvrir sur ce PC » ouvre la démo en direct 🎅 (13 décembre 2026)'),
+    ('>⏹ Stop</button>', '>⏹ Arrêter</button>'),
+    ('>▶ Play</button>', '>▶ Lire</button>'),
+    ('>⟲ Restart</button>', '>⟲ Recommencer</button>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

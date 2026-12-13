@@ -2178,7 +2178,7 @@ document.addEventListener('click', function(){ document.querySelectorAll('.tmf.o
 </dialog>
 <dialog id="ytd" aria-label="2 Unlimited video">
   <div id="ytBox">
-    <div class="ytbar"><a id="ytOpen" href="https://youtu.be/r6FVk2k4qsM" rel="noopener" target="_blank">Open on YouTube</a><button type="button" id="ytClose">Close</button></div>
+    <div class="ytbar"><a id="ytOpen" href="https://youtu.be/r6FVk2k4qsM" rel="noopener" target="_blank">Open on YouTube</a><span style="display:flex;gap:8px"><button type="button" id="ytStop" onclick="var f=document.getElementById('ytf'),S=document.getElementById('ytStop'),P=document.getElementById('ytPlay');f.src='about:blank';S.hidden=true;P.hidden=false">⏹ Stop</button><button type="button" id="ytPlay" hidden onclick="var f=document.getElementById('ytf'),S=document.getElementById('ytStop'),P=document.getElementById('ytPlay');f.src=f.dataset.src;S.hidden=false;P.hidden=true">▶ Play</button><button type="button" id="ytRe" onclick="var f=document.getElementById('ytf'),S=document.getElementById('ytStop'),P=document.getElementById('ytPlay');f.src='about:blank';setTimeout(function(){f.src=f.dataset.src},150);S.hidden=false;P.hidden=true">⟲ Restart</button><button type="button" id="ytClose">Close</button></span></div>
     <div class="ytframe"><iframe id="ytf" title="2 Unlimited on YouTube" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
   </div>
 </dialog>
@@ -2673,7 +2673,7 @@ fetch('https://api.github.com/repos/ldijkman/Tasmota-android-test/releases/tags/
   document.querySelectorAll('a[data-yt]').forEach(a => a.addEventListener('click', e => {
     e.preventDefault(); const id = a.dataset.yt;
     document.getElementById('ytOpen').href = 'https://youtu.be/' + id;
-    f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1';
+    f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1'; f.dataset.src = f.src; document.getElementById('ytStop').hidden = false; document.getElementById('ytPlay').hidden = true;
     d.showModal();
     try { (box.requestFullscreen || box.webkitRequestFullscreen).call(box).catch(() => {}); } catch (_) {}
   }));

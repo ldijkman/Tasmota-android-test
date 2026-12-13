@@ -384,8 +384,8 @@ T = [
  '>Sobre Tasmota</a>'),
 ('aria-label="2 Unlimited video"',
  'aria-label="Vídeo de 2 Unlimited"'),
-('>Open on YouTube</a><button type="button" id="ytClose">Close</button>',
- '>Abrir en YouTube</a><button type="button" id="ytClose">Cerrar</button>'),
+('>Open on YouTube</a><span', '>Abrir en YouTube</a><span'),
+    ('id="ytClose">Close</button>', 'id="ytClose">Cerrar</button>'),
 ("st.textContent = on ? 'On' : 'Off. Tap to switch on';",
  "st.textContent = on ? 'Encendido' : 'Apagado. Toca para encender';"),
 ("el.textContent = 'Downloaded ' + total.toLocaleString('en') + ' times so far.';",
@@ -712,6 +712,9 @@ T = [
     ('Claude: the Linux cat command (about 40 KB) and our app (370 KB) are both smaller than one cat photo 🐱 (13 December 2026)', 'Claude: el comando de Linux cat (unos 40 KB) y nuestra app (370 KB) son más pequeños que una foto de gato 🐱 (13 de diciembre de 2026)'),
     ('▶ Open on this PC</b>', '▶ Abrir en este PC</b>'),
     ('Santa walks past the floating QR code: “▶ Open on this PC” opens the live demo 🎅 (13 December 2026)', 'Papá Noel pasa junto al código QR flotante: «▶ Abrir en este PC» abre la demo en vivo 🎅 (13 de diciembre de 2026)'),
+    ('>⏹ Stop</button>', '>⏹ Parar</button>'),
+    ('>▶ Play</button>', '>▶ Reproducir</button>'),
+    ('>⟲ Restart</button>', '>⟲ Reiniciar</button>'),
 ]
 
 
