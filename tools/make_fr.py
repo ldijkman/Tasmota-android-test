@@ -566,6 +566,7 @@ T = [
     ('New 13 December: swipe between screens, IKEA timers and auto-off', 'Nouveau 13 décembre : glisser entre les écrans, minuteries IKEA et arrêt auto'),
     ('👆 New: swipe sideways between screens · ', '👆 Nouveau : glisser sur le côté entre les écrans · '),
     ('🎬 Watch the video</a><br><span class="tp" role="button"', '🎬 Voir la vidéo</a><br><span class="tp" role="button"'),
+    ('And if a cloud server in a faraway country stops working, or someone pulls the plug in today’s unstable world, your local control keeps working.', 'Et si un serveur cloud dans un pays lointain cesse de fonctionner, ou si quelqu’un débranche tout dans ce monde instable, votre contrôle local continue de fonctionner.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
