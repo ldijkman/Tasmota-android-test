@@ -5412,7 +5412,11 @@ function swGo(dir){
   let sx = 0, sy = 0, st = 0, ok = false, lock = 0, dir = 0, cur = null, nx = null, cEl = null, nEl = null, W = 0, dx = 0, busy = false;
   const el = p => p === 'main' ? null : document.getElementById(SW_VIEWS[p][0]);
   const put = (e, x, anim) => { if (!e) return; e.style.transition = anim ? 'transform .24s cubic-bezier(.2,.8,.2,1)' : 'none'; e.style.transform = `translate3d(${x}px,0,0)`; };
-  const clean = e => { if (!e) return; e.classList.remove('sw-drag'); e.style.transition = e.style.transform = ''; };
+  // 28.36: after a swipe the screen keeps animation:none, so the open animation (slide up + fade) does not replay = no bounce;
+  // it gets its normal open animation back once it is closed
+  const calm = e => { if (!e || e.hidden) return; e.style.animation = 'none';
+    const mo = new MutationObserver(() => { if (e.hidden){ e.style.animation = ''; mo.disconnect(); } }); mo.observe(e, {attributes: true, attributeFilter: ['hidden']}); };
+  const clean = e => { if (!e) return; calm(e); e.classList.remove('sw-drag'); e.style.transition = e.style.transform = ''; };
   function reset(){ lock = 0; dir = 0; cur = nx = cEl = nEl = null; dx = 0; }
   document.addEventListener('touchstart', e => {
     ok = false; if (busy || e.touches.length !== 1) return;
