@@ -7334,6 +7334,13 @@ async function ikeaLoad(quiet){
     ikeaHub = (Array.isArray(r) ? r : []).find(d => d && (d.type === 'gateway' || d.deviceType === 'gateway')) || null;
     (Array.isArray(r) ? r : []).filter(d => d && d.id && (d.type === 'light' || d.deviceType === 'light' || d.deviceType === 'outlet' || ikeaIsSensor(d)) && !d.isHidden).forEach(d => { m[d.id] = d; });
     ikeaRaw = Array.isArray(r) ? r : [];
+    // 28.50: a BILRESA dual button = 2 controller devices (top / bottom) with one relationId: one card, the buttons in d._btns
+    const rel = {};
+    Object.keys(m).sort().forEach(id => { const d = m[id]; if (!ikeaIsCtrl(d) || !d.relationId) return;
+      const B = {id, pos: ((d.attributes || {}).relativePosition || [])[0] || '', label: (d.attributes || {}).switchLabel || '', mode: (d.attributes || {}).controlMode || ''};
+      if (rel[d.relationId]){ rel[d.relationId]._btns.push(B); delete m[id]; } else { d._btns = [B]; rel[d.relationId] = d; } });
+    ikeaLinks = {};   // button id -> names of the lamps / plugs it is linked to (remoteLinks, made in the IKEA app)
+    (Array.isArray(r) ? r : []).forEach(d => (d.remoteLinks || []).forEach(b => { (ikeaLinks[b] = ikeaLinks[b] || []).push(ikeaName(d)); }));
     Object.keys(ikeaPend).forEach(id => { if (m[id]) Object.assign(m[id].attributes, ikeaPend[id]); });   // a slider still being sent wins
     ikeaDevs = m; if (!/^✅/.test(ikeaMsg)) ikeaMsg = '';
   } catch(e){ if (!quiet || !ikeaDevs) ikeaDevs = {}; ikeaMsg = ikeaErrTxt(e); if (/HTTP 401|not paired/i.test(String(e && e.message))) ikeaP = null; }
@@ -7351,7 +7358,16 @@ const ikeaIsLight = d => d.type === 'light' || d.deviceType === 'light';
 // temperature / humidity sensors (TIMMERFLOTTE, VINDSTYRKA, …): shown as a card, never switched
 // 28.49: remotes and buttons (STYRBAR, RODRET, SOMRIG, TRÅDFRI shortcut button) = controllers: shown as a card (battery), never switched
 const ikeaIsCtrl = d => !!d && (d.type === 'controller' || /controller$/i.test(d.deviceType || ''));
-const ikeaIsShortcut = d => !!d && /shortcut/i.test(d.deviceType || '');
+const ikeaIsShortcut = d => !!d && (/shortcut/i.test(d.deviceType || '') || (d._btns || []).some(b => /shortcut/i.test(b.mode)) || /shortcut/i.test((d.attributes || {}).controlMode || ''));
+const ikeaBtns = d => d._btns && d._btns.length ? d._btns : [{id: d.id, pos: '', label: '', mode: (d.attributes || {}).controlMode || ''}];
+const ikeaCanShortcut = d => ((d.capabilities || {}).canReceive || []).includes('controlModeShortcutController');
+const ikeaBtnName = (b, n) => n < 2 ? 'Button' : b.pos ? b.pos[0].toUpperCase() + b.pos.slice(1) + ' button' : (b.label || 'Button');
+function ikeaCtrlTxt(d){
+  if (ikeaIsShortcut(d)) return 'Button actions';
+  const L = [...new Set(ikeaBtns(d).flatMap(b => ikeaLinks[b.id] || []))];
+  if (L.length) return 'Linked to ' + L.join(', ');
+  return ikeaCanShortcut(d) ? 'Not set up yet: tap' : 'Remote: linked in the IKEA app';
+}
 const ikeaIsSensor = d => ikeaIsCtrl(d) || ikeaIsClim(d);
 const ikeaIsClim = d => !!d && d.deviceType !== 'outlet' && !(d.type === 'light' || d.deviceType === 'light') && d.deviceType !== 'gateway'
   && (/environmentSensor|temperature|humidity|climate/i.test((d.deviceType || '') + ' ' + (d.type || '')) || (d.attributes || {}).currentTemperature != null || (d.attributes || {}).currentRH != null);
@@ -7792,12 +7808,12 @@ function ikeaCtrlCard(id, grip){
     ${grip ? `<div class="grip" aria-label="Drag to move" onpointerdown="startDrag(event,this)" onclick="event.stopPropagation()">${GRIP_SVG}</div>` : ''}
     <button class="ed" aria-label="Edit" onclick="event.stopPropagation();ikeaEdit('${sid}')">${PEN_SVG}</button>
     <div class="dfn"><b>${esc(name)}</b><span class="kb">IKEA</span></div>
-    <div class="hint"><span class="dn">${esc(A.model || '')}${bat != null || off ? ' · ' : ''}</span>${bat != null ? `<span class="bat"${bat < 20 ? ' style="color:var(--err);font-weight:700"' : ''}>🔋 ${Math.round(bat)} %${off ? ' · ' : ''}</span>` : ''}${off ? '<span class="nt">not reachable</span>' : ''}</div>
-    <button class="sch" onclick="event.stopPropagation();ikeaBtnOpen('${sid}')" aria-label="Button actions for ${esc(name)}"><span>🔘 ${ikeaIsShortcut(d) ? 'Button actions' : 'Remote: linked in the IKEA app'}</span></button>
+    <div class="hint"><span class="dn">${esc(A.model || '')}${ikeaBtns(d).length > 1 ? ' · ' + ikeaBtns(d).length + ' buttons' : ''}${bat != null || off ? ' · ' : ''}</span>${bat != null ? `<span class="bat"${bat < 20 ? ' style="color:var(--err);font-weight:700"' : ''}>🔋 ${Math.round(bat)} %${off ? ' · ' : ''}</span>` : ''}${off ? '<span class="nt">not reachable</span>' : ''}</div>
+    <button class="sch" onclick="event.stopPropagation();ikeaBtnOpen('${sid}')" aria-label="Button actions for ${esc(name)}"><span>🔘 ${esc(ikeaCtrlTxt(d))}</span></button>
     ${ikeaSeenTxt(d)}
   </div>`;
 }
-let ikeaBtnId = null;
+let ikeaBtnId = null, ikeaLinks = {};
 function ikeaBtnOpen(id){ ikeaBtnId = id; openSheet('ikeabtn'); }
 const IKEA_PAT = [['singlePress', 'Press once'], ['doublePress', 'Press twice'], ['longPress', 'Hold']];
 const ikeaBtnTr = (s, id) => (s.triggers || []).find(t => t.type === 'controller' && ((t.trigger || {}).deviceId === id));
@@ -7805,38 +7821,54 @@ const ikeaBtnMine = (S, id, p) => S.filter(s => /^SC b /.test((s.info || {}).nam
 async function ikeaBtnLoad(){
   const B = document.getElementById('ikeaBtnBox'); if (!B) return;
   const id = ikeaBtnId, d = (ikeaDevs || {})[id]; if (!d){ B.innerHTML = '<p class="hint">Remote not found.</p>'; return; }
-  const A = d.attributes || {}, bat = ikeaNum(A.batteryPercentage);
-  const head = `<p class="hint">${esc(A.model || '')}${bat != null ? ' · 🔋 ' + Math.round(bat) + ' %' : ''}${d.isReachable === false ? ' · not reachable' : ''}</p>`;
+  const A = d.attributes || {}, bat = ikeaNum(A.batteryPercentage), btns = ikeaBtns(d);
+  const head = `<p class="hint">${esc(A.model || '')}${btns.length > 1 ? ' · ' + btns.length + ' buttons' : ''}${bat != null ? ' · 🔋 ' + Math.round(bat) + ' %' : ''}${d.isReachable === false ? ' · not reachable' : ''}</p>`;
   if (!ikeaIsShortcut(d)){
-    B.innerHTML = head + `<p>This remote switches the lamps it is linked to <b>directly</b>, without the app (also when your phone is off). Link it to lamps in the IKEA Home smart app.</p>
-      <p class="hint">Button actions here are for <b>shortcut buttons</b> (SOMRIG, TRÅDFRI shortcut button): those can run things on the hub.</p>`;
+    const L = [...new Set(btns.flatMap(b => ikeaLinks[b.id] || []))];
+    B.innerHTML = head + (L.length ? `<p>Now it switches <b>${L.map(esc).join(', ')}</b> directly (linked in the IKEA app). That works without our app, also with your phone off.</p>`
+      : `<p>This remote is not set up yet.</p>`)
+      + (ikeaCanShortcut(d) ? `<p>Use it as <b>shortcut buttons</b> instead: then you choose here what press once, press twice and hold do${btns.length > 1 ? ', per button' : ''}. It runs on the hub, also with your phone off.</p>
+        ${L.length ? '<p class="adn-err">The link with the lamps above stops. You can set it back in the IKEA app.</p>' : ''}
+        <button type="button" class="b-on" onclick="ikeaBtnMode(this)">🔘 Use as shortcut buttons (test)</button>`
+      : `<p class="hint">Link it to lamps in the IKEA Home smart app.</p>`);
     return;
   }
   B.innerHTML = head + '<p class="hint">Reading the hub…</p>';
   let S; try { S = await ikeaScenes(true); } catch(e){ B.innerHTML = head + `<p class="adn-err">${esc(ikeaErrTxt(e))}</p>`; return; }
   const devs = ikeaOrdered().filter(x => ikeaDevs[x] && !ikeaIsSensor(ikeaDevs[x]));
-  const others = S.filter(s => ikeaBtnTr(s, id) && !/^SC b /.test((s.info || {}).name || ''));
-  B.innerHTML = head + `<p class="hint">What should happen when you press this button? It runs on the hub, so it also works when your phone is off. IKEA lamps and plugs only.</p>`
-    + IKEA_PAT.map(([p, lab]) => { const s = ikeaBtnMine(S, id, p)[0], acts = (s && s.actions) || [], on = acts.length ? !!(acts[0].attributes || {}).isOn : true, sel = new Set(acts.map(a => a.deviceId || a.id));
-      return `<div class="ib-row" data-p="${p}" style="border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0">
-        <b>${lab}</b>
-        <div style="margin:6px 0;display:flex;gap:16px"><label><input type="radio" name="ib-${p}" value="1"${on ? ' checked' : ''}> turn ON</label><label><input type="radio" name="ib-${p}" value="0"${on ? '' : ' checked'}> turn OFF</label></div>
-        ${devs.map(x => `<label class="lt-tog" style="margin:2px 0"><span>${esc(ikeaName(ikeaDevs[x]))}</span><input type="checkbox" value="${esc(x)}"${sel.has(x) ? ' checked' : ''}></label>`).join('') || '<p class="hint">No lamps or plugs on the hub yet.</p>'}
-      </div>`; }).join('')
+  const ids = new Set(btns.map(b => b.id));
+  const others = S.filter(s => (s.triggers || []).some(t => t.type === 'controller' && ids.has((t.trigger || {}).deviceId)) && !/^SC b /.test((s.info || {}).name || ''));
+  B.innerHTML = head + `<p class="hint">What should happen when you press? It runs on the hub, so it also works when your phone is off. IKEA lamps and plugs only.</p>`
+    + btns.map(bt => (btns.length > 1 ? `<h4 style="margin:14px 0 4px">${esc(ikeaBtnName(bt, btns.length))}</h4>` : '')
+      + IKEA_PAT.map(([p, lab]) => { const s = ikeaBtnMine(S, bt.id, p)[0], acts = (s && s.actions) || [], on = acts.length ? !!(acts[0].attributes || {}).isOn : true, sel = new Set(acts.map(a => a.deviceId || a.id)), nm = esc(bt.id + p);
+        return `<div class="ib-row" data-b="${esc(bt.id)}" data-p="${p}" style="border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0">
+          <b>${lab}</b>
+          <div style="margin:6px 0;display:flex;gap:16px"><label><input type="radio" name="ib-${nm}" value="1"${on ? ' checked' : ''}> turn ON</label><label><input type="radio" name="ib-${nm}" value="0"${on ? '' : ' checked'}> turn OFF</label></div>
+          ${devs.map(x => `<label class="lt-tog" style="margin:2px 0"><span>${esc(ikeaName(ikeaDevs[x]))}</span><input type="checkbox" value="${esc(x)}"${sel.has(x) ? ' checked' : ''}></label>`).join('') || '<p class="hint">No lamps or plugs on the hub yet.</p>'}
+        </div>`; }).join('')).join('')
     + `<button type="button" class="b-on" onclick="ikeaBtnSave(this)">Save on the hub</button>`
-    + (others.length ? `<p class="hint" style="margin-top:10px">Made in the IKEA app for this button: ${others.map(s => '<b>' + esc((s.info || {}).name || '?') + '</b>').join(', ')}. Change those in the IKEA app.</p>` : '')
-    + `<p class="hint" style="margin-top:10px">⚠️ Test: not tried on a real hub yet. Nothing ticked = no action for that press.</p>`;
+    + (others.length ? `<p class="hint" style="margin-top:10px">Made in the IKEA app for this remote: ${others.map(s => '<b>' + esc((s.info || {}).name || '?') + '</b>').join(', ')}. Change those in the IKEA app.</p>` : '')
+    + `<p class="hint" style="margin-top:10px">⚠️ Test. Nothing ticked = no action for that press.</p>`;
+}
+// 28.50: switch a remote (BILRESA …) to shortcut-button mode: controlMode on every button
+async function ikeaBtnMode(btn){
+  const d = (ikeaDevs || {})[ikeaBtnId]; if (!d) return; btn.disabled = true; btn.textContent = 'Setting up…';
+  try { for (const b of ikeaBtns(d)) await ikeaCall('PATCH', '/devices/' + encodeURIComponent(b.id), [{attributes: {controlMode: 'shortcutController'}}]);
+    await new Promise(r => setTimeout(r, 1500)); await ikeaLoad(true);
+    if (!ikeaIsShortcut((ikeaDevs || {})[ikeaBtnId] || {})) throw new Error('the hub did not switch the remote; try it in the IKEA app (Shortcut button)');
+    showToast('✓ Now shortcut buttons'); ikeaBtnLoad();
+  } catch(e){ showToast('IKEA: ' + esc(String(e && e.message || e).slice(0, 160)), 6000); btn.disabled = false; btn.textContent = '🔘 Use as shortcut buttons (test)'; }
 }
 async function ikeaBtnSave(btn){
   const id = ikeaBtnId; if (!id) return; btn.disabled = true; btn.textContent = 'Saving…';
   try {
     const S = await ikeaScenes(true);
     for (const row of document.querySelectorAll('#ikeaBtnBox .ib-row')){
-      const p = row.dataset.p, on = ((row.querySelector('input[type=radio]:checked') || {}).value) === '1';
+      const b = row.dataset.b, p = row.dataset.p, on = ((row.querySelector('input[type=radio]:checked') || {}).value) === '1';
       const ids = [...row.querySelectorAll('input[type=checkbox]:checked')].map(c => c.value);
-      const old = ikeaBtnMine(S, id, p);
+      const old = ikeaBtnMine(S, b, p);
       const body = {info: {name: 'SC b ' + p, icon: 'scenes_trophy'}, type: 'userScene',
-        triggers: [{type: 'controller', disabled: false, trigger: {controllerType: 'shortcutController', clickPattern: p, buttonIndex: 0, deviceId: id}}],
+        triggers: [{type: 'controller', disabled: false, trigger: {controllerType: 'shortcutController', clickPattern: p, buttonIndex: 0, deviceId: b}}],
         actions: ids.map(x => ({type: 'device', deviceId: x, attributes: {isOn: on}}))};
       for (const x of old.slice(ids.length ? 1 : 0)) await ikeaCall('DELETE', '/scenes/' + encodeURIComponent(x.id));
       if (ids.length){ if (old[0]) await ikeaCall('PUT', '/scenes/' + encodeURIComponent(old[0].id), body); else await ikeaCall('POST', '/scenes', body); }
