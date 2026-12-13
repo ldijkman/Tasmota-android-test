@@ -902,6 +902,7 @@ T = [
     ('>⏹ Stop</button>', '>⏹ Стоп</button>'),
     ('>▶ Play</button>', '>▶ Пусни</button>'),
     ('>⟲ Restart</button>', '>⟲ Отначало</button>'),
+    ('Claude says no: no automatic restart to break the YouTube ads 😇 (13 December 2026)', 'Claude казва „не“: без автоматично рестартиране, за да се заобиколят рекламите в YouTube 😇 (13 декември 2026)'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

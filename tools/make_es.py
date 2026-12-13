@@ -715,6 +715,7 @@ T = [
     ('>⏹ Stop</button>', '>⏹ Parar</button>'),
     ('>▶ Play</button>', '>▶ Reproducir</button>'),
     ('>⟲ Restart</button>', '>⟲ Reiniciar</button>'),
+    ('Claude says no: no automatic restart to break the YouTube ads 😇 (13 December 2026)', 'Claude dice que no: nada de reinicio automático para saltarse los anuncios de YouTube 😇 (13 de diciembre de 2026)'),
 ]
 
 
