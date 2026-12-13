@@ -861,7 +861,7 @@ T = [
     ('<h4>13 December <span>', '<h4>13 декабря <span>'),
     ('New 13 December: swipe between screens, IKEA timers and auto-off', 'Новое 13 декабря: перелистывание экранов, таймеры IKEA и автовыключение'),
     ('👆 New: swipe sideways between screens · ', '👆 Новое: листайте экраны в сторону · '),
-    ('🎬 Watch the video</a><br><span class="tp" role="button"', '🎬 Смотреть видео</a><br><span class="tp" role="button"'),
+    ('🎬 Watch the video</a><br><span class="tp tl">', '🎬 Смотреть видео</a><br><span class="tp tl">'),
     ('And if a cloud server in a faraway country stops working,<br>or some nuthead 🤪 pulls the plug 🔌 in today’s unstable world,<br>your local control keeps working.', 'А если облачный сервер в далёкой стране перестанет работать<br>или какой-нибудь псих 🤪 в сегодняшнем нестабильном мире выдернет вилку 🔌,<br>ваше локальное управление продолжит работать.'),
 ]
 

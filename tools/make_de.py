@@ -570,7 +570,7 @@ T = [
     ('<h4>13 December <span>', '<h4>13. Dezember <span>'),
     ('New 13 December: swipe between screens, IKEA timers and auto-off', 'Neu am 13. Dezember: zwischen Bildschirmen wischen, IKEA-Timer und Auto-Aus'),
     ('👆 New: swipe sideways between screens · ', '👆 Neu: seitlich zwischen Bildschirmen wischen · '),
-    ('🎬 Watch the video</a><br><span class="tp" role="button"', '🎬 Video ansehen</a><br><span class="tp" role="button"'),
+    ('🎬 Watch the video</a><br><span class="tp tl">', '🎬 Video ansehen</a><br><span class="tp tl">'),
     ('And if a cloud server in a faraway country stops working,<br>or some nuthead 🤪 pulls the plug 🔌 in today’s unstable world,<br>your local control keeps working.', 'Und wenn ein Cloud-Server in einem fernen Land ausfällt<br>oder irgendein Verrückter 🤪 in der heutigen unsicheren Welt den Stecker 🔌 zieht,<br>funktioniert deine lokale Steuerung weiter.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
