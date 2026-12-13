@@ -2011,6 +2011,10 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
 /* 13 Dec 2026: Why free? as a Linux Mint terminal */
 #why{background:#1e1e1e!important;border:1px solid #444!important;border-radius:10px!important;padding:60px 16px 12px!important;color:#e6e6e6!important;font:500 .86rem/1.55 "DejaVu Sans Mono","Ubuntu Mono",Menlo,Consolas,monospace!important;box-shadow:0 10px 34px rgba(0,0,0,.7)}
 #why::before{content:"lubèrth@scan-control: ~/why-free";position:absolute;left:0;right:0;top:0;height:28px;background:#2f2f2f;border-radius:10px 10px 0 0;color:#e0e0e0;font:600 12.5px/28px system-ui,sans-serif;text-align:center}
+#aiOut.term.retro #apkJoke,#aiOut.term.retro #apkJoke *,#why.retro .why-sc,#why.retro .why-sc *{color:#33ff66!important}
+#aiOut.term.retro,#why.retro{background:#000!important}
+#aiOut.term .tmd,#why .tmd{max-height:70vh;overflow-y:auto}
+@media (hover:hover) and (pointer:fine){#aiOut.term .tmf:hover .tmd,#why .tmf:hover .tmd{display:block}#aiOut.term .tmb .tmf:hover,#why .tmb .tmf:hover{background:#3c3c3c}}
 #why .tmb{display:flex;position:absolute;left:0;right:0;top:28px;height:24px;padding-left:4px;background:#2a2a2a;border-bottom:1px solid #151515;color:#dcdcdc;font:13px/24px system-ui,sans-serif;text-align:left;z-index:2}
 #why .tmb > span{padding:0 10px;border-radius:3px;white-space:nowrap}
 #why .tmb .tmf{cursor:pointer;position:relative}
@@ -2042,7 +2046,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
 @media (max-width:480px){#why::before{content:"lubèrth: ~/why-free";text-align:left;padding-left:14px}}
 </style>
 <dialog id="why" aria-labelledby="why-h" onclick="if(event.target===this)this.close()">
-  <button type="button" class="gdc-x" aria-label="Close" onclick="this.closest('dialog').close()">✕</button><div class="tmb"><span class="tmf" role="button" tabindex="0" onclick="event.stopPropagation();this.classList.toggle('open')">File<span class="tmd"><a href="https://github.com/ldijkman/Tasmota-android-test/releases/latest/download/PlafondLED.apk">🤖 Download Android APK</a><a href="https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/ScanControl.exe">🪟 Windows 10/11 64-bit (.exe)</a><a href="https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/ScanControl-win7-32bit.exe">🪟 Windows 7/8.1 32-bit (.exe)</a><a href="https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py">🐍 Python .py (Linux / Mac / Windows)</a><i class="tms"></i><a href="/Tasmota-android-test/nerd.html#pc-version">🤓 PC version help</a><a href="https://github.com/ldijkman/Tasmota-android-test/releases/">📦 All versions</a></span></span><span>Edit</span><span>View</span><span>Search</span><span>Terminal</span><span>Help</span></div>
+  <button type="button" class="gdc-x" aria-label="Close" onclick="this.closest('dialog').close()">✕</button><div class="tmb"><span class="tmf" role="button" tabindex="0" onclick="tmOpen(this,event)">File<span class="tmd"><a href="https://github.com/ldijkman/Tasmota-android-test/releases/latest/download/PlafondLED.apk">🤖 Download Android APK</a><a href="https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/ScanControl.exe">🪟 Windows 10/11 64-bit (.exe)</a><a href="https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/ScanControl-win7-32bit.exe">🪟 Windows 7/8.1 32-bit (.exe)</a><a href="https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py">🐍 Python .py (Linux / Mac / Windows)</a><i class="tms"></i><a href="/Tasmota-android-test/nerd.html#pc-version">🤓 PC version help</a><a href="https://github.com/ldijkman/Tasmota-android-test/releases/">📦 All versions</a></span></span><span class="tmf" role="button" tabindex="0" onclick="tmOpen(this,event)">Edit<span class="tmd"><a href="#" onclick="event.preventDefault();tmAct('copy',this)">📋 Copy website link</a><a href="#" onclick="event.preventDefault();tmAct('sel',this)">🔤 Select all text</a></span></span><span class="tmf" role="button" tabindex="0" onclick="tmOpen(this,event)">View<span class="tmd"><a href="#" onclick="event.preventDefault();tmAct('zin',this)">➕ Zoom in</a><a href="#" onclick="event.preventDefault();tmAct('zout',this)">➖ Zoom out</a><a href="#" onclick="event.preventDefault();tmAct('z0',this)">🔄 Normal size</a><i class="tms"></i><a href="#" onclick="event.preventDefault();tmAct('max',this)">⛶ Maximize / restore</a></span></span><span class="tmf" role="button" tabindex="0" onclick="tmOpen(this,event)">Search<span class="tmd"><a href="#" onclick="event.preventDefault();tmAct('find',this)">🔎 Search this website</a><a href="/Tasmota-android-test/#faq">❓ FAQ</a><a href="/Tasmota-android-test/#videos">🎬 Videos</a></span></span><span class="tmf" role="button" tabindex="0" onclick="tmOpen(this,event)">Terminal<span class="tmd"><a href="/Tasmota-android-test/demo/" target="_blank" rel="noopener">🆕 New tab: live demo</a><a href="#" onclick="event.preventDefault();tmAct('retro',this)">🟢 Retro green on / off</a><a href="#" onclick="event.preventDefault();tmAct('news',this)">📰 ./news</a></span></span><span class="tmf" role="button" tabindex="0" onclick="tmOpen(this,event)">Help<span class="tmd"><a href="#" onclick="event.preventDefault();tmAct('why',this)">💜 Why free?</a><a href="#" onclick="event.preventDefault();tmAct('chg',this)">📰 Latest app changes</a><a href="#" onclick="event.preventDefault();tmAct('wchg',this)">🌐 Latest website changes</a><i class="tms"></i><a href="https://t.me/Tasmota_Shelly" target="_blank" rel="noopener">💬 Telegram t.me/Tasmota_Shelly</a><a href="/Tasmota-android-test/nerd.html">🤓 Nerd page</a></span></span></div>
   <div class="why-sc">
   <p class="tp"><b>lubèrth@scan-control</b>:<i>~</i>$ cat why-free.txt</p>
   <h3 id="why-h">Why free?</h3>
@@ -2062,6 +2066,33 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   <p class="tp end"><b>lubèrth@scan-control</b>:<i>~</i>$ <a href="/Tasmota-android-test/" onclick="event.preventDefault();this.closest('dialog').close();if(window.showNews)showNews();else location.href='/Tasmota-android-test/'" style="color:inherit;text-decoration:underline">./news</a> <span class="tcb" role="button" tabindex="0" aria-label="Close" title="Close" onclick="this.closest('dialog').close()" onkeydown="if(event.key==='Enter')this.closest('dialog').close()"><span class="tc"></span></span></p>
 </div>
 </dialog>
+<script>/* 13 Dec 2026: terminal menus (news note + Why free?) */
+function tmOpen(t, e){ e.stopPropagation(); var o = t.classList.contains('open');
+  document.querySelectorAll('.tmf.open').forEach(function(x){ x.classList.remove('open'); }); if (!o) t.classList.add('open'); }
+function tmAct(a, el){ var w = el.closest('#aiOut,#why'), c = w && w.querySelector('.why-sc,#apkJoke'), z = parseFloat(c && c.style.zoom) || 1;
+  var flash = function(t){ var o = el.textContent; el.textContent = t; setTimeout(function(){ el.textContent = o; }, 1200); };
+  var home = function(h){ location.href = '/Tasmota-android-test/' + h; };
+  if (a === 'copy') { try { navigator.clipboard.writeText('https://ldijkman.github.io/Tasmota-android-test/'); } catch(_){} flash('✅ Copied'); return; }
+  if (a === 'sel' && c) { var r = document.createRange(); r.selectNodeContents(c); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+  if (a === 'zin' && c) c.style.zoom = Math.min(2, z + .1).toFixed(2);
+  if (a === 'zout' && c) c.style.zoom = Math.max(.6, z - .1).toFixed(2);
+  if (a === 'z0' && c) c.style.zoom = '';
+  if (a === 'retro' && w) w.classList.toggle('retro');
+  if (a === 'max' && w) { w.classList.remove('fold');
+    if (w.dataset.max) { w.style.cssText = w.dataset.max; delete w.dataset.max; w.classList.remove('rs'); }
+    else { w.dataset.max = w.style.cssText; w.classList.add('rs'); var S = w.style;
+      S.transform = 'none'; S.margin = '0'; S.left = '8px'; S.top = '8px'; S.right = 'auto'; S.bottom = 'auto';
+      S.width = (innerWidth - 16) + 'px'; S.height = (innerHeight - 16) + 'px'; } }
+  var shut = function(){ if (w && w.id === 'why') w.close(); };
+  if (a === 'why') { var d = document.getElementById('why'); if (d && !d.open) d.showModal(); }
+  if (a === 'chg' || a === 'wchg') { var g = document.getElementById(a); if (g) g.showModal(); else home(a === 'chg' ? '#appchanges' : '#webchanges'); }
+  if (a === 'news') { shut(); if (window.showNews) showNews(); else home(''); }
+  if (a === 'find') { shut(); var b = document.getElementById('srchBtn'); if (b) b.click(); else home(''); }
+}
+document.addEventListener('mouseover', function(e){ var t = e.target.closest && e.target.closest('.tmf'); if (!t || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  document.querySelectorAll('.tmf.open').forEach(function(x){ if (x !== t) x.classList.remove('open'); }); });
+document.addEventListener('click', function(){ document.querySelectorAll('.tmf.open').forEach(function(x){ x.classList.remove('open'); }); });
+</script>
 <script>/* 13 Dec 2026: Why free? terminal: title bar tap = fold, hold + drag = move, edges/corners = resize, File menu */
 (function(){ var n = document.getElementById('why'); if (!n) return;
   n.onclick = function(e){ if (e.target !== n) return; var r = n.getBoundingClientRect();
