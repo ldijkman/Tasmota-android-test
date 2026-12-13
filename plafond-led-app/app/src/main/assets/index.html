@@ -5401,8 +5401,8 @@ function swDots(cur){
 }
 function swGo(dir){
   const cur = swNow(); if (!cur) return;
-  const P = swPages(), i = P.indexOf(cur), j = i + dir; if (i < 0 || j < 0 || j >= P.length) return;
-  const nx = P[j];
+  const P = swPages(), i = P.indexOf(cur); if (i < 0) return;
+  const nx = P[(i + dir + P.length) % P.length]; if (nx === cur) return;
   if (cur !== 'main') SW_VIEWS[cur][2]();
   if (nx !== 'main'){ SW_VIEWS[nx][1](); const v = document.getElementById(SW_VIEWS[nx][0]); if (v){ v.classList.remove('sw-l', 'sw-r'); void v.offsetWidth; v.classList.add(dir > 0 ? 'sw-l' : 'sw-r'); } }
   swDots(nx);
@@ -5424,16 +5424,22 @@ function swGo(dir){
       if (n.scrollWidth > n.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return; }
     cur = swNow(); if (!cur) return;
     sx = t.clientX; sy = t.clientY; st = Date.now(); ok = true; lock = 0; W = innerWidth;
+    // a card or tile can be redrawn under the finger; its events then no longer reach the page, so listen on it too
+    const tg = e.target, off = () => { tg.removeEventListener('touchmove', move); tg.removeEventListener('touchend', end); tg.removeEventListener('touchcancel', cancel); };
+    tg.addEventListener('touchmove', move, {passive: true}); tg.addEventListener('touchend', e2 => { off(); end(e2); }, {passive: true, once: true});
+    tg.addEventListener('touchcancel', () => { off(); cancel(); }, {passive: true, once: true});
   }, {passive: true});
-  document.addEventListener('touchmove', e => {
+  let lastMove = 0;
+  function move(e){
+    if (e.timeStamp === lastMove) return; lastMove = e.timeStamp;   // the same event seen on the element and on the page
     if (!ok || busy) return;
     const t = e.touches[0], mx = t.clientX - sx, my = t.clientY - sy;
     if (!lock){
       if (Math.abs(mx) < 12 && Math.abs(my) < 12) return;
       if (Math.abs(my) >= Math.abs(mx) || dragging){ ok = false; return; }   // up/down: normal scrolling
       lock = 1; dir = mx < 0 ? 1 : -1;
-      const P = swPages(), j = P.indexOf(cur) + dir;
-      nx = j >= 0 && j < P.length ? P[j] : null;
+      const P = swPages(), j = (P.indexOf(cur) + dir + P.length) % P.length;   // 28.35: round and round (last → first, first → last)
+      nx = P[j] !== cur ? P[j] : null;
       cEl = el(cur);
       if (nx && nx !== 'main'){ SW_VIEWS[nx][1](); nEl = el(nx); if (nEl){ nEl.classList.remove('sw-l', 'sw-r'); nEl.classList.add('sw-drag'); } }
       if (cEl) cEl.classList.add('sw-drag');
@@ -5443,7 +5449,8 @@ function swGo(dir){
     // view → view: side by side. main → view: the view slides over the list. view → main: the view slides away.
     if (cEl) put(cEl, dx);
     if (nEl) put(nEl, dir * W + dx);
-  }, {passive: true});
+  }
+  document.addEventListener('touchmove', move, {passive: true});
   function finish(go){
     busy = true;
     const c = cEl, n = nEl, from = cur, to = nx, d = dir;
@@ -5463,7 +5470,8 @@ function swGo(dir){
     finish(!!nx && (Math.abs(dx) > W * .33 || (v > .45 && Math.abs(dx) > 40)));
   }
   document.addEventListener('touchend', end, {passive: true});
-  document.addEventListener('touchcancel', () => { if (ok && lock){ ok = false; finish(false); } else ok = false; }, {passive: true});
+  function cancel(){ if (ok && lock){ ok = false; finish(false); } else ok = false; }
+  document.addEventListener('touchcancel', cancel, {passive: true});
 })();
 // Device card: only the actual temperature and the active level (Comfort / Eco); a tap opens the big Thermostat screen
 function thMini(ip, o){
