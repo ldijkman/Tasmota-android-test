@@ -783,7 +783,7 @@
     const w = document.getElementById('why'); if (w) { if (!w.open) w.showModal(); return; }
     fetch('../', {cache: 'no-cache'}).then(r => r.text()).then(s => {
       const i = s.indexOf('<dialog id="why"'); if (i < 0) throw 0;
-      const j = s.lastIndexOf('<style', i), k = s.indexOf('</dialog>', i) + 9;
+      const c = s.indexOf('Why free? as a Linux Mint terminal'), j = s.lastIndexOf('<style', c >= 0 ? c : i), k = s.indexOf('</dialog>', i) + 9;   /* the why CSS block (other terminal copies sit between it and the dialog) */
       document.head.insertAdjacentHTML('beforeend', s.slice(j, s.indexOf('</style>', j) + 8));
       document.body.insertAdjacentHTML('beforeend', s.slice(i, k));
       ['<script>/* 13 Dec 2026: terminal menus', '<script>/* 13 Dec 2026: Why free? terminal'].forEach(mk => {
