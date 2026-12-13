@@ -9141,5 +9141,26 @@ document.documentElement.classList.remove('ld');   // page is ready
   if (window.__bakRestored) setTimeout(() => { try { showToast('✓ Setup restored from the backup (' + window.__bakRestored.n + ' items)'); } catch(e){ try { msg('Setup restored from the backup'); } catch(_){} } }, 1500);
 })();
 </script>
+<script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
+(function(){
+  let t = '', c = '';
+  try {
+    const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();
+    if (info.version === 'demo') { t = '🎮 Live demo · simulated switches'; c = 'demo'; }
+    else if (P && /^Phone/.test(P.version || '')) { t = '🏠 House server on a phone' + (P.server ? ' · ' + P.server : ''); c = 'house'; }
+    else if (P && P.lan && !/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) { t = '🏠 House server on a PC'; c = 'house'; }
+    else if (P) { t = '💻 PC version' + (P.lan ? ' · house server on' : ''); c = 'pc'; }
+    else if (window.Tasmota) { t = '📱 Android app'; c = 'app'; }
+    else { t = '🌐 Browser'; c = 'web'; }
+  } catch(e){ return; }
+  const st = document.createElement('style');
+  st.textContent = '#modeTag{position:fixed;z-index:8;left:max(16px, env(safe-area-inset-left, 0px));top:calc(env(safe-area-inset-top, 0px) + 50px);font:600 10.5px/1.2 system-ui,sans-serif;color:var(--muted);opacity:.85;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}'
+    + '#modeTag.demo{color:#5fd38a}#modeTag.house{color:#7fb0ff}#modeTag.pc{color:#f0a630}'
+    + '@media (min-width:600px){#modeTag{left:calc(50% - 260px)}}';
+  document.head.appendChild(st);
+  const d = document.createElement('div'); d.id = 'modeTag'; d.className = c; d.textContent = t; d.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(d);
+})();
+</script>
 </body>
 </html>
