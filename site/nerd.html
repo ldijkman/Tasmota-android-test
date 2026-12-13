@@ -2011,7 +2011,20 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
 /* 13 Dec 2026: Why free? as a Linux Mint terminal */
 #why{background:#1e1e1e!important;border:1px solid #444!important;border-radius:10px!important;padding:60px 16px 12px!important;color:#e6e6e6!important;font:500 .86rem/1.55 "DejaVu Sans Mono","Ubuntu Mono",Menlo,Consolas,monospace!important;box-shadow:0 10px 34px rgba(0,0,0,.7)}
 #why::before{content:"lubèrth@scan-control: ~/why-free";position:absolute;left:0;right:0;top:0;height:28px;background:#2f2f2f;border-radius:10px 10px 0 0;color:#e0e0e0;font:600 12.5px/28px system-ui,sans-serif;text-align:center}
-#why::after{content:"File      Edit      View      Search      Terminal      Help";white-space:pre;position:absolute;left:0;right:0;top:28px;height:24px;padding-left:12px;background:#2a2a2a;border-bottom:1px solid #151515;color:#dcdcdc;font:13px/24px system-ui,sans-serif;text-align:left;overflow:hidden}
+#why .tmb{display:flex;position:absolute;left:0;right:0;top:28px;height:24px;padding-left:4px;background:#2a2a2a;border-bottom:1px solid #151515;color:#dcdcdc;font:13px/24px system-ui,sans-serif;text-align:left;z-index:2}
+#why .tmb > span{padding:0 10px;border-radius:3px;white-space:nowrap}
+#why .tmb .tmf{cursor:pointer;position:relative}
+#why .tmb .tmf:hover,#why .tmb .tmf.open{background:#3c3c3c}
+#why .tmd{display:none;position:absolute;left:0;top:24px;min-width:200px;background:#2f2f2f;border:1px solid #151515;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.5);padding:4px 0}
+#why .tmf.open .tmd{display:block}
+#why .tmd a{display:block;padding:6px 14px;color:#e6e6e6!important;text-decoration:none!important;white-space:nowrap}
+#why .tmd a:hover{background:#3584e4}
+#why .tmd .tms{display:block;height:1px;margin:4px 0;background:#444}
+#why .tcb{cursor:pointer;display:inline-block;padding:6px 12px;margin:-6px -12px}
+#why.rs{max-width:none!important;max-height:none!important}
+#why.fold{padding:28px 0 0!important;height:30px!important;min-height:0!important;box-sizing:border-box}
+#why.fold .why-sc,#why.fold .tmb{display:none!important}
+#why.fold::before{border-radius:10px}
 #why .gdc-x{position:absolute!important;top:4px!important;right:8px!important;left:auto!important;width:20px!important;height:20px!important;min-width:0!important;min-height:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:#1f9ede!important;color:#fff!important;font:700 12px/20px system-ui,sans-serif!important;display:flex!important;align-items:center;justify-content:center;box-shadow:none!important;z-index:2}
 #why .gdc-x::before{content:"\2013      \25A1";white-space:pre;position:absolute;right:32px;top:0;color:#e0e0e0;font:400 15px/20px system-ui,sans-serif;pointer-events:none}
 #why h3,#why h4{font-family:inherit!important;color:#8ae234!important}
@@ -2029,7 +2042,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
 @media (max-width:480px){#why::before{content:"lubèrth: ~/why-free";text-align:left;padding-left:14px}}
 </style>
 <dialog id="why" aria-labelledby="why-h" onclick="if(event.target===this)this.close()">
-  <button type="button" class="gdc-x" aria-label="Close" onclick="this.closest('dialog').close()">✕</button>
+  <button type="button" class="gdc-x" aria-label="Close" onclick="this.closest('dialog').close()">✕</button><div class="tmb"><span class="tmf" role="button" tabindex="0" onclick="event.stopPropagation();this.classList.toggle('open')">File<span class="tmd"><a href="https://github.com/ldijkman/Tasmota-android-test/releases/latest/download/PlafondLED.apk">🤖 Download Android APK</a><a href="https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/ScanControl.exe">🪟 Windows 10/11 64-bit (.exe)</a><a href="https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/ScanControl-win7-32bit.exe">🪟 Windows 7/8.1 32-bit (.exe)</a><a href="https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py">🐍 Python .py (Linux / Mac / Windows)</a><i class="tms"></i><a href="/Tasmota-android-test/nerd.html#pc-version">🤓 PC version help</a><a href="https://github.com/ldijkman/Tasmota-android-test/releases/">📦 All versions</a></span></span><span>Edit</span><span>View</span><span>Search</span><span>Terminal</span><span>Help</span></div>
   <div class="why-sc">
   <p class="tp"><b>lubèrth@scan-control</b>:<i>~</i>$ cat why-free.txt</p>
   <h3 id="why-h">Why free?</h3>
@@ -2046,9 +2059,41 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   <p class="why-cof">Like the app? <a href="https://paypal.me/ldijkman" target="_blank" rel="noopener">☕ I like coffee</a><br><small>Never required, always appreciated.</small></p>
   <p class="why-yt"><a href="https://youtu.be/AmGVAu9lk6I" target="_blank" rel="noopener" data-yt="AmGVAu9lk6I">Money didn’t matter yesterday</a></p>
   <p class="why-sig">Lubèrth</p>
-  <p class="tp end" role="button" tabindex="0" aria-label="Close" title="Close" onclick="this.closest('dialog').close()" onkeydown="if(event.key==='Enter')this.closest('dialog').close()"><b>lubèrth@scan-control</b>:<i>~</i>$ <span class="tc"></span></p>
+  <p class="tp end"><b>lubèrth@scan-control</b>:<i>~</i>$ <a href="/Tasmota-android-test/" onclick="event.preventDefault();this.closest('dialog').close();if(window.showNews)showNews();else location.href='/Tasmota-android-test/'" style="color:inherit;text-decoration:underline">./news</a> <span class="tcb" role="button" tabindex="0" aria-label="Close" title="Close" onclick="this.closest('dialog').close()" onkeydown="if(event.key==='Enter')this.closest('dialog').close()"><span class="tc"></span></span></p>
 </div>
 </dialog>
+<script>/* 13 Dec 2026: Why free? terminal: title bar tap = fold, hold + drag = move, edges/corners = resize, File menu */
+(function(){ var n = document.getElementById('why'); if (!n) return;
+  n.onclick = function(e){ if (e.target !== n) return; var r = n.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) n.close(); };
+  document.addEventListener('click', function(){ var f = n.querySelector('.tmf.open'); if (f) f.classList.remove('open'); });
+  n.addEventListener('close', function(){ n.classList.remove('fold'); });
+  var bar = function(e){ return !e.target.closest('button,a,.tmb') && e.clientY - n.getBoundingClientRect().top <= 28; };
+  var edge = function(e){ if (n.classList.contains('fold')) return ''; var r = n.getBoundingClientRect(), g = e.pointerType === 'mouse' ? 9 : 16, x = e.clientX, y = e.clientY, k = '';
+    if (x < r.left - 2 || x > r.right + 2 || y < r.top - 2 || y > r.bottom + 2) return '';
+    if (y > r.bottom - g) k += 's'; else if (y < r.top + 4) k += 'n'; if (x > r.right - g) k += 'e'; else if (x < r.left + g) k += 'w'; return k; };
+  var CUR = {n:'ns',s:'ns',e:'ew',w:'ew',ne:'nesw',sw:'nesw',nw:'nwse',se:'nwse'}, dg = null, rs = null;
+  var pin = function(r){ n.style.margin = '0'; n.style.right = 'auto'; n.style.bottom = 'auto'; n.style.left = r.left + 'px'; n.style.top = r.top + 'px'; };
+  n.addEventListener('touchstart', function(e){ var t = e.touches[0], p = {target: e.target, clientX: t.clientX, clientY: t.clientY, pointerType: 'touch'}; if (edge(p) || bar(p)) e.preventDefault(); }, {passive: false});
+  n.addEventListener('pointerdown', function(e){ var r = n.getBoundingClientRect(), k = edge(e);
+    if (k) { e.preventDefault(); rs = {k: k, x: e.clientX, y: e.clientY, l: r.left, t: r.top, w: r.width, h: r.height}; n.classList.add('rs'); pin(r);
+      n.style.width = r.width + 'px'; n.style.height = r.height + 'px'; }
+    else if (bar(e)) dg = {x: e.clientX, y: e.clientY, l: r.left, t: r.top, w: r.width, m: false};
+    else return;
+    try { n.setPointerCapture(e.pointerId); } catch(_){} });
+  n.addEventListener('pointermove', function(e){
+    if (rs) { var dx = e.clientX - rs.x, dy = e.clientY - rs.y, W = rs.w, H = rs.h, L = rs.l, T = rs.t, mw = Math.min(240, innerWidth - 8), mh = 120;
+      if (rs.k.indexOf('e') >= 0) W = Math.max(mw, Math.min(innerWidth - L - 2, rs.w + dx));
+      if (rs.k.indexOf('w') >= 0) { W = Math.max(mw, Math.min(rs.l + rs.w - 2, rs.w - dx)); L = rs.l + rs.w - W; }
+      if (rs.k.indexOf('s') >= 0) H = Math.max(mh, Math.min(innerHeight - T - 2, rs.h + dy));
+      if (rs.k.indexOf('n') >= 0) { H = Math.max(mh, Math.min(rs.t + rs.h, rs.h - dy)); T = rs.t + rs.h - H; }
+      n.style.left = L + 'px'; n.style.top = T + 'px'; n.style.width = W + 'px'; n.style.height = H + 'px'; return; }
+    if (dg) { var ddx = e.clientX - dg.x, ddy = e.clientY - dg.y; if (!dg.m && Math.abs(ddx) + Math.abs(ddy) < 6) return; dg.m = true;
+      pin({left: Math.max(60 - dg.w, Math.min(innerWidth - 60, dg.l + ddx)), top: Math.max(0, Math.min(innerHeight - 30, dg.t + ddy))}); n.style.cursor = 'grabbing'; return; }
+    if (e.pointerType === 'mouse') { var k = edge(e); n.style.cursor = k ? CUR[k] + '-resize' : ''; } });
+  var up = function(){ if (dg && !dg.m) n.classList.toggle('fold'); dg = null; rs = null; n.style.cursor = ''; };
+  n.addEventListener('pointerup', up); n.addEventListener('pointercancel', function(){ dg = null; rs = null; n.style.cursor = ''; });
+})();</script>
 <dialog id="gdc" aria-label="Google Android Developer Console" onclick="if(event.target===this)this.close()">
   <button type="button" class="gdc-x" aria-label="Close" onclick="this.closest('dialog').close()">✕</button>
   <div class="gdc-sc">
