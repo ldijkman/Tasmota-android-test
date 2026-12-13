@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Start screen while the app loads: dark background + the amber lamp (instead of a few seconds of black) -->
+<!-- Start screen while the app loads: dark background + the amber lamp + the name (same place as the page's html.ld start screen) -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item><color android:color="#141414" /></item>
     <item android:gravity="center" android:width="120dp" android:height="120dp" android:drawable="@drawable/splash_bulb" />
+    <item android:gravity="center" android:top="190dp" android:width="300dp" android:height="82dp" android:drawable="@drawable/splash_text" />
 </layer-list>
