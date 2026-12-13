@@ -25,6 +25,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   #swDots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35)}
   #swDots i.on{background:var(--amber,#f0a630)}
   #swDots span{margin-left:4px}
+  .schedview.sw-drag{animation:none!important;box-shadow:0 0 28px rgba(0,0,0,.55);will-change:transform}
   .schedview.sw-l{animation:swL .2s ease-out}.schedview.sw-r{animation:swR .2s ease-out}
   @keyframes swL{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}
   @keyframes swR{from{transform:translateX(-40px);opacity:.3}to{transform:none;opacity:1}}
@@ -5406,24 +5407,63 @@ function swGo(dir){
   if (nx !== 'main'){ SW_VIEWS[nx][1](); const v = document.getElementById(SW_VIEWS[nx][0]); if (v){ v.classList.remove('sw-l', 'sw-r'); void v.offsetWidth; v.classList.add(dir > 0 ? 'sw-l' : 'sw-r'); } }
   swDots(nx);
 }
+// 28.34: the screen follows the finger (next screen slides in beside it), then snaps over or back
 (() => {
-  let sx = 0, sy = 0, st = 0, ok = false;
+  let sx = 0, sy = 0, st = 0, ok = false, lock = 0, dir = 0, cur = null, nx = null, cEl = null, nEl = null, W = 0, dx = 0, busy = false;
+  const el = p => p === 'main' ? null : document.getElementById(SW_VIEWS[p][0]);
+  const put = (e, x, anim) => { if (!e) return; e.style.transition = anim ? 'transform .24s cubic-bezier(.2,.8,.2,1)' : 'none'; e.style.transform = `translate3d(${x}px,0,0)`; };
+  const clean = e => { if (!e) return; e.classList.remove('sw-drag'); e.style.transition = e.style.transform = ''; };
+  function reset(){ lock = 0; dir = 0; cur = nx = cEl = nEl = null; dx = 0; }
   document.addEventListener('touchstart', e => {
-    ok = false; if (e.touches.length !== 1) return;
-    const t = e.touches[0], el = e.target;
+    ok = false; if (busy || e.touches.length !== 1) return;
+    const t = e.touches[0], el2 = e.target;
     if (t.clientX < 28 || t.clientX > innerWidth - 28) return;   // the edges belong to Android's back gesture
     if (dragging || (typeof ssArr !== 'undefined' && ssArr)) return;
-    if (el.closest && el.closest('input, select, textarea, canvas, .grip, .strip, .hd-scroll, .td-sl, .ph, [data-noswipe]')) return;
-    for (let n = el; n && n !== document.body; n = n.parentElement){   // a row that scrolls sideways (group chips, scenes row) keeps its own swipe
+    if (el2.closest && el2.closest('input, select, textarea, canvas, .grip, .strip, .hd-scroll, .td-sl, .ph, [data-noswipe]')) return;
+    for (let n = el2; n && n !== document.body; n = n.parentElement){   // a row that scrolls sideways (group chips, scenes row) keeps its own swipe
       if (n.scrollWidth > n.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return; }
-    sx = t.clientX; sy = t.clientY; st = Date.now(); ok = true;
+    cur = swNow(); if (!cur) return;
+    sx = t.clientX; sy = t.clientY; st = Date.now(); ok = true; lock = 0; W = innerWidth;
   }, {passive: true});
-  document.addEventListener('touchend', e => {
+  document.addEventListener('touchmove', e => {
+    if (!ok || busy) return;
+    const t = e.touches[0], mx = t.clientX - sx, my = t.clientY - sy;
+    if (!lock){
+      if (Math.abs(mx) < 12 && Math.abs(my) < 12) return;
+      if (Math.abs(my) >= Math.abs(mx) || dragging){ ok = false; return; }   // up/down: normal scrolling
+      lock = 1; dir = mx < 0 ? 1 : -1;
+      const P = swPages(), j = P.indexOf(cur) + dir;
+      nx = j >= 0 && j < P.length ? P[j] : null;
+      cEl = el(cur);
+      if (nx && nx !== 'main'){ SW_VIEWS[nx][1](); nEl = el(nx); if (nEl){ nEl.classList.remove('sw-l', 'sw-r'); nEl.classList.add('sw-drag'); } }
+      if (cEl) cEl.classList.add('sw-drag');
+    }
+    dx = mx; if (dir > 0 ? dx > 0 : dx < 0) dx = 0;   // only the chosen direction
+    if (!nx) dx *= .25;                              // first or last screen: a little rubber band
+    // view → view: side by side. main → view: the view slides over the list. view → main: the view slides away.
+    if (cEl) put(cEl, dx);
+    if (nEl) put(nEl, dir * W + dx);
+  }, {passive: true});
+  function finish(go){
+    busy = true;
+    const c = cEl, n = nEl, from = cur, to = nx, d = dir;
+    if (go){ put(c, -d * W, true); put(n, 0, true); }
+    else { put(c, 0, true); put(n, d * W, true); }
+    setTimeout(() => {
+      if (go){ if (from !== 'main') SW_VIEWS[from][2](); if (to !== 'main') document.body.classList.add('noscroll'); swDots(to); }
+      else if (n && to !== 'main') SW_VIEWS[to][2]();
+      clean(c); clean(n); busy = false;
+    }, 260);
+    reset();
+  }
+  function end(e){
     if (!ok) return; ok = false;
-    const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
-    if (Date.now() - st > 700 || Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(dy) || dragging) return;
-    swGo(dx < 0 ? 1 : -1);
-  }, {passive: true});
+    if (!lock){ reset(); return; }
+    const v = Math.abs(dx) / Math.max(1, Date.now() - st);
+    finish(!!nx && (Math.abs(dx) > W * .33 || (v > .45 && Math.abs(dx) > 40)));
+  }
+  document.addEventListener('touchend', end, {passive: true});
+  document.addEventListener('touchcancel', () => { if (ok && lock){ ok = false; finish(false); } else ok = false; }, {passive: true});
 })();
 // Device card: only the actual temperature and the active level (Comfort / Eco); a tap opens the big Thermostat screen
 function thMini(ip, o){
