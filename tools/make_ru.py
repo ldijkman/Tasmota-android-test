@@ -862,7 +862,7 @@ T = [
     ('<h4>13 December <span>', '<h4>13 декабря <span>'),
     ('New 13 December: swipe between screens, IKEA timers and auto-off', 'Новое 13 декабря: перелистывание экранов, таймеры IKEA и автовыключение'),
     ('👆 New: swipe sideways between screens · ', '👆 Новое: листайте экраны в сторону · '),
-    ('🎬 Watch the video</a><br><span class="tp">', '🎬 Смотреть видео</a><br><span class="tp">'),
+    ('🎬 Watch the video</a><br><span class="tp" role="button"', '🎬 Смотреть видео</a><br><span class="tp" role="button"'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
