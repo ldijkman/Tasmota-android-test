@@ -2559,7 +2559,7 @@ vcards.forEach(b => { const f = b.querySelector('.fr'); if (!f) return;
 });
 // Link naar één video: #video-naam opent die video meteen
 const openHash = () => { const h = location.hash.slice(1); if (!h.startsWith('video-')) return;
-  const i = vcards.findIndex(b => vSlug(b) === h); if (i < 0) return; vcards[i].scrollIntoView({block: 'center'}); dlg.showModal(); playAt(i); };
+  const i = vcards.findIndex(b => vSlug(b) === h); if (i < 0) { location.href = './#' + h; return; }  /* video not on this page: play it on the main page */ vcards[i].scrollIntoView({block: 'center'}); dlg.showModal(); playAt(i); };
 openHash(); addEventListener('hashchange', openHash);
 // adres bijwerken tijdens het kijken, zodat delen of kopiëren altijd naar deze video wijst
 const _play = playAt; playAt = i => { _play(i); dlg.classList.toggle('wide', !!vcards[vi].dataset.wide); history.replaceState(null, '', '#' + vSlug(vcards[vi])); };
