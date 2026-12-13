@@ -1200,6 +1200,15 @@ public class MainActivity extends Activity {
             }).start();
         }
 
+        /** Tasmota.ikeaListen(ip, seconds, id): {events:[text…]} from the hub's event stream (read only) */
+        @JavascriptInterface
+        public void ikeaListen(final String ip, final int seconds, final String id) {
+            new Thread(() -> {
+                try { callback(id, true, "{\"events\":" + Ikea.listen(MainActivity.this, ip, seconds) + "}"); }
+                catch (Exception e) { callback(id, false, e.toString()); }
+            }).start();
+        }
+
         /** Tasmota.ikeaPaired(ip): this phone has a token for that hub */
         @JavascriptInterface
         public boolean ikeaPaired(String ip) { return Ikea.paired(MainActivity.this, ip); }
