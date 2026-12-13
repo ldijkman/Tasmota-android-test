@@ -19,6 +19,15 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
 .th-mini{cursor:pointer}.th-mini .th-lv{font-size:.9rem;color:var(--muted);margin-left:6px;white-space:nowrap}.th-mini .th-go{display:block;margin-top:2px;font-size:.85rem;font-weight:700;color:var(--on)}.th-mini .th-sub{margin-bottom:2px}
 .w-big .w-fx{font-size:1.5rem;align-self:center}.w-big .w-lv{font-size:1rem;font-weight:600;color:var(--on);white-space:nowrap;margin-left:4px}.w-go{display:block;margin-top:6px;font-size:.85rem;font-weight:700;color:var(--on)}
 
+  /* 28.33 swipe between List / Tiles / Scenes / Heating */
+  #swDots{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;display:flex;gap:7px;align-items:center;padding:7px 12px;border-radius:20px;background:rgba(20,20,20,.82);color:#fff;font:600 13px system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .25s}
+  #swDots.show{opacity:1}
+  #swDots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35)}
+  #swDots i.on{background:var(--amber,#f0a630)}
+  #swDots span{margin-left:4px}
+  .schedview.sw-l{animation:swL .2s ease-out}.schedview.sw-r{animation:swR .2s ease-out}
+  @keyframes swL{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}
+  @keyframes swR{from{transform:translateX(-40px);opacity:.3}to{transform:none;opacity:1}}
 </style>
 <style>
   :root{
@@ -5369,6 +5378,53 @@ function closeThermo(){
   const v = document.getElementById('thermoView'); if (v.hidden) return;
   v.hidden = true; if (document.getElementById('schedView').hidden && document.getElementById('editView').hidden) document.body.classList.remove('noscroll');
 }
+
+/* ---- 28.33: swipe sideways between the main list, Tiles, Scenes and Heating ---- */
+const SW_VIEWS = {tiles: ['tileView', openTiles, closeTiles], scenes: ['scenesView', openScenes, closeScenes], heat: ['thermoView', openThermo, closeThermo]};
+function swPages(){ const p = ['main', 'tiles', 'scenes']; const t = document.getElementById('fnTh'); if (t && !t.hidden) p.push('heat'); return p; }
+function swNow(){
+  const vis = id => { const e = document.getElementById(id); return e && !e.hidden; };
+  if (!document.getElementById('menu').hidden || document.querySelector('.modal:not([hidden])')) return null;
+  const others = [...document.querySelectorAll('.schedview:not([hidden])')].map(e => e.id);
+  const pg = Object.keys(SW_VIEWS).filter(k => vis(SW_VIEWS[k][0]));
+  if (others.length === 0) return 'main';
+  if (others.length === 1 && pg.length === 1) return pg[0];
+  return null;   // an edit, schedules, history… screen is open on top: no swiping
+}
+function swDots(cur){
+  let d = document.getElementById('swDots');
+  if (!d){ d = document.createElement('div'); d.id = 'swDots'; document.body.appendChild(d); }
+  const P = swPages(), L = {main: 'List', tiles: 'Tiles', scenes: 'Scenes', heat: 'Heating'};
+  d.innerHTML = P.map(p => `<i class="${p === cur ? 'on' : ''}"></i>`).join('') + `<span>${L[cur]}</span>`;
+  d.classList.add('show'); clearTimeout(d._t); d._t = setTimeout(() => d.classList.remove('show'), 1300);
+}
+function swGo(dir){
+  const cur = swNow(); if (!cur) return;
+  const P = swPages(), i = P.indexOf(cur), j = i + dir; if (i < 0 || j < 0 || j >= P.length) return;
+  const nx = P[j];
+  if (cur !== 'main') SW_VIEWS[cur][2]();
+  if (nx !== 'main'){ SW_VIEWS[nx][1](); const v = document.getElementById(SW_VIEWS[nx][0]); if (v){ v.classList.remove('sw-l', 'sw-r'); void v.offsetWidth; v.classList.add(dir > 0 ? 'sw-l' : 'sw-r'); } }
+  swDots(nx);
+}
+(() => {
+  let sx = 0, sy = 0, st = 0, ok = false;
+  document.addEventListener('touchstart', e => {
+    ok = false; if (e.touches.length !== 1) return;
+    const t = e.touches[0], el = e.target;
+    if (t.clientX < 28 || t.clientX > innerWidth - 28) return;   // the edges belong to Android's back gesture
+    if (dragging || (typeof ssArr !== 'undefined' && ssArr)) return;
+    if (el.closest && el.closest('input, select, textarea, canvas, .grip, .strip, .hd-scroll, .td-sl, .ph, [data-noswipe]')) return;
+    for (let n = el; n && n !== document.body; n = n.parentElement){   // a row that scrolls sideways (group chips, scenes row) keeps its own swipe
+      if (n.scrollWidth > n.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return; }
+    sx = t.clientX; sy = t.clientY; st = Date.now(); ok = true;
+  }, {passive: true});
+  document.addEventListener('touchend', e => {
+    if (!ok) return; ok = false;
+    const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Date.now() - st > 700 || Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(dy) || dragging) return;
+    swGo(dx < 0 ? 1 : -1);
+  }, {passive: true});
+})();
 // Device card: only the actual temperature and the active level (Comfort / Eco); a tap opens the big Thermostat screen
 function thMini(ip, o){
   const lv = o.off ? 'off' : o.level === 'eco' ? '🌙 Eco' : o.level === 'comfort' ? '☀️ Comfort' : 'Target';
