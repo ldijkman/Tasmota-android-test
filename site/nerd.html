@@ -2237,6 +2237,32 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
 </div>
 </dialog>
 <script>/* 13 Dec 2026: terminal menus (news note + Why free?) */
+/* 13 Dec 2026: closing a terminal falls apart into dust (Lubèrth's idea, like a deleted Telegram message) */
+function tmDust(el){ try {
+  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var r = el.getBoundingClientRect(); if (r.width < 20 || r.height < 20) return;
+  var cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+  cv.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483646';
+  document.body.appendChild(cv); var g = cv.getContext('2d'); g.scale(dpr, dpr);
+  var sz = r.width * r.height > 250000 ? 6 : 4, P = [], txt = ['#cfcfcf', '#8ae234', '#729fcf', '#e6e6e6'];
+  for (var y = 0; y < r.height; y += sz) for (var x = 0; x < r.width; x += sz) {
+    var c = y < 28 ? '#2f2f2f' : y < 52 ? '#2a2a2a' : (Math.random() < .13 ? txt[(Math.random() * 4) | 0] : '#1e1e1e');
+    if (x > r.width - 34 && x < r.width - 10 && y > 4 && y < 26) c = '#3584e4';
+    P.push({x: r.left + x, y: r.top + y, c: c, d: (x / r.width) * 380 + Math.random() * 260,
+      vx: 0.6 + Math.random() * 1.8, vy: -0.4 - Math.random() * 1.6, s: sz}); }
+  var t0 = performance.now(), T = 1100;
+  (function step(now){ var t = now - t0, alive = false; g.clearRect(0, 0, innerWidth, innerHeight);
+    for (var i = 0; i < P.length; i++){ var p = P[i], k = (t - p.d) / T;
+      if (k < 0) { g.globalAlpha = 1; g.fillStyle = p.c; g.fillRect(p.x, p.y, p.s, p.s); alive = true; continue; }
+      if (k >= 1) continue; alive = true; var e = k * k * 60;
+      g.globalAlpha = 1 - k; g.fillStyle = p.c; g.fillRect(p.x + p.vx * e, p.y + p.vy * e - k * 20, p.s * (1 - k * .6), p.s * (1 - k * .6)); }
+    if (alive && t < 2400) requestAnimationFrame(step); else cv.remove(); })(t0);
+} catch(e){} }
+function tmHide(el){ tmDust(el); el.style.display = 'none'; }
+['why', 'chg', 'wchg'].forEach(function(id){ var hook = function(){ var d = document.getElementById(id); if (!d || d.dataset.dust) return; d.dataset.dust = 1;
+  var oc = d.close.bind(d); d.close = function(v){ if (d.open) tmDust(d); oc(v); }; };
+  hook(); document.addEventListener('DOMContentLoaded', hook); });
 function tmOpen(t, e){ e.stopPropagation(); var o = t.classList.contains('open');
   document.querySelectorAll('.tmf.open').forEach(function(x){ x.classList.remove('open'); }); if (!o) t.classList.add('open'); }
 function tmAct(a, el){ var w = el.closest('#aiOut,#why,#chg,#wchg'), c = w && w.querySelector('.why-sc,.chg-body,#apkJoke'), z = parseFloat(c && c.style.zoom) || 1;
@@ -2248,7 +2274,7 @@ function tmAct(a, el){ var w = el.closest('#aiOut,#why,#chg,#wchg'), c = w && w.
   if (a === 'zout' && c) c.style.zoom = Math.max(.6, z - .1).toFixed(2);
   if (a === 'z0' && c) c.style.zoom = '';
   if (a === 'retro' && w) w.classList.toggle('retro');
-  if (a === 'close' && w) { if (w.tagName === 'DIALOG') w.close(); else w.style.display = 'none'; return; }
+  if (a === 'close' && w) { if (w.tagName === 'DIALOG') w.close(); else tmHide(w); return; }
   if (a === 'max' && w) { w.classList.remove('fold');
     if (w.dataset.max) { w.style.cssText = w.dataset.max; delete w.dataset.max; w.classList.remove('rs'); }
     else { w.dataset.max = w.style.cssText; w.classList.add('rs'); var S = w.style;
