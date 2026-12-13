@@ -9157,7 +9157,7 @@ document.documentElement.classList.remove('ld');   // page is ready
   } catch(e){ return; }
   const st = document.createElement('style');
   st.textContent = '#modeTag{position:fixed;z-index:8;left:max(16px, env(safe-area-inset-left, 0px));top:calc(env(safe-area-inset-top, 0px) + 50px);font:600 10.5px/1.2 system-ui,sans-serif;color:var(--muted);opacity:.85;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}'
-    + '#modeTag.demo{color:#5fd38a}#modeTag.house{color:#7fb0ff}#modeTag.pc{color:#f0a630}'
+    + ''   /* 28.47: all modes in the same grey (was green / blue / amber) */
     + '@media (min-width:600px){#modeTag{left:calc(50% - 260px)}}';
   document.head.appendChild(st);
   const d = document.createElement('div'); d.id = 'modeTag'; d.className = c; d.setAttribute('aria-hidden', 'true');
