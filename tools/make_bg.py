@@ -894,7 +894,7 @@ T = [
     ('New 13 December: swipe between screens, IKEA timers and auto-off', 'Ново на 13 декември: плъзгане между екрани, таймери IKEA и автоматично изключване'),
     ('👆 New: swipe sideways between screens · ', '👆 Ново: плъзгане настрани между екраните · '),
     ('🎬 Watch the video</a><br><span class="tp" role="button"', '🎬 Гледайте видеото</a><br><span class="tp" role="button"'),
-    ('And if a cloud server in a faraway country stops working, or someone pulls the plug in today’s unstable world, your local control keeps working.', 'А ако облачен сървър в далечна държава спре да работи или някой в днешния нестабилен свят дръпне щепсела, вашето локално управление продължава да работи.'),
+    ('And if a cloud server in a faraway country stops working,<br>or some nuthead 🤪 pulls the plug 🔌 in today’s unstable world,<br>your local control keeps working.', 'А ако облачен сървър в далечна държава спре да работи<br>или някой луд 🤪 в днешния нестабилен свят дръпне щепсела 🔌,<br>вашето локално управление продължава да работи.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

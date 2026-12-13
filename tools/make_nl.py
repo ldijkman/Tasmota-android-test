@@ -729,7 +729,7 @@ T = [
     ('New 13 December: swipe between screens, IKEA timers and auto-off', 'Nieuw 13 december: vegen tussen schermen, IKEA-timers en auto-uit'),
     ('👆 New: swipe sideways between screens · ', '👆 Nieuw: zijwaarts vegen tussen schermen · '),
     ('🎬 Watch the video</a><br><span class="tp" role="button"', '🎬 Bekijk de video</a><br><span class="tp" role="button"'),
-    ('And if a cloud server in a faraway country stops working, or someone pulls the plug in today’s unstable world, your local control keeps working.', 'En als een cloudserver in een ver land stopt, of iemand in deze onrustige wereld de stekker eruit trekt, blijft jouw lokale bediening gewoon werken.'),
+    ('And if a cloud server in a faraway country stops working,<br>or some nuthead 🤪 pulls the plug 🔌 in today’s unstable world,<br>your local control keeps working.', 'En als een cloudserver in een ver land stopt,<br>of een of andere gek 🤪 in deze onrustige wereld de stekker 🔌 eruit trekt,<br>blijft jouw lokale bediening gewoon werken.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
