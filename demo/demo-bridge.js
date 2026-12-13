@@ -781,7 +781,7 @@
   window.demoWhy = function () {
     const m = document.getElementById('menu'); if (m && !m.hidden && typeof closeMenu === 'function') try { closeMenu(); } catch (e) {}
     const w = document.getElementById('why'); if (w) { if (!w.open) w.showModal(); return; }
-    fetch('../').then(r => r.text()).then(s => {
+    fetch('../', {cache: 'no-cache'}).then(r => r.text()).then(s => {
       const i = s.indexOf('<dialog id="why"'); if (i < 0) throw 0;
       const j = s.lastIndexOf('<style', i), k = s.indexOf('</dialog>', i) + 9;
       document.head.insertAdjacentHTML('beforeend', s.slice(j, s.indexOf('</style>', j) + 8));
