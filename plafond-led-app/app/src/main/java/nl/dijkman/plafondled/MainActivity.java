@@ -418,6 +418,15 @@ public class MainActivity extends Activity {
             return houseInfoJson();
         }
 
+        /** 28.44: Tasmota.backupSet(json) / backupGet(): a copy of the app's setup in Android's own storage (survives a broken WebView storage) */
+        @JavascriptInterface
+        public void backupSet(String json) {
+            if (json == null || json.length() > 4_000_000) return;
+            getSharedPreferences("backup", MODE_PRIVATE).edit().putString("setup", json).apply();
+        }
+        @JavascriptInterface
+        public String backupGet() { return getSharedPreferences("backup", MODE_PRIVATE).getString("setup", "{}"); }
+
         /** Tasmota.houseStoreGet(): the shared setup of the house server (switches, groups, scenes …) */
         @JavascriptInterface
         public String houseStoreGet() { return HouseServer.storeGet(MainActivity.this); }

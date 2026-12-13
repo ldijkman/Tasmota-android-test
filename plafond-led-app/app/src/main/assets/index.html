@@ -2,6 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* 28.44: the setup is also kept in Android's own storage; if the web storage comes back empty (it happened after an update), put it back */
+try { (function(){ var T = window.Tasmota; if (!T || !T.backupGet) return; var ls = localStorage;
+  if (ls.getItem('tas_devs') != null || ls.getItem('tas_groups') != null || ls.getItem('tas_scenes') != null || ls.getItem('tas_ikea') != null || ls.getItem('tas_hue') != null) return;
+  var b = JSON.parse(T.backupGet() || '{}'), o = b.data || {}, n = 0;
+  if (!(o.tas_devs || o.tas_groups || o.tas_scenes || o.tas_ikea || o.tas_hue)) return;
+  for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k) && typeof o[k] === 'string'){ ls.setItem(k, o[k]); n++; }
+  window.__bakRestored = {n: n, at: b.at || 0};
+})(); } catch(e){}</script>
 <script>try { var t = localStorage.getItem('tas_theme'); if (/^(light|dark|blue|black|forest|warm)$/.test(t)) document.documentElement.dataset.theme = t; } catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plafond LED</title>
@@ -9115,5 +9123,23 @@ document.documentElement.classList.remove('ld');   // page is ready
   };
   document.addEventListener('touchend', end); document.addEventListener('touchcancel', function(){ if (st) { st = null; show(0, true); } });
 })();</script>
+<script>/* 28.44: backup of the setup in Android's own storage (Tasmota.backupSet), saved when it changes */
+(function(){
+  const T = window.Tasmota; if (!T || !T.backupSet) return;
+  const SKIP = /^(tas_(hue_timers|hue_tend|ikea_timers|tips_seen|up_fold)|hs_rl)$/;
+  const keep = k => /^(tas_|hv_)/.test(k) && !SKIP.test(k);
+  let last = '';
+  function save(){
+    try { const o = {}; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (keep(k)) o[k] = localStorage.getItem(k); }
+      if (!(o.tas_devs || o.tas_groups || o.tas_scenes || o.tas_ikea || o.tas_hue)) return;   // never overwrite a good backup with an empty setup
+      const j = JSON.stringify(o); if (j === last || j.length > 3e6) return; last = j;
+      T.backupSet(JSON.stringify({at: Date.now(), data: o}));
+    } catch(e){}
+  }
+  setTimeout(save, 8000); setInterval(save, 60000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); });
+  if (window.__bakRestored) setTimeout(() => { try { showToast('✓ Setup restored from the backup (' + window.__bakRestored.n + ' items)'); } catch(e){ try { msg('Setup restored from the backup'); } catch(_){} } }, 1500);
+})();
+</script>
 </body>
 </html>
