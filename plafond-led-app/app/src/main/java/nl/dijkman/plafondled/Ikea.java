@@ -150,35 +150,51 @@ final class Ikea {
     /** Listen to the hub's event stream (websocket wss://ip:8443/v1) for some seconds.
      *  Returns the text messages as a JSON array (max 300, each max 4000 chars). Read only: we send nothing but pongs. */
     static JSONArray listen(Context c, String ip, int seconds) throws Exception {
+        final JSONArray out = new JSONArray();
+        seconds = Math.max(5, Math.min(120, seconds));
+        long end = System.currentTimeMillis() + seconds * 1000L;
+        ws(c, ip, () -> System.currentTimeMillis() < end && out.length() < 300, t -> out.put(t.length() > 4000 ? t.substring(0, 4000) : t));
+        return out;
+    }
+
+    interface Go { boolean go(); }
+    interface Msg { void msg(String t); }
+
+    /** 28.55: the event stream as long as go() says yes; every text message goes to m. Returns when go() is false or the hub closes. */
+    static void ws(Context c, String ip, Go go, Msg m) throws Exception {
         Home.check(ip);
         if (!isPrivate(ip)) throw new Exception("not a private address");
         String tok = prefs(c).getString("tok_" + ip, ""), pin = prefs(c).getString("pin_" + ip, "");
         if (tok.isEmpty() || pin.isEmpty()) throw new Exception("not paired");
-        seconds = Math.max(5, Math.min(120, seconds));
         SSLSocket s = tls(ip, pin, null, null, 1000);
-        JSONArray out = new JSONArray();
         try {
             byte[] kb = new byte[16]; new SecureRandom().nextBytes(kb);
-            String key = android.util.Base64.encodeToString(kb, android.util.Base64.NO_WRAP);
+            String key = Base64.encodeToString(kb, Base64.NO_WRAP);
             String h = "GET /v1 HTTP/1.1\r\nHost: " + ip + ":" + PORT + "\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
                     + "Sec-WebSocket-Key: " + key + "\r\nSec-WebSocket-Version: 13\r\nAuthorization: Bearer " + tok + "\r\n\r\n";
             OutputStream o = s.getOutputStream();
             o.write(h.getBytes(StandardCharsets.UTF_8)); o.flush();
             InputStream in = new java.io.BufferedInputStream(s.getInputStream());
-            long end = System.currentTimeMillis() + seconds * 1000L;
-            // status line + headers
+            long t0 = System.currentTimeMillis();
             StringBuilder hd = new StringBuilder();
             while (hd.indexOf("\r\n\r\n") < 0) {
-                int b; try { b = in.read(); } catch (java.net.SocketTimeoutException e) { if (System.currentTimeMillis() > end) throw new Exception("no answer"); continue; }
+                int b; try { b = in.read(); } catch (java.net.SocketTimeoutException e) { if (!go.go() || System.currentTimeMillis() - t0 > 10000) throw new Exception("no answer"); continue; }
                 if (b < 0) throw new Exception("closed"); hd.append((char) b);
                 if (hd.length() > 8000) throw new Exception("bad answer");
             }
             if (!hd.toString().startsWith("HTTP/1.1 101")) throw new Exception(hd.toString().split("\r\n")[0]);
-            java.io.ByteArrayOutputStream msg = new java.io.ByteArrayOutputStream();
-            while (System.currentTimeMillis() < end && out.length() < 300) {
+            ByteArrayOutputStream msg = new ByteArrayOutputStream();
+            long last = System.currentTimeMillis();
+            while (go.go()) {
                 int b0;
-                try { b0 = in.read(); } catch (java.net.SocketTimeoutException e) { continue; }
+                try { b0 = in.read(); } catch (java.net.SocketTimeoutException e) {
+                    if (System.currentTimeMillis() - last > 50000) {   // quiet for 50 s: our own ping keeps the line open
+                        o.write(new byte[]{(byte) 0x89, (byte) 0x80, 0, 0, 0, 0}); o.flush(); last = System.currentTimeMillis();
+                    }
+                    continue;
+                }
                 if (b0 < 0) break;
+                last = System.currentTimeMillis();
                 s.setSoTimeout(5000);
                 int b1 = in.read(); if (b1 < 0) break;
                 long len = b1 & 0x7f;
@@ -194,21 +210,20 @@ final class Ikea {
                 int op = b0 & 0x0f;
                 if (op == 8) break;                               // close
                 if (op == 9) {                                    // ping -> pong (client frames must be masked)
-                    byte[] f = new byte[6 + pl.length]; f[0] = (byte) 0x8a; f[1] = (byte) (0x80 | pl.length);
-                    for (int i = 0; i < pl.length; i++) f[6 + i] = pl[i];
-                    if (pl.length < 126) { o.write(f); o.flush(); }
+                    if (pl.length < 126) { byte[] f = new byte[6 + pl.length]; f[0] = (byte) 0x8a; f[1] = (byte) (0x80 | pl.length);
+                        System.arraycopy(pl, 0, f, 6, pl.length); o.write(f); o.flush(); }
                     continue;
                 }
+                if (op == 10) continue;                           // pong
                 if (op == 1 || op == 0) msg.write(pl);
                 if ((b0 & 0x80) != 0 && msg.size() > 0) {
                     String t = new String(msg.toByteArray(), StandardCharsets.UTF_8); msg.reset();
-                    out.put(t.length() > 4000 ? t.substring(0, 4000) : t);
+                    m.msg(t);
                 }
             }
         } finally {
             try { s.close(); } catch (Exception ignored) { }
         }
-        return out;
     }
 
     // ---- TLS with a pinned certificate ----

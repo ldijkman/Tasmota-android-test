@@ -5751,13 +5751,25 @@ async function linkFollow(k, on){   // k was switched by a tap: the linked cards
   const mode = linkMode(k);
   if (mode === 'one' && !on) return;               // only one on: switching one off leaves the others alone
   if (mode !== 'same') on = !on;                  // opposite, or 'one' with on → the others off
-  await Promise.all(g.map(async x => {
-    if (x.startsWith('hue:')){ if ((hueLights || {})[x.slice(4)]) hueSet(x.slice(4), {on}, true); return; }
-    if (ikeaKey(x)){ const i = ikeaKey(x); if ((ikeaDevs || {})[i]){ ikeaSet(i, {isOn: on}, true); if (on) ikeaAutoStart(i); else ikeaAutoStop(i); } return; }
-    if (!loadDevs().some(d => d.ip === x)) return;
-    try { setLive(x, await appGet(urlFor(x, on ? 'Power ON' : 'Power OFF'))); } catch(e){ liveError(x, e); }
-  }));
+  await Promise.all(g.map(x => keyPower(x, on)));
   renderDevs();
+}
+// 28.55: switch any card key on/off (Tasmota/Shelly ip, hue:<id>, ikea:<id>) and say whether it is on now
+async function keyPower(x, on){
+  if (x.startsWith('hue:')){ if ((hueLights || {})[x.slice(4)]) hueSet(x.slice(4), {on}, true); return; }
+  if (ikeaKey(x)){ const i = ikeaKey(x); if ((ikeaDevs || {})[i]){ ikeaSet(i, {isOn: on}, true); if (on) ikeaAutoStart(i); else ikeaAutoStop(i); } return; }
+  if (!loadDevs().some(d => d.ip === x)) return;
+  try { setLive(x, await appGet(urlFor(x, on ? 'Power ON' : 'Power OFF'))); } catch(e){ liveError(x, e); }
+}
+function keyIsOn(x){
+  if (x.startsWith('hue:')) return hueIsOn(x.slice(4));
+  if (ikeaKey(x)) return ikeaIsOn(ikeaKey(x));
+  const d = loadDevs().find(d => d.ip === x); return !!(d && isOn(d));
+}
+function keyList(skip){   // [key, name] of every switchable card (same list as Linked cards)
+  return loadDevs().filter(d => d.ip !== skip && !thermoOf(d.ip) && !ttOf(d.ip)).map(d => [d.ip, d.friendly || d.name || d.ip])
+    .concat(Object.keys(hueLights || {}).map(id => ['hue:' + id, (hueLights[id].name || 'Lamp ' + id) + ' · Hue']))
+    .concat(ikeaDevList().map(d => [d.ip, d.friendly + ' · IKEA']));
 }
 function linkBoxAdd(k){
   const body = document.getElementById('editViewBody'); if (!body) return;
@@ -7354,7 +7366,7 @@ async function ikeaLoad(quiet){
   const sig = JSON.stringify(ikeaDevs) + ikeaMsg;
   if (!quiet || sig !== ikeaSig){ ikeaSig = sig; ikeaRender(true); ikeaCardsUpdate(); }
 }
-function ikeaTick(){ if (!ikeaPaired()) return; if (!ikeaDevs || Date.now() - ikeaAt > 15000){ ikeaAt = Date.now(); setTimeout(() => { ikeaLoad(true); ikeaAutoClean(); }, 0); } if (ikeaDevs) ikeaSchedTick(); }
+function ikeaTick(){ try { ikeaPxSync(); } catch(e){} if (!ikeaPaired()) return; if (!ikeaDevs || Date.now() - ikeaAt > 15000){ ikeaAt = Date.now(); setTimeout(() => { ikeaLoad(true); ikeaAutoClean(); }, 0); } if (ikeaDevs) ikeaSchedTick(); }
 // colour temperature: the hub talks Kelvin; some bulbs (KAJPLATS) give their limits in mired. Sliders run in mired: cool left → warm right (like Hue)
 const ikeaK = v => v > 0 && v < 1000 ? Math.round(1e6 / v) : +v;
 function ikeaCtR(A){ const a = ikeaK(+A.colorTemperatureMin || 0), b = ikeaK(+A.colorTemperatureMax || 0);
@@ -7878,6 +7890,7 @@ async function ikeaBtnLoad(){
         ${L.length ? '<p class="adn-err">The link with the lamps above stops. You can set it back in the IKEA app.</p>' : ''}
         <button type="button" class="b-on" onclick="ikeaBtnMode(this)">🔘 Use as shortcut buttons (test)</button>`
       : `<p class="hint">Link it to lamps in the IKEA Home smart app.</p>`);
+    B.insertAdjacentHTML('beforeend', ikeaPxHtml(id, d));
     return;
   }
   B.innerHTML = head + '<p class="hint">Reading the hub…</p>';
@@ -7901,7 +7914,67 @@ async function ikeaBtnLoad(){
         </div>`; }).join('')).join('')
     + `<button type="button" class="b-on" onclick="ikeaBtnSave(this)">Save on the hub</button>`
     + (others.length ? `<p class="hint" style="margin-top:10px">Made in the IKEA app for this remote: ${others.map(s => '<b>' + esc((s.info || {}).name || '?') + '</b>').join(', ')}. Change those in the IKEA app.</p>` : '')
-    + `<p class="hint" style="margin-top:10px">⚠️ Test. Nothing ticked = no action for that press.</p>`;
+    + `<p class="hint" style="margin-top:10px">⚠️ Test. Nothing ticked = no action for that press.</p>` + ikeaPxHtml(id, d);
+}
+/* ---- 28.55 Button actions via this app: the hub's event stream (Tasmota.ikeaStream) sends every press while the app is open.
+   Rules in tas_ikea_px = {remoteId: {"both": {a, k:[keys]}, "<buttonId>|<pattern>": {a, k}}}, a = 't' toggle | '1' on | '0' off.
+   "Both" = the two buttons held together: the hub sends two longPress events within ~0.4 s. ---- */
+let IKEA_PX = {}; try { IKEA_PX = JSON.parse(localStorage.getItem('tas_ikea_px') || '{}') || {}; } catch(e){}
+const ikeaPxSaveAll = () => { try { localStorage.setItem('tas_ikea_px', JSON.stringify(IKEA_PX)); } catch(e){} ikeaPxSync(); };
+const ikeaPxHas = () => Object.values(IKEA_PX).some(r => Object.values(r || {}).some(x => x && x.k && x.k.length));
+let ikeaPxOn = null;
+function ikeaPxSync(){
+  const can = window.Tasmota && typeof window.Tasmota.ikeaStream === 'function';
+  const want = !!(can && IKEA.ip && ikeaPaired() && ikeaPxHas()), key = want ? IKEA.ip : '';
+  if (key === ikeaPxOn) return; ikeaPxOn = key;
+  try { window.Tasmota.ikeaStream(IKEA.ip || '', want); } catch(e){}
+}
+const ikeaPxRemote = bid => Object.keys(ikeaDevs || {}).find(x => { const d = ikeaDevs[x]; return d && (d.id === bid || (d._btns || []).some(b => b.id === bid)); });
+async function ikeaPxRun(r){
+  if (!r || !r.k || !r.k.length) return;
+  const on = r.a === '1' ? true : r.a === '0' ? false : !r.k.some(keyIsOn);
+  await Promise.all(r.k.map(x => keyPower(x, on)));
+  renderDevs();
+}
+const ikeaPxHold = {};
+window.__ikeaEv = function(b64){
+  let e; try { e = JSON.parse(decodeURIComponent(escape(atob(b64)))); } catch(x){ return; }
+  if (!e || e.type !== 'remotePressEvent' || !e.data) return;
+  const bid = e.data.id, p = e.data.clickPattern, rid = ikeaPxRemote(bid); if (!rid) return;
+  const R = IKEA_PX[rid] || {}, single = R[bid + '|' + p];
+  if (p === 'longPress' && R.both && R.both.k && R.both.k.length){
+    const h = ikeaPxHold[rid];
+    if (h && h.bid !== bid){ clearTimeout(h.t); delete ikeaPxHold[rid]; ikeaPxRun(R.both); return; }
+    if (h) clearTimeout(h.t);
+    ikeaPxHold[rid] = {bid, t: setTimeout(() => { delete ikeaPxHold[rid]; ikeaPxRun(single); }, 700)};
+    return;
+  }
+  ikeaPxRun(single);
+};
+function ikeaPxHtml(rid, d){
+  if (!(window.Tasmota && typeof window.Tasmota.ikeaStream === 'function')) return '';
+  const btns = ikeaBtns(d), R = IKEA_PX[rid] || {}, all = keyList('');
+  const slots = (btns.length > 1 ? [['both', '🤲 Both buttons (hold both)']] : [])
+    .concat(btns.flatMap(bt => IKEA_PAT.map(([p, lab]) => [bt.id + '|' + p, (btns.length > 1 ? ikeaBtnName(bt, btns.length) + ': ' : '') + lab.toLowerCase()])));
+  const AN = {t: 'Toggle', 1: 'Turn ON', 0: 'Turn OFF'};
+  return `<div style="border-top:1px solid var(--line);margin-top:16px;padding-top:10px" id="ikeaPxBox">
+    <h4 style="margin:4px 0">📱 Via this app (test)</h4>
+    <p class="hint">Also Tasmota, Shelly and Hue. Only while this app is open on this phone (not in the background, not with the phone off).${btns.length > 1 ? ' In IKEA light mode the hub still dims a little when you hold.' : ''}</p>
+    ${slots.map(([sl, lab]) => { const r = R[sl] || {a: 't', k: []}, n = (r.k || []).length;
+      return `<details class="ib-px" data-s="${esc(sl)}" style="border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:6px 0">
+        <summary style="cursor:pointer"><b>${esc(lab)}</b> <span class="hint">${n ? '· ' + AN[r.a || 't'] + ' ' + n : '· nothing'}</span></summary>
+        <div style="margin:8px 0;display:flex;gap:14px;flex-wrap:wrap">${[['t', 'Toggle'], ['1', 'Turn ON'], ['0', 'Turn OFF']].map(([v, t]) => `<label><input type="radio" name="px-${esc(rid + sl)}" value="${v}"${(r.a || 't') === v ? ' checked' : ''} onchange="ikeaPxSet('${esc(rid)}',this.closest('details'))"> ${t}</label>`).join('')}</div>
+        ${all.map(([x, nm]) => `<label class="lt-tog" style="margin:2px 0"><span>${esc(nm)}</span><input type="checkbox" value="${esc(x)}"${(r.k || []).includes(x) ? ' checked' : ''} onchange="ikeaPxSet('${esc(rid)}',this.closest('details'))"></label>`).join('')}
+      </details>`; }).join('')}
+  </div>`;
+}
+function ikeaPxSet(rid, det){
+  const sl = det.dataset.s, a = (det.querySelector('input[type=radio]:checked') || {}).value || 't', k = [...det.querySelectorAll('input[type=checkbox]:checked')].map(c => c.value);
+  IKEA_PX[rid] = IKEA_PX[rid] || {};
+  if (k.length) IKEA_PX[rid][sl] = {a, k}; else delete IKEA_PX[rid][sl];
+  if (!Object.keys(IKEA_PX[rid]).length) delete IKEA_PX[rid];
+  ikeaPxSaveAll();
+  const sp = det.querySelector('summary .hint'); if (sp) sp.textContent = k.length ? '· ' + ({t: 'Toggle', 1: 'Turn ON', 0: 'Turn OFF'})[a] + ' ' + k.length : '· nothing';
 }
 // 28.50: switch a remote (BILRESA …) to shortcut-button mode: controlMode on every button
 async function ikeaBtnMode(btn){

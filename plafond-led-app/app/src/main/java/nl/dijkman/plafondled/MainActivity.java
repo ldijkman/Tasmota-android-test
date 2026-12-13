@@ -196,8 +196,15 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onPause() {
+        super.onPause();
+        ikeaFront = false;   // 28.55: the IKEA event stream sleeps while the app is in the background
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
+        ikeaFront = true;
         WifiWidget.updateAll(this);
         DeviceWidget.updateAll(this);
         TailscaleWidget.updateAll(this);
@@ -309,6 +316,33 @@ public class MainActivity extends Activity {
     }
 
     /** Stuurt een resultaat terug naar JavaScript: window.__tasCb(id, ok, base64) */
+    // ---- 28.55 IKEA hub event stream (button presses) while the app is in front ----
+    private volatile String ikeaStreamIp = null;
+    private volatile int ikeaStreamGen = 0;
+    private volatile boolean ikeaFront = true;
+    void ikeaStreamSet(String ip) {
+        final int gen = ++ikeaStreamGen;
+        ikeaStreamIp = ip;
+        if (ip == null) return;
+        new Thread(() -> {
+            int wait = 2000;
+            while (gen == ikeaStreamGen) {
+                if (!ikeaFront) { try { Thread.sleep(1000); } catch (InterruptedException e) { return; } continue; }
+                long t0 = System.currentTimeMillis();
+                try {
+                    Ikea.ws(MainActivity.this, ip, () -> gen == ikeaStreamGen && ikeaFront, t -> {
+                        if (!t.contains("\"remotePressEvent\"")) return;
+                        final String b64 = Base64.encodeToString(t.getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
+                        if (web != null) web.post(() -> web.evaluateJavascript("window.__ikeaEv && window.__ikeaEv('" + b64 + "')", null));
+                    });
+                } catch (Exception ignored) { }
+                if (System.currentTimeMillis() - t0 > 30000) wait = 2000; else wait = Math.min(60000, wait * 2);
+                if (gen != ikeaStreamGen) return;
+                try { Thread.sleep(ikeaFront ? wait : 1000); } catch (InterruptedException e) { return; }
+            }
+        }).start();
+    }
+
     private void callback(String id, boolean ok, String body) {
         if (id != null && id.startsWith("hs:")) {   // an answer for the house server, not for this page
             Ble.Done d = hsWait.remove(id);
@@ -1208,6 +1242,11 @@ public class MainActivity extends Activity {
                 catch (Exception e) { callback(id, false, e.toString()); }
             }).start();
         }
+
+        /** 28.55 Tasmota.ikeaStream(ip, on): keep the hub's event stream open while on; button presses go to window.__ikeaEv(json).
+         *  Reconnects by itself (2 s, then up to 60 s). Stopped by ikeaStream(ip, false) or when the app goes to the background. */
+        @JavascriptInterface
+        public void ikeaStream(final String ip, final boolean on) { ikeaStreamSet(on ? ip : null); }
 
         /** Tasmota.ikeaPaired(ip): this phone has a token for that hub */
         @JavascriptInterface
