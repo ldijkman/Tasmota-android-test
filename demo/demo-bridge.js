@@ -479,6 +479,10 @@
       attributes: ikA('Christmas tree', 'TRETAKT Smart plug', {isOn: true})},
     {id: 'ik-5', type: 'sensor', deviceType: 'environmentSensor', isReachable: true, lastSeen: new Date(Date.now() - 4 * 60000).toISOString(), capabilities: {canSend: [], canReceive: ['customName']},
       attributes: Object.assign(ikA('Bedroom climate', 'TIMMERFLOTTE temp/hmd sensor', {}), {currentTemperature: 19.6, currentRH: 54, batteryPercentage: 87})},
+    {id: 'ik-6', type: 'controller', deviceType: 'shortcutController', isReachable: true, lastSeen: new Date(Date.now() - 20 * 60000).toISOString(), capabilities: {canSend: ['isOn'], canReceive: ['customName']},
+      attributes: Object.assign(ikA('Door button', 'SOMRIG shortcut button', {}), {batteryPercentage: 92})},
+    {id: 'ik-7', type: 'controller', deviceType: 'lightController', isReachable: true, capabilities: {canSend: ['isOn', 'lightLevel'], canReceive: ['customName']},
+      attributes: Object.assign(ikA('Sofa remote', 'RODRET Dimmer', {}), {batteryPercentage: 15})},
     {id: 'ik-hub', type: 'gateway', deviceType: 'gateway', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'permittingJoin', 'time', 'timezone']},
       attributes: ikA('DIRIGERA', 'DIRIGERA Hub for smart products', {permittingJoin: false, coordinates: {latitude: 52.37, longitude: 4.89}})}];
   let ikeaJoinAt = 0, ikeaScN = 1;
