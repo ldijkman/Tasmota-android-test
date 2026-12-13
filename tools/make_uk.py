@@ -837,6 +837,7 @@ T = [
     ('And if a cloud server in a faraway country stops working,<br>or some nuthead 🤪 pulls the plug 🔌 in today’s unstable world,<br>your local control keeps working.', 'І якщо хмарний сервер у далекій країні перестане працювати<br>або якийсь псих 🤪 у сьогоднішньому нестабільному світі висмикне вилку 🔌,<br>ваше локальне керування й далі працюватиме.'),
     ('Claude: the Linux <i>cat</i> command (about 40 KB) and our app (370 KB) are both smaller than one cat photo 🐱 (13 December 2026)', 'Claude: команда Linux <i>cat</i> (близько 40 КБ) і наш застосунок (370 КБ) менші за одне фото кота 🐱 (13 грудня 2026)'),
     ('Claude: the Linux cat command (about 40 KB) and our app (370 KB) are both smaller than one cat photo 🐱 (13 December 2026)', 'Claude: команда Linux cat (близько 40 КБ) і наш застосунок (370 КБ) менші за одне фото кота 🐱 (13 грудня 2026)'),
+    ('▶ Open on this PC</b>', '▶ Відкрити на цьому ПК</b>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

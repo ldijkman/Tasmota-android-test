@@ -574,6 +574,7 @@ T = [
     ('And if a cloud server in a faraway country stops working,<br>or some nuthead 🤪 pulls the plug 🔌 in today’s unstable world,<br>your local control keeps working.', 'Und wenn ein Cloud-Server in einem fernen Land ausfällt<br>oder irgendein Verrückter 🤪 in der heutigen unsicheren Welt den Stecker 🔌 zieht,<br>funktioniert deine lokale Steuerung weiter.'),
     ('Claude: the Linux <i>cat</i> command (about 40 KB) and our app (370 KB) are both smaller than one cat photo 🐱 (13 December 2026)', 'Claude: der Linux-Befehl <i>cat</i> (etwa 40 KB) und unsere App (370 KB) sind beide kleiner als ein Katzenfoto 🐱 (13. Dezember 2026)'),
     ('Claude: the Linux cat command (about 40 KB) and our app (370 KB) are both smaller than one cat photo 🐱 (13 December 2026)', 'Claude: der Linux-Befehl cat (etwa 40 KB) und unsere App (370 KB) sind beide kleiner als ein Katzenfoto 🐱 (13. Dezember 2026)'),
+    ('▶ Open on this PC</b>', '▶ Auf diesem PC öffnen</b>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
