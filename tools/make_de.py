@@ -569,6 +569,7 @@ T = [
     ('🤓 IKEA section: pictures and info', '🤓 IKEA-Abschnitt: Bilder und Infos'),
     ('<h4>13 December <span>', '<h4>13. Dezember <span>'),
     ('New 13 December: swipe between screens, IKEA timers and auto-off', 'Neu am 13. Dezember: zwischen Bildschirmen wischen, IKEA-Timer und Auto-Aus'),
+    ('👆 New: swipe sideways between screens · ', '👆 Neu: seitlich zwischen Bildschirmen wischen · '),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

@@ -705,6 +705,7 @@ T = [
     ('🤓 IKEA section: pictures and info', '🤓 Sección IKEA: fotos e información'),
     ('<h4>13 December <span>', '<h4>13 de diciembre <span>'),
     ('New 13 December: swipe between screens, IKEA timers and auto-off', 'Novedad 13 de diciembre: deslizar entre pantallas, temporizadores IKEA y apagado automático'),
+    ('👆 New: swipe sideways between screens · ', '👆 Nuevo: desliza de lado entre pantallas · '),
 ]
 
 

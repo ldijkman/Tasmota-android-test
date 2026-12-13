@@ -893,6 +893,7 @@ T = [
     ('🤓 IKEA section: pictures and info', '🤓 Раздел IKEA: снимки и информация'),
     ('<h4>13 December <span>', '<h4>13 декември <span>'),
     ('New 13 December: swipe between screens, IKEA timers and auto-off', 'Ново на 13 декември: плъзгане между екрани, таймери IKEA и автоматично изключване'),
+    ('👆 New: swipe sideways between screens · ', '👆 Ново: плъзгане настрани между екраните · '),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
