@@ -7333,7 +7333,7 @@ async function ikeaLoad(quiet){
     const r = await ikeaCall('GET', '/devices'), m = {};
     ikeaHub = (Array.isArray(r) ? r : []).find(d => d && (d.type === 'gateway' || d.deviceType === 'gateway')) || null;
     (Array.isArray(r) ? r : []).filter(d => d && d.id && (d.type === 'light' || d.deviceType === 'light' || d.deviceType === 'outlet' || ikeaIsSensor(d)) && !d.isHidden).forEach(d => { m[d.id] = d; });
-    ikeaRaw = Array.isArray(r) ? r : [];
+    ikeaRaw = ikeaMask(Array.isArray(r) ? r : []);
     // 28.50: a BILRESA dual button = 2 controller devices (top / bottom) with one relationId: one card, the buttons in d._btns
     const rel = {};
     Object.keys(m).sort().forEach(id => { const d = m[id]; if (!ikeaIsCtrl(d) || !d.relationId) return;
@@ -7683,10 +7683,12 @@ function ikeaEditBase(id){
   v.hidden = false; v.scrollTop = 0; document.body.classList.add('noscroll');
 }
 /* ---- ☰ › IKEA › 📋 Show hub data: every device the hub reports (to see names and values, e.g. for a new sensor) ---- */
+// 28.51: the hub data shows a device's Matter pairing code (qrCode / setupCode) while it is in pairing mode: never show or copy it
+const ikeaMask = L => JSON.parse(JSON.stringify(L, (k, v) => (k === 'qrCode' || k === 'setupCode') && v ? '(hidden)' : v));
 async function ikeaDataLoad(){
   const B = document.getElementById('ikeaDataBox'); if (!B) return;
   B.innerHTML = '<p class="hint">Reading the hub…</p>';
-  try { const r = await ikeaCall('GET', '/devices'); ikeaRaw = Array.isArray(r) ? r : []; } catch(e){ B.innerHTML = `<p class="adn-err">${esc(ikeaErrTxt(e))}</p>`; return; }
+  try { const r = await ikeaCall('GET', '/devices'); ikeaRaw = ikeaMask(Array.isArray(r) ? r : []); } catch(e){ B.innerHTML = `<p class="adn-err">${esc(ikeaErrTxt(e))}</p>`; return; }
   const L = ikeaRaw, tbl = `<div class="hd-scroll"><table class="hd-t"><tr><th>Name</th><th>Type</th><th>Model</th><th>Values</th><th>Reach</th></tr>${L.map(d => { const A = d.attributes || {};
     const v = ['isOn', 'lightLevel', 'colorTemperature', 'colorHue', 'currentTemperature', 'currentRH', 'currentPM25', 'batteryPercentage'].filter(k => A[k] != null).map(k => k + ' ' + A[k]).join(', ');
     return `<tr><td>${esc(A.customName || '')}</td><td>${esc(d.deviceType || d.type || '')}</td><td>${esc(A.model || '')}</td><td>${esc(v)}</td><td>${d.isReachable === false ? '✗' : '✓'}</td></tr>`; }).join('')}</table></div>`;
@@ -7853,9 +7855,9 @@ async function ikeaBtnLoad(){
 // 28.50: switch a remote (BILRESA …) to shortcut-button mode: controlMode on every button
 async function ikeaBtnMode(btn){
   const d = (ikeaDevs || {})[ikeaBtnId]; if (!d) return; btn.disabled = true; btn.textContent = 'Setting up…';
-  try { for (const b of ikeaBtns(d)) await ikeaCall('PATCH', '/devices/' + encodeURIComponent(b.id), [{attributes: {controlMode: 'shortcutController'}}]);
+  try { for (const b of ikeaBtns(d)) await ikeaCall('PATCH', '/devices/' + encodeURIComponent(b.id), [{attributes: {controlMode: 'shortcut'}}]);   // 28.51: the IKEA app sets "shortcut" (Scènes)
     await new Promise(r => setTimeout(r, 1500)); await ikeaLoad(true);
-    if (!ikeaIsShortcut((ikeaDevs || {})[ikeaBtnId] || {})) throw new Error('the hub did not switch the remote; try it in the IKEA app (Shortcut button)');
+    if (!ikeaIsShortcut((ikeaDevs || {})[ikeaBtnId] || {})) throw new Error('the hub did not switch the remote; in the IKEA app choose the button type Scenes');
     showToast('✓ Now shortcut buttons'); ikeaBtnLoad();
   } catch(e){ showToast('IKEA: ' + esc(String(e && e.message || e).slice(0, 160)), 6000); btn.disabled = false; btn.textContent = '🔘 Use as shortcut buttons (test)'; }
 }
