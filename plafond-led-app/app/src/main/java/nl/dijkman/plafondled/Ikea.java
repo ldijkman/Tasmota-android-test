@@ -147,6 +147,70 @@ final class Ikea {
         return a;
     }
 
+    /** Listen to the hub's event stream (websocket wss://ip:8443/v1) for some seconds.
+     *  Returns the text messages as a JSON array (max 300, each max 4000 chars). Read only: we send nothing but pongs. */
+    static JSONArray listen(Context c, String ip, int seconds) throws Exception {
+        Home.check(ip);
+        if (!isPrivate(ip)) throw new Exception("not a private address");
+        String tok = prefs(c).getString("tok_" + ip, ""), pin = prefs(c).getString("pin_" + ip, "");
+        if (tok.isEmpty() || pin.isEmpty()) throw new Exception("not paired");
+        seconds = Math.max(5, Math.min(120, seconds));
+        SSLSocket s = tls(ip, pin, null, null, 1000);
+        JSONArray out = new JSONArray();
+        try {
+            byte[] kb = new byte[16]; new SecureRandom().nextBytes(kb);
+            String key = android.util.Base64.encodeToString(kb, android.util.Base64.NO_WRAP);
+            String h = "GET /v1 HTTP/1.1\r\nHost: " + ip + ":" + PORT + "\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+                    + "Sec-WebSocket-Key: " + key + "\r\nSec-WebSocket-Version: 13\r\nAuthorization: Bearer " + tok + "\r\n\r\n";
+            OutputStream o = s.getOutputStream();
+            o.write(h.getBytes(StandardCharsets.UTF_8)); o.flush();
+            InputStream in = new java.io.BufferedInputStream(s.getInputStream());
+            long end = System.currentTimeMillis() + seconds * 1000L;
+            // status line + headers
+            StringBuilder hd = new StringBuilder();
+            while (hd.indexOf("\r\n\r\n") < 0) {
+                int b; try { b = in.read(); } catch (java.net.SocketTimeoutException e) { if (System.currentTimeMillis() > end) throw new Exception("no answer"); continue; }
+                if (b < 0) throw new Exception("closed"); hd.append((char) b);
+                if (hd.length() > 8000) throw new Exception("bad answer");
+            }
+            if (!hd.toString().startsWith("HTTP/1.1 101")) throw new Exception(hd.toString().split("\r\n")[0]);
+            java.io.ByteArrayOutputStream msg = new java.io.ByteArrayOutputStream();
+            while (System.currentTimeMillis() < end && out.length() < 300) {
+                int b0;
+                try { b0 = in.read(); } catch (java.net.SocketTimeoutException e) { continue; }
+                if (b0 < 0) break;
+                s.setSoTimeout(5000);
+                int b1 = in.read(); if (b1 < 0) break;
+                long len = b1 & 0x7f;
+                if (len == 126) len = (in.read() << 8) | in.read();
+                else if (len == 127) { len = 0; for (int i = 0; i < 8; i++) len = (len << 8) | in.read(); }
+                if (len > 1 << 20) break;
+                byte[] mask = null;
+                if ((b1 & 0x80) != 0) { mask = new byte[4]; for (int i = 0; i < 4; i++) mask[i] = (byte) in.read(); }
+                byte[] pl = new byte[(int) len]; int got = 0;
+                while (got < len) { int n = in.read(pl, got, (int) len - got); if (n < 0) break; got += n; }
+                if (mask != null) for (int i = 0; i < pl.length; i++) pl[i] ^= mask[i & 3];
+                s.setSoTimeout(1000);
+                int op = b0 & 0x0f;
+                if (op == 8) break;                               // close
+                if (op == 9) {                                    // ping -> pong (client frames must be masked)
+                    byte[] f = new byte[6 + pl.length]; f[0] = (byte) 0x8a; f[1] = (byte) (0x80 | pl.length);
+                    for (int i = 0; i < pl.length; i++) f[6 + i] = pl[i];
+                    if (pl.length < 126) { o.write(f); o.flush(); }
+                    continue;
+                }
+                if (op == 1 || op == 0) msg.write(pl);
+                if ((b0 & 0x80) != 0 && msg.size() > 0) {
+                    String t = new String(msg.toByteArray(), StandardCharsets.UTF_8); msg.reset();
+                    out.put(t.length() > 4000 ? t.substring(0, 4000) : t);
+                }
+            }
+        } finally {
+            try { s.close(); } catch (Exception ignored) { }
+        }
+        return out;
+    }
+
     // ---- TLS with a pinned certificate ----
 
     private static String sha256(byte[] b) throws Exception {

@@ -7446,7 +7446,7 @@ function ikeaRender(noLoad){
   const ids = ikeaOrdered();
   B.innerHTML = `${warn}<p class="hint">Hub <code>${esc(IKEA.ip)}</code> · ${ids.length} device${ids.length === 1 ? '' : 's'}</p>
     ${ids.map(ikeaRow).join('') || '<p>No lamps or plugs on the hub yet: add them below.</p>'}${msg}${ikeaAddHtml()}
-    <button type="button" class="b-tog" onclick="ikeaDevs=null;ikeaRender()">Refresh</button> <button type="button" class="b-tog" onclick="openSheet('ikeatimers')">⏰ Timers on the hub</button> <button type="button" class="b-tog" onclick="openSheet('ikeadata')">📋 Show hub data</button> <button type="button" class="b-tog" onclick="ikeaForget()">Forget hub</button>`;
+    <button type="button" class="b-tog" onclick="ikeaDevs=null;ikeaRender()">Refresh</button> <button type="button" class="b-tog" onclick="openSheet('ikeatimers')">⏰ Timers on the hub</button> <button type="button" class="b-tog" onclick="openSheet('ikeadata')">📋 Show hub data</button> <button type="button" class="b-tog" onclick="openSheet('ikealisten')">🎧 Listen to the hub (test)</button> <button type="button" class="b-tog" onclick="ikeaForget()">Forget hub</button>`;
 }
 function ikeaRow(id){
   const d = ikeaDevs[id], A = d.attributes || {}, off = d.isReachable === false, sid = esc(id);
@@ -7688,6 +7688,27 @@ function ikeaEditBase(id){
   const v = document.getElementById('editView');
   v.hidden = false; v.scrollTop = 0; document.body.classList.add('noscroll');
 }
+/* ---- 28.54 ☰ › IKEA › 🎧 Listen to the hub (test): reads the hub's event stream for 60 s (read only), to see what a button press sends ---- */
+let ikeaLs = null, ikeaLsBusy = false;
+function ikeaLsRender(){
+  const B = document.getElementById('ikeaLsBox'); if (!B) return;
+  const can = window.Tasmota && typeof window.Tasmota.ikeaListen === 'function';
+  if (!can){ B.innerHTML = '<p class="hint">Needs the Android app (28.54 or newer).</p>'; return; }
+  const ev = ikeaLs || [];
+  B.innerHTML = `<p class="hint">Tap Start, then press your buttons (once, twice, hold, both at the same time) within 60 seconds. You see what the hub sends. Nothing is changed.</p>
+    <p><button type="button" class="b-tog" ${ikeaLsBusy ? 'disabled' : ''} onclick="ikeaLsGo()">${ikeaLsBusy ? '🎧 Listening… press your buttons' : '▶ Start (60 s)'}</button>
+    ${ev.length ? ' <button type="button" class="b-tog" onclick="ikeaLsCopy(this)">📋 Copy</button>' : ''}</p>
+    ${ikeaLs && !ev.length && !ikeaLsBusy ? '<p class="hint">Nothing came in.</p>' : ''}
+    ${ev.map(t => { let o = t; try { o = JSON.stringify(ikeaMask(JSON.parse(t)), null, 1); } catch(e){} return `<pre class="hd-raw" style="max-height:none">${esc(o)}</pre>`; }).join('')}`;
+}
+async function ikeaLsGo(){
+  if (ikeaLsBusy || !IKEA.ip) return;
+  ikeaLsBusy = true; ikeaLs = []; ikeaLsRender();
+  try { const r = await appCall('ikeaListen', [IKEA.ip, 60], 75000); ikeaLs = (r && r.events) || []; }
+  catch(e){ ikeaLs = []; showToast('⚠️ ' + esc(String((e && e.message) || e).slice(0, 120))); }
+  ikeaLsBusy = false; ikeaLsRender();
+}
+function ikeaLsCopy(btn){ try { navigator.clipboard.writeText((ikeaLs || []).map(t => { try { return JSON.stringify(ikeaMask(JSON.parse(t))); } catch(e){ return t; } }).join('\n')).then(() => { btn.textContent = '✓ Copied'; }, () => {}); } catch(e){} }
 /* ---- ☰ › IKEA › 📋 Show hub data: every device the hub reports (to see names and values, e.g. for a new sensor) ---- */
 // 28.51: the hub data shows a device's Matter pairing code (qrCode / setupCode) while it is in pairing mode: never show or copy it
 const ikeaMask = L => JSON.parse(JSON.stringify(L, (k, v) => (k === 'qrCode' || k === 'setupCode') && v ? '(hidden)' : v));
@@ -8183,6 +8204,10 @@ function openSheet(which){
     document.getElementById('sheetTitle').textContent = 'Timers on the IKEA hub';
     body.innerHTML = '<div id="ikeaTmBox"></div>';
     ikeaTimersLoad();
+  } else if (which === 'ikealisten'){
+    document.getElementById('sheetTitle').textContent = 'Listen to the IKEA hub (test)';
+    body.innerHTML = '<div id="ikeaLsBox"></div>';
+    ikeaLsRender();
   } else if (which === 'ikeadata'){
     document.getElementById('sheetTitle').textContent = 'IKEA hub data';
     body.innerHTML = '<div id="ikeaDataBox"></div>';
