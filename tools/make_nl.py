@@ -730,6 +730,8 @@ T = [
     ('👆 New: swipe sideways between screens · ', '👆 Nieuw: zijwaarts vegen tussen schermen · '),
     ('🎬 Watch the video</a><br><span class="tp tl">', '🎬 Bekijk de video</a><br><span class="tp tl">'),
     ('And if a cloud server in a faraway country stops working,<br>or some nuthead 🤪 pulls the plug 🔌 in today’s unstable world,<br>your local control keeps working.', 'En als een cloudserver in een ver land stopt,<br>of een of andere gek 🤪 in deze onrustige wereld de stekker 🔌 eruit trekt,<br>blijft jouw lokale bediening gewoon werken.'),
+    ('Claude: the Linux <i>cat</i> command (about 40 KB) and our app (370 KB) are both smaller than one cat photo 🐱 (13 December 2026)', 'Claude: het Linux-commando <i>cat</i> (ongeveer 40 KB) en onze app (370 KB) zijn allebei kleiner dan één kattenfoto 🐱 (13 december 2026)'),
+    ('Claude: the Linux cat command (about 40 KB) and our app (370 KB) are both smaller than one cat photo 🐱 (13 December 2026)', 'Claude: het Linux-commando cat (ongeveer 40 KB) en onze app (370 KB) zijn allebei kleiner dan één kattenfoto 🐱 (13 december 2026)'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

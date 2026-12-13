@@ -567,6 +567,8 @@ T = [
     ('👆 New: swipe sideways between screens · ', '👆 Nouveau : glisser sur le côté entre les écrans · '),
     ('🎬 Watch the video</a><br><span class="tp tl">', '🎬 Voir la vidéo</a><br><span class="tp tl">'),
     ('And if a cloud server in a faraway country stops working,<br>or some nuthead 🤪 pulls the plug 🔌 in today’s unstable world,<br>your local control keeps working.', 'Et si un serveur cloud dans un pays lointain cesse de fonctionner,<br>ou si un cinglé 🤪 débranche la prise 🔌 dans ce monde instable,<br>votre contrôle local continue de fonctionner.'),
+    ('Claude: the Linux <i>cat</i> command (about 40 KB) and our app (370 KB) are both smaller than one cat photo 🐱 (13 December 2026)', 'Claude : la commande Linux <i>cat</i> (environ 40 Ko) et notre appli (370 Ko) sont toutes deux plus petites qu’une photo de chat 🐱 (13 décembre 2026)'),
+    ('Claude: the Linux cat command (about 40 KB) and our app (370 KB) are both smaller than one cat photo 🐱 (13 December 2026)', 'Claude : la commande Linux cat (environ 40 Ko) et notre appli (370 Ko) sont toutes deux plus petites qu’une photo de chat 🐱 (13 décembre 2026)'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
