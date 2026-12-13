@@ -7711,7 +7711,8 @@ async function ikeaTimersLoad(){
 function ikeaTmCopy(btn){ try { navigator.clipboard.writeText(JSON.stringify(ikeaTmRaw || [], null, 2)).then(() => { btn.textContent = '✓ Copied'; }, () => {}); } catch(e){} }
 function ikeaDataCopy(btn){ try { navigator.clipboard.writeText(JSON.stringify(ikeaRaw || [], null, 2)).then(() => { btn.textContent = '✓ Copied'; }, () => {}); } catch(e){} }
 const IKEA_WARN = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b>
-  IKEA has no official API for the DIRIGERA hub. This app uses the same unofficial local API as community projects; a hub update can break it.</div>`;
+  IKEA has no official API for the DIRIGERA hub. This app uses the same unofficial local API as community projects; a hub update can break it.
+  <p style="margin:8px 0 4px"><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-ikea" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🎬 Video: IKEA DIRIGERA in the app (2 min)</a></p></div>`;
 // cards on the main list, in groups and dragged like Hue cards
 const ikeaMetaAll = () => { try { return JSON.parse(localStorage.getItem('tas_ikea_meta') || '{}') || {}; } catch(e){ return {}; } };
 const ikeaMetaOf = id => ikeaMetaAll()[id] || {};
