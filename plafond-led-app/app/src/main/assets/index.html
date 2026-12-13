@@ -929,6 +929,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   .card.tap{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s, background .12s, border-color .12s}
   .card.tap:active{transform:scale(.98);background:var(--line);border-color:var(--on)}
   .foot{text-align:center;margin:22px 0 8px;font-size:.85rem}
+  .schedview > .foot{margin:26px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
   .foot a{color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border-radius:8px}
   .foot a:active{background:var(--line)}
   #siteLink{color:#3ddc84;font-weight:600}   /* Android green: the website, videos and live demo */
@@ -9032,5 +9033,13 @@ setInterval(()=>{ if(canRead) send('Power').then(r=>r&&r.POWER&&showPower(r.POWE
 
 document.documentElement.classList.remove('ld');   // page is ready
 </script>
+<script>/* 28.37: the main screen's footer (GitHub, website, version, Check for update) also at the bottom of Tiles, Scenes and Heating.
+   One footer only (its ids and update messages keep working): it moves into the open view and back to the main screen. */
+(function(){ var foot = document.querySelector('main > footer.foot'), home = foot && foot.parentNode; if (!foot) return;
+  var V = ['tileView', 'scenesView', 'thermoView'].map(function(id){ return document.getElementById(id); }).filter(Boolean);
+  var place = function(){ var open = V.filter(function(v){ return !v.hidden; }), v = open[open.length - 1];
+    if (v) { if (foot.parentNode !== v) v.appendChild(foot); } else if (foot.parentNode !== home) home.appendChild(foot); };
+  var mo = new MutationObserver(place); V.forEach(function(v){ mo.observe(v, {attributes: true, attributeFilter: ['hidden']}); }); place();
+})();</script>
 </body>
 </html>
