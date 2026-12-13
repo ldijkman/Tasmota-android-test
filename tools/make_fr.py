@@ -565,6 +565,7 @@ T = [
     ('<h4>13 December <span>', '<h4>13 décembre <span>'),
     ('New 13 December: swipe between screens, IKEA timers and auto-off', 'Nouveau 13 décembre : glisser entre les écrans, minuteries IKEA et arrêt auto'),
     ('👆 New: swipe sideways between screens · ', '👆 Nouveau : glisser sur le côté entre les écrans · '),
+    ('🎬 Watch the video</a><br><span class="tp">', '🎬 Voir la vidéo</a><br><span class="tp">'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
