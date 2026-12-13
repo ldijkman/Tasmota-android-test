@@ -13,7 +13,7 @@ android {
         // Builddatum komt in BuildConfig.BUILD_DATE (getoond onderaan de app)
         buildConfigField "String", "BUILD_DATE", "\"" + new java.text.SimpleDateFormat("d MMMM yyyy", java.util.Locale.ENGLISH).format(new Date()) + "\""
         versionCode 398
-        versionName '28.40'
+        versionName '28.41'
     }
 
     signingConfigs {
