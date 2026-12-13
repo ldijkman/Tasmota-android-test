@@ -2096,6 +2096,12 @@ function tmAct(a, el){ var w = el.closest('#aiOut,#why'), c = w && w.querySelect
   if (a === 'news') { shut(); if (window.showNews) showNews(); else home(''); }
   if (a === 'find') { shut(); var b = document.getElementById('srchBtn'); if (b) b.click(); else home(''); }
 }
+/* Enter while the mouse is over a terminal = open its last link (news: cat why-free.txt, Why free?: ./news) */
+var tmXY = null; document.addEventListener('mousemove', function(e){ tmXY = [e.clientX, e.clientY]; });
+document.addEventListener('keydown', function(e){ if (e.key !== 'Enter' || !tmXY || e.repeat) return;
+  var a = document.activeElement; if (a && (/^(INPUT|TEXTAREA|SELECT|A)$/.test(a.tagName) || a.isContentEditable)) return;
+  var el = document.elementFromPoint(tmXY[0], tmXY[1]), w = el && el.closest('#aiOut,#why'); if (!w) return;
+  var l = w.querySelector('.tl a, .tp.end a'); if (!l) return; e.preventDefault(); e.stopPropagation(); l.click(); }, true);
 document.addEventListener('mouseover', function(e){ var t = e.target.closest && e.target.closest('.tmf'); if (!t || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
   document.querySelectorAll('.tmf.open').forEach(function(x){ if (x !== t) x.classList.remove('open'); }); });
 document.addEventListener('click', function(){ document.querySelectorAll('.tmf.open').forEach(function(x){ x.classList.remove('open'); }); });
