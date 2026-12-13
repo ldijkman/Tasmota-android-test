@@ -15,6 +15,7 @@ Read this first in every new chat. It is the handover from earlier chats with Cl
 ## Handover (10 Dec 2026)
 
 - **Why free? terminal (13 Dec 2026):** `#why` on `site/index.html` and `site/nerd.html` has the same Linux Mint terminal look (CSS block right before `<dialog id="why"`, title `~/why-free`, shorter title under 480 px, `.gdc-x` = blue round ×, h3/h4 green with `## `, prompt `cat why-free.txt` at the top, last prompt line `.tp.end` closes). `chart-setup.html` and the demo's `demoWhy()` are not changed yet.
+- **Demo Info + Why (13 Dec 2026):** demo Info panel = tips + 4 picture cards (`.dc`, images `../img/…`); `demoWhy()` fetches `../`, injects the website's `#why` CSS block + dialog + the two terminal scripts (old dialog = `demoWhyOld` fallback). Last two terminal menus open to the left (`:nth-last-child(-n+2) .tmd`).
 - **Terminal Enter (13 Dec 2026):** keydown Enter (capture) with the mouse over `#aiOut`/`#why` (`tmXY` + elementFromPoint) clicks the last-line link (`.tl a` / `.tp.end a`); not when focus is in an input or on a link.
 - **Terminal – □ (13 Dec 2026):** real buttons `.twb.twm` (fold) and `.twb.twx` (`tmAct('max')`) in `#aiOut` and `#why`; the old `::before` "– □" on the close button is off (`content:none`).
 - **Terminal menus (13 Dec 2026, index + nerd):** every `.tmf` top item has a `.tmd` dropdown (`tmOpen`, `tmAct(a, el)`: copy, sel, zin/zout/z0 = `zoom` on `.why-sc`/`#apkJoke`, max, retro (class `retro` green on black), why, chg, wchg, news, find = `#srchBtn`); mouse (hover:hover + pointer:fine) opens on hover.

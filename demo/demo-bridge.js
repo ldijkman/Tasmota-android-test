@@ -777,7 +777,21 @@
   });
 
   // "Why free?" (same text as on the website)
+  // 13 Dec 2026: "Why free?" = the website's terminal pop-up (fetched from the main page, so it stays the same); old dialog if that fails
   window.demoWhy = function () {
+    const m = document.getElementById('menu'); if (m && !m.hidden && typeof closeMenu === 'function') try { closeMenu(); } catch (e) {}
+    const w = document.getElementById('why'); if (w) { if (!w.open) w.showModal(); return; }
+    fetch('../').then(r => r.text()).then(s => {
+      const i = s.indexOf('<dialog id="why"'); if (i < 0) throw 0;
+      const j = s.lastIndexOf('<style', i), k = s.indexOf('</dialog>', i) + 9;
+      document.head.insertAdjacentHTML('beforeend', s.slice(j, s.indexOf('</style>', j) + 8));
+      document.body.insertAdjacentHTML('beforeend', s.slice(i, k));
+      ['<script>/* 13 Dec 2026: terminal menus', '<script>/* 13 Dec 2026: Why free? terminal'].forEach(mk => {
+        const a = s.indexOf(mk); if (a < 0) return; const e = document.createElement('script'); e.textContent = s.slice(a + 8, s.indexOf('</script>', a)); document.body.appendChild(e); });
+      document.getElementById('why').showModal();
+    }).catch(() => demoWhyOld());
+  };
+  window.demoWhyOld = function () {
     let d = document.getElementById('demoWhyDlg');
     if (!d) {
       d = document.createElement('dialog'); d.id = 'demoWhyDlg';
