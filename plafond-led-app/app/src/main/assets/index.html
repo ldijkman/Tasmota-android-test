@@ -933,6 +933,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   #ptr.spin svg{animation:ptrSpin .8s linear infinite}
   @keyframes ptrSpin{to{transform:rotate(360deg)}}
   .foot{text-align:center;margin:22px 0 8px;font-size:.85rem}
+  .tile.ikea-stile{cursor:default}
   .schedview > .foot{margin:26px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
   .foot a{color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border-radius:8px}
   .foot a:active{background:var(--line)}
@@ -3943,22 +3944,22 @@ function tileHtml(d){
 }
 const thFirst = l => [...l.filter(thWideOk), ...l.filter(d => !thWideOk(d))];   // brede thermostaattegel bovenaan de groep
 function renderTiles(){
-  const body = document.getElementById('tileBody'), devs = loadDevs().concat(ikeaDevList()), groups = loadGroups();
+  const body = document.getElementById('tileBody'), devs = loadDevs().concat(ikeaDevList()), groups = loadGroups(), sens = ikeaSensorList();
   gfRender(devs.length ? groups : [], devs, 'tvGfRow'); const gfSel = groups.length ? gfShown(groups) : null;
   if (!devs.length){ body.innerHTML = '<div class="hint" style="padding:20px 4px">No switches saved yet. Scan the network first.</div>'; return; }
   let html = '';
   groups.forEach(g => {
-    const mine = devs.filter(d => d.group === g.id); if (!mine.length || (gfSel && !gfSel.has(g.id))) return;
+    const mine = devs.filter(d => d.group === g.id), ms = sens.filter(d => d.group === g.id); if ((!mine.length && !ms.length) || (gfSel && !gfSel.has(g.id))) return;
     const nOn = mine.filter(isOn).length;
     html += `<section class="tv-grp"${g.color ? ` style="--gc:${g.color}"` : ''}>
-      <div class="tv-gh"><span class="tv-gn${g.color ? ' tinted' : ''}" data-gid="${g.id}" title="Hold to edit">${esc(g.name)}</span><span class="grp-count">${nOn ? nOn + ' on · ' : ''}${mine.length}</span>
+      <div class="tv-gh"><span class="tv-gn${g.color ? ' tinted' : ''}" data-gid="${g.id}" title="Hold to edit">${esc(g.name)}</span><span class="grp-count">${nOn ? nOn + ' on · ' : ''}${mine.length + ms.length}</span>
         <button class="tgl${nOn ? ' on' : ''}${grpBusy[g.id] ? ' busy' : ''}" role="switch" aria-checked="${!!nOn}"
           aria-label="${nOn ? 'Switch all off' : 'Switch all on'} in ${esc(g.name)}" onclick="groupPower('${g.id}')"><span></span></button></div>
-      <div class="tv-grid">${thFirst(mine).map(tileHtml).join('')}</div></section>`;
+      <div class="tv-grid">${thFirst(mine).map(tileHtml).join('')}${ms.map(ikeaSensorTile).join('')}</div></section>`;
   });
-  const loose = devs.filter(d => !d.group || !groups.some(g => g.id === d.group));
-  if (loose.length && !(gfSel && !gfSel.has(''))) html += `<section class="tv-grp">${groups.length ? '<div class="tv-gh"><span class="tv-gn" style="color:var(--muted)">Not in a group</span></div>' : ''}
-    <div class="tv-grid">${thFirst(loose).map(tileHtml).join('')}</div></section>`;
+  const loose = devs.filter(d => !d.group || !groups.some(g => g.id === d.group)), ls = sens.filter(d => !d.group || !groups.some(g => g.id === d.group));
+  if ((loose.length || ls.length) && !(gfSel && !gfSel.has(''))) html += `<section class="tv-grp">${groups.length ? '<div class="tv-gh"><span class="tv-gn" style="color:var(--muted)">Not in a group</span></div>' : ''}
+    <div class="tv-grid">${thFirst(loose).map(tileHtml).join('')}${ls.map(ikeaSensorTile).join('')}</div></section>`;
   body.innerHTML = html;
   const n = devs.filter(isOn).length;
   document.getElementById('tvSub').textContent = (n ? `${n} of ${devs.length} on` : 'All off') + ' · tap to switch, hold to edit';
@@ -7571,6 +7572,20 @@ function ikeaAutoClean(){   // auto-off scenes that have run: remove them (else 
 }
 const ikeaMin = n => n < 60 || n % 60 ? n + ' min' : n / 60 + ' h';
 // IKEA lamps and plugs as switch-like entries for Tiles, Scenes, links and Today
+// 28.40: IKEA sensors (TIMMERFLOTTE …) also in Tiles, as a read-only tile with the temperature / humidity
+function ikeaSensorList(){
+  return ikeaCount() ? ikeaOrdered().filter(id => ikeaDevs[id] && ikeaIsSensor(ikeaDevs[id])).map(id => { const M = ikeaMetaOf(id);
+    return {ip: 'ikea:' + id, sid: id, friendly: ikeaName(ikeaDevs[id]), icon: ikeaIconOf(id), group: M.group || '', ikea: 1, sensor: 1}; }) : [];
+}
+function ikeaSensorTile(d){
+  const x = (ikeaDevs || {})[d.sid] || {}, A = x.attributes || {}, off = x.isReachable === false, C = ikeaClimate(A);
+  const val = (C.t != null ? `🌡️ ${C.t.toFixed(1)} °C` : '') + (C.h != null ? `${C.t != null ? ' · ' : ''}💧 ${Math.round(C.h)} %` : '');
+  return `<div class="tile ikea-stile${off ? ' offline' : ''}" data-ikea-s="${esc(d.sid)}" role="group" aria-label="${esc(d.friendly)} ${esc(val.replace(/[^\d.,°C% ]/g, ''))}">
+    <span class="t-top"><span class="t-ico">${iconSvg(d.icon)}</span><span class="t-st">${off ? 'not reachable' : C.bat != null ? `🔋 ${Math.round(C.bat)} %` : 'Sensor'}</span></span>
+    <span class="t-name">${esc(d.friendly)}</span>
+    ${off ? '' : `<span class="t-sn" style="font-size:1rem;font-weight:700;color:var(--ink)">${val || 'no reading yet'}</span>`}
+  </div>`;
+}
 function ikeaDevList(){
   return ikeaCount() ? ikeaOrdered().filter(id => ikeaDevs[id] && !ikeaIsSensor(ikeaDevs[id])).map(id => { const M = ikeaMetaOf(id);
     return {ip: 'ikea:' + id, friendly: ikeaName(ikeaDevs[id]), icon: ikeaIconOf(id), oncolor: okColor(M.oc) ? M.oc : '', group: M.group || '', ikea: 1}; }) : [];
