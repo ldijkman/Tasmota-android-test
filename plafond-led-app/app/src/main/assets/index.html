@@ -6743,17 +6743,18 @@ const hueDot = st => st.hue != null || st.ct != null ? `<i style="background:${h
 const hueMin = n => n < 60 || n % 60 ? n + ' min' : n / 60 + ' h';
 /* 28.29: Hue and IKEA auto-off use the same choice as Tasmota/Shelly (values in minutes here) */
 const AO_LIST = [1,2,3,5,10,15,20,30,45,60,90,120,180];
-function aoSelHtml(min){
+const AO_NOTE = hub => `⚠️ Only works when you switch it on with this app (card, tile or scene here). Not with schedules, the ${hub === 'hub' ? 'IKEA' : 'Hue'} app, a remote, a wall switch, Google or Alexa. After that the ${hub} switches it off, also with your phone off.`;
+function aoSelHtml(min, id = 'edPulse', after = ''){
   const own = min && !AO_LIST.includes(min);
-  return `<div class="edpulse"><select class="sel" id="edPulse" style="flex:1;min-width:0" onchange="aoSelChg()">
+  return `<div class="edpulse"><select class="sel" id="${id}" style="flex:1;min-width:0" onchange="aoSelChg('${id}');${after}">
     <option value="0"${min ? '' : ' selected'}>Off — normal on/off switching</option>
     ${AO_LIST.map(m => `<option value="${m}"${m === min ? ' selected' : ''}>${m < 60 ? m + ' min' : (m/60) + ' hour' + (m > 60 ? 's' : '')}</option>`).join('')}
     <option value="custom"${own ? ' selected' : ''}>Other…</option></select>
-    <input type="number" id="edPulseMin" min="1" max="1080" inputmode="numeric" placeholder="min" value="${own ? min : ''}" style="width:90px;flex:none;${own ? '' : 'display:none'}"></div>`;
+    <input type="number" id="${id}Min" min="1" max="1080" inputmode="numeric" placeholder="min" value="${own ? min : ''}" style="width:90px;flex:none;${own ? '' : 'display:none'}" onchange="${after}"></div>`;
 }
-function aoSelChg(){ const ps = document.getElementById('edPulse'), pm = document.getElementById('edPulseMin'); if (!ps || !pm) return;
+function aoSelChg(id = 'edPulse'){ const ps = document.getElementById(id), pm = document.getElementById(id + 'Min'); if (!ps || !pm) return;
   pm.style.display = ps.value === 'custom' ? '' : 'none'; if (ps.value === 'custom' && !pm.value) pm.value = 25; }
-function aoSelMin(){ const ps = document.getElementById('edPulse'), pm = document.getElementById('edPulseMin'); if (!ps) return 0;
+function aoSelMin(id = 'edPulse'){ const ps = document.getElementById(id), pm = document.getElementById(id + 'Min'); if (!ps) return 0;
   if (ps.value === 'custom') return Math.max(1, Math.min(1080, Math.round(+pm.value || 0))) || 0;
   return +ps.value || 0; }
 function hueCard(id, grip){
@@ -6798,6 +6799,8 @@ function hueLtHtml(id){
     ${st.bri != null ? `<h4>Presets</h4><div class="pre">${LT_PRESETS.map(([n, dim, ct, c]) => `<button type="button" onclick="huePreset('${sid}',${dim},${ct})"><i style="background:${c}"></i>${n}</button>`).join('')}</div>` : ''}
     ${st.hue != null || st.ct != null ? `<label class="lt-tog"><span>Icon in the light colour<small>The icon on the card shows the colour the lamp has now.</small></span>
       <input type="checkbox" class="sw" ${M.plain ? '' : 'checked'} onchange="hueMetaSet('${sid}',{plain:!this.checked});hueLtBig();hueCardsUpdate()"></label>` : ''}
+    <h4>Auto-off</h4>${aoSelHtml(hueAutoMin(id), 'ltAo', `hueAutoSet('${sid}',aoSelMin('ltAo'))`)}
+    <p class="hint" style="margin-top:6px">${AO_NOTE('Bridge')}</p>
   </div>`;
 }
 function hueLtBig(){
@@ -6845,7 +6848,7 @@ function hueEditBase(id){
     <div class="hint" style="margin-top:6px">A = automatic: the colour the lamp has now (amber for a plug or a plain white lamp)</div>
     <div class="oc-prev"><span>Preview when on</span><span id="ocPrev" style="flex:none"></span></div>
     <label class="t" for="edPulse">Auto-off <span style="opacity:.7">(after the app switches it on, the Bridge switches it off again)</span></label>
-    ${aoSelHtml(au)}
+    ${aoSelHtml(au)}<div class="hint" style="margin-top:6px">${AO_NOTE('Bridge')}</div>
     <div class="hint" id="edMsg"></div>
   </div>`;
   document.getElementById('edF').value = L.name || '';
@@ -7481,7 +7484,7 @@ function ikeaEditBase(id){
     <div class="hint" style="margin-top:6px">A = automatic: the colour the lamp has now (amber for a plug)</div>
     <div class="oc-prev"><span>Preview when on</span><span id="ocPrev" style="flex:none"></span></div>
     <div${ikeaIsSensor(d) ? ' hidden' : ''}><label class="t" for="edPulse">Auto-off <span style="opacity:.7">(after the app switches it on, the hub switches it off again)</span></label>
-    ${aoSelHtml(au)}</div>
+    ${aoSelHtml(au)}<div class="hint" style="margin-top:6px">${AO_NOTE('hub')}</div></div>
     ${ikeaIsLight(d) ? `<button type="button" class="b-tog" style="margin-top:12px" onclick="closeEditView();ikeaLightOpen('${esc(id)}')">💡 Brightness, white and colour…</button>` : ''}
     <div class="hint" id="edMsg"></div>
   </div>`;
@@ -7648,6 +7651,8 @@ function ikeaLtHtml(id){
       <div class="csw">${LT_COLORS.map(([h, sat]) => `<button type="button" style="background:${hsvHex(h, sat, 100)}" aria-label="Colour"
         onclick="lightCur(${h},${sat});ikeaSet('${sid}',{colorHue:${h},colorSaturation:${sat / 100}},true)"></button>`).join('')}</div>` : ''}
     ${A.lightLevel != null ? `<h4>Presets</h4><div class="pre">${LT_PRESETS.map(([n, dim, m, c]) => `<button type="button" onclick="ikeaPreset('${sid}',${dim},${m})"><i style="background:${c}"></i>${n}</button>`).join('')}</div>` : ''}
+    <h4>Auto-off</h4>${aoSelHtml(ikeaAutoMin(id), 'ltAo', `ikeaAutoSet('${sid}',aoSelMin('ltAo'))`)}
+    <p class="hint" style="margin-top:6px">${AO_NOTE('hub')}</p>
     <h4>Name</h4><div class="hs-pin"><input id="ikeaName" maxlength="40" style="letter-spacing:normal;text-align:left" value="${esc(ikeaName(d))}" aria-label="Name">
       <button type="button" class="b-tog" onclick="ikeaRename('${sid}')">Save name</button></div>
     <p class="hint">${esc(A.model || '')}${A.firmwareVersion ? ' · firmware ' + esc(A.firmwareVersion) : ''} · IKEA hub ${esc(IKEA.ip || '')}</p>
