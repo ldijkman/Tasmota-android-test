@@ -15,6 +15,7 @@ Read this first in every new chat. It is the handover from earlier chats with Cl
 ## Handover (10 Dec 2026)
 
 - **Why free? terminal (13 Dec 2026):** `#why` on `site/index.html` and `site/nerd.html` has the same Linux Mint terminal look (CSS block right before `<dialog id="why"`, title `~/why-free`, shorter title under 480 px, `.gdc-x` = blue round ×, h3/h4 green with `## `, prompt `cat why-free.txt` at the top, last prompt line `.tp.end` closes). `chart-setup.html` and the demo's `demoWhy()` are not changed yet.
+- **Swedish website (13 Dec 2026):** `tools/make_sv.py` (built from make_de.py's pair list, 514 pairs + banner "🇸🇪 IKEA kommer från Sverige! 🇸🇪"), page `site/sv/index.html`, flag 🇸🇪 after 🇧🇬 in the `.lang` row, hreflang + sitemap. Add new pairs to make_sv.py too (9 tools now).
 - **Website changes terminal (13 Dec 2026):** `#wchg` the same way (CSS copy `#why`→`#wchg`, title `~/website-changes`, prompt `cat website-changes.txt`); the why script also does `go('wchg')`. Note: the CSS block right before `<dialog id="why"` is now the `#chg` copy; find the why block by its comment `Why free? as a Linux Mint terminal`. Website changes list: start a new `<h4>date</h4><ul>` each day.
 - **App changes terminal (13 Dec 2026, index + nerd):** `#chg` = same terminal as `#why`: a CSS copy of the why block (`#why`→`#chg`, `.why-sc`→`.chg-body`, title `~/app-changes`) right after it, same header (– □ ×, `.tmb` menus), prompt lines `cat app-changes.txt` / `./news` inside `.chg-body` (so nerd's fetched copy keeps them). The why script runs for both (`go('why')`, `go('chg')` after DOMContentLoaded, `dataset.tw`); `keep()` pins the position before folding (a modal dialog with inset 0 re-centres when it shrinks, and the click then fell outside and closed it). `tmAct`/Enter also know `#chg`.
 - **Demo Info + Why (13 Dec 2026):** demo Info panel = tips + 4 picture cards (`.dc`, images `../img/…`); `demoWhy()` fetches `../`, injects the website's `#why` CSS block + dialog + the two terminal scripts (old dialog = `demoWhyOld` fallback). Last two terminal menus open to the left (`:nth-last-child(-n+2) .tmd`).
@@ -145,9 +146,9 @@ Read this first in every new chat. It is the handover from earlier chats with Cl
 
 ## Translations
 
-After **every** edit of `site/index.html`, run all eight:
+After **every** edit of `site/index.html`, run all nine (Swedish `sv` since 13 Dec 2026):
 ```
-for l in nl de fr pl es uk ru bg; do python3 tools/make_$l.py 2>&1 | grep -i "not found"; done
+for l in nl de fr pl es uk ru bg sv; do python3 tools/make_$l.py 2>&1 | grep -i "not found"; done
 ```
 - Each tool has a list of `(english, translation)` pairs. Add new pairs before the last `\n]\n` (`k = x.rindex('\n]\n')`).
 - "NOT FOUND" means a pair whose English text no longer exists: remove or update that pair.
