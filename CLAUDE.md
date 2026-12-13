@@ -209,6 +209,7 @@ The app compares build numbers, so 27.10 counts as newer than 27.9.
   - Filming: build the demo locally (see Testing locally), Playwright viewport 412×641 at device scale 1080/412 = 1080×1680 JPEG screenshots (q92), dark theme (`tas_theme`), `tas_tips_seen`; an amber tap ring is drawn where the next tap goes. Close sheets with `closeSheet()`, the schedules view with `closeSchedView()`, the edit view with `closeEditView()` (not `history.back()`).
   - Frame: 1080×1920, black band of 240 px on top with an amber title (Inter Bold 60) + grey subtitle, amber line, app screenshot under it. Title cards (intro, what you need/finds, outro) drawn with PIL in Inter. Each scene lasts its voice + 1 s; shots share that time by weight; one mp4 per scene, concat, then the voice wav.
   - Poster: top 1080×1350 of a frame (own title, no tap ring) → 432×540 `site/img/poster-*.jpg`.
+- **No black first frame (13 Dec 2026):** Facebook uses the first frame as the preview picture, and our videos fade in from black (2 black frames), so posts looked black. New videos must start on the title card (no fade-in from black); check with `ffmpeg -i x.mp4 -vf blackdetect=d=0.05:pix_th=0.08 -t 3 -f null -`. Old videos still have it: on Facebook, upload the poster as the thumbnail.
 - Emoji don't render in the frame text: write plain words.
 - Spoken name: write **"Loo-bairt Dike-mun"** in the voice text (Lubèrth chose it, 6 Dec 2026); the screen text stays "Lubèrth Dijkman".
 - End every video with the website, the live demo, and "Built together with Claude, by Anthropic".
