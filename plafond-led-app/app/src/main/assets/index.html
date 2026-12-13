@@ -33,6 +33,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   #swDots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35)}
   #swDots i.on{background:var(--amber,#f0a630)}
   #swDots span{margin-left:4px}
+  main.sw-drag{will-change:transform}
   .schedview.sw-drag{animation:none!important;box-shadow:0 0 28px rgba(0,0,0,.55);will-change:transform}
   .schedview.sw-l{animation:swL .2s ease-out}.schedview.sw-r{animation:swR .2s ease-out}
   @keyframes swL{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}
@@ -5431,13 +5432,13 @@ function swGo(dir){
 // 28.34: the screen follows the finger (next screen slides in beside it), then snaps over or back
 (() => {
   let sx = 0, sy = 0, st = 0, ok = false, lock = 0, dir = 0, cur = null, nx = null, cEl = null, nEl = null, W = 0, dx = 0, busy = false;
-  const el = p => p === 'main' ? null : document.getElementById(SW_VIEWS[p][0]);
+  const el = p => p === 'main' ? document.querySelector('main') : document.getElementById(SW_VIEWS[p][0]);   // 28.47: the list slides along too
   const put = (e, x, anim) => { if (!e) return; e.style.transition = anim ? 'transform .24s cubic-bezier(.2,.8,.2,1)' : 'none'; e.style.transform = `translate3d(${x}px,0,0)`; };
   // 28.36: after a swipe the screen keeps animation:none, so the open animation (slide up + fade) does not replay = no bounce;
   // it gets its normal open animation back once it is closed
   const calm = e => { if (!e || e.hidden) return; e.style.animation = 'none';
     const mo = new MutationObserver(() => { if (e.hidden){ e.style.animation = ''; mo.disconnect(); } }); mo.observe(e, {attributes: true, attributeFilter: ['hidden']}); };
-  const clean = e => { if (!e) return; calm(e); e.classList.remove('sw-drag'); e.style.transition = e.style.transform = ''; };
+  const clean = e => { if (!e) return; if (e.tagName !== 'MAIN') calm(e); e.classList.remove('sw-drag'); e.style.transition = e.style.transform = ''; };
   function reset(){ lock = 0; dir = 0; cur = nx = cEl = nEl = null; dx = 0; }
   document.addEventListener('touchstart', e => {
     ok = false; if (busy || e.touches.length !== 1) return;
@@ -5467,6 +5468,7 @@ function swGo(dir){
       nx = P[j] !== cur ? P[j] : null;
       cEl = el(cur);
       if (nx && nx !== 'main'){ SW_VIEWS[nx][1](); nEl = el(nx); if (nEl){ nEl.classList.remove('sw-l', 'sw-r'); nEl.classList.add('sw-drag'); } }
+      else if (nx === 'main') nEl = el('main');
       if (cEl) cEl.classList.add('sw-drag');
     }
     dx = mx; if (dir > 0 ? dx > 0 : dx < 0) dx = 0;   // only the chosen direction
