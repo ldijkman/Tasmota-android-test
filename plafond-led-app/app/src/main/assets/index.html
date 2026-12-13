@@ -9158,8 +9158,24 @@ document.documentElement.classList.remove('ld');   // page is ready
     + '#modeTag.demo{color:#5fd38a}#modeTag.house{color:#7fb0ff}#modeTag.pc{color:#f0a630}'
     + '@media (min-width:600px){#modeTag{left:calc(50% - 260px)}}';
   document.head.appendChild(st);
-  const d = document.createElement('div'); d.id = 'modeTag'; d.className = c; d.textContent = t; d.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(d);
+  const d = document.createElement('div'); d.id = 'modeTag'; d.className = c; d.setAttribute('aria-hidden', 'true');
+  const lk = document.createElement('span'); lk.className = 'mt-lk'; lk.textContent = '🔗 ';
+  const tx = document.createElement('span'); tx.textContent = t;
+  if (c === 'house' || c === 'pc') d.appendChild(lk);   // 28.46: 🔗 connected to the house server / PC program, crossed out in red when it does not answer
+  d.appendChild(tx); document.body.appendChild(d);
+  if (c === 'house' || c === 'pc'){
+    st.textContent += '#modeTag .mt-lk{position:relative;display:inline-block;margin-right:4px}#modeTag.off .mt-lk::after{content:"";position:absolute;left:-1px;right:3px;top:50%;height:2px;background:#e5484d;transform:rotate(-40deg)}#modeTag.off .mt-lk{filter:grayscale(1)}#modeTag.off{color:#e5484d}';
+    let fails = 0;
+    const ping = () => {
+      const ac = new AbortController(), to = setTimeout(() => ac.abort(), 5000);
+      fetch('/manifest.json?p=' + Date.now(), {cache: 'no-store', signal: ac.signal})
+        .then(r => { if (!r.ok) throw 0; fails = 0; d.classList.remove('off'); tx.textContent = t; })
+        .catch(() => { if (++fails >= 2){ d.classList.add('off'); tx.textContent = t + ' · not connected'; } })
+        .finally(() => clearTimeout(to));
+    };
+    ping(); setInterval(ping, 15000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ping(); });
+  }
 })();
 </script>
 </body>
