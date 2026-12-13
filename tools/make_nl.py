@@ -451,7 +451,7 @@ T = [
 ('<a href="/Tasmota-android-test/nl/" hreflang="nl" lang="nl" aria-label="Nederlands" title="Nederlands">',
  '<a href="/Tasmota-android-test/nl/" hreflang="nl" lang="nl" aria-label="Nederlands" title="Nederlands" aria-current="page">'),
 ('<small>Free, for Android 7 and newer</small>', '<small>Gratis, voor Android 7 en nieuwer</small>'),
-('PlafondLED.apk"><span class="dlb-w">Download<span class="dlb-and"> Android</span></span><small class="dlv">', 'PlafondLED.apk"><span class="dlb-w">Downloaden<span class="dlb-and"> Android</span></span><small class="dlv">'),
+('PlafondLED.apk"><span class="dlb-w">Download<span class="dlb-and"> 4 Android</span></span><small class="dlv">', 'PlafondLED.apk"><span class="dlb-w">Downloaden<span class="dlb-and"> Android</span></span><small class="dlv">'),
 ('Shelly plugs: the Plug M Gen3 is tested, with energy ⚡',
  'Shelly-stekkers: de Plug M Gen3 is getest, met verbruik ⚡'),
 ('EU wall plug, 13 A, with power metering.', 'Tussenstekker, 13 A, met energiemeting.'),

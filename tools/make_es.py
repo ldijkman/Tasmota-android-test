@@ -428,7 +428,7 @@ T = [
 ('Open on CodePen', 'Abrir en CodePen'),
 ('>Close</button></div>\n    <iframe id="cpf"', '>Cerrar</button></div>\n    <iframe id="cpf"'),
 ('<small>Free, for Android 7 and newer</small>', '<small>Gratis, para Android 7 o superior</small>'),
-('PlafondLED.apk"><span class="dlb-w">Download<span class="dlb-and"> Android</span></span><small class="dlv">', 'PlafondLED.apk"><span class="dlb-w">Descargar<span class="dlb-and"> Android</span></span><small class="dlv">'),
+('PlafondLED.apk"><span class="dlb-w">Download<span class="dlb-and"> 4 Android</span></span><small class="dlv">', 'PlafondLED.apk"><span class="dlb-w">Descargar<span class="dlb-and"> Android</span></span><small class="dlv">'),
 ('Shelly plugs: the Plug M Gen3 is tested, with energy ⚡',
  'Enchufes Shelly: el Plug M Gen3 está probado, con consumo ⚡'),
 ('EU wall plug, 13 A, with power metering.', 'Enchufe de pared UE, 13 A, con medición de consumo.'),

@@ -460,7 +460,7 @@ T = [
  '>Закрити</button></div>\n    <iframe id="cpf"'),
 ('<small>Free, for Android 7 and newer</small>',
  '<small>Безкоштовно, для Android 7 і новіших</small>'),
-('PlafondLED.apk"><span class="dlb-w">Download<span class="dlb-and"> Android</span></span><small class="dlv">',
+('PlafondLED.apk"><span class="dlb-w">Download<span class="dlb-and"> 4 Android</span></span><small class="dlv">',
  'PlafondLED.apk"><span class="dlb-w">Завантажити<span class="dlb-and"> Android</span></span><small class="dlv">'),
 ('Shelly plugs: the Plug M Gen3 is tested, with energy ⚡',
  'Розетки Shelly: Plug M Gen3 перевірена, з вимірюванням енергії ⚡'),
