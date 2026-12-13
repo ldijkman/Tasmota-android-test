@@ -22,6 +22,7 @@ setTimeout(function(){ document.documentElement.classList.remove('ld'); }, 5000)
 <style>.tt-bd{font-size:.7rem;font-weight:600;border:1px solid #3a5f99;color:#7fb0ff;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
 .tt-bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:10px 4px 4px}.tt-bar>div{height:100%;background:var(--on,#f0a630)}
 .tt-note{font-size:.78rem;color:var(--muted);text-align:center;margin-top:10px}
+#ikeaBtnBox input:checked + .ib-sw{border-color:var(--ink)!important;box-shadow:0 0 0 2px #f0a630}
 html.ld::after{content:'Shelly & Tasmota\A Scan & Control\A Philips Hue\A IKEA Smart Home';white-space:pre;position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;text-align:center;padding-top:250px;box-sizing:border-box;font:700 1.15rem/1.5 system-ui,-apple-system,sans-serif;color:var(--ink,#eeeae2);background:var(--bg,#141414) url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><path fill='%23F0A630' d='M24 6c-7.2 0-13 5.8-13 13 0 4.7 2.5 8.5 5.9 10.8V34h14.2v-4.2c3.4-2.3 5.9-6.1 5.9-10.8C37 11.8 31.2 6 24 6z'/><path fill='%23EEEAE2' d='M17 36.5h14v3H17zM19.5 41.5h9v2h-9z'/></svg>") center/120px 120px no-repeat;pointer-events:none}
 html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
 .adn-ble{margin-top:18px;padding-top:12px;border-top:1px solid var(--line, rgba(128,128,128,.3))}
@@ -7817,6 +7818,24 @@ function ikeaCtrlCard(id, grip){
 }
 let ikeaBtnId = null, ikeaLinks = {};
 function ikeaBtnOpen(id){ ikeaBtnId = id; openSheet('ikeabtn'); }
+// 28.52: colour / white choices for button actions: [name, kind, value, swatch]
+const IKEA_BCH = [['Warm white', 'k', 2700, '#ffc477'], ['Neutral white', 'k', 4000, '#fff1d8'], ['Cool white', 'k', 6500, '#dbe9ff'],
+  ['Red', 'h', 0, 'hsl(0 100% 55%)'], ['Orange', 'h', 28, 'hsl(28 100% 55%)'], ['Yellow', 'h', 55, 'hsl(55 100% 55%)'], ['Green', 'h', 120, 'hsl(120 90% 45%)'],
+  ['Cyan', 'h', 185, 'hsl(185 90% 50%)'], ['Blue', 'h', 230, 'hsl(230 100% 60%)'], ['Purple', 'h', 280, 'hsl(280 90% 60%)'], ['Pink', 'h', 320, 'hsl(320 100% 65%)']];
+function ikeaBtnChoiceOf(A){
+  if (A.colorHue != null){ let best = 3, d0 = 999; IKEA_BCH.forEach((c, i) => { if (c[1] !== 'h') return; const d = Math.min(Math.abs(c[2] - A.colorHue), 360 - Math.abs(c[2] - A.colorHue)); if (d < d0){ d0 = d; best = i; } }); return best; }
+  if (A.colorTemperature != null){ const k = ikeaK(+A.colorTemperature); return k < 3300 ? 0 : k < 5200 ? 1 : 2; }
+  return 0;
+}
+function ikeaBtnAttrs(id, ci, bri){
+  const d = (ikeaDevs || {})[id] || {}, c = IKEA_BCH[ci] || IKEA_BCH[0], a = {isOn: true};
+  if (!ikeaIsLight(d)) return a;   // a plug only switches
+  a.lightLevel = Math.max(1, Math.min(100, Math.round(bri)));
+  if (c[1] === 'h' && ikeaHas(d, 'colorHue')){ a.colorHue = c[2]; a.colorSaturation = 1; }
+  else if (ikeaHas(d, 'colorTemperature')){ const A = d.attributes || {}, lo = Math.min(ikeaK(+A.colorTemperatureMin || 2200), ikeaK(+A.colorTemperatureMax || 6500)), hi = Math.max(ikeaK(+A.colorTemperatureMin || 2200), ikeaK(+A.colorTemperatureMax || 6500));
+    a.colorTemperature = Math.min(hi, Math.max(lo, c[1] === 'k' ? c[2] : 2700)); }
+  return a;
+}
 const IKEA_PAT = [['singlePress', 'Press once'], ['doublePress', 'Press twice'], ['longPress', 'Hold']];
 const ikeaBtnTr = (s, id) => (s.triggers || []).find(t => t.type === 'controller' && ((t.trigger || {}).deviceId === id));
 const ikeaBtnMine = (S, id, p) => S.filter(s => /^SC b /.test((s.info || {}).name || '') && ((ikeaBtnTr(s, id) || {}).trigger || {}).clickPattern === p);
@@ -7842,10 +7861,16 @@ async function ikeaBtnLoad(){
   const others = S.filter(s => (s.triggers || []).some(t => t.type === 'controller' && ids.has((t.trigger || {}).deviceId)) && !/^SC b /.test((s.info || {}).name || ''));
   B.innerHTML = head + `<p class="hint">What should happen when you press? It runs on the hub, so it also works when your phone is off. IKEA lamps and plugs only.</p>`
     + btns.map(bt => (btns.length > 1 ? `<h4 style="margin:14px 0 4px">${esc(ikeaBtnName(bt, btns.length))}</h4>` : '')
-      + IKEA_PAT.map(([p, lab]) => { const s = ikeaBtnMine(S, bt.id, p)[0], acts = (s && s.actions) || [], on = acts.length ? !!(acts[0].attributes || {}).isOn : true, sel = new Set(acts.map(a => a.deviceId || a.id)), nm = esc(bt.id + p);
+      + IKEA_PAT.map(([p, lab]) => { const s = ikeaBtnMine(S, bt.id, p)[0], acts = (s && s.actions) || [], sel = new Set(acts.map(a => a.deviceId || a.id)), nm = esc(bt.id + p);
+        const A0 = Object.assign({}, ...acts.map(a => a.attributes || {})), on = acts.length ? !!A0.isOn : true;
+        const col = on && (A0.colorHue != null || A0.colorTemperature != null || A0.lightLevel != null), ch = ikeaBtnChoiceOf(A0), bri = A0.lightLevel != null ? +A0.lightLevel : 100;
         return `<div class="ib-row" data-b="${esc(bt.id)}" data-p="${p}" style="border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0">
           <b>${lab}</b>
-          <div style="margin:6px 0;display:flex;gap:16px"><label><input type="radio" name="ib-${nm}" value="1"${on ? ' checked' : ''}> turn ON</label><label><input type="radio" name="ib-${nm}" value="0"${on ? '' : ' checked'}> turn OFF</label></div>
+          <div style="margin:6px 0;display:flex;gap:14px;flex-wrap:wrap" onchange="this.parentNode.querySelector('.ib-col').hidden=!this.querySelector('input[value=c]').checked"><label><input type="radio" name="ib-${nm}" value="1"${on && !col ? ' checked' : ''}> turn ON</label><label><input type="radio" name="ib-${nm}" value="0"${on ? '' : ' checked'}> turn OFF</label><label><input type="radio" name="ib-${nm}" value="c"${col ? ' checked' : ''}> 🎨 colour / white</label></div>
+          <div class="ib-col"${col ? '' : ' hidden'} style="margin:4px 0 8px">
+            <div style="display:flex;flex-wrap:wrap;gap:8px">${IKEA_BCH.map((c, i) => `<label title="${c[0]}" style="cursor:pointer"><input type="radio" name="ibc-${nm}" value="${i}"${i === ch ? ' checked' : ''} style="position:absolute;opacity:0;width:0;height:0"><span class="ib-sw" style="display:inline-block;width:34px;height:34px;border-radius:50%;background:${c[3]};border:3px solid transparent"></span></label>`).join('')}</div>
+            <label style="display:flex;align-items:center;gap:8px;margin-top:8px">☀️<input type="range" class="ib-bri" min="1" max="100" value="${bri}" style="flex:1;accent-color:#f0a630" oninput="this.nextElementSibling.textContent=this.value+'%'"><span>${bri}%</span></label>
+            <p class="hint" style="margin:4px 0 0">Plugs just switch on. White-only lamps skip the colours.</p></div>
           ${devs.map(x => `<label class="lt-tog" style="margin:2px 0"><span>${esc(ikeaName(ikeaDevs[x]))}</span><input type="checkbox" value="${esc(x)}"${sel.has(x) ? ' checked' : ''}></label>`).join('') || '<p class="hint">No lamps or plugs on the hub yet.</p>'}
         </div>`; }).join('')).join('')
     + `<button type="button" class="b-on" onclick="ikeaBtnSave(this)">Save on the hub</button>`
@@ -7866,12 +7891,13 @@ async function ikeaBtnSave(btn){
   try {
     const S = await ikeaScenes(true);
     for (const row of document.querySelectorAll('#ikeaBtnBox .ib-row')){
-      const b = row.dataset.b, p = row.dataset.p, on = ((row.querySelector('input[type=radio]:checked') || {}).value) === '1';
+      const b = row.dataset.b, p = row.dataset.p, mode = (row.querySelector('input[name^="ib-"]:checked') || {}).value || '1', on = mode !== '0';
+      const ci = +((row.querySelector('input[name^="ibc-"]:checked') || {}).value || 0), bri = +((row.querySelector('.ib-bri') || {}).value || 100);
       const ids = [...row.querySelectorAll('input[type=checkbox]:checked')].map(c => c.value);
       const old = ikeaBtnMine(S, b, p);
       const body = {info: {name: 'SC b ' + p, icon: 'scenes_trophy'}, type: 'userScene',
         triggers: [{type: 'controller', disabled: false, trigger: {controllerType: 'shortcutController', clickPattern: p, buttonIndex: 0, deviceId: b}}],
-        actions: ids.map(x => ({type: 'device', deviceId: x, attributes: {isOn: on}}))};
+        actions: ids.map(x => ({type: 'device', deviceId: x, attributes: mode === 'c' ? ikeaBtnAttrs(x, ci, bri) : {isOn: on}}))};
       for (const x of old.slice(ids.length ? 1 : 0)) await ikeaCall('DELETE', '/scenes/' + encodeURIComponent(x.id));
       if (ids.length){ if (old[0]) await ikeaCall('PUT', '/scenes/' + encodeURIComponent(old[0].id), body); else await ikeaCall('POST', '/scenes', body); }
     }
