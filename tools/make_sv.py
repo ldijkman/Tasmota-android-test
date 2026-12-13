@@ -523,6 +523,7 @@ T = [
     ('>⟲ Restart</button>', '>⟲ Börja om</button>'),
     ('Claude says no: no automatic restart to break the YouTube ads 😇 (13 December 2026)', 'Claude säger nej: ingen automatisk omstart för att bryta YouTube-reklamen 😇 (13 december 2026)'),
     ('<main id="top">\n<section class="hero"', '<main id="top">\n<p class="slava" style="text-align:center;margin:74px 12px -40px;position:relative;z-index:2;font-size:clamp(1rem,4.3vw,2rem);font-weight:800;line-height:1.2;color:#FECC02;text-shadow:0 2px 0 #006AA7,0 4px 0 #003f66">🇸🇪 IKEA kommer från Sverige! 🇸🇪</p>\n<section class="hero"'),
+    ('<h4>14 December <span>', '<h4>14 december <span>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

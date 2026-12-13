@@ -738,6 +738,7 @@ T = [
     ('>▶ Play</button>', '>▶ Afspelen</button>'),
     ('>⟲ Restart</button>', '>⟲ Opnieuw</button>'),
     ('Claude says no: no automatic restart to break the YouTube ads 😇 (13 December 2026)', 'Claude zegt nee: geen automatische herstart om de YouTube-reclame te breken 😇 (13 december 2026)'),
+    ('<h4>14 December <span>', '<h4>14 december <span>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

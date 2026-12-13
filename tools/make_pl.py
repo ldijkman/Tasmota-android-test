@@ -713,6 +713,7 @@ T = [
     ('>▶ Play</button>', '>▶ Odtwórz</button>'),
     ('>⟲ Restart</button>', '>⟲ Od nowa</button>'),
     ('Claude says no: no automatic restart to break the YouTube ads 😇 (13 December 2026)', 'Claude mówi nie: żadnego automatycznego restartu, żeby ominąć reklamy YouTube 😇 (13 grudnia 2026)'),
+    ('<h4>14 December <span>', '<h4>14 grudnia <span>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
