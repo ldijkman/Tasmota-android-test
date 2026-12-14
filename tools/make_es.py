@@ -730,7 +730,7 @@ T = [
     ('I got lost in the IKEA showroom again! 🧭😅', '¡Me he vuelto a perder en la exposición de IKEA! 🧭😅'),
     ('A hot dog at the exit, then back to the sleigh! 🌭🛷', '¡Un perrito caliente a la salida y de vuelta al trineo! 🌭🛷'),
     ('Flat-pack sleigh: 1 Allen key, 2000 screws! 🔧🛷', 'Trineo en paquete plano: ¡1 llave Allen, 2000 tornillos! 🔧🛷'),
-    ('🎅 New: Santa now carries an IKEA shopping bag 🛍️', '🎅 Nuevo: Papá Noel ahora lleva una bolsa de IKEA 🛍️'),
+    ('🎅 New: Santa now carries an IKEA shopping bag, poke him ;-) 🛍️', '🎅 Nuevo: Papá Noel ahora lleva una bolsa de IKEA, tócalo ;-) 🛍️'),
 ]
 
 

@@ -752,7 +752,7 @@ T = [
     ('I got lost in the IKEA showroom again! 🧭😅', 'Ik ben weer verdwaald in de IKEA-showroom! 🧭😅'),
     ('A hot dog at the exit, then back to the sleigh! 🌭🛷', 'Een hotdog bij de uitgang, dan terug naar de slee! 🌭🛷'),
     ('Flat-pack sleigh: 1 Allen key, 2000 screws! 🔧🛷', 'Slee in een platte doos: 1 inbussleutel, 2000 schroeven! 🔧🛷'),
-    ('🎅 New: Santa now carries an IKEA shopping bag 🛍️', '🎅 Nieuw: de Kerstman draagt nu een IKEA-boodschappentas 🛍️'),
+    ('🎅 New: Santa now carries an IKEA shopping bag, poke him ;-) 🛍️', '🎅 Nieuw: de Kerstman draagt nu een IKEA-boodschappentas, por hem ;-) 🛍️'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

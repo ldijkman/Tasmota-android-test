@@ -590,7 +590,7 @@ T = [
     ('I got lost in the IKEA showroom again! 🧭😅', 'Je me suis encore perdu dans le showroom IKEA ! 🧭😅'),
     ('A hot dog at the exit, then back to the sleigh! 🌭🛷', 'Un hot-dog à la sortie, puis retour au traîneau ! 🌭🛷'),
     ('Flat-pack sleigh: 1 Allen key, 2000 screws! 🔧🛷', 'Traîneau en kit : 1 clé Allen, 2000 vis ! 🔧🛷'),
-    ('🎅 New: Santa now carries an IKEA shopping bag 🛍️', '🎅 Nouveau : le Père Noël porte maintenant un sac IKEA 🛍️'),
+    ('🎅 New: Santa now carries an IKEA shopping bag, poke him ;-) 🛍️', '🎅 Nouveau : le Père Noël porte maintenant un sac IKEA, touche-le ;-) 🛍️'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

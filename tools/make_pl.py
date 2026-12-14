@@ -727,7 +727,7 @@ T = [
     ('I got lost in the IKEA showroom again! 🧭😅', 'Znowu zgubiłem się w salonie IKEA! 🧭😅'),
     ('A hot dog at the exit, then back to the sleigh! 🌭🛷', 'Hot dog przy wyjściu i z powrotem do sań! 🌭🛷'),
     ('Flat-pack sleigh: 1 Allen key, 2000 screws! 🔧🛷', 'Sanie w płaskiej paczce: 1 klucz imbusowy, 2000 śrub! 🔧🛷'),
-    ('🎅 New: Santa now carries an IKEA shopping bag 🛍️', '🎅 Nowość: Mikołaj nosi teraz torbę z IKEA 🛍️'),
+    ('🎅 New: Santa now carries an IKEA shopping bag, poke him ;-) 🛍️', '🎅 Nowość: Mikołaj nosi teraz torbę z IKEA, szturchnij go ;-) 🛍️'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

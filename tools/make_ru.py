@@ -885,7 +885,7 @@ T = [
     ('I got lost in the IKEA showroom again! 🧭😅', 'Я снова заблудился в шоуруме IKEA! 🧭😅'),
     ('A hot dog at the exit, then back to the sleigh! 🌭🛷', 'Хот-дог на выходе, и обратно к саням! 🌭🛷'),
     ('Flat-pack sleigh: 1 Allen key, 2000 screws! 🔧🛷', 'Сани в плоской коробке: 1 шестигранник, 2000 винтов! 🔧🛷'),
-    ('🎅 New: Santa now carries an IKEA shopping bag 🛍️', '🎅 Новое: Санта теперь носит сумку из IKEA 🛍️'),
+    ('🎅 New: Santa now carries an IKEA shopping bag, poke him ;-) 🛍️', '🎅 Новое: Санта теперь носит сумку из IKEA, ткни его ;-) 🛍️'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
