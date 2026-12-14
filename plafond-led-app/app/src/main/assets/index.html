@@ -7850,7 +7850,8 @@ function ikeaCtrlCard(id, grip){
     <button class="ed" aria-label="Edit" onclick="event.stopPropagation();ikeaEdit('${sid}')">${PEN_SVG}</button>
     <div class="dfn"><b>${esc(name)}</b><span class="kb">IKEA</span></div>
     <div class="hint"><span class="dn">${esc(A.model || '')}${ikeaBtns(d).length > 1 ? ' · ' + ikeaBtns(d).length + ' buttons' : ''}${bat != null || off ? ' · ' : ''}</span>${bat != null ? `<span class="bat"${bat < 20 ? ' style="color:var(--err);font-weight:700"' : ''}>🔋 ${Math.round(bat)} %${off ? ' · ' : ''}</span>` : ''}${off ? '<span class="nt">not reachable</span>' : ''}</div>
-    <button class="sch" onclick="event.stopPropagation();ikeaBtnOpen('${sid}')" aria-label="Button actions for ${esc(name)}"><span>🔘 ${esc(ikeaCtrlTxt(d))}</span></button>
+    ${!ikeaIsShortcut(d) && /^Linked/.test(ikeaCtrlTxt(d)) ? `<div class="hint" style="margin-top:2px">🔗 ${esc(ikeaCtrlTxt(d))}</div>` : ''}
+    <button class="sch" onclick="event.stopPropagation();ikeaBtnOpen('${sid}')" aria-label="Button actions for ${esc(name)}"><span>🔘 Button actions${(() => { const n = Object.values((typeof IKEA_PX !== 'undefined' && IKEA_PX[id]) || {}).filter(r => r && r.k && r.k.length).length; return n ? ' · 📱 ' + n : ''; })()}</span></button>
     ${ikeaSeenTxt(d)}
   </div>`;
 }
