@@ -729,6 +729,7 @@ T = [
     ('Flat-pack sleigh: 1 Allen key, 2000 screws! 🔧🛷', 'Sanie w płaskiej paczce: 1 klucz imbusowy, 2000 śrub! 🔧🛷'),
     ('🎅 New: Santa now carries an IKEA shopping bag, poke him ;-) 🛍️', '🎅 Nowość: Mikołaj nosi teraz torbę z IKEA, szturchnij go ;-) 🛍️'),
     ('Claude sucked me empty, switched to another Pro account', 'Claude mnie wyssał do zera, przeszedłem na inne konto Pro'),
+    ("const dlw = ' downloads';", "const dlw = ' pobrań';"),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

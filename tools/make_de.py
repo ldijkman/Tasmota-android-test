@@ -597,6 +597,7 @@ T = [
     ('Flat-pack sleigh: 1 Allen key, 2000 screws! 🔧🛷', 'Schlitten im Flachpaket: 1 Inbusschlüssel, 2000 Schrauben! 🔧🛷'),
     ('🎅 New: Santa now carries an IKEA shopping bag, poke him ;-) 🛍️', '🎅 Neu: der Weihnachtsmann trägt jetzt eine IKEA-Einkaufstasche, stups ihn an ;-) 🛍️'),
     ('Claude sucked me empty, switched to another Pro account', 'Claude hat mich leergesaugt, auf ein anderes Pro-Konto gewechselt'),
+    ("const dlw = ' downloads';", "const dlw = ' Downloads';"),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

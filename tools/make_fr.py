@@ -592,6 +592,7 @@ T = [
     ('Flat-pack sleigh: 1 Allen key, 2000 screws! 🔧🛷', 'Traîneau en kit : 1 clé Allen, 2000 vis ! 🔧🛷'),
     ('🎅 New: Santa now carries an IKEA shopping bag, poke him ;-) 🛍️', '🎅 Nouveau : le Père Noël porte maintenant un sac IKEA, touche-le ;-) 🛍️'),
     ('Claude sucked me empty, switched to another Pro account', 'Claude m’a vidé, je suis passé à un autre compte Pro'),
+    ("const dlw = ' downloads';", "const dlw = ' téléchargements';"),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

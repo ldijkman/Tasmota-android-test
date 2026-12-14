@@ -732,6 +732,7 @@ T = [
     ('Flat-pack sleigh: 1 Allen key, 2000 screws! 🔧🛷', 'Trineo en paquete plano: ¡1 llave Allen, 2000 tornillos! 🔧🛷'),
     ('🎅 New: Santa now carries an IKEA shopping bag, poke him ;-) 🛍️', '🎅 Nuevo: Papá Noel ahora lleva una bolsa de IKEA, tócalo ;-) 🛍️'),
     ('Claude sucked me empty, switched to another Pro account', 'Claude me dejó seco, cambié a otra cuenta Pro'),
+    ("const dlw = ' downloads';", "const dlw = ' descargas';"),
 ]
 
 
