@@ -20,7 +20,7 @@ V = {
  'px': "New: Via this app. Now the button can also switch Tasmota, Shelly and Philips Hue. Tick a switch and choose toggle, on or off.",
  'both': "Hold both buttons at the same time, for one more action. The hub sends two holds, and the app turns them into one.",
  'works': "Press the button, and the Tasmota lamp toggles. Loo-bairt tested it on his real hub, with his own ceiling lamp.",
- 'keep': "This part works while the app is open. Tip: an old Android phone on the wall, running the app as house server, does it all day.",
+ 'keep': "This part works while the app is open. Tip: an old Android phone on the wall, running the app as house server, does it all day. With Tailscale, it is also your way in from anywhere.",
  'listen': "Curious what the hub says? Listen to the hub shows every press, for sixty seconds. That is how we found out how both buttons work.",
  'innr': "And a bonus: an old Innr bulb from a drawer joined the Hue Bridge, straight from our app.",
  'outro': "Free, no cloud, no account. Website and live demo: see the links. Made by Loo-bairt Dike-mun. Built together with Claude, by Anthropic.",
@@ -66,7 +66,7 @@ card([("What you need", B, AMBER, 0),
 
 
 def phone(d):   # a simple phone on the wall, drawn (no picture needed)
-    x0, y0 = 390, 1240
+    x0, y0 = 390, 1330
     d.rounded_rectangle([x0, y0, x0 + 300, y0 + 520], 38, outline=AMBER, width=8)
     d.rounded_rectangle([x0 + 22, y0 + 50, x0 + 278, y0 + 470], 10, fill=(40, 34, 20))
     for i in range(4):
@@ -77,6 +77,7 @@ def phone(d):   # a simple phone on the wall, drawn (no picture needed)
 card([("Keep it open", B, AMBER, 0),
       ("Via this app works while", R, WHITE, 80), ("the app is open", R, WHITE, 18),
       ("Tip: an old Android phone", S, AMBER, 80), ("on the wall, as house server", R, GREY, 22), ("does it all day", R, GREY, 18),
+      ("+ Tailscale: your way in", S, AMBER, 60), ("from anywhere", R, GREY, 18),
       ("", R, GREY, 560)], f'{D}/keep.jpg', phone)
 card([("Free · no cloud · no account", font('Bold', 62), AMBER, 0),
       ("Website", R, GREY, 110), ("ldijkman.github.io/", S, WHITE, 18), ("Tasmota-android-test", S, WHITE, 16),
