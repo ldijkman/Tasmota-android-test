@@ -512,7 +512,7 @@ T = [
     ('<h4>13 December <span>', '<h4>13 december <span>'),
     ('New 13 December: swipe between screens, IKEA timers and auto-off', 'Nytt 13 december: svep mellan skärmar, IKEA-timers och auto-av'),
     ('👆 New: swipe sideways between screens · ', '👆 Nytt: svep i sidled mellan skärmar · '),
-    ('🎬 Watch the video</a><br><span class="tp tl">', '🎬 Se videon</a><br><span class="tp tl">'),
+    ('13-december" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '13-december" style="color:inherit;text-decoration:underline">🎬 Se videon</a>'),
     ('And if a cloud server in a faraway country stops working,<br>or some nuthead 🤪 pulls the plug 🔌 in today’s unstable world,<br>your local control keeps working.', 'Och om en molnserver i ett avlägset land slutar fungera,<br>eller någon galning 🤪 drar ur kontakten 🔌 i dagens instabila värld,<br>fortsätter din lokala styrning att fungera.'),
     ('Claude: the Linux <i>cat</i> command (about 40 KB) and our app (370 KB) are both smaller than one cat photo 🐱 (13 December 2026)', 'Claude: Linux-kommandot <i>cat</i> (cirka 40 KB) och vår app (370 KB) är båda mindre än ett kattfoto 🐱 (13 december 2026)'),
     ('Claude: the Linux cat command (about 40 KB) and our app (370 KB) are both smaller than one cat photo 🐱 (13 December 2026)', 'Claude: Linux-kommandot cat (cirka 40 KB) och vår app (370 KB) är båda mindre än ett kattfoto 🐱 (13 december 2026)'),

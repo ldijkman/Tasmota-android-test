@@ -703,7 +703,7 @@ T = [
     ('<h4>13 December <span>', '<h4>13 grudnia <span>'),
     ('New 13 December: swipe between screens, IKEA timers and auto-off', 'Nowość 13 grudnia: przesuwanie między ekranami, timery IKEA i auto-wyłączanie'),
     ('👆 New: swipe sideways between screens · ', '👆 Nowość: przesuwanie w bok między ekranami · '),
-    ('🎬 Watch the video</a><br><span class="tp tl">', '🎬 Obejrzyj wideo</a><br><span class="tp tl">'),
+    ('13-december" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '13-december" style="color:inherit;text-decoration:underline">🎬 Obejrzyj wideo</a>'),
     ('And if a cloud server in a faraway country stops working,<br>or some nuthead 🤪 pulls the plug 🔌 in today’s unstable world,<br>your local control keeps working.', 'A jeśli serwer w chmurze w dalekim kraju przestanie działać<br>albo jakiś wariat 🤪 w dzisiejszym niespokojnym świecie wyciągnie wtyczkę 🔌,<br>Twoje lokalne sterowanie dalej działa.'),
     ('Claude: the Linux <i>cat</i> command (about 40 KB) and our app (370 KB) are both smaller than one cat photo 🐱 (13 December 2026)', 'Claude: polecenie Linuksa <i>cat</i> (ok. 40 KB) i nasza aplikacja (370 KB) są mniejsze niż jedno zdjęcie kota 🐱 (13 grudnia 2026)'),
     ('Claude: the Linux cat command (about 40 KB) and our app (370 KB) are both smaller than one cat photo 🐱 (13 December 2026)', 'Claude: polecenie Linuksa cat (ok. 40 KB) i nasza aplikacja (370 KB) są mniejsze niż jedno zdjęcie kota 🐱 (13 grudnia 2026)'),
