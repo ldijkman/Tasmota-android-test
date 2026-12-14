@@ -731,6 +731,7 @@ T = [
     ('Claude sucked me empty, switched to another Pro account', 'Claude mnie wyssał do zera, przeszedłem na inne konto Pro'),
     ("const dlw = ' downloads';", "const dlw = ' pobrań';"),
     ('<li>PC 1.15: 🔘 IKEA buttons via this app on the PC too: a BILRESA switches Tasmota, Shelly and Hue while the PC version runs; Listen to the hub on the PC.</li>', '<li>PC 1.15: 🔘 przyciski IKEA przez tę aplikację także na PC: BILRESA przełącza Tasmota, Shelly i Hue, gdy działa wersja PC; nasłuchiwanie huba na PC.</li>'),
+    ('<li>28.58: 👆 Swipe: the Thermostat screen keeps the screen width.</li>', '<li>28.58: 👆 Przesuwanie: ekran termostatu zachowuje szerokość ekranu.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

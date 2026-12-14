@@ -756,6 +756,7 @@ T = [
     ('Claude sucked me empty, switched to another Pro account', 'Claude heeft me leeggezogen, overgestapt op een ander Pro-account'),
     ("const dlw = ' downloads';", "const dlw = ' downloads';"),
     ('<li>PC 1.15: 🔘 IKEA buttons via this app on the PC too: a BILRESA switches Tasmota, Shelly and Hue while the PC version runs; Listen to the hub on the PC.</li>', '<li>PC 1.15: 🔘 IKEA-knoppen via deze app nu ook op de pc: een BILRESA schakelt Tasmota, Shelly en Hue zolang de pc-versie draait; Luisteren naar de hub op de pc.</li>'),
+    ('<li>28.58: 👆 Swipe: the Thermostat screen keeps the screen width.</li>', '<li>28.58: 👆 Vegen: het thermostaatscherm houdt de schermbreedte.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

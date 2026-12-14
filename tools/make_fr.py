@@ -594,6 +594,7 @@ T = [
     ('Claude sucked me empty, switched to another Pro account', 'Claude m’a vidé, je suis passé à un autre compte Pro'),
     ("const dlw = ' downloads';", "const dlw = ' téléchargements';"),
     ('<li>PC 1.15: 🔘 IKEA buttons via this app on the PC too: a BILRESA switches Tasmota, Shelly and Hue while the PC version runs; Listen to the hub on the PC.</li>', '<li>PC 1.15 : 🔘 boutons IKEA via cette app aussi sur le PC : un BILRESA commande Tasmota, Shelly et Hue tant que la version PC tourne ; écouter le hub sur le PC.</li>'),
+    ('<li>28.58: 👆 Swipe: the Thermostat screen keeps the screen width.</li>', '<li>28.58 : 👆 Balayage : l’écran du thermostat garde la largeur de l’écran.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
