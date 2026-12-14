@@ -768,7 +768,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   .detrow .tgl{position:relative;right:auto;bottom:auto;flex:none}
   /* per onderdeel verbergen (keuze in "Show on cards"); h-* klassen op de lijst */
   .h-mac .dev .macl{display:none}
-  .h-dn .dev .dn, .h-ip .dev .ip:not(.macl), .h-time .dev .dtime, .h-meta .dev .meta:not(.dtime):not(.rst):not(.fw):not(.warn):not(.radio), .h-rst .dev .rst, .h-fw .dev .fw, .h-fw .dev .radio, .h-next .dev .sch, .h-kb .dev .kb{display:none}
+  .h-dn .dev .dn, .h-ip .dev .ip:not(.macl), .h-time .dev .dtime, .h-meta .dev .meta:not(.dtime):not(.rst):not(.fw):not(.warn):not(.radio), .h-rst .dev .rst, .h-fw .dev .fw, .h-fw .dev .radio, .h-next .dev .sch:not(.ib-sch), .h-kb .dev .kb{display:none}
   .h-dn .dev .hint:not(:has(.nt)):not(:has(.bat)):not(.ikea-seen){display:none}
   .h-dn.h-bat .dev .hint:not(:has(.nt)):not(.ikea-seen){display:none}
   .h-bat .dev .bat{display:none}
@@ -7851,7 +7851,7 @@ function ikeaCtrlCard(id, grip){
     <div class="dfn"><b>${esc(name)}</b><span class="kb">IKEA</span></div>
     <div class="hint"><span class="dn">${esc(A.model || '')}${ikeaBtns(d).length > 1 ? ' · ' + ikeaBtns(d).length + ' buttons' : ''}${bat != null || off ? ' · ' : ''}</span>${bat != null ? `<span class="bat"${bat < 20 ? ' style="color:var(--err);font-weight:700"' : ''}>🔋 ${Math.round(bat)} %${off ? ' · ' : ''}</span>` : ''}${off ? '<span class="nt">not reachable</span>' : ''}</div>
     ${!ikeaIsShortcut(d) && /^Linked/.test(ikeaCtrlTxt(d)) ? `<div class="hint" style="margin-top:2px">🔗 ${esc(ikeaCtrlTxt(d))}</div>` : ''}
-    <button class="sch" onclick="event.stopPropagation();ikeaBtnOpen('${sid}')" aria-label="Button actions for ${esc(name)}"><span>🔘 Button actions${(() => { const n = Object.values((typeof IKEA_PX !== 'undefined' && IKEA_PX[id]) || {}).filter(r => r && r.k && r.k.length).length; return n ? ' · 📱 ' + n : ''; })()}</span></button>
+    <button class="sch ib-sch" onclick="event.stopPropagation();ikeaBtnOpen('${sid}')" aria-label="Button actions for ${esc(name)}"><span>🔘 Button actions${(() => { const n = Object.values((typeof IKEA_PX !== 'undefined' && IKEA_PX[id]) || {}).filter(r => r && r.k && r.k.length).length; return n ? ' · 📱 ' + n : ''; })()}</span></button>
     ${ikeaSeenTxt(d)}
   </div>`;
 }
