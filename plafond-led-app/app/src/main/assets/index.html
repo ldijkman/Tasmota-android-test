@@ -39,6 +39,8 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   #swDots i.on{background:var(--amber,#f0a630)}
   #swDots span{margin-left:4px}
   main.sw-drag{will-change:transform}
+  /* 28.58: the list sliding in from the right (Thermostat → main) widened the page, so full-screen views got wider than the screen */
+  html,body{overflow-x:hidden;overflow-x:clip}
   .schedview.sw-drag{animation:none!important;box-shadow:0 0 28px rgba(0,0,0,.55);will-change:transform}
   .schedview.sw-l{animation:swL .2s ease-out}.schedview.sw-r{animation:swR .2s ease-out}
   @keyframes swL{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}
