@@ -733,6 +733,7 @@ T = [
     ('🎅 New: Santa now carries an IKEA shopping bag, poke him ;-) 🛍️', '🎅 Nuevo: Papá Noel ahora lleva una bolsa de IKEA, tócalo ;-) 🛍️'),
     ('Claude sucked me empty, switched to another Pro account', 'Claude me dejó seco, cambié a otra cuenta Pro'),
     ("const dlw = ' downloads';", "const dlw = ' descargas';"),
+    ('<li>PC 1.15: 🔘 IKEA buttons via this app on the PC too: a BILRESA switches Tasmota, Shelly and Hue while the PC version runs; Listen to the hub on the PC.</li>', '<li>PC 1.15: 🔘 botones IKEA a través de esta app también en el PC: un BILRESA controla Tasmota, Shelly y Hue mientras la versión PC está en marcha; escuchar el hub en el PC.</li>'),
 ]
 
 

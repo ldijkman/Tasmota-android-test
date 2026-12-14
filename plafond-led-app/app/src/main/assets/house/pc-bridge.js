@@ -127,4 +127,28 @@
         x.send(JSON.stringify({ ip })); return x.status === 200 && JSON.parse(x.responseText).body === 'yes'; } catch (e) { return false; }
     }
   });
+  // PC 1.15: the hub's event stream. Listen to the hub, and BILRESA "Button actions via this app" (only on this PC's own page)
+  if (PC.ikeaev) {
+    window.Tasmota.ikeaListen = (ip, sec, id) => api('/api/ikealisten', { ip, sec }, id);
+    if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) {
+      let evOn = false, evGen = 0;
+      const post = (p, b) => fetch(p, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify(b) });
+      window.Tasmota.ikeaStream = (ip, on) => {
+        evOn = !!(on && ip); post('/api/ikeastream', { ip, on: evOn }).catch(() => {});
+        if (!evOn) { evGen++; return; }
+        const g = ++evGen;
+        (async () => {
+          let since = -1;
+          while (evOn && g === evGen) {
+            try {
+              const j = await (await post('/api/ikeaev', { since })).json();
+              if (g !== evGen) break;
+              if (since >= 0) for (const b of j.ev || []) { try { window.__ikeaEv && window.__ikeaEv(b); } catch (e) {} }
+              since = j.seq; post('/api/ikeastream', { ip, on: true }).catch(() => {});
+            } catch (e) { await new Promise(r => setTimeout(r, 5000)); }
+          }
+        })();
+      };
+    }
+  }
 })();

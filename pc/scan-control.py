@@ -29,7 +29,7 @@ import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowse
 import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.14'
+VERSION = '1.15'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -69,7 +69,7 @@ def load_app():
     # served over http://, the app would think it runs on the Termux mini-server: use the bridge instead
     html = html.replace("if (location.protocol === 'http:') return `/cm?", "if (!APP && location.protocol === 'http:') return `/cm?")
     boot = ('<script>window.__PC=%s</script><script src="/pc-bridge.js"></script>\n<script>'
-            % json.dumps({'token': TOKEN, 'version': 'PC ' + VERSION, 'date': APP_DATE or '?', 'lan': LAN, 'netscan': True, 'ikea': True}))
+            % json.dumps({'token': TOKEN, 'version': 'PC ' + VERSION, 'date': APP_DATE or '?', 'lan': LAN, 'netscan': True, 'ikea': True, 'ikeaev': True}))
     html = html.replace('<script>', boot, 1)
     html = html.replace('<title>', '<title>PC · ', 1)
     # installable web app: own icon, full screen (iPhone/iPad: Add to Home Screen; Chrome: Install app, needs https)
@@ -209,6 +209,30 @@ BRIDGE_JS = r"""
         x.send(JSON.stringify({ ip })); return x.status === 200 && JSON.parse(x.responseText).body === 'yes'; } catch (e) { return false; }
     }
   });
+  // PC 1.15: the hub's event stream. Listen to the hub, and BILRESA "Button actions via this app" (only on this PC's own page)
+  if (PC.ikeaev) {
+    window.Tasmota.ikeaListen = (ip, sec, id) => api('/api/ikealisten', { ip, sec }, id);
+    if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) {
+      let evOn = false, evGen = 0;
+      const post = (p, b) => fetch(p, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify(b) });
+      window.Tasmota.ikeaStream = (ip, on) => {
+        evOn = !!(on && ip); post('/api/ikeastream', { ip, on: evOn }).catch(() => {});
+        if (!evOn) { evGen++; return; }
+        const g = ++evGen;
+        (async () => {
+          let since = -1;
+          while (evOn && g === evGen) {
+            try {
+              const j = await (await post('/api/ikeaev', { since })).json();
+              if (g !== evGen) break;
+              if (since >= 0) for (const b of j.ev || []) { try { window.__ikeaEv && window.__ikeaEv(b); } catch (e) {} }
+              since = j.seq; post('/api/ikeastream', { ip, on: true }).catch(() => {});
+            } catch (e) { await new Promise(r => setTimeout(r, 5000)); }
+          }
+        })();
+      };
+    }
+  }
 })();
 """
 
@@ -351,6 +375,132 @@ def ikea_find(prefix):
         except Exception: return None
     with cf.ThreadPoolExecutor(64) as ex: hubs = [h for h in ex.map(probe, range(1, 255)) if h]
     return {'ok': True, 'body': json.dumps({'hubs': hubs})}
+
+
+# ---------- IKEA hub event stream (PC 1.15; same as Ikea.ws / ikeaStreamSet in the Android app) ----------
+# The hub sends events over a websocket on wss://<hub>:8443/v1 (same pinned certificate + token).
+# Button presses (remotePressEvent) go to the PC's own app page, which runs "Button actions via this app".
+def ikea_ws(ip, on_text, stop, idle=50):
+    """Open the websocket and call on_text(str) for every text message until stop() is true. Raises on errors."""
+    h = IKEA.get(ip) or {}
+    if not ikea_ip_ok(ip): raise RuntimeError('not a home network address')
+    if not h.get('tok') or not h.get('pin'): raise RuntimeError('not paired')
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT); ctx.check_hostname = False; ctx.verify_mode = ssl.CERT_NONE
+    s = ctx.wrap_socket(socket.create_connection((ip, 8443), timeout=10))
+    try:
+        if hashlib.sha256(s.getpeercert(True)).hexdigest() != h['pin']: raise RuntimeError('this is not the hub you paired with (certificate changed)')
+        key = base64.b64encode(secrets.token_bytes(16)).decode()
+        s.sendall(('GET /v1 HTTP/1.1\r\nHost: %s:8443\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: %s\r\n'
+                   'Sec-WebSocket-Version: 13\r\nAuthorization: Bearer %s\r\nUser-Agent: %s\r\n\r\n' % (ip, key, h['tok'], UA)).encode())
+        buf = b''
+        while b'\r\n\r\n' not in buf:
+            d = s.recv(4096)
+            if not d or len(buf) > 16384: raise RuntimeError('no websocket answer')
+            buf += d
+        head, buf = buf.split(b'\r\n\r\n', 1)
+        if b' 101 ' not in head.split(b'\r\n', 1)[0]: raise RuntimeError('hub said: ' + head.split(b'\r\n', 1)[0].decode('latin-1')[:80])
+
+        def send(op, data=b''):   # client frames must be masked
+            m = secrets.token_bytes(4); n = len(data)
+            hd = bytes([0x80 | op]) + (bytes([0x80 | n]) if n < 126 else bytes([0x80 | 126]) + struct.pack('>H', n))
+            s.sendall(hd + m + bytes(b ^ m[i % 4] for i, b in enumerate(data)))
+
+        s.settimeout(1.0); quiet = time.time(); parts = b''
+        while not stop():
+            # take every complete frame out of the buffer
+            while len(buf) >= 2:
+                op, n, p = buf[0] & 0x0f, buf[1] & 0x7f, 2
+                if n == 126:
+                    if len(buf) < 4: break
+                    n, p = struct.unpack('>H', buf[2:4])[0], 4
+                elif n == 127:
+                    if len(buf) < 10: break
+                    n, p = struct.unpack('>Q', buf[2:10])[0], 10
+                if buf[1] & 0x80: p += 4   # the server never masks, but skip a mask if it does
+                if n > 1 << 20: raise RuntimeError('frame too big')
+                if len(buf) < p + n: break
+                data, fin, buf = buf[p:p + n], buf[0] & 0x80, buf[p + n:]
+                if op == 9: send(10, data)
+                elif op == 8: raise RuntimeError('hub closed the connection')
+                elif op in (0, 1):
+                    parts += data
+                    if fin:
+                        t = parts.decode('utf-8', 'replace'); parts = b''
+                        try: on_text(t)
+                        except Exception: pass
+            try:
+                d = s.recv(65536)
+                if not d: raise RuntimeError('connection closed')
+                buf += d; quiet = time.time()
+            except socket.timeout:
+                if time.time() - quiet > idle: send(9, b'sc'); quiet = time.time()
+    finally:
+        try: s.close()
+        except Exception: pass
+
+
+_EV = {'seq': 0, 'list': []}            # remotePressEvent texts (base64) for the app page: [(seq, b64)]
+_EVC = threading.Condition()
+_STREAM = {'ip': '', 'gen': 0, 'poll': 0.0}
+
+
+def _press(t):
+    if '"remotePressEvent"' not in t: return
+    with _EVC:
+        _EV['seq'] += 1
+        _EV['list'] = (_EV['list'] + [(_EV['seq'], base64.b64encode(t.encode('utf-8')).decode())])[-50:]
+        _EVC.notify_all()
+
+
+def ikea_stream_set(ip, on):
+    """on: keep a websocket to this hub (reconnect 2 s → 60 s) while the app page keeps asking for events; off: stop."""
+    with _EVC:
+        if on and ikea_ip_ok(ip) and _STREAM['ip'] == ip and _STREAM.get('run'): _STREAM['poll'] = time.time(); return {'ok': True, 'body': ''}
+        _STREAM['gen'] += 1; _STREAM['ip'] = ip if on else ''; _STREAM['run'] = False
+        if not on or not ikea_ip_ok(ip): return {'ok': True, 'body': ''}
+        gen = _STREAM['gen']; _STREAM['poll'] = time.time(); _STREAM['run'] = True
+
+    def alive(): return _STREAM['gen'] == gen and time.time() - _STREAM['poll'] < 90   # page closed: stop after 90 s
+
+    def run():
+        wait = 2
+        while alive():
+            t0 = time.time()
+            try: ikea_ws(ip, _press, lambda: not alive())
+            except Exception: pass
+            if not alive(): break
+            if time.time() - t0 > 60: wait = 2
+            for _ in range(wait * 2):
+                if not alive(): break
+                time.sleep(0.5)
+            wait = min(wait * 2, 60)
+        with _EVC:
+            if _STREAM['gen'] == gen: _STREAM['run'] = False
+    threading.Thread(target=run, daemon=True).start()
+    return {'ok': True, 'body': ''}
+
+
+def ikea_events(since, wait=25):
+    """Long poll: the press events after `since` (since < 0: none, only the current number)."""
+    _STREAM['poll'] = time.time()
+    end = time.time() + wait
+    with _EVC:
+        if since < 0: return {'seq': _EV['seq'], 'ev': []}
+        while _EV['seq'] <= since and time.time() < end:
+            _EVC.wait(min(5, max(0.1, end - time.time())))
+            _STREAM['poll'] = time.time()
+        return {'seq': _EV['seq'], 'ev': [b for n, b in _EV['list'] if n > since]}
+
+
+def ikea_listen(ip, seconds):
+    """☰ › IKEA › Listen to the hub: every text the hub sends for `seconds` (max 300 texts, 4000 characters each)."""
+    out, end = [], time.time() + max(5, min(int(seconds or 60), 120))
+    def keep(t):
+        if len(out) < 300: out.append(t[:4000])
+    try: ikea_ws(ip, keep, lambda: time.time() > end)
+    except Exception as e:
+        if not out: return {'ok': False, 'body': str(e)}
+    return {'ok': True, 'body': json.dumps({'events': out})}
 
 
 def auth_header(challenge, method, url, pw, user='admin', ncnum=1):
@@ -1218,6 +1368,15 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == '/api/ikeapairstart': r = ikea_pair_start(str(q.get('ip', '')))
         elif self.path == '/api/ikeapairfinish': r = ikea_pair_finish(str(q.get('ip', '')))
         elif self.path == '/api/ikeafind': r = ikea_find(str(q.get('prefix', '')))
+        elif self.path == '/api/ikealisten': r = ikea_listen(str(q.get('ip', '')), q.get('sec') or 60)
+        elif self.path == '/api/ikeastream':   # only this PC's own page runs the button actions (not phones via --lan: actions would run twice)
+            if not self.local(): return self.send(403, '{"ok":false,"body":"this PC only"}')
+            r = ikea_stream_set(str(q.get('ip', '')), bool(q.get('on')))
+        elif self.path == '/api/ikeaev':
+            if not self.local(): return self.send(403, '{"ok":false,"body":"this PC only"}')
+            try: since = int(q.get('since', -1))
+            except Exception: since = -1
+            return self.send(200, json.dumps(ikea_events(since)))
         elif self.path == '/api/ikeapaired':
             h = IKEA.get(str(q.get('ip', ''))) or {}; r = {'ok': True, 'body': 'yes' if h.get('tok') and h.get('pin') else 'no'}
         elif self.path == '/api/ikeaforget':

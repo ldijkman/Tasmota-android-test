@@ -888,6 +888,7 @@ T = [
     ('🎅 New: Santa now carries an IKEA shopping bag, poke him ;-) 🛍️', '🎅 Новое: Санта теперь носит сумку из IKEA, ткни его ;-) 🛍️'),
     ('Claude sucked me empty, switched to another Pro account', 'Claude высосал меня досуха, перешёл на другой аккаунт Pro'),
     ("const dlw = ' downloads';", "const dlw = ' загрузок';"),
+    ('<li>PC 1.15: 🔘 IKEA buttons via this app on the PC too: a BILRESA switches Tasmota, Shelly and Hue while the PC version runs; Listen to the hub on the PC.</li>', '<li>PC 1.15: 🔘 кнопки IKEA через это приложение теперь и на ПК: BILRESA переключает Tasmota, Shelly и Hue, пока работает версия для ПК; прослушивание хаба на ПК.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
