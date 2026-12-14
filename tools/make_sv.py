@@ -542,6 +542,7 @@ T = [
     ("const dlw = ' downloads';", "const dlw = ' nedladdningar';"),
     ('<li>PC 1.15: 🔘 IKEA buttons via this app on the PC too: a BILRESA switches Tasmota, Shelly and Hue while the PC version runs; Listen to the hub on the PC.</li>', '<li>PC 1.15: 🔘 IKEA-knappar via den här appen nu även på datorn: en BILRESA styr Tasmota, Shelly och Hue medan PC-versionen körs; lyssna på hubben på datorn.</li>'),
     ('<li>28.58: 👆 Swipe: the Thermostat screen keeps the screen width.</li>', '<li>28.58: 👆 Svep: termostatskärmen behåller skärmens bredd.</li>'),
+    ('<li>PC 1.16: 🪟 Stopping the PC version no longer closes your other Chrome windows.</li>', '<li>PC 1.16: 🪟 Att stoppa PC-versionen stänger inte längre dina andra Chrome-fönster.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
