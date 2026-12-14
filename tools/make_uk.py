@@ -847,6 +847,17 @@ T = [
     ('🔘 New: an IKEA button remote toggles my Tasmota Plafond LED (app 28.55)', '🔘 Нове: кнопковий пульт IKEA вмикає і вимикає мою Tasmota Plafond LED (застосунок 28.55)'),
     ('New: an IKEA button switches Tasmota, Shelly and Hue', 'Нове: кнопка IKEA вмикає Tasmota, Shelly і Hue'),
     ('#video-shelly-tasmota-ikea-buttons" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-ikea-buttons" style="color:inherit;text-decoration:underline">🎬 Дивитися відео</a>'),
+    ('My bag is blue and yellow: guess where I shop! 🛍️', 'Моя сумка синьо-жовта: вгадай, де я роблю покупки! 🛍️'),
+    ('One BILRESA press and the reindeer lights go on! 🔘🦌', 'Одне натискання BILRESA, і вогні оленів вмикаються! 🔘🦌'),
+    ('Hold both BILRESA buttons: Christmas lights on! 🔘🎄', 'Утримуй обидві кнопки BILRESA: різдвяні вогні увімкнено! 🔘🎄'),
+    ('TIMMERFLOTTE says minus 30 at the North Pole! 🌡️🥶', 'TIMMERFLOTTE каже мінус 30 на Північному полюсі! 🌡️🥶'),
+    ('My DIRIGERA hub runs the whole workshop! 🏭', 'Мій хаб DIRIGERA керує всією майстернею! 🏭'),
+    ('A GRILLPLATS plug on the hot chocolate machine! ☕🔌', 'Розетка GRILLPLATS на апараті для гарячого шоколаду! ☕🔌'),
+    ('Elves, stop hiding in my shopping bag! 🧝🛍️', 'Ельфи, годі ховатися в моїй сумці! 🧝🛍️'),
+    ('I got lost in the IKEA showroom again! 🧭😅', 'Я знову заблукав у шоурумі IKEA! 🧭😅'),
+    ('A hot dog at the exit, then back to the sleigh! 🌭🛷', 'Хот-дог на виході, і назад до саней! 🌭🛷'),
+    ('Flat-pack sleigh: 1 Allen key, 2000 screws! 🔧🛷', 'Сани в пласкій коробці: 1 шестигранник, 2000 гвинтів! 🔧🛷'),
+    ('🎅 New: Santa now carries an IKEA shopping bag 🛍️', '🎅 Нове: Санта тепер носить сумку з IKEA 🛍️'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

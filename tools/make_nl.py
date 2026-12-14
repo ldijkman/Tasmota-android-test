@@ -742,6 +742,17 @@ T = [
     ('🔘 New: an IKEA button remote toggles my Tasmota Plafond LED (app 28.55)', '🔘 Nieuw: een IKEA-knopafstandsbediening schakelt mijn Tasmota Plafond LED (app 28.55)'),
     ('New: an IKEA button switches Tasmota, Shelly and Hue', 'Nieuw: een IKEA-knop schakelt Tasmota, Shelly en Hue'),
     ('#video-shelly-tasmota-ikea-buttons" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-ikea-buttons" style="color:inherit;text-decoration:underline">🎬 Bekijk de video</a>'),
+    ('My bag is blue and yellow: guess where I shop! 🛍️', 'Mijn tas is blauw en geel: raad waar ik winkel! 🛍️'),
+    ('One BILRESA press and the reindeer lights go on! 🔘🦌', 'Eén keer BILRESA en de rendierlampen gaan aan! 🔘🦌'),
+    ('Hold both BILRESA buttons: Christmas lights on! 🔘🎄', 'Beide BILRESA-knoppen vasthouden: kerstverlichting aan! 🔘🎄'),
+    ('TIMMERFLOTTE says minus 30 at the North Pole! 🌡️🥶', 'TIMMERFLOTTE zegt min 30 op de Noordpool! 🌡️🥶'),
+    ('My DIRIGERA hub runs the whole workshop! 🏭', 'Mijn DIRIGERA-hub regelt de hele werkplaats! 🏭'),
+    ('A GRILLPLATS plug on the hot chocolate machine! ☕🔌', 'Een GRILLPLATS-stekker op de warme-chocolademachine! ☕🔌'),
+    ('Elves, stop hiding in my shopping bag! 🧝🛍️', 'Elfjes, niet verstoppen in mijn boodschappentas! 🧝🛍️'),
+    ('I got lost in the IKEA showroom again! 🧭😅', 'Ik ben weer verdwaald in de IKEA-showroom! 🧭😅'),
+    ('A hot dog at the exit, then back to the sleigh! 🌭🛷', 'Een hotdog bij de uitgang, dan terug naar de slee! 🌭🛷'),
+    ('Flat-pack sleigh: 1 Allen key, 2000 screws! 🔧🛷', 'Slee in een platte doos: 1 inbussleutel, 2000 schroeven! 🔧🛷'),
+    ('🎅 New: Santa now carries an IKEA shopping bag 🛍️', '🎅 Nieuw: de Kerstman draagt nu een IKEA-boodschappentas 🛍️'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

@@ -720,6 +720,17 @@ T = [
     ('🔘 New: an IKEA button remote toggles my Tasmota Plafond LED (app 28.55)', '🔘 Nuevo: un mando de botones IKEA enciende y apaga mi Tasmota Plafond LED (app 28.55)'),
     ('New: an IKEA button switches Tasmota, Shelly and Hue', 'Nuevo: un botón IKEA controla Tasmota, Shelly y Hue'),
     ('#video-shelly-tasmota-ikea-buttons" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-ikea-buttons" style="color:inherit;text-decoration:underline">🎬 Ver el vídeo</a>'),
+    ('My bag is blue and yellow: guess where I shop! 🛍️', 'Mi bolsa es azul y amarilla: ¡adivina dónde compro! 🛍️'),
+    ('One BILRESA press and the reindeer lights go on! 🔘🦌', '¡Una pulsación de BILRESA y se encienden las luces de los renos! 🔘🦌'),
+    ('Hold both BILRESA buttons: Christmas lights on! 🔘🎄', 'Mantén los dos botones BILRESA: ¡luces de Navidad encendidas! 🔘🎄'),
+    ('TIMMERFLOTTE says minus 30 at the North Pole! 🌡️🥶', '¡TIMMERFLOTTE marca menos 30 en el Polo Norte! 🌡️🥶'),
+    ('My DIRIGERA hub runs the whole workshop! 🏭', '¡Mi hub DIRIGERA controla todo el taller! 🏭'),
+    ('A GRILLPLATS plug on the hot chocolate machine! ☕🔌', '¡Un enchufe GRILLPLATS en la máquina de chocolate caliente! ☕🔌'),
+    ('Elves, stop hiding in my shopping bag! 🧝🛍️', '¡Elfos, dejad de esconderos en mi bolsa! 🧝🛍️'),
+    ('I got lost in the IKEA showroom again! 🧭😅', '¡Me he vuelto a perder en la exposición de IKEA! 🧭😅'),
+    ('A hot dog at the exit, then back to the sleigh! 🌭🛷', '¡Un perrito caliente a la salida y de vuelta al trineo! 🌭🛷'),
+    ('Flat-pack sleigh: 1 Allen key, 2000 screws! 🔧🛷', 'Trineo en paquete plano: ¡1 llave Allen, 2000 tornillos! 🔧🛷'),
+    ('🎅 New: Santa now carries an IKEA shopping bag 🛍️', '🎅 Nuevo: Papá Noel ahora lleva una bolsa de IKEA 🛍️'),
 ]
 
 
