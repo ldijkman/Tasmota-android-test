@@ -578,6 +578,7 @@ T = [
     ('Claude says no: no automatic restart to break the YouTube ads 😇 (13 December 2026)', 'Claude dit non : pas de redémarrage automatique pour casser les pubs YouTube 😇 (13 décembre 2026)'),
     ('<h4>14 December <span>', '<h4>14 décembre <span>'),
     ('🔘 New: an IKEA button remote toggles my Tasmota Plafond LED (app 28.55)', '🔘 Nouveau : une télécommande à boutons IKEA allume et éteint ma Tasmota Plafond LED (app 28.55)'),
+    ('New: an IKEA button switches Tasmota, Shelly and Hue', 'Nouveau\xa0: un bouton IKEA commande Tasmota, Shelly et Hue'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

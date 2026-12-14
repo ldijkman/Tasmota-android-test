@@ -905,6 +905,7 @@ T = [
     ('Claude says no: no automatic restart to break the YouTube ads 😇 (13 December 2026)', 'Claude казва „не“: без автоматично рестартиране, за да се заобиколят рекламите в YouTube 😇 (13 декември 2026)'),
     ('<h4>14 December <span>', '<h4>14 декември <span>'),
     ('🔘 New: an IKEA button remote toggles my Tasmota Plafond LED (app 28.55)', '🔘 Ново: бутонно дистанционно IKEA включва и изключва моята Tasmota Plafond LED (приложение 28.55)'),
+    ('New: an IKEA button switches Tasmota, Shelly and Hue', 'Ново: бутон IKEA превключва Tasmota, Shelly и Hue'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
