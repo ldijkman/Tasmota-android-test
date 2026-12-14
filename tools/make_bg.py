@@ -906,6 +906,7 @@ T = [
     ('<h4>14 December <span>', '<h4>14 декември <span>'),
     ('🔘 New: an IKEA button remote toggles my Tasmota Plafond LED (app 28.55)', '🔘 Ново: бутонно дистанционно IKEA включва и изключва моята Tasmota Plafond LED (приложение 28.55)'),
     ('New: an IKEA button switches Tasmota, Shelly and Hue', 'Ново: бутон IKEA превключва Tasmota, Shelly и Hue'),
+    ('#video-shelly-tasmota-ikea-buttons" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-ikea-buttons" style="color:inherit;text-decoration:underline">🎬 Гледайте видеото</a>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

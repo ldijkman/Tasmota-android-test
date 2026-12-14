@@ -741,6 +741,7 @@ T = [
     ('<h4>14 December <span>', '<h4>14 december <span>'),
     ('🔘 New: an IKEA button remote toggles my Tasmota Plafond LED (app 28.55)', '🔘 Nieuw: een IKEA-knopafstandsbediening schakelt mijn Tasmota Plafond LED (app 28.55)'),
     ('New: an IKEA button switches Tasmota, Shelly and Hue', 'Nieuw: een IKEA-knop schakelt Tasmota, Shelly en Hue'),
+    ('#video-shelly-tasmota-ikea-buttons" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-ikea-buttons" style="color:inherit;text-decoration:underline">🎬 Bekijk de video</a>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

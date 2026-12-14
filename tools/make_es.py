@@ -719,6 +719,7 @@ T = [
     ('<h4>14 December <span>', '<h4>14 de diciembre <span>'),
     ('🔘 New: an IKEA button remote toggles my Tasmota Plafond LED (app 28.55)', '🔘 Nuevo: un mando de botones IKEA enciende y apaga mi Tasmota Plafond LED (app 28.55)'),
     ('New: an IKEA button switches Tasmota, Shelly and Hue', 'Nuevo: un botón IKEA controla Tasmota, Shelly y Hue'),
+    ('#video-shelly-tasmota-ikea-buttons" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-ikea-buttons" style="color:inherit;text-decoration:underline">🎬 Ver el vídeo</a>'),
 ]
 
 

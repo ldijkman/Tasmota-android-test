@@ -579,6 +579,7 @@ T = [
     ('<h4>14 December <span>', '<h4>14 décembre <span>'),
     ('🔘 New: an IKEA button remote toggles my Tasmota Plafond LED (app 28.55)', '🔘 Nouveau : une télécommande à boutons IKEA allume et éteint ma Tasmota Plafond LED (app 28.55)'),
     ('New: an IKEA button switches Tasmota, Shelly and Hue', 'Nouveau\xa0: un bouton IKEA commande Tasmota, Shelly et Hue'),
+    ('#video-shelly-tasmota-ikea-buttons" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-ikea-buttons" style="color:inherit;text-decoration:underline">🎬 Voir la vidéo</a>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
