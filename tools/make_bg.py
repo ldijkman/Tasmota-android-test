@@ -918,6 +918,7 @@ T = [
     ('A hot dog at the exit, then back to the sleigh! 🌭🛷', 'Хотдог на изхода и обратно към шейната! 🌭🛷'),
     ('Flat-pack sleigh: 1 Allen key, 2000 screws! 🔧🛷', 'Шейна в плоска кутия: 1 шестостенен ключ, 2000 винта! 🔧🛷'),
     ('🎅 New: Santa now carries an IKEA shopping bag, poke him ;-) 🛍️', '🎅 Ново: Дядо Коледа вече носи пазарска чанта от IKEA, смушкай го ;-) 🛍️'),
+    ('Claude sucked me empty, switched to another Pro account', 'Claude ме изцеди, минах на друг Pro акаунт'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
