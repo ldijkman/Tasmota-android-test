@@ -184,6 +184,7 @@ Features:
 - App 28.54 (14 Dec 2026): ☰ › IKEA › 🎧 Listen to the hub (test): reads the hub's event stream (websocket) for 60 s, read only, to see what button presses send.
 - App 28.55 (14 Dec 2026): IKEA remotes "Via this app (test)": while the app is open it listens to the hub's events, so a BILRESA can also switch Tasmota, Shelly and Hue (toggle/on/off), including "both buttons held" (two holds within 0.7 s).
 - App 28.56 (14 Dec 2026): IKEA remote cards always show "Button actions" (with the number of app actions); lamps linked in the IKEA app on their own line.
+- App 28.57 (14 Dec 2026): "Button actions" on IKEA remote cards stays visible when details are off.
 - App 28.35 (13 Dec 2026): swiping goes round and round (from the list swipe right to Heating, from Heating swipe left to the list). Fix: a swipe no longer gets stuck halfway when a tile or card is redrawn under the finger.
 - App 28.34 (13 Dec 2026): the swipe between screens follows the finger: the next screen slides in beside it, past a third of the screen (or a quick flick) it snaps over, otherwise it slides back; a small rubber band on the first and last screen.
 - App 28.33 (13 Dec 2026): swipe sideways between the main list, Tiles, Scenes and Heating (left = next, right = back; dots + name at the bottom for a moment). Not on sliders, while dragging, near the screen edges (Android back), on sideways-scrolling rows, or with another screen open on top.
