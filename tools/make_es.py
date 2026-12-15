@@ -753,6 +753,7 @@ T = [
     ('#video-shelly-tasmota-house-log" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-house-log" style="color:inherit;text-decoration:underline">🎬 Ver el vídeo</a>'),
     ('28.66: 🎬 ☰ › House log has a link to the House log video, explained so a child gets it.', '28.66: 🎬 ☰ › House log tiene un enlace al vídeo de House log, explicado para que lo entienda un niño.'),
     ('28.67: 🎬 IKEA BILRESA button: a press can also run one of your Scenes (Via this app).', '28.67: 🎬 Botón IKEA BILRESA: una pulsación también puede iniciar una de tus escenas (Vía esta app).'),
+    ('28.68: ⓘ IKEA button info shows scenes by name: "run scene All On".', '28.68: ⓘ la info de los botones IKEA muestra las escenas por su nombre: "run scene All On".'),
 ]
 
 

@@ -750,6 +750,7 @@ T = [
     ('#video-shelly-tasmota-house-log" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-house-log" style="color:inherit;text-decoration:underline">🎬 Obejrzyj wideo</a>'),
     ('28.66: 🎬 ☰ › House log has a link to the House log video, explained so a child gets it.', '28.66: 🎬 ☰ › House log ma link do filmu o House log, wyjaśnionego tak, że zrozumie go dziecko.'),
     ('28.67: 🎬 IKEA BILRESA button: a press can also run one of your Scenes (Via this app).', '28.67: 🎬 Przycisk IKEA BILRESA: naciśnięcie może też uruchomić jedną z twoich scen (Przez tę aplikację).'),
+    ('28.68: ⓘ IKEA button info shows scenes by name: "run scene All On".', '28.68: ⓘ informacja o przyciskach IKEA pokazuje sceny z nazwy: "run scene All On".'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

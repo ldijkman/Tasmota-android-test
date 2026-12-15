@@ -8278,7 +8278,10 @@ async function ikeaInfo(id){
     <button type="button" class="b-tog ibi-go" onclick="ikeaInfoClose();ikeaBtnOpen('${esc(id)}')">🔘 Change button actions</button></div>`;
   document.body.appendChild(o);
   const btns = ikeaBtns(d), many = btns.length > 1, R = IKEA_PX[id] || {}, names = Object.fromEntries(keyList(''));
-  const pxTxt = r => r && r.k && r.k.length ? `${r.a === '1' ? 'turn ON' : r.a === '0' ? 'turn OFF' : 'toggle'} ${r.k.map(k => esc(names[k] || k)).join(', ')}` : '';
+  const scn = Object.fromEntries(loadScenes().map(sc => ['scene:' + sc.id, sc.name || 'Scene']));   // 28.68: scenes by name
+  const pxTxt = r => { if (!r || !r.k || !r.k.length) return ''; const dv = r.k.filter(k => !String(k).startsWith('scene:')), sc = r.k.filter(k => String(k).startsWith('scene:'));
+    return [dv.length ? `${r.a === '1' ? 'turn ON' : r.a === '0' ? 'turn OFF' : 'toggle'} ${dv.map(k => esc(names[k] || k)).join(', ')}` : '',
+      sc.length ? `run scene ${sc.map(k => '🎬 ' + esc(scn[k] || '(deleted scene)')).join(', ')}` : ''].filter(Boolean).join(' + '); };
   let S = null, err = '';
   if (ikeaIsShortcut(d)) { try { S = await ikeaScenes(); } catch(e){ err = ikeaErrTxt(e); } }
   const box = o.querySelector('.ibi-b'); if (!box || !o.isConnected) return;

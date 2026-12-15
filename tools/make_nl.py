@@ -775,6 +775,7 @@ T = [
     ('#video-shelly-tasmota-house-log" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-house-log" style="color:inherit;text-decoration:underline">🎬 Bekijk de video</a>'),
     ('28.66: 🎬 ☰ › House log has a link to the House log video, explained so a child gets it.', '28.66: 🎬 ☰ › House log heeft een link naar de House log-video, zo uitgelegd dat een kind het snapt.'),
     ('28.67: 🎬 IKEA BILRESA button: a press can also run one of your Scenes (Via this app).', '28.67: 🎬 IKEA BILRESA-knop: een druk kan ook een van je scènes starten (Via deze app).'),
+    ('28.68: ⓘ IKEA button info shows scenes by name: "run scene All On".', '28.68: ⓘ IKEA-knopinfo toont scènes met hun naam: "run scene All On".'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

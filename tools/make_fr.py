@@ -613,6 +613,7 @@ T = [
     ('#video-shelly-tasmota-house-log" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-house-log" style="color:inherit;text-decoration:underline">🎬 Voir la vidéo</a>'),
     ('28.66: 🎬 ☰ › House log has a link to the House log video, explained so a child gets it.', '28.66\xa0: 🎬 ☰ › House log a un lien vers la vidéo House log, expliquée pour qu’un enfant comprenne.'),
     ('28.67: 🎬 IKEA BILRESA button: a press can also run one of your Scenes (Via this app).', '28.67\xa0: 🎬 Bouton IKEA BILRESA\xa0: un appui peut aussi lancer une de vos scènes (Via cette app).'),
+    ('28.68: ⓘ IKEA button info shows scenes by name: "run scene All On".', '28.68\xa0: ⓘ l’info des boutons IKEA affiche les scènes par leur nom\xa0: "run scene All On".'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
