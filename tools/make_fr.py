@@ -611,6 +611,7 @@ T = [
     ('New: House log, explained so a child gets it', 'Nouveau\xa0: House log, expliqué pour qu’un enfant comprenne'),
     ('📖 House log how-to: pictures and steps', '📖 House log, mode d’emploi\xa0: images et étapes'),
     ('#video-shelly-tasmota-house-log" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-house-log" style="color:inherit;text-decoration:underline">🎬 Voir la vidéo</a>'),
+    ('28.66: 🎬 ☰ › House log has a link to the House log video, explained so a child gets it.', '28.66\xa0: 🎬 ☰ › House log a un lien vers la vidéo House log, expliquée pour qu’un enfant comprenne.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

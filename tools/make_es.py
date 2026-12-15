@@ -751,6 +751,7 @@ T = [
     ('New: House log, explained so a child gets it', 'Nuevo: House log, explicado para que lo entienda un niño'),
     ('📖 House log how-to: pictures and steps', '📖 House log, cómo se usa: imágenes y pasos'),
     ('#video-shelly-tasmota-house-log" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-house-log" style="color:inherit;text-decoration:underline">🎬 Ver el vídeo</a>'),
+    ('28.66: 🎬 ☰ › House log has a link to the House log video, explained so a child gets it.', '28.66: 🎬 ☰ › House log tiene un enlace al vídeo de House log, explicado para que lo entienda un niño.'),
 ]
 
 

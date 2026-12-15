@@ -558,6 +558,7 @@ T = [
     ('New: House log, explained so a child gets it', 'Nytt: House log, förklarat så att ett barn förstår'),
     ('📖 House log how-to: pictures and steps', '📖 House log, så gör du: bilder och steg'),
     ('#video-shelly-tasmota-house-log" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-house-log" style="color:inherit;text-decoration:underline">🎬 Se videon</a>'),
+    ('28.66: 🎬 ☰ › House log has a link to the House log video, explained so a child gets it.', '28.66: 🎬 ☰ › House log har en länk till House log-videon, förklarad så att ett barn förstår.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

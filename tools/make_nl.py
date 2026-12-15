@@ -773,6 +773,7 @@ T = [
     ('New: House log, explained so a child gets it', 'Nieuw: House log, zo uitgelegd dat een kind het snapt'),
     ('📖 House log how-to: pictures and steps', '📖 House log uitleg: plaatjes en stappen'),
     ('#video-shelly-tasmota-house-log" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-house-log" style="color:inherit;text-decoration:underline">🎬 Bekijk de video</a>'),
+    ('28.66: 🎬 ☰ › House log has a link to the House log video, explained so a child gets it.', '28.66: 🎬 ☰ › House log heeft een link naar de House log-video, zo uitgelegd dat een kind het snapt.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
