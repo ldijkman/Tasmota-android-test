@@ -3438,5 +3438,49 @@ document.querySelectorAll('.yago').forEach(e => { e.textContent = new Date().get
 })();
 </script>
 <script>/* live demo always opens in a new tab or window (10 Dec 2026) */document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;try{var u=new URL(a.getAttribute("href"),location.href);if(/\/demo\/(index\.html)?$/.test(u.pathname)&&!/\/demo\//.test(location.pathname)){e.preventDefault();window.open(u.href,"_blank","noopener");}}catch(x){}},true);</script>
+<script>/* 15 Dec 2026: sometimes it snows (Dec-Feb): real-looking ice crystals, every one different (6-fold, drawn once), soft flakes far away */
+(function(){ try {
+  var m = new Date().getMonth(); if ((m > 1 && m < 11 && !/[?&#]snow/.test(location.href)) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var R = Math.random, cv, g, F = [], SP = [], run = false, end = 0, dpr = Math.min(2, devicePixelRatio || 1);
+  function crystal(sz){   /* one ice crystal: 6 arms, each with its own random branches, plates and tips */
+    var c = document.createElement('canvas'); c.width = c.height = sz; var x = c.getContext('2d'), r = sz * .46, h = sz / 2;
+    x.translate(h, h); x.lineCap = 'round'; x.strokeStyle = 'rgba(240,248,255,.95)'; x.fillStyle = 'rgba(225,240,255,.55)';
+    x.shadowColor = 'rgba(170,210,255,.9)'; x.shadowBlur = sz * .06;
+    var kind = (R() * 5) | 0, lw = Math.max(1, sz * (.025 + R() * .02)), br = [], nb = 2 + ((R() * 4) | 0);
+    for (var i = 0; i < nb; i++) br.push({p: .2 + R() * .7, l: (.15 + R() * .35) * (1 - i / (nb + 1)), a: .7 + R() * .5, plate: R() < .25});
+    var center = kind === 1 ? r * (.18 + R() * .15) : kind === 3 ? r * .1 : 0, tip = R() < .5 ? r * (.06 + R() * .08) : 0, plates = kind === 2;
+    for (var k = 0; k < 6; k++) { x.save(); x.rotate(k * Math.PI / 3);
+      x.lineWidth = lw * (plates ? 2.2 : 1); x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -r); x.stroke();
+      br.forEach(function(b){ var y = -r * b.p, L = r * b.l; x.lineWidth = lw * .8;
+        [-1, 1].forEach(function(s){ x.beginPath(); x.moveTo(0, y); x.lineTo(s * L * Math.sin(b.a), y - L * Math.cos(b.a)); x.stroke();
+          if (kind === 4) { x.beginPath(); x.moveTo(s * L * .5 * Math.sin(b.a), y - L * .5 * Math.cos(b.a)); x.lineTo(s * L * .8 * Math.sin(b.a) + s * L * .25, y - L * .5 * Math.cos(b.a) - L * .2); x.stroke(); } });
+        if (b.plate || plates) { x.beginPath(); for (var j = 0; j < 6; j++) { var aa = j * Math.PI / 3; x.lineTo(Math.cos(aa) * L * .35, y + Math.sin(aa) * L * .35); } x.closePath(); x.fill(); } });
+      if (tip) { x.beginPath(); for (var j = 0; j < 6; j++) { var aa = j * Math.PI / 3; x.lineTo(Math.cos(aa) * tip, -r + Math.sin(aa) * tip); } x.closePath(); x.fill(); x.lineWidth = lw * .6; x.stroke(); }
+      x.restore(); }
+    if (center) { x.beginPath(); for (var j = 0; j < 6; j++) { var aa = j * Math.PI / 3 + Math.PI / 6; x.lineTo(Math.cos(aa) * center, Math.sin(aa) * center); } x.closePath(); x.fill(); x.lineWidth = lw * .7; x.stroke(); }
+    return c; }
+  function soft(sz){ var c = document.createElement('canvas'); c.width = c.height = sz; var x = c.getContext('2d'), gr = x.createRadialGradient(sz / 2, sz / 2, 0, sz / 2, sz / 2, sz / 2);
+    gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(.5, 'rgba(235,245,255,.45)'); gr.addColorStop(1, 'rgba(235,245,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, sz, sz); return c; }
+  function flake(top){ var z = R(), near = z > .45, s = near ? 10 + z * z * 34 : 3 + z * 9;
+    return {x: R() * innerWidth, y: top ? -40 - R() * innerHeight * .3 : R() * innerHeight, s: s, z: z, im: near ? SP[(R() * SP.length) | 0] : SP[SP.length - 1 - ((R() * 3) | 0)],
+      vy: .35 + z * 1.3, sw: .3 + R() * .9, ph: R() * 6.3, a: R() * 6.3, va: (R() - .5) * .02 * (near ? 1 : 0), o: .55 + z * .45}; }
+  function frame(){ if (!run) return; var now = Date.now(), stop = now > end, alive = false; g.clearRect(0, 0, innerWidth, innerHeight);
+    for (var i = 0; i < F.length; i++) { var f = F[i]; f.ph += .012; f.y += f.vy; f.x += Math.sin(f.ph) * f.sw * .6 + .15; f.a += f.va;
+      if (f.y > innerHeight + 40) { if (stop) continue; F[i] = f = flake(true); }
+      if (f.x > innerWidth + 40) f.x = -40; alive = true;
+      g.globalAlpha = f.o; g.save(); g.translate(f.x, f.y); g.rotate(f.a); g.drawImage(f.im, -f.s / 2, -f.s / 2, f.s, f.s); g.restore(); }
+    if (alive) requestAnimationFrame(frame); else { run = false; cv.style.display = 'none'; schedule(); } }
+  function fit(){ cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  function start(){ if (run || document.hidden) return schedule();
+    if (!cv) { cv = document.createElement('canvas'); cv.id = 'snowFx'; cv.setAttribute('aria-hidden', 'true');
+      cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:70'; document.body.appendChild(cv); g = cv.getContext('2d'); addEventListener('resize', fit);
+      for (var i = 0; i < 28; i++) SP.push(crystal(64 + ((R() * 3) | 0) * 32)); for (i = 0; i < 3; i++) SP.push(soft(24)); }
+    fit(); cv.style.display = ''; var n = innerWidth < 600 ? 55 : 120; F = []; for (var i = 0; i < n; i++) F.push(flake(true));
+    end = Date.now() + 40000 + R() * 40000; run = true; requestAnimationFrame(frame); }
+  var tm; function schedule(){ clearTimeout(tm); tm = setTimeout(start, run ? 0 : (F.length ? 120000 + R() * 180000 : 6000 + R() * 14000)); }
+  window.letItSnow = function(){ clearTimeout(tm); start(); };
+  schedule();
+} catch(e){} })();
+</script>
 </body>
 </html>
