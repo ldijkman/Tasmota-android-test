@@ -94,7 +94,9 @@ Features:
 - [Website in Russian (Русский)](https://ldijkman.github.io/Tasmota-android-test/ru/): the same front page translated; the app itself is in English
 - [Website in Bulgarian (Български)](https://ldijkman.github.io/Tasmota-android-test/bg/): the same front page translated; the app itself is in English. Shelly comes from Sofia, Bulgaria
 - [Website in Dutch (Nederlands)](https://ldijkman.github.io/Tasmota-android-test/nl/): the same front page translated; the app itself is in English
+- [Website in Swedish (Svenska)](https://ldijkman.github.io/Tasmota-android-test/sv/): the same front page translated; the app itself is in English. IKEA comes from Sweden
 - [Live demo](https://ldijkman.github.io/Tasmota-android-test/demo/): the real app in the browser with simulated devices
+- [House log how-to, for everybody](https://ldijkman.github.io/Tasmota-android-test/nerd.html#house-log): graphs of temperature, power and on/off without Google; what you need (an old Android phone on a charger, or the PC version 1.17+) and the steps, in simple words, with pictures
 - [Download the latest APK](https://github.com/ldijkman/Tasmota-android-test/releases/latest/download/PlafondLED.apk)
 - [Source code and readme](https://github.com/ldijkman/Tasmota-android-test)
 - [PC version (Windows, Linux, Mac)](https://ldijkman.github.io/Tasmota-android-test/#pc-version): downloads, how it works, Linux screenshots; Windows and Mac testers wanted
@@ -110,6 +112,7 @@ Features:
 
 ## Videos
 
+- [House log, explained so a child gets it (3 min): your house keeps a diary: the house server (an old Android phone on a charger, or the PC version) writes temperatures, watts and on/off every minute; switch it on, open ☰ › House log, read the graphs (dashed line = setpoint, heating bar, tap for the numbers), a day / week / month, tap a name to hide its line, kWh used with the cost, connect your own phone once with address + PIN](https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-house-log)
 - [IKEA buttons (2 min): a BILRESA button switches Tasmota, Shelly and Hue: button actions on the hub, Via this app, hold both buttons, Listen to the hub, an Innr bulb on the Hue Bridge; keep the app open on an old phone, with Tailscale](https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-ikea-buttons)
 - [New 13 December (1.6 min): swipe between screens, IKEA timers on the hub, IKEA auto-off on the lamp screen, same auto-off times for IKEA/Hue/Tasmota/Shelly, TIMMERFLOTTE updated time and battery](https://ldijkman.github.io/Tasmota-android-test/shelly-tasmota-new-13-december.mp4)
 - [IKEA in the app (2.5 min): find and pair the DIRIGERA hub, IKEA cards, light screen, schedules on the hub, edit, auto-off, linked cards, Tiles; new devices once with the IKEA app](https://ldijkman.github.io/Tasmota-android-test/shelly-tasmota-ikea.mp4)
@@ -228,3 +231,8 @@ Features:
 - Website (14 Dec 2026): Santa walking on the website carries a blue and yellow IKEA-style shopping bag and has 10 new IKEA lines when poked; the Why free? text says the app is made in free time after work; new picture in the Claude strip.
 - Website (14 Dec 2026): nerd page IKEA section ends with a grid of IKEA smart products (DIRIGERA, KAJPLATS E27/E14/GU10 white and colour, BILRESA, GRILLPLATS, TOFSMYGGA, TIMMERFLOTTE, MYGGSPRAY, MYGGBETT, ALPSTUGA, KLIPPBOK) with a green ✓ on those Lubèrth tested in the app; BILRESA note: also switches Tasmota, Shelly and Hue while the app runs.
 - Website (15 Dec 2026): all terminal windows have an amber × at the bottom; the top news terminal shows 3 lines at a time (scrolls).
+- Website (15 Dec 2026): nerd page Philips Hue section ends with a grid of Hue products (Bridge, Bridge Pro, bulbs, smart plug, light strip, remotes, motion sensor, and an old Innr RB 279 T-2 bulb, a NUON gift, that joined the Hue Bridge), with a ✓ on the ones Lubèrth tested.
+- Website (15 Dec 2026): robots.txt (all pages allowed, points to sitemap.xml); Why free? says the app is made "in my free time before and after work".
+- Website (15 Dec 2026): nerd page item "House log: graphs without Google (how to)" (nerd.html#house-log), written so a child gets it, with a 3-step picture and a demo screenshot; linked from all menus, the terminal Search menus and the news terminal.
+- Website (15 Dec 2026): new video "House log, explained so a child gets it" (shelly-tasmota-house-log.mp4, 2:50), first in the video list and in the nerd page's House log item; the news terminal links it.
+- Website (15 Dec 2026): the top news terminal opens scrolled to its last (newest) lines, also after fold / unfold or ./news; the "switched to another Pro account" line is gone.

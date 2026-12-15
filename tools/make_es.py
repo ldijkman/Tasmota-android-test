@@ -747,7 +747,10 @@ T = [
     ('📈 House log (how to)</a>', '📈 House log (cómo se usa)</a>'),
     ('📈 House log: graphs without Google (how to)</a>', '📈 House log: gráficos sin Google (cómo se usa)</a>'),
     ('📈 New: House log, graphs of temperature and power without Google (app 28.65, PC 1.17) · ', '📈 Nuevo: House log, gráficos de temperatura y potencia sin Google (app 28.65, PC 1.17) · '),
-    ('style="color:inherit;text-decoration:underline">📖 How to</a><br>', 'style="color:inherit;text-decoration:underline">📖 Cómo se usa</a><br>'),
+    ('style="color:inherit;text-decoration:underline">📖 How to</a> · ', 'style="color:inherit;text-decoration:underline">📖 Cómo se usa</a> · '),
+    ('New: House log, explained so a child gets it', 'Nuevo: House log, explicado para que lo entienda un niño'),
+    ('📖 House log how-to: pictures and steps', '📖 House log, cómo se usa: imágenes y pasos'),
+    ('#video-shelly-tasmota-house-log" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-house-log" style="color:inherit;text-decoration:underline">🎬 Ver el vídeo</a>'),
 ]
 
 

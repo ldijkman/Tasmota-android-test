@@ -612,7 +612,10 @@ T = [
     ('📈 House log (how to)</a>', '📈 House log (Anleitung)</a>'),
     ('📈 House log: graphs without Google (how to)</a>', '📈 House log: Diagramme ohne Google (Anleitung)</a>'),
     ('📈 New: House log, graphs of temperature and power without Google (app 28.65, PC 1.17) · ', '📈 Neu: House log, Diagramme von Temperatur und Leistung ohne Google (App 28.65, PC 1.17) · '),
-    ('style="color:inherit;text-decoration:underline">📖 How to</a><br>', 'style="color:inherit;text-decoration:underline">📖 Anleitung</a><br>'),
+    ('style="color:inherit;text-decoration:underline">📖 How to</a> · ', 'style="color:inherit;text-decoration:underline">📖 Anleitung</a> · '),
+    ('New: House log, explained so a child gets it', 'Neu: House log, so erklärt, dass ein Kind es versteht'),
+    ('📖 House log how-to: pictures and steps', '📖 House log Anleitung: Bilder und Schritte'),
+    ('#video-shelly-tasmota-house-log" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-house-log" style="color:inherit;text-decoration:underline">🎬 Video ansehen</a>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

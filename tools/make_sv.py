@@ -554,7 +554,10 @@ T = [
     ('📈 House log (how to)</a>', '📈 House log (så funkar det)</a>'),
     ('📈 House log: graphs without Google (how to)</a>', '📈 House log: diagram utan Google (så funkar det)</a>'),
     ('📈 New: House log, graphs of temperature and power without Google (app 28.65, PC 1.17) · ', '📈 Nytt: House log, diagram över temperatur och effekt utan Google (app 28.65, PC 1.17) · '),
-    ('style="color:inherit;text-decoration:underline">📖 How to</a><br>', 'style="color:inherit;text-decoration:underline">📖 Så funkar det</a><br>'),
+    ('style="color:inherit;text-decoration:underline">📖 How to</a> · ', 'style="color:inherit;text-decoration:underline">📖 Så funkar det</a> · '),
+    ('New: House log, explained so a child gets it', 'Nytt: House log, förklarat så att ett barn förstår'),
+    ('📖 House log how-to: pictures and steps', '📖 House log, så gör du: bilder och steg'),
+    ('#video-shelly-tasmota-house-log" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-house-log" style="color:inherit;text-decoration:underline">🎬 Se videon</a>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

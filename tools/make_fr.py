@@ -607,7 +607,10 @@ T = [
     ('📈 House log (how to)</a>', '📈 House log (mode d’emploi)</a>'),
     ('📈 House log: graphs without Google (how to)</a>', '📈 House log : graphiques sans Google (mode d’emploi)</a>'),
     ('📈 New: House log, graphs of temperature and power without Google (app 28.65, PC 1.17) · ', '📈 Nouveau : House log, graphiques de température et de puissance sans Google (app 28.65, PC 1.17) · '),
-    ('style="color:inherit;text-decoration:underline">📖 How to</a><br>', 'style="color:inherit;text-decoration:underline">📖 Mode d’emploi</a><br>'),
+    ('style="color:inherit;text-decoration:underline">📖 How to</a> · ', 'style="color:inherit;text-decoration:underline">📖 Mode d’emploi</a> · '),
+    ('New: House log, explained so a child gets it', 'Nouveau\xa0: House log, expliqué pour qu’un enfant comprenne'),
+    ('📖 House log how-to: pictures and steps', '📖 House log, mode d’emploi\xa0: images et étapes'),
+    ('#video-shelly-tasmota-house-log" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-house-log" style="color:inherit;text-decoration:underline">🎬 Voir la vidéo</a>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
