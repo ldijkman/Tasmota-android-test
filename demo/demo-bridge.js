@@ -477,6 +477,11 @@
       attributes: ikA('Hall ceiling', 'KAJPLATS E27 WS globe 1055 lm', {lightLevel: 100, colorMode: 'temperature', colorTemperature: 3000, colorTemperatureMin: 153, colorTemperatureMax: 454})},
     {id: 'ik-3', type: 'outlet', deviceType: 'outlet', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'isOn']},
       attributes: ikA('Christmas tree', 'TRETAKT Smart plug', {isOn: true})},
+    {id: 'ik-9_1', relationId: 'ik-9', type: 'outlet', deviceType: 'outlet', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'isOn']},
+      attributes: ikA('Washing machine', 'GRILLPLATS Plug', {isOn: true, startupOnOff: 'startPrevious'})},
+    {id: 'ik-9_2', relationId: 'ik-9', type: 'unknown', deviceType: 'electricalSensor', isReachable: true, capabilities: {canSend: [], canReceive: []},
+      attributes: {customName: '', model: 'GRILLPLATS Plug', manufacturer: 'IKEA of Sweden', currentActivePower: 0, currentVoltage: 230, currentAmps: 0, currentAcFrequency: 50,
+        totalEnergyConsumed: 12.48, energyConsumedAtLastReset: 0, timeOfLastEnergyReset: '2026-11-20T10:00:00.000Z'}},
     {id: 'ik-5', type: 'sensor', deviceType: 'environmentSensor', isReachable: true, lastSeen: new Date(Date.now() - 4 * 60000).toISOString(), capabilities: {canSend: [], canReceive: ['customName']},
       attributes: Object.assign(ikA('Bedroom climate', 'TIMMERFLOTTE temp/hmd sensor', {}), {currentTemperature: 19.6, currentRH: 54, batteryPercentage: 87})},
     {id: 'ik-6', type: 'controller', deviceType: 'shortcutController', isReachable: true, lastSeen: new Date(Date.now() - 20 * 60000).toISOString(), capabilities: {canSend: ['isOn'], canReceive: ['customName']},
@@ -503,6 +508,10 @@
     if (path === '/v1/devices' && method === 'GET') {   // demo: a TRÅDFRI bulb joins 8 s after the search starts
       if (ikeaJoinAt && Date.now() - ikeaJoinAt > 8000 && !ikeaD.find(x => x.id === 'ik-4')) ikeaD.push({id: 'ik-4', type: 'light', deviceType: 'light', isReachable: true,
         capabilities: {canSend: [], canReceive: ['customName', 'isOn', 'lightLevel', 'colorTemperature']}, attributes: ikA('TRADFRI bulb', 'TRADFRI bulb E27 WS globe 806lm', {isOn: true, lightLevel: 100, colorMode: 'temperature', colorTemperature: 2700, colorTemperatureMin: 4000, colorTemperatureMax: 2202})});
+      { const o = ikeaD.find(x => x.id === 'ik-9_1'), e = ikeaD.find(x => x.id === 'ik-9_2');   // demo GRILLPLATS: a washing machine that uses 380–520 W while on
+        if (o && e) { const E = e.attributes, now = Date.now(), w = o.attributes.isOn ? Math.round(380 + Math.random() * 140) : 0;
+          E.totalEnergyConsumed = +(E.totalEnergyConsumed + (E.currentActivePower || 0) * ((now - (e._t || now)) / 3600e6) / 1000).toFixed(3); e._t = now;
+          E.currentActivePower = w; E.currentVoltage = 229 + Math.round(Math.random() * 3); E.currentAmps = +(w / 230).toFixed(2); } }
       return [200, JSON.stringify(ikeaD)]; }
     if (path === '/v1/scenes' && method === 'GET') return [200, JSON.stringify(ikeaSc)];
     if (path === '/v1/scenes' && method === 'POST') { const o = Object.assign({id: 'sc-' + (++ikeaScN)}, JSON.parse(body || '{}')); ikeaSc.push(o); return [201, JSON.stringify({id: o.id})]; }

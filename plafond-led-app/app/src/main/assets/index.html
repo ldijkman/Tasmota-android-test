@@ -7404,6 +7404,10 @@ async function ikeaLoad(quiet){
       if (rel[d.relationId]){ rel[d.relationId]._btns.push(B); delete m[id]; } else { d._btns = [B]; rel[d.relationId] = d; } });
     ikeaLinks = {};   // button id -> names of the lamps / plugs it is linked to (remoteLinks, made in the IKEA app)
     (Array.isArray(r) ? r : []).forEach(d => (d.remoteLinks || []).forEach(b => { (ikeaLinks[b] = ikeaLinks[b] || []).push(ikeaName(d)); }));
+    // 28.64: energy plugs (GRILLPLATS, TOFSMYGGA) = an outlet + an electricalSensor device with the same relationId (watts, volts, amps, kWh)
+    (Array.isArray(r) ? r : []).forEach(e => { if (!e || e.deviceType !== 'electricalSensor' || !e.relationId) return;
+      const o = Object.values(m).find(x => x.deviceType === 'outlet' && x.relationId === e.relationId);
+      if (o) o._pwr = {A: e.attributes || {}, ok: e.isReachable !== false}; });
     Object.keys(ikeaPend).forEach(id => { if (m[id]) Object.assign(m[id].attributes, ikeaPend[id]); });   // a slider still being sent wins
     ikeaDevs = m; if (!/^✅/.test(ikeaMsg)) ikeaMsg = '';
   } catch(e){ if (!quiet || !ikeaDevs) ikeaDevs = {}; ikeaMsg = ikeaErrTxt(e); if (/HTTP 401|not paired/i.test(String(e && e.message))) ikeaP = null; }
@@ -7855,6 +7859,27 @@ function ikeaDropSave(list){
       a[id] = Object.assign({}, a[id], {pos: i}); if (g) a[id].group = g; else delete a[id].group; }); });
   try { localStorage.setItem('tas_ikea_meta', JSON.stringify(a)); localStorage.setItem('tas_ikea_order', JSON.stringify(order)); } catch(e){}
 }
+// 28.64: plug energy (own electricalSensor, or the values on the outlet itself on older plugs like INSPELNING)
+function ikeaPwr(d){
+  if (!d || ikeaIsLight(d)) return null;
+  const P = d._pwr, A = P ? P.A : (d.attributes || {});
+  if (P && !P.ok) return null;
+  const w = ikeaNum(A.currentActivePower); if (w == null) return null;
+  return {w, kwh: ikeaNum(A.totalEnergyConsumed), v: ikeaNum(A.currentVoltage), a: ikeaNum(A.currentAmps), since: A.timeOfLastEnergyReset || ''};
+}
+const ikeaW = w => w < 10 ? (Math.round(w * 10) / 10) + ' W' : fmtW(w);
+function ikeaEnLine(id){
+  const d = ikeaDevs[id], E = ikeaPwr(d); if (!E || d.isReachable === false) return '';
+  return `<button class="en${E.w >= 5 ? ' use' : ''}" onclick="event.stopPropagation();ikeaEnInfo('${esc(id)}')" aria-label="Energy">
+    ${BOLT}<span>${ikeaW(E.w)}${E.kwh != null ? ' · ' + fmtKwh(E.kwh) + ' total' : ''}</span></button>`;
+}
+function ikeaEnInfo(id){
+  const d = ikeaDevs[id], E = ikeaPwr(d); if (!E) return;
+  const p = kwhPrice(), dt = E.since ? new Date(E.since) : null, ds = dt && !isNaN(dt) && dt.getFullYear() > 2000 ? ' since ' + dt.toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'}) : '';
+  const L = t => `<span style="white-space:nowrap">${t}</span>`;
+  showToast(`<b>⚡ ${esc(ikeaName(d))}</b><br>` + L(`${ikeaW(E.w)}${E.v != null ? ' · ' + Math.round(E.v) + ' V' : ''}${E.a != null ? ' · ' + E.a.toFixed(2) + ' A' : ''}`)
+    + (E.kwh != null ? '<br>' + L(`${fmtKwh(E.kwh)}${ds}${p ? ' · ' + fmtEur(E.kwh, p) : ''}`) : '') + '<br><span style="opacity:.75">measured by the plug, read from the IKEA hub</span>', 6000);
+}
 function ikeaCard(id, grip){
   if (ikeaIsSensor(ikeaDevs[id])) return ikeaSensorCard(id, grip);
   const d = ikeaDevs[id], A = d.attributes || {}, off = d.isReachable === false, on = !!A.isOn && !off, sid = esc(id), name = ikeaName(d);
@@ -7872,6 +7897,7 @@ function ikeaCard(id, grip){
     <button class="sch" onclick="event.stopPropagation();openSchedView('${k}')" aria-label="Schedules for ${esc(name)}">${HUE_CLOCK}<span>${esc(nx) || 'Schedules'}</span></button>
     ${au ? (ikeaLeft(id) != null ? `<div class="pls" role="button" tabindex="0" onclick="event.stopPropagation();ikeaEdit('${sid}')"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${HOURGLASS}"/></svg>off in <span class="icd" data-ikea="${sid}">${mmss(ikeaLeft(id))}</span></div>`
       : `<div class="pls pset" role="button" tabindex="0" onclick="event.stopPropagation();ikeaEdit('${sid}')"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${HOURGLASS}"/></svg>auto-off ${ikeaMin(au)}</div>`) : ''}
+  ${ikeaEnLine(id)}
   </div>`;
 }
 function ikeaSensorCard(id, grip){
