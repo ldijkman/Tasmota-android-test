@@ -4282,7 +4282,7 @@ function nextAction(ip){
       // wall-clock time (not +ms), so DST-change days (23/25 h) stay correct
       const at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, m);
       if (at <= now) continue;
-      if (!best || at < best.at) best = {at, action: +t.Action, k};
+      if (!best || at < best.at) best = {at, action: +t.Action, k, bri: +t.Bri || 0};
       break;
     }
   }
@@ -4295,7 +4295,7 @@ function nextLabel(ip){
   const diff = Math.round((new Date(n.at.getFullYear(), n.at.getMonth(), n.at.getDate()) - day0) / 864e5);
   const when = diff === 0 ? '' : diff === 1 ? 'tomorrow ' : n.at.toLocaleDateString('en-GB', {weekday: 'short'}) + ' ';
   const hm = String(n.at.getHours()).padStart(2,'0') + ':' + String(n.at.getMinutes()).padStart(2,'0');
-  return `next: ${act} ${when}at ${hm}`;
+  return `next: ${act}${n.bri && n.action === 1 ? ' ' + n.bri + ' %' : ''} ${when}at ${hm}`;
 }
 
 // Slepen met vinger of muis (pointer events; HTML5 drag&drop werkt niet met touch in de WebView).
@@ -7859,7 +7859,8 @@ function ikeaMine(S, id){
   const out = [];
   for (const s of S){ const m = IKEA_RE.exec(((s.info || {}).name) || ''); if (!m || ikeaActDev(s) !== id) continue;
     const tr = (s.triggers || []).find(x => x.type === 'time' || x.type === 'sunriseSunset');
-    out.push({s, n: +m[1], v: {E: +m[2], M: +m[3], T: m[4], D: m[5], A: +m[6]}, on: !!tr && !tr.disabled}); }
+    const ll = +((((s.actions || [])[0] || {}).attributes || {}).lightLevel) || 0;
+    out.push({s, n: +m[1], v: {E: +m[2], M: +m[3], T: m[4], D: m[5], A: +m[6], B: +m[6] ? ll : 0}, on: !!tr && !tr.disabled}); }
   return out;
 }
 function ikeaSceneBody(id, n, v, live){
@@ -7868,12 +7869,12 @@ function ikeaSceneBody(id, n, v, live){
   const trigger = v.M ? {type: 'sunriseSunset', disabled: !live, trigger: {days, type: v.M === 1 ? 'sunrise' : 'sunset', offset: sgn * (h * 60 + mi)}}
     : {type: 'time', disabled: !live, trigger: {days, time: v.T}};
   return {info: {name: `SC t${n} ${v.E}|${v.M}|${v.T}|${v.D}|${v.A}`, icon: v.A ? 'scenes_sun_horizon' : 'scenes_moon'}, type: 'userScene',
-    triggers: [trigger], actions: [{type: 'device', deviceId: id, attributes: {isOn: !!v.A}}]};
+    triggers: [trigger], actions: [{type: 'device', deviceId: id, attributes: v.A && v.B ? {isOn: true, lightLevel: v.B} : {isOn: !!v.A}}]};
 }
 function ikeaHubLL(){ const c = ikeaHub && ikeaHub.attributes && ikeaHub.attributes.coordinates; return c && c.latitude != null ? [+c.latitude, +c.longitude] : IKEA.lat != null ? [+IKEA.lat, +IKEA.lon] : null; }
 async function ikeaSched({id, a}){
   if (!ikeaPaired()) throw new Error('IKEA hub not paired');
-  const tas = (v, n) => v ? {Enable: v.E, Mode: v.M, Time: v.T, Window: 0, Days: v.D, Repeat: 1, Output: 1, Action: v.A}
+  const tas = (v, n) => v ? Object.assign({Enable: v.E, Mode: v.M, Time: v.T, Window: 0, Days: v.D, Repeat: 1, Output: 1, Action: v.A}, v.B ? {Bri: v.B} : {})
     : {Enable: 0, Mode: 0, Time: '00:00', Window: 0, Days: '0000000', Repeat: 1, Output: 1, Action: n % 2 ? 1 : 0};
   if (a.pw != null){
     if (!ikeaDevs) await ikeaLoad(true);
@@ -7893,11 +7894,12 @@ async function ikeaSched({id, a}){
     let T = String(t.Time || '00:00').trim(); if (!/^[+-]?\d{1,2}:\d\d$/.test(T)) T = '00:00';
     T = T.replace(/^([+-]?)(\d):/, '$10$2:'); if (!M || T === '-00:00') T = T.replace(/^[+-]/, '');
     const v = {E: +t.Enable ? 1 : 0, M, T, D: [...String(t.Days || '').padEnd(7, '0')].slice(0, 7).map(c => c !== '0' && c !== '-' ? '1' : '0').join(''), A: +t.Action === 0 ? 0 : 1};
+    v.B = v.A ? Math.max(0, Math.min(100, Math.round(+t.Bri || 0))) : 0;
     const old = ikeaMine(await ikeaScenes(true), id).filter(x => x.n === n);
     if (!old.length && !v.E) return {['Timer' + n]: tas(v, n)};
     const live = !!(v.E && /1/.test(v.D)), keep = old[0];
     for (const x of old.slice(1)) await ikeaCall('DELETE', '/scenes/' + encodeURIComponent(x.s.id));
-    if (keep && keep.on === live && ['E', 'M', 'T', 'D', 'A'].every(k => String(keep.v[k]) === String(v[k]))) return {['Timer' + n]: tas(v, n)};
+    if (keep && keep.on === live && ['E', 'M', 'T', 'D', 'A', 'B'].every(k => String(keep.v[k]) === String(v[k]))) return {['Timer' + n]: tas(v, n)};
     if (!v.E && keep){ await ikeaCall('DELETE', '/scenes/' + encodeURIComponent(keep.s.id)); ikeaScC = null; return {['Timer' + n]: tas(v, n)}; }
     const b = ikeaSceneBody(id, n, v, live);
     if (keep) await ikeaCall('PUT', '/scenes/' + encodeURIComponent(keep.s.id), b); else await ikeaCall('POST', '/scenes', b);
@@ -9209,6 +9211,8 @@ function showSchedFor(){
   showPulseNote(ip);
   if (APP && ip && !hl) fetchPulse(ip).then(() => showPulseNote(ip));
   setupRelaySelects(ip);
+  const ikd = ikeaKey(ip) && (ikeaDevs || {})[ikeaKey(ip)], ikl = !!(ikd && (ikd.attributes || {}).lightLevel != null);   // 28.69: IKEA lamps get a brightness per On time
+  SCHEDS.forEach(i => { const r = document.getElementById('brirow' + i); if (r) r.hidden = !ikl; });
   const note = document.getElementById('schedRelayNote');
   if (hl && note){ note.hidden = false; note.textContent = ikeaKey(ip) ? 'Stored on the IKEA hub as scenes ("SC t1 …"): they also run with the phone off. Sunrise and sunset use the hub\'s location.'
     : 'Stored on the Philips Hue Bridge: they also run with the phone off. Sunrise and sunset use the Bridge\'s daylight sensor (location from this phone).'; }
@@ -9360,6 +9364,7 @@ function buildSched(n){
     <h2>Schedule ${n}
       <label class="switch"><input type="checkbox" id="en${n}" ${n <= 2 ? 'checked' : ''} onchange="schedState(${n})"> active</label></h2>
     <div class="sched-out" id="outrow${n}" hidden><label for="out${n}">Relay</label><select class="sel" id="out${n}"><option value="1">1</option></select></div>
+    <div class="sched-out" id="brirow${n}" hidden><label for="bri${n}">💡 Brightness at On</label><select class="sel" id="bri${n}"><option value="">Keep as it was</option>${[100,90,80,70,60,50,40,30,20,10,5,1].map(p => `<option value="${p}">${p} %</option>`).join('')}</select></div>
     <div class="row">
       ${slot(n,'on','On',n==1?'07:00':'00:00', n==1?0:2)}
       ${slot(n,'off','Off',n==1?'00:00':'23:00', n==1?1:0)}
@@ -9468,7 +9473,8 @@ async function doSaveTimers(){
       const onT = (n-1)*2+1, offT = onT+1;           // schema n → timer 2n-1 (aan) en 2n (uit)
       const out = +(document.getElementById('out'+n) || {}).value || 1;   // welk relais (bij meer relais)
       const rt = !!ttOf(ipEl.value.trim());   // Rules thermostat: the timer starts a rule (Comfort / Eco), not the relay
-      await send(`Timer${onT} ` + timerJson(slotValues('on'+n),  d, en, rt ? 3 : 1, out));
+      const bri = ikeaKey(ipEl.value.trim()) && !document.getElementById('brirow'+n).hidden ? +document.getElementById('bri'+n).value || 0 : 0;
+      await send(`Timer${onT} ` + (bri ? timerJson(slotValues('on'+n), d, en, 1, out).replace(/\}$/, ',"Bri":' + bri + '}') : timerJson(slotValues('on'+n),  d, en, rt ? 3 : 1, out)));
       await send(`Timer${offT} ` + timerJson(slotValues('off'+n), d, en, rt ? 3 : 0, out));
     }
     await send('Timers 1');
@@ -9506,6 +9512,7 @@ function applyTimers(r){
     if (a){ setSlot('on'+n, a); document.getElementById('en'+n).checked = !!a.Enable; schedState(n);
       [...String(a.Days)].forEach((c,i)=>{ const el=document.getElementById(`d${n}_${i}`); if(el) el.checked = c!=='0' && c!=='-'; }); }
     if (b){ setSlot('off'+n, b); }
+    const bs = document.getElementById('bri'+n); if (bs) bs.value = a && +a.Bri ? String(+a.Bri) : '';
     if (!a){ document.getElementById('en'+n).checked = false; schedState(n); }   // timer niet gemeld: niet actief tonen
     // relais: actief schema = zijn eigen Output; ongebruikt schema = het relais waarvoor je de schema's opende
     const o = document.getElementById('out'+n);

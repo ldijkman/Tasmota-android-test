@@ -561,6 +561,7 @@ T = [
     ('28.66: 🎬 ☰ › House log has a link to the House log video, explained so a child gets it.', '28.66: 🎬 ☰ › House log har en länk till House log-videon, förklarad så att ett barn förstår.'),
     ('28.67: 🎬 IKEA BILRESA button: a press can also run one of your Scenes (Via this app).', '28.67: 🎬 IKEA BILRESA-knapp: ett tryck kan också starta en av dina scener (Via den här appen).'),
     ('28.68: ⓘ IKEA button info shows scenes by name: "run scene All On".', '28.68: ⓘ IKEA-knappinfon visar scener med namn: "run scene All On".'),
+    ('28.69: 💡 IKEA schedules: choose the brightness per On time (e.g. 07:00 on at 40 %). Stored on the hub.', '28.69: 💡 IKEA-scheman: välj ljusstyrka för varje på-tid (t.ex. 07:00 på med 40 %). Sparas på hubben.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

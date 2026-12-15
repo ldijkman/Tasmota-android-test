@@ -619,6 +619,7 @@ T = [
     ('28.66: 🎬 ☰ › House log has a link to the House log video, explained so a child gets it.', '28.66: 🎬 ☰ › House log hat einen Link zum House-log-Video, so erklärt, dass ein Kind es versteht.'),
     ('28.67: 🎬 IKEA BILRESA button: a press can also run one of your Scenes (Via this app).', '28.67: 🎬 IKEA-BILRESA-Taster: ein Druck kann auch eine deiner Szenen starten (Über diese App).'),
     ('28.68: ⓘ IKEA button info shows scenes by name: "run scene All On".', '28.68: ⓘ IKEA-Tasterinfo zeigt Szenen mit Namen: "run scene All On".'),
+    ('28.69: 💡 IKEA schedules: choose the brightness per On time (e.g. 07:00 on at 40 %). Stored on the hub.', '28.69: 💡 IKEA-Zeitpläne: Helligkeit pro Ein-Zeit wählen (z. B. 07:00 an mit 40 %). Auf dem Hub gespeichert.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
