@@ -2311,7 +2311,41 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
 </dialog>
 <script>/* 13 Dec 2026: terminal menus (news note + Why free?) */
 /* 13 Dec 2026: closing a terminal falls apart into dust (Lubèrth's idea, like a deleted Telegram message) */
-function tmDust(el){ try {
+/* 15 Dec 2026: or it burns, like the Compiz Fusion "Burn" effect (Lubèrth's idea): fire eats the window from the bottom up, embers and smoke float away */
+function tmBurn(el){ try {
+  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+  var r = el.getBoundingClientRect(); if (r.width < 20 || r.height < 20) return true;
+  var cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+  cv.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483646';
+  document.body.appendChild(cv); var g = cv.getContext('2d'); g.scale(dpr, dpr);
+  var sz = r.width * r.height > 250000 ? 6 : 4, P = [], txt = ['#cfcfcf', '#8ae234', '#729fcf', '#e6e6e6'];
+  var a1 = Math.random() * 6.3, a2 = Math.random() * 6.3, wav = function(x){ return Math.sin(x / 37 + a1) * 90 + Math.sin(x / 13 + a2) * 35; };
+  for (var y = 0; y < r.height; y += sz) for (var x = 0; x < r.width; x += sz) {
+    var c = y < 28 ? '#2f2f2f' : y < 52 ? '#2a2a2a' : (Math.random() < .13 ? txt[(Math.random() * 4) | 0] : '#1e1e1e');
+    if (x > r.width - 34 && x < r.width - 10 && y > 4 && y < 26) c = '#3584e4';
+    var q = Math.random();
+    P.push({x: r.left + x, y: r.top + y, c: c, s: sz, b: ((r.height - y) / r.height) * 1000 + wav(x) + 130 + Math.random() * 90,
+      k: q < .3 ? 1 : q < .42 ? 2 : 0, vx: (Math.random() - .5) * .05, vy: .03 + Math.random() * .06, ph: Math.random() * 6.3}); }
+  var FL = [[255, 250, 200], [255, 200, 60], [255, 110, 20], [190, 30, 10]];
+  var fire = function(k){ var i = Math.min(2.999, k * 3), j = i | 0, f = i - j, A = FL[j], B = FL[j + 1];
+    return 'rgb(' + (A[0] + (B[0] - A[0]) * f | 0) + ',' + (A[1] + (B[1] - A[1]) * f | 0) + ',' + (A[2] + (B[2] - A[2]) * f | 0) + ')'; };
+  var t0 = performance.now(), LB = 300, LE = 1100;
+  (function step(now){ var t = now - t0, alive = false; g.clearRect(0, 0, innerWidth, innerHeight); g.globalCompositeOperation = 'source-over';
+    for (var i = 0; i < P.length; i++){ var p = P[i], d = t - p.b;   /* not burning yet: the window, scorched brown just before the fire */
+      if (d < 0) { alive = true; g.globalAlpha = 1; g.fillStyle = d > -110 ? (d > -45 ? '#2a1606' : '#3b2410') : p.c; g.fillRect(p.x, p.y, p.s, p.s); } }
+    g.globalCompositeOperation = 'lighter';
+    for (i = 0; i < P.length; i++){ p = P[i]; d = t - p.b; if (d < 0) continue;
+      if (d < LB) { alive = true; var k = d / LB, z = p.s * (1.6 - k * .8);   /* flame: white-yellow → orange → red, rising */
+        g.globalAlpha = .9 * (1 - k * k); g.fillStyle = fire(k); g.fillRect(p.x + Math.sin(d * .02 + p.ph) * 2, p.y - d * .09, z, z); continue; }
+      if (!p.k) continue; d -= LB; if (d > LE) continue; alive = true; k = d / LE;
+      var px = p.x + p.vx * d + Math.sin(d * .006 + p.ph) * 6, py = p.y - LB * .09 - p.vy * d * (p.k === 2 ? .7 : 1.2);
+      if (p.k === 1) { g.globalAlpha = (1 - k) * (.6 + .4 * Math.sin(d * .05 + p.ph)); g.fillStyle = k < .4 ? '#ffb347' : '#ff6a1a'; g.fillRect(px, py, 2, 2); }
+      else { g.globalCompositeOperation = 'source-over'; g.globalAlpha = .22 * (1 - k); g.fillStyle = '#8a8a8a';
+        g.beginPath(); g.arc(px, py, 2 + k * 9, 0, 6.3); g.fill(); g.globalCompositeOperation = 'lighter'; } }
+    if (alive && t < 4000) requestAnimationFrame(step); else cv.remove(); })(t0);
+} catch(e){} return true; }
+function tmDust(el){ if ((window.__tmFx || (Math.random() < .5 ? 'burn' : 'dust')) === 'burn') return tmBurn(el); try {
   if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var r = el.getBoundingClientRect(); if (r.width < 20 || r.height < 20) return;
   var cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1);
