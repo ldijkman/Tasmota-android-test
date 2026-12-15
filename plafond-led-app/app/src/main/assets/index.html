@@ -39,11 +39,17 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   #swDots i.on{background:var(--amber,#f0a630)}
   #swDots span{margin-left:4px}
   main.sw-drag{will-change:transform}
+  /* 28.62: on a PC / tablet Tiles, Scenes and Heating use the same 520 px column as the list */
+  @media (min-width:600px){
+    :is(#tileView,#scenesView,#thermoView) .tv-body,:is(#tileView,#scenesView,#thermoView) .tv-scenes{max-width:552px}
+    :is(#tileView,#scenesView,#thermoView) > .sv-head{padding-left:calc(50% - 268px);padding-right:calc(50% - 268px)}
+    #tvGfRow .gfsc{max-width:520px;margin-left:auto;margin-right:auto}
+  }
   .sw-arr{display:none}
   @media (hover:hover) and (pointer:fine){
     .sw-arr{display:flex;position:fixed;top:50%;z-index:8;width:44px;height:88px;margin-top:-44px;align-items:center;justify-content:center;border:0;border-radius:12px;background:rgba(128,128,128,.10);color:var(--ink,#ddd);font:300 46px/1 system-ui,sans-serif;opacity:.35;cursor:pointer;transition:opacity .2s,background .2s}
     .sw-arr:hover{opacity:1;background:rgba(240,166,48,.22);color:#f0a630}
-    .sw-arr.l{left:6px} .sw-arr.r{right:6px}
+    .sw-arr.l{left:max(6px,calc(50% - 316px))} .sw-arr.r{right:max(6px,calc(50% - 316px))}
     .sw-arr[hidden]{display:none}
   }
   .ib-i{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:6px;padding:0;border:1.5px solid var(--acc,#f0a630);border-radius:50%;background:transparent;color:var(--acc,#f0a630);font:italic 700 13px/1 Georgia,serif;cursor:pointer;vertical-align:middle;flex:none}
