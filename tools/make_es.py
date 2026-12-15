@@ -742,6 +742,8 @@ T = [
     ('<li>28.62: 🖥️ PC: Tiles, Scenes and Heating have the same width as the list.</li>', '<li>28.62: 🖥️ PC: Mosaicos, Escenas y Calefacción tienen el mismo ancho que la lista.</li>'),
     ('<li>28.63: 🔘 IKEA remote card: an icon you can choose; tap it to see what the buttons do.</li>', '<li>28.63: 🔘 Mando IKEA: un icono a elegir; tócalo para ver qué hacen los botones.</li>'),
     ('<li>28.64: ⚡ IKEA energy plugs (GRILLPLATS, TOFSMYGGA) show watts and kWh on the card; tap for volts, amps and cost.</li>', '<li>28.64: ⚡ Los enchufes IKEA con medición de energía (GRILLPLATS, TOFSMYGGA) muestran vatios y kWh en la tarjeta; toca para ver voltios, amperios y coste.</li>'),
+    ('<li>28.65: 📈 ☰ › House log: the house server (phone or PC) keeps the temperature, power and on/off of all your devices, every minute. Charts, kWh per day, CSV. No Google needed.</li>', '<li>28.65: 📈 ☰ › House log: el servidor de casa (teléfono o PC) guarda cada minuto la temperatura, la potencia y encendido/apagado de todos tus dispositivos. Gráficos, kWh por día, CSV. Sin Google.</li>'),
+    ('<li>PC 1.17: 📈 the House log in the PC version too.</li>', '<li>PC 1.17: 📈 el House log también en la versión para PC.</li>'),
 ]
 
 

@@ -897,6 +897,8 @@ T = [
     ('<li>28.62: 🖥️ PC: Tiles, Scenes and Heating have the same width as the list.</li>', '<li>28.62: 🖥️ ПК: Плитки, Сцены и Отопление теперь такой же ширины, как список.</li>'),
     ('<li>28.63: 🔘 IKEA remote card: an icon you can choose; tap it to see what the buttons do.</li>', '<li>28.63: 🔘 Пульт IKEA: значок на выбор; нажмите на него, чтобы увидеть, что делают кнопки.</li>'),
     ('<li>28.64: ⚡ IKEA energy plugs (GRILLPLATS, TOFSMYGGA) show watts and kWh on the card; tap for volts, amps and cost.</li>', '<li>28.64: ⚡ Розетки IKEA с измерением энергии (GRILLPLATS, TOFSMYGGA) показывают ватты и кВт·ч на карточке; нажмите, чтобы увидеть вольты, амперы и стоимость.</li>'),
+    ('<li>28.65: 📈 ☰ › House log: the house server (phone or PC) keeps the temperature, power and on/off of all your devices, every minute. Charts, kWh per day, CSV. No Google needed.</li>', '<li>28.65: 📈 ☰ › House log: домашний сервер (телефон или ПК) каждую минуту сохраняет температуру, мощность и вкл./выкл. всех устройств. Графики, кВт·ч в день, CSV. Без Google.</li>'),
+    ('<li>PC 1.17: 📈 the House log in the PC version too.</li>', '<li>PC 1.17: 📈 House log также в версии для ПК.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

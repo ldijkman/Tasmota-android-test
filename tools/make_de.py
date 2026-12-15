@@ -607,6 +607,8 @@ T = [
     ('<li>28.62: 🖥️ PC: Tiles, Scenes and Heating have the same width as the list.</li>', '<li>28.62: 🖥️ PC: Kacheln, Szenen und Heizung sind so breit wie die Liste.</li>'),
     ('<li>28.63: 🔘 IKEA remote card: an icon you can choose; tap it to see what the buttons do.</li>', '<li>28.63: 🔘 IKEA-Fernbedienung: ein wählbares Symbol; antippen zeigt, was die Tasten tun.</li>'),
     ('<li>28.64: ⚡ IKEA energy plugs (GRILLPLATS, TOFSMYGGA) show watts and kWh on the card; tap for volts, amps and cost.</li>', '<li>28.64: ⚡ IKEA-Steckdosen mit Energiemessung (GRILLPLATS, TOFSMYGGA) zeigen Watt und kWh auf der Karte; antippen für Volt, Ampere und Kosten.</li>'),
+    ('<li>28.65: 📈 ☰ › House log: the house server (phone or PC) keeps the temperature, power and on/off of all your devices, every minute. Charts, kWh per day, CSV. No Google needed.</li>', '<li>28.65: 📈 ☰ › House log: der Hausserver (Handy oder PC) speichert jede Minute Temperatur, Leistung und Ein/Aus aller Geräte. Diagramme, kWh pro Tag, CSV. Kein Google nötig.</li>'),
+    ('<li>PC 1.17: 📈 the House log in the PC version too.</li>', '<li>PC 1.17: 📈 das House log auch in der PC-Version.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
