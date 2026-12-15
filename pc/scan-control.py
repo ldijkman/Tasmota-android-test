@@ -25,11 +25,12 @@ Free, no cloud, no account. https://ldijkman.github.io/Tasmota-android-test/
 """
 import argparse, base64, concurrent.futures as cf, hashlib, hmac, ipaddress, json, os, platform, re, secrets, shutil, socket
 import html as htmllib, struct, urllib.parse, zlib
+import datetime, math, sqlite3
 import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowser
 import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.16'
+VERSION = '1.17'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -69,7 +70,7 @@ def load_app():
     # served over http://, the app would think it runs on the Termux mini-server: use the bridge instead
     html = html.replace("if (location.protocol === 'http:') return `/cm?", "if (!APP && location.protocol === 'http:') return `/cm?")
     boot = ('<script>window.__PC=%s</script><script src="/pc-bridge.js"></script>\n<script>'
-            % json.dumps({'token': TOKEN, 'version': 'PC ' + VERSION, 'date': APP_DATE or '?', 'lan': LAN, 'netscan': True, 'ikea': True, 'ikeaev': True}))
+            % json.dumps({'token': TOKEN, 'version': 'PC ' + VERSION, 'date': APP_DATE or '?', 'lan': LAN, 'netscan': True, 'ikea': True, 'ikeaev': True, 'hist': True}))
     html = html.replace('<script>', boot, 1)
     html = html.replace('<title>', '<title>PC · ', 1)
     # installable web app: own icon, full screen (iPhone/iPad: Add to Home Screen; Chrome: Install app, needs https)
@@ -195,6 +196,14 @@ BRIDGE_JS = r"""
     openTailscale() { window.open('https://login.tailscale.com/admin/machines', '_blank', 'noopener'); },
     isHomeApp() { return false; }
   };
+  // PC 1.17 / app 28.65: the house log this server keeps (☰ › House log), and the list of devices it reads (sent by the app)
+  if (PC.hist) Object.assign(window.Tasmota, {
+    hist(path, id) {
+      if (!/^\/api\/hist/.test(String(path))) return reply(id, false, 'bad path');
+      fetch(String(path), { headers: { 'X-PC-Token': T } }).then(r => r.text().then(t => reply(id, r.ok, t))).catch(e => reply(id, false, 'house server not reachable: ' + e));
+    },
+    histCfg(json) { fetch('/api/histcfg', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: String(json) }).catch(() => {}); }
+  });
   // ☰ › Network scan: only where the server can do it (the PC version, since 1.12; not the phone's house server yet)
   if (PC.netscan) window.Tasmota.netScan = (range, id) => api('/api/netscan', { range }, id);
   // IKEA DIRIGERA hub (PC 1.13): https :8443, the hub's certificate pinned at pairing, the token stays in the Python program
@@ -1018,6 +1027,350 @@ def ts_set(on):
         return {'ok': False, 'body': str(e)}
 
 
+# ---------- house log (PC 1.17): this program reads every saved device once a minute and keeps the values ----------
+# Watts, kWh, temperatures, humidity, on/off and the thermostat (setpoint, heating), in a small SQLite database
+# ~/.scan-control/history.db: one value per minute for 7 days, then 10-minute min/average/max for good.
+# The app shows them in ☰ › House log (no Google Sheet needed). Only while this program runs.
+# The phone house server (Hist.java) does the same, with the same /api/hist answers.
+HISTDB = os.path.join(CACHE, 'history.db')
+HISTCFGF = os.path.join(CACHE, 'hist-cfg.json')    # the devices to read, sent by the app page (Tasmota.histCfg)
+HISTSETF = os.path.join(CACHE, 'hist.json')        # {"on": true|false}
+RAW_DAYS = 7
+_H = {'cfg': {}, 'on': True, 'db': None, 'ids': {}, 'err': {}, 'last': 0, 'took': 0.0, 'prune': 0}
+_HL = threading.Lock()
+
+
+def _jsave(path, obj):
+    try:
+        os.makedirs(CACHE, exist_ok=True)
+        tmp = path + '.tmp'
+        with open(tmp, 'w', encoding='utf-8') as f: json.dump(obj, f)
+        os.replace(tmp, path)
+        if os.name != 'nt': os.chmod(path, 0o600)
+    except Exception as e: print('Could not save', path, e)
+
+
+def hist_load():
+    try:
+        with open(HISTCFGF, encoding='utf-8') as f: _H['cfg'] = json.load(f)
+    except Exception: _H['cfg'] = {}
+    try:
+        with open(HISTSETF, encoding='utf-8') as f: _H['on'] = bool(json.load(f).get('on', True))
+    except Exception: pass
+
+
+def hist_db():
+    """One connection for all threads; every use holds _HL."""
+    if _H['db'] is None:
+        os.makedirs(CACHE, exist_ok=True)
+        db = sqlite3.connect(HISTDB, check_same_thread=False, timeout=15)
+        db.executescript('''PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;
+            CREATE TABLE IF NOT EXISTS series (id INTEGER PRIMARY KEY, k TEXT UNIQUE, d TEXT, n TEXT, m TEXT, u TEXT, l TEXT, v REAL, t INTEGER);
+            CREATE TABLE IF NOT EXISTS raw (s INTEGER, t INTEGER, v REAL);
+            CREATE INDEX IF NOT EXISTS raw_st ON raw(s, t);
+            CREATE INDEX IF NOT EXISTS raw_t ON raw(t);
+            CREATE TABLE IF NOT EXISTS agg (s INTEGER, t INTEGER, mn REAL, av REAL, mx REAL, PRIMARY KEY (s, t));
+            CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);''')
+        _H['ids'] = {k: i for i, k in db.execute('SELECT id, k FROM series')}
+        if os.name != 'nt':
+            try: os.chmod(HISTDB, 0o600)
+            except Exception: pass
+        _H['db'] = db
+    return _H['db']
+
+
+def _meta(db, k, v=None):
+    if v is None:
+        r = db.execute('SELECT v FROM meta WHERE k=?', (k,)).fetchone()
+        return r[0] if r else None
+    db.execute('INSERT OR REPLACE INTO meta(k, v) VALUES(?, ?)', (k, str(v)))
+
+
+def hist_cfg_set(q):
+    """{"devs": [{"k": key, "h": host, "t": "t"|"s", "g": gen, "n": name, "rl": [[relay, name]], "th": script id}], "ikea": hub ip}"""
+    devs = []
+    for d in (q.get('devs') or [])[:200]:
+        try:
+            h = str(d.get('h') or '')
+            if not re.fullmatch(r'[\w.:-]{1,64}', h) or not allowed('http://%s/' % h): continue
+            devs.append({'k': re.sub(r'[^\w:.#-]', '', str(d.get('k') or h))[:40] or h, 'h': h, 't': 's' if d.get('t') == 's' else 't',
+                         'g': int(d.get('g') or 1), 'n': str(d.get('n') or h)[:60], 'th': int(d.get('th') or 0),
+                         'rl': [[str(a)[:4], str(b)[:60]] for a, b in (d.get('rl') or [])[:8]]})
+        except Exception:
+            continue
+    ik = str(q.get('ikea') or '')
+    cfg = {'devs': devs, 'ikea': ik if ikea_ip_ok(ik) else ''}
+    _H['cfg'] = cfg
+    _jsave(HISTCFGF, cfg)
+    return cfg
+
+
+def _num(v):
+    try:
+        if isinstance(v, bool): return 1.0 if v else 0.0
+        if isinstance(v, (list, tuple)): v = sum(float(x) for x in v if isinstance(x, (int, float)) and not isinstance(x, bool))
+        f = float(v)
+        return f if f == f and abs(f) < 1e12 else None
+    except Exception:
+        return None
+
+
+def _getj(url):
+    code, txt = http(url, None, 2.5, 5.0)
+    if code >= 400: raise Exception('HTTP %d' % code)
+    return json.loads(txt or '{}')
+
+
+def hist_read_dev(d):
+    """The values of one saved switch: [(metric, unit, label, value)]"""
+    h, out = d['h'], []
+
+    def add(m, u, l, v):
+        v = _num(v)
+        if v is not None: out.append((m, u, l, v))
+    names = {str(a): b for a, b in d.get('rl') or []}
+    if d['t'] == 't':   # Tasmota: sensors + energy (Status 8), relays (State); a device password goes in the URL
+        pw = AUTH.get(h) or AUTH.get('*')
+        base = 'http://%s/cm?%scmnd=' % (h, ('user=admin&password=%s&' % urllib.parse.quote(pw, safe='')) if pw else '')
+        sns = (_getj(base + 'Status%208') or {}).get('StatusSNS') or {}
+        tu = '°F' if str(sns.get('TempUnit', 'C')).upper() == 'F' else '°C'
+        for k, v in sns.items():
+            if not isinstance(v, dict): continue
+            if k == 'ENERGY':
+                add('w', 'W', '', v.get('Power')); add('kwh', 'kWh', '', v.get('Total'))
+            else:
+                if 'Temperature' in v: add('t:' + k, tu, k, v.get('Temperature'))
+                if 'Humidity' in v: add('h:' + k, '%', k, v.get('Humidity'))
+        for k, v in (_getj(base + 'State') or {}).items():
+            m = re.fullmatch(r'POWER(\d*)', k)
+            if m and v in ('ON', 'OFF'):
+                n = m.group(1) or '1'; add('on:' + n, 'on', names.get(n, ''), v == 'ON')
+    elif d['g'] >= 2:   # Shelly Gen2+: one Shelly.GetStatus
+        j = _getj('http://%s/rpc/Shelly.GetStatus' % h) or {}
+        w = kwh = None
+        for key, v in j.items():
+            if not isinstance(v, dict): continue
+            comp, _, idx = key.partition(':')
+            if comp in ('switch', 'light') and 'output' in v:
+                add('on:' + str(int(idx or 0) + 1), 'on', names.get(str(int(idx or 0) + 1), ''), v.get('output'))
+            if comp in ('switch', 'light', 'pm1', 'em1', 'em'):
+                p = _num(v.get('apower', v.get('act_power', v.get('total_act_power'))))
+                if p is not None: w = (w or 0) + p
+            e = v.get('aenergy')
+            if comp in ('switch', 'light', 'pm1') and isinstance(e, dict) and _num(e.get('total')) is not None: kwh = (kwh or 0) + _num(e['total']) / 1000
+            if comp in ('emdata', 'em1data') and _num(v.get('total_act', v.get('total_act_energy'))) is not None:
+                kwh = (kwh or 0) + _num(v.get('total_act', v.get('total_act_energy'))) / 1000
+            if comp == 'temperature' and idx.isdigit() and int(idx) >= 100: add('t:' + idx, '°C', 'sensor %d' % (int(idx) - 99), v.get('tC'))   # Add-on sensors
+            if comp == 'humidity' and idx.isdigit() and int(idx) >= 100: add('h:' + idx, '%', 'sensor %d' % (int(idx) - 99), v.get('rh'))
+        if w is not None: add('w', 'W', '', w)
+        if kwh is not None: add('kwh', 'kWh', '', kwh)
+        if d.get('th'):   # our thermostat script: setpoint and heating
+            try:
+                s = _getj('http://%s/script/%d/state' % (h, d['th'])) or {}
+                add('set', '°C', 'setpoint', s.get('set')); add('heat', 'on', 'heating', bool(s.get('heating')))
+            except Exception:
+                pass
+    else:   # Shelly Gen1: /status
+        j = _getj('http://%s/status' % h) or {}
+        for i, r in enumerate(j.get('relays') or []): add('on:%d' % (i + 1), 'on', names.get(str(i + 1), ''), (r or {}).get('ison'))
+        ms = [m for m in (j.get('meters') or []) if isinstance(m, dict) and m.get('is_valid', True)]
+        em = [m for m in (j.get('emeters') or []) if isinstance(m, dict) and m.get('is_valid', True)]
+        if ms:
+            add('w', 'W', '', sum(_num(m.get('power')) or 0 for m in ms))
+            if any('total' in m for m in ms): add('kwh', 'kWh', '', sum(_num(m.get('total')) or 0 for m in ms) / 60000)   # watt-minutes
+        elif em:
+            add('w', 'W', '', sum(_num(m.get('power')) or 0 for m in em)); add('kwh', 'kWh', '', sum(_num(m.get('total')) or 0 for m in em) / 1000)
+        for k, v in (j.get('ext_temperature') or {}).items(): add('t:ext' + k, '°C', 'sensor %d' % (int(k) + 1) if k.isdigit() else k, (v or {}).get('tC'))
+        for k, v in (j.get('ext_humidity') or {}).items(): add('h:ext' + k, '%', 'sensor %d' % (int(k) + 1) if k.isdigit() else k, (v or {}).get('hum'))
+    return out
+
+
+def hist_read_ikea(ip):
+    """IKEA hub: lamps and plugs on/off, plug watts + kWh (electricalSensor), TIMMERFLOTTE temperature + humidity.
+    [(device key, name, metric, unit, label, value)]"""
+    r = ikea_request(ip, 'GET', '/v1/devices', None)
+    if not r.get('ok'): raise Exception(str(r.get('body'))[:120])
+    lst = [d for d in json.loads(r['body'] or '[]') if isinstance(d, dict)]
+    rel = {d.get('relationId'): d for d in lst if d.get('deviceType') == 'outlet' and d.get('relationId')}
+    out = []
+
+    def add(d, m, u, l, v):
+        v = _num(v)
+        if v is None: return
+        a = d.get('attributes') or {}
+        out.append(('ikea:' + str(d.get('id')), str(a.get('customName') or a.get('model') or d.get('id'))[:60], m, u, l, v))
+    for d in lst:
+        if d.get('isReachable') is False: continue
+        a, dt = d.get('attributes') or {}, d.get('deviceType') or ''
+        if dt in ('outlet', 'light') or d.get('type') == 'light':
+            add(d, 'on', 'on', '', a.get('isOn'))
+            if dt == 'outlet' and a.get('currentActivePower') is not None:   # older plugs (INSPELNING): the values on the outlet itself
+                add(d, 'w', 'W', '', a.get('currentActivePower')); add(d, 'kwh', 'kWh', '', a.get('totalEnergyConsumed'))
+            continue
+        if dt == 'electricalSensor':   # GRILLPLATS, TOFSMYGGA: a sibling of the outlet (same relationId)
+            o = rel.get(d.get('relationId')) or d
+            add(o, 'w', 'W', '', a.get('currentActivePower')); add(o, 'kwh', 'kWh', '', a.get('totalEnergyConsumed'))
+            continue
+        t, hu = _num(a.get('currentTemperature')), _num(a.get('currentRH'))
+        if t is not None: add(d, 't', '°C', '', t / 100 if abs(t) > 100 else t)
+        if hu is not None: add(d, 'h', '%', '', hu / 100 if hu > 100 else hu)
+    return out
+
+
+def hist_store(t, rows):
+    """rows: (device key, name, metric, unit, label, value), all at minute t"""
+    db = hist_db()
+    with _HL:
+        cur = db.cursor()
+        for dk, n, m, u, l, v in rows:
+            k = dk + '|' + m
+            sid = _H['ids'].get(k)
+            if sid is None:
+                cur.execute('INSERT OR IGNORE INTO series(k, d, n, m, u, l) VALUES(?, ?, ?, ?, ?, ?)', (k, dk, n, m, u, l))
+                sid = cur.execute('SELECT id FROM series WHERE k=?', (k,)).fetchone()[0]; _H['ids'][k] = sid
+            cur.execute('UPDATE series SET n=?, u=?, l=?, v=?, t=? WHERE id=?', (n, u, l, v, t, sid))
+            cur.execute('INSERT INTO raw(s, t, v) VALUES(?, ?, ?)', (sid, t, v))
+        # 10-minute min / average / max of every finished block; raw values older than 7 days go
+        last = int(_meta(db, 'agg') or 0)
+        if not last:
+            r = cur.execute('SELECT MIN(t) FROM raw').fetchone()[0]
+            last = (r // 600 * 600) if r else 0
+        end = t // 600 * 600
+        if last and end > last:
+            cur.execute('INSERT OR REPLACE INTO agg(s, t, mn, av, mx) SELECT s, (t / 600) * 600, MIN(v), AVG(v), MAX(v) FROM raw WHERE t >= ? AND t < ? GROUP BY s, t / 600', (last, end))
+            _meta(db, 'agg', end)
+        if time.time() - _H['prune'] > 3600:
+            _H['prune'] = time.time()
+            cur.execute('DELETE FROM raw WHERE t < ?', (t - (RAW_DAYS + 1) * 86400,))
+        db.commit()
+
+
+def hist_cycle(t):
+    cfg, err, rows = _H['cfg'] or {}, {}, []
+    t0 = time.time()
+
+    def one(d):
+        try: return [(d['k'], d['n'], m, u, l, v) for m, u, l, v in hist_read_dev(d)]
+        except Exception as e:
+            err[d['n'] or d['h']] = exc_text(e)[:140]; return []
+    devs = cfg.get('devs') or []
+    if devs:
+        with cf.ThreadPoolExecutor(8) as ex:
+            for r in ex.map(one, devs): rows += r
+    ik = cfg.get('ikea') or ''
+    if ik and (IKEA.get(ik) or {}).get('tok'):
+        try: rows += hist_read_ikea(ik)
+        except Exception as e: err['IKEA hub'] = exc_text(e)[:140]
+    if rows: hist_store(int(t), rows)
+    _H['err'], _H['last'], _H['took'] = err, int(t), round(time.time() - t0, 1)
+
+
+def hist_loop():
+    while True:
+        now = time.time(); nxt = (int(now) // 60 + 1) * 60   # on the whole minute
+        time.sleep(max(0.5, nxt - now))
+        if not _H['on']: continue
+        try: hist_cycle(nxt)
+        except Exception as e: _H['err'] = {'log': exc_text(e)[:140]}
+
+
+def _days(n):
+    """Local midnights: [today 00:00, yesterday 00:00, …] (n days), as unix seconds"""
+    d0 = datetime.date.today()
+    return [int(time.mktime((d0 - datetime.timedelta(days=i)).timetuple())) for i in range(n)]
+
+
+def hist_api(path, qs):
+    """GET /api/hist…: (code, content type, body)"""
+    def q(k, dflt=''): return (qs.get(k) or [dflt])[0]
+    J = 'application/json; charset=utf-8'
+    db = hist_db()
+    now = int(time.time())
+    if path == '/api/hist/set':
+        if q('on') in ('0', '1'):
+            _H['on'] = q('on') == '1'; _jsave(HISTSETF, {'on': _H['on']})
+        if q('clear') == '1':
+            with _HL:
+                db.executescript('DELETE FROM raw; DELETE FROM agg; DELETE FROM series; DELETE FROM meta;'); _H['ids'] = {}
+        path = '/api/hist/info'
+    if path == '/api/hist/info':
+        with _HL:
+            r = db.execute('SELECT COUNT(*), MIN(t) FROM raw').fetchone(); a = db.execute('SELECT COUNT(*), MIN(t) FROM agg').fetchone()
+            ns = db.execute('SELECT COUNT(*) FROM series').fetchone()[0]
+        size = sum(os.path.getsize(p) for p in (HISTDB, HISTDB + '-wal') if os.path.exists(p))
+        since = min([x for x in (r[1], a[1]) if x] or [0])
+        cfg = _H['cfg'] or {}
+        return 200, J, json.dumps({'on': _H['on'], 'running': True, 'server': 'PC ' + VERSION, 'since': since, 'last': _H['last'], 'took': _H['took'],
+                                   'rows': r[0] + a[0], 'bytes': size, 'series': ns, 'interval': 60, 'devs': len(cfg.get('devs') or []),
+                                   'ikea': bool(cfg.get('ikea')), 'err': _H['err']})
+    if path == '/api/hist/series':
+        with _HL: rows = db.execute('SELECT k, d, n, m, u, l, v, t FROM series ORDER BY n, m').fetchall()
+        return 200, J, json.dumps([dict(zip('kdnmulvt', x)) for x in rows])
+    try:
+        to = int(float(q('to') or now)); fr = int(float(q('from') or to - 86400))
+    except ValueError:
+        return 400, J, '{"err":"bad from/to"}'
+    if fr >= to: fr = to - 3600
+    with _HL: sids = {i: k for k, i in _H['ids'].items()}
+    want = [k for k in q('k').split(',') if k]
+    if want: sids = {i: k for i, k in sids.items() if k in want}
+    if path == '/api/hist/kwh':
+        n = max(1, min(400, int(float(q('days') or 30))))
+        starts = _days(n); lo = starts[-1]
+        kid = {i: k for i, k in sids.items() if k.endswith('|kwh')}
+        mm = {}   # (series, day index) -> [min, max]
+        def put(s, t, mn, mx):
+            di = next((i for i, d0 in enumerate(starts) if t >= d0), None)
+            if di is None: return
+            c = mm.setdefault((s, di), [mn, mx]); c[0] = min(c[0], mn); c[1] = max(c[1], mx)
+        if kid:
+            marks = ','.join('?' * len(kid))
+            with _HL:
+                aggd = int(_meta(db, 'agg') or 0)
+                for s, t, mn, mx in db.execute('SELECT s, t, mn, mx FROM agg WHERE t >= ? AND t < ? AND s IN (%s)' % marks, (lo, aggd or lo, *kid)): put(s, t, mn, mx)
+                for s, t, v in db.execute('SELECT s, t, v FROM raw WHERE t >= ? AND s IN (%s)' % marks, (max(lo, aggd), *kid)): put(s, t, v, v)
+        out = {}
+        with _HL: names = {k: n for k, n in db.execute('SELECT k, n FROM series')}
+        for s, k in kid.items():
+            days = [[d0, round(mm[(s, i)][1] - mm[(s, i)][0], 3) if (s, i) in mm and mm[(s, i)][1] >= mm[(s, i)][0] else None] for i, d0 in enumerate(starts)]
+            if any(x[1] is not None for x in days): out[k.rsplit('|', 1)[0]] = {'n': names.get(k, k), 'd': days}
+        return 200, J, json.dumps({'days': n, 'd': out})
+    if not sids: return 200, J, json.dumps({'step': 60, 'from': fr, 'to': to, 'd': {}})
+    marks = ','.join('?' * len(sids))
+    span, out = to - fr, {}
+    with _HL:
+        aggd = int(_meta(db, 'agg') or 0)
+        if span <= 36 * 3600 and fr >= now - RAW_DAYS * 86400:
+            step = 60
+            for s, t, v in db.execute('SELECT s, t, v FROM raw WHERE t >= ? AND t <= ? AND s IN (%s) ORDER BY t' % marks, (fr, to, *sids)):
+                out.setdefault(sids[s], []).append([t, round(v, 3)])
+        else:
+            step = 600 * max(1, math.ceil(span / 600 / 1500))   # at most ~1500 points per line
+            got = {}
+            for s, tb, mn, av, mx in db.execute('SELECT s, (t / ?) * ?, MIN(mn), AVG(av), MAX(mx) FROM agg WHERE t >= ? AND t < ? AND t < ? AND s IN (%s) GROUP BY s, t / ?'
+                                                 % marks, (step, step, fr, to, aggd or to, *sids, step)):
+                got[(s, tb)] = [tb, av, mn, mx]
+            for s, tb, mn, av, mx in db.execute('SELECT s, (t / ?) * ?, MIN(v), AVG(v), MAX(v) FROM raw WHERE t >= ? AND t <= ? AND s IN (%s) GROUP BY s, t / ?'
+                                                 % marks, (step, step, max(fr, aggd), to, *sids, step)):
+                c = got.get((s, tb))
+                got[(s, tb)] = [tb, (c[1] + av) / 2, min(c[2], mn), max(c[3], mx)] if c else [tb, av, mn, mx]
+            for (s, tb), c in sorted(got.items(), key=lambda x: x[0][1]):
+                out.setdefault(sids[s], []).append([c[0], round(c[1], 3), round(c[2], 3), round(c[3], 3)])
+    if path == '/api/hist.csv':
+        with _HL: meta = {k: (n, m, u, l) for k, n, m, u, l in db.execute('SELECT k, n, m, u, l FROM series')}
+        lines = ['time,device,value name,value,unit']
+        WHAT = {'w': 'power', 'kwh': 'energy total', 't': 'temperature', 'h': 'humidity', 'on': 'on', 'set': 'setpoint', 'heat': 'heating'}
+        rows = sorted(((p[0], k, p[1]) for k, ps in out.items() for p in ps), key=lambda x: (x[0], x[1]))
+        def cell(x): x = str(x); return '"%s"' % x.replace('"', '""') if any(c in x for c in ',"\n') else x
+        for t, k, v in rows:
+            n, m, u, l = meta.get(k, (k, '', '', ''))
+            what = WHAT.get(m.split(':')[0], m) + (' ' + l if l and l not in ('setpoint', 'heating') else '')
+            lines.append(','.join(cell(x) for x in (time.strftime('%Y-%m-%d %H:%M', time.localtime(t)), n, what, v, u)))
+        return 200, 'text/csv; charset=utf-8', '\n'.join(lines) + '\n'
+    if path == '/api/hist': return 200, J, json.dumps({'step': step, 'from': fr, 'to': to, 'd': out})
+    return 404, J, '{"err":"unknown"}'
+
+
 # ---------- house server (--lan): PIN, remembered devices, one shared setup ----------
 LANF = os.path.join(CACHE, 'lan.json')          # PIN (salted hash) and the devices that entered it
 STOREF = os.path.join(CACHE, 'shared-setup.json')
@@ -1300,6 +1653,22 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/manifest.json': return self.send(200, MANIFEST, 'application/manifest+json')   # browsers fetch these without the PIN cookie
         if path in ('/icon-180.png', '/icon-192.png', '/icon-512.png'): return self.send(200, icon_png(int(path[6:9])), 'image/png')
         if path == '/sw.js': return self.send(200, SW_JS, 'text/javascript; charset=utf-8')
+        if path.startswith('/api/hist'):   # 1.17: the house log
+            qs = urllib.parse.parse_qs(self.path.split('?', 1)[1] if '?' in self.path else '')
+            ok = self.okhost() and self.headers.get('X-PC-Token') == TOKEN
+            if not ok and LAN and not self.local() and 'pin' in qs:   # the Android app on another phone: the house server PIN
+                ip = self.client_address[0]; f = _fails.get(ip, [0, 0])
+                if time.time() < f[1]: return self.send(429, '{"err":"Too many tries. Wait a minute."}')
+                if pin_ok(qs['pin'][0]): _fails.pop(ip, None); ok = True
+                else:
+                    f[0] += 1
+                    if f[0] >= 5: f[:] = [0, time.time() + 60]
+                    _fails[ip] = f
+                    return self.send(403, '{"err":"Wrong PIN."}')
+            if not ok: return self.send(403, '{"err":"forbidden"}')
+            try: code, ctype, body = hist_api(path, qs)
+            except Exception as e: code, ctype, body = 500, 'application/json', json.dumps({'err': exc_text(e)})
+            return self.send(code, body, ctype)
         if not self.okhost():
             if LAN and not self.local() and path in ('/', '/index.html'): return self.pin_page()
             return self.send(403, 'Forbidden', 'text/plain')
@@ -1385,6 +1754,7 @@ class Handler(BaseHTTPRequestHandler):
             AUTH.clear(); AUTH.update({str(k): str(v) for k, v in q.items() if v}); auth_save()
             r = {'ok': True, 'body': ''}
         elif self.path == '/api/tsset': r = ts_set(bool(q.get('on')))
+        elif self.path == '/api/histcfg': hist_cfg_set(q); r = {'ok': True, 'body': ''}
         elif self.path == '/api/store' and LAN:
             with _slock:
                 if q.get('all'): _store.clear()
@@ -1427,6 +1797,7 @@ def main():
     a = ap.parse_args()
     ikea_load()   # IKEA hub pairing (token + certificate fingerprint)
     auth_load()   # device passwords from last time (Shelly login), so the page needs no reload after a restart
+    hist_load()   # 1.17: house log settings and the devices to read
     global LOCAL, LAN
     LOCAL = a.local or ''
     LAN = a.lan
@@ -1441,6 +1812,8 @@ def main():
         return
     load_app()
     print('App: %s · open %s · stop with Ctrl+C or by closing this window' % (APP_DATE, url))
+    threading.Thread(target=hist_loop, daemon=True, name='house-log').start()
+    print('House log: every device once a minute, kept in %s (☰ › House log)%s' % (HISTDB, '' if _H['on'] else ' · switched off'))
     if LAN:
         print('House server is on. On a phone, tablet or other PC at home, open:')
         for u in lan_addresses(a.port): print('   ', u)
