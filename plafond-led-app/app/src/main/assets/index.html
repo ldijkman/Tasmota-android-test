@@ -7962,7 +7962,7 @@ async function ikeaInfo(id){
   }
   if (many){ const px = pxTxt(R.both); if (px) h += `<h4>🤲 Both buttons (hold both)</h4><ul><li>📱 ${px}</li></ul>`; }
   if (err) h += `<p class="adn-err">${esc(err)}</p>`;
-  h += '<p class="hint ibi-k">🏠 = on the hub, works with the phone off · 📱 = via this app, while the app runs</p>';
+  h += '<p class="hint ibi-k">🏠 = on the hub, works with the phone off<br>📱 = via this app, while the app runs</p>';
   box.innerHTML = h;
 }
 const ikeaPxSaveAll = () => { try { localStorage.setItem('tas_ikea_px', JSON.stringify(IKEA_PX)); } catch(e){} ikeaPxSync(); };
