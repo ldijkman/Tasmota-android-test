@@ -8311,8 +8311,11 @@ function ikeaPxSync(){
 const ikeaPxRemote = bid => Object.keys(ikeaDevs || {}).find(x => { const d = ikeaDevs[x]; return d && (d.id === bid || (d._btns || []).some(b => b.id === bid)); });
 async function ikeaPxRun(r){
   if (!r || !r.k || !r.k.length) return;
-  const on = r.a === '1' ? true : r.a === '0' ? false : !r.k.some(keyIsOn);
-  await Promise.all(r.k.map(x => keyPower(x, on)));
+  const sc = r.k.filter(x => String(x).startsWith('scene:')), k = r.k.filter(x => !String(x).startsWith('scene:'));   // 28.67: a press can run scenes
+  sc.forEach(x => { const id = x.slice(6); if (loadScenes().some(s => s.id === id)) runScene(id); });
+  if (!k.length) return;
+  const on = r.a === '1' ? true : r.a === '0' ? false : !k.some(keyIsOn);
+  await Promise.all(k.map(x => keyPower(x, on)));
   renderDevs();
 }
 const ikeaPxHold = {};
@@ -8332,28 +8335,31 @@ window.__ikeaEv = function(b64){
 };
 function ikeaPxHtml(rid, d){
   if (!(window.Tasmota && typeof window.Tasmota.ikeaStream === 'function')) return '';
-  const btns = ikeaBtns(d), R = IKEA_PX[rid] || {}, all = keyList('');
+  const btns = ikeaBtns(d), R = IKEA_PX[rid] || {}, all = keyList(''), scs = loadScenes();   // 28.67: scenes too
   const slots = (btns.length > 1 ? [['both', '🤲 Both buttons (hold both)']] : [])
     .concat(btns.flatMap(bt => IKEA_PAT.map(([p, lab]) => [bt.id + '|' + p, (btns.length > 1 ? ikeaBtnName(bt, btns.length) + ': ' : '') + lab.toLowerCase()])));
   const AN = {t: 'Toggle', 1: 'Turn ON', 0: 'Turn OFF'};
   return `<div style="border-top:1px solid var(--line);margin-top:16px;padding-top:10px" id="ikeaPxBox">
     <h4 style="margin:4px 0">📱 Via this app (test)</h4>
     <p class="hint">Also Tasmota, Shelly and Hue. Only while this app is open on this phone (not in the background, not with the phone off).${btns.length > 1 ? ' In IKEA light mode the hub still dims a little when you hold.' : ''}</p>
-    ${slots.map(([sl, lab]) => { const r = R[sl] || {a: 't', k: []}, n = (r.k || []).length;
+    ${slots.map(([sl, lab]) => { const r = R[sl] || {a: 't', k: []};
       return `<details class="ib-px" data-s="${esc(sl)}" style="border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:6px 0">
-        <summary style="cursor:pointer"><b>${esc(lab)}</b> <span class="hint">${n ? '· ' + AN[r.a || 't'] + ' ' + n : '· nothing'}</span></summary>
+        <summary style="cursor:pointer"><b>${esc(lab)}</b> <span class="hint">${ikeaPxSum(r.a, r.k)}</span></summary>
         <div style="margin:8px 0;display:flex;gap:14px;flex-wrap:wrap">${[['t', 'Toggle'], ['1', 'Turn ON'], ['0', 'Turn OFF']].map(([v, t]) => `<label><input type="radio" name="px-${esc(rid + sl)}" value="${v}"${(r.a || 't') === v ? ' checked' : ''} onchange="ikeaPxSet('${esc(rid)}',this.closest('details'))"> ${t}</label>`).join('')}</div>
         ${all.map(([x, nm]) => `<label class="lt-tog" style="margin:2px 0"><span>${esc(nm)}</span><input type="checkbox" value="${esc(x)}"${(r.k || []).includes(x) ? ' checked' : ''} onchange="ikeaPxSet('${esc(rid)}',this.closest('details'))"></label>`).join('')}
+        ${scs.length ? `<p class="hint" style="margin:10px 0 2px">🎬 <b>Scenes</b> (run as they are; Toggle/ON/OFF is for the switches above)</p>` + scs.map(sc => `<label class="lt-tog" style="margin:2px 0"><span>🎬 ${esc(sc.name || 'Scene')}</span><input type="checkbox" value="scene:${esc(sc.id)}"${(r.k || []).includes('scene:' + sc.id) ? ' checked' : ''} onchange="ikeaPxSet('${esc(rid)}',this.closest('details'))"></label>`).join('') : ''}
       </details>`; }).join('')}
   </div>`;
 }
+function ikeaPxSum(a, k){ k = k || []; const sc = k.filter(x => String(x).startsWith('scene:')).length, n = k.length - sc;   // 28.67
+  return k.length ? '· ' + [n ? ({t: 'Toggle', 1: 'Turn ON', 0: 'Turn OFF'})[a || 't'] + ' ' + n : '', sc ? '🎬 ' + sc + (sc > 1 ? ' scenes' : ' scene') : ''].filter(Boolean).join(' + ') : '· nothing'; }
 function ikeaPxSet(rid, det){
   const sl = det.dataset.s, a = (det.querySelector('input[type=radio]:checked') || {}).value || 't', k = [...det.querySelectorAll('input[type=checkbox]:checked')].map(c => c.value);
   IKEA_PX[rid] = IKEA_PX[rid] || {};
   if (k.length) IKEA_PX[rid][sl] = {a, k}; else delete IKEA_PX[rid][sl];
   if (!Object.keys(IKEA_PX[rid]).length) delete IKEA_PX[rid];
   ikeaPxSaveAll();
-  const sp = det.querySelector('summary .hint'); if (sp) sp.textContent = k.length ? '· ' + ({t: 'Toggle', 1: 'Turn ON', 0: 'Turn OFF'})[a] + ' ' + k.length : '· nothing';
+  const sp = det.querySelector('summary .hint'); if (sp) sp.textContent = ikeaPxSum(a, k);
 }
 // 28.50: switch a remote (BILRESA …) to shortcut-button mode: controlMode on every button
 async function ikeaBtnMode(btn){
