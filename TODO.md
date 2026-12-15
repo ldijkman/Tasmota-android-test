@@ -2,6 +2,14 @@
 
 Ideas we talked about and want to build later. Nothing here is in the app yet.
 
+## 💡 After a power cut: on / off / as before (Hue + IKEA lamps) — idea 15 Dec 2026
+- Smart bulbs come back on at full brightness after a 230 V power cut (Lubèrth saw it on all lamps). Normal, but settable.
+- Edit of a Hue / IKEA lamp: choice "After a power cut: On (full) / Off / As before".
+- Hue (v1 API): PUT `/api/<key>/lights/<id>/config` `{"startup":{"mode":"safety|powerfail|custom"}}` (safety = full warm white, powerfail = last state); read it from `config.startup`. Older bulbs may not have it.
+- IKEA DIRIGERA: PATCH device attribute `startupOnOff`: `startOn` / `startOff` / `startPrevious` (check the real value in ☰ › IKEA › hub data first).
+- Tasmota has this already (`PowerOnState`); maybe show it in Edit too. Shelly: `initial_state` (on / off / restore_last).
+- Test on Lubèrth's real Hue Bridge, KAJPLATS and the Innr RB 279 T-2.
+
 ## Done in 26.7
 - Thermostat 0.1 °C steps, hold − / + to repeat, send after 1.5 s, wheel picker (Heating screen and Edit), border around the Edit thermostat part.
 
