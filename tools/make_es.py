@@ -737,6 +737,7 @@ T = [
     ('<li>28.58: 👆 Swipe: the Thermostat screen keeps the screen width.</li>', '<li>28.58: 👆 Deslizar: la pantalla del termostato mantiene el ancho de la pantalla.</li>'),
     ('<li>PC 1.16: 🪟 Stopping the PC version no longer closes your other Chrome windows.</li>', '<li>PC 1.16: 🪟 Detener la versión PC ya no cierra tus otras ventanas de Chrome.</li>'),
     ('<li>28.59: ⓘ on the IKEA button remote card: a short list of what every button does now.</li>', '<li>28.59: ⓘ en la tarjeta del mando IKEA: una lista corta de lo que hace ahora cada botón.</li>'),
+    ('<li>28.60: ⓘ on the IKEA button remote card moved to the bottom right.</li>', '<li>28.60: ⓘ en la tarjeta del mando IKEA movido abajo a la derecha.</li>'),
 ]
 
 

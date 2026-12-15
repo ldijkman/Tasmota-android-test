@@ -14,6 +14,7 @@ Read this first in every new chat. It is the handover from earlier chats with Cl
 
 ## Handover (10 Dec 2026)
 
+- **App 28.60** (versionCode 417, 15 Dec 2026): `.ib-i` ⓘ on the IKEA remote card is absolute bottom right (30 px, `.dev:has(.ib-i){position:relative}`); `#ibInfo` legend 🏠/📱 on two lines. Lubèrth can delete `pending-28.60`.
 - **App 28.59** (versionCode 416, 15 Dec 2026): `.ib-i` ⓘ button in `ikeaCtrlCard` (after the IKEA label) → `ikeaInfo(id)` = overlay `#ibInfo` (`ikeaInfoClose`): per button the hub scenes (`ikeaBtnMine` + `ikeaActTxt`, 🏠), the `IKEA_PX` rules (📱, names from `keyList`), Both buttons, IKEA-app links; "Change button actions" opens `ikeaBtnOpen`. Lubèrth can delete `pending-28.59`.
 - **News terminal (15 Dec 2026):** `#aiOut.term:not(.rs) > span` max 3 lines (`calc(3 * 1.55em)`, scrolls, padding-right 50px for the bottom ×).
 - **PC 1.16** (14 Dec 2026): `open_window` starts the browser detached (`start_new_session=True`; Windows DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP). Lubèrth's Chrome with his Claude chat died when the PC version stopped: if Chrome wasn't running yet, the `--app` launch became its main process inside our terminal session, so Ctrl+C / closing the terminal killed it. Same profile kept on purpose (the app's localStorage lives there). Not yet tested by Lubèrth.
