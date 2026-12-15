@@ -243,7 +243,7 @@ final class HouseServer {
     }
 
     private static void send(OutputStream out, int code, String ctype, byte[] body, String extra) throws Exception {
-        String status = code == 200 ? "OK" : code == 302 ? "Found" : code == 303 ? "See Other" : code == 403 ? "Forbidden" : code == 404 ? "Not Found" : "Error";
+        String status = code == 200 ? "OK" : code == 302 ? "Found" : code == 303 ? "See Other" : code == 403 ? "Forbidden" : code == 404 ? "Not Found" : code == 429 ? "Too Many Requests" : "Error";
         String h = "HTTP/1.1 " + code + " " + status + "\r\n"
                 + (ctype != null ? "Content-Type: " + ctype + "\r\n" : "")
                 + "Content-Length: " + body.length + "\r\n"
@@ -269,6 +269,27 @@ final class HouseServer {
             if (p.equals("/manifest.json")) { send(out, 200, "application/manifest+json", asset("house/manifest.json"), null); return; }
             if (p.equals("/icon-180.png") || p.equals("/icon-192.png") || p.equals("/icon-512.png")) { send(out, 200, "image/png", icon(Integer.parseInt(p.substring(6, 9))), null); return; }
             if (p.equals("/sw.js")) { send(out, 200, "text/javascript; charset=utf-8", asset("house/sw.js"), null); return; }
+            if (p.startsWith("/api/hist")) {   // 28.65: the house log (Hist.java)
+                boolean ok = okHost(r) && tokenOk(r);
+                Map<String, String> qq = Hist.parse(r.query);
+                if (!ok && !local(r) && qq.containsKey("pin")) {   // the app on another phone: the house server PIN
+                    long[] f = fails.get(r.ip); if (f == null) f = new long[]{0, 0};
+                    if (System.currentTimeMillis() < f[1]) { send(out, 429, "application/json", "{\"err\":\"Too many tries. Wait a minute.\"}"); return; }
+                    if (pinOk(qq.get("pin"))) { fails.remove(r.ip); ok = true; }
+                    else {
+                        f[0]++;
+                        if (f[0] >= 5) { f[0] = 0; f[1] = System.currentTimeMillis() + 60000; }
+                        fails.put(r.ip, f);
+                        send(out, 403, "application/json", "{\"err\":\"Wrong PIN.\"}"); return;
+                    }
+                }
+                if (!ok) { send(out, 403, "application/json", "{\"err\":\"forbidden\"}"); return; }
+                try {
+                    String body = Hist.api(app, p + (r.query.isEmpty() ? "" : "?" + r.query));
+                    send(out, 200, p.equals("/api/hist.csv") ? "text/csv; charset=utf-8" : "application/json; charset=utf-8", body);
+                } catch (Exception e) { send(out, 500, "application/json", "{\"err\":" + JSONObject.quote(String.valueOf(e)) + "}"); }
+                return;
+            }
             if (!okHost(r)) {
                 if (p.equals("/") || p.equals("/index.html")) { pinPage(out, ""); return; }
                 send(out, 403, "text/plain", "Forbidden"); return;
@@ -320,6 +341,7 @@ final class HouseServer {
                 return;
             case "/api/ikeaforget": reply(out, new Object[]{true, ""}); return;   // the pairing stays on the server phone; forget it there
             case "/api/tsset": reply(out, new Object[]{true, ""}); return;   // Tailscale: switch it on the server phone itself
+            case "/api/histcfg": Hist.setCfg(app, r.body); reply(out, new Object[]{true, ""}); return;   // 28.65: the devices the house log reads
             case "/api/store":
                 storeSet(app, q.has("set") ? String.valueOf(q.optJSONObject("set")) : "{}", q.optBoolean("all"));
                 reply(out, new Object[]{true, ""}); return;
@@ -398,7 +420,7 @@ final class HouseServer {
             date = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new java.util.Date(pi.lastUpdateTime));
         } catch (Exception ignored) { }
         JSONObject pc = new JSONObject();
-        pc.put("token", token); pc.put("version", "Phone " + ver); pc.put("date", date); pc.put("lan", true); pc.put("ikea", true);   // 28.43: IKEA through this phone (the token stays here)
+        pc.put("token", token); pc.put("version", "Phone " + ver); pc.put("date", date); pc.put("lan", true); pc.put("ikea", true); pc.put("hist", true);   // 28.43: IKEA through this phone (the token stays here)
         String mk = android.os.Build.MANUFACTURER == null ? "" : android.os.Build.MANUFACTURER, md = android.os.Build.MODEL == null ? "" : android.os.Build.MODEL;
         if (!md.toLowerCase(Locale.ROOT).startsWith(mk.toLowerCase(Locale.ROOT)) && !mk.isEmpty()) md = Character.toUpperCase(mk.charAt(0)) + mk.substring(1) + " " + md;
         pc.put("server", md.trim() + " · Android " + android.os.Build.VERSION.RELEASE);   // shown at the bottom of the page on the other devices

@@ -749,6 +749,33 @@ public class MainActivity extends Activity {
             }
         }
 
+        /** 28.65: Tasmota.hist(path, id): the house log kept by this phone's house server (Hist.java), the same answers as /api/hist… */
+        @JavascriptInterface
+        public void hist(final String path, final String id) {
+            new Thread(() -> {
+                try { callback(id, true, Hist.api(MainActivity.this, path)); } catch (Exception e) { callback(id, false, String.valueOf(e.getMessage())); }
+            }).start();
+        }
+        /** Tasmota.histCfg(json): the devices the house log reads (the app sends it when its list changes) */
+        @JavascriptInterface
+        public void histCfg(String json) { if (json != null && json.length() < 200_000) Hist.setCfg(MainActivity.this, json); }
+        /** Tasmota.shareText(text, name, mime): a text file (the house log as CSV) to the Android share screen */
+        @JavascriptInterface
+        public void shareText(final String text, final String name, final String mime) {
+            try {
+                java.io.File f = ApkProvider.shareFile(MainActivity.this, name);
+                try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) { o.write(text.getBytes(StandardCharsets.UTF_8)); }
+                final android.content.Intent send = new android.content.Intent(android.content.Intent.ACTION_SEND)
+                        .setType(mime == null || mime.isEmpty() ? "text/plain" : mime)
+                        .putExtra(android.content.Intent.EXTRA_STREAM, ApkProvider.shareUri(f.getName()))
+                        .putExtra(android.content.Intent.EXTRA_SUBJECT, f.getName())
+                        .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                runOnUiThread(() -> startActivity(android.content.Intent.createChooser(send, "Share")));
+            } catch (Exception e) {
+                web.post(() -> web.evaluateJavascript("showToast('Could not share: " + String.valueOf(e.getMessage()).replace("'", "") + "')", null));
+            }
+        }
+
         /** Tasmota.saveSetup(json, naam): "Opslaan als" (Downloads, Drive, OneDrive…) */
         @JavascriptInterface
         public void saveSetup(final String json, final String name) {

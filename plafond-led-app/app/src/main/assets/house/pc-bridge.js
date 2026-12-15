@@ -113,6 +113,14 @@
     openTailscale() { window.open('https://login.tailscale.com/admin/machines', '_blank', 'noopener'); },
     isHomeApp() { return false; }
   };
+  // PC 1.17 / app 28.65: the house log this server keeps (☰ › House log), and the list of devices it reads (sent by the app)
+  if (PC.hist) Object.assign(window.Tasmota, {
+    hist(path, id) {
+      if (!/^\/api\/hist/.test(String(path))) return reply(id, false, 'bad path');
+      fetch(String(path), { headers: { 'X-PC-Token': T } }).then(r => r.text().then(t => reply(id, r.ok, t))).catch(e => reply(id, false, 'house server not reachable: ' + e));
+    },
+    histCfg(json) { fetch('/api/histcfg', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: String(json) }).catch(() => {}); }
+  });
   // ☰ › Network scan: only where the server can do it (the PC version, since 1.12; not the phone's house server yet)
   if (PC.netscan) window.Tasmota.netScan = (range, id) => api('/api/netscan', { range }, id);
   // IKEA DIRIGERA hub (PC 1.13): https :8443, the hub's certificate pinned at pairing, the token stays in the Python program
