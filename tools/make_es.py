@@ -736,6 +736,7 @@ T = [
     ('<li>PC 1.15: 🔘 IKEA buttons via this app on the PC too: a BILRESA switches Tasmota, Shelly and Hue while the PC version runs; Listen to the hub on the PC.</li>', '<li>PC 1.15: 🔘 botones IKEA a través de esta app también en el PC: un BILRESA controla Tasmota, Shelly y Hue mientras la versión PC está en marcha; escuchar el hub en el PC.</li>'),
     ('<li>28.58: 👆 Swipe: the Thermostat screen keeps the screen width.</li>', '<li>28.58: 👆 Deslizar: la pantalla del termostato mantiene el ancho de la pantalla.</li>'),
     ('<li>PC 1.16: 🪟 Stopping the PC version no longer closes your other Chrome windows.</li>', '<li>PC 1.16: 🪟 Detener la versión PC ya no cierra tus otras ventanas de Chrome.</li>'),
+    ('<li>28.59: ⓘ on the IKEA button remote card: a short list of what every button does now.</li>', '<li>28.59: ⓘ en la tarjeta del mando IKEA: una lista corta de lo que hace ahora cada botón.</li>'),
 ]
 
 

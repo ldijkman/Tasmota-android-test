@@ -186,6 +186,7 @@ Features:
 - App 28.56 (14 Dec 2026): IKEA remote cards always show "Button actions" (with the number of app actions); lamps linked in the IKEA app on their own line.
 - App 28.57 (14 Dec 2026): "Button actions" on IKEA remote cards stays visible when details are off.
 - App 28.58 (14 Dec 2026): swiping from Thermostat to the main list no longer makes the Thermostat screen wider than the phone screen.
+- App 28.59 (15 Dec 2026): ⓘ on IKEA remote cards opens a short list of what every button does now (hub actions 🏠 and "via this app" actions 📱, both buttons, IKEA-app links).
 - PC 1.16 (14 Dec 2026): the app window (Chrome/Edge --app) is started detached (own session / process group), so stopping the PC version (Ctrl+C, closing the terminal) no longer closes the user's other Chrome windows.
 - PC 1.15 (14 Dec 2026): the PC version keeps a websocket to the IKEA DIRIGERA hub (pinned certificate, token stays in Python) and passes button presses to its own app page, so "Button actions via this app" (BILRESA → Tasmota, Shelly, Hue, both buttons) and Listen to the hub work on the PC. Only the PC's own window runs the actions (not phones through the house server). Tested on Linux with a real hub (both buttons toggled Tasmotas).
 - Tested 14 Dec 2026 on Lubèrth's real hub: an IKEA BILRESA button toggles his Tasmota ceiling lamp ("Via this app", 28.55). An old Innr RB 279 T-2 Zigbee bulb (not Philips) joined his Philips Hue Bridge from the app (☰ › Philips Hue › Search new lamps, after a 6× power reset).

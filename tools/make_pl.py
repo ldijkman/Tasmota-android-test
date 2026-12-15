@@ -733,6 +733,7 @@ T = [
     ('<li>PC 1.15: 🔘 IKEA buttons via this app on the PC too: a BILRESA switches Tasmota, Shelly and Hue while the PC version runs; Listen to the hub on the PC.</li>', '<li>PC 1.15: 🔘 przyciski IKEA przez tę aplikację także na PC: BILRESA przełącza Tasmota, Shelly i Hue, gdy działa wersja PC; nasłuchiwanie huba na PC.</li>'),
     ('<li>28.58: 👆 Swipe: the Thermostat screen keeps the screen width.</li>', '<li>28.58: 👆 Przesuwanie: ekran termostatu zachowuje szerokość ekranu.</li>'),
     ('<li>PC 1.16: 🪟 Stopping the PC version no longer closes your other Chrome windows.</li>', '<li>PC 1.16: 🪟 Zatrzymanie wersji PC nie zamyka już innych okien Chrome.</li>'),
+    ('<li>28.59: ⓘ on the IKEA button remote card: a short list of what every button does now.</li>', '<li>28.59: ⓘ na karcie pilota IKEA: krótka lista tego, co teraz robi każdy przycisk.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
