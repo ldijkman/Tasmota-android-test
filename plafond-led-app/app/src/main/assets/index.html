@@ -385,6 +385,15 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   .hv-leg button[data-kind=bar]::before{height:10px}.hv-leg button[aria-pressed=false]{opacity:.5;text-decoration:line-through}
   .hv-src{font-size:.85rem;color:var(--muted);margin:2px 0 6px}
   .hv-nav{display:flex;align-items:center;gap:8px;margin:0 0 8px}.hv-nav span{flex:1;text-align:center;font-size:.82rem;color:var(--muted)}
+  .hl-leg{margin-top:10px}.hl-g{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.hl-gn{flex-basis:100%;font-size:.82rem;color:var(--muted);font-weight:600}
+  .hl-c{font:inherit;font-size:.82rem;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:none;color:inherit;display:inline-flex;align-items:center;gap:6px}
+  .hl-c::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}.hl-c b{font-weight:600;opacity:.85}.hl-c[aria-pressed=false]{opacity:.45}.hl-c[aria-pressed=false]::before{background:none;border:1.5px solid var(--c)}
+  .hl-kt{margin-top:14px;font-weight:700}.hl-kwh table{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:6px}.hl-kwh th{color:var(--muted);font-weight:500;text-align:right;padding:4px}
+  .hl-kwh td{padding:5px 4px;text-align:right;border-top:1px solid var(--line);vertical-align:top}.hl-kwh td:first-child,.hl-kwh th:first-child{text-align:left}.hl-kwh small{display:block;color:var(--muted);font-size:.72rem}
+  .hl-set{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;font-size:.88rem}.hl-sw{display:flex;gap:8px;align-items:center}.hl-sw input{width:20px;height:20px}
+  .hl-del{font:inherit;font-size:.82rem;border:1px solid var(--line);background:none;color:var(--muted);border-radius:10px;padding:6px 10px}
+  .hl-form{display:grid;gap:8px;margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:12px}.hl-form label{display:grid;gap:4px;font-size:.85rem;color:var(--muted)}
+  .hl-form input{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}.hl-err{font-size:.82rem;color:#e0a040;margin:0 0 6px}
   .hv-nav button{min-width:44px;height:40px;border-radius:10px;border:1px solid var(--line);background:none;color:inherit;font:inherit}.hv-nav button:disabled{opacity:.35}
   .thv-tl{text-align:center;margin-top:12px;font-size:.92rem;color:var(--muted)}
   .td-thi{vertical-align:-2px;color:#ff6a1f;flex:none}
@@ -1315,6 +1324,9 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   <button role="menuitem" onclick="openSheet('ikea')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     IKEA DIRIGERA <span style="opacity:.6;font-weight:400;font-size:.8em">test</span></button>
+  <button role="menuitem" id="mHl" onclick="openHl()">
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 15l4-5 3 3 5-7"/></svg>
+    House log <span style="opacity:.6;font-weight:400;font-size:.8em">temperature &amp; power</span></button>
   <button role="menuitem" id="mNet" onclick="openSheet('net')" hidden>
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5M8 11h6M11 8v6"/></g></svg>
     Network scan <span style="opacity:.6;font-weight:400;font-size:.8em">all devices</span></button>
@@ -1468,6 +1480,14 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
     <div class="sv-t"><div class="tv-title">📈 History</div><div class="sv-sub" id="histSub"></div></div>
   </div>
   <div class="tv-body" id="histBody"></div>
+</div>
+<div class="schedview" id="hlView" role="dialog" aria-modal="true" aria-label="House log" hidden>
+  <div class="sv-head">
+    <button class="sv-back" aria-label="Back" onclick="closeHl()">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="sv-t"><div class="tv-title">📈 House log</div><div class="sv-sub">Temperature &amp; power, every minute</div></div>
+  </div>
+  <div class="tv-body" id="hlBody"></div>
 </div>
 
 <div class="schedview" id="tileView" role="dialog" aria-modal="true" aria-label="Tiles" hidden>
@@ -5038,6 +5058,258 @@ function openHist(ip){
 function closeHist(){
   const v = document.getElementById('histView'); if (v.hidden) return; v.hidden = true;
   if (document.getElementById('thermoView').hidden && document.getElementById('schedView').hidden && document.getElementById('editView').hidden) document.body.classList.remove('noscroll');
+}
+// ---- 28.65: 📈 House log: temperatures, power and on/off, kept by the house server (no Google Sheet needed) ----
+// The house server (PC version 1.17+, or the house server on an Android phone) reads every saved device once a minute
+// and keeps the values (SQLite: minutes for 7 days, then 10-minute min/average/max). This page only shows them.
+// Where they come from: the page of a house server (window.__PC: Tasmota.hist), this phone's own house server
+// (Tasmota.hist in the app), or the house server on another phone or PC (address + PIN, kept on this phone in hl_src).
+const HL = {hours: 24, end: null, ser: [], on: null, d: {}, step: 60, info: null, src: null, col: {}, seq: 0};
+const HL_PAL = ['#5b9bff', '#ffd54f', '#6cc36c', '#f06292', '#4dd0e1', '#ff8a65', '#b39ddb', '#aed581', '#e0e0e0', '#90caf9', '#ffb74d', '#26a69a', '#dce775', '#a1887f', '#ef5350', '#80cbc4'];
+const HL_RANGES = [[6, '6 h'], [24, '24 h'], [168, '7 days'], [720, '30 days'], [8760, '1 year']];
+const hlKind = m => { const b = String(m).split(':')[0]; return b === 'w' ? 'w' : b === 't' || b === 'set' ? 't' : b === 'h' ? 'h' : b === 'on' || b === 'heat' ? 'bar' : b === 'kwh' ? 'kwh' : 'x'; };
+const hlIcon = m => String(m).startsWith('heat') ? '🔥' : String(m).startsWith('set') ? '🎯' : ({w: '⚡', t: '🌡️', h: '💧', bar: '💡'})[hlKind(m)] || '';
+const hlW = w => w < 10 ? (Math.round(w * 10) / 10) + ' W' : fmtW(w);
+function hlLabel(s){ const b = String(s.m).split(':')[0];
+  if (b === 'set') return 'setpoint'; if (b === 'heat') return 'heating'; if (b === 'w') return 'power'; if (b === 'on') return s.l || 'switch';
+  return s.l || (b === 't' ? 'temperature' : b === 'h' ? 'humidity' : s.m); }
+function hlFmt(s, v){ if (v == null || isNaN(v)) return '–'; const k = hlKind(s.m);
+  if (k === 'bar') return v >= .5 ? 'on' : 'off'; if (k === 'w') return hlW(v); if (k === 'kwh') return fmtKwh(v);
+  return (Math.round(v * 10) / 10) + ' ' + (s.u || ''); }
+function hlSrcSaved(){ try { const c = JSON.parse(localStorage.getItem('hl_src') || 'null'); return c && c.a ? c : null; } catch(e){ return null; } }
+function hlCall(fn, args, raw, timeout = 30000){
+  return new Promise((resolve, reject) => {
+    const id = 'c' + (++_cbN); _cbs[id] = {resolve, reject, raw: !!raw};
+    try { window.Tasmota[fn](...args, id); } catch(e){ delete _cbs[id]; return reject(e); }
+    setTimeout(() => { if (_cbs[id]){ delete _cbs[id]; reject(new Error('timeout')); } }, timeout);
+  });
+}
+function hlApi(path, raw){
+  const s = HL.src || {};
+  if (s.m === 'bridge' || s.m === 'local') return hlCall('hist', [path], raw);
+  if (s.m === 'remote') return hlCall('get', [`http://${s.a}${path}${path.includes('?') ? '&' : '?'}pin=${encodeURIComponent(s.p || '')}`], raw);
+  return Promise.reject(new Error('no house server'));
+}
+async function hlPickSrc(){
+  const T = window.Tasmota || {};
+  if (window.__PC) return T.hist ? {m: 'bridge'} : {m: 'old'};
+  if (T.hist){ HL.src = {m: 'local'}; try { const i = await hlApi('/api/hist/info'); if (i && (i.running || i.rows)) return {m: 'local'}; } catch(e){} }
+  const c = hlSrcSaved(); if (c) return {m: 'remote', a: c.a, p: c.p};
+  return {m: 'none'};
+}
+// the devices the house server reads: sent by the app whenever the list changes (one entry per address)
+let hlCfgLast = '';
+function hlCfgPush(){
+  const T = window.Tasmota; if (!T || !T.histCfg) return;
+  const by = {};
+  try { loadDevs().forEach(d => { if (isLost(d.ip)) return; const h = hostOf(d.ip), nm = d.friendly || d.name || h;
+    const e = by[h] = by[h] || {k: String(d.mac || '').toLowerCase().replace(/[^0-9a-f]/g, '') || h, h, t: d.kind === 'shelly' ? 's' : 't', g: d.gen || 1, n: nm, rl: [], th: 0};
+    e.rl.push([String(relayOf(d.ip)), nm]); if (d.thermo) e.th = d.thermo; }); } catch(e){ return; }
+  Object.values(by).forEach(e => { if (e.rl.length < 2) e.rl = []; });
+  let ik = ''; try { ik = (JSON.parse(localStorage.getItem('tas_ikea') || '{}') || {}).ip || ''; } catch(e){}
+  const j = JSON.stringify({v: 1, devs: Object.values(by), ikea: ik});
+  if (j === hlCfgLast) return; hlCfgLast = j;
+  try { T.histCfg(j); } catch(e){}
+}
+setTimeout(hlCfgPush, 4000); setInterval(hlCfgPush, 60000);
+async function openHl(){
+  try { toggleMenu(false); } catch(e){}
+  const v = document.getElementById('hlView'); v.hidden = false; v.scrollTop = 0; document.body.classList.add('noscroll');
+  try { const h = +localStorage.getItem('hl_hours'); if (HL_RANGES.some(r => r[0] === h)) HL.hours = h; } catch(e){}
+  try { HL.on = JSON.parse(localStorage.getItem('hl_on') || 'null'); } catch(e){ HL.on = null; }
+  HL.end = null; HL.d = {}; HL.fr = HL.to = 0;
+  document.getElementById('hlBody').innerHTML = '<p class="hint">Reading the house log…</p>';
+  hlCfgPush();
+  HL.src = await hlPickSrc();
+  hlRender();
+}
+function closeHl(){
+  const v = document.getElementById('hlView'); if (v.hidden) return; v.hidden = true; clearTimeout(HL.tmr);
+  if (document.getElementById('thermoView').hidden && document.getElementById('schedView').hidden && document.getElementById('editView').hidden) document.body.classList.remove('noscroll');
+}
+function hlSrcTxt(){
+  const i = HL.info || {}, s = HL.src || {}, d = t => new Date(t * 1000).toLocaleDateString([], {day: 'numeric', month: 'short'});
+  const where = s.m === 'remote' ? esc(s.a) : esc(i.server || 'house server');
+  const mb = i.bytes ? (i.bytes / 1048576).toFixed(i.bytes < 10485760 ? 1 : 0) + ' MB' : '';
+  return `🏠 ${where} · ${i.on === false ? '<b style="color:var(--err)">logging is off</b>' : 'every minute'}${i.since ? ' · since ' + d(i.since) : ''} · ${i.series || 0} lines${mb ? ' · ' + mb : ''}`;
+}
+function hlFormHtml(){ const c = hlSrcSaved() || {};
+  return `<div class="hl-form"><b>The house server is another phone or PC:</b>
+    <label>Address <input id="hlAddr" placeholder="192.168.1.23:8800" value="${esc(c.a || '')}" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+    <label>PIN of the house server <input id="hlPin" type="password" inputmode="numeric" maxlength="8" value="${esc(c.p || '')}"></label>
+    <button class="hv-btn" id="hlConn">Connect</button><p class="hint" id="hlConnMsg"></p></div>`; }
+function hlFormWire(){ const b = document.getElementById('hlConn'); if (!b) return;
+  b.onclick = async () => {
+    let a = document.getElementById('hlAddr').value.trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, ''); const p = document.getElementById('hlPin').value.trim(), msg = document.getElementById('hlConnMsg');
+    if (!/^[\w.-]+(:\d+)?$/.test(a)){ msg.textContent = 'Fill in the address of the house server, like 192.168.1.23'; return; }
+    if (!/:\d+$/.test(a)) a += ':8800';
+    msg.textContent = 'Connecting…'; const old = HL.src; HL.src = {m: 'remote', a, p};
+    try { const i = await hlApi('/api/hist/info'); if (!i || !('running' in i)) throw new Error('This is not a house server.');
+      try { localStorage.setItem('hl_src', JSON.stringify({a, p})); } catch(e){}
+      hlRender(); }
+    catch(e){ HL.src = old; msg.textContent = '⚠ ' + (/403|PIN/i.test(e.message) ? 'Wrong PIN, or the house server is older (it needs app 28.65 or PC version 1.17).' : /429|wait/i.test(e.message) ? 'Too many tries. Wait a minute.' : e.message); } };
+}
+async function hlRender(){
+  const body = document.getElementById('hlBody'), s = HL.src || {}, T = window.Tasmota || {};
+  if (!body) return;
+  if (s.m === 'old'){ body.innerHTML = `<p>The house log needs <b>PC version 1.17</b> or newer (or app 28.65 on the phone that runs the house server).</p>
+    <button class="hv-btn" onclick="hvOpenUrl('https://github.com/ldijkman/Tasmota-android-test/releases/tag/pc')">Download the newest PC version</button>`; return; }
+  if (s.m === 'none'){
+    body.innerHTML = `<p>The house log keeps the temperatures, power and on/off of all your devices, every minute. No Google Sheet needed.</p>
+      <p class="hint">A <b>house server</b> keeps it while it runs: the PC version (1.17 or newer), or the house server on an Android phone. An old phone on a charger is perfect.</p>
+      ${T.houseInfo ? `<button class="hv-btn" onclick="closeHl();openSheet('house')">🏠 Turn on the house server on this phone</button>${hlFormHtml()}` : ''}`;
+    hlFormWire(); return; }
+  let info, ser;
+  try { [info, ser] = await Promise.all([hlApi('/api/hist/info'), hlApi('/api/hist/series')]); }
+  catch(e){ body.innerHTML = `<p class="hint" style="color:var(--err)">⚠ Could not read the house log: ${esc(e.message)}</p>` + (s.m === 'remote' ? hlFormHtml() : ''); hlFormWire(); return; }
+  HL.info = info || {}; HL.ser = Array.isArray(ser) ? ser : [];
+  HL.ser.forEach((x, i) => { HL.col[x.k] = HL_PAL[i % HL_PAL.length]; });
+  if (!HL.on){ HL.on = {}; HL.ser.forEach(x => { const k = hlKind(x.m); if (k === 't' || k === 'w' || x.m === 'heat') HL.on[x.k] = 1; }); }
+  const i = HL.info, er = Object.keys(i.err || {});
+  body.innerHTML = `<p class="hv-src" id="hlSrc">${hlSrcTxt()}</p>
+    ${er.length ? `<p class="hl-err">⚠ Not reachable at the last reading: ${er.map(esc).join(', ')}</p>` : ''}
+    ${!i.devs && !i.ikea ? `<p class="hl-err">The house server has no devices to read yet: open the app once on a phone that uses this house server.</p>` : ''}
+    <div class="hv-rng">${HL_RANGES.map(([h, l]) => `<button data-h="${h}"${h === HL.hours ? ' class="on"' : ''}>${l}</button>`).join('')}</div>
+    <div class="hv-nav"><button id="hlPrev" aria-label="Earlier">◀</button><span id="hlWin"></span><button id="hlNext" aria-label="Later">▶</button><button id="hlNow">Now</button></div>
+    <div class="hv-box" id="hlBoxT"><svg id="hlSvgT" role="img" aria-label="Temperatures and on/off"></svg><div class="hv-tip" id="hlTipT" hidden></div></div>
+    <div class="hv-box" id="hlBoxW" style="margin-top:8px"><svg id="hlSvgW" role="img" aria-label="Power in watts"></svg><div class="hv-tip" id="hlTipW" hidden></div></div>
+    <div id="hlLeg" class="hl-leg"></div>
+    <div id="hlKwh" class="hl-kwh"></div>
+    <button class="hv-btn sec" id="hlCsv">⬇ Download this period (CSV)</button>
+    <button class="hv-btn sec" id="hlRe">⟳ Reload</button>
+    <div class="hl-set"><label class="hl-sw"><input type="checkbox" id="hlOnOff"${i.on !== false ? ' checked' : ''}> Logging on ${s.m === 'remote' ? 'that' : 'this'} house server</label>
+      <button class="hl-del" id="hlDel">🗑 Delete the house log</button>${s.m === 'remote' ? `<button class="hl-del" id="hlForget">Forget ${esc(s.a)}</button>` : ''}</div>
+    <p class="hint" style="margin-top:10px">The house server reads every device once a minute while it runs: watts, kWh, temperatures, humidity, on/off and the thermostat. Minutes are kept 7 days, after that 10-minute averages. Tap a name to show or hide its line.</p>`;
+  body.querySelectorAll('.hv-rng button').forEach(b => b.onclick = () => { HL.hours = +b.dataset.h; HL.end = null; try { localStorage.setItem('hl_hours', HL.hours); } catch(e){}
+    body.querySelectorAll('.hv-rng button').forEach(x => x.classList.toggle('on', x === b)); hlLoad(); });
+  document.getElementById('hlPrev').onclick = () => hlShift(-1); document.getElementById('hlNext').onclick = () => hlShift(1);
+  document.getElementById('hlNow').onclick = () => { HL.end = null; hlLoad(); };
+  document.getElementById('hlRe').onclick = () => hlRender();
+  document.getElementById('hlCsv').onclick = hlCsv;
+  document.getElementById('hlOnOff').onchange = e => hlSet('on=' + (e.target.checked ? 1 : 0));
+  document.getElementById('hlDel').onclick = () => askConfirm('Delete the whole house log on the house server? The values of all devices are gone; logging goes on.', () => hlSet('clear=1'), 'Yes, delete');
+  const fg = document.getElementById('hlForget'); if (fg) fg.onclick = () => { try { localStorage.removeItem('hl_src'); } catch(e){} HL.src = {m: 'none'}; openHl(); };
+  hlGestures('T'); hlGestures('W');
+  hlLegend(); hlLoad(); hlKwh();
+}
+async function hlSet(q){ try { await hlApi('/api/hist/set?' + q); } catch(e){ showToast('⚠ ' + esc(e.message)); } hlRender(); }
+function hlLegend(){
+  const box = document.getElementById('hlLeg'); if (!box) return;
+  const G = {}; HL.ser.filter(x => hlKind(x.m) !== 'kwh').forEach(x => (G[x.n] = G[x.n] || []).push(x));
+  box.innerHTML = Object.keys(G).map(n => `<div class="hl-g"><span class="hl-gn">${esc(n)}</span>${G[n].map(x =>
+    `<button class="hl-c" data-k="${esc(x.k)}" aria-pressed="${!!HL.on[x.k]}" style="--c:${HL.col[x.k]}">${hlIcon(x.m)} ${esc(hlLabel(x))} <b>${esc(hlFmt(x, x.v))}</b></button>`).join('')}</div>`).join('')
+    || '<p class="hint">No values yet: the first ones come within a minute.</p>';
+  box.querySelectorAll('.hl-c').forEach(b => b.onclick = () => { const k = b.dataset.k; if (HL.on[k]) delete HL.on[k]; else HL.on[k] = 1; b.setAttribute('aria-pressed', !!HL.on[k]);
+    try { localStorage.setItem('hl_on', JSON.stringify(HL.on)); } catch(e){} hlLoad(); });
+}
+function hlWin(){ const span = HL.hours * 3600, to = HL.end || Math.floor(Date.now() / 1000); return [to - span, to]; }
+function hlShift(dir){ const span = HL.hours * 3600, now = Math.floor(Date.now() / 1000), to = (HL.end || now) + dir * Math.round(span / 2);
+  HL.end = to >= now - 30 ? null : to; hlLoad(); }
+async function hlLoad(){
+  const keys = Object.keys(HL.on || {}).filter(k => HL.ser.some(x => x.k === k)), [fr, to] = hlWin(), seq = ++HL.seq;
+  HL.fr = fr; HL.to = to; HL.loading = true; hlDraw();
+  if (keys.length) try { const r = await hlApi(`/api/hist?from=${fr}&to=${to}&k=${encodeURIComponent(keys.join(','))}`);
+      if (seq !== HL.seq) return; HL.d = (r && r.d) || {}; HL.step = (r && r.step) || 60; HL.err = ''; }
+    catch(e){ if (seq !== HL.seq) return; HL.d = {}; HL.err = e.message; }
+  else HL.d = {};
+  HL.loading = false; hlDraw();
+  clearTimeout(HL.tmr);
+  if (!HL.end) HL.tmr = setTimeout(async () => { if (document.getElementById('hlView').hidden) return;
+    try { const [i, s] = await Promise.all([hlApi('/api/hist/info'), hlApi('/api/hist/series')]); if (i) HL.info = i; if (Array.isArray(s) && s.length >= HL.ser.length){ HL.ser = s; HL.ser.forEach((x, n) => { HL.col[x.k] = HL_PAL[n % HL_PAL.length]; }); }
+      const el = document.getElementById('hlSrc'); if (el) el.innerHTML = hlSrcTxt(); hlLegend(); } catch(e){}
+    if (!HL.end) hlLoad(); }, 60000);
+}
+function hlNice(lo, hi, n){ if (!(hi > lo)){ hi = lo + 1; lo -= 1; } const raw = (hi - lo) / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  const st = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; return [Math.floor(lo / st) * st, Math.ceil(hi / st) * st, st]; }
+function hlDraw(){
+  const t0 = HL.fr, t1 = HL.to, span = t1 - t0;
+  const fT = t => new Date(t * 1000).toLocaleString([], span > 3 * 86400 ? {weekday: 'short', day: 'numeric', month: 'short'} : {weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false});
+  const win = document.getElementById('hlWin'); if (win) win.textContent = `${fT(t0)} – ${HL.end ? fT(t1) : 'now'}`;
+  const nx = document.getElementById('hlNext'), nw = document.getElementById('hlNow'); if (nx) nx.disabled = nw.disabled = !HL.end;
+  const sel = HL.ser.filter(x => HL.on[x.k] && (HL.d[x.k] || []).length);
+  const tl = sel.filter(x => ['t', 'h'].includes(hlKind(x.m))), bars = sel.filter(x => hlKind(x.m) === 'bar'), wl = sel.filter(x => hlKind(x.m) === 'w');
+  const bT = document.getElementById('hlBoxT'), bW = document.getElementById('hlBoxW'); if (!bT) return;
+  const none = !sel.length;
+  bT.hidden = !(none || tl.length || bars.length); bW.hidden = none || !wl.length;
+  if (!bT.hidden) hlChart('T', tl, bars, none ? (HL.loading ? '⏳ Loading…' : HL.err ? '⚠ ' + HL.err.slice(0, 60) : 'No values in this period: tap a name below') : '');
+  if (!bW.hidden) hlChart('W', wl, [], '');
+}
+// one chart: temperatures/humidity with on/off bars under it ('T'), or watts ('W')
+function hlChart(id, lines, bars, msg){
+  const svg = document.getElementById('hlSvg' + id), tip = document.getElementById('hlTip' + id); if (!svg) return;
+  const NS = 'http://www.w3.org/2000/svg', el = (n, a, txt) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; };
+  const cs = getComputedStyle(document.documentElement), mut = cs.getPropertyValue('--muted').trim() || '#888', grid = cs.getPropertyValue('--line').trim() || '#333';
+  svg.innerHTML = ''; if (tip) tip.hidden = true;
+  const t0 = HL.fr, t1 = HL.to, span = (t1 - t0) || 1, isW = id === 'W';
+  const W = svg.clientWidth || 360, BH = bars.length * 9, PH = lines.length ? (isW ? 150 : 190) : 0, T = 12, H = T + PH + (BH ? BH + 6 : 0) + 22, L = 40, R = 10;
+  svg.style.height = H + 'px'; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const X = t => L + (t - t0) / span * (W - L - R);
+  svg._geo = {L, R, W, t0, t1, keys: lines.concat(bars).map(x => x.k)};
+  if (msg){ svg.style.height = '120px'; svg.setAttribute('viewBox', `0 0 ${W} 120`); el('text', {x: W / 2, y: 64, 'text-anchor': 'middle', fill: mut, 'font-size': 14}, msg); return; }
+  const inWin = p => p[0] >= t0 - HL.step && p[0] <= t1;
+  if (lines.length){
+    const v = lines.flatMap(x => HL.d[x.k].filter(inWin).map(p => p[1])).filter(v => v != null && !isNaN(v));
+    let lo = v.length ? Math.min(...v) : 0, hi = v.length ? Math.max(...v) : 1; if (isW) lo = Math.min(0, lo);
+    const [a, b, st] = hlNice(lo, hi, 4), Y = val => T + PH - (val - a) / (b - a || 1) * PH;
+    for (let y0 = a; y0 <= b + st / 2; y0 += st){ const y = Y(y0);
+      el('line', {x1: L, x2: W - R, y1: y, y2: y, stroke: grid, 'stroke-width': 1});
+      el('text', {x: L - 5, y: y + 4, 'text-anchor': 'end', fill: mut, 'font-size': 11}, isW && y0 >= 1000 ? (y0 / 1000).toFixed(1) + 'k' : +y0.toFixed(2)); }
+    el('text', {x: 4, y: T - 1, fill: mut, 'font-size': 10}, isW ? 'W' : [...new Set(lines.map(x => x.u))].join(' '));
+    const gap = Math.max(3 * HL.step, 300);
+    lines.forEach(x => { let d = '', prev = null;
+      HL.d[x.k].filter(inWin).forEach(p => { if (p[1] == null) return; const c = `${X(Math.max(p[0], t0)).toFixed(1)},${Y(p[1]).toFixed(1)}`; d += (prev == null || p[0] - prev > gap ? 'M' : 'L') + c; prev = p[0]; });
+      if (d) el('path', {d, fill: 'none', stroke: HL.col[x.k], 'stroke-width': x.m === 'set' ? 1.5 : 2, 'stroke-dasharray': x.m === 'set' ? '5 4' : 'none', 'stroke-linejoin': 'round'}); });
+  }
+  // time axis
+  const STEPS = [600, 1800, 3600, 7200, 10800, 21600, 43200, 86400, 172800, 604800, 2592000], ts = STEPS.find(s => span / s <= 6) || 2592000, off = new Date().getTimezoneOffset() * 60;
+  for (let t = Math.ceil((t0 - off) / ts) * ts + off; t <= t1; t += ts){ const x = X(t);
+    el('line', {x1: x, x2: x, y1: T, y2: H - 20, stroke: grid, 'stroke-width': 1, 'stroke-dasharray': '2 4'});
+    const dt = new Date(t * 1000), lab = ts >= 86400 ? dt.toLocaleDateString([], ts >= 604800 ? {day: 'numeric', month: 'short'} : {weekday: 'short', day: 'numeric'}) : dt.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hour12: false});
+    el('text', {x, y: H - 6, 'text-anchor': 'middle', fill: mut, 'font-size': 11}, lab); }
+  // on/off and heating: a bar per line under the chart
+  const gap = Math.max(3 * HL.step, 300);
+  bars.forEach((x, n) => { const y = T + PH + (PH ? 8 : 0) + n * 9; let s0 = null;
+    el('text', {x: L - 5, y: y + 7, 'text-anchor': 'end', fill: HL.col[x.k], 'font-size': 10}, hlIcon(x.m));
+    el('rect', {x: L, y: y + 2, width: W - L - R, height: 3, rx: 1.5, fill: grid});
+    const pts = HL.d[x.k].filter(inWin), end = t => { if (s0 != null){ el('rect', {x: X(Math.max(s0, t0)), y, width: Math.max(1.5, X(Math.min(t, t1)) - X(Math.max(s0, t0))), height: 7, rx: 2, fill: HL.col[x.k]}); s0 = null; } };
+    pts.forEach((p, i) => { const on = p[1] >= .5, nxt = pts[i + 1];
+      if (on && s0 == null) s0 = p[0];
+      if (s0 != null && (!on || !nxt || nxt[0] - p[0] > gap)) end(on ? p[0] + HL.step : p[0]); }); });
+}
+function hlTipAt(id, clientX){
+  const svg = document.getElementById('hlSvg' + id), tip = document.getElementById('hlTip' + id), g = svg && svg._geo; if (!tip || !g) return;
+  const r = svg.getBoundingClientRect(), px = (clientX - r.left) / r.width * g.W; if (px < g.L || px > g.W - g.R){ tip.hidden = true; return; }
+  const t = g.t0 + (px - g.L) / (g.W - g.L - g.R) * (g.t1 - g.t0), rows = [];
+  HL.ser.filter(x => g.keys.includes(x.k)).forEach(x => { let best = null;
+    for (const p of HL.d[x.k] || []){ if (best == null || Math.abs(p[0] - t) < Math.abs(best[0] - t)) best = p; }
+    if (best && Math.abs(best[0] - t) <= Math.max(2 * HL.step, 180)) rows.push(`<span style="color:${HL.col[x.k]}">●</span> ${esc(x.n)} ${hlIcon(x.m)} ${esc(hlFmt(x, best[1]))}`); });
+  if (!rows.length){ tip.hidden = true; return; }
+  tip.innerHTML = `<b>${new Date(t * 1000).toLocaleString([], {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false})}</b><br>` + rows.join('<br>');
+  tip.hidden = false; tip.style.left = Math.min(Math.max(clientX - r.left, 100), r.width - 100) + 'px';
+}
+function hlGestures(id){ const svg = document.getElementById('hlSvg' + id); if (!svg) return; let x0 = null, y0 = 0, moved = false;
+  svg.onpointerdown = e => { x0 = e.clientX; y0 = e.clientY; moved = false; hlTipAt(id, e.clientX); };
+  svg.onpointermove = e => { if (x0 == null && e.pointerType !== 'mouse') return; if (x0 != null && Math.abs(e.clientX - x0) > 12) moved = true; hlTipAt(id, e.clientX); };
+  svg.onpointerup = e => { if (x0 != null && moved && Math.abs(e.clientX - x0) > 60 && Math.abs(e.clientX - x0) > Math.abs(e.clientY - y0)) hlShift(e.clientX > x0 ? -1 : 1); x0 = null; };
+  svg.onpointerleave = e => { const t = document.getElementById('hlTip' + id); if (t && e.pointerType === 'mouse') t.hidden = true; };
+}
+async function hlKwh(){
+  const box = document.getElementById('hlKwh'); if (!box) return;
+  let r; try { r = await hlApi('/api/hist/kwh?days=31'); } catch(e){ box.innerHTML = ''; return; }
+  const D = (r && r.d) || {}, ks = Object.keys(D); if (!ks.length){ box.innerHTML = ''; return; }
+  const p = kwhPrice(), sum = (a, n) => { const v = a.slice(0, n).map(x => x[1]).filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) : null; };
+  const cell = v => v == null ? '–' : fmtKwh(v).replace(' kWh', '') + (p ? `<small>${fmtEur(v, p)}</small>` : '');
+  box.innerHTML = `<div class="hl-kt">⚡ kWh used</div><table><tr><th></th><th>today</th><th>yesterday</th><th>7 days</th><th>30 days</th></tr>`
+    + ks.map(k => { const d = D[k].d || []; return `<tr><td>${esc(D[k].n)}</td><td>${cell(d[0] && d[0][1])}</td><td>${cell(d[1] && d[1][1])}</td><td>${cell(sum(d, 7))}</td><td>${cell(sum(d, 30))}</td></tr>`; }).join('') + '</table>'
+    + (p ? '' : '<p class="hint" style="margin-top:4px">Fill in your kWh price (⚡ on a switch with an energy meter) to see the cost.</p>');
+}
+async function hlCsv(){
+  const [fr, to] = hlWin(), keys = Object.keys(HL.on || {}).join(',');
+  let csv; try { csv = await hlApi(`/api/hist.csv?from=${fr}&to=${to}${keys ? '&k=' + encodeURIComponent(keys) : ''}`, true); } catch(e){ return showToast('⚠ Could not get the CSV: ' + esc(e.message)); }
+  const name = 'house-log-' + new Date(to * 1000).toISOString().slice(0, 10) + '.csv', T = window.Tasmota || {};
+  if (!window.__PC && T.shareText){ T.shareText(csv, name, 'text/csv'); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'})); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
 }
 async function hvLoad(){
   const body = document.getElementById('histBody'), h = HV.h;
@@ -8641,6 +8913,7 @@ window.__back = () => {
   const ib = document.getElementById('iconBox'); if (!ib.hidden){ ib.hidden = true; return true; }
   if (!document.getElementById('editView').hidden){ closeEditView(); return true; }
   if (!document.getElementById('tileView').hidden){ closeTiles(); return true; }
+  if (!document.getElementById('hlView').hidden){ closeHl(); return true; }
   if (!document.getElementById('histView').hidden){ closeHist(); return true; }
   if (!document.getElementById('thermoView').hidden){ closeThermo(); return true; }
   if (!document.getElementById('sceneView').hidden){ closeSceneView(); return true; }
