@@ -38,7 +38,7 @@ public class ApkProvider extends ContentProvider {
     static Uri shareUri(String name) { return Uri.parse("content://" + AUTHORITY + "/share/" + safe(name)); }
     private static String safe(String n) {
         n = n == null ? "" : n.replaceAll("[^A-Za-z0-9._-]", "");
-        return n.endsWith(".json") && n.length() > 5 ? n : "tasmota-setup.json";
+        return (n.endsWith(".json") || n.endsWith(".csv")) && n.length() > 5 ? n : "tasmota-setup.json";
     }
     private File fileFor(Uri uri) throws FileNotFoundException {
         String last = uri.getLastPathSegment();
@@ -52,7 +52,8 @@ public class ApkProvider extends ContentProvider {
     @Override public boolean onCreate() { return true; }
 
     @Override public String getType(Uri uri) {
-        return "update.apk".equals(uri.getLastPathSegment()) ? MIME : "application/json";
+        String last = uri.getLastPathSegment();
+        return "update.apk".equals(last) ? MIME : last != null && last.endsWith(".csv") ? "text/csv" : "application/json";
     }
 
     @Override
