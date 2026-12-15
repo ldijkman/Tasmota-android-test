@@ -53,8 +53,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
     .sw-arr[hidden]{display:none}
   }
   .ib-i{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:6px;padding:0;border:1.5px solid var(--acc,#f0a630);border-radius:50%;background:transparent;color:var(--acc,#f0a630);font:italic 700 13px/1 Georgia,serif;cursor:pointer;vertical-align:middle;flex:none}
-  .dev.ikea-dev .ib-i,.dev .dfn .ib-i{position:absolute;right:16px;bottom:14px;width:30px;height:30px;margin:0;font-size:17px}
-  .dev:has(.ib-i){position:relative}
+  .dpow .ib-bd{position:absolute;top:-7px;right:-7px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--card,#1e1e1e);border:1.5px solid #f0a630;color:#f0a630;font:italic 700 13px/1 Georgia,serif}
   #ibInfo{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
   #ibInfo .ibi-box{position:relative;width:min(420px,100%);max-height:80vh;overflow:auto;background:var(--card,#1c1c1c);color:var(--ink,#eee);border:1px solid var(--line,#333);border-radius:16px;padding:14px 16px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
   #ibInfo .ibi-t{display:block;font-size:1.05rem;margin:0 30px 6px 0}
@@ -3814,6 +3813,7 @@ const ICONS = {
  socket:['Socket','O','M7.5,10.5A1.5,1.5 0 0,1 9,12A1.5,1.5 0 0,1 7.5,13.5C6.66,13.5 6,12.83 6,12A1.5,1.5 0 0,1 7.5,10.5M16.5,10.5A1.5,1.5 0 0,1 18,12A1.5,1.5 0 0,1 16.5,13.5A1.5,1.5 0 0,1 15,12A1.5,1.5 0 0,1 16.5,10.5M4.22,2H19.78C21,2 22,3 22,4.22V19.78A2.22,2.22 0 0,1 19.78,22H4.22C3,22 2,21 2,19.78V4.22A2.22,2.22 0 0,1 4.22,2M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4Z'],
  power:['Power','O','M16.56,5.44L15.11,6.89C16.84,7.94 18,9.83 18,12A6,6 0 0,1 12,18A6,6 0 0,1 6,12C6,9.83 7.16,7.94 8.88,6.88L7.44,5.44C5.36,6.88 4,9.28 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12C20,9.28 18.64,6.88 16.56,5.44M13,3H11V13H13'],
  switch:['Switch','O','M17,7H7A5,5 0 0,0 2,12A5,5 0 0,0 7,17H17A5,5 0 0,0 22,12A5,5 0 0,0 17,7M17,15A3,3 0 0,1 14,12A3,3 0 0,1 17,9A3,3 0 0,1 20,12A3,3 0 0,1 17,15Z'],
+ remote:['Remote (2 buttons)','O','M16 2H8C6.9 2 6 2.9 6 4V20C6 21.1 6.9 22 8 22H16C17.1 22 18 21.1 18 20V4C18 2.9 17.1 2 16 2M16 20H8V4H16V20ZM9.5 5.5H14.5V11H9.5ZM9.5 13H14.5V18.5H9.5Z'],
  house:['Room','O','M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z'],
  sofa:['Sofa','O','M12.5 7C12.5 5.89 13.39 5 14.5 5H18C19.1 5 20 5.9 20 7V9.16C18.84 9.57 18 10.67 18 11.97V14H12.5V7M6 11.96V14H11.5V7C11.5 5.89 10.61 5 9.5 5H6C4.9 5 4 5.9 4 7V9.15C5.16 9.56 6 10.67 6 11.96M20.66 10.03C19.68 10.19 19 11.12 19 12.12V15H5V12C5 10.9 4.11 10 3 10S1 10.9 1 12V17C1 18.1 1.9 19 3 19V21H5V19H19V21H21V19C22.1 19 23 18.1 23 17V12C23 10.79 21.91 9.82 20.66 10.03Z'],
  bed:['Bed','O','M19,7H11V14H3V5H1V20H3V17H21V20H23V11A4,4 0 0,0 19,7M7,13A3,3 0 0,0 10,10A3,3 0 0,0 7,7A3,3 0 0,0 4,10A3,3 0 0,0 7,13Z'],
@@ -7698,7 +7698,7 @@ function ikeaDevList(){
   return ikeaCount() ? ikeaOrdered().filter(id => ikeaDevs[id] && !ikeaIsSensor(ikeaDevs[id])).map(id => { const M = ikeaMetaOf(id);
     return {ip: 'ikea:' + id, friendly: ikeaName(ikeaDevs[id]), icon: ikeaIconOf(id), oncolor: okColor(M.oc) ? M.oc : '', group: M.group || '', ikea: 1}; }) : [];
 }
-function ikeaIconOf(id){ const M = ikeaMetaOf(id), d = (ikeaDevs || {})[id] || {}; return M.icon && ICONS[M.icon] ? M.icon : ikeaIsLight(d) ? 'bulb' : ikeaIsCtrl(d) ? 'switch' : ikeaIsSensor(d) ? 'thermostat' : 'plug'; }
+function ikeaIconOf(id){ const M = ikeaMetaOf(id), d = (ikeaDevs || {})[id] || {}; return M.icon && ICONS[M.icon] ? M.icon : ikeaIsLight(d) ? 'bulb' : ikeaIsCtrl(d) ? 'remote' : ikeaIsSensor(d) ? 'thermostat' : 'plug'; }
 function ikeaOc(id){ const M = ikeaMetaOf(id), d = (ikeaDevs || {})[id] || {}; if (okColor(M.oc)) return M.oc; if (M.plain || !ikeaIsLight(d)) return ''; return ikeaCss(d.attributes || {}); }
 function ikeaMetaSet(id, m){ const a = ikeaMetaAll(); a[id] = Object.assign({}, a[id], m); if (!ICONS[a[id].icon]) delete a[id].icon; if (!okColor(a[id].oc)) delete a[id].oc;
   try { localStorage.setItem('tas_ikea_meta', JSON.stringify(a)); } catch(e){} }
@@ -7713,9 +7713,9 @@ function ikeaEditBase(id){
   document.getElementById('editViewBody').innerHTML = `<div class="card ev-card">
     <label class="t" for="edF">Name <span style="opacity:.7">(stored on the hub, also in the IKEA app)</span></label>
     <input type="text" id="edF" maxlength="40" autocomplete="off">
-    <label class="t" id="edIcLbl">Icon <span style="opacity:.7">(the on/off button on the card)</span></label>
+    <label class="t" id="edIcLbl">Icon <span style="opacity:.7">(${ikeaIsCtrl(d) ? 'on the card, tap it to see what the buttons do' : 'the on/off button on the card'})</span></label>
     <button type="button" class="b-tog icbtn" id="edIcon" aria-labelledby="edIcLbl"></button>
-    <label class="t">On colour <span style="opacity:.7">(icon colour when switched on)</span></label>
+    <label class="t">${ikeaIsCtrl(d) ? 'Icon colour' : 'On colour <span style="opacity:.7">(icon colour when switched on)</span>'}</label>
     <div class="swatches" id="ocSw">${ON_COLORS.map(c => `<button type="button" class="sw${c ? '' : ' def'}" data-c="${c}" aria-label="${c || 'Automatic'}" ${c ? `style="--c:${c}"` : ''}>${c ? '' : 'A'}</button>`).join('')}</div>
     <div class="hint" style="margin-top:6px">A = automatic: the colour the lamp has now (amber for a plug)</div>
     <div class="oc-prev"><span>Preview when on</span><span id="ocPrev" style="flex:none"></span></div>
@@ -7893,7 +7893,8 @@ function ikeaCtrlCard(id, grip){
   return `<div class="dev ikea-dev${off ? ' gone' : ''}" data-ikea="${sid}">
     ${grip ? `<div class="grip" aria-label="Drag to move" onpointerdown="startDrag(event,this)" onclick="event.stopPropagation()">${GRIP_SVG}</div>` : ''}
     <button class="ed" aria-label="Edit" onclick="event.stopPropagation();ikeaEdit('${sid}')">${PEN_SVG}</button>
-    <div class="dfn"><b>${esc(name)}</b><span class="kb">IKEA</span><button type="button" class="ib-i" aria-label="What the buttons do now" title="What the buttons do now" onclick="event.stopPropagation();ikeaInfo('${sid}')">i</button></div>
+    ${off ? '' : `<button class="dpow${ikeaOc(id) ? ' on oc' : ''}"${ikeaOc(id) ? ` style="--oc:${ikeaOc(id)}"` : ''} aria-label="What the buttons of ${esc(name)} do" onclick="event.stopPropagation();ikeaInfo('${sid}')">${iconSvg(ikeaIconOf(id), 30)}<span class="ib-bd" aria-hidden="true">i</span></button>`}
+    <div class="dfn"><b>${esc(name)}</b><span class="kb">IKEA</span></div>
     <div class="hint"><span class="dn">${esc(A.model || '')}${ikeaBtns(d).length > 1 ? ' · ' + ikeaBtns(d).length + ' buttons' : ''}${bat != null || off ? ' · ' : ''}</span>${bat != null ? `<span class="bat"${bat < 20 ? ' style="color:var(--err);font-weight:700"' : ''}>🔋 ${Math.round(bat)} %${off ? ' · ' : ''}</span>` : ''}${off ? '<span class="nt">not reachable</span>' : ''}</div>
     ${!ikeaIsShortcut(d) && /^Linked/.test(ikeaCtrlTxt(d)) ? `<div class="hint" style="margin-top:2px">🔗 ${esc(ikeaCtrlTxt(d))}</div>` : ''}
     <button class="sch ib-sch" onclick="event.stopPropagation();ikeaBtnOpen('${sid}')" aria-label="Button actions for ${esc(name)}"><span>🔘 Button actions${(() => { const n = Object.values((typeof IKEA_PX !== 'undefined' && IKEA_PX[id]) || {}).filter(r => r && r.k && r.k.length).length; return n ? ' · 📱 ' + n : ''; })()}</span></button>
