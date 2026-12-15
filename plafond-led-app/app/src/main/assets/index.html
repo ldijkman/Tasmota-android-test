@@ -39,6 +39,16 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   #swDots i.on{background:var(--amber,#f0a630)}
   #swDots span{margin-left:4px}
   main.sw-drag{will-change:transform}
+  .ib-i{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:6px;padding:0;border:1.5px solid var(--acc,#f0a630);border-radius:50%;background:transparent;color:var(--acc,#f0a630);font:italic 700 13px/1 Georgia,serif;cursor:pointer;vertical-align:middle;flex:none}
+  #ibInfo{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+  #ibInfo .ibi-box{position:relative;width:min(420px,100%);max-height:80vh;overflow:auto;background:var(--card,#1c1c1c);color:var(--ink,#eee);border:1px solid var(--line,#333);border-radius:16px;padding:14px 16px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  #ibInfo .ibi-t{display:block;font-size:1.05rem;margin:0 30px 6px 0}
+  #ibInfo .ibi-x{position:absolute;top:8px;right:8px;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:16px;cursor:pointer}
+  #ibInfo h4{margin:10px 0 2px;font-size:.92rem}
+  #ibInfo ul{margin:2px 0 4px;padding-left:18px}
+  #ibInfo li{margin:3px 0;font-size:.9rem;line-height:1.35}
+  #ibInfo .ibi-k{margin-top:10px;font-size:.78rem}
+  #ibInfo .ibi-go{width:100%;margin-top:8px}
   /* 28.58: the list sliding in from the right (Thermostat → main) widened the page, so full-screen views got wider than the screen */
   html,body{overflow-x:hidden;overflow-x:clip}
   .schedview.sw-drag{animation:none!important;box-shadow:0 0 28px rgba(0,0,0,.55);will-change:transform}
@@ -7850,7 +7860,7 @@ function ikeaCtrlCard(id, grip){
   return `<div class="dev ikea-dev${off ? ' gone' : ''}" data-ikea="${sid}">
     ${grip ? `<div class="grip" aria-label="Drag to move" onpointerdown="startDrag(event,this)" onclick="event.stopPropagation()">${GRIP_SVG}</div>` : ''}
     <button class="ed" aria-label="Edit" onclick="event.stopPropagation();ikeaEdit('${sid}')">${PEN_SVG}</button>
-    <div class="dfn"><b>${esc(name)}</b><span class="kb">IKEA</span></div>
+    <div class="dfn"><b>${esc(name)}</b><span class="kb">IKEA</span><button type="button" class="ib-i" aria-label="What the buttons do now" title="What the buttons do now" onclick="event.stopPropagation();ikeaInfo('${sid}')">i</button></div>
     <div class="hint"><span class="dn">${esc(A.model || '')}${ikeaBtns(d).length > 1 ? ' · ' + ikeaBtns(d).length + ' buttons' : ''}${bat != null || off ? ' · ' : ''}</span>${bat != null ? `<span class="bat"${bat < 20 ? ' style="color:var(--err);font-weight:700"' : ''}>🔋 ${Math.round(bat)} %${off ? ' · ' : ''}</span>` : ''}${off ? '<span class="nt">not reachable</span>' : ''}</div>
     ${!ikeaIsShortcut(d) && /^Linked/.test(ikeaCtrlTxt(d)) ? `<div class="hint" style="margin-top:2px">🔗 ${esc(ikeaCtrlTxt(d))}</div>` : ''}
     <button class="sch ib-sch" onclick="event.stopPropagation();ikeaBtnOpen('${sid}')" aria-label="Button actions for ${esc(name)}"><span>🔘 Button actions${(() => { const n = Object.values((typeof IKEA_PX !== 'undefined' && IKEA_PX[id]) || {}).filter(r => r && r.k && r.k.length).length; return n ? ' · 📱 ' + n : ''; })()}</span></button>
@@ -7923,6 +7933,38 @@ async function ikeaBtnLoad(){
    Rules in tas_ikea_px = {remoteId: {"both": {a, k:[keys]}, "<buttonId>|<pattern>": {a, k}}}, a = 't' toggle | '1' on | '0' off.
    "Both" = the two buttons held together: the hub sends two longPress events within ~0.4 s. ---- */
 let IKEA_PX = {}; try { IKEA_PX = JSON.parse(localStorage.getItem('tas_ikea_px') || '{}') || {}; } catch(e){}
+// 28.59: ⓘ on a remote card = short list of what every button does now (on the hub + via this app)
+function ikeaInfoClose(){ const o = document.getElementById('ibInfo'); if (o) o.remove(); }
+async function ikeaInfo(id){
+  ikeaInfoClose();
+  const d = (ikeaDevs || {})[id]; if (!d) return;
+  const o = document.createElement('div'); o.id = 'ibInfo'; o.onclick = e => { if (e.target === o) ikeaInfoClose(); };
+  o.innerHTML = `<div class="ibi-box" role="dialog" aria-label="Button settings"><button type="button" class="ibi-x" aria-label="Close" onclick="ikeaInfoClose()">✕</button>
+    <b class="ibi-t">ⓘ ${esc(ikeaName(d))}</b><div class="ibi-b"><p class="hint">Reading the hub…</p></div>
+    <button type="button" class="b-tog ibi-go" onclick="ikeaInfoClose();ikeaBtnOpen('${esc(id)}')">🔘 Change button actions</button></div>`;
+  document.body.appendChild(o);
+  const btns = ikeaBtns(d), many = btns.length > 1, R = IKEA_PX[id] || {}, names = Object.fromEntries(keyList(''));
+  const pxTxt = r => r && r.k && r.k.length ? `${r.a === '1' ? 'turn ON' : r.a === '0' ? 'turn OFF' : 'toggle'} ${r.k.map(k => esc(names[k] || k)).join(', ')}` : '';
+  let S = null, err = '';
+  if (ikeaIsShortcut(d)) { try { S = await ikeaScenes(); } catch(e){ err = ikeaErrTxt(e); } }
+  const box = o.querySelector('.ibi-b'); if (!box || !o.isConnected) return;
+  let h = '';
+  for (const bt of btns){
+    if (many) h += `<h4>${esc(ikeaBtnName(bt, btns.length))}</h4>`;
+    const L = [];
+    for (const [p, lab] of IKEA_PAT){
+      const hub = S ? ikeaBtnMine(S, bt.id, p)[0] : null, acts = (hub && hub.actions) || [];
+      if (acts.length) L.push(`<li><b>${lab}</b> 🏠 ${acts.map(ikeaActTxt).join(', ')}</li>`);
+      const px = pxTxt(R[bt.id + '|' + p]); if (px) L.push(`<li><b>${lab}</b> 📱 ${px}</li>`);
+    }
+    if (!ikeaIsShortcut(d) && (ikeaLinks[bt.id] || []).length) L.push(`<li>🔗 Linked to ${ikeaLinks[bt.id].map(esc).join(', ')} (IKEA app)</li>`);
+    h += L.length ? `<ul>${L.join('')}</ul>` : '<p class="hint">Nothing set.</p>';
+  }
+  if (many){ const px = pxTxt(R.both); if (px) h += `<h4>🤲 Both buttons (hold both)</h4><ul><li>📱 ${px}</li></ul>`; }
+  if (err) h += `<p class="adn-err">${esc(err)}</p>`;
+  h += '<p class="hint ibi-k">🏠 = on the hub, works with the phone off · 📱 = via this app, while the app runs</p>';
+  box.innerHTML = h;
+}
 const ikeaPxSaveAll = () => { try { localStorage.setItem('tas_ikea_px', JSON.stringify(IKEA_PX)); } catch(e){} ikeaPxSync(); };
 const ikeaPxHas = () => Object.values(IKEA_PX).some(r => Object.values(r || {}).some(x => x && x.k && x.k.length));
 let ikeaPxOn = null;
