@@ -14,6 +14,7 @@ Read this first in every new chat. It is the handover from earlier chats with Cl
 
 ## Handover (10 Dec 2026)
 
+- **App 28.63** (versionCode 420, 15 Dec 2026): `ikeaCtrlCard` has a `.dpow` icon button (`ikeaIconOf`, default new ICONS key `remote` "Remote (2 buttons)"; colour `ikeaOc`) that opens `ikeaInfo`; the separate `.ib-i` button is gone, a `.ib-bd` "i" badge sits on the icon corner; `ikeaEditBase` labels say "Icon colour" / "tap it to see what the buttons do" for controllers. Lubèrth can delete `pending-28.63`.
 - **App 28.62** (versionCode 419, 15 Dec 2026): `@media (min-width:600px)`: `#tileView/#scenesView/#thermoView` `.tv-body`/`.tv-scenes` max-width 552 (= 520 content), `> .sv-head` padding calc(50% - 268px), `#tvGfRow .gfsc` 520; `.sw-arr` at `max(6px, calc(50% - 316px))`. Lubèrth can delete `pending-28.62`.
 - **App 28.61** (versionCode 418, 15 Dec 2026): IIFE before the 28.34 swipe IIFE: keydown ←/→ (no modifiers, not in inputs, only when `swNow()`) = `swGo(±1)`; mouse only ((hover:hover) and (pointer:fine)) `.sw-arr.l/.r` buttons ‹ › fixed at the window edges (left/right 6px, z-index 8, faint, amber on hover), hidden when `swNow()` is null or `html.ld` (checked every 400 ms). Lubèrth can delete `pending-28.61`.
 - **App 28.60** (versionCode 417, 15 Dec 2026): `.ib-i` ⓘ on the IKEA remote card is absolute bottom right (30 px, `.dev:has(.ib-i){position:relative}`); `#ibInfo` legend 🏠/📱 on two lines. Lubèrth can delete `pending-28.60`.

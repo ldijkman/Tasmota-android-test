@@ -605,6 +605,7 @@ T = [
     ('<li>28.60: ⓘ on the IKEA button remote card moved to the bottom right.</li>', '<li>28.60: ⓘ auf der Karte der IKEA-Fernbedienung jetzt unten rechts.</li>'),
     ('<li>28.61: 🖱️ PC and demo: ← → keys and ‹ › side buttons go to the next screen, like a swipe.</li>', '<li>28.61: 🖱️ PC und Demo: ← → Tasten und ‹ › Seitenknöpfe wechseln zum nächsten Bildschirm, wie Wischen.</li>'),
     ('<li>28.62: 🖥️ PC: Tiles, Scenes and Heating have the same width as the list.</li>', '<li>28.62: 🖥️ PC: Kacheln, Szenen und Heizung sind so breit wie die Liste.</li>'),
+    ('<li>28.63: 🔘 IKEA remote card: an icon you can choose; tap it to see what the buttons do.</li>', '<li>28.63: 🔘 IKEA-Fernbedienung: ein wählbares Symbol; antippen zeigt, was die Tasten tun.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

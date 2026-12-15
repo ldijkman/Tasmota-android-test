@@ -762,6 +762,7 @@ T = [
     ('<li>28.60: ⓘ on the IKEA button remote card moved to the bottom right.</li>', '<li>28.60: ⓘ op de kaart van de IKEA-afstandsbediening staat nu rechtsonder.</li>'),
     ('<li>28.61: 🖱️ PC and demo: ← → keys and ‹ › side buttons go to the next screen, like a swipe.</li>', '<li>28.61: 🖱️ PC en demo: ← → toetsen en ‹ › knoppen opzij gaan naar het volgende scherm, net als vegen.</li>'),
     ('<li>28.62: 🖥️ PC: Tiles, Scenes and Heating have the same width as the list.</li>', '<li>28.62: 🖥️ PC: Tegels, Scènes en Verwarming zijn even breed als de lijst.</li>'),
+    ('<li>28.63: 🔘 IKEA remote card: an icon you can choose; tap it to see what the buttons do.</li>', '<li>28.63: 🔘 IKEA-afstandsbediening: een pictogram dat je kunt kiezen; tik erop om te zien wat de knoppen doen.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
