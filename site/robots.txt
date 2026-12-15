@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ldijkman.github.io/Tasmota-android-test/sitemap.xml
