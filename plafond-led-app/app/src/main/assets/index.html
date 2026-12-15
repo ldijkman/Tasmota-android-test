@@ -39,6 +39,13 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   #swDots i.on{background:var(--amber,#f0a630)}
   #swDots span{margin-left:4px}
   main.sw-drag{will-change:transform}
+  .sw-arr{display:none}
+  @media (hover:hover) and (pointer:fine){
+    .sw-arr{display:flex;position:fixed;top:50%;z-index:8;width:44px;height:88px;margin-top:-44px;align-items:center;justify-content:center;border:0;border-radius:12px;background:rgba(128,128,128,.10);color:var(--ink,#ddd);font:300 46px/1 system-ui,sans-serif;opacity:.35;cursor:pointer;transition:opacity .2s,background .2s}
+    .sw-arr:hover{opacity:1;background:rgba(240,166,48,.22);color:#f0a630}
+    .sw-arr.l{left:6px} .sw-arr.r{right:6px}
+    .sw-arr[hidden]{display:none}
+  }
   .ib-i{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:6px;padding:0;border:1.5px solid var(--acc,#f0a630);border-radius:50%;background:transparent;color:var(--acc,#f0a630);font:italic 700 13px/1 Georgia,serif;cursor:pointer;vertical-align:middle;flex:none}
   .dev.ikea-dev .ib-i,.dev .dfn .ib-i{position:absolute;right:16px;bottom:14px;width:30px;height:30px;margin:0;font-size:17px}
   .dev:has(.ib-i){position:relative}
@@ -5453,6 +5460,24 @@ function swGo(dir){
   if (nx !== 'main'){ SW_VIEWS[nx][1](); const v = document.getElementById(SW_VIEWS[nx][0]); if (v){ v.classList.remove('sw-l', 'sw-r'); void v.offsetWidth; v.classList.add(dir > 0 ? 'sw-l' : 'sw-r'); } }
   swDots(nx);
 }
+// 28.61: PC / mouse: ← → keys and ‹ › side buttons go to the previous / next screen (like a swipe)
+(() => {
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
+    const a = document.activeElement;
+    if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return;
+    if (!swNow()) return;
+    e.preventDefault(); swGo(e.key === 'ArrowRight' ? 1 : -1);
+  });
+  if (!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  const mk = (c, t, d) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sw-arr ' + c; b.textContent = t;
+    b.title = (d > 0 ? 'Next screen' : 'Previous screen') + ' (' + (d > 0 ? '→' : '←') + ' key)'; b.setAttribute('aria-label', b.title);
+    b.onclick = e => { e.stopPropagation(); swGo(d); }; document.body.appendChild(b); return b; };
+  const L = mk('l', '‹', -1), R = mk('r', '›', 1);
+  const upd = () => { const h = !swNow() || document.documentElement.classList.contains('ld'); L.hidden = R.hidden = h; };
+  setInterval(upd, 400); upd();
+})();
 // 28.34: the screen follows the finger (next screen slides in beside it), then snaps over or back
 (() => {
   let sx = 0, sy = 0, st = 0, ok = false, lock = 0, dir = 0, cur = null, nx = null, cEl = null, nEl = null, W = 0, dx = 0, busy = false;
