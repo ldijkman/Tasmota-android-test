@@ -524,6 +524,59 @@
     if (d) return [200, JSON.stringify(d)];
     return [404, 'not found'];
   }
+  // ---- demo house log: values made up from the time of day, so every visit shows a believable house ----
+  const HLD = {on: true};
+  const hlH = t => { const d = new Date(t * 1000); return d.getHours() + d.getMinutes() / 60; };
+  const hlWd = t => new Date(t * 1000).getDay();
+  const hlWig = (t, a) => Math.sin(t / 997) * a * .6 + Math.sin(t / 3301 + 1) * a * .4;
+  const HL_SER = [
+    ['lr', 'Living room', 't:100', '°C', 'sensor 1', t => { const h = hlH(t), set = h >= 7 && h < 23 ? 21 : 17; const ramp = h >= 7 && h < 8.5 ? 17 + 4 * (h - 7) / 1.5 : h >= 23 || h < 3 ? 17 + 4 * Math.exp(-((h + 1) % 24) * .7) : set; return ramp - .25 + .4 * Math.sin(t / 382); }],
+    ['lr', 'Living room', 'set', '°C', 'setpoint', t => { const h = hlH(t); return h >= 7 && h < 23 ? 21 : 17; }],
+    ['lr', 'Living room', 'heat', 'on', 'heating', t => { const h = hlH(t); return (h >= 7 && h < 8.5) || (h >= 7 && h < 23 && Math.sin(t / 382) < -.05) ? 1 : 0; }],
+    ['gar', 'Garage', 't:100', '°C', 'sensor 1', t => 9 + 3 * Math.sin((hlH(t) - 9) / 24 * 2 * Math.PI) + hlWig(t, .6)],
+    ['gar', 'Garage', 'on:1', 'on', '', t => { const h = hlH(t); return h >= 18 && h < 18.4 ? 1 : 0; }],
+    ['kit', 'Kitchen', 'w', 'W', '', t => { const h = hlH(t); return (h >= 7.15 && h < 7.22) || (h >= 12.5 && h < 12.56) ? 2050 + hlWig(t, 30) : h >= 17.9 && h < 18.6 ? 1450 + hlWig(t, 120) : 3.2 + hlWig(t, .3); }],
+    ['kit', 'Kitchen', 'kwh', 'kWh', '', t => 812 + (t - 1.79e9) / 3600 * .055],
+    ['kit', 'Kitchen', 't:DS18B20', '°C', 'DS18B20', t => 19 + 1.5 * Math.sin((hlH(t) - 10) / 24 * 2 * Math.PI) + hlWig(t, .3)],
+    ['pl', 'Plafond LED', 'w', 'W', '', t => { const h = hlH(t); return h >= 17 || h < .5 ? 9.2 + hlWig(t, .2) : .4; }],
+    ['pl', 'Plafond LED', 'kwh', 'kWh', '', t => 31 + (t - 1.79e9) / 3600 * .0035],
+    ['pl', 'Plafond LED', 'on:1', 'on', '', t => { const h = hlH(t); return h >= 17 || h < .5 ? 1 : 0; }],
+    ['ikea:ik-9_1', 'Washing machine', 'w', 'W', '', t => { const h = hlH(t), wd = hlWd(t); if (![1, 4, 6].includes(wd) || h < 10 || h >= 11.5) return .5; return h < 10.33 ? 2000 + hlWig(t, 40) : h > 11.3 ? 520 + hlWig(t, 60) : 150 + hlWig(t, 40); }],
+    ['ikea:ik-9_1', 'Washing machine', 'kwh', 'kWh', '', t => 12.48 + (t - 1.79e9) / 86400 * .45],
+    ['ikea:ik-9_1', 'Washing machine', 'on', 'on', '', () => 1],
+    ['ikea:ik-5', 'Bedroom climate', 't', '°C', '', t => 18.2 + 1.2 * Math.sin((hlH(t) - 14) / 24 * 2 * Math.PI) + hlWig(t, .2)],
+    ['ikea:ik-5', 'Bedroom climate', 'h', '%', '', t => 56 + 6 * Math.sin((hlH(t) - 6) / 24 * 2 * Math.PI) + hlWig(t, 1.5)]];
+  const hlKey = x => x[0] + '|' + x[2];
+  const hlR = v => Math.round(v * 1000) / 1000;
+  function demoHist(path) {
+    const u = new URL(path, 'http://x'), q = k => u.searchParams.get(k) || '', now = Math.floor(Date.now() / 1000), since = now - 60 * 86400;
+    if (u.pathname === '/api/hist/set') { if (q('on')) HLD.on = q('on') === '1'; return demoHist('/api/hist/info'); }
+    if (u.pathname === '/api/hist/info') return JSON.stringify({on: HLD.on, running: true, server: 'Demo house server', since, last: now - now % 60, took: .4,
+      rows: 1234567, bytes: 19.4 * 1048576, series: HL_SER.length, interval: 60, devs: 5, ikea: true, err: {}});
+    if (u.pathname === '/api/hist/series') return JSON.stringify(HL_SER.map(x => ({k: hlKey(x), d: x[0], n: x[1], m: x[2], u: x[3], l: x[4], v: hlR(x[5](now)), t: now - now % 60})));
+    if (u.pathname === '/api/hist/kwh') {
+      const n = Math.min(400, +q('days') || 30), d0 = new Date(); d0.setHours(0, 0, 0, 0); const out = {};
+      HL_SER.filter(x => x[2] === 'w').forEach(x => { const days = [];
+        for (let i = 0; i < n; i++) { const a = d0.getTime() / 1000 - i * 86400, b = Math.min(a + 86400, now); let e = 0;
+          for (let t = a; t < b; t += 600) e += x[5](t) * 600 / 3600 / 1000;   // W -> kWh in 10-minute steps
+          days.push([a, a < since ? null : hlR(e)]); }
+        out[x[0]] = {n: x[1], d: days}; });
+      return JSON.stringify({days: n, d: out});
+    }
+    const to = Math.min(+q('to') || now, now), fr = Math.max(+q('from') || to - 86400, since), span = to - fr, want = q('k') ? q('k').split(',') : null;
+    const step = span <= 36 * 3600 ? 60 : 600 * Math.max(1, Math.ceil(span / 600 / 1500)), d = {};
+    HL_SER.forEach(x => { const k = hlKey(x); if (want && !want.includes(k)) return; const pts = d[k] = [];
+      for (let t = Math.ceil(fr / step) * step; t <= to; t += step) {
+        if (step === 60) pts.push([t, hlR(x[5](t))]);
+        else { let s = 0, mn = Infinity, mx = -Infinity; for (let i = 0; i < 5; i++) { const v = x[5](t + step * i / 5); s += v; mn = Math.min(mn, v); mx = Math.max(mx, v); } pts.push([t, hlR(s / 5), hlR(mn), hlR(mx)]); } } });
+    if (u.pathname === '/api/hist.csv') {
+      const S = {}; HL_SER.forEach(x => S[hlKey(x)] = x); const W = {w: 'power', kwh: 'energy total', t: 'temperature', h: 'humidity', on: 'on', set: 'setpoint', heat: 'heating'};
+      const rows = []; Object.keys(d).forEach(k => d[k].forEach(p => rows.push([p[0], k, p[1]]))); rows.sort((a, b) => a[0] - b[0]);
+      const f = t => { const z = new Date(t * 1000), two = n => String(n).padStart(2, '0'); return `${z.getFullYear()}-${two(z.getMonth() + 1)}-${two(z.getDate())} ${two(z.getHours())}:${two(z.getMinutes())}`; };
+      return 'time,device,value name,value,unit\n' + rows.map(r => { const x = S[r[1]], b = x[2].split(':')[0]; return [f(r[0]), x[1], (W[b] || b) + (x[4] && !['setpoint', 'heating'].includes(x[4]) ? ' ' + x[4] : ''), r[2], x[3]].join(','); }).join('\n') + '\n';
+    }
+    return JSON.stringify({step, from: fr, to, d});
+  }
   window.Tasmota = {
     ikea(ip, method, path, body, id) {
       if (ip !== IKEAIP) return reply(id, false, 'java.net.SocketTimeoutException: failed to connect to /' + ip, 1500);
@@ -534,6 +587,9 @@
     ikeaPaired(ip) { return ip === IKEAIP && ikeaTok; },
     ikeaForget() { ikeaTok = false; },
     ikeaFind(prefix, id) { reply(id, true, JSON.stringify({hubs: [{ip: IKEAIP, cn: 'CN=gw2-demo-dirigera'}]}), 2500); },
+    // 28.65: ☰ › House log: a made-up house server with 60 days of values (temperatures, watts, on/off, thermostat)
+    histCfg() {},
+    hist(path, id) { try { reply(id, true, demoHist(String(path))); } catch (e) { reply(id, false, String(e)); } },
     get(url, id) {
       let u; try { u = new URL(url, 'http://' + SUBNET + '114/'); } catch (e) { return reply(id, false, 'java.net.MalformedURLException'); }
       if (u.hostname === 'docs.google.com') return reply(id, true, demoCsv(), 600);   // the demo's 'Google Sheet'
