@@ -866,6 +866,7 @@ T = [
     ('<li>28.59: ⓘ on the IKEA button remote card: a short list of what every button does now.</li>', '<li>28.59: ⓘ на картці пульта IKEA: короткий список того, що зараз робить кожна кнопка.</li>'),
     ('<li>28.60: ⓘ on the IKEA button remote card moved to the bottom right.</li>', '<li>28.60: ⓘ на картці пульта IKEA тепер унизу праворуч.</li>'),
     ('<li>28.61: 🖱️ PC and demo: ← → keys and ‹ › side buttons go to the next screen, like a swipe.</li>', '<li>28.61: 🖱️ ПК і демо: клавіші ← → та бічні кнопки ‹ › переходять на наступний екран, як свайп.</li>'),
+    ('<li>28.62: 🖥️ PC: Tiles, Scenes and Heating have the same width as the list.</li>', '<li>28.62: 🖥️ ПК: Плитки, Сцени та Опалення тепер такої ж ширини, як список.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

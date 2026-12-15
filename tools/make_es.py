@@ -739,6 +739,7 @@ T = [
     ('<li>28.59: ⓘ on the IKEA button remote card: a short list of what every button does now.</li>', '<li>28.59: ⓘ en la tarjeta del mando IKEA: una lista corta de lo que hace ahora cada botón.</li>'),
     ('<li>28.60: ⓘ on the IKEA button remote card moved to the bottom right.</li>', '<li>28.60: ⓘ en la tarjeta del mando IKEA movido abajo a la derecha.</li>'),
     ('<li>28.61: 🖱️ PC and demo: ← → keys and ‹ › side buttons go to the next screen, like a swipe.</li>', '<li>28.61: 🖱️ PC y demo: las teclas ← → y los botones laterales ‹ › pasan a la siguiente pantalla, como deslizar.</li>'),
+    ('<li>28.62: 🖥️ PC: Tiles, Scenes and Heating have the same width as the list.</li>', '<li>28.62: 🖥️ PC: Mosaicos, Escenas y Calefacción tienen el mismo ancho que la lista.</li>'),
 ]
 
 

@@ -14,6 +14,7 @@ Read this first in every new chat. It is the handover from earlier chats with Cl
 
 ## Handover (10 Dec 2026)
 
+- **App 28.62** (versionCode 419, 15 Dec 2026): `@media (min-width:600px)`: `#tileView/#scenesView/#thermoView` `.tv-body`/`.tv-scenes` max-width 552 (= 520 content), `> .sv-head` padding calc(50% - 268px), `#tvGfRow .gfsc` 520; `.sw-arr` at `max(6px, calc(50% - 316px))`. Lubèrth can delete `pending-28.62`.
 - **App 28.61** (versionCode 418, 15 Dec 2026): IIFE before the 28.34 swipe IIFE: keydown ←/→ (no modifiers, not in inputs, only when `swNow()`) = `swGo(±1)`; mouse only ((hover:hover) and (pointer:fine)) `.sw-arr.l/.r` buttons ‹ › fixed at the window edges (left/right 6px, z-index 8, faint, amber on hover), hidden when `swNow()` is null or `html.ld` (checked every 400 ms). Lubèrth can delete `pending-28.61`.
 - **App 28.60** (versionCode 417, 15 Dec 2026): `.ib-i` ⓘ on the IKEA remote card is absolute bottom right (30 px, `.dev:has(.ib-i){position:relative}`); `#ibInfo` legend 🏠/📱 on two lines. Lubèrth can delete `pending-28.60`.
 - **App 28.59** (versionCode 416, 15 Dec 2026): `.ib-i` ⓘ button in `ikeaCtrlCard` (after the IKEA label) → `ikeaInfo(id)` = overlay `#ibInfo` (`ikeaInfoClose`): per button the hub scenes (`ikeaBtnMine` + `ikeaActTxt`, 🏠), the `IKEA_PX` rules (📱, names from `keyList`), Both buttons, IKEA-app links; "Change button actions" opens `ikeaBtnOpen`. Lubèrth can delete `pending-28.59`.
