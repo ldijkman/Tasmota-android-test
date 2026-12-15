@@ -559,6 +559,7 @@ T = [
     ('📖 House log how-to: pictures and steps', '📖 House log, så gör du: bilder och steg'),
     ('#video-shelly-tasmota-house-log" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-house-log" style="color:inherit;text-decoration:underline">🎬 Se videon</a>'),
     ('28.66: 🎬 ☰ › House log has a link to the House log video, explained so a child gets it.', '28.66: 🎬 ☰ › House log har en länk till House log-videon, förklarad så att ett barn förstår.'),
+    ('28.67: 🎬 IKEA BILRESA button: a press can also run one of your Scenes (Via this app).', '28.67: 🎬 IKEA BILRESA-knapp: ett tryck kan också starta en av dina scener (Via den här appen).'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

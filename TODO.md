@@ -3,6 +3,9 @@
 Ideas we talked about and want to build later. Nothing here is in the app yet.
 
 ## 💡 After a power cut: on / off / as before (Hue + IKEA lamps) — idea 15 Dec 2026
+- 🎬 **BILRESA + scenes, next steps** (15 Dec 2026; 28.67 has "Via this app" scenes, which only work while the app / PC version runs):
+  - **Scene on the hub:** "Copy scene to the hub button" = turn one of our Scenes into a hub scene (button trigger), so it works with the phone off. Only the IKEA lamps/plugs of the scene can go on the hub (the hub can't switch Tasmota, Shelly or Hue).
+  - **Smart mix:** the IKEA part of the scene on the hub (always works), the Tasmota/Shelly/Hue part via the app while it runs; one press = the whole scene.
 - Smart bulbs come back on at full brightness after a 230 V power cut (Lubèrth saw it on all lamps). Normal, but settable.
 - Edit of a Hue / IKEA lamp: choice "After a power cut: On (full) / Off / As before".
 - Hue (v1 API): PUT `/api/<key>/lights/<id>/config` `{"startup":{"mode":"safety|powerfail|custom"}}` (safety = full warm white, powerfail = last state); read it from `config.startup`. Older bulbs may not have it.
