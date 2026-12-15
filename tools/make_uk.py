@@ -868,6 +868,7 @@ T = [
     ('<li>28.61: 🖱️ PC and demo: ← → keys and ‹ › side buttons go to the next screen, like a swipe.</li>', '<li>28.61: 🖱️ ПК і демо: клавіші ← → та бічні кнопки ‹ › переходять на наступний екран, як свайп.</li>'),
     ('<li>28.62: 🖥️ PC: Tiles, Scenes and Heating have the same width as the list.</li>', '<li>28.62: 🖥️ ПК: Плитки, Сцени та Опалення тепер такої ж ширини, як список.</li>'),
     ('<li>28.63: 🔘 IKEA remote card: an icon you can choose; tap it to see what the buttons do.</li>', '<li>28.63: 🔘 Пульт IKEA: значок на вибір; торкніться його, щоб побачити, що роблять кнопки.</li>'),
+    ('<li>28.64: ⚡ IKEA energy plugs (GRILLPLATS, TOFSMYGGA) show watts and kWh on the card; tap for volts, amps and cost.</li>', '<li>28.64: ⚡ Розетки IKEA з вимірюванням енергії (GRILLPLATS, TOFSMYGGA) показують вати й кВт·год на картці; торкніться, щоб побачити вольти, ампери й вартість.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

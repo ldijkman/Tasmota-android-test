@@ -601,6 +601,7 @@ T = [
     ('<li>28.61: 🖱️ PC and demo: ← → keys and ‹ › side buttons go to the next screen, like a swipe.</li>', '<li>28.61: 🖱️ PC et démo : les touches ← → et les boutons ‹ › sur les côtés passent à l’écran suivant, comme un balayage.</li>'),
     ('<li>28.62: 🖥️ PC: Tiles, Scenes and Heating have the same width as the list.</li>', '<li>28.62: 🖥️ PC : Tuiles, Scènes et Chauffage ont la même largeur que la liste.</li>'),
     ('<li>28.63: 🔘 IKEA remote card: an icon you can choose; tap it to see what the buttons do.</li>', '<li>28.63: 🔘 Télécommande IKEA : une icône au choix ; touchez-la pour voir ce que font les boutons.</li>'),
+    ('<li>28.64: ⚡ IKEA energy plugs (GRILLPLATS, TOFSMYGGA) show watts and kWh on the card; tap for volts, amps and cost.</li>', '<li>28.64: ⚡ Les prises IKEA avec mesure d’énergie (GRILLPLATS, TOFSMYGGA) affichent watts et kWh sur la carte ; touchez pour volts, ampères et coût.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
