@@ -598,6 +598,7 @@ T = [
     ('<li>PC 1.16: 🪟 Stopping the PC version no longer closes your other Chrome windows.</li>', '<li>PC 1.16 : 🪟 Arrêter la version PC ne ferme plus vos autres fenêtres Chrome.</li>'),
     ('<li>28.59: ⓘ on the IKEA button remote card: a short list of what every button does now.</li>', '<li>28.59 : ⓘ sur la carte de la télécommande IKEA : une courte liste de ce que fait chaque bouton.</li>'),
     ('<li>28.60: ⓘ on the IKEA button remote card moved to the bottom right.</li>', '<li>28.60: ⓘ sur la carte de la télécommande IKEA déplacé en bas à droite.</li>'),
+    ('<li>28.61: 🖱️ PC and demo: ← → keys and ‹ › side buttons go to the next screen, like a swipe.</li>', '<li>28.61: 🖱️ PC et démo : les touches ← → et les boutons ‹ › sur les côtés passent à l’écran suivant, comme un balayage.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

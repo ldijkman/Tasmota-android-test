@@ -925,6 +925,7 @@ T = [
     ('<li>PC 1.16: 🪟 Stopping the PC version no longer closes your other Chrome windows.</li>', '<li>PC 1.16: 🪟 Спирането на PC версията вече не затваря другите ви прозорци на Chrome.</li>'),
     ('<li>28.59: ⓘ on the IKEA button remote card: a short list of what every button does now.</li>', '<li>28.59: ⓘ на картата на дистанционното IKEA: кратък списък какво прави всеки бутон сега.</li>'),
     ('<li>28.60: ⓘ on the IKEA button remote card moved to the bottom right.</li>', '<li>28.60: ⓘ на картата на дистанционното IKEA вече е долу вдясно.</li>'),
+    ('<li>28.61: 🖱️ PC and demo: ← → keys and ‹ › side buttons go to the next screen, like a swipe.</li>', '<li>28.61: 🖱️ PC и демо: клавишите ← → и страничните бутони ‹ › минават към следващия екран, като плъзгане.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

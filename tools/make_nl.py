@@ -760,6 +760,7 @@ T = [
     ('<li>PC 1.16: 🪟 Stopping the PC version no longer closes your other Chrome windows.</li>', '<li>PC 1.16: 🪟 Stoppen van de pc-versie sluit je andere Chrome-vensters niet meer.</li>'),
     ('<li>28.59: ⓘ on the IKEA button remote card: a short list of what every button does now.</li>', '<li>28.59: ⓘ op de kaart van de IKEA-afstandsbediening: een kort lijstje van wat elke knop nu doet.</li>'),
     ('<li>28.60: ⓘ on the IKEA button remote card moved to the bottom right.</li>', '<li>28.60: ⓘ op de kaart van de IKEA-afstandsbediening staat nu rechtsonder.</li>'),
+    ('<li>28.61: 🖱️ PC and demo: ← → keys and ‹ › side buttons go to the next screen, like a swipe.</li>', '<li>28.61: 🖱️ PC en demo: ← → toetsen en ‹ › knoppen opzij gaan naar het volgende scherm, net als vegen.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
