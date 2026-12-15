@@ -5107,6 +5107,7 @@ function hlCfgPush(){
     e.rl.push([String(relayOf(d.ip)), nm]); if (d.thermo) e.th = d.thermo; }); } catch(e){ return; }
   Object.values(by).forEach(e => { if (e.rl.length < 2) e.rl = []; });
   let ik = ''; try { ik = (JSON.parse(localStorage.getItem('tas_ikea') || '{}') || {}).ip || ''; } catch(e){}
+  if (!Object.keys(by).length && !ik) return;   // an empty list (a new browser, a page still loading) never wipes the server's list
   const j = JSON.stringify({v: 1, devs: Object.values(by), ikea: ik});
   if (j === hlCfgLast) return; hlCfgLast = j;
   try { T.histCfg(j); } catch(e){}
@@ -5131,7 +5132,7 @@ function hlSrcTxt(){
   const i = HL.info || {}, s = HL.src || {}, d = t => new Date(t * 1000).toLocaleDateString([], {day: 'numeric', month: 'short'});
   const where = s.m === 'remote' ? esc(s.a) : esc(i.server || 'house server');
   const mb = i.bytes ? (i.bytes / 1048576).toFixed(i.bytes < 10485760 ? 1 : 0) + ' MB' : '';
-  return `🏠 ${where} · ${i.on === false ? '<b style="color:var(--err)">logging is off</b>' : 'every minute'}${i.since ? ' · since ' + d(i.since) : ''} · ${i.series || 0} lines${mb ? ' · ' + mb : ''}`;
+  return `🏠 ${where} · ${i.on === false ? '<b style="color:var(--err)">logging is off</b>' : i.running === false ? '<b style="color:var(--err)">the house server is off</b>' : 'every minute'}${i.since ? ' · since ' + d(i.since) : ''} · ${i.series || 0} lines${mb ? ' · ' + mb : ''}`;
 }
 function hlFormHtml(){ const c = hlSrcSaved() || {};
   return `<div class="hl-form"><b>The house server is another phone or PC:</b>
@@ -5168,7 +5169,7 @@ async function hlRender(){
   const i = HL.info, er = Object.keys(i.err || {});
   body.innerHTML = `<p class="hv-src" id="hlSrc">${hlSrcTxt()}</p>
     ${er.length ? `<p class="hl-err">⚠ Not reachable at the last reading: ${er.map(esc).join(', ')}</p>` : ''}
-    ${!i.devs && !i.ikea ? `<p class="hl-err">The house server has no devices to read yet: open the app once on a phone that uses this house server.</p>` : ''}
+    ${!i.devs && !i.ikea ? `<p class="hl-err">The house server has no devices to read yet. The app sends it the list of your switches when it opens: add your switches in the app first.</p>` : ''}
     <div class="hv-rng">${HL_RANGES.map(([h, l]) => `<button data-h="${h}"${h === HL.hours ? ' class="on"' : ''}>${l}</button>`).join('')}</div>
     <div class="hv-nav"><button id="hlPrev" aria-label="Earlier">◀</button><span id="hlWin"></span><button id="hlNext" aria-label="Later">▶</button><button id="hlNow">Now</button></div>
     <div class="hv-box" id="hlBoxT"><svg id="hlSvgT" role="img" aria-label="Temperatures and on/off"></svg><div class="hv-tip" id="hlTipT" hidden></div></div>
@@ -8834,6 +8835,7 @@ function houseRender(msgTxt){
       ${h.pin ? '<button type="button" class="b-tog" onclick="houseToggle(document.getElementById(\'hsOn\').checked, true)">Save PIN</button>' : ''}</div>
     ${h.running && urls ? `<p class="adn-chk-h" style="margin-top:14px">Open on the other device</p>${urls}` : ''}
     ${msgTxt ? `<p class="adn-err">${msgTxt}</p>` : ''}
+    <p class="hint">📈 While it runs, the house server also keeps the <b>house log</b>: temperatures, power and on/off of every device, once a minute. <a href="#" onclick="event.preventDefault();closeSheet();openHl()">Open the house log</a></p>
     <p class="hint">Only devices with the PIN get in, and only on your own network (or Tailscale). Android may stop it to save battery: allow the app to run in the background (Settings → Apps → Scan &amp; Control → Battery → Unrestricted).</p>
     <p class="hint">💡 <b>Use a phone without a SIM card</b> for a wall panel or house server. Safer: nobody at the wall can read your texts, login codes (2FA) or WhatsApp, or make calls, and the phone is not reachable from the mobile network. It also wakes up less, saves battery and never uses mobile data: Wi-Fi is all it needs. Sign out of your Google account too, or use a spare one.</p>`;
 }
