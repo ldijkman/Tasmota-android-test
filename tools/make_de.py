@@ -609,6 +609,10 @@ T = [
     ('<li>28.64: ⚡ IKEA energy plugs (GRILLPLATS, TOFSMYGGA) show watts and kWh on the card; tap for volts, amps and cost.</li>', '<li>28.64: ⚡ IKEA-Steckdosen mit Energiemessung (GRILLPLATS, TOFSMYGGA) zeigen Watt und kWh auf der Karte; antippen für Volt, Ampere und Kosten.</li>'),
     ('<li>28.65: 📈 ☰ › House log: the house server (phone or PC) keeps the temperature, power and on/off of all your devices, every minute. Charts, kWh per day, CSV. No Google needed.</li>', '<li>28.65: 📈 ☰ › House log: der Hausserver (Handy oder PC) speichert jede Minute Temperatur, Leistung und Ein/Aus aller Geräte. Diagramme, kWh pro Tag, CSV. Kein Google nötig.</li>'),
     ('<li>PC 1.17: 📈 the House log in the PC version too.</li>', '<li>PC 1.17: 📈 das House log auch in der PC-Version.</li>'),
+    ('📈 House log (how to)</a>', '📈 House log (Anleitung)</a>'),
+    ('📈 House log: graphs without Google (how to)</a>', '📈 House log: Diagramme ohne Google (Anleitung)</a>'),
+    ('📈 New: House log, graphs of temperature and power without Google (app 28.65, PC 1.17) · ', '📈 Neu: House log, Diagramme von Temperatur und Leistung ohne Google (App 28.65, PC 1.17) · '),
+    ('style="color:inherit;text-decoration:underline">📖 How to</a><br>', 'style="color:inherit;text-decoration:underline">📖 Anleitung</a><br>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

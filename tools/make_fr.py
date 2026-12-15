@@ -604,6 +604,10 @@ T = [
     ('<li>28.64: ⚡ IKEA energy plugs (GRILLPLATS, TOFSMYGGA) show watts and kWh on the card; tap for volts, amps and cost.</li>', '<li>28.64: ⚡ Les prises IKEA avec mesure d’énergie (GRILLPLATS, TOFSMYGGA) affichent watts et kWh sur la carte ; touchez pour volts, ampères et coût.</li>'),
     ('<li>28.65: 📈 ☰ › House log: the house server (phone or PC) keeps the temperature, power and on/off of all your devices, every minute. Charts, kWh per day, CSV. No Google needed.</li>', '<li>28.65: 📈 ☰ › House log: le serveur maison (téléphone ou PC) enregistre chaque minute la température, la puissance et marche/arrêt de tous vos appareils. Graphiques, kWh par jour, CSV. Sans Google.</li>'),
     ('<li>PC 1.17: 📈 the House log in the PC version too.</li>', '<li>PC 1.17: 📈 le House log aussi dans la version PC.</li>'),
+    ('📈 House log (how to)</a>', '📈 House log (mode d’emploi)</a>'),
+    ('📈 House log: graphs without Google (how to)</a>', '📈 House log : graphiques sans Google (mode d’emploi)</a>'),
+    ('📈 New: House log, graphs of temperature and power without Google (app 28.65, PC 1.17) · ', '📈 Nouveau : House log, graphiques de température et de puissance sans Google (app 28.65, PC 1.17) · '),
+    ('style="color:inherit;text-decoration:underline">📖 How to</a><br>', 'style="color:inherit;text-decoration:underline">📖 Mode d’emploi</a><br>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

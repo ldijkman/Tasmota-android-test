@@ -707,6 +707,8 @@
       '<a href="../nerd.html#temp-history">🌡️ My live chart</a>' +
       '<a href="../nerd.html#tasmota-thermostat">🌡️ Tasmota thermostat (testing)</a>' +
       '<a href="../nerd.html#philips-hue">💡 <span class="huefade">Philips Hue (test)</span></a>' +
+      '<a href="#" onclick="event.preventDefault();openHl()">📈 House log (try it here)</a>' +
+      '<a href="../nerd.html#house-log">📖 House log (how to)</a>' +
       '<a href="../nl-alert.html">🚨 Turn off NL-Alert</a>' +
       '<a href="../factory-reset.html">♻️ Factory reset old phone</a>' +
       '<a href="../nerd.html#openbeken">🧩 OpenBeken (Action LSC)</a>' +

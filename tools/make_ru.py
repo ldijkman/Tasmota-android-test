@@ -899,6 +899,10 @@ T = [
     ('<li>28.64: ⚡ IKEA energy plugs (GRILLPLATS, TOFSMYGGA) show watts and kWh on the card; tap for volts, amps and cost.</li>', '<li>28.64: ⚡ Розетки IKEA с измерением энергии (GRILLPLATS, TOFSMYGGA) показывают ватты и кВт·ч на карточке; нажмите, чтобы увидеть вольты, амперы и стоимость.</li>'),
     ('<li>28.65: 📈 ☰ › House log: the house server (phone or PC) keeps the temperature, power and on/off of all your devices, every minute. Charts, kWh per day, CSV. No Google needed.</li>', '<li>28.65: 📈 ☰ › House log: домашний сервер (телефон или ПК) каждую минуту сохраняет температуру, мощность и вкл./выкл. всех устройств. Графики, кВт·ч в день, CSV. Без Google.</li>'),
     ('<li>PC 1.17: 📈 the House log in the PC version too.</li>', '<li>PC 1.17: 📈 House log также в версии для ПК.</li>'),
+    ('📈 House log (how to)</a>', '📈 House log (инструкция)</a>'),
+    ('📈 House log: graphs without Google (how to)</a>', '📈 House log: графики без Google (инструкция)</a>'),
+    ('📈 New: House log, graphs of temperature and power without Google (app 28.65, PC 1.17) · ', '📈 Новое: House log, графики температуры и мощности без Google (приложение 28.65, ПК 1.17) · '),
+    ('style="color:inherit;text-decoration:underline">📖 How to</a><br>', 'style="color:inherit;text-decoration:underline">📖 Инструкция</a><br>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
