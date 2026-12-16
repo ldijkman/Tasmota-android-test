@@ -919,6 +919,7 @@ T = [
     ("'Effects off: this device seems slow (tap ✨ to turn them on)'", "'Эффекты выключены: это устройство кажется медленным (нажмите ✨, чтобы включить)'"),
     ('aria-label="Effects on or off"', 'aria-label="Эффекты вкл. или выкл."'),
     ('28.71: 🌡️ IKEA TIMMERFLOTTE: temperature and humidity on one card. 🔘 IKEA remotes show "last report" instead of a red "updated".', '28.71: 🌡️ IKEA TIMMERFLOTTE: температура и влажность на одной карточке. 🔘 Пульты IKEA показывают «последний сигнал» вместо красного «обновлено».'),
+    ('PC 1.18: 💻 the version in green in the terminal and in the window title, so you see at once which one runs.', 'PC 1.18: 💻 версия зелёным в терминале и в заголовке окна, чтобы сразу видеть, какая работает.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

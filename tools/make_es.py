@@ -764,6 +764,7 @@ T = [
     ("'Effects off: this device seems slow (tap ✨ to turn them on)'", "'Efectos desactivados: este dispositivo parece lento (toca ✨ para activarlos)'"),
     ('aria-label="Effects on or off"', 'aria-label="Efectos sí o no"'),
     ('28.71: 🌡️ IKEA TIMMERFLOTTE: temperature and humidity on one card. 🔘 IKEA remotes show "last report" instead of a red "updated".', '28.71: 🌡️ IKEA TIMMERFLOTTE: temperatura y humedad en una sola tarjeta. 🔘 Los mandos IKEA muestran «último aviso» en lugar de un «actualizado» en rojo.'),
+    ('PC 1.18: 💻 the version in green in the terminal and in the window title, so you see at once which one runs.', 'PC 1.18: 💻 la versión en verde en la terminal y en el título de la ventana, para ver al instante cuál funciona.'),
 ]
 
 
