@@ -1356,6 +1356,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   
   <h4>16 December</h4>
   <ul>
+    <li>💬 The white "Questions? Ask me" bubble now shows on every visit (and on PC when the mouse is over the 💬).</li>
     <li>💬 Ask terminal: a blank line between an answer and the next question.</li>
     <li>💬 The Ask terminal opens in the middle of the window; drag it by its title bar, resize it at the edges or the corner grip, double-click the title to centre it again.</li>
     <li>💬 New: a "Questions? Ask me" bubble bottom right. It opens a small terminal: type a question and get answers from this website (FAQ, nerd page, app notes), with links. No AI, nothing sent anywhere. "ask claude ›" opens Claude with your question for a longer answer.</li><li>⚠️ Nerd page, PC version: a warning not to use <code>--accept-routes</code> on a PC that stays at home (Tailscale then takes your home network, no switch is reachable) and the fix.</li><li>✨ Next to the effects button: "Turn effects off" / "Turn effects on" (tap the text or the button).</li><li>💡 Nerd page: under the Philips Hue and IKEA product photos, how many devices one hub takes, and the hardware of the hubs (Hue Bridge, Bridge Pro, DIRIGERA).</li><li>💻 Nerd page: screenshot of the new PC 1.20 start screen (PC version) and of the House log on the PC (House log).</li><li>📈 Nerd page, House log: a newer screenshot of Lubèrth's own House log, with all switches named and the new kind buttons.</li><li>📈 Nerd page, House log: a screenshot of Lubèrth's own House log (real devices), and the text now explains the orange heating blocks and the named on/off rows.</li><li>App 28.74 – 28.78 in the app changes list.</li>
@@ -3084,7 +3085,7 @@ document.querySelectorAll('.yago').forEach(e => { e.textContent = new Date().get
     function up(){ T.classList.remove('mv'); T.removeEventListener('pointermove', mv); T.removeEventListener('pointerup', up); T.removeEventListener('pointercancel', up); }
     T.addEventListener('pointermove', mv); T.addEventListener('pointerup', up); T.addEventListener('pointercancel', up); });
   setInterval(place, 700); addEventListener('resize', place); if (window.visualViewport) visualViewport.addEventListener('resize', place); addEventListener('scroll', place, {passive: true}); place();
-  function open(){ load(); unpeek(); try { localStorage.setItem('ask_seen', '1'); } catch(e){}
+  function open(){ load(); unpeek();
     T.hidden = false; T.style.display = ''; B.classList.add('on'); pos = null; place(); if (!out.firstChild) start();
     if (matchMedia('(hover:hover) and (pointer:fine)').matches) I.focus(); }
   function close(){ if (T.hidden) return; if (window.tmDust) tmDust(T); T.hidden = true; B.classList.remove('on'); }
@@ -3102,11 +3103,12 @@ document.querySelectorAll('.yago').forEach(e => { e.textContent = new Date().get
     else if (u === '#why') { var w = document.getElementById('why'); if (w && w.showModal) w.showModal(); }
     else if (/^#video-/.test(u)) { if (location.hash === u) history.replaceState(null, '', location.pathname); location.hash = u; }
     else { var t = document.getElementById(u.slice(1)); if (t) t.scrollIntoView({behavior: 'smooth', block: 'start'}); } };
-  /* C: peek bubble, shown once per visit after 12 s, never again once the helper was opened */
+  /* C: peek bubble: on every visit 8 s after load, for 10 s; on PC also while the mouse is over the 💬 (Lubèrth likes it) */
   function unpeek(){ if (peek) { peek.remove(); peek = null; } }
-  var seen = null; try { seen = localStorage.getItem('ask_seen') || sessionStorage.getItem('ask_peek'); } catch(e){}
-  if (!seen) setTimeout(function(){ if (!T.hidden || document.hidden) return; peek = document.createElement('div'); peek.id = 'askPeek'; peek.textContent = 'Questions? Ask me 💬';
-    peek.onclick = open; document.body.appendChild(peek); place(); try { sessionStorage.setItem('ask_peek', '1'); } catch(e){} setTimeout(unpeek, 9000); }, 12000);
+  function showPeek(ms){ if (!T.hidden || peek) return; peek = document.createElement('div'); peek.id = 'askPeek'; peek.textContent = 'Questions? Ask me 💬';
+    peek.onclick = open; document.body.appendChild(peek); place(); if (ms) setTimeout(unpeek, ms); }
+  setTimeout(function(){ if (!document.hidden) showPeek(10000); }, 8000);
+  if (matchMedia('(hover:hover) and (pointer:fine)').matches) { B.addEventListener('mouseenter', function(){ showPeek(0); }); B.addEventListener('mouseleave', function(){ setTimeout(function(){ if (!B.matches(':hover') && !(peek && peek.matches(':hover'))) unpeek(); }, 300); }); }
 })();
 </script>
 </body>
