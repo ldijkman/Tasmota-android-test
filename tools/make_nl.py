@@ -795,6 +795,7 @@ T = [
     ('# --lan = house server: phones and tablets at home open it too (with a PIN)', '# --lan = huisserver: telefoons en tablets thuis openen hem ook (met een pincode)'),
     ('28.73: 📈 House log: a line with time + date under it and small coloured value labels per line, instead of a box over the chart. Stays after you let go; double tap clears.', '28.73: 📈 Huislogboek: een lijn met tijd + datum eronder en kleine gekleurde waardelabels per lijn, in plaats van een vak over de grafiek. Blijft staan na loslaten; dubbeltikken wist.'),
     ("28.74: 📈 House log looks like History: heating as orange blocks in the chart, labels with name + value in the line's colour, a white time box (🔥 when the heating was on).", '28.74: 📈 Huislogboek ziet eruit als Geschiedenis: verwarming als oranje blokken in de grafiek, labels met naam + waarde in de kleur van de lijn, een wit tijdvak (🔥 als de verwarming aan was).'),
+    ('28.75: 📈 House log: on/off rows show which lamp or switch they are; the line shows "Lamp: ON" or "Lamp: OFF".', '28.75: 📈 Huislogboek: aan/uit-rijen tonen welke lamp of schakelaar het is; de lijn toont "Lamp: AAN" of "Lamp: UIT".'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

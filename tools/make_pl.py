@@ -770,6 +770,7 @@ T = [
     ('# --lan = house server: phones and tablets at home open it too (with a PIN)', '# --lan = serwer domowy: telefony i tablety w domu też go otwierają (z PIN-em)'),
     ('28.73: 📈 House log: a line with time + date under it and small coloured value labels per line, instead of a box over the chart. Stays after you let go; double tap clears.', '28.73: 📈 Dziennik domu: linia z godziną + datą pod nią i małe kolorowe etykiety wartości dla każdej linii zamiast okienka na wykresie. Zostaje po puszczeniu; podwójne stuknięcie czyści.'),
     ("28.74: 📈 House log looks like History: heating as orange blocks in the chart, labels with name + value in the line's colour, a white time box (🔥 when the heating was on).", '28.74: 📈 Dziennik domu wygląda jak Historia: ogrzewanie jako pomarańczowe bloki na wykresie, etykiety z nazwą + wartością w kolorze linii, białe pole czasu (🔥 gdy ogrzewanie było włączone).'),
+    ('28.75: 📈 House log: on/off rows show which lamp or switch they are; the line shows "Lamp: ON" or "Lamp: OFF".', '28.75: 📈 Dziennik domu: wiersze wł./wył. pokazują, która to lampa lub przełącznik; linia pokazuje "Lampa: WŁ" lub "Lampa: WYŁ".'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

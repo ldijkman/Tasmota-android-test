@@ -773,6 +773,7 @@ T = [
     ('# --lan = house server: phones and tablets at home open it too (with a PIN)', '# --lan = servidor de casa: los móviles y tabletas de casa también lo abren (con un PIN)'),
     ('28.73: 📈 House log: a line with time + date under it and small coloured value labels per line, instead of a box over the chart. Stays after you let go; double tap clears.', '28.73: 📈 Registro de la casa: una línea con hora + fecha debajo y pequeñas etiquetas de valor de colores por línea, en lugar de un cuadro sobre el gráfico. Se queda al soltar; doble toque borra.'),
     ("28.74: 📈 House log looks like History: heating as orange blocks in the chart, labels with name + value in the line's colour, a white time box (🔥 when the heating was on).", '28.74: 📈 El registro de casa se parece al Historial: calefacción como bloques naranjas en el gráfico, etiquetas con nombre + valor en el color de la línea, un cuadro de hora blanco (🔥 cuando la calefacción estaba encendida).'),
+    ('28.75: 📈 House log: on/off rows show which lamp or switch they are; the line shows "Lamp: ON" or "Lamp: OFF".', '28.75: 📈 Registro de casa: las filas de encendido/apagado muestran qué lámpara o interruptor es; la línea muestra "Lámpara: ON" u "Lámpara: OFF".'),
 ]
 
 

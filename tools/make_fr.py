@@ -633,6 +633,7 @@ T = [
     ('# --lan = house server: phones and tablets at home open it too (with a PIN)', "# --lan = serveur de la maison : les téléphones et tablettes de la maison l'ouvrent aussi (avec un code PIN)"),
     ('28.73: 📈 House log: a line with time + date under it and small coloured value labels per line, instead of a box over the chart. Stays after you let go; double tap clears.', "28.73 : 📈 Journal de la maison : une ligne avec l'heure + la date dessous et de petites étiquettes de valeur colorées par courbe, au lieu d'une boîte sur le graphique. Reste après avoir relâché ; double-tap pour effacer."),
     ("28.74: 📈 House log looks like History: heating as orange blocks in the chart, labels with name + value in the line's colour, a white time box (🔥 when the heating was on).", "28.74: 📈 Le journal de la maison ressemble à l'Historique : chauffage en blocs orange dans le graphique, étiquettes nom + valeur dans la couleur de la ligne, une case horaire blanche (🔥 quand le chauffage était allumé)."),
+    ('28.75: 📈 House log: on/off rows show which lamp or switch they are; the line shows "Lamp: ON" or "Lamp: OFF".', '28.75: 📈 Journal de la maison : les lignes marche/arrêt indiquent quelle lampe ou quel interrupteur ; le curseur affiche « Lampe : ON » ou « Lampe : OFF ».'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
