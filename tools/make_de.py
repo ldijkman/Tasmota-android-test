@@ -623,6 +623,11 @@ T = [
     ('28.70: ⚡ Hue and IKEA lamps and plugs: choose what they do after a power cut (Edit): on, off or as before.', '28.70: ⚡ Hue- und IKEA-Lampen und -Stecker: wählen, was sie nach einem Stromausfall tun (Bearbeiten): an, aus oder wie vorher.'),
     ('<h4>15 December <span>', '<h4>15. Dezember <span>'),
     ('<h4>16 December <span>', '<h4>16. Dezember <span>'),
+    ('title="Effects on/off: snow, Santa, fireworks, terminal close effects"', 'title="Effekte an/aus: Schnee, Weihnachtsmann, Feuerwerk, Schließeffekte des Terminals"'),
+    ("'✨ Effects on'", "'✨ Effekte an'"),
+    ("'Effects off: no snow, Santa or close effects'", "'Effekte aus: kein Schnee, Weihnachtsmann oder Schließeffekte'"),
+    ("'Effects off: this device seems slow (tap ✨ to turn them on)'", "'Effekte aus: dieses Gerät scheint langsam (tippe auf ✨, um sie einzuschalten)'"),
+    ('aria-label="Effects on or off"', 'aria-label="Effekte an oder aus"'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

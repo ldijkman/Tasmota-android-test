@@ -577,6 +577,20 @@ mark.sm{background:#ffd54a;color:#111;border-radius:3px;padding:0 1px}mark.sm.cu
 #srchBtn:active,#srchBtn:hover{opacity:1}@media (max-width:519px){#fmenu{top:118px}#fsExit{top:118px}}
 </style>
 <script data-goatcounter="https://tasmota-scan-control.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>/* 16 Dec 2026: effects (snow, Santa, fireworks, terminal close effects) off on old or slow devices; the ✨ button switches them (remembered) */
+(function(){ var n = navigator, ua = n.userAgent || '', a = /Android (\d+)/.exec(ua), i = /(?:iPhone|iPad|CPU) OS (\d+)_/.exec(ua), s = null;
+  try { s = localStorage.getItem('fx'); } catch(e){}
+  var apple = /iPhone|iPad/.test(ua) || (/Macintosh/.test(ua) && n.maxTouchPoints > 1);   /* Safari does not tell the real number of cores */
+  var old = (n.deviceMemory && n.deviceMemory <= 2) || (!apple && n.hardwareConcurrency && n.hardwareConcurrency <= 4) || (a && +a[1] <= 8) || (i && +i[1] <= 12) || !!(n.connection && n.connection.saveData);
+  window.__fxOld = !!old; window.__fx = s ? s === 'on' : !old;
+  if (!window.__fx) document.documentElement.classList.add('nofx'); })();</script>
+<style>html.nofx #santa,html.nofx #santaSay,html.nofx #snowFx,html.nofx #fw,html.nofx #fwNote{display:none!important}
+html.nofx #garland .gb{animation:none!important}
+#fxBtn{position:fixed;right:12px;top:172px;z-index:73;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line,#2a3550);background:rgba(14,21,37,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;opacity:.6;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);font-size:20px;line-height:1;padding:0}
+#fxBtn:hover,#fxBtn:active,#fxBtn:focus-visible{opacity:1}
+html.nofx #fxBtn::after{content:"";position:absolute;left:8px;right:8px;top:50%;height:3px;margin-top:-1.5px;background:#e5484d;transform:rotate(-45deg);border-radius:2px}
+#fxTip{position:fixed;z-index:74;max-width:min(260px,calc(100vw - 90px));padding:7px 11px;border-radius:12px;background:rgba(10,16,30,.95);color:#fff;font:600 .8rem/1.35 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.45);pointer-events:none}
+#fxTip[hidden]{display:none}</style>
 </head>
 <body>
 <div id="pgZoom" role="group" aria-label="Page size"><button type="button" data-z="-1" aria-label="Page smaller">A−</button><button type="button" id="pgZv" aria-label="Page size back to 100%">100%</button><button type="button" data-z="1" aria-label="Page bigger">A+</button></div>
@@ -1337,6 +1351,10 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   <div class="chg-body">
   <p class="tp"><b>lubèrth@scan-control</b>:<i>~</i>$ cat website-changes.txt</p>
   
+  <h4>16 December</h4>
+  <ul>
+    <li>✨ Floating effects switch (under the menu button): snow, Santa, fireworks and the terminal close effects on or off, remembered. Old or slow phones and PCs (2 GB memory or less, 4 cores or fewer, Android 8 / iOS 12 or older, data saver, or a short smoothness test under 40 fps) start with the effects off.</li>
+  </ul>
   <h4>15 December</h4>
   <ul>
     <li>Paper airplane close is now a real 3D paper dart: two wings, a keel, light and shade, and a shadow.</li>
@@ -1816,7 +1834,7 @@ function tmPlane(el){ try {   /* 15 Dec 2026: a 3D paper dart (2 wings + keel, l
       g.strokeStyle = 'rgba(255,255,255,' + (.25 + .35 * e) + ')'; g.lineWidth = 1; g.stroke(); });
     if (fl < 1 && t < 4500) requestAnimationFrame(step); else cv.remove(); })(t0);
 } catch(e){} return true; }
-function tmDust(el){ var fx = window.__tmFx || ['burn', 'dust', 'plane', 'explode'][(Math.random() * 4) | 0]; if (fx === 'burn') return tmBurn(el); if (fx === 'plane') return tmPlane(el); if (fx === 'explode') return tmExplode(el); try {
+function tmDust(el){ if (window.__fx === false) return; var fx = window.__tmFx || ['burn', 'dust', 'plane', 'explode'][(Math.random() * 4) | 0]; if (fx === 'burn') return tmBurn(el); if (fx === 'plane') return tmPlane(el); if (fx === 'explode') return tmExplode(el); try {
   if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var r = el.getBoundingClientRect(); if (r.width < 20 || r.height < 20) return;
   var cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1);
@@ -2780,7 +2798,7 @@ document.querySelectorAll('.yago').forEach(e => { e.textContent = new Date().get
 (() => {
   const d = new Date(), m = d.getMonth(), day = d.getDate();
   const on = window.FW_FORCE || (m === 11 && day === 31) || (m === 0 && day === 1);
-  if (!on || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!on || window.__fx === false || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const cv = document.getElementById('fw'), cx = cv.getContext('2d'), note = document.getElementById('fwNote');
   const yr = m === 11 ? d.getFullYear() + 1 : d.getFullYear();
   document.getElementById('fwTxt').textContent = (m === 0 && day === 1 ? '🎆 Happy ' + yr + '!' : '🎆 Happy New Year ' + yr + '!') + ' Tap for more';
@@ -2814,6 +2832,30 @@ document.querySelectorAll('.yago').forEach(e => { e.textContent = new Date().get
 })();
 </script>
 <script>/* live demo always opens in a new tab or window (10 Dec 2026) */document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;try{var u=new URL(a.getAttribute("href"),location.href);if(/\/demo\/(index\.html)?$/.test(u.pathname)&&!/\/demo\//.test(location.pathname)){e.preventDefault();window.open(u.href,"_blank","noopener");}}catch(x){}},true);</script>
+<button type="button" id="fxBtn" aria-label="Ефекти вкл. или изкл." title="Ефекти вкл./изкл.: сняг, Дядо Коледа, фойерверки, ефекти при затваряне на терминала">✨</button><span id="fxTip" role="status" hidden></span>
+<script>/* 16 Dec 2026: ✨ floating effects switch, under the search/menu buttons; a short smoothness test turns effects off on slow devices (until the visitor chooses) */
+(function(){ var b = document.getElementById('fxBtn'), tip = document.getElementById('fxTip'), H = document.documentElement, tt, st = null, pend = 0;
+  try { st = localStorage.getItem('fx'); } catch(e){}
+  function place(){ pend = 0; var y = 64, R = innerWidth - 12;   /* under whatever sits in the right-hand column: search, menu, the open news terminal */
+    ['srchBtn', 'fmenu', 'aiOut'].map(function(id){ var e = document.getElementById(id); return e && getComputedStyle(e).display !== 'none' ? e.getBoundingClientRect() : null; })
+      .filter(function(r){ return r && r.width && r.right > R - 46 && r.left < R && r.bottom > 0; }).sort(function(p, q){ return p.top - q.top; })
+      .forEach(function(r){ if (r.top < y + 46 && r.bottom > y - 4) y = r.bottom + 8; });
+    b.style.top = Math.round(Math.min(y, innerHeight - 130)) + 'px'; }
+  function later(){ if (!pend) pend = requestAnimationFrame(place); }
+  addEventListener('resize', later); addEventListener('scroll', later, {passive: true}); setInterval(place, 1500); place();
+  function set(on){ window.__fx = on; H.classList.toggle('nofx', !on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  function say(t){ tip.textContent = t; tip.hidden = false; var r = b.getBoundingClientRect(); tip.style.top = Math.round(r.top + 6) + 'px'; tip.style.right = Math.round(innerWidth - r.left + 8) + 'px'; clearTimeout(tt); tt = setTimeout(function(){ tip.hidden = true; }, 2600); }
+  set(window.__fx !== false);
+  b.onclick = function(){ var on = !window.__fx; set(on); try { localStorage.setItem('fx', on ? 'on' : 'off'); } catch(e){}
+    say(on ? '✨ Ефектите са включени' : 'Ефектите са изключени: без сняг, Дядо Коледа и ефекти при затваряне'); if (on && window.letItSnow) letItSnow(); };
+  if (st) return;   /* the visitor chose: no automatic checks */
+  var slow = function(){ if (window.__fx === false) return; set(false); say('Ефектите са изключени: това устройство изглежда бавно (докоснете ✨, за да ги включите)'); };
+  try { var U = navigator.userAgentData; if (U && U.getHighEntropyValues && /android/i.test(U.platform || '')) U.getHighEntropyValues(['platformVersion']).then(function(v){ if (parseInt(v.platformVersion, 10) <= 8) slow(); }).catch(function(){}); } catch(e){}
+  if (window.__fx === false) return;
+  setTimeout(function(){ if (document.hidden) return; var T = [], t0 = performance.now();   /* 1.5 s of frames: median frame time over 25 ms (under 40 fps) = slow */
+    requestAnimationFrame(function f(t){ T.push(t); if (t - t0 < 1500) return requestAnimationFrame(f); if (document.hidden || T.length < 8) return;
+      var d = []; for (var k = 1; k < T.length; k++) d.push(T[k] - T[k - 1]); d.sort(function(x, y){ return x - y; }); window.__fxMed = d[d.length >> 1]; if (window.__fxMed > 25) slow(); }); }, 2000);
+})();</script>
 <script>/* 15 Dec 2026: sometimes it snows (Dec-Feb): real-looking ice crystals, every one different (6-fold, drawn once), soft flakes far away */
 (function(){ try {
   var m = new Date().getMonth(); if ((m > 1 && m < 11 && !/[?&#]snow/.test(location.href)) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -2840,14 +2882,14 @@ document.querySelectorAll('.yago').forEach(e => { e.textContent = new Date().get
   function flake(top){ var z = R(), near = z > .45, s = near ? 10 + z * z * 34 : 3 + z * 9;
     return {x: R() * innerWidth, y: top ? -40 - R() * innerHeight * .3 : R() * innerHeight, s: s, z: z, im: near ? SP[(R() * SP.length) | 0] : SP[SP.length - 1 - ((R() * 3) | 0)],
       vy: .35 + z * 1.3, sw: .3 + R() * .9, ph: R() * 6.3, a: R() * 6.3, va: (R() - .5) * .02 * (near ? 1 : 0), o: .55 + z * .45}; }
-  function frame(){ if (!run) return; var now = Date.now(), stop = now > end, alive = false; g.clearRect(0, 0, innerWidth, innerHeight);
+  function frame(){ if (!run) return; if (window.__fx === false) { run = false; cv.style.display = 'none'; schedule(); return; } var now = Date.now(), stop = now > end, alive = false; g.clearRect(0, 0, innerWidth, innerHeight);
     for (var i = 0; i < F.length; i++) { var f = F[i]; f.ph += .012; f.y += f.vy; f.x += Math.sin(f.ph) * f.sw * .6 + .15; f.a += f.va;
       if (f.y > innerHeight + 40) { if (stop) continue; F[i] = f = flake(true); }
       if (f.x > innerWidth + 40) f.x = -40; alive = true;
       g.globalAlpha = f.o; g.save(); g.translate(f.x, f.y); g.rotate(f.a); g.drawImage(f.im, -f.s / 2, -f.s / 2, f.s, f.s); g.restore(); }
     if (alive) requestAnimationFrame(frame); else { run = false; cv.style.display = 'none'; schedule(); } }
   function fit(){ cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
-  function start(){ if (run || document.hidden) return schedule();
+  function start(){ if (run || document.hidden || window.__fx === false) return schedule();
     if (!cv) { cv = document.createElement('canvas'); cv.id = 'snowFx'; cv.setAttribute('aria-hidden', 'true');
       cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:70'; document.body.appendChild(cv); g = cv.getContext('2d'); addEventListener('resize', fit);
       for (var i = 0; i < 28; i++) SP.push(crystal(64 + ((R() * 3) | 0) * 32)); for (i = 0; i < 3; i++) SP.push(soft(24)); }

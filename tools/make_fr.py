@@ -618,6 +618,11 @@ T = [
     ('28.70: ⚡ Hue and IKEA lamps and plugs: choose what they do after a power cut (Edit): on, off or as before.', "28.70: ⚡ Lampes et prises Hue et IKEA : choisissez ce qu'elles font après une coupure de courant (Modifier) : allumé, éteint ou comme avant."),
     ('<h4>15 December <span>', '<h4>15 décembre <span>'),
     ('<h4>16 December <span>', '<h4>16 décembre <span>'),
+    ('title="Effects on/off: snow, Santa, fireworks, terminal close effects"', 'title="Effets activés/désactivés : neige, père Noël, feux d\'artifice, effets de fermeture du terminal"'),
+    ("'✨ Effects on'", "'✨ Effets activés'"),
+    ("'Effects off: no snow, Santa or close effects'", "'Effets désactivés : pas de neige, de père Noël ni d\\'effets de fermeture'"),
+    ("'Effects off: this device seems slow (tap ✨ to turn them on)'", "'Effets désactivés : cet appareil semble lent (touchez ✨ pour les activer)'"),
+    ('aria-label="Effects on or off"', 'aria-label="Effets activés ou désactivés"'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

@@ -945,6 +945,11 @@ T = [
     ('28.70: ⚡ Hue and IKEA lamps and plugs: choose what they do after a power cut (Edit): on, off or as before.', '28.70: ⚡ Лампи и контакти Hue и IKEA: изберете какво правят след спиране на тока (Редактиране): вкл., изкл. или както преди.'),
     ('<h4>15 December <span>', '<h4>15 декември <span>'),
     ('<h4>16 December <span>', '<h4>16 декември <span>'),
+    ('title="Effects on/off: snow, Santa, fireworks, terminal close effects"', 'title="Ефекти вкл./изкл.: сняг, Дядо Коледа, фойерверки, ефекти при затваряне на терминала"'),
+    ("'✨ Effects on'", "'✨ Ефектите са включени'"),
+    ("'Effects off: no snow, Santa or close effects'", "'Ефектите са изключени: без сняг, Дядо Коледа и ефекти при затваряне'"),
+    ("'Effects off: this device seems slow (tap ✨ to turn them on)'", "'Ефектите са изключени: това устройство изглежда бавно (докоснете ✨, за да ги включите)'"),
+    ('aria-label="Effects on or off"', 'aria-label="Ефекти вкл. или изкл."'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

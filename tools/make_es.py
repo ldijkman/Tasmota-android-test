@@ -758,6 +758,11 @@ T = [
     ('28.70: ⚡ Hue and IKEA lamps and plugs: choose what they do after a power cut (Edit): on, off or as before.', '28.70: ⚡ Lámparas y enchufes Hue e IKEA: elige qué hacen tras un corte de luz (Editar): encendido, apagado o como antes.'),
     ('<h4>15 December <span>', '<h4>15 de diciembre <span>'),
     ('<h4>16 December <span>', '<h4>16 de diciembre <span>'),
+    ('title="Effects on/off: snow, Santa, fireworks, terminal close effects"', 'title="Efectos sí/no: nieve, Papá Noel, fuegos artificiales, efectos al cerrar la terminal"'),
+    ("'✨ Effects on'", "'✨ Efectos activados'"),
+    ("'Effects off: no snow, Santa or close effects'", "'Efectos desactivados: sin nieve, Papá Noel ni efectos al cerrar'"),
+    ("'Effects off: this device seems slow (tap ✨ to turn them on)'", "'Efectos desactivados: este dispositivo parece lento (toca ✨ para activarlos)'"),
+    ('aria-label="Effects on or off"', 'aria-label="Efectos sí o no"'),
 ]
 
 
