@@ -1354,7 +1354,8 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   <p class="tp"><b>lubèrth@scan-control</b>:<i>~</i>$ cat website-changes.txt</p>
   
   <h4>16 December</h4>
-  <ul><li>⚠️ Nerd page, PC version: a warning not to use <code>--accept-routes</code> on a PC that stays at home (Tailscale then takes your home network, no switch is reachable) and the fix.</li><li>✨ Next to the effects button: "Turn effects off" / "Turn effects on" (tap the text or the button).</li><li>💡 Nerd page: under the Philips Hue and IKEA product photos, how many devices one hub takes, and the hardware of the hubs (Hue Bridge, Bridge Pro, DIRIGERA).</li><li>💻 Nerd page: screenshot of the new PC 1.20 start screen (PC version) and of the House log on the PC (House log).</li><li>📈 Nerd page, House log: a newer screenshot of Lubèrth's own House log, with all switches named and the new kind buttons.</li><li>📈 Nerd page, House log: a screenshot of Lubèrth's own House log (real devices), and the text now explains the orange heating blocks and the named on/off rows.</li><li>App 28.74 – 28.78 in the app changes list.</li>
+  <ul>
+    <li>💬 New: a "Questions? Ask me" bubble bottom right. It opens a small terminal: type a question and get answers from this website (FAQ, nerd page, app notes), with links. No AI, nothing sent anywhere. "ask claude ›" opens Claude with your question for a longer answer.</li><li>⚠️ Nerd page, PC version: a warning not to use <code>--accept-routes</code> on a PC that stays at home (Tailscale then takes your home network, no switch is reachable) and the fix.</li><li>✨ Next to the effects button: "Turn effects off" / "Turn effects on" (tap the text or the button).</li><li>💡 Nerd page: under the Philips Hue and IKEA product photos, how many devices one hub takes, and the hardware of the hubs (Hue Bridge, Bridge Pro, DIRIGERA).</li><li>💻 Nerd page: screenshot of the new PC 1.20 start screen (PC version) and of the House log on the PC (House log).</li><li>📈 Nerd page, House log: a newer screenshot of Lubèrth's own House log, with all switches named and the new kind buttons.</li><li>📈 Nerd page, House log: a screenshot of Lubèrth's own House log (real devices), and the text now explains the orange heating blocks and the named on/off rows.</li><li>App 28.74 – 28.78 in the app changes list.</li>
     <li>Terminal menus close after you pick an item (they stayed open, with the mouse too).</li>
     <li>🐧 Terminal File menu: "Linux / Mac: copy start command" and "start as house server (--lan)" copy the 2 lines (download the newest PC version + start it). The news terminal types <code>clear</code>, goes blank and types them for you; ./news brings the news back.</li>
     <li>✨ Floating effects switch (under the menu button): snow, Santa, fireworks and the terminal close effects on or off, remembered. Old or slow phones and PCs (2 GB memory or less, 4 cores or fewer, Android 8 / iOS 12 or older, data saver, or a short smoothness test under 40 fps) start with the effects off.</li>
@@ -2949,6 +2950,136 @@ document.querySelectorAll('.yago').forEach(e => { e.textContent = new Date().get
   window.letItSnow = function(){ clearTimeout(tm); start(); };
   schedule();
 } catch(e){} })();
+</script>
+<!-- 16 Dec 2026: 💬 Ask helper (Lubèrth: "C and B"): peek bubble bottom right opens a small terminal; answers come from this website itself (FAQ, nerd page, llms.txt), no AI, no server; "ask claude" opens claude.ai with the question -->
+<style>
+#askBub{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:57;width:54px;height:54px;border-radius:50%;border:0;background:#f0a630;color:#111;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 4px rgba(240,166,48,.25),0 8px 20px rgba(0,0,0,.5);padding:0;transition:bottom .3s,transform .15s}
+#askBub:active{transform:scale(.93)}#askBub svg{width:28px;height:28px}
+#askBub.on{background:#2f2f2f;color:#f0a630;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+#askPeek{position:fixed;right:76px;z-index:57;background:#fff;color:#111;font:600 13px/1.2 system-ui,sans-serif;border-radius:14px 14px 4px 14px;padding:9px 12px;box-shadow:0 6px 16px rgba(0,0,0,.45);cursor:pointer;white-space:nowrap;animation:askIn .35s ease-out}
+@keyframes askIn{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
+#askT{position:fixed;right:10px;z-index:74;width:min(400px,calc(100vw - 20px));height:min(480px,calc(100dvh - 150px));display:flex;flex-direction:column;background:#1e1e1e;border:1px solid #444;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.65);overflow:hidden;color:#e6e6e6;font:500 12.5px/1.55 "DejaVu Sans Mono","Ubuntu Mono",Menlo,Consolas,monospace;animation:askIn .25s ease-out}
+#askT[hidden]{display:none}
+#askT .at-h{position:relative;flex:none;height:28px;background:#2f2f2f;color:#e0e0e0;font:600 12.5px/28px system-ui,sans-serif;text-align:center}
+#askT .at-x{position:absolute;right:6px;top:5px;width:18px;height:18px;border-radius:50%;border:0;background:#4a8fe0;color:#fff;font:700 13px/18px system-ui,sans-serif;padding:0;cursor:pointer}
+#askT .at-b{flex:1;overflow-y:auto;padding:8px 11px 4px;overflow-wrap:anywhere;overscroll-behavior:contain}
+#askT .at-b p{margin:0}
+#askT .g{color:#8ae234;font-weight:700}#askT .bl{color:#729fcf;font-weight:700}#askT .y{color:#f0c674}#askT .gr{color:#8c8c8c}
+#askT a,#askT .lk{color:#8ae234;text-decoration:underline;cursor:pointer}
+#askT .ac{color:#f0a630;text-decoration:underline;cursor:pointer;font-weight:700}
+#askT .qq{color:#f0c674;cursor:pointer}#askT .qq:hover,#askT .lk:hover{background:#333}
+#askT .at-in{flex:none;display:flex;align-items:center;gap:6px;padding:6px 11px 9px;border-top:1px solid #333}
+#askT .at-in input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font:inherit;font-size:16px;caret-color:#ddd;padding:2px 0}
+#askT .at-in input::placeholder{color:#777}
+#askT .at-go{flex:none;border:0;border-radius:6px;background:#f0a630;color:#111;font:700 13px/1 system-ui,sans-serif;padding:7px 10px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){#askPeek,#askT{animation:none}}
+</style>
+<button type="button" id="askBub" aria-label="Questions? Ask me" title="Questions? Ask me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.2 3.6c-.5.4-1.3.1-1.3-.6V16A2.5 2.5 0 0 1 4 13.5z" fill="currentColor"/><circle cx="8.5" cy="9.6" r="1.3" fill="#f0a630"/><circle cx="12" cy="9.6" r="1.3" fill="#f0a630"/><circle cx="15.5" cy="9.6" r="1.3" fill="#f0a630"/></svg></button>
+<div id="askT" hidden role="dialog" aria-label="Ask about Scan &amp; Control"><div class="at-h">lubèrth@scan-control: ~/ask<button type="button" class="at-x" aria-label="Close">×</button></div><div class="at-b" aria-live="polite"></div><form class="at-in"><span class="g">$</span><input type="text" enterkeyhint="send" autocomplete="off" placeholder="type your question…" aria-label="Your question"><button type="submit" class="at-go">Ask</button></form></div>
+<script>
+(function(){
+  var B = document.getElementById('askBub'), T = document.getElementById('askT'), out = T.querySelector('.at-b'), F = T.querySelector('form'), I = F.querySelector('input'),
+      bar = document.getElementById('dlbar'), peek = null, ready = false, hist = [], hi = 0, BASE = '/Tasmota-android-test/', SITE = 'https://ldijkman.github.io/Tasmota-android-test/';
+  var P = '<span class="g">lubèrth@scan-control</span>:<span class="bl">~/ask</span>$ ';
+  /* hand-written answers for the questions people ask most; k = words that point to it */
+  var KB = [
+    ['My Shelly or Tasmota is not found', 'not found find scan missing see shelly tasmota device switch where', 'Phone and switch on the same Wi-Fi (not the guest Wi-Fi). Try ☰ › Network scan with your range, e.g. 192.168.1.1-254. A new Shelly with old firmware 1.4: update it to 2.x first.', [['Which devices work?', '#faq'], ['Network scan video', '#video-shelly-tasmota-network-scan']]],
+    ['Can I use it away from home?', 'away outside remote home internet abroad holiday vacation tailscale vpn travel', 'Yes, with Tailscale (free VPN) and a house server at home: an old phone, a PC or a Raspberry Pi. The switches never go on the internet.', [['Tailscale guide', 'https://github.com/ldijkman/Tasmota-android-test/blob/main/tailscale.md'], ['Pi house server', BASE + 'nerd.html#raspberry-pi'], ['What is a VPN?', '#faq']]],
+    ['How does the House log work?', 'house log graph chart history logging temperature watts power diary record', 'The house server (old phone or PC version) reads every switch once a minute and keeps it for good. Open it with ☰ › House log or the 📈 button bottom left in the app.', [['House log how to', BASE + 'nerd.html#house-log'], ['House log video', '#video-shelly-tasmota-house-log']]],
+    ['What is the 30 euro thermostat?', 'thermostat heating 30 euro kit shelly boiler cv central heating ds18b20 add-on wood stove', 'A Shelly 1 Gen3 + Plus Add-on + DS18B20 sensor switches your central heating. The app puts a small thermostat script on the Shelly.', [['Thermostat kit', '#thermostat-kit'], ['Heating wiring', BASE + 'nerd.html#heating-wiring']]],
+    ['Tasmota as thermostat', 'tasmota thermostat rules wemos d1 mini dht22 bme280 ntc mem1', 'Any Tasmota with a sensor can be a thermostat with Rules: Edit › Thermostat › Use as thermostat in the app.', [['Tasmota thermostat', BASE + 'nerd.html#tasmota-thermostat']]],
+    ['Is there a PC version?', 'pc windows win 7 8.1 10 11 32-bit 64-bit linux mac computer laptop desktop exe python version', 'Yes: Windows (.exe, also Win 7 32-bit), Linux and Mac (.py). It opens the same app in your browser.', [['PC version help', BASE + 'nerd.html#pc-version'], ['All downloads', 'https://github.com/ldijkman/Tasmota-android-test/releases/tag/pc']]],
+    ['How do I start it on Linux?', 'linux mint ubuntu start command terminal wget python3 mac curl run', 'In a terminal:\nwget -O scan-control.py https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py\npython3 scan-control.py\n(add --lan to make it the house server)', [['PC version help', BASE + 'nerd.html#pc-version']]],
+    ['Does it work on iPhone or iPad?', 'iphone ipad apple ios safari', 'No iPhone app, but an iPhone or iPad can use the app through a house server (an Android phone or PC at home). Or try the live demo in Safari.', [['House server', BASE + 'nerd.html#pc-house-server'], ['Live demo', BASE + 'demo/']]],
+    ['How many devices on Hue and IKEA?', 'how many devices limit max maximum lamps lights number hue ikea bridge dirigera hub', 'Hue Bridge: about 50 lights + 12 accessories (hard limit 63). Hue Bridge Pro: 150+. IKEA DIRIGERA: no official number, count on 30 to 100.', [['Hue limits', BASE + 'nerd.html#philips-hue'], ['IKEA limits', BASE + 'nerd.html#ikea']]],
+    ['Raspberry Pi as house server', 'raspberry pi rpi raspbian house server service systemd always on', 'The PC version runs on a Pi as house server (--lan --no-open, as a service), with Tailscale for away from home.', [['Pi house server', BASE + 'nerd.html#raspberry-pi']]],
+    ['Philips Hue', 'hue philips bridge bulb lamp zigbee', 'Hue lamps and plugs work through your Hue Bridge: ☰ › Philips Hue, press the Bridge button to pair.', [['Hue section', BASE + 'nerd.html#philips-hue'], ['Hue video', '#video-shelly-tasmota-philips-hue']]],
+    ['IKEA DIRIGERA', 'ikea dirigera kajplats grillplats tofsmygga bilresa timmerflotte hub matter thread remote button', 'IKEA lamps, plugs, sensors and remotes work through the DIRIGERA hub: ☰ › IKEA, press the hub button to pair.', [['IKEA section', BASE + 'nerd.html#ikea'], ['IKEA video', '#video-shelly-tasmota-ikea'], ['IKEA buttons video', '#video-shelly-tasmota-ikea-buttons']]],
+    ['Is it free?', 'free cost costs much price pay money donate donation coffee ads subscription', 'Free. No ads, no account, no cloud, no subscription. If you like it: ☕ I like coffee.', [['Why free?', '#why']]],
+    ['How do I install the APK?', 'install apk download android play store warning safe safety virus protect', 'Download the APK from this website and open it. Android warns because it is not from the Play Store; the source is public and GitHub builds it.', [['Download APK', 'https://github.com/ldijkman/Tasmota-android-test/releases/latest/download/PlafondLED.apk'], ['App safety', BASE + 'safety.html'], ['Install FAQ', '#faq']]],
+    ['Samsung blocks the install', 'samsung auto blocker blocked galaxy', 'Settings › Security and privacy › Auto Blocker: switch it off, install, switch it on again.', [['FAQ', '#faq']]],
+    ['Schedules and timers', 'schedule timer timers time sunrise sunset auto-off auto off clock', 'Up to 8 schedules per switch, also sunrise/sunset. They live in the switch, so they run with the phone off. Auto-off too.', [['Video list', '#videos']]],
+    ['Energy and kWh', 'energy kwh watt watts power meter usage cost plug consumption', 'Plugs and relays with a power meter show watts and kWh today; set your kWh price in the app. The House log keeps it for months.', [['House log', BASE + 'nerd.html#house-log']]],
+    ['Temperature history with Google Sheet', 'google sheet chart history form csv log temperature shelly', 'The Shelly sends a row to your own Google Sheet every 10 minutes. Set it up on a PC: it is much easier.', [['PC guide', BASE + 'chart-setup.html'], ['Live chart', BASE + 'nerd.html#temp-history']]],
+    ['Old phone as house server or wall panel', 'old phone tablet wall panel house server spare keep screen on kiosk', 'An old Android phone can be the house server (☰ › House server on this phone) and a wall panel. Use one without a SIM card.', [['House server', BASE + 'nerd.html#pc-house-server'], ['Factory reset old phone', BASE + 'factory-reset.html']]],
+    ['Live demo', 'demo try test browser simulate', 'Try the whole app in your browser with made-up switches.', [['Open the live demo', BASE + 'demo/']]],
+    ['Videos', 'video videos watch youtube film', 'All videos play right here on the website.', [['Video list', '#videos']]],
+    ['OpenBeken', 'openbeken beken bk7231 tuya', 'OpenBeken partly works: switching yes, schedules no.', [['OpenBeken', BASE + 'nerd.html#openbeken']]],
+    ['Questions, ideas, contact', 'contact telegram facebook help question idea bug issue github lubèrth', 'Ask in the Telegram group or on GitHub.', [['Telegram t.me/Tasmota_Shelly', 'https://t.me/Tasmota_Shelly'], ['GitHub issues', 'https://github.com/ldijkman/Tasmota-android-test/issues']]],
+    ['Turn off NL-Alert', 'nl-alert nlalert alert siren emergency', 'How to turn off NL-Alert on Android, wall panels, iPhone and iPad.', [['NL-Alert page', BASE + 'nl-alert.html']]]
+  ];
+  var DOCS = [], FQ = [], STOP = ' a an the is it my i do does can to of in on for and or with how what why which where me you your this that be are there not no use get have will '.split(' ');
+  function words(s){ return (s.toLowerCase().match(/[a-z0-9à-ÿ][a-z0-9à-ÿ\-]*/g) || []).filter(function(w){ return STOP.indexOf(w) < 0; }); }
+  function hit(w, set){ for (var i = 0; i < set.length; i++) { var s = set[i]; if (s === w || (w.length > 3 && (s.indexOf(w) === 0 || w.indexOf(s) === 0) && Math.min(s.length, w.length) > 3)) return 1; } return 0; }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
+  function txt(el){ var t = document.createElement('template'); t.innerHTML = el.outerHTML.replace(/</g, ' <'); t.content.querySelectorAll('script,style,svg').forEach(function(x){ x.remove(); }); return t.content.textContent; }   /* a space between blocks (textContent glues them) */
+  function load(){ if (ready) return; ready = true;
+    document.querySelectorAll('#faq details').forEach(function(d){ var s = d.querySelector('summary'); if (!s) return; var body = txt(d).replace(s.textContent, '').replace(/\s+/g, ' ').trim();
+      DOCS.push({t: s.textContent.trim(), p: (s.textContent + ' ' + body).toLowerCase(), w: words(s.textContent + ' ' + s.textContent + ' ' + body), a: body.slice(0, 170) + (body.length > 170 ? '…' : ''), l: [['open in FAQ', '#faq', FQ.push(d) - 1]]}); });
+    fetch(BASE + 'nerd.html').then(function(r){ return r.text(); }).then(function(h){ var dd = new DOMParser().parseFromString(h, 'text/html');
+      dd.querySelectorAll('h3.ao-head[id]').forEach(function(x){ var t = x.textContent.replace(/\s+/g, ' ').trim(), body = '', n = x.nextElementSibling, k = 0;
+        while (n && !(n.matches && n.matches('h3.ao-head')) && k++ < 12) { body += ' ' + txt(n); n = n.nextElementSibling; }
+        body = body.replace(/\s+/g, ' ').trim(); DOCS.push({t: t, p: (t + ' ' + body.slice(0, 2500)).toLowerCase(), w: words(t + ' ' + t + ' ' + body.slice(0, 2500)), a: body.slice(0, 150) + '…', l: [['open on the nerd page', BASE + 'nerd.html#' + x.id]]}); }); }).catch(function(){});
+    fetch(BASE + 'llms.txt').then(function(r){ return r.text(); }).then(function(t){ t.split('\n').forEach(function(L){ L = L.replace(/^[-#>\s]+/, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*/g, '').trim(); if (L.length < 40) return;
+      DOCS.push({t: '', p: L.slice(0, 600).toLowerCase(), w: words(L.slice(0, 600)), a: L.slice(0, 220) + (L.length > 220 ? '…' : ''), l: [], llm: 1}); }); }).catch(function(){}); }
+  function find(q){ var qw = words(q); if (!qw.length) return [];
+    var ph = qw.length > 1 ? qw.join(' ') : '', all = KB.map(function(e){ return {e: e, p: (e[0] + ' ' + e[1]).toLowerCase(), w: words(e[0] + ' ' + e[1] + ' ' + e[0] + ' ' + e[1]), k: 2.4}; }).concat(DOCS.map(function(d){ return {d: d, p: d.p, w: d.w, k: (d.llm ? .7 : 1) / (1 + Math.log(1 + d.w.length / 400))}; }));
+    var wt = qw.map(function(x){ var df = 0; all.forEach(function(a){ df += hit(x, a.w); }); return df ? Math.log(1 + all.length / df) : 0; });   /* rare words count more: "ikea" beats "devices" */
+    var r = all.map(function(a){ var n = 0, m = 0; qw.forEach(function(x, i){ if (hit(x, a.w)) { n += wt[i]; m++; } }); a.s = n * a.k * (1 + .15 * (m - 1)) * (ph && a.p && a.p.indexOf(ph) >= 0 ? 2.5 : 1); return a; }).filter(function(a){ return a.s > (a.e ? 0 : 2.2); });
+    r.sort(function(a, b){ return b.s - a.s; }); var seen = {}, top = r.length ? r[0].s : 0;
+    return r.filter(function(x){ var key = x.e ? x.e[0] : (x.d.t || x.d.a); if (seen[key] || x.s < top * .5) return false; seen[key] = 1; return true; }).slice(0, 3); }
+  function line(h){ var p = document.createElement('p'); p.innerHTML = h; out.appendChild(p); out.scrollTop = out.scrollHeight; return p; }
+  function links(l){ return l.map(function(x){ return '<span class="lk" data-u="' + esc(x[1]) + '"' + (x[2] != null ? ' data-f="' + x[2] + '"' : '') + '>' + esc(x[0]) + '</span>'; }).join(' · '); }
+  function slow(arr){ var fx = window.__fx !== false && !matchMedia('(prefers-reduced-motion: reduce)').matches, i = 0;
+    (function nx(){ if (i >= arr.length) return; line(arr[i++]); if (fx) setTimeout(nx, 70); else nx(); })(); }
+  function ask(q){ q = q.trim(); if (!q) return; hist.push(q); hi = hist.length; I.value = '';
+    line(P + 'ask "' + esc(q) + '"'); var lq = q.toLowerCase();
+    if (lq === 'clear') { out.innerHTML = ''; return start(); } if (lq === 'exit' || lq === 'quit') return close(); if (lq === 'help') return start(true);
+    var r = find(q), L = [];
+    if (!r.length) L.push('<span class="y"># Nothing found on this website for that.</span>');
+    else { L.push('<span class="y"># Found ' + r.length + ' answer' + (r.length > 1 ? 's' : '') + ':</span>');
+      r.forEach(function(x, n){ var t, a, l; if (x.e) { t = x.e[0]; a = x.e[2]; l = x.e[3]; } else { t = x.d.t; a = x.d.a; l = x.d.l; }
+        L.push((n + 1) + '. ' + (t ? '<b>' + esc(t) + '</b><br>' : '') + esc(a).replace(/\n/g, '<br>') + (l && l.length ? '<br><span class="gr"># → </span>' + links(l) : '')); }); }
+    L.push('<span class="gr"># Longer answer? </span><span class="ac" data-q="' + esc(q) + '">ask claude ›</span>');
+    slow(L); }
+  function claude(q){ var p = 'Read ' + SITE + 'llms.txt (Shelly & Tasmota Scan & Control, a free app by Lubèrth Dijkman for Tasmota, Shelly, Philips Hue and IKEA, local only). Then help me: ' + q;
+    try { navigator.clipboard.writeText(p).catch(function(){}); } catch(e){}
+    window.open('https://claude.ai/new?q=' + encodeURIComponent(p), '_blank', 'noopener');
+    line('<span class="gr"># Opened Claude in a new tab (free account). Empty box? The question is copied: paste it.</span>'); }
+  function start(h){ line('<span class="y"># Ask about the app. Answers come from this website (no AI).</span>');
+    if (h) line('<span class="gr"># Commands: clear, exit. Type a question and press Enter.</span>');
+    line('<span class="gr"># Try one:</span>');
+    ['my shelly is not found', 'use it away from home', 'house log', '30 euro thermostat', 'pc version on linux', 'iphone'].forEach(function(q){ line('  <span class="qq" data-q="' + q + '">ask "' + q + '"</span>'); }); }
+  function place(){ var r = bar && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect() : null, b = (r && r.top < innerHeight - 4) ? innerHeight - r.top : 0;
+    B.style.bottom = 'calc(' + (b + 12) + 'px + ' + (b ? '0px' : 'env(safe-area-inset-bottom,0px)') + ')';
+    var br = B.getBoundingClientRect(), V = window.visualViewport, kb = V ? innerHeight - V.height - V.offsetTop : 0;
+    if (kb > 120) { T.style.bottom = (kb + 6) + 'px'; T.style.height = Math.max(180, Math.min(480, V.height - 70)) + 'px'; }   /* phone keyboard open: sit on top of it */
+    else { T.style.bottom = (innerHeight - br.top + 8) + 'px'; T.style.height = ''; } if (peek) peek.style.bottom = (innerHeight - br.top - 42) + 'px'; }
+  setInterval(place, 700); addEventListener('resize', place); if (window.visualViewport) visualViewport.addEventListener('resize', place); addEventListener('scroll', place, {passive: true}); place();
+  function open(){ load(); unpeek(); try { localStorage.setItem('ask_seen', '1'); } catch(e){}
+    T.hidden = false; T.style.display = ''; B.classList.add('on'); place(); if (!out.firstChild) start();
+    if (matchMedia('(hover:hover) and (pointer:fine)').matches) I.focus(); }
+  function close(){ if (T.hidden) return; if (window.tmDust) tmDust(T); T.hidden = true; B.classList.remove('on'); }
+  B.onclick = function(){ T.hidden ? open() : close(); };
+  T.querySelector('.at-x').onclick = close;
+  F.onsubmit = function(e){ e.preventDefault(); ask(I.value); };
+  I.onkeydown = function(e){ if (e.key === 'ArrowUp' && hi > 0) { I.value = hist[--hi]; e.preventDefault(); } else if (e.key === 'ArrowDown' && hi < hist.length) { I.value = hist[++hi] || ''; e.preventDefault(); } };
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !T.hidden) close(); });
+  out.onclick = function(e){ var q = e.target.closest('.qq'), c = e.target.closest('.ac'), l = e.target.closest('.lk');
+    if (q) return ask(q.dataset.q); if (c) return claude(c.dataset.q);
+    if (!l) return; var u = l.dataset.u;
+    if (u.charAt(0) !== '#') return window.open(u, u.indexOf('ldijkman.github.io') < 0 && /^https?:/.test(u) ? '_blank' : '_self', 'noopener');
+    close(); var d = l.dataset.f != null ? FQ[+l.dataset.f] : null;
+    if (d) { d.open = true; setTimeout(function(){ d.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 50); }
+    else if (u === '#why') { var w = document.getElementById('why'); if (w && w.showModal) w.showModal(); }
+    else if (/^#video-/.test(u)) { if (location.hash === u) history.replaceState(null, '', location.pathname); location.hash = u; }
+    else { var t = document.getElementById(u.slice(1)); if (t) t.scrollIntoView({behavior: 'smooth', block: 'start'}); } };
+  /* C: peek bubble, shown once per visit after 12 s, never again once the helper was opened */
+  function unpeek(){ if (peek) { peek.remove(); peek = null; } }
+  var seen = null; try { seen = localStorage.getItem('ask_seen') || sessionStorage.getItem('ask_peek'); } catch(e){}
+  if (!seen) setTimeout(function(){ if (!T.hidden || document.hidden) return; peek = document.createElement('div'); peek.id = 'askPeek'; peek.textContent = 'Questions? Ask me 💬';
+    peek.onclick = open; document.body.appendChild(peek); place(); try { sessionStorage.setItem('ask_peek', '1'); } catch(e){} setTimeout(unpeek, 9000); }, 12000);
+})();
 </script>
 </body>
 </html>
