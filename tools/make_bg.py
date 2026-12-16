@@ -967,6 +967,7 @@ T = [
     ('PC 1.20: 💻 a new start screen in the terminal (big SCAN & CONTROL, the lamp and an info list), and it tells you when a newer PC version is out.', 'PC 1.20: 💻 нов начален екран в терминала (голям SCAN & CONTROL, лампата и списък с информация) и съобщение, когато има по-нова версия за компютър.'),
     ('28.78: 🌡️ IKEA sensor card: temperature and humidity stay on one line on narrow phones ("38" and "%" no longer split).', '28.78: 🌡️ Карта на сензор IKEA: температурата и влажността остават на един ред на тесни телефони ("38" и "%" вече не се разделят).'),
     ('PC 1.21: 💻 the start screen shows Tailscale: the address for your phone away from home, or a red "off" with how to switch it on.', 'PC 1.21: 💻 началният екран показва Tailscale: адреса за телефона извън дома или червено "off" и как да се включи.'),
+    ('PC 1.22: 💻 the start screen warns in red when Tailscale takes over your home network (the switches no longer answer), with the fix.', 'PC 1.22: 💻 стартовият екран предупреждава в червено, когато Tailscale поеме домашната ти мрежа (ключовете вече не отговарят), с решението.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

@@ -802,6 +802,7 @@ T = [
     ('PC 1.20: 💻 a new start screen in the terminal (big SCAN & CONTROL, the lamp and an info list), and it tells you when a newer PC version is out.', 'PC 1.20: 💻 een nieuw startscherm in de terminal (grote SCAN & CONTROL, de lamp en een infolijst), en hij meldt het als er een nieuwere pc-versie is.'),
     ('28.78: 🌡️ IKEA sensor card: temperature and humidity stay on one line on narrow phones ("38" and "%" no longer split).', '28.78: 🌡️ IKEA-sensorkaart: temperatuur en vochtigheid blijven op één regel op smalle telefoons ("38" en "%" worden niet meer gesplitst).'),
     ('PC 1.21: 💻 the start screen shows Tailscale: the address for your phone away from home, or a red "off" with how to switch it on.', 'PC 1.21: 💻 het startscherm toont Tailscale: het adres voor je telefoon buitenshuis, of een rode "off" met hoe je het aanzet.'),
+    ('PC 1.22: 💻 the start screen warns in red when Tailscale takes over your home network (the switches no longer answer), with the fix.', 'PC 1.22: 💻 het startscherm waarschuwt in het rood als Tailscale je thuisnetwerk overneemt (de schakelaars antwoorden niet meer), met de oplossing.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

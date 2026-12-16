@@ -935,6 +935,7 @@ T = [
     ('PC 1.20: 💻 a new start screen in the terminal (big SCAN & CONTROL, the lamp and an info list), and it tells you when a newer PC version is out.', 'PC 1.20: 💻 новый стартовый экран в терминале (большой SCAN & CONTROL, лампа и список данных), и сообщение, когда вышла более новая версия для ПК.'),
     ('28.78: 🌡️ IKEA sensor card: temperature and humidity stay on one line on narrow phones ("38" and "%" no longer split).', '28.78: 🌡️ Карточка датчика IKEA: температура и влажность остаются в одной строке на узких телефонах ("38" и "%" больше не разделяются).'),
     ('PC 1.21: 💻 the start screen shows Tailscale: the address for your phone away from home, or a red "off" with how to switch it on.', 'PC 1.21: 💻 стартовый экран показывает Tailscale: адрес для телефона вне дома или красное "off" и как его включить.'),
+    ('PC 1.22: 💻 the start screen warns in red when Tailscale takes over your home network (the switches no longer answer), with the fix.', 'PC 1.22: 💻 стартовый экран красным предупреждает, когда Tailscale перехватывает домашнюю сеть (выключатели больше не отвечают), и показывает, как это исправить.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
