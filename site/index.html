@@ -590,6 +590,8 @@ html.nofx #garland .gb{animation:none!important}
 html.nofx #fxBtn::after{content:"";position:absolute;left:8px;right:8px;top:50%;height:3px;margin-top:-1.5px;background:#e5484d;transform:rotate(-45deg);border-radius:2px}
 #fxTip{position:fixed;z-index:74;max-width:min(260px,calc(100vw - 90px));padding:7px 11px;border-radius:12px;background:rgba(10,16,30,.95);color:#fff;font:600 .8rem/1.35 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.45);pointer-events:none}
 #fxTip[hidden]{display:none}
+#fxLbl{position:fixed;z-index:73;padding:5px 10px;border-radius:999px;border:1px solid var(--line,#2a3550);background:rgba(14,21,37,.75);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#e8e4da;font:600 .75rem/1.2 system-ui,sans-serif;white-space:nowrap;cursor:pointer;opacity:.8}
+#fxLbl:hover{opacity:1}#fxLbl[hidden]{display:none}
 .tmf.tm-shut .tmd{display:none!important}</style>
 </head>
 <body>
@@ -1351,7 +1353,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   <p class="tp"><b>lubèrth@scan-control</b>:<i>~</i>$ cat website-changes.txt</p>
   
   <h4>16 December</h4>
-  <ul><li>💡 Nerd page: under the Philips Hue and IKEA product photos, how many devices one hub takes, and the hardware of the hubs (Hue Bridge, Bridge Pro, DIRIGERA).</li><li>💻 Nerd page: screenshot of the new PC 1.20 start screen (PC version) and of the House log on the PC (House log).</li><li>📈 Nerd page, House log: a newer screenshot of Lubèrth's own House log, with all switches named and the new kind buttons.</li><li>📈 Nerd page, House log: a screenshot of Lubèrth's own House log (real devices), and the text now explains the orange heating blocks and the named on/off rows.</li><li>App 28.74 – 28.78 in the app changes list.</li>
+  <ul><li>✨ Next to the effects button: "Turn effects off" / "Turn effects on" (tap the text or the button).</li><li>💡 Nerd page: under the Philips Hue and IKEA product photos, how many devices one hub takes, and the hardware of the hubs (Hue Bridge, Bridge Pro, DIRIGERA).</li><li>💻 Nerd page: screenshot of the new PC 1.20 start screen (PC version) and of the House log on the PC (House log).</li><li>📈 Nerd page, House log: a newer screenshot of Lubèrth's own House log, with all switches named and the new kind buttons.</li><li>📈 Nerd page, House log: a screenshot of Lubèrth's own House log (real devices), and the text now explains the orange heating blocks and the named on/off rows.</li><li>App 28.74 – 28.78 in the app changes list.</li>
     <li>Terminal menus close after you pick an item (they stayed open, with the mouse too).</li>
     <li>🐧 Terminal File menu: "Linux / Mac: copy start command" and "start as house server (--lan)" copy the 2 lines (download the newest PC version + start it). The news terminal types <code>clear</code>, goes blank and types them for you; ./news brings the news back.</li>
     <li>✨ Floating effects switch (under the menu button): snow, Santa, fireworks and the terminal close effects on or off, remembered. Old or slow phones and PCs (2 GB memory or less, 4 cores or fewer, Android 8 / iOS 12 or older, data saver, or a short smoothness test under 40 fps) start with the effects off.</li>
@@ -2877,19 +2879,21 @@ document.querySelectorAll('.yago').forEach(e => { e.textContent = new Date().get
 })();
 </script>
 <script>/* live demo always opens in a new tab or window (10 Dec 2026) */document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;try{var u=new URL(a.getAttribute("href"),location.href);if(/\/demo\/(index\.html)?$/.test(u.pathname)&&!/\/demo\//.test(location.pathname)){e.preventDefault();window.open(u.href,"_blank","noopener");}}catch(x){}},true);</script>
-<button type="button" id="fxBtn" aria-label="Effects on or off" title="Effects on/off: snow, Santa, fireworks, terminal close effects">✨</button><span id="fxTip" role="status" hidden></span>
+<button type="button" id="fxBtn" aria-label="Effects on or off" title="Effects on/off: snow, Santa, fireworks, terminal close effects">✨</button><span id="fxTip" role="status" hidden></span><span id="fxLbl" aria-hidden="true"></span>
 <script>/* 16 Dec 2026: ✨ floating effects switch, under the search/menu buttons; a short smoothness test turns effects off on slow devices (until the visitor chooses) */
-(function(){ var b = document.getElementById('fxBtn'), tip = document.getElementById('fxTip'), H = document.documentElement, tt, st = null, pend = 0;
+(function(){ var b = document.getElementById('fxBtn'), tip = document.getElementById('fxTip'), lbl = document.getElementById('fxLbl'), H = document.documentElement, tt, st = null, pend = 0;
   try { st = localStorage.getItem('fx'); } catch(e){}
   function place(){ pend = 0; var y = 64, R = innerWidth - 12;   /* under whatever sits in the right-hand column: search, menu, the open news terminal */
     ['srchBtn', 'fmenu', 'aiOut'].map(function(id){ var e = document.getElementById(id); return e && getComputedStyle(e).display !== 'none' ? e.getBoundingClientRect() : null; })
       .filter(function(r){ return r && r.width && r.right > R - 46 && r.left < R && r.bottom > 0; }).sort(function(p, q){ return p.top - q.top; })
       .forEach(function(r){ if (r.top < y + 46 && r.bottom > y - 4) y = r.bottom + 8; });
-    b.style.top = Math.round(Math.min(y, innerHeight - 130)) + 'px'; }
+    b.style.top = Math.round(Math.min(y, innerHeight - 130)) + 'px';
+    var r = b.getBoundingClientRect(); lbl.style.top = Math.round(r.top + r.height / 2 - lbl.offsetHeight / 2) + 'px'; lbl.style.right = Math.round(innerWidth - r.left + 6) + 'px'; }   /* 16 Dec: text left of ✨ (Lubèrth) */
   function later(){ if (!pend) pend = requestAnimationFrame(place); }
   addEventListener('resize', later); addEventListener('scroll', later, {passive: true}); setInterval(place, 1500); place();
-  function set(on){ window.__fx = on; H.classList.toggle('nofx', !on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
-  function say(t){ tip.textContent = t; tip.hidden = false; var r = b.getBoundingClientRect(); tip.style.top = Math.round(r.top + 6) + 'px'; tip.style.right = Math.round(innerWidth - r.left + 8) + 'px'; clearTimeout(tt); tt = setTimeout(function(){ tip.hidden = true; }, 2600); }
+  function set(on){ window.__fx = on; H.classList.toggle('nofx', !on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); lbl.textContent = on ? 'Turn effects off' : 'Turn effects on'; }
+  lbl.onclick = function(){ b.click(); };
+  function say(t){ tip.textContent = t; tip.hidden = false; lbl.hidden = true; var r = b.getBoundingClientRect(); tip.style.top = Math.round(r.top + 6) + 'px'; tip.style.right = Math.round(innerWidth - r.left + 8) + 'px'; clearTimeout(tt); tt = setTimeout(function(){ tip.hidden = true; lbl.hidden = false; place(); }, 2600); }
   set(window.__fx !== false);
   b.onclick = function(){ var on = !window.__fx; set(on); try { localStorage.setItem('fx', on ? 'on' : 'off'); } catch(e){}
     say(on ? '✨ Effects on' : 'Effects off: no snow, Santa or close effects'); if (on && window.letItSnow) letItSnow(); };
