@@ -385,7 +385,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   .hv-leg button[data-kind=bar]::before{height:10px}.hv-leg button[aria-pressed=false]{opacity:.5;text-decoration:line-through}
   .hv-src{font-size:.85rem;color:var(--muted);margin:2px 0 6px}
   .hv-nav{display:flex;align-items:center;gap:8px;margin:0 0 8px}.hv-nav span{flex:1;text-align:center;font-size:.82rem;color:var(--muted)}
-  .hl-leg{margin-top:10px}.hl-ks{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.hl-k{font:inherit;font-size:.82rem;font-weight:700;padding:6px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit}.hl-k b{font-weight:800;opacity:.8}.hl-k.all{background:var(--on);border-color:var(--on);color:var(--on-ink)}.hl-k.part{border-color:var(--on);color:var(--on)}.hl-sh{font-size:.78rem;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}.hl-add{border:1px dashed var(--line);border-radius:12px;padding:6px 10px;margin-top:4px}.hl-add summary{cursor:pointer;font-size:.85rem;color:var(--muted);padding:3px 0;list-style:none}.hl-add summary::-webkit-details-marker{display:none}.hl-add[open] summary{color:var(--ink)}.hl-g{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.hl-gn{flex-basis:100%;font-size:.82rem;color:var(--muted);font-weight:600}
+  .hl-pr{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:.85rem;white-space:nowrap}#hlKwh .hl-pr input{width:80px;flex:none;min-width:0;font:inherit;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}.hl-leg{margin-top:10px}.hl-ks{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.hl-k{font:inherit;font-size:.82rem;font-weight:700;padding:6px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit}.hl-k b{font-weight:800;opacity:.8}.hl-k.all{background:var(--on);border-color:var(--on);color:var(--on-ink)}.hl-k.part{border-color:var(--on);color:var(--on)}.hl-sh{font-size:.78rem;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}.hl-add{border:1px dashed var(--line);border-radius:12px;padding:6px 10px;margin-top:4px}.hl-add summary{cursor:pointer;font-size:.85rem;color:var(--muted);padding:3px 0;list-style:none}.hl-add summary::-webkit-details-marker{display:none}.hl-add[open] summary{color:var(--ink)}.hl-g{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.hl-gn{flex-basis:100%;font-size:.82rem;color:var(--muted);font-weight:600}
   .hl-c{font:inherit;font-size:.82rem;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:none;color:inherit;display:inline-flex;align-items:center;gap:6px}
   .hl-c::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}.hl-c b{font-weight:600;opacity:.85}.hl-c[aria-pressed=false]{opacity:.45}.hl-c[aria-pressed=false]::before{background:none;border:1.5px solid var(--c)}
   .hl-kt{margin-top:14px;font-weight:700}.hl-kwh table{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:6px}.hl-kwh th{color:var(--muted);font-weight:500;text-align:right;padding:4px}
@@ -5358,7 +5358,10 @@ async function hlKwh(){
   const cell = v => v == null ? '–' : fmtKwh(v).replace(' kWh', '') + (p ? `<small>${fmtEur(v, p)}</small>` : '');
   box.innerHTML = `<div class="hl-kt">⚡ kWh used</div><table><tr><th></th><th>today</th><th>yesterday</th><th>7 days</th><th>30 days</th></tr>`
     + ks.map(k => { const d = D[k].d || []; return `<tr><td>${esc(D[k].n)}</td><td>${cell(d[0] && d[0][1])}</td><td>${cell(d[1] && d[1][1])}</td><td>${cell(sum(d, 7))}</td><td>${cell(sum(d, 30))}</td></tr>`; }).join('') + '</table>'
-    + (p ? '' : '<p class="hint" style="margin-top:4px">Fill in your kWh price (⚡ on a switch with an energy meter) to see the cost.</p>');
+    + `<label class="hl-pr">💶 Price per kWh: € <input type="text" inputmode="decimal" id="hlPrice" placeholder="0,30" value="${p ? String(p).replace('.', ',') : ''}" autocomplete="off"></label>`
+    + (p ? '' : '<p class="hint" style="margin-top:4px">Fill in your kWh price to see the cost in euros.</p>');
+  const pr = document.getElementById('hlPrice');   // 28.77: the price right here (was only on the ⚡ energy screen of a switch)
+  if (pr) pr.onchange = () => { try { localStorage.setItem('tas_kwh_price', pr.value.trim()); } catch(e){} hlKwh(); };
 }
 async function hlCsv(){
   const [fr, to] = hlWin(), keys = Object.keys(HL.on || {}).join(',');
@@ -9887,13 +9890,14 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
+  const SCREENS = '28.77';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();
     if (info.version === 'demo') { t = '🎮 Live demo · simulated switches'; c = 'demo'; }
     else if (P && /^Phone/.test(P.version || '')) { t = '🏠 House server on a phone' + (P.server ? ' · ' + P.server : ''); c = 'house'; }
-    else if (P && P.lan && !/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) { t = '🏠 House server on a PC'; c = 'house'; }
-    else if (P) { t = '💻 PC version' + (/^PC \d/.test(P.version || '') ? ' ' + P.version.slice(3) : '') + (P.lan ? ' · house server on' : ''); c = 'pc'; }
+    else if (P && P.lan && !/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) { t = '🏠 House server on a PC' + (/^PC \d/.test(P.version || '') ? ' ' + P.version.slice(3) : '') + ' · screens ' + SCREENS; c = 'house'; }
+    else if (P) { t = '💻 PC version' + (/^PC \d/.test(P.version || '') ? ' ' + P.version.slice(3) : '') + ' · screens ' + SCREENS + (P.lan ? ' · house server on' : ''); c = 'pc'; }
     else if (window.Tasmota) { t = '📱 Android app'; c = 'app'; }
     else { t = '🌐 Browser'; c = 'web'; }
   } catch(e){ return; }
