@@ -1580,6 +1580,57 @@ def newer_pc():
     except Exception:
         return ''
 
+ART_SCAN = ["███████╗ ██████╗ █████╗ ███╗   ██╗", "██╔════╝██╔════╝██╔══██╗████╗  ██║", "███████╗██║     ███████║██╔██╗ ██║",
+            "╚════██║██║     ██╔══██║██║╚██╗██║", "███████║╚██████╗██║  ██║██║ ╚████║", "╚══════╝ ╚═════╝╚═╝  ╚═╝╚═╝  ╚═══╝"]
+ART_CTRL = [" ██████╗ ██████╗ ███╗   ██╗████████╗██████╗  ██████╗ ██╗", "██╔════╝██╔═══██╗████╗  ██║╚══██╔══╝██╔══██╗██╔═══██╗██║",
+            "██║     ██║   ██║██╔██╗ ██║   ██║   ██████╔╝██║   ██║██║", "██║     ██║   ██║██║╚██╗██║   ██║   ██╔══██╗██║   ██║██║",
+            "╚██████╗╚██████╔╝██║ ╚████║   ██║   ██║  ██║╚██████╔╝███████╗", " ╚═════╝ ╚═════╝ ╚═╝  ╚═══╝   ╚═╝   ╚═╝  ╚═╝ ╚═════╝ ╚══════╝"]
+ART_LAMP = ["....yyy....", "..yyyyyyy..", ".yyyywyyyy.", ".yyywwwyyy.", "yyyyywyyyyy", "yyyyyyyyyyy",
+            ".yyyyyyyyy.", "..yyyyyyy..", "...ooooo...", "...ggggg...", "...ooooo...", "....ggg...."]
+ART_RGB = {'y': (255, 200, 61), 'w': (255, 246, 213), 'o': (201, 138, 26), 'g': (138, 138, 138)}
+
+def art_ok():
+    """1.20: the big start screen only in a real colour terminal that can print the block characters"""
+    if not ansi_ok(): return False
+    try: ('█╗═▀▄·→').encode(sys.stdout.encoding or 'ascii'); return True
+    except Exception: return False
+
+def art_lamp():
+    """the amber lamp as 6 lines of half blocks (2 pixels per character, square pixels)"""
+    out = []
+    for r in range(0, len(ART_LAMP), 2):
+        line = ''
+        for c in range(len(ART_LAMP[0])):
+            t, b = ART_RGB.get(ART_LAMP[r][c]), ART_RGB.get(ART_LAMP[r + 1][c])
+            if t and b: line += '\033[38;2;%d;%d;%dm\033[48;2;%d;%d;%dm▀\033[0m' % (t + b)
+            elif t: line += '\033[38;2;%d;%d;%dm▀\033[0m' % t
+            elif b: line += '\033[38;2;%d;%d;%dm▄\033[0m' % b
+            else: line += ' '
+        out.append(line)
+    return out
+
+def art_banner(info):
+    """1.20: big SCAN & CONTROL in amber → orange with a dim shadow, then the lamp next to the info lines (like neofetch)"""
+    def row(txt, i, n=12):
+        a, b, t = (255, 214, 90), (255, 110, 20), i / (n - 1)
+        rgb = tuple(int(a[k] + (b[k] - a[k]) * t) for k in range(3))
+        o, last = '', None
+        for ch in txt:
+            c = '\033[38;2;107;74;28m' if ch in '╗╔╝╚║═' else '\033[38;2;%d;%d;%dm' % rgb
+            if ch != ' ' and c != last: o += c; last = c
+            o += ch
+        return o + '\033[0m'
+    print()
+    for i, l in enumerate(ART_SCAN):
+        print(row(l, i) + ('  \033[38;2;255;190;70m&\033[0m' if i == 2 else '') + ('   \033[90mShelly · Tasmota · Hue · IKEA\033[0m' if i == 4 else ''))
+    for i, l in enumerate(ART_CTRL): print(row(l, i + 6))
+    print('\033[90m  GPL-3.0 · Dirk Lubèrth Dijkman, with Claude\033[0m\n')
+    lamp = art_lamp()
+    for i in range(max(len(lamp), len(info))):
+        k, v = info[i] if i < len(info) else ('', '')
+        print('%s  %s' % (lamp[i] if i < len(lamp) else ' ' * 11, ('\033[38;2;240;166;48m%-11s\033[0m %s' % (k, v)) if k else ''))
+    print()
+
 def ansi_ok():
     """Colours in this terminal? Not when piped, not with NO_COLOR, not on Windows 7/8 (no ANSI there)."""
     if os.environ.get('NO_COLOR') or not sys.stdout.isatty(): return False
@@ -1832,7 +1883,8 @@ def main():
     LOCAL = a.local or ''
     LAN = a.lan
     ver = ('\033[1;30;102m PC %s \033[0m' % VERSION) if ansi_ok() else 'PC ' + VERSION   # 1.18: the version in Android green, easy to spot
-    print('Shelly & Tasmota Scan & Control · %s · GPL-3.0 · Dirk Lubèrth Dijkman, with Claude' % ver)
+    ART = art_ok()   # 1.20: big start screen (K2); plain lines when there are no colours (Windows 7/8, a service log, NO_COLOR)
+    if not ART: print('Shelly & Tasmota Scan & Control · %s · GPL-3.0 · Dirk Lubèrth Dijkman, with Claude' % ver)
     if LAN: lan_load((a.pin or '').strip())
     url = 'http://127.0.0.1:%d/' % a.port
     try:
@@ -1844,8 +1896,17 @@ def main():
     load_app()
     m = re.search(rb"const SCREENS = '([0-9.]+)'", FILES.get('index.html') or b'')   # 1.19: which app screens came from GitHub, highlighted like the PC version
     scr = m.group(1).decode() if m else ''
-    if scr: scr = (('\033[1;30;103m screens %s \033[0m' % scr) if ansi_ok() else 'screens ' + scr) + ' (%s)' % APP_DATE
-    print('App: %s · open %s · stop with Ctrl+C or by closing this window' % (scr or APP_DATE, url))
+    if ART:
+        info = [('PC version', ver), ('Screens', ('\033[1;30;103m %s \033[0m \033[90m%s\033[0m' % (scr, APP_DATE)) if scr else APP_DATE),
+                ('This PC', url),
+                ('Phones', ('%s  \033[90mPIN once\033[0m' % lan_addresses(a.port)[0]) if LAN else '\033[90mstart with --lan to use it on phones too\033[0m'),
+                ('House log', 'every minute' if _H['on'] else 'switched off'),
+                ('Stop', '\033[90mCtrl+C or close this window\033[0m')]
+        try: art_banner(info)
+        except Exception: ART = False
+    if not ART:
+        if scr: scr = (('\033[1;30;103m screens %s \033[0m' % scr) if ansi_ok() else 'screens ' + scr) + ' (%s)' % APP_DATE
+        print('App: %s · open %s · stop with Ctrl+C or by closing this window' % (scr or APP_DATE, url))
     nv = newer_pc()   # 1.20: tell when a newer PC version is out (no automatic update)
     if nv:
         badge = ('\033[1;97;101m New: PC %s \033[0m' % nv) if ansi_ok() else '*** New: PC %s ***' % nv
@@ -1855,7 +1916,7 @@ def main():
         else: how = 'get it: wget -O scan-control.py ' + PC_URL + 'scan-control.py'
         print('%s (you run %s) · %s' % (badge, VERSION, how))
     threading.Thread(target=hist_loop, daemon=True, name='house-log').start()
-    print('House log: every device once a minute, kept in %s (☰ › House log)%s' % (HISTDB, '' if _H['on'] else ' · switched off'))
+    if not ART: print('House log: every device once a minute, kept in %s (☰ › House log)%s' % (HISTDB, '' if _H['on'] else ' · switched off'))
     if LAN:
         print('House server is on. On a phone, tablet or other PC at home, open:')
         for u in lan_addresses(a.port): print('   ', u)
