@@ -631,6 +631,9 @@ T = [
     ('28.71: 🌡️ IKEA TIMMERFLOTTE: temperature and humidity on one card. 🔘 IKEA remotes show "last report" instead of a red "updated".', '28.71: 🌡️ IKEA TIMMERFLOTTE: Temperatur und Luftfeuchtigkeit auf einer Karte. 🔘 IKEA-Fernbedienungen zeigen „letzte Meldung“ statt eines roten „aktualisiert“.'),
     ('PC 1.18: 💻 the version in green in the terminal and in the window title, so you see at once which one runs.', 'PC 1.18: 💻 die Version in Grün im Terminal und im Fenstertitel, damit du sofort siehst, welche läuft.'),
     ('28.72: 💡 Shelly bulbs and dimmers (Gen2+): choose the brightness per On time in Schedules (e.g. 07:00 on at 30 %). Stored on the Shelly.', '28.72: 💡 Shelly-Lampen und -Dimmer (Gen2+): Helligkeit pro Ein-Zeit in den Zeitplänen wählen (z. B. 07:00 an mit 30 %). Auf dem Shelly gespeichert.'),
+    ('🐧 Linux / Mac: copy start command', '🐧 Linux / Mac: Startbefehl kopieren'),
+    ("'Copied. Open Terminal and paste with Cmd+V'", "'Kopiert. Öffne das Terminal und füge mit Cmd+V ein'"),
+    ("'Copied. Open a terminal (Ctrl+Alt+T) and paste with Ctrl+Shift+V'", "'Kopiert. Öffne ein Terminal (Strg+Alt+T) und füge mit Strg+Umschalt+V ein'"),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

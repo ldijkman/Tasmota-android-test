@@ -766,6 +766,9 @@ T = [
     ('28.71: 🌡️ IKEA TIMMERFLOTTE: temperature and humidity on one card. 🔘 IKEA remotes show "last report" instead of a red "updated".', '28.71: 🌡️ IKEA TIMMERFLOTTE: temperatura y humedad en una sola tarjeta. 🔘 Los mandos IKEA muestran «último aviso» en lugar de un «actualizado» en rojo.'),
     ('PC 1.18: 💻 the version in green in the terminal and in the window title, so you see at once which one runs.', 'PC 1.18: 💻 la versión en verde en la terminal y en el título de la ventana, para ver al instante cuál funciona.'),
     ('28.72: 💡 Shelly bulbs and dimmers (Gen2+): choose the brightness per On time in Schedules (e.g. 07:00 on at 30 %). Stored on the Shelly.', '28.72: 💡 Bombillas y reguladores Shelly (Gen2+): elige el brillo para cada hora de encendido en los horarios (p. ej. 07:00 encendido al 30 %). Guardado en el Shelly.'),
+    ('🐧 Linux / Mac: copy start command', '🐧 Linux / Mac: copiar el comando de inicio'),
+    ("'Copied. Open Terminal and paste with Cmd+V'", "'Copiado. Abre Terminal y pega con Cmd+V'"),
+    ("'Copied. Open a terminal (Ctrl+Alt+T) and paste with Ctrl+Shift+V'", "'Copiado. Abre una terminal (Ctrl+Alt+T) y pega con Ctrl+Mayús+V'"),
 ]
 
 

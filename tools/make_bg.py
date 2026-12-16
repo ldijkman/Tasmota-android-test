@@ -953,6 +953,9 @@ T = [
     ('28.71: 🌡️ IKEA TIMMERFLOTTE: temperature and humidity on one card. 🔘 IKEA remotes show "last report" instead of a red "updated".', '28.71: 🌡️ IKEA TIMMERFLOTTE: температура и влажност на една карта. 🔘 Дистанционните IKEA показват „последен сигнал“ вместо червено „обновено“.'),
     ('PC 1.18: 💻 the version in green in the terminal and in the window title, so you see at once which one runs.', 'PC 1.18: 💻 версията в зелено в терминала и в заглавието на прозореца, за да видите веднага коя работи.'),
     ('28.72: 💡 Shelly bulbs and dimmers (Gen2+): choose the brightness per On time in Schedules (e.g. 07:00 on at 30 %). Stored on the Shelly.', '28.72: 💡 Лампи и димери Shelly (Gen2+): изберете яркост за всяко време на включване в графиците (напр. 07:00 вкл. на 30 %). Записва се на Shelly.'),
+    ('🐧 Linux / Mac: copy start command', '🐧 Linux / Mac: копиране на командата за стартиране'),
+    ("'Copied. Open Terminal and paste with Cmd+V'", "'Копирано. Отворете Terminal и поставете с Cmd+V'"),
+    ("'Copied. Open a terminal (Ctrl+Alt+T) and paste with Ctrl+Shift+V'", "'Копирано. Отворете терминал (Ctrl+Alt+T) и поставете с Ctrl+Shift+V'"),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
