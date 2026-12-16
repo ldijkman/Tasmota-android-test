@@ -8296,13 +8296,14 @@ function ikeaCard(id, grip){
 function ikeaSensorCard(id, grip){
   if (ikeaIsCtrl(ikeaDevs[id])) return ikeaCtrlCard(id, grip);
   const d = ikeaDevs[id], A = d.attributes || {}, off = d.isReachable === false, sid = esc(id), name = ikeaName(d), C = ikeaClimate(A);
-  const val = (C.t != null ? `🌡️ <b>${C.t.toFixed(1)}</b> °C` : '') + (C.h != null ? `${C.t != null ? ' &nbsp; ' : ''}💧 <b>${Math.round(C.h)}</b> %` : '');
+  // 28.78: a value never breaks from its unit ("38" and "%" on two lines on a narrow phone); the humidity moves to the next line as a whole
+  const val = [C.t != null ? `<span style="white-space:nowrap">🌡️ <b>${C.t.toFixed(1)}</b>&nbsp;°C</span>` : '', C.h != null ? `<span style="white-space:nowrap">💧 <b>${Math.round(C.h)}</b>&nbsp;%</span>` : ''].filter(Boolean).join('');
   return `<div class="dev ikea-dev${off ? ' gone' : ''}" data-ikea="${sid}">
     ${grip ? `<div class="grip" aria-label="Drag to move" onpointerdown="startDrag(event,this)" onclick="event.stopPropagation()">${GRIP_SVG}</div>` : ''}
     <button class="ed" aria-label="Edit" onclick="event.stopPropagation();ikeaEdit('${sid}')">${PEN_SVG}</button>
     <div class="dfn"><b>${esc(name)}</b><span class="kb">IKEA</span></div>
-    <div class="hint"><span class="dn">${esc(A.model || '')}${C.bat != null || off ? ' · ' : ''}</span>${C.bat != null ? `<span class="bat"${C.bat < 20 ? ' style="color:var(--err);font-weight:700"' : ''}>🔋 ${Math.round(C.bat)} %${off ? ' · ' : ''}</span>` : ''}${off ? '<span class="nt">not reachable</span>' : ''}</div>
-    ${off ? '' : `<div class="ikea-clim" style="font-size:1.35rem;margin:8px 0 2px;color:var(--ink)">${val || '<span class="hint">no reading yet</span>'}</div>`}
+    <div class="hint"><span class="dn">${esc(A.model || '')}${C.bat != null || off ? ' · ' : ''}</span>${C.bat != null ? `<span class="bat"${C.bat < 20 ? ' style="color:var(--err);font-weight:700;white-space:nowrap"' : ' style="white-space:nowrap"'}>🔋 ${Math.round(C.bat)}&nbsp;%${off ? ' · ' : ''}</span>` : ''}${off ? '<span class="nt">not reachable</span>' : ''}</div>
+    ${off ? '' : `<div class="ikea-clim" style="font-size:clamp(1.05rem,5.2vw,1.35rem);margin:8px 0 2px;color:var(--ink);display:flex;flex-wrap:wrap;column-gap:.9em;row-gap:2px;margin-right:-48px">${val || '<span class="hint">no reading yet</span>'}</div>`}
     ${ikeaSeenTxt(d)}
   </div>`;
 }
