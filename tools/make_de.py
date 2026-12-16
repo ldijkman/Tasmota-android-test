@@ -639,6 +639,7 @@ T = [
     ('28.73: 📈 House log: a line with time + date under it and small coloured value labels per line, instead of a box over the chart. Stays after you let go; double tap clears.', '28.73: 📈 Hausprotokoll: eine Linie mit Zeit + Datum darunter und kleinen farbigen Wertelabels pro Linie statt eines Kastens über dem Diagramm. Bleibt nach dem Loslassen; Doppeltippen löscht.'),
     ("28.74: 📈 House log looks like History: heating as orange blocks in the chart, labels with name + value in the line's colour, a white time box (🔥 when the heating was on).", '28.74: 📈 Hausprotokoll sieht aus wie Verlauf: Heizung als orange Blöcke im Diagramm, Beschriftungen mit Name + Wert in der Farbe der Linie, ein weißes Zeitfeld (🔥 wenn die Heizung an war).'),
     ('28.75: 📈 House log: on/off rows show which lamp or switch they are; the line shows "Lamp: ON" or "Lamp: OFF".', '28.75: 📈 Hausprotokoll: An/Aus-Zeilen zeigen, welche Lampe oder welcher Schalter es ist; die Linie zeigt "Lampe: AN" oder "Lampe: AUS".'),
+    ('28.76: 📈 House log: buttons for Temps, Watts, On/off and Heating show or hide all those lines in one tap. The lines you show stay on top; the rest folds away under ➕ Add lines.', '28.76: 📈 Hausprotokoll: Tasten für Temperaturen, Watt, An/Aus und Heizung zeigen oder verbergen all diese Linien mit einem Tipp. Die gezeigten Linien stehen oben; der Rest klappt unter ➕ Linien hinzufügen weg.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

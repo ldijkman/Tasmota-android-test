@@ -929,6 +929,7 @@ T = [
     ('28.73: 📈 House log: a line with time + date under it and small coloured value labels per line, instead of a box over the chart. Stays after you let go; double tap clears.', '28.73: 📈 Журнал дома: линия со временем + датой под ней и маленькие цветные метки значений для каждой линии вместо окошка над графиком. Остаётся после отпускания; двойное касание убирает.'),
     ("28.74: 📈 House log looks like History: heating as orange blocks in the chart, labels with name + value in the line's colour, a white time box (🔥 when the heating was on).", '28.74: 📈 Журнал дома выглядит как История: отопление — оранжевые блоки на графике, подписи с названием + значением в цвете линии, белое поле времени (🔥 когда отопление было включено).'),
     ('28.75: 📈 House log: on/off rows show which lamp or switch they are; the line shows "Lamp: ON" or "Lamp: OFF".', '28.75: 📈 Журнал дома: строки вкл./выкл. показывают, какая это лампа или выключатель; линия показывает "Лампа: ON" или "Лампа: OFF".'),
+    ('28.76: 📈 House log: buttons for Temps, Watts, On/off and Heating show or hide all those lines in one tap. The lines you show stay on top; the rest folds away under ➕ Add lines.', '28.76: 📈 Журнал дома: кнопки Температуры, Ватты, Вкл./выкл. и Отопление показывают или скрывают все эти линии одним касанием. Показанные линии сверху; остальное сворачивается под ➕ Добавить линии.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
