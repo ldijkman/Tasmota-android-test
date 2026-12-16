@@ -2309,12 +2309,12 @@ async function shellySched({h, c, a}){
   // KVS-waarde: "E|M|T|D|A|j" (zonder aanhalingstekens: Shelly 1.4 laat \" erin staan); oud: JSON, ook met \"
   const parse = v => {
     if (typeof v !== 'string' || !v) return null;
-    if (v[0] !== '{' && v[0] !== '\\'){ const [E, M, T, D, A, j] = v.split('|'); return {E: +E, M: +M, T, D, A: +A, j: j === '' || j == null ? null : +j}; }
+    if (v[0] !== '{' && v[0] !== '\\'){ const [E, M, T, D, A, j, B] = v.split('|'); return {E: +E, M: +M, T, D, A: +A, j: j === '' || j == null ? null : +j, B: +B || 0}; }
     try { return JSON.parse(v.replace(/\\+"/g, '"')); } catch(e){ return null; }
   };
-  const pack = v => [v.E, v.M, v.T, v.D, v.A, v.j != null ? v.j : ''].join('|');
+  const pack = v => [v.E, v.M, v.T, v.D, v.A, v.j != null ? v.j : ''].join('|') + (v.B ? '|' + v.B : '');   // 28.72: 7th field = brightness at On (lamps)
   const blank = n => ({Enable: 0, Mode: 0, Time: '00:00', Window: 0, Days: '0000000', Repeat: 1, Output: 1, Action: n % 2 ? 1 : 0});
-  const tas = (v, n) => v ? {Enable: v.E ? 1 : 0, Mode: v.M || 0, Time: v.T || '00:00', Window: 0, Days: v.D || '0000000', Repeat: 1, Output: 1, Action: v.A} : blank(n);
+  const tas = (v, n) => v ? Object.assign({Enable: v.E ? 1 : 0, Mode: v.M || 0, Time: v.T || '00:00', Window: 0, Days: v.D || '0000000', Repeat: 1, Output: 1, Action: v.A}, v.B ? {Bri: v.B} : {}) : blank(n);
   const live = (v, on) => !!(v && v.E && on && /1/.test(v.D || ''));
   if (a.list){
     const kv = await kvAll(), on = kv.tsc_on !== '0', out = {Timers: on ? 'ON' : 'OFF'}, mine = {};
@@ -2340,13 +2340,14 @@ async function shellySched({h, c, a}){
     const t = a.t, key = 'tsc_t' + a.n;
     let old = null; try { const r = await rpc('KVS.Get', {key}); old = parse(r && r.value); } catch(e){}
     const v = {E: +t.Enable ? 1 : 0, M: +t.Mode || 0, T: String(t.Time || '00:00'), D: String(t.Days || '0000000'), A: +t.Action};
+    v.B = SHELLY_LAMP(c) && v.A === 1 ? Math.max(0, Math.min(100, Math.round(+t.Bri || 0))) : 0;
     let j = old && old.j != null ? old.j : null;
     // niets veranderd (of leeg en nooit gebruikt): niets naar de Shelly sturen
-    const same = old && ['E', 'M', 'T', 'D', 'A'].every(k => String(old[k]) === String(v[k]));
+    const same = old && ['E', 'M', 'T', 'D', 'A'].every(k => String(old[k]) === String(v[k])) && (+old.B || 0) === v.B;
     if ((same && j == null && !(v.E && /1/.test(v.D))) || (!old && !v.E)) return {['Timer' + a.n]: tas(old || v, a.n)};
     if (v.E && /1/.test(v.D)){
       let on = true; try { const r = await rpc('KVS.Get', {key: 'tsc_on'}); on = !r || r.value !== '0'; } catch(e){}
-      const job = {enable: live(v, on), timespec: shTimespec(t), calls: [thSchedCall(h, ns, v.A)]};
+      const job = {enable: live(v, on), timespec: shTimespec(t), calls: [v.B ? {method: ns + '.Set', params: {id: 0, on: true, brightness: v.B}} : thSchedCall(h, ns, v.A)]};
       if (j != null){ try { await rpc('Schedule.Update', Object.assign({id: j}, job)); } catch(e){ j = null; } }
       if (j == null) j = (await rpc('Schedule.Create', job)).id;
     } else if (j != null){ try { await rpc('Schedule.Delete', {id: j}); } catch(e){} j = null; }
@@ -9260,7 +9261,8 @@ function showSchedFor(){
   showPulseNote(ip);
   if (APP && ip && !hl) fetchPulse(ip).then(() => showPulseNote(ip));
   setupRelaySelects(ip);
-  const ikd = ikeaKey(ip) && (ikeaDevs || {})[ikeaKey(ip)], ikl = !!(ikd && (ikd.attributes || {}).lightLevel != null);   // 28.69: IKEA lamps get a brightness per On time
+  const ikd = ikeaKey(ip) && (ikeaDevs || {})[ikeaKey(ip)], shd = !ikeaKey(ip) && !hueKey(ip) && loadDevs().find(x => x.ip === ip), ikl = !!(ikd && (ikd.attributes || {}).lightLevel != null)
+    || !!(shd && shd.kind === 'shelly' && (shd.gen || 1) >= 2 && SHELLY_LAMP(shd.comp) && shd.comp !== 'g1light');   // 28.69: IKEA lamps (28.72: and Shelly Gen2+ lamps) get a brightness per On time
   SCHEDS.forEach(i => { const r = document.getElementById('brirow' + i); if (r) r.hidden = !ikl; });
   const note = document.getElementById('schedRelayNote');
   if (hl && note){ note.hidden = false; note.textContent = ikeaKey(ip) ? 'Stored on the IKEA hub as scenes ("SC t1 …"): they also run with the phone off. Sunrise and sunset use the hub\'s location.'
@@ -9522,7 +9524,7 @@ async function doSaveTimers(){
       const onT = (n-1)*2+1, offT = onT+1;           // schema n → timer 2n-1 (aan) en 2n (uit)
       const out = +(document.getElementById('out'+n) || {}).value || 1;   // welk relais (bij meer relais)
       const rt = !!ttOf(ipEl.value.trim());   // Rules thermostat: the timer starts a rule (Comfort / Eco), not the relay
-      const bri = ikeaKey(ipEl.value.trim()) && !document.getElementById('brirow'+n).hidden ? +document.getElementById('bri'+n).value || 0 : 0;
+      const bri = !document.getElementById('brirow'+n).hidden ? +document.getElementById('bri'+n).value || 0 : 0;
       await send(`Timer${onT} ` + (bri ? timerJson(slotValues('on'+n), d, en, 1, out).replace(/\}$/, ',"Bri":' + bri + '}') : timerJson(slotValues('on'+n),  d, en, rt ? 3 : 1, out)));
       await send(`Timer${offT} ` + timerJson(slotValues('off'+n), d, en, rt ? 3 : 0, out));
     }
