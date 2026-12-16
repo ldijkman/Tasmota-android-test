@@ -775,6 +775,7 @@ T = [
     ("28.74: 📈 House log looks like History: heating as orange blocks in the chart, labels with name + value in the line's colour, a white time box (🔥 when the heating was on).", '28.74: 📈 El registro de casa se parece al Historial: calefacción como bloques naranjas en el gráfico, etiquetas con nombre + valor en el color de la línea, un cuadro de hora blanco (🔥 cuando la calefacción estaba encendida).'),
     ('28.75: 📈 House log: on/off rows show which lamp or switch they are; the line shows "Lamp: ON" or "Lamp: OFF".', '28.75: 📈 Registro de casa: las filas de encendido/apagado muestran qué lámpara o interruptor es; la línea muestra "Lámpara: ON" u "Lámpara: OFF".'),
     ('28.76: 📈 House log: buttons for Temps, Watts, On/off and Heating show or hide all those lines in one tap. The lines you show stay on top; the rest folds away under ➕ Add lines.', '28.76: 📈 Registro de casa: botones de Temperaturas, Vatios, Encendido/apagado y Calefacción muestran u ocultan todas esas líneas con un toque. Las líneas que muestras quedan arriba; el resto se pliega en ➕ Añadir líneas.'),
+    ('28.77: 📈 A House log button at the bottom left of every page (like the pencil on the right). The kWh price can be filled in right under the kWh table. The PC version shows which screens it runs: "PC 1.18 · screens 28.77".', '28.77: 📈 Un botón de Registro de casa abajo a la izquierda en cada página (como el lápiz a la derecha). El precio del kWh se pone justo debajo de la tabla de kWh. La versión de PC muestra qué pantallas usa: "PC 1.18 · screens 28.77".'),
 ]
 
 

@@ -962,6 +962,7 @@ T = [
     ("28.74: 📈 House log looks like History: heating as orange blocks in the chart, labels with name + value in the line's colour, a white time box (🔥 when the heating was on).", '28.74: 📈 Дневникът на дома изглежда като Историята: отоплението като оранжеви блокове в графиката, етикети с име + стойност в цвета на линията, бяло поле за час (🔥 когато отоплението е било включено).'),
     ('28.75: 📈 House log: on/off rows show which lamp or switch they are; the line shows "Lamp: ON" or "Lamp: OFF".', '28.75: 📈 Дневник на дома: редовете вкл./изкл. показват коя лампа или ключ е; линията показва "Лампа: ON" или "Лампа: OFF".'),
     ('28.76: 📈 House log: buttons for Temps, Watts, On/off and Heating show or hide all those lines in one tap. The lines you show stay on top; the rest folds away under ➕ Add lines.', '28.76: 📈 Дневник на дома: бутони Температури, Ватове, Вкл./изкл. и Отопление показват или скриват всички тези линии с едно докосване. Показаните линии са най-горе; останалото се сгъва под ➕ Добави линии.'),
+    ('28.77: 📈 A House log button at the bottom left of every page (like the pencil on the right). The kWh price can be filled in right under the kWh table. The PC version shows which screens it runs: "PC 1.18 · screens 28.77".', '28.77: 📈 Бутон за Дневника на дома долу вляво на всяка страница (като молива вдясно). Цената на kWh се попълва точно под таблицата с kWh. Версията за компютър показва кои екрани използва: "PC 1.18 · screens 28.77".'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
