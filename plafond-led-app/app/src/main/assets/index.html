@@ -7714,6 +7714,16 @@ async function ikeaLoad(quiet){
     Object.keys(m).sort().forEach(id => { const d = m[id]; if (!ikeaIsCtrl(d) || !d.relationId) return;
       const B = {id, pos: ((d.attributes || {}).relativePosition || [])[0] || '', label: (d.attributes || {}).switchLabel || '', mode: (d.attributes || {}).controlMode || ''};
       if (rel[d.relationId]){ rel[d.relationId]._btns.push(B); delete m[id]; } else { d._btns = [B]; rel[d.relationId] = d; } });
+    // 28.71: a TIMMERFLOTTE = a temperature device + a humidity device (same relationId, or same name + model and each only one of the two): one card
+    const cl = {}, has = (A, a, b) => A[a] != null || A[b] != null;
+    Object.keys(m).sort().forEach(id => { const d = m[id]; if (!ikeaIsClim(d)) return; const A = d.attributes || {};
+      const k = d.relationId ? 'r:' + d.relationId : A.customName ? 'n:' + A.customName + '|' + (A.model || '') : ''; if (!k) return;
+      const f = cl[k]; if (!f){ cl[k] = d; return; }
+      const FA = f.attributes || {}, ft = has(FA, 'currentTemperature', 'temperature'), fh = has(FA, 'currentRH', 'humidity'), dt = has(A, 'currentTemperature', 'temperature'), dh = has(A, 'currentRH', 'humidity');
+      if (!d.relationId && ((ft && dt) || (fh && dh))) return;   // same name, but really two sensors
+      f.attributes = Object.assign({}, A, FA); ['currentTemperature', 'temperature', 'currentRH', 'humidity', 'batteryPercentage'].forEach(x => { if (FA[x] == null && A[x] != null) f.attributes[x] = A[x]; });
+      if (d.lastSeen && (!f.lastSeen || d.lastSeen > f.lastSeen)) f.lastSeen = d.lastSeen;
+      (f._parts = f._parts || [f.id]).push(id); delete m[id]; });
     ikeaLinks = {};   // button id -> names of the lamps / plugs it is linked to (remoteLinks, made in the IKEA app)
     (Array.isArray(r) ? r : []).forEach(d => (d.remoteLinks || []).forEach(b => { (ikeaLinks[b] = ikeaLinks[b] || []).push(ikeaName(d)); }));
     // 28.64: energy plugs (GRILLPLATS, TOFSMYGGA) = an outlet + an electricalSensor device with the same relationId (watts, volts, amps, kWh)
@@ -8239,7 +8249,7 @@ function ikeaCtrlCard(id, grip){
     <div class="hint"><span class="dn">${esc(A.model || '')}${ikeaBtns(d).length > 1 ? ' · ' + ikeaBtns(d).length + ' buttons' : ''}${bat != null || off ? ' · ' : ''}</span>${bat != null ? `<span class="bat"${bat < 20 ? ' style="color:var(--err);font-weight:700"' : ''}>🔋 ${Math.round(bat)} %${off ? ' · ' : ''}</span>` : ''}${off ? '<span class="nt">not reachable</span>' : ''}</div>
     ${!ikeaIsShortcut(d) && /^Linked/.test(ikeaCtrlTxt(d)) ? `<div class="hint" style="margin-top:2px">🔗 ${esc(ikeaCtrlTxt(d))}</div>` : ''}
     <button class="sch ib-sch" onclick="event.stopPropagation();ikeaBtnOpen('${sid}')" aria-label="Button actions for ${esc(name)}"><span>🔘 Button actions${(() => { const n = Object.values((typeof IKEA_PX !== 'undefined' && IKEA_PX[id]) || {}).filter(r => r && r.k && r.k.length).length; return n ? ' · 📱 ' + n : ''; })()}</span></button>
-    ${ikeaSeenTxt(d)}
+    ${ikeaSeenTxt(d, true)}
   </div>`;
 }
 let ikeaBtnId = null, ikeaLinks = {};
@@ -8433,12 +8443,12 @@ async function ikeaBtnSave(btn){
   } catch(e){ showToast('IKEA: ' + esc(ikeaErrTxt(e)), 5000); btn.disabled = false; btn.textContent = 'Save on the hub'; }
 }
 // 28.30: when the hub last heard from the sensor (lastSeen); red after 3 hours
-function ikeaSeenTxt(d){
+function ikeaSeenTxt(d, ctrl){   // 28.71 ctrl: a remote only reports now and then (battery), a press does not count: "last report", never red
   const t = new Date(d.lastSeen || (d.attributes || {}).lastSeen || 0); if (!t.getTime()) return '';
   const age = Date.now() - t.getTime(), today = new Date().toDateString() === t.toDateString();
   const hm = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
   const when = today ? hm : t.toLocaleDateString([], {day: 'numeric', month: 'short'}) + ' ' + hm;
-  return `<div class="hint ikea-seen" style="font-size:.8rem;margin-top:2px${age > 3 * 3600e3 ? ';color:var(--err);font-weight:700' : ''}">🕒 updated ${esc(when)}</div>`;
+  return `<div class="hint ikea-seen" style="font-size:.8rem;margin-top:2px${!ctrl && age > 3 * 3600e3 ? ';color:var(--err);font-weight:700' : ''}">🕒 ${ctrl ? 'last report' : 'updated'} ${esc(when)}</div>`;
 }
 // light screen (reuses the .lt light screen of Tasmota/Shelly/Hue) + name on the hub
 function ikeaLightOpen(id){ ikeaLtId = id; openSheet('ikealight'); }

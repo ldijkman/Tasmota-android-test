@@ -623,6 +623,7 @@ T = [
     ("'Effects off: no snow, Santa or close effects'", "'Effets désactivés : pas de neige, de père Noël ni d\\'effets de fermeture'"),
     ("'Effects off: this device seems slow (tap ✨ to turn them on)'", "'Effets désactivés : cet appareil semble lent (touchez ✨ pour les activer)'"),
     ('aria-label="Effects on or off"', 'aria-label="Effets activés ou désactivés"'),
+    ('28.71: 🌡️ IKEA TIMMERFLOTTE: temperature and humidity on one card. 🔘 IKEA remotes show "last report" instead of a red "updated".', "28.71: 🌡️ IKEA TIMMERFLOTTE : température et humidité sur une seule carte. 🔘 Les télécommandes IKEA affichent « dernier signal » au lieu d'un « mis à jour » rouge."),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

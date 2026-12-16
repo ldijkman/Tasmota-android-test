@@ -763,6 +763,7 @@ T = [
     ("'Effects off: no snow, Santa or close effects'", "'Efectos desactivados: sin nieve, Papá Noel ni efectos al cerrar'"),
     ("'Effects off: this device seems slow (tap ✨ to turn them on)'", "'Efectos desactivados: este dispositivo parece lento (toca ✨ para activarlos)'"),
     ('aria-label="Effects on or off"', 'aria-label="Efectos sí o no"'),
+    ('28.71: 🌡️ IKEA TIMMERFLOTTE: temperature and humidity on one card. 🔘 IKEA remotes show "last report" instead of a red "updated".', '28.71: 🌡️ IKEA TIMMERFLOTTE: temperatura y humedad en una sola tarjeta. 🔘 Los mandos IKEA muestran «último aviso» en lugar de un «actualizado» en rojo.'),
 ]
 
 

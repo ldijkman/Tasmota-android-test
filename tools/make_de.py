@@ -628,6 +628,7 @@ T = [
     ("'Effects off: no snow, Santa or close effects'", "'Effekte aus: kein Schnee, Weihnachtsmann oder Schließeffekte'"),
     ("'Effects off: this device seems slow (tap ✨ to turn them on)'", "'Effekte aus: dieses Gerät scheint langsam (tippe auf ✨, um sie einzuschalten)'"),
     ('aria-label="Effects on or off"', 'aria-label="Effekte an oder aus"'),
+    ('28.71: 🌡️ IKEA TIMMERFLOTTE: temperature and humidity on one card. 🔘 IKEA remotes show "last report" instead of a red "updated".', '28.71: 🌡️ IKEA TIMMERFLOTTE: Temperatur und Luftfeuchtigkeit auf einer Karte. 🔘 IKEA-Fernbedienungen zeigen „letzte Meldung“ statt eines roten „aktualisiert“.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

@@ -950,6 +950,7 @@ T = [
     ("'Effects off: no snow, Santa or close effects'", "'Ефектите са изключени: без сняг, Дядо Коледа и ефекти при затваряне'"),
     ("'Effects off: this device seems slow (tap ✨ to turn them on)'", "'Ефектите са изключени: това устройство изглежда бавно (докоснете ✨, за да ги включите)'"),
     ('aria-label="Effects on or off"', 'aria-label="Ефекти вкл. или изкл."'),
+    ('28.71: 🌡️ IKEA TIMMERFLOTTE: temperature and humidity on one card. 🔘 IKEA remotes show "last report" instead of a red "updated".', '28.71: 🌡️ IKEA TIMMERFLOTTE: температура и влажност на една карта. 🔘 Дистанционните IKEA показват „последен сигнал“ вместо червено „обновено“.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

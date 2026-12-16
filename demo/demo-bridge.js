@@ -486,7 +486,10 @@
       attributes: {customName: '', model: 'GRILLPLATS Plug', manufacturer: 'IKEA of Sweden', currentActivePower: 0, currentVoltage: 230, currentAmps: 0, currentAcFrequency: 50,
         totalEnergyConsumed: 12.48, energyConsumedAtLastReset: 0, timeOfLastEnergyReset: '2026-11-20T10:00:00.000Z'}},
     {id: 'ik-5', type: 'sensor', deviceType: 'environmentSensor', isReachable: true, lastSeen: new Date(Date.now() - 4 * 60000).toISOString(), capabilities: {canSend: [], canReceive: ['customName']},
-      attributes: Object.assign(ikA('Bedroom climate', 'TIMMERFLOTTE temp/hmd sensor', {}), {currentTemperature: 19.6, currentRH: 54, batteryPercentage: 87})},
+      attributes: Object.assign(ikA('Bedroom climate', 'TIMMERFLOTTE temp/hmd sensor', {}), {currentTemperature: 19.6, batteryPercentage: 87})},
+    // 28.71: the real TIMMERFLOTTE shows up as 2 devices with the same name (temperature + humidity); the app makes one card of them
+    {id: 'ik-5b', type: 'sensor', deviceType: 'environmentSensor', isReachable: true, lastSeen: new Date(Date.now() - 4 * 60000).toISOString(), capabilities: {canSend: [], canReceive: ['customName']},
+      attributes: Object.assign(ikA('Bedroom climate', 'TIMMERFLOTTE temp/hmd sensor', {}), {currentRH: 54, batteryPercentage: 87})},
     {id: 'ik-6', type: 'controller', deviceType: 'shortcutController', isReachable: true, lastSeen: new Date(Date.now() - 20 * 60000).toISOString(), capabilities: {canSend: ['isOn'], canReceive: ['customName']},
       attributes: Object.assign(ikA('Door button', 'SOMRIG shortcut button', {}), {batteryPercentage: 92})},
     {id: 'ik-8_1', relationId: 'ik-8', type: 'controller', deviceType: 'genericSwitch', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'controlModeLight', 'controlModeShortcutController']},
