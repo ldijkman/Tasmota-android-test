@@ -30,7 +30,7 @@ import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowse
 import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.19'
+VERSION = '1.20'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -1563,6 +1563,23 @@ def qr_matrix(text):
     return M
 
 
+PC_URL = 'https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/'
+
+def newer_pc():
+    """1.20: ask GitHub (once, at start, 3 s at most) if there is a newer PC version. Only reads the first 4 KB
+    (the VERSION line). Offline, slow or anything odd: just ''. Never downloads or changes anything."""
+    if LOCAL: return ''
+    try:
+        rq = urllib.request.Request('https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/pc/scan-control.py',
+                                    headers={'Range': 'bytes=0-4095', 'User-Agent': 'scan-control/' + VERSION})
+        with urllib.request.urlopen(rq, timeout=3) as r: head = r.read(4096)
+        m = re.search(rb"^VERSION = '(\d+(?:\.\d+)*)'", head, re.M)
+        if not m: return ''
+        new = m.group(1).decode(); num = lambda v: tuple(int(x) for x in v.split('.'))
+        return new if num(new) > num(VERSION) else ''
+    except Exception:
+        return ''
+
 def ansi_ok():
     """Colours in this terminal? Not when piped, not with NO_COLOR, not on Windows 7/8 (no ANSI there)."""
     if os.environ.get('NO_COLOR') or not sys.stdout.isatty(): return False
@@ -1829,6 +1846,14 @@ def main():
     scr = m.group(1).decode() if m else ''
     if scr: scr = (('\033[1;30;103m screens %s \033[0m' % scr) if ansi_ok() else 'screens ' + scr) + ' (%s)' % APP_DATE
     print('App: %s · open %s · stop with Ctrl+C or by closing this window' % (scr or APP_DATE, url))
+    nv = newer_pc()   # 1.20: tell when a newer PC version is out (no automatic update)
+    if nv:
+        badge = ('\033[1;97;101m New: PC %s \033[0m' % nv) if ansi_ok() else '*** New: PC %s ***' % nv
+        if getattr(sys, 'frozen', False): how = 'download it: https://github.com/ldijkman/Tasmota-android-test/releases/tag/pc'
+        elif sys.platform == 'darwin': how = 'get it: curl -L -o scan-control.py ' + PC_URL + 'scan-control.py'
+        elif os.name == 'nt': how = 'download it: ' + PC_URL + 'scan-control.py'
+        else: how = 'get it: wget -O scan-control.py ' + PC_URL + 'scan-control.py'
+        print('%s (you run %s) · %s' % (badge, VERSION, how))
     threading.Thread(target=hist_loop, daemon=True, name='house-log').start()
     print('House log: every device once a minute, kept in %s (☰ › House log)%s' % (HISTDB, '' if _H['on'] else ' · switched off'))
     if LAN:
