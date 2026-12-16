@@ -210,7 +210,8 @@ Use your own range from Step 1 instead of `192.168.1.0/24`. Then approve the rou
 ### PC version of the app (and iPhone / iPad)
 
 The [PC version](https://ldijkman.github.io/Tasmota-android-test/#pc-version) shows the same app on a PC. Started with `--lan` it is a **house server**: phones, iPhones and iPads open it in the browser (PIN once).
-- On a Linux PC that should **use** the routes of another home device: `sudo tailscale up --accept-routes`, and once `sudo tailscale set --operator=$USER` so the app's Tailscale on/off switch works.
+- On a Linux PC that should **use** the routes of another home device (only a laptop that goes away from home): `sudo tailscale up --accept-routes`, and once `sudo tailscale set --operator=$USER` so the app's Tailscale on/off switch works.
+- A PC **at home** (house server): just `sudo tailscale up`, **without** `--accept-routes`. ⚠️ **Not on a PC that stays at home** (like a house server): with `--accept-routes` Linux sends your own switches into Tailscale and nothing is reachable any more. Check: `ip route get <a switch IP>` shows `dev tailscale0`. Fix: `sudo tailscale set --accept-routes=false`. A PC at home does not need it: your phone still reaches it on its Tailscale address (100.x).
 - An iPhone away from home: install Tailscale on the iPhone, then open the house server's address (shown by the PC version, with a QR code) in Safari.
 
 ## A PC away from home (Windows, Mac, Linux)
@@ -227,7 +228,9 @@ curl -fsSL https://tailscale.com/install.sh | sh
 sudo tailscale up --accept-routes
 sudo tailscale set --operator=$USER
 ```
-`--accept-routes` is needed on Linux; the last line (once) lets the app's Tailscale on/off switch work.
+`--accept-routes` is needed on Linux for a laptop **away from home**; the last line (once) lets the app's Tailscale on/off switch work.
+
+⚠️ **Not on a PC that stays at home** (like a house server): with `--accept-routes` Linux sends your own switches into Tailscale and nothing is reachable any more. Check: `ip route get <a switch IP>` shows `dev tailscale0`. Fix: `sudo tailscale set --accept-routes=false`. A PC at home does not need it: your phone still reaches it on its Tailscale address (100.x).
 
 **Then, on every PC:**
 1. Test: open `http://` + the address of one of your switches in the browser (or `ping` it).
