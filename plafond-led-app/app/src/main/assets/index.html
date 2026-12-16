@@ -9837,7 +9837,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
     if (info.version === 'demo') { t = '🎮 Live demo · simulated switches'; c = 'demo'; }
     else if (P && /^Phone/.test(P.version || '')) { t = '🏠 House server on a phone' + (P.server ? ' · ' + P.server : ''); c = 'house'; }
     else if (P && P.lan && !/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) { t = '🏠 House server on a PC'; c = 'house'; }
-    else if (P) { t = '💻 PC version' + (P.lan ? ' · house server on' : ''); c = 'pc'; }
+    else if (P) { t = '💻 PC version' + (/^PC \d/.test(P.version || '') ? ' ' + P.version.slice(3) : '') + (P.lan ? ' · house server on' : ''); c = 'pc'; }
     else if (window.Tasmota) { t = '📱 Android app'; c = 'app'; }
     else { t = '🌐 Browser'; c = 'web'; }
   } catch(e){ return; }
