@@ -5245,7 +5245,7 @@ function hlChart(id, lines, bars, msg){
   const cs = getComputedStyle(document.documentElement), mut = cs.getPropertyValue('--muted').trim() || '#888', grid = cs.getPropertyValue('--line').trim() || '#333';
   svg.innerHTML = ''; if (tip) tip.hidden = true;
   const t0 = HL.fr, t1 = HL.to, span = (t1 - t0) || 1, isW = id === 'W';
-  const W = svg.clientWidth || 360, BH = bars.length * 9, PH = lines.length ? (isW ? 150 : 190) : 0, T = 12, H = T + PH + (BH ? BH + 6 : 0) + 22, L = 40, R = 10;
+  const W = svg.clientWidth || 360, BH = bars.length * 17, PH = lines.length ? (isW ? 150 : 190) : 0, T = 12, H = T + PH + (BH ? BH + 6 : 0) + 22, L = 40, R = 10;
   svg.style.height = H + 'px'; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const X = t => L + (t - t0) / span * (W - L - R);
   svg._geo = {L, R, W, H, T, PH, t0, t1, id, keys: lines.concat(bars).map(x => x.k), lines: lines.map(x => x.k), bars: [], heat: heatB.map(x => x.k)};
@@ -5276,8 +5276,10 @@ function hlChart(id, lines, bars, msg){
     el('text', {x, y: H - 6, 'text-anchor': 'middle', fill: mut, 'font-size': 11}, lab); }
   // on/off and heating: a bar per line under the chart
   const gap = Math.max(3 * HL.step, 300);
-  bars.forEach((x, n) => { const y = T + PH + (PH ? 8 : 0) + n * 9; let s0 = null; svg._geo.bars.push({k: x.k, y});
+  const bnm = x => { const nm = x.n + (bars.filter(z => z.n === x.n).length > 1 ? ' ' + hlLabel(x) : ''); return nm.length > 28 ? nm.slice(0, 27) + '…' : nm; };   // 28.75: each bar row says which lamp / switch it is
+  bars.forEach((x, n) => { const y = T + PH + (PH ? 8 : 0) + n * 17 + 8; let s0 = null; svg._geo.bars.push({k: x.k, y, nm: bnm(x)});
     el('text', {x: L - 5, y: y + 7, 'text-anchor': 'end', fill: HL.col[x.k], 'font-size': 10}, hlIcon(x.m));
+    el('text', {x: L + 2, y: y - 1.5, fill: mut, 'font-size': 9}, bnm(x));
     el('rect', {x: L, y: y + 2, width: W - L - R, height: 3, rx: 1.5, fill: grid});
     const pts = HL.d[x.k].filter(inWin), end = t => { if (s0 != null){ el('rect', {x: X(Math.max(s0, t0)), y, width: Math.max(1.5, X(Math.min(t, t1)) - X(Math.max(s0, t0))), height: 7, rx: 2, fill: HL.col[x.k]}); s0 = null; } };
     pts.forEach((p, i) => { const on = p[1] >= .5, nxt = pts[i + 1];
@@ -5320,7 +5322,9 @@ function hlCursor(id, t){   // 28.74: like History: dashed line, small white tim
     el('text', {x: bx + w / 2, y: o.ty + 4, 'text-anchor': 'middle', fill: ink(c), 'font-size': 11, 'font-weight': 700}, o.v); });
   // on/off bars under the chart: ON / OFF at the bar
   (g.bars || []).forEach(b2 => { const s2 = HL.ser.find(z => z.k === b2.k), p = near(b2.k); if (!s2 || !p) return; const on = p[1] >= .5, c = HL.col[b2.k];
-    el('text', {x: left ? x - 5 : x + 5, y: b2.y + 7, 'text-anchor': left ? 'end' : 'start', fill: on ? c : txt, 'fill-opacity': on ? 1 : .6, 'font-size': 9, 'font-weight': 700}, on ? 'ON' : 'OFF'); });
+    const v = (b2.nm || s2.n) + ': ' + (on ? 'ON' : 'OFF'), w = v.length * 5.9 + 10, bx = left ? x - 6 - w : x + 6;   // 28.75: a pill "name: ON" (bar colour) / "name: OFF" (grey), like the line labels
+    el('rect', {x: bx, y: b2.y - 3, width: w, height: 13, rx: 3, fill: on ? c : '#555', stroke: bg, 'stroke-width': 1});
+    el('text', {x: bx + w / 2, y: b2.y + 7, 'text-anchor': 'middle', fill: on ? ink(c) : '#eee', 'font-size': 10, 'font-weight': 700}, v); });
 }
 function hlTipAt(id, clientX){
   const svg = document.getElementById('hlSvg' + id), tip = document.getElementById('hlTip' + id), g = svg && svg._geo; if (tip) tip.hidden = true; if (!g) return;
