@@ -769,6 +769,8 @@ T = [
     ('🐧 Linux / Mac: copy start command', '🐧 Linux / Mac: copiar el comando de inicio'),
     ("'Copied. Open Terminal and paste with Cmd+V'", "'Copiado. Abre Terminal y pega con Cmd+V'"),
     ("'Copied. Open a terminal (Ctrl+Alt+T) and paste with Ctrl+Shift+V'", "'Copiado. Abre una terminal (Ctrl+Alt+T) y pega con Ctrl+Mayús+V'"),
+    ('🏠 Linux / Mac: start as house server (--lan)', '🏠 Linux / Mac: iniciar como servidor de casa (--lan)'),
+    ('# --lan = house server: phones and tablets at home open it too (with a PIN)', '# --lan = servidor de casa: los móviles y tabletas de casa también lo abren (con un PIN)'),
 ]
 
 

@@ -634,6 +634,8 @@ T = [
     ('🐧 Linux / Mac: copy start command', '🐧 Linux / Mac: Startbefehl kopieren'),
     ("'Copied. Open Terminal and paste with Cmd+V'", "'Kopiert. Öffne das Terminal und füge mit Cmd+V ein'"),
     ("'Copied. Open a terminal (Ctrl+Alt+T) and paste with Ctrl+Shift+V'", "'Kopiert. Öffne ein Terminal (Strg+Alt+T) und füge mit Strg+Umschalt+V ein'"),
+    ('🏠 Linux / Mac: start as house server (--lan)', '🏠 Linux / Mac: als Hausserver starten (--lan)'),
+    ('# --lan = house server: phones and tablets at home open it too (with a PIN)', '# --lan = Hausserver: Handys und Tablets zu Hause öffnen ihn auch (mit PIN)'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

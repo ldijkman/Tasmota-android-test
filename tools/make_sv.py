@@ -576,6 +576,8 @@ T = [
     ('🐧 Linux / Mac: copy start command', '🐧 Linux / Mac: kopiera startkommandot'),
     ("'Copied. Open Terminal and paste with Cmd+V'", "'Kopierat. Öppna Terminal och klistra in med Cmd+V'"),
     ("'Copied. Open a terminal (Ctrl+Alt+T) and paste with Ctrl+Shift+V'", "'Kopierat. Öppna en terminal (Ctrl+Alt+T) och klistra in med Ctrl+Skift+V'"),
+    ('🏠 Linux / Mac: start as house server (--lan)', '🏠 Linux / Mac: starta som husserver (--lan)'),
+    ('# --lan = house server: phones and tablets at home open it too (with a PIN)', '# --lan = husserver: telefoner och surfplattor hemma öppnar den också (med PIN-kod)'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

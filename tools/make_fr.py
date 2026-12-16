@@ -629,6 +629,8 @@ T = [
     ('🐧 Linux / Mac: copy start command', '🐧 Linux / Mac : copier la commande de démarrage'),
     ("'Copied. Open Terminal and paste with Cmd+V'", "'Copié. Ouvrez Terminal et collez avec Cmd+V'"),
     ("'Copied. Open a terminal (Ctrl+Alt+T) and paste with Ctrl+Shift+V'", "'Copié. Ouvrez un terminal (Ctrl+Alt+T) et collez avec Ctrl+Maj+V'"),
+    ('🏠 Linux / Mac: start as house server (--lan)', '🏠 Linux / Mac : démarrer comme serveur de la maison (--lan)'),
+    ('# --lan = house server: phones and tablets at home open it too (with a PIN)', "# --lan = serveur de la maison : les téléphones et tablettes de la maison l'ouvrent aussi (avec un code PIN)"),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
