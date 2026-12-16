@@ -5166,7 +5166,7 @@ async function hlRender(){
   try { [info, ser] = await Promise.all([hlApi('/api/hist/info'), hlApi('/api/hist/series')]); }
   catch(e){ body.innerHTML = `<p class="hint" style="color:var(--err)">⚠ Could not read the house log: ${esc(e.message)}</p>` + (s.m === 'remote' ? hlFormHtml() : ''); hlFormWire(); return; }
   HL.info = info || {}; HL.ser = Array.isArray(ser) ? ser : [];
-  HL.ser.forEach((x, i) => { HL.col[x.k] = HL_PAL[i % HL_PAL.length]; });
+  HL.ser.forEach((x, i) => { HL.col[x.k] = x.m === 'heat' ? '#ff9800' : HL_PAL[i % HL_PAL.length]; });   // 28.74: heating always orange, like History
   if (!HL.on){ HL.on = {}; HL.ser.forEach(x => { const k = hlKind(x.m); if (k === 't' || k === 'w' || x.m === 'heat') HL.on[x.k] = 1; }); }
   const i = HL.info, er = Object.keys(i.err || {});
   body.innerHTML = `<p class="hv-src" id="hlSrc">${hlSrcTxt()}</p>
@@ -5218,7 +5218,7 @@ async function hlLoad(){
   HL.loading = false; hlDraw();
   clearTimeout(HL.tmr);
   if (!HL.end) HL.tmr = setTimeout(async () => { if (document.getElementById('hlView').hidden) return;
-    try { const [i, s] = await Promise.all([hlApi('/api/hist/info'), hlApi('/api/hist/series')]); if (i) HL.info = i; if (Array.isArray(s) && s.length >= HL.ser.length){ HL.ser = s; HL.ser.forEach((x, n) => { HL.col[x.k] = HL_PAL[n % HL_PAL.length]; }); }
+    try { const [i, s] = await Promise.all([hlApi('/api/hist/info'), hlApi('/api/hist/series')]); if (i) HL.info = i; if (Array.isArray(s) && s.length >= HL.ser.length){ HL.ser = s; HL.ser.forEach((x, n) => { HL.col[x.k] = x.m === 'heat' ? '#ff9800' : HL_PAL[n % HL_PAL.length]; }); }
       const el = document.getElementById('hlSrc'); if (el) el.innerHTML = hlSrcTxt(); hlLegend(); } catch(e){}
     if (!HL.end) hlLoad(); }, 60000);
 }
@@ -5240,6 +5240,7 @@ function hlDraw(){
 // one chart: temperatures/humidity with on/off bars under it ('T'), or watts ('W')
 function hlChart(id, lines, bars, msg){
   const svg = document.getElementById('hlSvg' + id), tip = document.getElementById('hlTip' + id); if (!svg) return;
+  const heatB = lines.length ? bars.filter(x => x.m === 'heat') : []; bars = bars.filter(x => !heatB.includes(x));   // 28.74: heating = orange blocks inside the chart (like History), not a thin bar under it
   const NS = 'http://www.w3.org/2000/svg', el = (n, a, txt) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; };
   const cs = getComputedStyle(document.documentElement), mut = cs.getPropertyValue('--muted').trim() || '#888', grid = cs.getPropertyValue('--line').trim() || '#333';
   svg.innerHTML = ''; if (tip) tip.hidden = true;
@@ -5247,7 +5248,7 @@ function hlChart(id, lines, bars, msg){
   const W = svg.clientWidth || 360, BH = bars.length * 9, PH = lines.length ? (isW ? 150 : 190) : 0, T = 12, H = T + PH + (BH ? BH + 6 : 0) + 22, L = 40, R = 10;
   svg.style.height = H + 'px'; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   const X = t => L + (t - t0) / span * (W - L - R);
-  svg._geo = {L, R, W, H, T, PH, t0, t1, id, keys: lines.concat(bars).map(x => x.k), lines: lines.map(x => x.k), bars: []};
+  svg._geo = {L, R, W, H, T, PH, t0, t1, id, keys: lines.concat(bars).map(x => x.k), lines: lines.map(x => x.k), bars: [], heat: heatB.map(x => x.k)};
   if (msg){ svg.style.height = '120px'; svg.setAttribute('viewBox', `0 0 ${W} 120`); el('text', {x: W / 2, y: 64, 'text-anchor': 'middle', fill: mut, 'font-size': 14}, msg); return; }
   const inWin = p => p[0] >= t0 - HL.step && p[0] <= t1;
   if (lines.length){
@@ -5259,6 +5260,10 @@ function hlChart(id, lines, bars, msg){
       el('text', {x: L - 5, y: y + 4, 'text-anchor': 'end', fill: mut, 'font-size': 11}, isW && y0 >= 1000 ? (y0 / 1000).toFixed(1) + 'k' : +y0.toFixed(2)); }
     el('text', {x: 4, y: T - 1, fill: mut, 'font-size': 10}, isW ? 'W' : [...new Set(lines.map(x => x.u))].join(' '));
     const gap = Math.max(3 * HL.step, 300);
+    heatB.forEach(x => { const c = HL.col[x.k], hh = Math.max(14, PH * .22), pts = HL.d[x.k].filter(inWin); let s0 = null;   // heating on: a soft column + a solid block at the bottom
+      const end = t => { if (s0 == null) return; const x1 = X(Math.max(s0, t0)), w = Math.max(1.5, X(Math.min(t, t1)) - x1);
+        el('rect', {x: x1, y: T, width: w, height: PH, fill: c, 'fill-opacity': .1}); el('rect', {x: x1, y: T + PH - hh, width: w, height: hh, fill: c, 'fill-opacity': .85}); s0 = null; };
+      pts.forEach((p, i) => { const on = p[1] >= .5, nxt = pts[i + 1]; if (on && s0 == null) s0 = p[0]; if (s0 != null && (!on || !nxt || nxt[0] - p[0] > gap)) end(on ? p[0] + HL.step : p[0]); }); });
     lines.forEach(x => { let d = '', prev = null;
       HL.d[x.k].filter(inWin).forEach(p => { if (p[1] == null) return; const c = `${X(Math.max(p[0], t0)).toFixed(1)},${Y(p[1]).toFixed(1)}`; d += (prev == null || p[0] - prev > gap ? 'M' : 'L') + c; prev = p[0]; });
       if (d) el('path', {d, fill: 'none', stroke: HL.col[x.k], 'stroke-width': x.m === 'set' ? 1.5 : 2, 'stroke-dasharray': x.m === 'set' ? '5 4' : 'none', 'stroke-linejoin': 'round'}); });
@@ -5281,7 +5286,7 @@ function hlChart(id, lines, bars, msg){
   if (HL.cur && HL.cur[id] != null) hlCursor(id, HL.cur[id]);   // 28.73: the cursor stays when the chart redraws
 }
 // 28.73: History-style cursor: a vertical line, the time + date in a pill under it, and one small label per line in its own colour (no box over the chart)
-function hlCursor(id, t){
+function hlCursor(id, t){   // 28.74: like History: dashed line, small white time box ("07:00 🔥"), labels "name: value" filled in the line's colour
   const svg = document.getElementById('hlSvg' + id), g = svg && svg._geo; if (!g) return;
   const old = svg.querySelector('.hl-cur'); if (old) old.remove();
   if (t == null || t < g.t0 || t > g.t1) return;
@@ -5291,26 +5296,29 @@ function hlCursor(id, t){
   const x = g.L + (t - g.t0) / ((g.t1 - g.t0) || 1) * (g.W - g.L - g.R), near = k => { let best = null;
     for (const p of HL.d[k] || []){ if (p[1] == null) continue; if (best == null || Math.abs(p[0] - t) < Math.abs(best[0] - t)) best = p; }
     return best && Math.abs(best[0] - t) <= Math.max(2 * HL.step, 180) ? best : null; };
-  el('line', {x1: x, x2: x, y1: g.T - 4, y2: g.H - 20, stroke: txt, 'stroke-opacity': .55, 'stroke-width': 1});
-  // time + date pill under the line (over the time axis)
-  const lab = new Date(t * 1000).toLocaleString([], {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false}), pw = lab.length * 6.1 + 14;
+  const ink = c => { const m = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})/i.exec(c || ''); if (!m) return '#111'; const [r, gg, b] = [1, 2, 3].map(i => parseInt(m[i], 16)); return .299 * r + .587 * gg + .114 * b > 140 ? '#111' : '#fff'; };
+  el('line', {x1: x, x2: x, y1: g.T - 4, y2: g.H - 20, stroke: txt, 'stroke-opacity': .7, 'stroke-width': 1, 'stroke-dasharray': '3 3'});
+  // time box under the line: time only for short windows, with the date for longer ones; 🔥 when the heating was on
+  const span = g.t1 - g.t0, d = new Date(t * 1000), heatOn = (g.heat || []).some(k => { const p = near(k); return p && p[1] >= .5; });
+  const lab = (span > 36 * 3600 ? d.toLocaleDateString([], {weekday: 'short', day: 'numeric', month: 'short'}) + ' ' : '') + d.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hour12: false}) + (heatOn ? ' 🔥' : ''), pw = lab.length * 6.6 + 12;
   const px = Math.min(Math.max(x - pw / 2, 2), g.W - pw - 2);
-  el('rect', {x: px, y: g.H - 19, width: pw, height: 17, rx: 8.5, fill: '#f0a630'});
+  el('rect', {x: px, y: g.H - 19, width: pw, height: 17, rx: 3, fill: '#fff', stroke: '#111', 'stroke-width': 1});
   el('text', {x: px + pw / 2, y: g.H - 6.5, 'text-anchor': 'middle', fill: '#111', 'font-size': 11, 'font-weight': 700}, lab);
-  // a label per line, in its colour, next to the line; nudged apart so they never sit on top of each other
-  const S = HL.ser.filter(s2 => g.lines.includes(s2.k)), L2 = [];
-  if (g.Y) S.forEach(s2 => { const p = near(s2.k); if (!p) return; const y = g.Y(p[1]); L2.push({s: s2, y, ty: y, v: hlFmt(s2, p[1])}); });
+  // labels: "name: value", filled in the line's colour, nudged apart
+  const S = HL.ser.filter(s2 => g.lines.includes(s2.k)), L2 = [], same = n => S.filter(z => z.n === n).length > 1;
+  if (g.Y) S.forEach(s2 => { const p = near(s2.k); if (!p) return; let nm = s2.m === 'set' ? '🎯' : s2.n + (same(s2.n) ? ' ' + hlLabel(s2) : '');
+    if (nm.length > 20) nm = nm.slice(0, 19) + '…'; L2.push({s: s2, y: g.Y(p[1]), ty: g.Y(p[1]), v: (s2.m === 'set' ? nm + ' ' : nm + ': ') + hlFmt(s2, p[1])}); });
   L2.sort((p, q) => p.y - q.y);
   for (let i = 1; i < L2.length; i++) if (L2[i].ty - L2[i - 1].ty < 16) L2[i].ty = L2[i - 1].ty + 16;
   const lim = g.T + g.PH - 6, top = g.T + 4;
-  if (L2.length){ const over = L2[L2.length - 1].ty - lim; if (over > 0) L2.forEach(o => o.ty -= over); if (L2[0].ty < top){ const d = top - L2[0].ty; L2.forEach(o => o.ty += d); } }
-  const left = x > g.W - g.R - 90;
-  L2.forEach(o => { const c = HL.col[o.s.k], w = o.v.length * 6.4 + 12, bx = left ? x - 8 - w : x + 8;
+  if (L2.length){ const over = L2[L2.length - 1].ty - lim; if (over > 0) L2.forEach(o => o.ty -= over); if (L2[0].ty < top){ const dd = top - L2[0].ty; L2.forEach(o => o.ty += dd); } }
+  const wid = o => o.v.length * 6.2 + 12, left = x + 8 + Math.max(0, ...L2.map(wid)) > g.W - 2;
+  L2.forEach(o => { const c = HL.col[o.s.k], w = wid(o), bx = left ? x - 8 - w : x + 8;
     el('circle', {cx: x, cy: o.y, r: 3.5, fill: c, stroke: bg, 'stroke-width': 1.5});
-    if (Math.abs(o.ty - o.y) > 3) el('line', {x1: x, x2: left ? bx + w : bx, y1: o.y, y2: o.ty, stroke: c, 'stroke-width': 1, 'stroke-opacity': .7});
-    el('rect', {x: bx, y: o.ty - 8, width: w, height: 16, rx: 5, fill: bg, 'fill-opacity': .92, stroke: c, 'stroke-width': 1.2});
-    el('text', {x: bx + w / 2, y: o.ty + 4, 'text-anchor': 'middle', fill: c, 'font-size': 11, 'font-weight': 700}, o.v); });
-  // on/off and heating bars: ON / OFF at the bar
+    if (Math.abs(o.ty - o.y) > 3) el('line', {x1: x, x2: left ? bx + w : bx, y1: o.y, y2: o.ty, stroke: c, 'stroke-width': 1});
+    el('rect', {x: bx, y: o.ty - 8, width: w, height: 16, rx: 3, fill: c});
+    el('text', {x: bx + w / 2, y: o.ty + 4, 'text-anchor': 'middle', fill: ink(c), 'font-size': 11, 'font-weight': 700}, o.v); });
+  // on/off bars under the chart: ON / OFF at the bar
   (g.bars || []).forEach(b2 => { const s2 = HL.ser.find(z => z.k === b2.k), p = near(b2.k); if (!s2 || !p) return; const on = p[1] >= .5, c = HL.col[b2.k];
     el('text', {x: left ? x - 5 : x + 5, y: b2.y + 7, 'text-anchor': left ? 'end' : 'start', fill: on ? c : txt, 'fill-opacity': on ? 1 : .6, 'font-size': 9, 'font-weight': 700}, on ? 'ON' : 'OFF'); });
 }
