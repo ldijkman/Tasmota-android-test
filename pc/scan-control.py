@@ -30,7 +30,7 @@ import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowse
 import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.21'
+VERSION = '1.22'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -1589,11 +1589,26 @@ ART_LAMP = ["....yyy....", "..yyyyyyy..", ".yyyywyyyy.", ".yyywwwyyy.", "yyyyywy
             ".yyyyyyyyy.", "..yyyyyyy..", "...ooooo...", "...ggggg...", "...ooooo...", "....ggg...."]
 ART_RGB = {'y': (255, 200, 61), 'w': (255, 246, 213), 'o': (201, 138, 26), 'g': (138, 138, 138)}
 
+def ts_hijack():
+    """1.22: Linux with --accept-routes on a PC at home: when another Tailscale device advertises the home network,
+    table 52 sends the switches into tailscale0 and none is reachable (Lubèrth's PC, 16 Dec 2026)"""
+    if not sys.platform.startswith('linux') or not shutil.which('ip'): return False
+    try:
+        me = local_ip(); p = me.split('.')
+        if len(p) != 4 or not ipaddress.ip_address(me).is_private: return False
+        probe = '.'.join(p[:3] + ['1' if p[3] != '1' else '2'])
+        out = subprocess.run(['ip', 'route', 'get', probe], capture_output=True, text=True, timeout=2).stdout
+        return 'tailscale0' in out
+    except Exception:
+        return False
+
 def ts_line(port, color):
     """1.21: the Tailscale state for the start screen: the address for away from home, or how to switch it on"""
     try: t = json.loads(ts_info())
     except Exception: t = {}
     red, grey, end = ('\033[1;97;101m', '\033[90m', '\033[0m') if color else ('', '', '')
+    if t.get('ip') and ts_hijack():
+        return '%s takes over your home network! %s %s(see below)%s' % (red, end, grey, end)
     if t.get('ip'): return 'http://%s:%d/  %saway from home%s' % (t['ip'], port, grey, end)
     if t.get('installed'):
         how = 'sudo tailscale up' if sys.platform.startswith('linux') else 'switch it on in the Tailscale app'
@@ -1929,6 +1944,9 @@ def main():
         print('%s (you run %s) · %s' % (badge, VERSION, how))
     threading.Thread(target=hist_loop, daemon=True, name='house-log').start()
     if not ART: print('Tailscale: ' + ts_line(a.port, False))
+    if ts_hijack():   # 1.22: say what is wrong and how to fix it
+        print(('\033[1;97;101m ⚠ Tailscale \033[0m' if ansi_ok() else '*** Tailscale ***') + ' sends your home network (switches) into the tunnel, so no switch answers.')
+        print('   Fix: sudo tailscale set --accept-routes=false   (not needed on a PC at home)')
     if not ART: print('House log: every device once a minute, kept in %s (☰ › House log)%s' % (HISTDB, '' if _H['on'] else ' · switched off'))
     if LAN:
         print('House server is on. On a phone, tablet or other PC at home, open:')

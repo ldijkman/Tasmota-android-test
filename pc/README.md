@@ -47,7 +47,9 @@ Linux Mint / Ubuntu, in the terminal:
 curl -fsSL https://tailscale.com/install.sh | sh
 sudo tailscale up --accept-routes
 ```
-Open the link it shows and log in with the same account as on your phone. `--accept-routes` is needed on Linux to reach your home network (Windows and Mac do this by themselves). Test: `ping` one of your switches.
+Open the link it shows and log in with the same account as on your phone. `--accept-routes` is needed on Linux to reach your home network **from away** (Windows and Mac do this by themselves). Test: `ping` one of your switches.
+
+⚠️ **Not on a PC that stays at home** (like a house server): with `--accept-routes` Linux sends your own switches into Tailscale and nothing is reachable any more. Check: `ip route get <a switch IP>` shows `dev tailscale0`. Fix: `sudo tailscale set --accept-routes=false`. A PC at home does not need it: your phone still reaches it on its Tailscale address (100.x). PC 1.22 and newer warn about this at start.
 
 The app shows a **Tailscale card** with its address and an on/off switch. On Linux, allow that switch once with `sudo tailscale set --operator=$USER` (otherwise only `sudo tailscale up` / `down` in the terminal works).
 
