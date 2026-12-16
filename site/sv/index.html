@@ -1356,6 +1356,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   
   <h4>16 December</h4>
   <ul>
+    <li>💬 Ask terminal: a blank line between an answer and the next question.</li>
     <li>💬 The Ask terminal opens in the middle of the window; drag it by its title bar, resize it at the edges or the corner grip, double-click the title to centre it again.</li>
     <li>💬 New: a "Questions? Ask me" bubble bottom right. It opens a small terminal: type a question and get answers from this website (FAQ, nerd page, app notes), with links. No AI, nothing sent anywhere. "ask claude ›" opens Claude with your question for a longer answer.</li><li>⚠️ Nerd page, PC version: a warning not to use <code>--accept-routes</code> on a PC that stays at home (Tailscale then takes your home network, no switch is reachable) and the fix.</li><li>✨ Next to the effects button: "Turn effects off" / "Turn effects on" (tap the text or the button).</li><li>💡 Nerd page: under the Philips Hue and IKEA product photos, how many devices one hub takes, and the hardware of the hubs (Hue Bridge, Bridge Pro, DIRIGERA).</li><li>💻 Nerd page: screenshot of the new PC 1.20 start screen (PC version) and of the House log on the PC (House log).</li><li>📈 Nerd page, House log: a newer screenshot of Lubèrth's own House log, with all switches named and the new kind buttons.</li><li>📈 Nerd page, House log: a screenshot of Lubèrth's own House log (real devices), and the text now explains the orange heating blocks and the named on/off rows.</li><li>App 28.74 – 28.78 in the app changes list.</li>
     <li>Terminal menus close after you pick an item (they stayed open, with the mouse too).</li>
@@ -2967,7 +2968,7 @@ document.querySelectorAll('.yago').forEach(e => { e.textContent = new Date().get
 #askT .at-rz{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;touch-action:none;z-index:2;background:linear-gradient(135deg,transparent 50%,#666 50%,#666 58%,transparent 58%,transparent 70%,#666 70%,#666 78%,transparent 78%)}
 #askT .at-x{position:absolute;right:6px;top:5px;width:18px;height:18px;border-radius:50%;border:0;background:#4a8fe0;color:#fff;font:700 13px/18px system-ui,sans-serif;padding:0;cursor:pointer}
 #askT .at-b{flex:1;overflow-y:auto;padding:8px 11px 4px;overflow-wrap:anywhere;overscroll-behavior:contain}
-#askT .at-b p{margin:0}
+#askT .at-b p{margin:0}#askT .at-b p.pr{margin-top:1.3em}#askT .at-b p.pr:first-child{margin-top:0}
 #askT .g{color:#8ae234;font-weight:700}#askT .bl{color:#729fcf;font-weight:700}#askT .y{color:#f0c674}#askT .gr{color:#8c8c8c}
 #askT a,#askT .lk{color:#8ae234;text-decoration:underline;cursor:pointer}
 #askT .ac{color:#f0a630;text-decoration:underline;cursor:pointer;font-weight:700}
@@ -3037,7 +3038,7 @@ document.querySelectorAll('.yago').forEach(e => { e.textContent = new Date().get
   function slow(arr){ var fx = window.__fx !== false && !matchMedia('(prefers-reduced-motion: reduce)').matches, i = 0;
     (function nx(){ if (i >= arr.length) return; line(arr[i++]); if (fx) setTimeout(nx, 70); else nx(); })(); }
   function ask(q){ q = q.trim(); if (!q) return; hist.push(q); hi = hist.length; I.value = '';
-    line(P + 'ask "' + esc(q) + '"'); var lq = q.toLowerCase();
+    line(P + 'ask "' + esc(q) + '"').className = 'pr'; var lq = q.toLowerCase();
     if (lq === 'clear') { out.innerHTML = ''; return start(); } if (lq === 'exit' || lq === 'quit') return close(); if (lq === 'help') return start(true);
     var r = find(q), L = [];
     if (!r.length) L.push('<span class="y"># Nothing found on this website for that.</span>');
