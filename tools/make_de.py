@@ -637,6 +637,7 @@ T = [
     ('🏠 Linux / Mac: start as house server (--lan)', '🏠 Linux / Mac: als Hausserver starten (--lan)'),
     ('# --lan = house server: phones and tablets at home open it too (with a PIN)', '# --lan = Hausserver: Handys und Tablets zu Hause öffnen ihn auch (mit PIN)'),
     ('28.73: 📈 House log: a line with time + date under it and small coloured value labels per line, instead of a box over the chart. Stays after you let go; double tap clears.', '28.73: 📈 Hausprotokoll: eine Linie mit Zeit + Datum darunter und kleinen farbigen Wertelabels pro Linie statt eines Kastens über dem Diagramm. Bleibt nach dem Loslassen; Doppeltippen löscht.'),
+    ("28.74: 📈 House log looks like History: heating as orange blocks in the chart, labels with name + value in the line's colour, a white time box (🔥 when the heating was on).", '28.74: 📈 Hausprotokoll sieht aus wie Verlauf: Heizung als orange Blöcke im Diagramm, Beschriftungen mit Name + Wert in der Farbe der Linie, ein weißes Zeitfeld (🔥 wenn die Heizung an war).'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

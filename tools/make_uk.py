@@ -899,6 +899,7 @@ T = [
     ('🏠 Linux / Mac: start as house server (--lan)', '🏠 Linux / Mac: запустити як домашній сервер (--lan)'),
     ('# --lan = house server: phones and tablets at home open it too (with a PIN)', '# --lan = домашній сервер: телефони й планшети вдома теж його відкривають (з PIN)'),
     ('28.73: 📈 House log: a line with time + date under it and small coloured value labels per line, instead of a box over the chart. Stays after you let go; double tap clears.', '28.73: 📈 Журнал будинку: лінія з часом + датою під нею та маленькі кольорові мітки значень для кожної лінії замість віконця над графіком. Залишається після відпускання; подвійний дотик прибирає.'),
+    ("28.74: 📈 House log looks like History: heating as orange blocks in the chart, labels with name + value in the line's colour, a white time box (🔥 when the heating was on).", '28.74: 📈 Журнал будинку виглядає як Історія: опалення — помаранчеві блоки на графіку, підписи з назвою + значенням у кольорі лінії, біле поле часу (🔥 коли опалення було увімкнене).'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
