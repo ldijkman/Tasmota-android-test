@@ -583,6 +583,7 @@ T = [
     ('28.75: 📈 House log: on/off rows show which lamp or switch they are; the line shows "Lamp: ON" or "Lamp: OFF".', '28.75: 📈 Huslogg: på/av-rader visar vilken lampa eller strömbrytare det är; linjen visar "Lampa: PÅ" eller "Lampa: AV".'),
     ('28.76: 📈 House log: buttons for Temps, Watts, On/off and Heating show or hide all those lines in one tap. The lines you show stay on top; the rest folds away under ➕ Add lines.', '28.76: 📈 Huslogg: knappar för Temperaturer, Watt, På/av och Värme visar eller döljer alla de linjerna med ett tryck. Linjerna du visar ligger överst; resten fälls ihop under ➕ Lägg till linjer.'),
     ('28.77: 📈 A House log button at the bottom left of every page (like the pencil on the right). The kWh price can be filled in right under the kWh table. The PC version shows which screens it runs: "PC 1.18 · screens 28.77".', '28.77: 📈 En Huslogg-knapp nere till vänster på varje sida (som pennan till höger). kWh-priset fyller du nu i direkt under kWh-tabellen. PC-versionen visar vilka skärmar den kör: "PC 1.18 · screens 28.77".'),
+    ('PC 1.19: 💻 the terminal shows which app screens it runs, in yellow next to the green PC version: "screens 28.77".', 'PC 1.19: 💻 terminalen visar vilka appskärmar den kör, i gult bredvid den gröna PC-versionen: "screens 28.77".'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

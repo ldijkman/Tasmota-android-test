@@ -798,6 +798,7 @@ T = [
     ('28.75: 📈 House log: on/off rows show which lamp or switch they are; the line shows "Lamp: ON" or "Lamp: OFF".', '28.75: 📈 Huislogboek: aan/uit-rijen tonen welke lamp of schakelaar het is; de lijn toont "Lamp: AAN" of "Lamp: UIT".'),
     ('28.76: 📈 House log: buttons for Temps, Watts, On/off and Heating show or hide all those lines in one tap. The lines you show stay on top; the rest folds away under ➕ Add lines.', '28.76: 📈 Huislogboek: knoppen voor Temperaturen, Watt, Aan/uit en Verwarming tonen of verbergen al die lijnen met één tik. De lijnen die je toont staan bovenaan; de rest klapt weg onder ➕ Lijnen toevoegen.'),
     ('28.77: 📈 A House log button at the bottom left of every page (like the pencil on the right). The kWh price can be filled in right under the kWh table. The PC version shows which screens it runs: "PC 1.18 · screens 28.77".', '28.77: 📈 Een Huislogboek-knop linksonder op elke pagina (zoals het potlood rechts). De kWh-prijs vul je nu direct onder de kWh-tabel in. De pc-versie laat zien welke schermen hij draait: "PC 1.18 · screens 28.77".'),
+    ('PC 1.19: 💻 the terminal shows which app screens it runs, in yellow next to the green PC version: "screens 28.77".', 'PC 1.19: 💻 de terminal toont welke app-schermen hij draait, in geel naast de groene pc-versie: "screens 28.77".'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
