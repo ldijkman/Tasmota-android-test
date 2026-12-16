@@ -636,6 +636,7 @@ T = [
     ("'Copied. Open a terminal (Ctrl+Alt+T) and paste with Ctrl+Shift+V'", "'Kopiert. Öffne ein Terminal (Strg+Alt+T) und füge mit Strg+Umschalt+V ein'"),
     ('🏠 Linux / Mac: start as house server (--lan)', '🏠 Linux / Mac: als Hausserver starten (--lan)'),
     ('# --lan = house server: phones and tablets at home open it too (with a PIN)', '# --lan = Hausserver: Handys und Tablets zu Hause öffnen ihn auch (mit PIN)'),
+    ('28.73: 📈 House log: a line with time + date under it and small coloured value labels per line, instead of a box over the chart. Stays after you let go; double tap clears.', '28.73: 📈 Hausprotokoll: eine Linie mit Zeit + Datum darunter und kleinen farbigen Wertelabels pro Linie statt eines Kastens über dem Diagramm. Bleibt nach dem Loslassen; Doppeltippen löscht.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

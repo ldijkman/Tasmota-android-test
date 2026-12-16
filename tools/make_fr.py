@@ -631,6 +631,7 @@ T = [
     ("'Copied. Open a terminal (Ctrl+Alt+T) and paste with Ctrl+Shift+V'", "'Copié. Ouvrez un terminal (Ctrl+Alt+T) et collez avec Ctrl+Maj+V'"),
     ('🏠 Linux / Mac: start as house server (--lan)', '🏠 Linux / Mac : démarrer comme serveur de la maison (--lan)'),
     ('# --lan = house server: phones and tablets at home open it too (with a PIN)', "# --lan = serveur de la maison : les téléphones et tablettes de la maison l'ouvrent aussi (avec un code PIN)"),
+    ('28.73: 📈 House log: a line with time + date under it and small coloured value labels per line, instead of a box over the chart. Stays after you let go; double tap clears.', "28.73 : 📈 Journal de la maison : une ligne avec l'heure + la date dessous et de petites étiquettes de valeur colorées par courbe, au lieu d'une boîte sur le graphique. Reste après avoir relâché ; double-tap pour effacer."),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

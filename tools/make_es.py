@@ -771,6 +771,7 @@ T = [
     ("'Copied. Open a terminal (Ctrl+Alt+T) and paste with Ctrl+Shift+V'", "'Copiado. Abre una terminal (Ctrl+Alt+T) y pega con Ctrl+Mayús+V'"),
     ('🏠 Linux / Mac: start as house server (--lan)', '🏠 Linux / Mac: iniciar como servidor de casa (--lan)'),
     ('# --lan = house server: phones and tablets at home open it too (with a PIN)', '# --lan = servidor de casa: los móviles y tabletas de casa también lo abren (con un PIN)'),
+    ('28.73: 📈 House log: a line with time + date under it and small coloured value labels per line, instead of a box over the chart. Stays after you let go; double tap clears.', '28.73: 📈 Registro de la casa: una línea con hora + fecha debajo y pequeñas etiquetas de valor de colores por línea, en lugar de un cuadro sobre el gráfico. Se queda al soltar; doble toque borra.'),
 ]
 
 

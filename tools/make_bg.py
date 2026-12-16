@@ -958,6 +958,7 @@ T = [
     ("'Copied. Open a terminal (Ctrl+Alt+T) and paste with Ctrl+Shift+V'", "'Копирано. Отворете терминал (Ctrl+Alt+T) и поставете с Ctrl+Shift+V'"),
     ('🏠 Linux / Mac: start as house server (--lan)', '🏠 Linux / Mac: стартиране като домашен сървър (--lan)'),
     ('# --lan = house server: phones and tablets at home open it too (with a PIN)', '# --lan = домашен сървър: телефоните и таблетите вкъщи също го отварят (с ПИН)'),
+    ('28.73: 📈 House log: a line with time + date under it and small coloured value labels per line, instead of a box over the chart. Stays after you let go; double tap clears.', '28.73: 📈 Дневник на дома: линия с час + дата под нея и малки цветни етикети със стойности за всяка линия вместо прозорче върху графиката. Остава след пускане; двойно докосване изчиства.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
