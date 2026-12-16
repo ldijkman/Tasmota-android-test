@@ -30,7 +30,7 @@ import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowse
 import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.20'
+VERSION = '1.21'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -1589,6 +1589,17 @@ ART_LAMP = ["....yyy....", "..yyyyyyy..", ".yyyywyyyy.", ".yyywwwyyy.", "yyyyywy
             ".yyyyyyyyy.", "..yyyyyyy..", "...ooooo...", "...ggggg...", "...ooooo...", "....ggg...."]
 ART_RGB = {'y': (255, 200, 61), 'w': (255, 246, 213), 'o': (201, 138, 26), 'g': (138, 138, 138)}
 
+def ts_line(port, color):
+    """1.21: the Tailscale state for the start screen: the address for away from home, or how to switch it on"""
+    try: t = json.loads(ts_info())
+    except Exception: t = {}
+    red, grey, end = ('\033[1;97;101m', '\033[90m', '\033[0m') if color else ('', '', '')
+    if t.get('ip'): return 'http://%s:%d/  %saway from home%s' % (t['ip'], port, grey, end)
+    if t.get('installed'):
+        how = 'sudo tailscale up' if sys.platform.startswith('linux') else 'switch it on in the Tailscale app'
+        return '%s off %s %s(%s)%s' % (red, end, grey, how, end)
+    return '%snot installed (only needed away from home: tailscale.com)%s' % (grey, end)
+
 def art_ok():
     """1.20: the big start screen only in a real colour terminal that can print the block characters"""
     if not ansi_ok(): return False
@@ -1900,6 +1911,7 @@ def main():
         info = [('PC version', ver), ('Screens', ('\033[1;30;103m %s \033[0m \033[90m%s\033[0m' % (scr, APP_DATE)) if scr else APP_DATE),
                 ('This PC', url),
                 ('Phones', ('%s  \033[90mPIN once\033[0m' % lan_addresses(a.port)[0]) if LAN else '\033[90mstart with --lan to use it on phones too\033[0m'),
+                ('Tailscale', ts_line(a.port, True)),   # 1.21: away from home (phone with the Tailscale app)
                 ('House log', 'every minute' if _H['on'] else 'switched off'),
                 ('Stop', '\033[90mCtrl+C or close this window\033[0m')]
         try: art_banner(info)
@@ -1916,6 +1928,7 @@ def main():
         else: how = 'get it: wget -O scan-control.py ' + PC_URL + 'scan-control.py'
         print('%s (you run %s) · %s' % (badge, VERSION, how))
     threading.Thread(target=hist_loop, daemon=True, name='house-log').start()
+    if not ART: print('Tailscale: ' + ts_line(a.port, False))
     if not ART: print('House log: every device once a minute, kept in %s (☰ › House log)%s' % (HISTDB, '' if _H['on'] else ' · switched off'))
     if LAN:
         print('House server is on. On a phone, tablet or other PC at home, open:')
