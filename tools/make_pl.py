@@ -774,6 +774,7 @@ T = [
     ('28.76: 📈 House log: buttons for Temps, Watts, On/off and Heating show or hide all those lines in one tap. The lines you show stay on top; the rest folds away under ➕ Add lines.', '28.76: 📈 Dziennik domu: przyciski Temperatury, Waty, Wł./wył. i Ogrzewanie pokazują lub ukrywają wszystkie te linie jednym dotknięciem. Pokazane linie są na górze; reszta zwija się pod ➕ Dodaj linie.'),
     ('28.77: 📈 A House log button at the bottom left of every page (like the pencil on the right). The kWh price can be filled in right under the kWh table. The PC version shows which screens it runs: "PC 1.18 · screens 28.77".', '28.77: 📈 Przycisk Dziennika domu w lewym dolnym rogu każdej strony (jak ołówek po prawej). Cenę kWh wpiszesz teraz pod tabelą kWh. Wersja PC pokazuje, jakich ekranów używa: "PC 1.18 · screens 28.77".'),
     ('PC 1.19: 💻 the terminal shows which app screens it runs, in yellow next to the green PC version: "screens 28.77".', 'PC 1.19: 💻 terminal pokazuje, jakich ekranów aplikacji używa, na żółto obok zielonej wersji PC: "screens 28.77".'),
+    ('PC 1.20: 💻 a new start screen in the terminal (big SCAN & CONTROL, the lamp and an info list), and it tells you when a newer PC version is out.', 'PC 1.20: 💻 nowy ekran startowy w terminalu (duże SCAN & CONTROL, lampa i lista informacji) i informacja, gdy jest nowsza wersja PC.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

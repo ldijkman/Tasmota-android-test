@@ -637,6 +637,7 @@ T = [
     ('28.76: 📈 House log: buttons for Temps, Watts, On/off and Heating show or hide all those lines in one tap. The lines you show stay on top; the rest folds away under ➕ Add lines.', "28.76: 📈 Journal de la maison : des boutons Températures, Watts, Marche/arrêt et Chauffage affichent ou masquent toutes ces courbes d'un seul geste. Les courbes affichées restent en haut ; le reste se replie sous ➕ Ajouter des courbes."),
     ('28.77: 📈 A House log button at the bottom left of every page (like the pencil on the right). The kWh price can be filled in right under the kWh table. The PC version shows which screens it runs: "PC 1.18 · screens 28.77".', '28.77: 📈 Un bouton Journal de la maison en bas à gauche de chaque page (comme le crayon à droite). Le prix du kWh se saisit juste sous le tableau des kWh. La version PC indique ses écrans : « PC 1.18 · screens 28.77 ».'),
     ('PC 1.19: 💻 the terminal shows which app screens it runs, in yellow next to the green PC version: "screens 28.77".', "PC 1.19 : 💻 le terminal affiche les écrans de l'app utilisés, en jaune à côté de la version PC en vert : « screens 28.77 »."),
+    ('PC 1.20: 💻 a new start screen in the terminal (big SCAN & CONTROL, the lamp and an info list), and it tells you when a newer PC version is out.', "PC 1.20 : 💻 un nouvel écran de démarrage dans le terminal (grand SCAN & CONTROL, la lampe et une liste d'infos), et il prévient quand une version PC plus récente existe."),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

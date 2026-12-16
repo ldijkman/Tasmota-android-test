@@ -904,6 +904,7 @@ T = [
     ('28.76: 📈 House log: buttons for Temps, Watts, On/off and Heating show or hide all those lines in one tap. The lines you show stay on top; the rest folds away under ➕ Add lines.', '28.76: 📈 Журнал будинку: кнопки Температури, Вати, Увімк./вимк. та Опалення показують або ховають усі ці лінії одним дотиком. Показані лінії зверху; решта згортається під ➕ Додати лінії.'),
     ('28.77: 📈 A House log button at the bottom left of every page (like the pencil on the right). The kWh price can be filled in right under the kWh table. The PC version shows which screens it runs: "PC 1.18 · screens 28.77".', '28.77: 📈 Кнопка Журналу будинку внизу ліворуч на кожній сторінці (як олівець праворуч). Ціну кВт·год тепер можна ввести одразу під таблицею кВт·год. Версія для ПК показує, які екрани вона запускає: "PC 1.18 · screens 28.77".'),
     ('PC 1.19: 💻 the terminal shows which app screens it runs, in yellow next to the green PC version: "screens 28.77".', 'PC 1.19: 💻 термінал показує, які екрани застосунку запущено, жовтим поруч із зеленою версією ПК: "screens 28.77".'),
+    ('PC 1.20: 💻 a new start screen in the terminal (big SCAN & CONTROL, the lamp and an info list), and it tells you when a newer PC version is out.', 'PC 1.20: 💻 новий стартовий екран у терміналі (великий SCAN & CONTROL, лампа і список даних), і повідомлення, коли вийшла новіша версія для ПК.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
