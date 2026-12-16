@@ -639,6 +639,7 @@ T = [
     ('PC 1.19: 💻 the terminal shows which app screens it runs, in yellow next to the green PC version: "screens 28.77".', "PC 1.19 : 💻 le terminal affiche les écrans de l'app utilisés, en jaune à côté de la version PC en vert : « screens 28.77 »."),
     ('PC 1.20: 💻 a new start screen in the terminal (big SCAN & CONTROL, the lamp and an info list), and it tells you when a newer PC version is out.', "PC 1.20 : 💻 un nouvel écran de démarrage dans le terminal (grand SCAN & CONTROL, la lampe et une liste d'infos), et il prévient quand une version PC plus récente existe."),
     ('28.78: 🌡️ IKEA sensor card: temperature and humidity stay on one line on narrow phones ("38" and "%" no longer split).', '28.78 : 🌡️ Carte capteur IKEA : température et humidité restent sur une ligne sur les téléphones étroits (« 38 » et « % » ne sont plus séparés).'),
+    ('PC 1.21: 💻 the start screen shows Tailscale: the address for your phone away from home, or a red "off" with how to switch it on.', "PC 1.21 : 💻 l'écran de démarrage affiche Tailscale : l'adresse pour ton téléphone hors de chez toi, ou un « off » rouge avec comment l'activer."),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

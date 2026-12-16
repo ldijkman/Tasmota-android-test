@@ -906,6 +906,7 @@ T = [
     ('PC 1.19: 💻 the terminal shows which app screens it runs, in yellow next to the green PC version: "screens 28.77".', 'PC 1.19: 💻 термінал показує, які екрани застосунку запущено, жовтим поруч із зеленою версією ПК: "screens 28.77".'),
     ('PC 1.20: 💻 a new start screen in the terminal (big SCAN & CONTROL, the lamp and an info list), and it tells you when a newer PC version is out.', 'PC 1.20: 💻 новий стартовий екран у терміналі (великий SCAN & CONTROL, лампа і список даних), і повідомлення, коли вийшла новіша версія для ПК.'),
     ('28.78: 🌡️ IKEA sensor card: temperature and humidity stay on one line on narrow phones ("38" and "%" no longer split).', '28.78: 🌡️ Картка датчика IKEA: температура й вологість лишаються в одному рядку на вузьких телефонах ("38" і "%" більше не розділяються).'),
+    ('PC 1.21: 💻 the start screen shows Tailscale: the address for your phone away from home, or a red "off" with how to switch it on.', 'PC 1.21: 💻 стартовий екран показує Tailscale: адресу для телефона поза домом або червоне "off" і як його увімкнути.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

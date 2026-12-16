@@ -644,6 +644,7 @@ T = [
     ('PC 1.19: 💻 the terminal shows which app screens it runs, in yellow next to the green PC version: "screens 28.77".', 'PC 1.19: 💻 das Terminal zeigt, welche App-Bildschirme laufen, gelb neben der grünen PC-Version: "screens 28.77".'),
     ('PC 1.20: 💻 a new start screen in the terminal (big SCAN & CONTROL, the lamp and an info list), and it tells you when a newer PC version is out.', 'PC 1.20: 💻 ein neuer Startbildschirm im Terminal (großes SCAN & CONTROL, die Lampe und eine Infoliste), und er meldet, wenn es eine neuere PC-Version gibt.'),
     ('28.78: 🌡️ IKEA sensor card: temperature and humidity stay on one line on narrow phones ("38" and "%" no longer split).', '28.78: 🌡️ IKEA-Sensorkarte: Temperatur und Feuchtigkeit bleiben auf schmalen Handys in einer Zeile ("38" und "%" werden nicht mehr getrennt).'),
+    ('PC 1.21: 💻 the start screen shows Tailscale: the address for your phone away from home, or a red "off" with how to switch it on.', 'PC 1.21: 💻 der Startbildschirm zeigt Tailscale: die Adresse für dein Handy unterwegs, oder ein rotes "off" mit dem Weg zum Einschalten.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
