@@ -562,6 +562,9 @@ T = [
     ('28.67: 🎬 IKEA BILRESA button: a press can also run one of your Scenes (Via this app).', '28.67: 🎬 IKEA BILRESA-knapp: ett tryck kan också starta en av dina scener (Via den här appen).'),
     ('28.68: ⓘ IKEA button info shows scenes by name: "run scene All On".', '28.68: ⓘ IKEA-knappinfon visar scener med namn: "run scene All On".'),
     ('28.69: 💡 IKEA schedules: choose the brightness per On time (e.g. 07:00 on at 40 %). Stored on the hub.', '28.69: 💡 IKEA-scheman: välj ljusstyrka för varje på-tid (t.ex. 07:00 på med 40 %). Sparas på hubben.'),
+    ('28.70: ⚡ Hue and IKEA lamps and plugs: choose what they do after a power cut (Edit): on, off or as before.', '28.70: ⚡ Hue- och IKEA-lampor och -uttag: välj vad de gör efter ett strömavbrott (Redigera): på, av eller som innan.'),
+    ('<h4>15 December <span>', '<h4>15 december <span>'),
+    ('<h4>16 December <span>', '<h4>16 december <span>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

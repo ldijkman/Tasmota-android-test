@@ -417,8 +417,8 @@
     const h = JSON.parse(localStorage.getItem('tas_hue') || '{}'); if (h.key === 'demo-key' && h.lat == null) localStorage.setItem('tas_hue', JSON.stringify(Object.assign(h, {lat: 52.37, lon: 4.89})));
   } catch (e) {}   // the demo starts paired (with a location for sunrise/sunset), so the Hue cards show
   const HUEIP = SUBNET + '50', hueL = {
-    '1': {name: 'Sofa lamp', type: 'Extended color light', productname: 'Hue color lamp', state: {on: true, bri: 180, hue: 8000, sat: 200, ct: 366, colormode: 'hs', reachable: true}, capabilities: {control: {ct: {min: 153, max: 500}}}},
-    '2': {name: 'Hallway', type: 'Color temperature light', productname: 'Hue white ambiance lamp', state: {on: false, bri: 120, ct: 400, colormode: 'ct', reachable: true}, capabilities: {control: {ct: {min: 153, max: 454}}}},
+    '1': {name: 'Sofa lamp', type: 'Extended color light', productname: 'Hue color lamp', state: {on: true, bri: 180, hue: 8000, sat: 200, ct: 366, colormode: 'hs', reachable: true}, capabilities: {control: {ct: {min: 153, max: 500}}}, config: {archetype: 'sultanbulb', function: 'mixed', startup: {mode: 'safety', configured: true}}},
+    '2': {name: 'Hallway', type: 'Color temperature light', productname: 'Hue white ambiance lamp', state: {on: false, bri: 120, ct: 400, colormode: 'ct', reachable: true}, capabilities: {control: {ct: {min: 153, max: 454}}}, config: {archetype: 'sultanbulb', function: 'functional', startup: {mode: 'powerfail', configured: true}}},
     '3': {name: 'TV light strip', type: 'Extended color light', productname: 'Hue lightstrip plus', state: {on: true, bri: 90, hue: 46000, sat: 254, ct: 300, colormode: 'hs', reachable: true}, capabilities: {control: {ct: {min: 153, max: 500}}}}};
   let hueScan = 0, hueSchN = 1, hueRuleN = 2; const hueCfg = {name: 'Hue Bridge (demo)', timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Amsterdam'};
   // schedules and rules in the app's own format (name "SC <lamp> t<n> E|M|T|D|A"): Sofa on 07:00 Mon–Fri, off at sunrise +00:30; TV strip on at sunset −00:15, off 23:30
@@ -460,6 +460,9 @@
     m = p.match(/^\/api\/demo-key\/lights\/(\d+)$/);
     if (m && hueL[m[1]] && method === 'PUT') { const b = JSON.parse(body || '{}'); if (b.name) hueL[m[1]].name = String(b.name).slice(0, 32); return [{success: {[`/lights/${m[1]}/name`]: hueL[m[1]].name}}]; }
     if (m && hueL[m[1]] && method === 'GET') return hueL[m[1]];
+    m = p.match(/^\/api\/demo-key\/lights\/(\d+)\/config$/);   // 28.70: after a power cut (startup mode)
+    if (m && hueL[m[1]] && method === 'PUT') { const L = hueL[m[1]], b = JSON.parse(body || '{}'); if (!(L.config && L.config.startup)) return [{error: {type: 6, address: `/lights/${m[1]}/config/startup`, description: 'parameter, startup, not available'}}];
+      if (b.startup && b.startup.mode) L.config.startup = {mode: b.startup.mode, configured: true}; return [{success: {[`/lights/${m[1]}/config/startup/mode`]: L.config.startup.mode}}]; }
     m = p.match(/^\/api\/demo-key\/lights\/(\d+)\/state$/);
     if (m && hueL[m[1]]) { const b = JSON.parse(body || '{}'); Object.assign(hueL[m[1]].state, b);
       if (b.ct != null) hueL[m[1]].state.colormode = 'ct'; else if (b.hue != null || b.xy) hueL[m[1]].state.colormode = 'hs'; return Object.keys(b).map(k => ({success: {[`/lights/${m[1]}/state/${k}`]: b[k]}})); }
@@ -471,12 +474,12 @@
   let ikeaTok = (() => { try { return !!(JSON.parse(localStorage.getItem('tas_ikea') || '{}').ip); } catch (e) { return false; } })(), ikeaCode = 0;
   const ikA = (name, model, extra) => Object.assign({customName: name, model, manufacturer: 'IKEA of Sweden', firmwareVersion: '1.0.17', isOn: false}, extra);
   const ikeaD = [
-    {id: 'ik-1', type: 'light', deviceType: 'light', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'isOn', 'lightLevel', 'colorTemperature', 'colorHue', 'colorSaturation']},
-      attributes: ikA('Sofa lamp', 'KAJPLATS E27 CWS globe 806 lm', {isOn: true, lightLevel: 70, colorMode: 'color', colorHue: 30, colorSaturation: 0.9, colorTemperature: 2700, colorTemperatureMin: 4000, colorTemperatureMax: 2202})},
-    {id: 'ik-2', type: 'light', deviceType: 'light', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'isOn', 'lightLevel', 'colorTemperature']},
-      attributes: ikA('Hall ceiling', 'KAJPLATS E27 WS globe 1055 lm', {lightLevel: 100, colorMode: 'temperature', colorTemperature: 3000, colorTemperatureMin: 153, colorTemperatureMax: 454})},
-    {id: 'ik-3', type: 'outlet', deviceType: 'outlet', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'isOn']},
-      attributes: ikA('Christmas tree', 'TRETAKT Smart plug', {isOn: true})},
+    {id: 'ik-1', type: 'light', deviceType: 'light', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'isOn', 'lightLevel', 'colorTemperature', 'colorHue', 'colorSaturation', 'startupOnOff']},
+      attributes: ikA('Sofa lamp', 'KAJPLATS E27 CWS globe 806 lm', {startupOnOff: 'startOn', isOn: true, lightLevel: 70, colorMode: 'color', colorHue: 30, colorSaturation: 0.9, colorTemperature: 2700, colorTemperatureMin: 4000, colorTemperatureMax: 2202})},
+    {id: 'ik-2', type: 'light', deviceType: 'light', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'isOn', 'lightLevel', 'colorTemperature', 'startupOnOff']},
+      attributes: ikA('Hall ceiling', 'KAJPLATS E27 WS globe 1055 lm', {startupOnOff: 'startPrevious', lightLevel: 100, colorMode: 'temperature', colorTemperature: 3000, colorTemperatureMin: 153, colorTemperatureMax: 454})},
+    {id: 'ik-3', type: 'outlet', deviceType: 'outlet', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'isOn', 'startupOnOff']},
+      attributes: ikA('Christmas tree', 'TRETAKT Smart plug', {isOn: true, startupOnOff: 'startOn'})},
     {id: 'ik-9_1', relationId: 'ik-9', type: 'outlet', deviceType: 'outlet', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'isOn']},
       attributes: ikA('Washing machine', 'GRILLPLATS Plug', {isOn: true, startupOnOff: 'startPrevious'})},
     {id: 'ik-9_2', relationId: 'ik-9', type: 'unknown', deviceType: 'electricalSensor', isReachable: true, capabilities: {canSend: [], canReceive: []},

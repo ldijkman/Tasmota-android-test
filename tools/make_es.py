@@ -755,6 +755,9 @@ T = [
     ('28.67: 🎬 IKEA BILRESA button: a press can also run one of your Scenes (Via this app).', '28.67: 🎬 Botón IKEA BILRESA: una pulsación también puede iniciar una de tus escenas (Vía esta app).'),
     ('28.68: ⓘ IKEA button info shows scenes by name: "run scene All On".', '28.68: ⓘ la info de los botones IKEA muestra las escenas por su nombre: "run scene All On".'),
     ('28.69: 💡 IKEA schedules: choose the brightness per On time (e.g. 07:00 on at 40 %). Stored on the hub.', '28.69: 💡 Horarios IKEA: elige el brillo para cada hora de encendido (p. ej. 07:00 encendido al 40 %). Guardado en el hub.'),
+    ('28.70: ⚡ Hue and IKEA lamps and plugs: choose what they do after a power cut (Edit): on, off or as before.', '28.70: ⚡ Lámparas y enchufes Hue e IKEA: elige qué hacen tras un corte de luz (Editar): encendido, apagado o como antes.'),
+    ('<h4>15 December <span>', '<h4>15 de diciembre <span>'),
+    ('<h4>16 December <span>', '<h4>16 de diciembre <span>'),
 ]
 
 

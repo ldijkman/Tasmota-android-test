@@ -615,6 +615,9 @@ T = [
     ('28.67: 🎬 IKEA BILRESA button: a press can also run one of your Scenes (Via this app).', '28.67\xa0: 🎬 Bouton IKEA BILRESA\xa0: un appui peut aussi lancer une de vos scènes (Via cette app).'),
     ('28.68: ⓘ IKEA button info shows scenes by name: "run scene All On".', '28.68\xa0: ⓘ l’info des boutons IKEA affiche les scènes par leur nom\xa0: "run scene All On".'),
     ('28.69: 💡 IKEA schedules: choose the brightness per On time (e.g. 07:00 on at 40 %). Stored on the hub.', "28.69: 💡 Horaires IKEA : choisissez la luminosité pour chaque heure d'allumage (ex. 07:00 allumé à 40 %). Enregistré sur le hub."),
+    ('28.70: ⚡ Hue and IKEA lamps and plugs: choose what they do after a power cut (Edit): on, off or as before.', "28.70: ⚡ Lampes et prises Hue et IKEA : choisissez ce qu'elles font après une coupure de courant (Modifier) : allumé, éteint ou comme avant."),
+    ('<h4>15 December <span>', '<h4>15 décembre <span>'),
+    ('<h4>16 December <span>', '<h4>16 décembre <span>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

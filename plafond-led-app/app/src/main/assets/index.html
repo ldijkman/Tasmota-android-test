@@ -7302,6 +7302,43 @@ function hueRow(id){   // one lamp: on/off, brightness, colour, white (☰ › P
       ${hueCtSlider(id, L, 'height:14px;border-radius:7px;margin-top:8px;')}
     </div>`;
 }
+/* ---- 28.70: after a power cut (Hue + IKEA): on / off / as before. Stored in the lamp itself (via the Bridge / hub), saved at once ---- */
+const PCUT_IKEA = {startPrevious: 'As before (stays off if it was off)', startOff: 'Off', startOn: 'On', startToggle: 'Toggle: each power off/on switches it'};
+function pcutHtml(kind, id){
+  let cur = '', O = {}, wait = false;
+  if (kind === 'hue'){
+    const L = (hueLights || {})[id] || {}, st = (L.config || {}).startup;
+    if (!st || !st.mode) return '<div class="hint" style="margin-top:12px">⚡ After a power cut: this lamp has no setting for it.</div>';
+    cur = st.mode; wait = st.configured === false;
+    O = {powerfail: 'As before (stays off if it was off)', safety: L.state && L.state.bri != null ? 'On, bright warm white (Hue default)' : 'On (Hue default)'};
+    if (!O[cur]) O[cur] = cur === 'lastonstate' ? 'Last on state (set in the Hue app)' : cur === 'custom' ? 'Own colour and brightness (set in the Hue app)' : cur;
+  } else {
+    const d = (ikeaDevs || {})[id] || {}; if (ikeaIsSensor(d) || !ikeaHas(d, 'startupOnOff')) return '';
+    cur = (d.attributes || {}).startupOnOff || ''; O = Object.assign({}, PCUT_IKEA); if (cur && !O[cur]) O[cur] = cur;
+  }
+  return `<label class="t" for="edPcut">⚡ After a power cut <span style="opacity:.7">(stored in the ${kind === 'hue' ? 'lamp' : 'device'}, saved at once)</span></label>
+    <select class="sel" id="edPcut" style="width:100%" onchange="pcutSet('${kind}','${esc(id)}',this)">${cur ? '' : '<option value="" selected>Not set</option>'}${Object.entries(O).map(([v, t]) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>
+    <div class="hint" id="edPcutMsg" style="margin-top:6px">${wait ? '⏳ The Bridge sends it to the lamp when the lamp is reachable.' : ''}</div>`;
+}
+async function pcutSet(kind, id, sel){
+  const v = sel.value, m = document.getElementById('edPcutMsg'); if (!v) return;
+  const say = (t, ok) => { if (m){ m.style.color = ok ? 'var(--ok)' : ok === false ? 'var(--err)' : ''; m.textContent = t; } };
+  sel.disabled = true; say('Saving…');
+  try {
+    if (kind === 'hue'){
+      await hueW('PUT', `/lights/${id}/config`, {startup: {mode: v}});
+      const L = (hueLights || {})[id]; if (L){ L.config = L.config || {}; L.config.startup = Object.assign({}, L.config.startup, {mode: v}); }
+      say('✓ Saved on the Bridge.', true);
+    } else {
+      await ikeaCall('PATCH', '/devices/' + encodeURIComponent(id), [{attributes: {startupOnOff: v}}]);
+      await new Promise(r => setTimeout(r, 1200)); await ikeaLoad(true);   // read it back: did the hub take it?
+      const now = (((ikeaDevs || {})[id] || {}).attributes || {}).startupOnOff;
+      if (now && now !== v) throw new Error('the hub still says "' + now + '"');
+      say('✓ Saved on the hub.', true);
+    }
+  } catch(e){ say('Not saved: ' + String((e && e.message) || e).slice(0, 140), false); }
+  sel.disabled = false;
+}
 // Edit a Hue lamp: name (on the Bridge), icon, on colour, auto-off (same screen as Edit switch)
 function hueEdit(id){ hueEditBase(id); linkBoxAdd('hue:' + id); }
 function hueEditBase(id){
@@ -7321,6 +7358,7 @@ function hueEditBase(id){
     <div class="oc-prev"><span>Preview when on</span><span id="ocPrev" style="flex:none"></span></div>
     <label class="t" for="edPulse">Auto-off <span style="opacity:.7">(after the app switches it on, the Bridge switches it off again)</span></label>
     ${aoSelHtml(au)}<div class="hint" style="margin-top:6px">${AO_NOTE('Bridge')}</div>
+    ${pcutHtml('hue', id)}
     <div class="hint" id="edMsg"></div>
   </div>`;
   document.getElementById('edF').value = L.name || '';
@@ -8001,6 +8039,7 @@ function ikeaEditBase(id){
     <div class="oc-prev"><span>Preview when on</span><span id="ocPrev" style="flex:none"></span></div>
     <div${ikeaIsSensor(d) ? ' hidden' : ''}><label class="t" for="edPulse">Auto-off <span style="opacity:.7">(after the app switches it on, the hub switches it off again)</span></label>
     ${aoSelHtml(au)}<div class="hint" style="margin-top:6px">${AO_NOTE('hub')}</div></div>
+    ${pcutHtml('ikea', id)}
     ${ikeaIsLight(d) ? `<button type="button" class="b-tog" style="margin-top:12px" onclick="closeEditView();ikeaLightOpen('${esc(id)}')">💡 Brightness, white and colour…</button>` : ''}
     <div class="hint" id="edMsg"></div>
   </div>`;

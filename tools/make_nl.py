@@ -777,6 +777,9 @@ T = [
     ('28.67: 🎬 IKEA BILRESA button: a press can also run one of your Scenes (Via this app).', '28.67: 🎬 IKEA BILRESA-knop: een druk kan ook een van je scènes starten (Via deze app).'),
     ('28.68: ⓘ IKEA button info shows scenes by name: "run scene All On".', '28.68: ⓘ IKEA-knopinfo toont scènes met hun naam: "run scene All On".'),
     ('28.69: 💡 IKEA schedules: choose the brightness per On time (e.g. 07:00 on at 40 %). Stored on the hub.', "28.69: 💡 IKEA-schema's: kies de helderheid per Aan-tijd (bijv. 07:00 aan op 40 %). Opgeslagen op de hub."),
+    ('28.70: ⚡ Hue and IKEA lamps and plugs: choose what they do after a power cut (Edit): on, off or as before.', '28.70: ⚡ Hue- en IKEA-lampen en -stekkers: kies wat ze doen na een stroomstoring (Bewerken): aan, uit of zoals ervoor.'),
+    ('<h4>15 December <span>', '<h4>15 december <span>'),
+    ('<h4>16 December <span>', '<h4>16 december <span>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

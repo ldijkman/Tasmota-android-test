@@ -910,6 +910,9 @@ T = [
     ('28.67: 🎬 IKEA BILRESA button: a press can also run one of your Scenes (Via this app).', '28.67: 🎬 Кнопка IKEA BILRESA: нажатие может также запустить одну из ваших сцен (Через это приложение).'),
     ('28.68: ⓘ IKEA button info shows scenes by name: "run scene All On".', '28.68: ⓘ информация о кнопках IKEA показывает сцены по названию: "run scene All On".'),
     ('28.69: 💡 IKEA schedules: choose the brightness per On time (e.g. 07:00 on at 40 %). Stored on the hub.', '28.69: 💡 Расписания IKEA: выберите яркость для каждого времени включения (напр. 07:00 вкл. на 40 %). Хранится на хабе.'),
+    ('28.70: ⚡ Hue and IKEA lamps and plugs: choose what they do after a power cut (Edit): on, off or as before.', '28.70: ⚡ Лампы и розетки Hue и IKEA: выберите, что они делают после отключения света (Изменить): вкл., выкл. или как раньше.'),
+    ('<h4>15 December <span>', '<h4>15 декабря <span>'),
+    ('<h4>16 December <span>', '<h4>16 декабря <span>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
