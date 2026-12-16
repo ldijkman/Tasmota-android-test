@@ -589,7 +589,8 @@ html.nofx #garland .gb{animation:none!important}
 #fxBtn:hover,#fxBtn:active,#fxBtn:focus-visible{opacity:1}
 html.nofx #fxBtn::after{content:"";position:absolute;left:8px;right:8px;top:50%;height:3px;margin-top:-1.5px;background:#e5484d;transform:rotate(-45deg);border-radius:2px}
 #fxTip{position:fixed;z-index:74;max-width:min(260px,calc(100vw - 90px));padding:7px 11px;border-radius:12px;background:rgba(10,16,30,.95);color:#fff;font:600 .8rem/1.35 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.45);pointer-events:none}
-#fxTip[hidden]{display:none}</style>
+#fxTip[hidden]{display:none}
+.tmf.tm-shut .tmd{display:none!important}</style>
 </head>
 <body>
 <div id="pgZoom" role="group" aria-label="Page size"><button type="button" data-z="-1" aria-label="Page smaller">A−</button><button type="button" id="pgZv" aria-label="Page size back to 100%">100%</button><button type="button" data-z="1" aria-label="Page bigger">A+</button></div>
@@ -1351,6 +1352,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   
   <h4>16 December</h4>
   <ul>
+    <li>Terminal menus close after you pick an item (they stayed open, with the mouse too).</li>
     <li>🐧 Terminal File menu: "Linux / Mac: copy start command" and "start as house server (--lan)" copy the 2 lines (download the newest PC version + start it). The news terminal types <code>clear</code>, goes blank and types them for you; ./news brings the news back.</li>
     <li>✨ Floating effects switch (under the menu button): snow, Santa, fireworks and the terminal close effects on or off, remembered. Old or slow phones and PCs (2 GB memory or less, 4 cores or fewer, Android 8 / iOS 12 or older, data saver, or a short smoothness test under 40 fps) start with the effects off.</li>
   </ul>
@@ -1867,7 +1869,11 @@ function tmHide(el){ tmDust(el); el.style.display = 'none'; }
 ['why', 'chg', 'wchg'].forEach(function(id){ var hook = function(){ var d = document.getElementById(id); if (!d || d.dataset.dust) return; d.dataset.dust = 1;
   var oc = d.close.bind(d); d.close = function(v){ if (d.open) tmDust(d); oc(v); }; };
   hook(); document.addEventListener('DOMContentLoaded', hook); });
-function tmOpen(t, e){ e.stopPropagation(); var o = t.classList.contains('open');
+function tmOpen(t, e){ e.stopPropagation();
+  if (e.target.closest && e.target.closest('.tmd')) {   /* 16 Dec 2026: a menu item was clicked: close the menu (the mouse-hover one too, until the mouse leaves it) */
+    document.querySelectorAll('.tmf.open').forEach(function(x){ x.classList.remove('open'); }); t.classList.add('tm-shut');
+    t.addEventListener('mouseleave', function(){ t.classList.remove('tm-shut'); }, {once: true}); setTimeout(function(){ if (!(t.matches(':hover') && matchMedia('(hover:hover) and (pointer:fine)').matches)) t.classList.remove('tm-shut'); }, 600); return; }
+  var o = t.classList.contains('open');
   document.querySelectorAll('.tmf.open').forEach(function(x){ x.classList.remove('open'); }); if (!o) t.classList.add('open'); }
 function tmAct(a, el){ var w = el.closest('#aiOut,#why,#chg,#wchg'), c = w && w.querySelector('.why-sc,.chg-body,#apkJoke'), z = parseFloat(c && c.style.zoom) || 1;
   var flash = function(t){ var o = el.textContent; el.textContent = t; setTimeout(function(){ el.textContent = o; }, 1200); };
