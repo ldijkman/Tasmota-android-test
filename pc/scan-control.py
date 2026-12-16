@@ -30,7 +30,7 @@ import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowse
 import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.17'
+VERSION = '1.18'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -72,7 +72,10 @@ def load_app():
     boot = ('<script>window.__PC=%s</script><script src="/pc-bridge.js"></script>\n<script>'
             % json.dumps({'token': TOKEN, 'version': 'PC ' + VERSION, 'date': APP_DATE or '?', 'lan': LAN, 'netscan': True, 'ikea': True, 'ikeaev': True, 'hist': True}))
     html = html.replace('<script>', boot, 1)
-    html = html.replace('<title>', '<title>PC · ', 1)
+    html = html.replace('<title>', '<title>PC %s · ' % VERSION, 1)
+    # 1.18: the window title always starts with the version (the app sets the title to the device name later)
+    html = html.replace('<script src="/pc-bridge.js"></script>', '<script src="/pc-bridge.js"></script><script>(function(){ var p = %s; function fix(){ var t = document.title; if (t.indexOf(p) !== 0) document.title = p + t.replace(/^PC [0-9.]* · /, ""); }'
+                        ' document.addEventListener("DOMContentLoaded", function(){ fix(); var e = document.querySelector("title"); if (e) new MutationObserver(fix).observe(e, {childList: true, characterData: true, subtree: true}); }); })();</script>' % json.dumps('PC %s · ' % VERSION), 1)
     # installable web app: own icon, full screen (iPhone/iPad: Add to Home Screen; Chrome: Install app, needs https)
     html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/icon-180.png">'
                         '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
@@ -1560,6 +1563,16 @@ def qr_matrix(text):
     return M
 
 
+def ansi_ok():
+    """Colours in this terminal? Not when piped, not with NO_COLOR, not on Windows 7/8 (no ANSI there)."""
+    if os.environ.get('NO_COLOR') or not sys.stdout.isatty(): return False
+    if os.name == 'nt':
+        try:
+            if sys.getwindowsversion().major < 10: return False
+            os.system('')          # switches the Windows 10/11 console to ANSI colours
+        except Exception: return False
+    return True
+
 def qr_terminal(text):
     """The QR code with half blocks, black on white (ANSI colours), so it scans on dark and light terminals."""
     m = qr_matrix(text); n = len(m); q = 2
@@ -1801,7 +1814,8 @@ def main():
     global LOCAL, LAN
     LOCAL = a.local or ''
     LAN = a.lan
-    print('Shelly & Tasmota Scan & Control · PC %s · GPL-3.0 · Dirk Lubèrth Dijkman, with Claude' % VERSION)
+    ver = ('\033[1;30;102m PC %s \033[0m' % VERSION) if ansi_ok() else 'PC ' + VERSION   # 1.18: the version in Android green, easy to spot
+    print('Shelly & Tasmota Scan & Control · %s · GPL-3.0 · Dirk Lubèrth Dijkman, with Claude' % ver)
     if LAN: lan_load((a.pin or '').strip())
     url = 'http://127.0.0.1:%d/' % a.port
     try:
