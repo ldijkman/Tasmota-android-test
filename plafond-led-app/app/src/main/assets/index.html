@@ -385,7 +385,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   .hv-leg button[data-kind=bar]::before{height:10px}.hv-leg button[aria-pressed=false]{opacity:.5;text-decoration:line-through}
   .hv-src{font-size:.85rem;color:var(--muted);margin:2px 0 6px}
   .hv-nav{display:flex;align-items:center;gap:8px;margin:0 0 8px}.hv-nav span{flex:1;text-align:center;font-size:.82rem;color:var(--muted)}
-  .hl-leg{margin-top:10px}.hl-g{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.hl-gn{flex-basis:100%;font-size:.82rem;color:var(--muted);font-weight:600}
+  .hl-leg{margin-top:10px}.hl-ks{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.hl-k{font:inherit;font-size:.82rem;font-weight:700;padding:6px 11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit}.hl-k b{font-weight:800;opacity:.8}.hl-k.all{background:var(--on);border-color:var(--on);color:var(--on-ink)}.hl-k.part{border-color:var(--on);color:var(--on)}.hl-sh{font-size:.78rem;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}.hl-add{border:1px dashed var(--line);border-radius:12px;padding:6px 10px;margin-top:4px}.hl-add summary{cursor:pointer;font-size:.85rem;color:var(--muted);padding:3px 0;list-style:none}.hl-add summary::-webkit-details-marker{display:none}.hl-add[open] summary{color:var(--ink)}.hl-g{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.hl-gn{flex-basis:100%;font-size:.82rem;color:var(--muted);font-weight:600}
   .hl-c{font:inherit;font-size:.82rem;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:none;color:inherit;display:inline-flex;align-items:center;gap:6px}
   .hl-c::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}.hl-c b{font-weight:600;opacity:.85}.hl-c[aria-pressed=false]{opacity:.45}.hl-c[aria-pressed=false]::before{background:none;border:1.5px solid var(--c)}
   .hl-kt{margin-top:14px;font-weight:700}.hl-kwh table{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:6px}.hl-kwh th{color:var(--muted);font-weight:500;text-align:right;padding:4px}
@@ -5196,14 +5196,27 @@ async function hlRender(){
   hlLegend(); hlLoad(); hlKwh();
 }
 async function hlSet(q){ try { await hlApi('/api/hist/set?' + q); } catch(e){ showToast('⚠ ' + esc(e.message)); } hlRender(); }
+// 28.76: kind buttons (one tap = all lines of that kind on/off) + the lines you show on top, the rest folded under "➕ Add lines"
+const HL_KINDS = [['t', '🌡️', 'Temps', x => hlKind(x.m) === 't'], ['h', '💧', 'Humidity', x => hlKind(x.m) === 'h'], ['w', '⚡', 'Watts', x => hlKind(x.m) === 'w'],
+  ['on', '💡', 'On/off', x => String(x.m).startsWith('on')], ['heat', '🔥', 'Heating', x => x.m === 'heat']];
 function hlLegend(){
   const box = document.getElementById('hlLeg'); if (!box) return;
-  const G = {}; HL.ser.filter(x => hlKind(x.m) !== 'kwh').forEach(x => (G[x.n] = G[x.n] || []).push(x));
-  box.innerHTML = Object.keys(G).map(n => `<div class="hl-g"><span class="hl-gn">${esc(n)}</span>${G[n].map(x =>
-    `<button class="hl-c" data-k="${esc(x.k)}" aria-pressed="${!!HL.on[x.k]}" style="--c:${HL.col[x.k]}">${hlIcon(x.m)} ${esc(hlLabel(x))} <b>${esc(hlFmt(x, x.v))}</b></button>`).join('')}</div>`).join('')
-    || '<p class="hint">No values yet: the first ones come within a minute.</p>';
-  box.querySelectorAll('.hl-c').forEach(b => b.onclick = () => { const k = b.dataset.k; if (HL.on[k]) delete HL.on[k]; else HL.on[k] = 1; b.setAttribute('aria-pressed', !!HL.on[k]);
-    try { localStorage.setItem('hl_on', JSON.stringify(HL.on)); } catch(e){} hlLoad(); });
+  const all = HL.ser.filter(x => hlKind(x.m) !== 'kwh');
+  if (!all.length){ box.innerHTML = '<p class="hint">No values yet: the first ones come within a minute.</p>'; return; }
+  const chip = (x, full) => `<button class="hl-c" data-k="${esc(x.k)}" aria-pressed="${!!HL.on[x.k]}" style="--c:${HL.col[x.k]}">${hlIcon(x.m)} ${esc(full ? x.n + ' ' + hlLabel(x) : hlLabel(x))} <b>${esc(hlFmt(x, x.v))}</b></button>`;
+  const kinds = HL_KINDS.map(([id, ic, nm, f]) => { const xs = all.filter(f); if (!xs.length) return '';
+    const n = xs.filter(x => HL.on[x.k]).length, st = n === xs.length ? 'all' : n ? 'part' : 'none';
+    return `<button class="hl-k ${st}" data-kind="${id}" title="Show or hide all ${nm.toLowerCase()} lines">${ic} ${nm} <b>${n}</b></button>`; }).join('');
+  const sel = all.filter(x => HL.on[x.k]), rest = all.filter(x => !HL.on[x.k]), G = {};
+  rest.forEach(x => (G[x.n] = G[x.n] || []).push(x));
+  box.innerHTML = `<div class="hl-ks">${kinds}</div>
+    <div class="hl-sh">Showing (${sel.length})</div><div class="hl-g">${sel.map(x => chip(x, true)).join('') || '<span class="hint">Nothing yet: tap a kind above or ➕ Add lines.</span>'}</div>
+    ${rest.length ? `<details class="hl-add"${HL.addOpen ? ' open' : ''}><summary>➕ Add lines (${rest.length})</summary>${Object.keys(G).map(n => `<div class="hl-g"><span class="hl-gn">${esc(n)}</span>${G[n].map(x => chip(x)).join('')}</div>`).join('')}</details>` : ''}`;
+  const save = () => { try { localStorage.setItem('hl_on', JSON.stringify(HL.on)); } catch(e){} hlLegend(); hlLoad(); };
+  const add = box.querySelector('.hl-add'); if (add) add.ontoggle = () => { HL.addOpen = add.open; };
+  box.querySelectorAll('.hl-c').forEach(b => b.onclick = () => { const k = b.dataset.k; if (HL.on[k]) delete HL.on[k]; else HL.on[k] = 1; save(); });
+  box.querySelectorAll('.hl-k').forEach(b => b.onclick = () => { const f = HL_KINDS.find(z => z[0] === b.dataset.kind)[3], xs = all.filter(f), on = !xs.every(x => HL.on[x.k]);
+    xs.forEach(x => { if (on) HL.on[x.k] = 1; else delete HL.on[x.k]; }); save(); });
 }
 function hlWin(){ const span = HL.hours * 3600, to = HL.end || Math.floor(Date.now() / 1000); return [to - span, to]; }
 function hlShift(dir){ const span = HL.hours * 3600, now = Math.floor(Date.now() / 1000), to = (HL.end || now) + dir * Math.round(span / 2);
@@ -5292,7 +5305,7 @@ function hlCursor(id, t){   // 28.74: like History: dashed line, small white tim
   const svg = document.getElementById('hlSvg' + id), g = svg && svg._geo; if (!g) return;
   const old = svg.querySelector('.hl-cur'); if (old) old.remove();
   if (t == null || t < g.t0 || t > g.t1) return;
-  const NS = 'http://www.w3.org/2000/svg', cs = getComputedStyle(document.documentElement), txt = cs.getPropertyValue('--text').trim() || '#eee', bg = cs.getPropertyValue('--card').trim() || '#141c2e';
+  const NS = 'http://www.w3.org/2000/svg', cs = getComputedStyle(document.documentElement), txt = cs.getPropertyValue('--ink').trim() || '#eee', bg = cs.getPropertyValue('--card').trim() || '#141c2e';
   const G = document.createElementNS(NS, 'g'); G.setAttribute('class', 'hl-cur'); G.setAttribute('pointer-events', 'none'); svg.appendChild(G);
   const el = (n, a, tx) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (tx != null) e.textContent = tx; G.appendChild(e); return e; };
   const x = g.L + (t - g.t0) / ((g.t1 - g.t0) || 1) * (g.W - g.L - g.R), near = k => { let best = null;
