@@ -787,6 +787,7 @@ T = [
     ('aria-label="Effects on or off"', 'aria-label="Effecten aan of uit"'),
     ('28.71: 🌡️ IKEA TIMMERFLOTTE: temperature and humidity on one card. 🔘 IKEA remotes show "last report" instead of a red "updated".', '28.71: 🌡️ IKEA TIMMERFLOTTE: temperatuur en luchtvochtigheid op één kaart. 🔘 IKEA-afstandsbedieningen tonen "laatste melding" in plaats van een rode "bijgewerkt".'),
     ('PC 1.18: 💻 the version in green in the terminal and in the window title, so you see at once which one runs.', 'PC 1.18: 💻 de versie in groen in de terminal en in de venstertitel, zodat je meteen ziet welke draait.'),
+    ('28.72: 💡 Shelly bulbs and dimmers (Gen2+): choose the brightness per On time in Schedules (e.g. 07:00 on at 30 %). Stored on the Shelly.', "28.72: 💡 Shelly-lampen en -dimmers (Gen2+): kies de helderheid per Aan-tijd in Schema's (bijv. 07:00 aan op 30 %). Opgeslagen op de Shelly."),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

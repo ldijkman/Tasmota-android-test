@@ -762,6 +762,7 @@ T = [
     ('aria-label="Effects on or off"', 'aria-label="Efekty wł. lub wył."'),
     ('28.71: 🌡️ IKEA TIMMERFLOTTE: temperature and humidity on one card. 🔘 IKEA remotes show "last report" instead of a red "updated".', '28.71: 🌡️ IKEA TIMMERFLOTTE: temperatura i wilgotność na jednej karcie. 🔘 Piloty IKEA pokazują „ostatni sygnał” zamiast czerwonego „zaktualizowano”.'),
     ('PC 1.18: 💻 the version in green in the terminal and in the window title, so you see at once which one runs.', 'PC 1.18: 💻 wersja na zielono w terminalu i w tytule okna, od razu widać, która działa.'),
+    ('28.72: 💡 Shelly bulbs and dimmers (Gen2+): choose the brightness per On time in Schedules (e.g. 07:00 on at 30 %). Stored on the Shelly.', '28.72: 💡 Żarówki i ściemniacze Shelly (Gen2+): wybierz jasność dla każdej godziny włączenia w harmonogramach (np. 07:00 wł. na 30 %). Zapisane w Shelly.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

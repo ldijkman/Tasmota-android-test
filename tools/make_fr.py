@@ -625,6 +625,7 @@ T = [
     ('aria-label="Effects on or off"', 'aria-label="Effets activés ou désactivés"'),
     ('28.71: 🌡️ IKEA TIMMERFLOTTE: temperature and humidity on one card. 🔘 IKEA remotes show "last report" instead of a red "updated".', "28.71: 🌡️ IKEA TIMMERFLOTTE : température et humidité sur une seule carte. 🔘 Les télécommandes IKEA affichent « dernier signal » au lieu d'un « mis à jour » rouge."),
     ('PC 1.18: 💻 the version in green in the terminal and in the window title, so you see at once which one runs.', 'PC 1.18 : 💻 la version en vert dans le terminal et dans le titre de la fenêtre, pour voir tout de suite laquelle tourne.'),
+    ('28.72: 💡 Shelly bulbs and dimmers (Gen2+): choose the brightness per On time in Schedules (e.g. 07:00 on at 30 %). Stored on the Shelly.', "28.72: 💡 Ampoules et variateurs Shelly (Gen2+) : choisissez la luminosité pour chaque heure d'allumage dans les horaires (ex. 07:00 allumé à 30 %). Enregistré sur le Shelly."),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
