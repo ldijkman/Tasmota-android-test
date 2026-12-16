@@ -643,6 +643,7 @@ T = [
     ('28.77: 📈 A House log button at the bottom left of every page (like the pencil on the right). The kWh price can be filled in right under the kWh table. The PC version shows which screens it runs: "PC 1.18 · screens 28.77".', '28.77: 📈 Eine Hausprotokoll-Taste unten links auf jeder Seite (wie der Stift rechts). Den kWh-Preis trägst du jetzt direkt unter der kWh-Tabelle ein. Die PC-Version zeigt, welche Bildschirme sie nutzt: "PC 1.18 · screens 28.77".'),
     ('PC 1.19: 💻 the terminal shows which app screens it runs, in yellow next to the green PC version: "screens 28.77".', 'PC 1.19: 💻 das Terminal zeigt, welche App-Bildschirme laufen, gelb neben der grünen PC-Version: "screens 28.77".'),
     ('PC 1.20: 💻 a new start screen in the terminal (big SCAN & CONTROL, the lamp and an info list), and it tells you when a newer PC version is out.', 'PC 1.20: 💻 ein neuer Startbildschirm im Terminal (großes SCAN & CONTROL, die Lampe und eine Infoliste), und er meldet, wenn es eine neuere PC-Version gibt.'),
+    ('28.78: 🌡️ IKEA sensor card: temperature and humidity stay on one line on narrow phones ("38" and "%" no longer split).', '28.78: 🌡️ IKEA-Sensorkarte: Temperatur und Feuchtigkeit bleiben auf schmalen Handys in einer Zeile ("38" und "%" werden nicht mehr getrennt).'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

@@ -778,6 +778,7 @@ T = [
     ('28.77: 📈 A House log button at the bottom left of every page (like the pencil on the right). The kWh price can be filled in right under the kWh table. The PC version shows which screens it runs: "PC 1.18 · screens 28.77".', '28.77: 📈 Un botón de Registro de casa abajo a la izquierda en cada página (como el lápiz a la derecha). El precio del kWh se pone justo debajo de la tabla de kWh. La versión de PC muestra qué pantallas usa: "PC 1.18 · screens 28.77".'),
     ('PC 1.19: 💻 the terminal shows which app screens it runs, in yellow next to the green PC version: "screens 28.77".', 'PC 1.19: 💻 la terminal muestra qué pantallas de la app usa, en amarillo junto a la versión de PC en verde: "screens 28.77".'),
     ('PC 1.20: 💻 a new start screen in the terminal (big SCAN & CONTROL, the lamp and an info list), and it tells you when a newer PC version is out.', 'PC 1.20: 💻 una nueva pantalla de inicio en la terminal (SCAN & CONTROL grande, la lámpara y una lista de datos), y avisa cuando hay una versión de PC más nueva.'),
+    ('28.78: 🌡️ IKEA sensor card: temperature and humidity stay on one line on narrow phones ("38" and "%" no longer split).', '28.78: 🌡️ Tarjeta del sensor IKEA: temperatura y humedad quedan en una línea en móviles estrechos ("38" y "%" ya no se separan).'),
 ]
 
 

@@ -933,6 +933,7 @@ T = [
     ('28.77: 📈 A House log button at the bottom left of every page (like the pencil on the right). The kWh price can be filled in right under the kWh table. The PC version shows which screens it runs: "PC 1.18 · screens 28.77".', '28.77: 📈 Кнопка Журнала дома внизу слева на каждой странице (как карандаш справа). Цену кВт·ч теперь можно ввести прямо под таблицей кВт·ч. Версия для ПК показывает, какие экраны она запускает: "PC 1.18 · screens 28.77".'),
     ('PC 1.19: 💻 the terminal shows which app screens it runs, in yellow next to the green PC version: "screens 28.77".', 'PC 1.19: 💻 терминал показывает, какие экраны приложения запущены, жёлтым рядом с зелёной версией ПК: "screens 28.77".'),
     ('PC 1.20: 💻 a new start screen in the terminal (big SCAN & CONTROL, the lamp and an info list), and it tells you when a newer PC version is out.', 'PC 1.20: 💻 новый стартовый экран в терминале (большой SCAN & CONTROL, лампа и список данных), и сообщение, когда вышла более новая версия для ПК.'),
+    ('28.78: 🌡️ IKEA sensor card: temperature and humidity stay on one line on narrow phones ("38" and "%" no longer split).', '28.78: 🌡️ Карточка датчика IKEA: температура и влажность остаются в одной строке на узких телефонах ("38" и "%" больше не разделяются).'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
