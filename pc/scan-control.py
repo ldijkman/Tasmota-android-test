@@ -30,7 +30,7 @@ import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowse
 import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.18'
+VERSION = '1.19'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -1825,7 +1825,10 @@ def main():
         if not a.no_open: (webbrowser.open if a.browser else open_window)(url)
         return
     load_app()
-    print('App: %s · open %s · stop with Ctrl+C or by closing this window' % (APP_DATE, url))
+    m = re.search(rb"const SCREENS = '([0-9.]+)'", FILES.get('index.html') or b'')   # 1.19: which app screens came from GitHub, highlighted like the PC version
+    scr = m.group(1).decode() if m else ''
+    if scr: scr = (('\033[1;30;103m screens %s \033[0m' % scr) if ansi_ok() else 'screens ' + scr) + ' (%s)' % APP_DATE
+    print('App: %s · open %s · stop with Ctrl+C or by closing this window' % (scr or APP_DATE, url))
     threading.Thread(target=hist_loop, daemon=True, name='house-log').start()
     print('House log: every device once a minute, kept in %s (☰ › House log)%s' % (HISTDB, '' if _H['on'] else ' · switched off'))
     if LAN:
