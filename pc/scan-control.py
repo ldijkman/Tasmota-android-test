@@ -30,7 +30,7 @@ import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowse
 import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.22'
+VERSION = '1.23'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -1886,7 +1886,8 @@ def open_window(url):
             try:
                 # 1.16: start the browser detached, so Ctrl+C or closing this terminal never takes the user's other browser windows with it
                 kw = {'creationflags': 0x00000008 | 0x00000200} if os.name == 'nt' else {'start_new_session': True}   # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
-                subprocess.Popen([exe, '--app=' + url, '--window-size=460,900'], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True, **kw)
+                # 1.23: keep drawing the window when Chrome thinks it is covered (Linux: after hours or the screen saver it stayed white; flags only count when this start launches the browser)
+                subprocess.Popen([exe, '--app=' + url, '--window-size=460,900', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True, **kw)
                 return
             except Exception:
                 pass

@@ -911,6 +911,7 @@ T = [
     ('28.79: 🧩 OpenBeken (e.g. Action LSC plugs): schedules like Tasmota and Shelly. Kept in the plug itself, so they also work after a restart or power cut.', '28.79: 🧩 OpenBeken (напр. розетки LSC з Action): розклади як у Tasmota і Shelly. Зберігаються в самій розетці, тож працюють і після перезапуску чи відключення світла.'),
     ('New: OpenBeken schedules, kept in the plug', 'Нове: розклади OpenBeken, збережені в розетці'),
     ('data-gt="🧩 OpenBeken notes: flashing and schedules"', 'data-gt="🧩 Нотатки OpenBeken: прошивка і розклади"'),
+    ('PC 1.23: 💻 the app window no longer turns white after many hours open (Chrome stopped drawing it when it thought the window was hidden).', 'PC 1.23: 💻 вікно застосунку більше не стає білим після багатьох годин (Chrome переставав його малювати, коли вважав вікно прихованим).'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

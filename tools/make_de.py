@@ -649,6 +649,7 @@ T = [
     ('28.79: 🧩 OpenBeken (e.g. Action LSC plugs): schedules like Tasmota and Shelly. Kept in the plug itself, so they also work after a restart or power cut.', '28.79: 🧩 OpenBeken (z. B. Action-LSC-Stecker): Zeitpläne wie bei Tasmota und Shelly. Im Stecker selbst gespeichert, also auch nach Neustart oder Stromausfall.'),
     ('New: OpenBeken schedules, kept in the plug', 'Neu: OpenBeken-Zeitpläne, im Stecker gespeichert'),
     ('data-gt="🧩 OpenBeken notes: flashing and schedules"', 'data-gt="🧩 OpenBeken-Notizen: Flashen und Zeitpläne"'),
+    ('PC 1.23: 💻 the app window no longer turns white after many hours open (Chrome stopped drawing it when it thought the window was hidden).', 'PC 1.23: 💻 das App-Fenster wird nach vielen Stunden nicht mehr weiß (Chrome zeichnete es nicht mehr, wenn es das Fenster für verdeckt hielt).'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

@@ -644,6 +644,7 @@ T = [
     ('28.79: 🧩 OpenBeken (e.g. Action LSC plugs): schedules like Tasmota and Shelly. Kept in the plug itself, so they also work after a restart or power cut.', '28.79 : 🧩 OpenBeken (p. ex. prises LSC d’Action) : programmations comme pour Tasmota et Shelly. Gardées dans la prise elle-même, donc aussi après un redémarrage ou une coupure de courant.'),
     ('New: OpenBeken schedules, kept in the plug', 'Nouveau : programmations OpenBeken, gardées dans la prise'),
     ('data-gt="🧩 OpenBeken notes: flashing and schedules"', 'data-gt="🧩 Notes OpenBeken : flasher et programmations"'),
+    ('PC 1.23: 💻 the app window no longer turns white after many hours open (Chrome stopped drawing it when it thought the window was hidden).', 'PC 1.23 : 💻 la fenêtre de l’app ne devient plus blanche après de longues heures ouverte (Chrome cessait de la dessiner quand il la croyait cachée).'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
