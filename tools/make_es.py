@@ -781,6 +781,7 @@ T = [
     ('28.78: 🌡️ IKEA sensor card: temperature and humidity stay on one line on narrow phones ("38" and "%" no longer split).', '28.78: 🌡️ Tarjeta del sensor IKEA: temperatura y humedad quedan en una línea en móviles estrechos ("38" y "%" ya no se separan).'),
     ('PC 1.21: 💻 the start screen shows Tailscale: the address for your phone away from home, or a red "off" with how to switch it on.', 'PC 1.21: 💻 la pantalla de inicio muestra Tailscale: la dirección para tu móvil fuera de casa, o un "off" rojo con cómo activarlo.'),
     ('PC 1.22: 💻 the start screen warns in red when Tailscale takes over your home network (the switches no longer answer), with the fix.', 'PC 1.22: 💻 la pantalla de inicio avisa en rojo cuando Tailscale se apodera de tu red de casa (los interruptores dejan de responder), con la solución.'),
+    ('28.79: 🧩 OpenBeken (e.g. Action LSC plugs): schedules like Tasmota and Shelly. Kept in the plug itself, so they also work after a restart or power cut.', '28.79: 🧩 OpenBeken (p. ej. enchufes LSC de Action): horarios como en Tasmota y Shelly. Guardados en el propio enchufe, así que también funcionan tras un reinicio o un corte de luz.'),
 ]
 
 

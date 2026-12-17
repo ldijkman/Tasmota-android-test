@@ -908,6 +908,7 @@ T = [
     ('28.78: 🌡️ IKEA sensor card: temperature and humidity stay on one line on narrow phones ("38" and "%" no longer split).', '28.78: 🌡️ Картка датчика IKEA: температура й вологість лишаються в одному рядку на вузьких телефонах ("38" і "%" більше не розділяються).'),
     ('PC 1.21: 💻 the start screen shows Tailscale: the address for your phone away from home, or a red "off" with how to switch it on.', 'PC 1.21: 💻 стартовий екран показує Tailscale: адресу для телефона поза домом або червоне "off" і як його увімкнути.'),
     ('PC 1.22: 💻 the start screen warns in red when Tailscale takes over your home network (the switches no longer answer), with the fix.', 'PC 1.22: 💻 стартовий екран червоним попереджає, коли Tailscale перехоплює домашню мережу (вимикачі більше не відповідають), і показує, як це виправити.'),
+    ('28.79: 🧩 OpenBeken (e.g. Action LSC plugs): schedules like Tasmota and Shelly. Kept in the plug itself, so they also work after a restart or power cut.', '28.79: 🧩 OpenBeken (напр. розетки LSC з Action): розклади як у Tasmota і Shelly. Зберігаються в самій розетці, тож працюють і після перезапуску чи відключення світла.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

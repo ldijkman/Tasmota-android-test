@@ -641,6 +641,7 @@ T = [
     ('28.78: 🌡️ IKEA sensor card: temperature and humidity stay on one line on narrow phones ("38" and "%" no longer split).', '28.78 : 🌡️ Carte capteur IKEA : température et humidité restent sur une ligne sur les téléphones étroits (« 38 » et « % » ne sont plus séparés).'),
     ('PC 1.21: 💻 the start screen shows Tailscale: the address for your phone away from home, or a red "off" with how to switch it on.', "PC 1.21 : 💻 l'écran de démarrage affiche Tailscale : l'adresse pour ton téléphone hors de chez toi, ou un « off » rouge avec comment l'activer."),
     ('PC 1.22: 💻 the start screen warns in red when Tailscale takes over your home network (the switches no longer answer), with the fix.', 'PC 1.22 : 💻 l’écran de démarrage avertit en rouge quand Tailscale prend le contrôle de ton réseau domestique (les interrupteurs ne répondent plus), avec la solution.'),
+    ('28.79: 🧩 OpenBeken (e.g. Action LSC plugs): schedules like Tasmota and Shelly. Kept in the plug itself, so they also work after a restart or power cut.', '28.79 : 🧩 OpenBeken (p. ex. prises LSC d’Action) : programmations comme pour Tasmota et Shelly. Gardées dans la prise elle-même, donc aussi après un redémarrage ou une coupure de courant.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

@@ -803,6 +803,7 @@ T = [
     ('28.78: 🌡️ IKEA sensor card: temperature and humidity stay on one line on narrow phones ("38" and "%" no longer split).', '28.78: 🌡️ IKEA-sensorkaart: temperatuur en vochtigheid blijven op één regel op smalle telefoons ("38" en "%" worden niet meer gesplitst).'),
     ('PC 1.21: 💻 the start screen shows Tailscale: the address for your phone away from home, or a red "off" with how to switch it on.', 'PC 1.21: 💻 het startscherm toont Tailscale: het adres voor je telefoon buitenshuis, of een rode "off" met hoe je het aanzet.'),
     ('PC 1.22: 💻 the start screen warns in red when Tailscale takes over your home network (the switches no longer answer), with the fix.', 'PC 1.22: 💻 het startscherm waarschuwt in het rood als Tailscale je thuisnetwerk overneemt (de schakelaars antwoorden niet meer), met de oplossing.'),
+    ('28.79: 🧩 OpenBeken (e.g. Action LSC plugs): schedules like Tasmota and Shelly. Kept in the plug itself, so they also work after a restart or power cut.', '28.79: 🧩 OpenBeken (bijv. Action LSC-stekkers): schema’s zoals bij Tasmota en Shelly. Bewaard in de stekker zelf, dus ze werken ook na een herstart of stroomstoring.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
