@@ -871,6 +871,60 @@ document.addEventListener('click', e => { if (!e.target.closest('#topBar')) tbCl
   }); })();</script>
 <script>/* Santa walks along the bottom from 6 December to 5 January, every year */
 (function(){ var d = new Date(), m = d.getMonth(), day = d.getDate(); if ((m === 11 && day >= 6) || (m === 0 && day <= 5)) document.getElementById('santa').hidden = false; })();</script>
+<script>/* 17 Dec 2026: parade along the bottom: Santa walks left → right, then a few hard-hat workers (our own pixel people), then Santa again, and so on.
+   Out of Santa season only the workers walk, now and then. Off with reduced motion or the ✨ effects switch off. */
+(function(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var S = document.getElementById('santa');
+  var P = {Y:'#ffc828', y:'#d29614', S:'#f0be96', K:'#19191f', O:'#ff781e', R:'#e6e6e6', B:'#283c6e', L:'#ffe678', G:'#a0a0aa', g:'#6e6e78'};
+  var W1 = ['...YYYY...','..YYYYYY..','.yyyyyyyy.','...SSSS...','...SKSS...','...SSSS...','..OOOOOO..','.SORRRROS.','.SOOOOOOS.','..OOOOOO..','..BBBBBB..','..BB..BB..','..BB..BB..','.BB....BB.','.KK....KK.'];
+  var W2 = W1.slice(0, 10).concat(['..BBBBBB..','...BBBB...','...BBBB...','...BBBB...','...KKKK...']);
+  var SC = 3, CW = 10 * SC, CH = 15 * SC;
+  var sprite = function(rows){ var c = document.createElement('canvas'); c.width = CW; c.height = CH; var g = c.getContext('2d');
+    rows.forEach(function(r, j){ for (var i = 0; i < r.length; i++){ var col = P[r[i]]; if (col){ g.fillStyle = col; g.fillRect(i * SC, j * SC, SC, SC); } } }); return c; };
+  var F = [sprite(W1), sprite(W2)];
+  var cv = document.createElement('canvas'); cv.id = 'hhWalk'; cv.setAttribute('aria-hidden', 'true');
+  cv.style.cssText = 'position:fixed;left:0;bottom:calc(env(safe-area-inset-bottom, 0px) + 2px);z-index:2147482999;pointer-events:none;display:none';
+  document.body.appendChild(cv);
+  var g = cv.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1), H = 80;
+  var size = function(){ cv.width = innerWidth * dpr; cv.height = H * dpr; cv.style.width = innerWidth + 'px'; cv.style.height = H + 'px'; };
+  var fxOn = function(){ return window.__fx !== false && !document.documentElement.classList.contains('nofx'); };
+  var season = function(){ var d = new Date(), m = d.getMonth(), day = d.getDate(); return S && !S.hidden && ((m === 11 && day >= 6) || (m === 0 && day <= 5)); };
+  /* one group: 2–4 workers, each with a job */
+  var group = function(){ var n = 2 + ((Math.random() * 3) | 0), jobs = ['ladder', 'bulb', 'none', 'wave'], a = [];
+    for (var i = 0; i < n; i++) a.push({x: -40 - i * (46 + Math.random() * 30), job: i === 0 ? 'ladder' : jobs[(Math.random() * jobs.length) | 0], ph: Math.random(), lit: false});
+    return a; };
+  var drawOne = function(w, t){
+    var f = F[((t / 260 + w.ph * 2) | 0) % 2], x = Math.round(w.x), y = H - CH - 2;
+    g.drawImage(f, x, y);
+    if (w.job === 'ladder'){ g.fillStyle = P.G; g.fillRect(x + CW - 2, y + 9, 2, 30); g.fillRect(x + CW + 16, y + 9, 2, 30);
+      g.fillStyle = P.g; for (var k = 0; k < 4; k++) g.fillRect(x + CW - 2, y + 12 + k * 8, 20, 2); }
+    if (w.job === 'bulb'){ var bx = x + CW - 4, by = y + 6;
+      if (w.lit){ var gr = g.createRadialGradient(bx + 4, by + 4, 1, bx + 4, by + 4, 22); gr.addColorStop(0, 'rgba(255,214,90,.75)'); gr.addColorStop(1, 'rgba(255,214,90,0)'); g.fillStyle = gr; g.fillRect(bx - 20, by - 20, 48, 48); }
+      g.fillStyle = w.lit ? '#ffd65a' : P.L; g.beginPath(); g.arc(bx + 4, by + 4, 5, 0, 7); g.fill(); g.fillStyle = P.G; g.fillRect(bx + 1, by + 9, 6, 4); }
+    if (w.job === 'wave' && ((t / 400) | 0) % 2){ g.fillStyle = P.S; g.fillRect(x + 8 * SC, y + 3 * SC, SC, 3 * SC); }
+  };
+  var busy = false;
+  var walkers = function(done){
+    if (!fxOn()){ setTimeout(done, 5000); return; }
+    busy = true; size(); cv.style.display = 'block';
+    var crew = group(), v = Math.max(40, innerWidth / 20), t0 = performance.now(), last = t0;   /* same speed as Santa */
+    (function step(now){ var dt = Math.min(60, now - last); last = now; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, innerWidth, H);
+      var all = true; crew.forEach(function(w){ w.x += v * dt / 1000; if (w.job === 'bulb' && !w.lit && w.x > innerWidth * .5) w.lit = true; if (w.x < innerWidth + 40) all = false; drawOne(w, now); });
+      if (!all && now - t0 < 90000) requestAnimationFrame(step); else { cv.style.display = 'none'; busy = false; done(); } })(t0);
+  };
+  /* Santa: let him walk only the left → right half of his 40 s walk, then hand over to the workers */
+  var santaAnims = function(){ return document.getAnimations ? document.getAnimations().filter(function(a){ var t = a.effect && a.effect.target; return t && S && (t === S || S.contains(t)); }) : []; };
+  var santaTurn = function(){
+    if (!season() || !fxOn()){ setTimeout(function(){ walkers(next); }, 20000 + Math.random() * 40000); return; }
+    var an = santaAnims(); S.style.visibility = 'visible'; an.forEach(function(a){ a.currentTime = 0; a.play(); });
+    var chk = setInterval(function(){ var a = santaAnims().filter(function(x){ return x.effect.target === S; })[0];
+      if (!a || (a.currentTime % 40000) >= 19800){ clearInterval(chk); santaAnims().forEach(function(x){ x.pause(); }); S.style.visibility = 'hidden'; setTimeout(function(){ walkers(next); }, 1500); } }, 200);
+  };
+  var next = function(){ setTimeout(santaTurn, 1500); };
+  addEventListener('resize', function(){ if (busy) size(); });
+  setTimeout(function(){ season() ? santaTurn() : walkers(next); }, season() ? 0 : 8000);
+})();</script>
 <nav aria-label="Menu principal">
   <div class="wrap">
     <a class="brand" href="#top">
@@ -1353,7 +1407,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   <p class="tp"><b>lubèrth@scan-control</b>:<i>~</i>$ cat website-changes.txt</p>
   
   <h4>17 December</h4>
-  <ul><li>❄️ Snow showers are shorter: 6 seconds.</li><li>✈️ Paper airplane close: now flies right side up (wings on top, keel underneath).</li>
+  <ul><li>👷 Parade along the bottom: Santa walks left to right, then a few hard-hat workers (with a ladder, a light bulb that lights up, a wave), then Santa again. Off with the ✨ effects switch.</li><li>❄️ Snow showers are shorter: 6 seconds.</li><li>✈️ Paper airplane close: now flies right side up (wings on top, keel underneath).</li>
     <li>🎬 New video: OpenBeken schedules, kept in the plug (2 min), first in the video list and in the nerd page OpenBeken item.</li>
     <li>🧩 FAQ, Ask helper and the nerd page OpenBeken item: OpenBeken schedules work now (app 28.79).</li>
     <li>❄️ A bit less snow: 36 flakes on phones, 80 on a PC (was 55 and 120).</li>
