@@ -645,6 +645,7 @@ T = [
     ('New: OpenBeken schedules, kept in the plug', 'Nouveau : programmations OpenBeken, gardées dans la prise'),
     ('data-gt="🧩 OpenBeken notes: flashing and schedules"', 'data-gt="🧩 Notes OpenBeken : flasher et programmations"'),
     ('PC 1.23: 💻 the app window no longer turns white after many hours open (Chrome stopped drawing it when it thought the window was hidden).', 'PC 1.23 : 💻 la fenêtre de l’app ne devient plus blanche après de longues heures ouverte (Chrome cessait de la dessiner quand il la croyait cachée).'),
+    ('aria-label="Play in a mini window" title="Play in a mini window"', 'aria-label="Lire dans une mini-fenêtre" title="Lire dans une mini-fenêtre"'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

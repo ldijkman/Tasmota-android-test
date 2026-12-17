@@ -782,6 +782,7 @@ T = [
     ('New: OpenBeken schedules, kept in the plug', 'Nowość: harmonogramy OpenBeken zapisane we wtyczce'),
     ('data-gt="🧩 OpenBeken notes: flashing and schedules"', 'data-gt="🧩 Notatki OpenBeken: flashowanie i harmonogramy"'),
     ('PC 1.23: 💻 the app window no longer turns white after many hours open (Chrome stopped drawing it when it thought the window was hidden).', 'PC 1.23: 💻 okno aplikacji nie robi się już białe po wielu godzinach (Chrome przestawał je rysować, gdy uznał okno za ukryte).'),
+    ('aria-label="Play in a mini window" title="Play in a mini window"', 'aria-label="Odtwórz w małym oknie" title="Odtwórz w małym oknie"'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

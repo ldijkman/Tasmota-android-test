@@ -807,6 +807,7 @@ T = [
     ('New: OpenBeken schedules, kept in the plug', 'Nieuw: OpenBeken-schema’s, bewaard in de stekker'),
     ('data-gt="🧩 OpenBeken notes: flashing and schedules"', 'data-gt="🧩 OpenBeken-notities: flashen en schema’s"'),
     ('PC 1.23: 💻 the app window no longer turns white after many hours open (Chrome stopped drawing it when it thought the window was hidden).', 'PC 1.23: 💻 het app-venster wordt niet meer wit na vele uren open (Chrome tekende het niet meer als het dacht dat het venster verborgen was).'),
+    ('aria-label="Play in a mini window" title="Play in a mini window"', 'aria-label="In een mini-venster afspelen" title="In een mini-venster afspelen"'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

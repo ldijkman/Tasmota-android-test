@@ -186,6 +186,7 @@ dialog.wide{max-width:min(94vw,1100px)}
 #pUnmute[hidden]{display:none}
 dialog form.pbar{display:flex;align-items:center;gap:6px;margin-bottom:8px}
 dialog form.pbar button{padding:8px 11px;white-space:nowrap}
+#pPip{width:40px;height:40px;padding:0;border-radius:50%;background:var(--amber);border-color:var(--amber);display:grid;place-items:center;flex:none}#pPip[hidden]{display:none}
 #pShare{width:40px;height:40px;padding:0;border-radius:50%;background:var(--amber);border-color:var(--amber);display:grid;place-items:center;flex:none}
 .vcard .vsh{position:absolute;right:7px;top:7px;width:24px;height:24px;border-radius:50%;background:var(--amber);display:grid;place-items:center;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .strip figure.has-fsh,.tlog-shots figure.has-fsh,figure.brain-shot.has-fsh,figure.nerd-shot.has-fsh{position:relative}.strip .vsh.fsh,.tlog-shots .vsh.fsh,.brain-shot .vsh.fsh,.nerd-shot .vsh.fsh{position:absolute;right:8px;top:8px;width:36px;height:36px;border-radius:50%;background:var(--amber);color:#1a1205;display:grid;place-items:center;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.45);cursor:pointer}.strip .vsh.fsh svg,.tlog-shots .vsh.fsh svg,.brain-shot .vsh.fsh svg,.nerd-shot .vsh.fsh svg{width:18px;height:18px}.strip figure.fsh-hit img,.tlog-shots figure.fsh-hit img,.brain-shot.fsh-hit img,.nerd-shot.fsh-hit img{outline:3px solid var(--amber);outline-offset:2px}
@@ -196,6 +197,7 @@ dialog form.pbar button{padding:8px 11px;white-space:nowrap}
 .vtoast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#121b2e;border:1.5px solid #3ddc84;color:#3ddc84;font-weight:700;padding:9px 16px;border-radius:12px;z-index:100}
 #pTitle{flex:1;min-width:0;color:#cfd6e6;font-size:.82rem;text-align:center;line-height:1.25;overflow:hidden;text-overflow:ellipsis}
 #pTitle small{display:block;color:#8a96b0;font-size:.78rem}
+@media (max-width:480px){dialog form.pbar{flex-wrap:wrap}#pTitle{order:-1;flex-basis:100%;margin-bottom:2px}#pPrev,#pNext{flex:1}}
 dialog button{background:none;border:1.5px solid #3a4a70;color:#fff;border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer}
 
 /* screenshots */
@@ -2029,6 +2031,7 @@ sudo systemctl enable --now scan-control" data-msg="✓ Copied. Paste it in the 
     <button type="button" id="pPrev" aria-label="Previous video">‹ Prev</button>
     <span id="pTitle" aria-live="polite"></span>
     <button type="button" id="pNext" aria-label="Next video">Next ›</button>
+    <button type="button" id="pPip" hidden aria-label="Play in a mini window" title="Play in a mini window"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px" fill="none" stroke="#111" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><rect x="12" y="11.5" width="7" height="5.5" rx="1" fill="#111"/></svg></button>
     <button type="button" id="pShare" aria-label="Share this video" data-ok="Link copied" data-wait="Preparing video…"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px"><g fill="#fff"><circle cx="18" cy="5" r="3.2"/><circle cx="6" cy="12" r="3.2"/><circle cx="18" cy="19" r="3.2"/></g><path d="M18 5 6 12l12 7" stroke="#fff" stroke-width="2.2" fill="none"/></svg></button>
     <button aria-label="Close video">Close</button>
   </form>
@@ -2794,6 +2797,7 @@ const unm = document.getElementById('pUnmute');
 unm.addEventListener('click', () => { pv.muted = false; unm.hidden = true; pv.play().catch(() => {}); });
 pv.addEventListener('volumechange', () => { if (!pv.muted) unm.hidden = true; });
 function playAt(i){
+  if (document.pictureInPictureElement === pv) document.exitPictureInPicture().catch(() => {});
   vi = (i + vcards.length) % vcards.length; const b = vcards[vi];
   dlg.classList.toggle('wide', b.hasAttribute('data-wide'));
   { const g = document.getElementById('pGuide'); g.hidden = !b.dataset.guide; dlg.classList.toggle('hasguide', !!b.dataset.guide); if (b.dataset.guide) g.href = b.dataset.guide; if (!g.dataset.def) g.dataset.def = g.textContent; g.textContent = b.dataset.gt || g.dataset.def; } { const a = document.getElementById('pApp'); if (a){ a.hidden = !b.hasAttribute('data-app'); dlg.classList.toggle('hasapp', !a.hidden); } }
@@ -2806,7 +2810,18 @@ vcards.forEach((b, i) => b.addEventListener('click', () => { dlg.showModal(); pl
 document.getElementById('pPrev').addEventListener('click', () => playAt(vi - 1));
 document.getElementById('pNext').addEventListener('click', () => playAt(vi + 1));
 dlg.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' && e.target !== pv) playAt(vi - 1); if (e.key === 'ArrowRight' && e.target !== pv) playAt(vi + 1); });
-dlg.addEventListener('close', () => { pv.pause(); pv.removeAttribute('src'); pv.load(); });
+dlg.addEventListener('close', () => { if (document.pictureInPictureElement === pv) return; pv.pause(); pv.removeAttribute('src'); pv.load(); });
+// Picture-in-Picture: the video keeps playing in a small window while you scroll the page (Chrome, Edge, Safari; Firefox has its own button)
+{ const pip = document.getElementById('pPip');
+  if (pip && document.pictureInPictureEnabled && pv.requestPictureInPicture){
+    pip.hidden = false;
+    pip.addEventListener('click', () => { if (pv.paused) pv.play().catch(() => {});
+      pv.requestPictureInPicture().then(() => dlg.close()).catch(() => {}); });
+    // back from the mini window: still playing ("back to tab") = open the player again; closed with x (paused) = stop
+    pv.addEventListener('leavepictureinpicture', () => { if (dlg.open) return;
+      if (!pv.paused && !pv.ended){ dlg.showModal(); return; }
+      pv.pause(); pv.removeAttribute('src'); pv.load(); });
+  } }
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 // Video delen: link naar deze video (#video-naam); op telefoons het videobestand zelf via het deelmenu
 const pSh = document.getElementById('pShare');

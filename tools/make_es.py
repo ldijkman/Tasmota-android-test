@@ -785,6 +785,7 @@ T = [
     ('New: OpenBeken schedules, kept in the plug', 'Nuevo: horarios de OpenBeken, guardados en el enchufe'),
     ('data-gt="🧩 OpenBeken notes: flashing and schedules"', 'data-gt="🧩 Notas de OpenBeken: flashear y horarios"'),
     ('PC 1.23: 💻 the app window no longer turns white after many hours open (Chrome stopped drawing it when it thought the window was hidden).', 'PC 1.23: 💻 la ventana de la app ya no se queda en blanco tras muchas horas abierta (Chrome dejaba de dibujarla cuando creía que estaba oculta).'),
+    ('aria-label="Play in a mini window" title="Play in a mini window"', 'aria-label="Reproducir en una miniventana" title="Reproducir en una miniventana"'),
 ]
 
 

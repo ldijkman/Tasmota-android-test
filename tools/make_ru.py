@@ -940,6 +940,7 @@ T = [
     ('New: OpenBeken schedules, kept in the plug', 'Новое: расписания OpenBeken, хранятся в розетке'),
     ('data-gt="🧩 OpenBeken notes: flashing and schedules"', 'data-gt="🧩 Заметки OpenBeken: прошивка и расписания"'),
     ('PC 1.23: 💻 the app window no longer turns white after many hours open (Chrome stopped drawing it when it thought the window was hidden).', 'PC 1.23: 💻 окно приложения больше не становится белым после многих часов (Chrome переставал его рисовать, когда считал окно скрытым).'),
+    ('aria-label="Play in a mini window" title="Play in a mini window"', 'aria-label="Воспроизвести в мини-окне" title="Воспроизвести в мини-окне"'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
