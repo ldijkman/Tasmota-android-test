@@ -1560,7 +1560,7 @@ function relayCmd(key, cmd){
 function devPw(ip){ const all = loadDevs(), d = all.find(x => x.ip === ip) || all.find(x => x.ip === hostOf(ip)); return (d && d.pw) || pwEl.value; }
 function url(cmd){
   const key = ipEl.value.trim(), p = devPw(key);
-  if (shellyOf(key) || hueKey(key) || ikeaKey(key)) return urlFor(key, cmd);   // Shelly / Hue: vertaald (schema's, tijd, locatie, aan/uit)
+  if (shellyOf(key) || hueKey(key) || ikeaKey(key) || (obkOf(key) && obkCmdUrl(key, cmd))) return urlFor(key, cmd);   // Shelly / Hue: vertaald (schema's, tijd, locatie, aan/uit)
   const pw = p ? `user=admin&password=${encodeURIComponent(p)}&` : '';
   // Via de Termux mini-server (http://localhost:8080): zelfde adres, dus geen CORS
   if (location.protocol === 'http:') return `/cm?${pw}cmnd=${encodeURIComponent(relayCmd(key, cmd))}`;
@@ -1596,6 +1596,7 @@ const appGet = u => {
   if (u.startsWith('huex:')) return Promise.reject(new Error('not supported on Hue'));
   if (u.startsWith('ikeasched:')) return ikeaSched(JSON.parse(decodeURIComponent(u.slice(10))));
   if (u.startsWith('ikeax:')) return Promise.reject(new Error('not supported on IKEA'));
+  if (u.startsWith('obksched:')) return obkSched(JSON.parse(decodeURIComponent(u.slice(9))));
   if (u.startsWith('shellybacklog:')) return (async () => { let r = {}; for (const x of JSON.parse(decodeURIComponent(u.slice(14)))) r = await appGet(x); return r; })();
   if (u.startsWith('shellyname:')) return appCall('get', [u.slice(11)], 9000).then(() => ({}));
   if (!u.startsWith('shelly:')) return appCall('get', [u], 9000);
@@ -2408,6 +2409,7 @@ function shellyOf(ip){ try { const d = loadDevs().find(x => x.ip === ip); return
 function urlFor(ip, cmd){
   const hl = hueKey(ip); if (hl) return hueCmdUrl(hl, cmd);   // Philips Hue lamp: translated in hueSched()
   const ik = ikeaKey(ip); if (ik) return ikeaCmdUrl(ik, cmd);   // IKEA lamp/plug: translated in ikeaSched()
+  if (obkOf(ip)){ const o = obkCmdUrl(ip, cmd); if (o) return o; }   // OpenBeken: schedules in autoexec.bat (obkSched)
   const sh = shellyOf(ip);
   if (sh){
     // alleen aan/uit/stand; de rest is Tasmota en wordt overgeslagen
@@ -2436,6 +2438,158 @@ function urlFor(ip, cmd){
   const p = devPw(ip);
   const pw = p ? `user=admin&password=${encodeURIComponent(p)}&` : '';
   return `http://${hostOf(ip)}/cm?${pw}cmnd=${encodeURIComponent(relayCmd(ip, cmd))}`;
+}
+/* ---- OpenBeken 28.79: schedules like Tasmota (Lubèrth, 17 Dec 2026) ----
+   OpenBeken has no Timers command. Its clock events (addClockEvent) run on the switch, but are gone after a restart,
+   so the app keeps them in the switch's own start-up file autoexec.bat (LittleFS, GET/POST /api/lfs/<file>) between two
+   marker lines, and also applies them at once. Slot data is kept in comment lines "// SC t<n> E|M|T|D|A|O".
+   Day bits: bit 0 = Sunday … bit 6 = Saturday (0x7f = every day). Event ids: 101–116 timers, 140/141 summer/winter time, 150 sun refresh.
+   Sunrise/sunset: sc_sun.bat (re-added every day at 03:30, so offsets and summer/winter time stay right).
+   Summer/winter time: most OpenBeken builds have no DST, so for European time zones two Sunday clock events switch
+   ntp_timeZoneOfs on the last Sunday of March / October; other zones get the current offset each time the app saves. */
+const OBK_B = '// Scan & Control schedules: written by the app, do not edit (begin)', OBK_E = '// Scan & Control schedules (end)';
+const OBK_RE = /^\/\/ SC t(\d{1,2}) ([01])\|([012])\|([+-]?\d\d:\d\d)\|([01]{7})\|([0123])\|(\d)$/;
+const obkM = {}, obkSeen = {};   // host → {slots:{n:v}, off, lat, lon, txt, dirty, at}; host → probe done
+function obkOf(ip){ const h = hostOf(ip); try { const d = loadDevs().find(x => x.ip === h); return !!(d && d.obk); } catch(e){ return false; } }
+function obkMark(ip, ver){
+  const is = /^Open[A-Z0-9]+_/.test(String(ver || '')), h = hostOf(ip), all = loadDevs(), d = all.find(x => x.ip === h);
+  if (!d || d.kind === 'shelly' || !!d.obk === is) return;
+  if (is) d.obk = 1; else delete d.obk; saveDevs(all);
+}
+// one Status 2 per switch per session, before its schedules are read (OpenBeken looks like Tasmota otherwise)
+async function obkProbe(ip){
+  const h = hostOf(ip); if (!APP || obkSeen[h] || isLost(h) || shellyOf(h) || hueKey(h) || ikeaKey(h) || (devInfo[h] && devInfo[h].fw)) return;
+  obkSeen[h] = 1;   // once per session, also when it fails (a Tasmota with a password, or offline)
+  try { const f = await appGet(urlFor(h, 'Status 2')); const fw = f && f.StatusFWR; if (fw && fw.Version) obkMark(h, fw.Version); } catch(e){}
+}
+function obkCmdUrl(ip, cmd){
+  const t = String(cmd).trim(), S = a => 'obksched:' + encodeURIComponent(JSON.stringify({h: hostOf(ip), a}));
+  let m;
+  if (/^Timers$/i.test(t)) return S({list: 1});
+  if ((m = t.match(/^Timers\s+(0|1|on|off)$/i))) return S({all: /^(1|on)$/i.test(m[1])});
+  if ((m = t.match(/^Timer(\d{1,2})\s+(\{.*\})$/i))) return S({n: +m[1], t: JSON.parse(m[2])});
+  if (/^(Status\s+7|Time)$/i.test(t)) return S({tim: 1});
+  if ((m = t.match(/^(Latitude|Longitude)\s+(-?[\d.]+)$/i))) return S({loc: {[m[1].toLowerCase() === 'latitude' ? 'lat' : 'lon']: +m[2]}});
+  if ((m = t.match(/^Backlog\s+Latitude\s+(-?[\d.]+);\s*Longitude\s+(-?[\d.]+)$/i))) return S({loc: {lat: +m[1], lon: +m[2]}});
+  if (/^(TimeStd|TimeDst|Timezone)\b/i.test(t)) return S({tz: 1});
+  return null;
+}
+const obkF = (h, f) => `http://${h}/api/lfs/${f}`;
+async function obkRead(h){
+  let txt = '';
+  try { txt = await appGetText(obkF(h, 'autoexec.bat'), 9000); } catch(e){ txt = ''; }   // no file system / no file yet: empty
+  if (/^\s*[{<]/.test(txt) && !/addClockEvent|startDriver/.test(txt)) txt = '';     // an error page, not a script
+  const M = {slots: {}, off: false, lat: null, lon: null, txt: String(txt || '').replace(/\r/g, ''), at: Date.now()};
+  const L = M.txt.split('\n'), b = L.indexOf(OBK_B), e = L.indexOf(OBK_E);
+  if (b >= 0 && e > b) for (const ln of L.slice(b + 1, e)){
+    let m = OBK_RE.exec(ln.trim());
+    if (m){ M.slots[+m[1]] = {E: +m[2], M: +m[3], T: m[4], D: m[5], A: +m[6], O: +m[7] || 1}; continue; }
+    if ((m = /^\/\/ SC loc (-?[\d.]+) (-?[\d.]+)$/.exec(ln.trim()))){ M.lat = +m[1]; M.lon = +m[2]; continue; }
+    if (/^\/\/ SC timers off$/.test(ln.trim())) M.off = true;
+  }
+  return M;
+}
+// summer/winter time plan from this phone: offsets in minutes and whether the European rule applies
+function obkTz(){
+  const y = new Date().getFullYear(), o = d => -d.getTimezoneOffset(), jan = o(new Date(y, 0, 1)), jul = o(new Date(y, 6, 1));
+  return {now: o(new Date()), w: Math.min(jan, jul), s: Math.max(jan, jul), eu: jan !== jul && /^(Europe|Atlantic\/(Canary|Faroe|Madeira))\//.test(phoneTz())};
+}
+const obkOfs = m => (m < 0 ? '-' : '') + Math.floor(Math.abs(m) / 60) + (Math.abs(m) % 60 ? ':' + String(Math.abs(m) % 60).padStart(2, '0') : '');
+const obkHM = m => { m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0') + ':00'; };
+const obkMask = D => '0x' + [...D].reduce((s, c, i) => s + (c === '1' ? 1 << i : 0), 0).toString(16).padStart(2, '0');
+const obkPw = (O, A) => (O > 1 ? 'POWER' + O : 'POWER') + ' ' + (A === 0 ? 'OFF' : A === 2 ? 'TOGGLE' : 'ON');
+// the lines: block for autoexec.bat, sc_sun.bat, and the commands to apply now
+function obkBuild(M){
+  const tz = obkTz(), slots = Object.keys(M.slots).map(Number).sort((a, b) => a - b), time = [], sun = [];
+  for (const n of slots){ const v = M.slots[n], id = 100 + n;
+    if (M.off || !v.E || !/1/.test(v.D)) continue;
+    const mask = obkMask(v.D), cmd = obkPw(v.O, v.A);
+    if (!v.M){ time.push(`addClockEvent ${v.T.replace(/^[+-]/, '')}:00 ${mask} ${id} ${cmd}`); continue; }
+    const k = v.M === 1 ? 'sunrise' : 'sunset', sg = v.T.startsWith('-') ? -1 : 1, [hh, mm] = v.T.replace(/^[+-]/, '').split(':').map(Number), off = sg * (hh * 60 + mm) * 60;
+    sun.push(`removeClockEvent ${id}`, off ? `addClockEvent $${k}${off > 0 ? '+' : ''}${off} ${mask} ${id} ${cmd}` : `addClockEvent ${k} ${mask} ${id} ${cmd}`);
+  }
+  const dst = tz.eu ? [`addClockEvent ${obkHM(60 + tz.w)} 0x01 140 if $month==3&&$mday>=25 then ntp_timeZoneOfs ${obkOfs(tz.s)}`,
+                       `addClockEvent ${obkHM(60 + tz.s)} 0x01 141 if $month==10&&$mday>=25 then ntp_timeZoneOfs ${obkOfs(tz.w)}`] : [];
+  const head = ['startDriver NTP', `ntp_timeZoneOfs ${obkOfs(tz.now)}`].concat(M.lat != null ? [`ntp_setLatLong ${(+M.lat).toFixed(4)} ${(+M.lon).toFixed(4)}`] : []);
+  const sunRun = sun.length ? ['addClockEvent 03:30:00 0x7f 150 startScript sc_sun.bat', 'startScript sc_sun.bat'] : [];
+  const meta = slots.map(n => { const v = M.slots[n]; return `// SC t${n} ${v.E}|${v.M}|${v.T}|${v.D}|${v.A}|${v.O}`; })
+    .concat(M.lat != null ? [`// SC loc ${(+M.lat).toFixed(4)} ${(+M.lon).toFixed(4)}`] : [], M.off ? ['// SC timers off'] : []);
+  const block = [OBK_B, ...head, ...dst, ...time, ...sunRun, ...meta, OBK_E];
+  const sunFile = ['// Scan & Control: sunrise/sunset schedules, written by the app (runs at start and every day at 03:30)', 'waitFor NTPState 1', ...sun].join('\n') + '\n';
+  const clear = [...Array(16)].map((_, i) => 'removeClockEvent ' + (101 + i)).concat(['removeClockEvent 140', 'removeClockEvent 141', 'removeClockEvent 150']);
+  return {block, sunFile, hasSun: !!sun.length, live: clear.concat(head, dst, time, sun.filter(x => !/^removeClockEvent/.test(x)), sun.length ? ['addClockEvent 03:30:00 0x7f 150 startScript sc_sun.bat'] : [])};
+}
+// put our block in autoexec.bat (other lines stay as they are), write sc_sun.bat, apply now
+async function obkWrite(h, M){
+  if (!M.lat && Object.values(M.slots).some(v => v.E && v.M)){   // sunrise/sunset needs a location: this phone's
+    try { const loc = await appCall('location', [], 25000); M.lat = +loc.lat; M.lon = +loc.lon; } catch(e){}
+  }
+  const B = obkBuild(M), L = M.txt ? M.txt.replace(/\n+$/, '').split('\n') : [], b = L.indexOf(OBK_B), e = L.indexOf(OBK_E);
+  if (b >= 0 && e > b) L.splice(b, e - b + 1, ...B.block); else L.unshift(...B.block);   // first in the file: a script loop further down cannot block it
+  const txt = L.join('\n') + '\n';
+  if (txt !== M.txt){ await appCall('post', [obkF(h, 'autoexec.bat'), txt], 15000); M.txt = txt; }
+  if (B.hasSun) await appCall('post', [obkF(h, 'sc_sun.bat'), B.sunFile], 15000);
+  let chunk = [];   // apply now, in short Backlogs (the switch's command line is not long)
+  const go = async () => { if (chunk.length) await appGet(`http://${h}/cm?cmnd=${encodeURIComponent('backlog ' + chunk.join('; '))}`); chunk = []; };
+  for (const c of B.live){ if ((chunk.join('; ') + c).length > 300) await go(); chunk.push(c); }
+  await go();
+  if (B.hasSun) await appGet(`http://${h}/cm?cmnd=${encodeURIComponent('startScript sc_sun.bat')}`);
+  M.dirty = false;
+}
+// the app sends 16 Timer commands and then "Timers 1": collect them and write the file once
+const obkT = {};
+function obkLater(h){ clearTimeout(obkT[h]); obkT[h] = setTimeout(() => { const M = obkM[h]; if (M && M.dirty) obkWrite(h, M).catch(() => {}); }, 2500); }
+async function obkSched({h, a}){
+  const tas = (v, n) => v ? {Enable: v.E, Mode: v.M, Time: v.T, Window: 0, Days: v.D, Repeat: 1, Output: v.O, Action: v.A}
+    : {Enable: 0, Mode: 0, Time: '00:00', Window: 0, Days: '0000000', Repeat: 1, Output: 1, Action: n % 2 ? 1 : 0};
+  const model = async () => (obkM[h] && (obkM[h].dirty || Date.now() - obkM[h].at < 4000)) ? obkM[h] : (obkM[h] = await obkRead(h));
+  if (a.list){
+    const M = await model(), out = {};
+    for (let n = 1; n <= 16; n++) out['Timer' + n] = tas(M.slots[n], n);
+    out.Timers = M.off ? 'OFF' : 'ON';
+    return out;
+  }
+  if (a.n){
+    const M = await model(), n = a.n, t = a.t || {}, Mo = [1, 2].includes(+t.Mode) ? +t.Mode : 0;
+    let T = String(t.Time || '00:00').trim(); if (!/^[+-]?\d{1,2}:\d\d$/.test(T)) T = '00:00';
+    T = T.replace(/^([+-]?)(\d):/, '$10$2:'); if (!Mo || T === '-00:00') T = T.replace(/^[+-]/, '');
+    const v = {E: +t.Enable ? 1 : 0, M: Mo, T, D: [...String(t.Days || '').padEnd(7, '0')].slice(0, 7).map(c => c !== '0' && c !== '-' ? '1' : '0').join(''),
+      A: [0, 1, 2].includes(+t.Action) ? +t.Action : 1, O: Math.max(1, Math.min(8, +t.Output || 1))};
+    const old = M.slots[n];
+    if (!old && !v.E) return {['Timer' + n]: tas(v, n)};
+    if (!old || ['E', 'M', 'T', 'D', 'A', 'O'].some(k => String(old[k]) !== String(v[k]))){ M.slots[n] = v; M.dirty = true; obkLater(h); }
+    return {['Timer' + n]: tas(v, n)};
+  }
+  if (a.all != null){
+    const M = await model();
+    if (M.off === !a.all && !M.dirty) return {Timers: a.all ? 'ON' : 'OFF'};
+    M.off = !a.all; clearTimeout(obkT[h]); await obkWrite(h, M);
+    return {Timers: a.all ? 'ON' : 'OFF'};
+  }
+  if (a.loc){
+    const M = await model(); let ch = false;
+    if (a.loc.lat != null && M.lat !== +a.loc.lat){ M.lat = +a.loc.lat; ch = true; }
+    if (a.loc.lon != null && M.lon !== +a.loc.lon){ M.lon = +a.loc.lon; ch = true; }
+    if (ch && M.lat != null && M.lon != null){ M.dirty = true; obkLater(h); }
+    return a.loc.lat != null ? {Latitude: a.loc.lat} : {Longitude: a.loc.lon};
+  }
+  if (a.tz) return {Timezone: phoneTz()};
+  if (a.tim){   // the switch's own clock (needs NTP = internet); sun times from the location in the file
+    let tim = null;
+    try { const r = await appGet(`http://${h}/cm?cmnd=${encodeURIComponent('Status 7')}`); tim = r && r.StatusTIM; } catch(e){}
+    const p = x => String(x).padStart(2, '0'), now = new Date();
+    if (!tim || !tim.Local || +String(tim.Local).slice(0, 4) < 2020)   // no time yet: show the phone's time
+      tim = {Local: `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}T${p(now.getHours())}:${p(now.getMinutes())}:${p(now.getSeconds())}`, NoClock: 1};
+    const M = await model(), tzm = /^([+-])(\d\d):(\d\d)$/.exec(String(tim.Timezone || ''));
+    if (tzm && !tim.NoClock && M.txt.includes(OBK_B)){   // our schedules are on it and its offset differs from this phone (summer/winter time): fix it
+      const dev = (tzm[1] === '-' ? -1 : 1) * (+tzm[2] * 60 + +tzm[3]);
+      if (dev !== obkTz().now && !M.dirty){ M.dirty = true; obkLater(h); }
+    }
+    tim = {Local: tim.Local, Timezone: tim.Timezone || phoneTz(), NoClock: tim.NoClock};
+    if (M.lat != null){ const s = sunRiseSet(tim.Local.slice(0, 10), M.lat, M.lon), f = ms => { const d = new Date(ms); return p(d.getHours()) + ':' + p(d.getMinutes()); }; if (s){ tim.Sunrise = f(s[0]); tim.Sunset = f(s[1]); } }
+    return {StatusTIM: tim};
+  }
+  throw new Error('not supported on OpenBeken');
 }
 function setLive(ip, r){
   const n = relayOf(ip), p = r && (n > 1 ? r['POWER' + n] : (r.POWER || r.POWER1));
@@ -2542,6 +2696,7 @@ async function fetchInfo(ip){
   // Tasmota-versie (Status 2), bv. "14.3.0(release-tasmota)" -> 14.3.0
   try {
     const f = await appGet(urlFor(ip, 'Status 2')), fw = f && f.StatusFWR;
+    if (fw && fw.Version && !shellyOf(ip)) obkMark(ip, fw.Version);
     if (fw && fw.Version) (devInfo[ip] = devInfo[ip] || {at: Date.now()}).fw = {v: String(fw.Version).replace(/\(.*$/, ''), full: String(fw.Version), hw: fw.Hardware ? String(fw.Hardware) : '', upd: fw.Update || '', radio: fw.Radio || null};
   } catch(e){}
 }
@@ -4226,10 +4381,11 @@ function devFw(ip){
   const I = devInfo[ip], st = (devLive[ip] || {}).state;
   if (!I || !I.fw || st === 'offline' || st === 'locked') return '';
   if (shellyOf(ip)) return `<div class="meta fw" title="${esc(I.fw.full + (I.fw.hw ? ' · ' + I.fw.hw : ''))}"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17,17H7V7H17M21,11V9H19V7C19,5.89 18.1,5 17,5H15V3H13V5H11V3H9V5H7C5.89,5 5,5.89 5,7V9H3V11H5V13H3V15H5V17A2,2 0 0,0 7,19H9V21H11V19H13V21H15V19H17A2,2 0 0,0 19,17V15H21V13H19V11M13,13H11V11H13M15,9H9V15H15V9Z"/></svg><span>Shelly ${esc(I.fw.v)}${I.fw.busy ? ' · updating…' : I.fw.upd ? ` · <button class="fwup" onclick="event.stopPropagation();shellyFwUpdate('${ip}')">update to ${esc(I.fw.upd)}</button>` : ''}</span></div>`;
-  return `<div class="meta fw" title="${esc(I.fw.full + (I.fw.hw ? ' · ' + I.fw.hw : ''))}"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17,17H7V7H17M21,11V9H19V7C19,5.89 18.1,5 17,5H15V3H13V5H11V3H9V5H7C5.89,5 5,5.89 5,7V9H3V11H5V13H3V15H5V17A2,2 0 0,0 7,19H9V21H11V19H13V21H15V19H17A2,2 0 0,0 19,17V15H21V13H19V11M13,13H11V11H13M15,9H9V15H15V9Z"/></svg>Tasmota ${esc(I.fw.v)}${I.fw.hw ? ' · ' + esc(I.fw.hw) : ''}</div>`;
+  return `<div class="meta fw" title="${esc(I.fw.full + (I.fw.hw ? ' · ' + I.fw.hw : ''))}"><svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17,17H7V7H17M21,11V9H19V7C19,5.89 18.1,5 17,5H15V3H13V5H11V3H9V5H7C5.89,5 5,5.89 5,7V9H3V11H5V13H3V15H5V17A2,2 0 0,0 7,19H9V21H11V19H13V21H15V19H17A2,2 0 0,0 19,17V15H21V13H19V11M13,13H11V11H13M15,9H9V15H15V9Z"/></svg>${obkOf(ip) ? 'OpenBeken ' + esc(I.fw.v.replace(/^Open[A-Z0-9]+_/, '')) : 'Tasmota ' + esc(I.fw.v)}${I.fw.hw ? ' · ' + esc(I.fw.hw) : ''}</div>`;
 }
 async function fetchSched(ip){
   try {
+    await obkProbe(ip);
     const [t, s7] = await Promise.all([appGet(urlFor(ip, 'Timers')), appGet(urlFor(ip, 'Status 7'))]);
     const tim = s7 && s7.StatusTIM; if (!t || !tim || !tim.Local) return;
     const [d, h] = tim.Local.split('T'), [Y,M,D] = d.split('-').map(Number), [hh,mm,ss] = h.split(':').map(Number);
@@ -9619,6 +9775,7 @@ function findTimers(obj, out={}){
 }
 
 async function loadTimers(){
+  await obkProbe(ipEl.value.trim());
   const r = await send('Timers');
   if (!r) return;
   applyTimers(r);
@@ -9692,6 +9849,7 @@ async function syncTime(){
       SCHEDS.forEach(drawTimeline);
       if (APP && window.Tasmota.location) document.getElementById('locBtn').style.display = '';
     } else document.getElementById('sunRow').style.display = 'none';
+    if (tim && tim.NoClock) msg('⚠ This OpenBeken switch has no time yet: it gets it from the internet (NTP). Schedules start once it has the time.', 'err');
     const t = r && (r.Time || (tim && tim.Local));
     if (t){ const [d,h] = t.split('T'); const [Y,M,D]=d.split('-').map(Number); const [hh,mm,ss]=h.split(':').map(Number);
       tasClock = new Date(Y,M-1,D,hh,mm,ss); syncedAt = Date.now(); }

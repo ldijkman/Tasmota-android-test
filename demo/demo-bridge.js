@@ -49,6 +49,13 @@
       localStorage.setItem('tas_groups', JSON.stringify(g));
       localStorage.setItem('tas_demo_xmas', '1');
     }
+    // 28.79: an Action LSC plug with OpenBeken (schedules are kept in its autoexec.bat)
+    if (!localStorage.getItem('tas_demo_obk')) {
+      const devs = JSON.parse(localStorage.getItem('tas_devs') || '[]');
+      if (!devs.some(d => d.ip === '10.10.100.170')) devs.push({ ip: '10.10.100.170', friendly: 'LSC plug', name: 'obk-lsc-plug', icon: 'plug', oncolor: '#3ccf6e', obk: 1 });
+      localStorage.setItem('tas_devs', JSON.stringify(devs));
+      localStorage.setItem('tas_demo_obk', '1');
+    }
   } catch (e) {}
 
   const SUBNET = '10.10.100.';
@@ -59,6 +66,7 @@
     '10.10.100.131': dev('bureau', 'Desk lamp', true),
     '10.10.100.140': Object.assign(dev('garage', 'Garage', false), { protected: true }),   // switch with web password "demo"
     // Christmas: the four twinkling icons (they twinkle while the switch is on)
+    '10.10.100.170': Object.assign(dev('obk-lsc-plug', 'LSC plug', false), { obk: true, timers: {}, files: {}, ev: [], ntp: false, tz: '0' }),   // OpenBeken: no Timers, clock events + LittleFS
     '10.10.100.160': dev('kerstboom', 'Xmas tree', true),
     '10.10.100.161': dev('lichtsnoer', 'String lights', true),
     '10.10.100.162': dev('kerstboom-warm', 'Xmas tree, warm white', true),
@@ -108,11 +116,40 @@
     const test = /DO Var9 1/.test(d.rule1.rules); d.vars = d.vars || {};
     if (t < +d.mem[1]) { if (test) d.vars[9] = '1'; else d.on = true; } else if (t > +d.mem[2]) { if (test) d.vars[9] = '0'; else d.on = false; }
   }
+  // ---- OpenBeken (28.79): the commands the app uses for schedules, and its start-up file ----
+  function obkRun(d, line) {   // one script line, like OpenBeken: comments and waitFor are skipped here
+    line = String(line || '').trim();
+    if (!line || line.startsWith('//') || /^waitFor\b/i.test(line) || /:$/.test(line)) return;
+    command(d, line);
+  }
+  function obkCmd(d, key, arg, cmnd) {
+    if (key === 'backlog') { let r = {}; arg.split(';').forEach(c => { r = command(d, c.trim()) || r; }); return r; }
+    if (key === 'timers' || /^timer\d+$/.test(key)) return { Command: 'Unknown' };
+    if (key === 'status' && arg === '2') return { StatusFWR: { Version: 'OpenBK7231N_1.18.229', BuildDateTime: '2026-11-30', Hardware: 'BK7231N' } };
+    if (key === 'status' && arg === '7') return { StatusTIM: { UTC: new Date().toISOString().slice(0, 19), Local: localIso(), StartDST: '2022-03-27T02:00:00', EndDST: '2022-10-30T03:00:00', Timezone: '+01:00', Sunrise: '07:50', Sunset: '17:17' } };
+    if (key === 'addclockevent') {
+      const t = arg.match(/^(\S+)\s+(\S+)\s+(\d+)\s+(.+)$/); if (!t) return { addClockEvent: 'Error' };
+      d.ev.push({ when: t[1], mask: t[2], id: +t[3], cmd: t[4] }); return { addClockEvent: 'OK' };
+    }
+    if (key === 'removeclockevent') { d.ev = d.ev.filter(e => e.id !== +arg); return { removeClockEvent: 'OK' }; }
+    if (key === 'clearclockevents') { d.ev = []; return {}; }
+    if (key === 'listclockevents') return { events: d.ev.map(e => `${e.id} ${e.when} ${e.mask} ${e.cmd}`) };
+    if (key === 'startdriver') { if (/ntp/i.test(arg)) d.ntp = true; return {}; }
+    if (key === 'ntp_timezoneofs') { d.tz = arg; return {}; }
+    if (key === 'ntp_setlatlong') { const [a, b] = arg.split(/\s+/).map(Number); d.lat = a; d.lon = b; return {}; }
+    if (key === 'startscript') { const f = d.files[arg.split(/\s+/)[0]]; if (f) f.split('\n').forEach(l => obkRun(d, l)); return {}; }
+    if (key === 'addrepeatingeventid') return {};
+    return undefined;
+  }
+  // test helper: switch the plug off and on (power cut) - clock events are lost, autoexec.bat runs again
+  window.__obkBoot = ip => { const d = devices[ip || '10.10.100.170']; if (!d) return; d.ev = []; d.ntp = false; const f = d.files['autoexec.bat']; if (f) f.split('\n').forEach(l => obkRun(d, l)); return d.ev.length; };
+  window.__obkDev = ip => devices[ip || '10.10.100.170'];
   function command(d, cmnd) {
     checkPulse(d);
     const m = cmnd.match(/^(\S+)\s*(.*)$/s) || [];
     const key = (m[1] || '').toLowerCase(), arg = (m[2] || '').trim();
     const power = () => ({ POWER: d.on ? 'ON' : 'OFF' });
+    if (d.obk) { const r = obkCmd(d, key, arg, cmnd); if (r !== undefined) return r; }
 
     if (key === 'power' || key === 'power1') {
       const a = arg.toLowerCase();
@@ -606,6 +643,7 @@
       if (!d) return reply(id, false, `java.net.SocketTimeoutException: failed to connect to /${u.hostname}`, 1500);
       if (d.protected && u.searchParams.get('password') !== 'demo')
         return reply(id, false, 'HTTP 401 {"WARNING":"Need user=<username>&password=<password>"}');
+      if (d.obk && u.pathname.startsWith('/api/lfs/')) { const f = d.files[decodeURIComponent(u.pathname.slice(9))]; return f == null ? reply(id, false, 'HTTP 404') : reply(id, true, f); }
       reply(id, true, JSON.stringify(command(d, u.searchParams.get('cmnd') || '')));
     },
     pendingLink() {   // demo/#thermostat, #tiles, #scenes, #history: open that screen (like tasmotascan:// in the app)
@@ -618,6 +656,8 @@
       const put = url.startsWith('put:'), del = url.startsWith('del:'); if (put || del) url = url.slice(4);   // "put:" = HTTP PUT, "del:" = DELETE (Philips Hue)
       let u; try { u = new URL(url); } catch (e) { return reply(id, false, 'java.net.MalformedURLException'); }
       if (u.hostname === HUEIP) return reply(id, true, JSON.stringify(hueApi(del ? 'DELETE' : put ? 'PUT' : 'POST', u, body)));
+      const od = devices[u.hostname];
+      if (od && od.obk && u.pathname.startsWith('/api/lfs/')) { const f = decodeURIComponent(u.pathname.slice(9)); od.files[f] = String(body || ''); return reply(id, true, JSON.stringify({ fname: f, size: od.files[f].length })); }
       const sh = shellies[u.hostname];
       if (!sh) return reply(id, false, `java.net.SocketTimeoutException: failed to connect to /${u.hostname}`, 1500);
       let b = {}; try { b = JSON.parse(body || '{}'); } catch (e) {}
