@@ -1408,7 +1408,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   <p class="tp"><b>lubèrth@scan-control</b>:<i>~</i>$ cat website-changes.txt</p>
   
   <h4>17 December</h4>
-  <ul><li>✈️ Paper airplane close: rebuilt so the wings are on top and the keel hangs underneath, and it now makes a U-turn (it banks, never flies on its back) before it leaves at the top left.</li><li>👷 Parade along the bottom: Santa walks left to right, then a few hard-hat workers (with a ladder, a light bulb that lights up, a wave), then Santa again. Off with the ✨ effects switch.</li><li>❄️ Snow showers are shorter: 6 seconds.</li><li>✈️ Paper airplane close: now flies right side up (wings on top, keel underneath).</li>
+  <ul><li>📺💡✨ Three new terminal close effects: old TV switching off, fuse blows (flicker, sparks, dark) and magic lamp (the window pours itself into the ✨ button). Now 7 effects, picked at random.</li><li>✈️ Paper airplane close: rebuilt so the wings are on top and the keel hangs underneath, and it now makes a U-turn (it banks, never flies on its back) before it leaves at the top left.</li><li>👷 Parade along the bottom: Santa walks left to right, then a few hard-hat workers (with a ladder, a light bulb that lights up, a wave), then Santa again. Off with the ✨ effects switch.</li><li>❄️ Snow showers are shorter: 6 seconds.</li><li>✈️ Paper airplane close: now flies right side up (wings on top, keel underneath).</li>
     <li>🎬 New video: OpenBeken schedules, kept in the plug (2 min), first in the video list and in the nerd page OpenBeken item.</li>
     <li>🧩 FAQ, Ask helper and the nerd page OpenBeken item: OpenBeken schedules work now (app 28.79).</li>
     <li>❄️ A bit less snow: 36 flakes on phones, 80 on a PC (was 55 and 120).</li>
@@ -1908,7 +1908,53 @@ function tmPlane(el){ try {   /* 15 Dec 2026: a 3D paper dart (2 wings + keel, l
       g.strokeStyle = 'rgba(255,255,255,' + (.25 + .35 * e) + ')'; g.lineWidth = 1; g.stroke(); });
     if (fl < 1 && t < 4500) requestAnimationFrame(step); else cv.remove(); })(t0);
 } catch(e){} return true; }
-function tmDust(el){ if (window.__fx === false) return; var fx = window.__tmFx || ['burn', 'dust', 'plane', 'explode'][(Math.random() * 4) | 0]; if (fx === 'burn') return tmBurn(el); if (fx === 'plane') return tmPlane(el); if (fx === 'explode') return tmExplode(el); try {
+/* 17 Dec 2026: three more close effects. tmTv = an old TV switching off (squeeze to a white line, then a dot), tmFuse = flicker, sparks, a blown-fuse flash and dark, tmLamp = genie: the window pours itself into the ✨ button */
+function tmTv(el){ try {
+  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+  var r = el.getBoundingClientRect(); if (r.width < 20 || r.height < 20) return true;
+  var w = r.width, h = r.height, cg = tmCanvas(), cv = cg[0], g = cg[1], src = tmTex(w, h), cx = r.left + w / 2, cy = r.top + h / 2, t0 = performance.now();
+  (function step(now){ var t = now - t0; g.clearRect(0, 0, innerWidth, innerHeight);
+    if (t < 260){ var k = t / 260, hh = Math.max(2, h * (1 - k * k)), ww = w * (1 + .04 * k);
+      g.drawImage(src, cx - ww / 2, cy - hh / 2, ww, hh); g.fillStyle = 'rgba(255,255,255,' + (.85 * k) + ')'; g.fillRect(cx - ww / 2, cy - hh / 2, ww, hh); }
+    else if (t < 480){ var k2 = (t - 260) / 220, ww2 = Math.max(4, w * (1 - k2 * k2));
+      g.shadowColor = '#bfe3ff'; g.shadowBlur = 14; g.fillStyle = '#fff'; g.fillRect(cx - ww2 / 2, cy - 1.5, ww2, 3); }
+    else if (t < 900){ var k3 = (t - 480) / 420, rad = 4 * (1 - k3) + 1;
+      g.shadowColor = '#bfe3ff'; g.shadowBlur = 18 * (1 - k3); g.globalAlpha = 1 - k3; g.fillStyle = '#fff'; g.beginPath(); g.arc(cx, cy, rad, 0, 7); g.fill(); g.globalAlpha = 1; }
+    g.shadowBlur = 0;
+    if (t < 900) requestAnimationFrame(step); else cv.remove(); })(t0);
+} catch(e){} return true; }
+function tmFuse(el){ try {
+  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+  var r = el.getBoundingClientRect(); if (r.width < 20 || r.height < 20) return true;
+  var w = r.width, h = r.height, cg = tmCanvas(), cv = cg[0], g = cg[1], src = tmTex(w, h), t0 = performance.now();
+  var fx0 = r.left + w * (.25 + Math.random() * .5), fy0 = r.top + (Math.random() < .5 ? 0 : h), sp = [], boom = 0, last = t0;   /* the "fuse": a spot on the top or bottom edge */
+  var burst = function(n){ for (var i = 0; i < n; i++){ var a = Math.random() * 6.3, v = 2 + Math.random() * 6; sp.push({x: fx0, y: fy0, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, l: 1, s: 1 + Math.random() * 2.5}); } };
+  (function step(now){ var t = now - t0, dt = Math.min(2.5, (now - last) / 16.7); last = now; g.clearRect(0, 0, innerWidth, innerHeight);
+    if (t < 520){ var on = Math.random() > (t < 200 ? .25 : .5); g.globalAlpha = on ? 1 : .35; g.drawImage(src, r.left, r.top); g.globalAlpha = 1; if (Math.random() < .35) burst(4); }
+    else if (t < 600){ if (!boom){ boom = 1; burst(60); } g.drawImage(src, r.left, r.top); g.fillStyle = 'rgba(255,250,220,' + (1 - (t - 520) / 80) + ')'; g.fillRect(r.left - 20, r.top - 20, w + 40, h + 40); }
+    else if (t < 1100){ var k = (t - 600) / 500; g.globalAlpha = 1 - k; g.drawImage(src, r.left, r.top); g.fillStyle = 'rgba(0,0,0,.82)'; g.fillRect(r.left, r.top, w, h); g.globalAlpha = 1;
+      g.fillStyle = 'rgba(140,140,140,' + (.35 * (1 - k)) + ')'; g.beginPath(); g.arc(fx0, fy0 - 20 * k, 10 + 26 * k, 0, 7); g.fill(); }   /* a puff of smoke */
+    g.globalCompositeOperation = 'lighter';
+    sp.forEach(function(p){ p.x += p.vx * dt; p.y += p.vy * dt; p.vy += .28 * dt; p.vx *= .99; p.l -= .022 * dt; if (p.l <= 0) return;
+      g.fillStyle = p.l > .6 ? '#fff6c8' : p.l > .3 ? '#ffb53c' : '#ff5a1e'; g.globalAlpha = Math.min(1, p.l * 1.4); g.fillRect(p.x, p.y, p.s, p.s); });
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; sp = sp.filter(function(p){ return p.l > 0; });
+    if (t < 1100 || sp.length) { if (t < 2600) return requestAnimationFrame(step); } cv.remove(); })(t0);
+} catch(e){} return true; }
+function tmLamp(el){ try {
+  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+  var r = el.getBoundingClientRect(); if (r.width < 20 || r.height < 20) return true;
+  var w = r.width, h = r.height, cg = tmCanvas(), cv = cg[0], g = cg[1], src = tmTex(w, h), t0 = performance.now(), N = Math.max(30, Math.min(90, h / 4 | 0));
+  var b = document.getElementById('fxBtn'), br = b && b.offsetParent ? b.getBoundingClientRect() : null;
+  var tx = br ? br.left + br.width / 2 : innerWidth - 30, ty = br ? br.top + br.height / 2 : innerHeight - 30, up = ty < r.top + h / 2;
+  var ez = function(x){ return x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x); };
+  (function step(now){ var p = (now - t0) / 750; g.clearRect(0, 0, innerWidth, innerHeight);
+    for (var i = 0; i < N; i++){ var v = i / N, k = up ? v : 1 - v, lp = ez(p * 1.75 - k * .75);   /* the end near the button goes first */
+      var y = r.top + v * h + (ty - (r.top + v * h)) * lp, ww = w + (6 - w) * Math.pow(lp, .7), x = r.left + w / 2 + (tx - r.left - w / 2) * Math.pow(lp, 1.6);
+      g.globalAlpha = p > .85 ? Math.max(0, (1 - p) / .15) : 1; g.drawImage(src, 0, v * h, w, h / N + 1, x - ww / 2, y, ww, h / N * (1 - lp * .8) + 1); }
+    g.globalAlpha = 1;
+    if (p < 1) requestAnimationFrame(step); else cv.remove(); })(t0);
+} catch(e){} return true; }
+function tmDust(el){ if (window.__fx === false) return; var fx = window.__tmFx || ['burn', 'dust', 'plane', 'explode', 'tv', 'fuse', 'lamp'][(Math.random() * 7) | 0]; if (fx === 'tv') return tmTv(el); if (fx === 'fuse') return tmFuse(el); if (fx === 'lamp') return tmLamp(el); if (fx === 'burn') return tmBurn(el); if (fx === 'plane') return tmPlane(el); if (fx === 'explode') return tmExplode(el); try {
   if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var r = el.getBoundingClientRect(); if (r.width < 20 || r.height < 20) return;
   var cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1);
