@@ -3742,5 +3742,15 @@ document.querySelectorAll('.yago').forEach(e => { e.textContent = new Date().get
 <script>/* links in App/Website changes: close the terminal so the place it links to shows */
 document.addEventListener('click', e => { const a = e.target.closest('#wchg li a[href], #chg li a[href]'); if (!a) return;
   const d = a.closest('dialog'); if (d && d.open) setTimeout(() => d.close(), 0); });</script>
+<script>/* links: the nerd page opens in a new tab, and while a video plays in the mini window every link to another page does too (the video keeps playing) */
+document.addEventListener('click', e => {
+  if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest('a[href]'); if (!a || a.target === '_blank' || a.hasAttribute('download') || a.hasAttribute('onclick')) return;
+  let u; try { u = new URL(a.getAttribute('href'), location.href); } catch (x) { return; }
+  if (!/^https?:$/.test(u.protocol) || (u.origin === location.origin && u.pathname === location.pathname)) return;
+  const toNerd = /nerd\.html$/.test(u.pathname) && !/nerd\.html$/.test(location.pathname);
+  if (!toNerd && !document.pictureInPictureElement) return;
+  e.preventDefault(); window.open(u.href, '_blank', 'noopener');
+}, true);</script>
 </body>
 </html>
