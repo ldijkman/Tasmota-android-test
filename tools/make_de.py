@@ -647,6 +647,8 @@ T = [
     ('PC 1.21: 💻 the start screen shows Tailscale: the address for your phone away from home, or a red "off" with how to switch it on.', 'PC 1.21: 💻 der Startbildschirm zeigt Tailscale: die Adresse für dein Handy unterwegs, oder ein rotes "off" mit dem Weg zum Einschalten.'),
     ('PC 1.22: 💻 the start screen warns in red when Tailscale takes over your home network (the switches no longer answer), with the fix.', 'PC 1.22: 💻 der Startbildschirm warnt rot, wenn Tailscale dein Heimnetz übernimmt (die Schalter antworten nicht mehr), mit der Lösung.'),
     ('28.79: 🧩 OpenBeken (e.g. Action LSC plugs): schedules like Tasmota and Shelly. Kept in the plug itself, so they also work after a restart or power cut.', '28.79: 🧩 OpenBeken (z. B. Action-LSC-Stecker): Zeitpläne wie bei Tasmota und Shelly. Im Stecker selbst gespeichert, also auch nach Neustart oder Stromausfall.'),
+    ('New: OpenBeken schedules, kept in the plug', 'Neu: OpenBeken-Zeitpläne, im Stecker gespeichert'),
+    ('data-gt="🧩 OpenBeken notes: flashing and schedules"', 'data-gt="🧩 OpenBeken-Notizen: Flashen und Zeitpläne"'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

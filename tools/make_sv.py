@@ -589,6 +589,8 @@ T = [
     ('PC 1.21: 💻 the start screen shows Tailscale: the address for your phone away from home, or a red "off" with how to switch it on.', 'PC 1.21: 💻 startskärmen visar Tailscale: adressen för telefonen hemifrån, eller ett rött "off" med hur du slår på det.'),
     ('PC 1.22: 💻 the start screen warns in red when Tailscale takes over your home network (the switches no longer answer), with the fix.', 'PC 1.22: 💻 startskärmen varnar i rött när Tailscale tar över ditt hemnätverk (brytarna svarar inte längre), med lösningen.'),
     ('28.79: 🧩 OpenBeken (e.g. Action LSC plugs): schedules like Tasmota and Shelly. Kept in the plug itself, so they also work after a restart or power cut.', '28.79: 🧩 OpenBeken (t.ex. Action LSC-kontakter): scheman som för Tasmota och Shelly. Sparade i själva kontakten, så de fungerar även efter en omstart eller ett strömavbrott.'),
+    ('New: OpenBeken schedules, kept in the plug', 'Nytt: OpenBeken-scheman, sparade i kontakten'),
+    ('data-gt="🧩 OpenBeken notes: flashing and schedules"', 'data-gt="🧩 OpenBeken-anteckningar: flasha och scheman"'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
