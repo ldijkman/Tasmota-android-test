@@ -2811,6 +2811,16 @@ vcards.forEach((b, i) => b.addEventListener('click', () => { if (document.pictur
 // auto-play: at the end of a video the next one starts (also in the mini window); stops after the last one
 pv.addEventListener('ended', () => { if (vi < vcards.length - 1 && (dlg.open || document.pictureInPictureElement === pv)) playAt(vi + 1); });
 document.getElementById('pPrev').addEventListener('click', () => playAt(vi - 1));
+// mini window: ⏮ ⏭ buttons (Media Session); Chrome/Edge show them when the mouse is over the video
+if ('mediaSession' in navigator){
+  const ms = navigator.mediaSession, set = (a, f) => { try { ms.setActionHandler(a, f); } catch (e) {} };
+  const upd = () => { const b = vcards[vi]; if (!b) return;
+    set('previoustrack', vi > 0 ? () => playAt(vi - 1) : null);
+    set('nexttrack', vi < vcards.length - 1 ? () => playAt(vi + 1) : null);
+    try { const im = b.querySelector('img'), t = ((b.querySelector('b') || {}).textContent || '').trim();
+      ms.metadata = new MediaMetadata({ title: t, artist: 'Lubèrth Dijkman · Scan & Control', artwork: im ? [{ src: new URL(im.getAttribute('src'), location.href).href }] : [] }); } catch (e) {} };
+  pv.addEventListener('play', upd);
+}
 document.getElementById('pNext').addEventListener('click', () => playAt(vi + 1));
 dlg.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' && e.target !== pv) playAt(vi - 1); if (e.key === 'ArrowRight' && e.target !== pv) playAt(vi + 1); });
 dlg.addEventListener('close', () => { if (document.pictureInPictureElement === pv) return; pv.pause(); pv.removeAttribute('src'); pv.load(); });
