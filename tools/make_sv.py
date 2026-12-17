@@ -595,6 +595,16 @@ T = [
     ('aria-label="Play in a mini window" title="Play in a mini window"', 'aria-label="Spela i ett minifönster" title="Spela i ett minifönster"'),
     ('PC 1.24: 💻 Windows: no longer stops at the start when its text goes to a log file or Task Scheduler instead of a window.', 'PC 1.24: 💻 Windows: stannar inte längre vid start när texten går till en loggfil eller Schemaläggaren i stället för ett fönster.'),
     ('PC 1.25: 💻 Windows: the version number on the start screen is readable again (black on green).', 'PC 1.25: 💻 Windows: versionsnumret på startskärmen går att läsa igen (svart på grönt).'),
+    ('>🧩 OpenBeken: cheap Action plugs, now with schedules<', '>🧩 OpenBeken: billiga Action-uttag, nu med scheman<'),
+    ('>OpenBeken is free firmware for cheap Wi-Fi plugs and bulbs with a Beken or similar chip, the ones that can’t run Tasmota. Many LSC Smart Connect plugs from Action have one.<', '>OpenBeken är gratis firmware för billiga wifi-uttag och lampor med ett Beken- eller liknande chip, de som inte kan köra Tasmota. Många LSC Smart Connect-uttag från Action har ett.<'),
+    ('>Scan &amp; Control switches them on and off, like a Tasmota.<', '>Scan &amp; Control slår på och av dem, precis som en Tasmota.<'),
+    ('>🕒 Schedules (app 28.79): fixed times, sunrise or sunset (also a bit before or after), and days of the week.<', '>🕒 Scheman (app 28.79): fasta tider, soluppgång eller solnedgång (även lite före eller efter) och veckodagar.<'),
+    ('>🔌 They are kept in the plug itself, so they keep working with your phone off and after a power cut.<', '>🔌 De sparas i själva uttaget, så de fungerar med telefonen avstängd och efter ett strömavbrott.<'),
+    ('>🕐 Summer and winter time are handled.<', '>🕐 Sommar- och vintertid sköts automatiskt.<'),
+    ('>⚠️ Not yet tested on a real OpenBeken plug. Do you have one? Please try it and tell us in Telegram or GitHub Discussions 🙏<', '>⚠️ Ännu inte testat på ett riktigt OpenBeken-uttag. Har du ett? Testa och berätta för oss på Telegram eller GitHub Discussions 🙏<'),
+    ('>🎬 Watch the video (2 min)<', '>🎬 Se videon (2 min)<'),
+    ('>🤓 Flashing and details<', '>🤓 Flasha och detaljer<'),
+    ('>OpenBeken on GitHub ›<', '>OpenBeken på GitHub ›<'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

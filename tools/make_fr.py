@@ -648,6 +648,16 @@ T = [
     ('aria-label="Play in a mini window" title="Play in a mini window"', 'aria-label="Lire dans une mini-fenêtre" title="Lire dans une mini-fenêtre"'),
     ('PC 1.24: 💻 Windows: no longer stops at the start when its text goes to a log file or Task Scheduler instead of a window.', 'PC 1.24 : 💻 Windows : ne s’arrête plus au démarrage quand le texte va dans un fichier journal ou le Planificateur de tâches au lieu d’une fenêtre.'),
     ('PC 1.25: 💻 Windows: the version number on the start screen is readable again (black on green).', 'PC 1.25 : 💻 Windows : le numéro de version de l’écran de démarrage est de nouveau lisible (noir sur vert).'),
+    ('>🧩 OpenBeken: cheap Action plugs, now with schedules<', '>🧩 OpenBeken : prises Action bon marché, maintenant avec horaires<'),
+    ('>OpenBeken is free firmware for cheap Wi-Fi plugs and bulbs with a Beken or similar chip, the ones that can’t run Tasmota. Many LSC Smart Connect plugs from Action have one.<', '>OpenBeken est un firmware gratuit pour prises et ampoules Wi-Fi bon marché avec une puce Beken ou similaire, celles qui ne peuvent pas faire tourner Tasmota. Beaucoup de prises LSC Smart Connect d’Action en ont une.<'),
+    ('>Scan &amp; Control switches them on and off, like a Tasmota.<', '>Scan &amp; Control les allume et les éteint, comme une Tasmota.<'),
+    ('>🕒 Schedules (app 28.79): fixed times, sunrise or sunset (also a bit before or after), and days of the week.<', '>🕒 Horaires (app 28.79) : heures fixes, lever ou coucher du soleil (aussi un peu avant ou après) et jours de la semaine.<'),
+    ('>🔌 They are kept in the plug itself, so they keep working with your phone off and after a power cut.<', '>🔌 Ils sont gardés dans la prise elle-même : ils continuent avec le téléphone éteint et après une coupure de courant.<'),
+    ('>🕐 Summer and winter time are handled.<', '>🕐 L’heure d’été et d’hiver est gérée.<'),
+    ('>⚠️ Not yet tested on a real OpenBeken plug. Do you have one? Please try it and tell us in Telegram or GitHub Discussions 🙏<', '>⚠️ Pas encore testé sur une vraie prise OpenBeken. Vous en avez une ? Essayez et dites-le-nous sur Telegram ou GitHub Discussions 🙏<'),
+    ('>🎬 Watch the video (2 min)<', '>🎬 Voir la vidéo (2 min)<'),
+    ('>🤓 Flashing and details<', '>🤓 Flasher et détails<'),
+    ('>OpenBeken on GitHub ›<', '>OpenBeken sur GitHub ›<'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

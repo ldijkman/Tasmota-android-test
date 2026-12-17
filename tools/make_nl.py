@@ -810,6 +810,16 @@ T = [
     ('aria-label="Play in a mini window" title="Play in a mini window"', 'aria-label="In een mini-venster afspelen" title="In een mini-venster afspelen"'),
     ('PC 1.24: 💻 Windows: no longer stops at the start when its text goes to a log file or Task Scheduler instead of a window.', 'PC 1.24: 💻 Windows: stopt niet meer bij het starten als de tekst naar een logbestand of Taakplanner gaat in plaats van een venster.'),
     ('PC 1.25: 💻 Windows: the version number on the start screen is readable again (black on green).', 'PC 1.25: 💻 Windows: het versienummer op het startscherm is weer leesbaar (zwart op groen).'),
+    ('>🧩 OpenBeken: cheap Action plugs, now with schedules<', '>🧩 OpenBeken: goedkope Action-stekkers, nu met schema’s<'),
+    ('>OpenBeken is free firmware for cheap Wi-Fi plugs and bulbs with a Beken or similar chip, the ones that can’t run Tasmota. Many LSC Smart Connect plugs from Action have one.<', '>OpenBeken is gratis firmware voor goedkope wifi-stekkers en lampen met een Beken- of vergelijkbare chip, die geen Tasmota kunnen draaien. Veel LSC Smart Connect-stekkers van de Action hebben er een.<'),
+    ('>Scan &amp; Control switches them on and off, like a Tasmota.<', '>Scan &amp; Control zet ze aan en uit, net als een Tasmota.<'),
+    ('>🕒 Schedules (app 28.79): fixed times, sunrise or sunset (also a bit before or after), and days of the week.<', '>🕒 Schema’s (app 28.79): vaste tijden, zonsopkomst of zonsondergang (ook iets ervoor of erna) en dagen van de week.<'),
+    ('>🔌 They are kept in the plug itself, so they keep working with your phone off and after a power cut.<', '>🔌 Ze staan in de stekker zelf, dus ze werken door met je telefoon uit en na een stroomstoring.<'),
+    ('>🕐 Summer and winter time are handled.<', '>🕐 Zomer- en wintertijd gaan vanzelf.<'),
+    ('>⚠️ Not yet tested on a real OpenBeken plug. Do you have one? Please try it and tell us in Telegram or GitHub Discussions 🙏<', '>⚠️ Nog niet getest op een echte OpenBeken-stekker. Heb jij er een? Probeer het en laat het weten in Telegram of GitHub Discussions 🙏<'),
+    ('>🎬 Watch the video (2 min)<', '>🎬 Bekijk de video (2 min)<'),
+    ('>🤓 Flashing and details<', '>🤓 Flashen en details<'),
+    ('>OpenBeken on GitHub ›<', '>OpenBeken op GitHub ›<'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

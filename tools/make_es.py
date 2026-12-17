@@ -788,6 +788,16 @@ T = [
     ('aria-label="Play in a mini window" title="Play in a mini window"', 'aria-label="Reproducir en una miniventana" title="Reproducir en una miniventana"'),
     ('PC 1.24: 💻 Windows: no longer stops at the start when its text goes to a log file or Task Scheduler instead of a window.', 'PC 1.24: 💻 Windows: ya no se detiene al arrancar cuando el texto va a un archivo de registro o al Programador de tareas en vez de a una ventana.'),
     ('PC 1.25: 💻 Windows: the version number on the start screen is readable again (black on green).', 'PC 1.25: 💻 Windows: el número de versión de la pantalla de inicio vuelve a leerse (negro sobre verde).'),
+    ('>🧩 OpenBeken: cheap Action plugs, now with schedules<', '>🧩 OpenBeken: enchufes baratos de Action, ahora con horarios<'),
+    ('>OpenBeken is free firmware for cheap Wi-Fi plugs and bulbs with a Beken or similar chip, the ones that can’t run Tasmota. Many LSC Smart Connect plugs from Action have one.<', '>OpenBeken es un firmware gratuito para enchufes y bombillas Wi-Fi baratos con un chip Beken o similar, los que no pueden usar Tasmota. Muchos enchufes LSC Smart Connect de Action tienen uno.<'),
+    ('>Scan &amp; Control switches them on and off, like a Tasmota.<', '>Scan &amp; Control los enciende y apaga, como un Tasmota.<'),
+    ('>🕒 Schedules (app 28.79): fixed times, sunrise or sunset (also a bit before or after), and days of the week.<', '>🕒 Horarios (app 28.79): horas fijas, amanecer o atardecer (también un poco antes o después) y días de la semana.<'),
+    ('>🔌 They are kept in the plug itself, so they keep working with your phone off and after a power cut.<', '>🔌 Se guardan en el propio enchufe, así que siguen funcionando con el móvil apagado y tras un corte de luz.<'),
+    ('>🕐 Summer and winter time are handled.<', '>🕐 El horario de verano e invierno se ajusta solo.<'),
+    ('>⚠️ Not yet tested on a real OpenBeken plug. Do you have one? Please try it and tell us in Telegram or GitHub Discussions 🙏<', '>⚠️ Aún no probado en un enchufe OpenBeken real. ¿Tienes uno? Pruébalo y cuéntanoslo en Telegram o en GitHub Discussions 🙏<'),
+    ('>🎬 Watch the video (2 min)<', '>🎬 Ver el vídeo (2 min)<'),
+    ('>🤓 Flashing and details<', '>🤓 Flashear y detalles<'),
+    ('>OpenBeken on GitHub ›<', '>OpenBeken en GitHub ›<'),
 ]
 
 

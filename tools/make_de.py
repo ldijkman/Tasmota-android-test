@@ -653,6 +653,16 @@ T = [
     ('aria-label="Play in a mini window" title="Play in a mini window"', 'aria-label="In einem Mini-Fenster abspielen" title="In einem Mini-Fenster abspielen"'),
     ('PC 1.24: 💻 Windows: no longer stops at the start when its text goes to a log file or Task Scheduler instead of a window.', 'PC 1.24: 💻 Windows: bricht beim Start nicht mehr ab, wenn der Text in eine Logdatei oder die Aufgabenplanung statt in ein Fenster geht.'),
     ('PC 1.25: 💻 Windows: the version number on the start screen is readable again (black on green).', 'PC 1.25: 💻 Windows: die Versionsnummer auf dem Startbildschirm ist wieder lesbar (schwarz auf grün).'),
+    ('>🧩 OpenBeken: cheap Action plugs, now with schedules<', '>🧩 OpenBeken: günstige Action-Steckdosen, jetzt mit Zeitplänen<'),
+    ('>OpenBeken is free firmware for cheap Wi-Fi plugs and bulbs with a Beken or similar chip, the ones that can’t run Tasmota. Many LSC Smart Connect plugs from Action have one.<', '>OpenBeken ist kostenlose Firmware für günstige WLAN-Steckdosen und Lampen mit einem Beken- oder ähnlichen Chip, auf denen Tasmota nicht läuft. Viele LSC-Smart-Connect-Steckdosen von Action haben einen.<'),
+    ('>Scan &amp; Control switches them on and off, like a Tasmota.<', '>Scan &amp; Control schaltet sie ein und aus, wie eine Tasmota.<'),
+    ('>🕒 Schedules (app 28.79): fixed times, sunrise or sunset (also a bit before or after), and days of the week.<', '>🕒 Zeitpläne (App 28.79): feste Zeiten, Sonnenaufgang oder -untergang (auch etwas davor oder danach) und Wochentage.<'),
+    ('>🔌 They are kept in the plug itself, so they keep working with your phone off and after a power cut.<', '>🔌 Sie liegen in der Steckdose selbst, laufen also weiter bei ausgeschaltetem Handy und nach einem Stromausfall.<'),
+    ('>🕐 Summer and winter time are handled.<', '>🕐 Sommer- und Winterzeit werden berücksichtigt.<'),
+    ('>⚠️ Not yet tested on a real OpenBeken plug. Do you have one? Please try it and tell us in Telegram or GitHub Discussions 🙏<', '>⚠️ Noch nicht an einer echten OpenBeken-Steckdose getestet. Hast du eine? Bitte probiere es aus und sag es uns in Telegram oder GitHub Discussions 🙏<'),
+    ('>🎬 Watch the video (2 min)<', '>🎬 Video ansehen (2 Min.)<'),
+    ('>🤓 Flashing and details<', '>🤓 Flashen und Details<'),
+    ('>OpenBeken on GitHub ›<', '>OpenBeken auf GitHub ›<'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
