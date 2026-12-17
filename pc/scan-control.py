@@ -30,7 +30,7 @@ import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowse
 import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.24'
+VERSION = '1.25'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -1894,6 +1894,9 @@ def open_window(url):
     webbrowser.open(url)
 
 
+BOLD = '' if os.name == 'nt' else '1;'   # 1.25: Windows consoles draw bold black as dark grey (unreadable on the green badge)
+
+
 def main():
     # 1.24: when the output is not a UTF-8 terminal (Windows log file, pipe, Task Scheduler), a character like ☰ crashed the start; now it prints as ?
     for st in (sys.stdout, sys.stderr):
@@ -1913,7 +1916,7 @@ def main():
     global LOCAL, LAN
     LOCAL = a.local or ''
     LAN = a.lan
-    ver = ('\033[1;30;102m PC %s \033[0m' % VERSION) if ansi_ok() else 'PC ' + VERSION   # 1.18: the version in Android green, easy to spot
+    ver = ('\033[%s30;102m PC %s \033[0m' % (BOLD, VERSION)) if ansi_ok() else 'PC ' + VERSION   # 1.18: the version in Android green, easy to spot
     ART = art_ok()   # 1.20: big start screen (K2); plain lines when there are no colours (Windows 7/8, a service log, NO_COLOR)
     if not ART: print('Shelly & Tasmota Scan & Control · %s · GPL-3.0 · Dirk Lubèrth Dijkman, with Claude' % ver)
     if LAN: lan_load((a.pin or '').strip())
@@ -1928,7 +1931,7 @@ def main():
     m = re.search(rb"const SCREENS = '([0-9.]+)'", FILES.get('index.html') or b'')   # 1.19: which app screens came from GitHub, highlighted like the PC version
     scr = m.group(1).decode() if m else ''
     if ART:
-        info = [('PC version', ver), ('Screens', ('\033[1;30;103m %s \033[0m \033[90m%s\033[0m' % (scr, APP_DATE)) if scr else APP_DATE),
+        info = [('PC version', ver), ('Screens', ('\033[%s30;103m %s \033[0m \033[90m%s\033[0m' % (BOLD, scr, APP_DATE)) if scr else APP_DATE),
                 ('This PC', url),
                 ('Phones', ('%s  \033[90mPIN once\033[0m' % lan_addresses(a.port)[0]) if LAN else '\033[90mstart with --lan to use it on phones too\033[0m'),
                 ('Tailscale', ts_line(a.port, True)),   # 1.21: away from home (phone with the Tailscale app)
@@ -1937,7 +1940,7 @@ def main():
         try: art_banner(info)
         except Exception: ART = False
     if not ART:
-        if scr: scr = (('\033[1;30;103m screens %s \033[0m' % scr) if ansi_ok() else 'screens ' + scr) + ' (%s)' % APP_DATE
+        if scr: scr = (('\033[%s30;103m screens %s \033[0m' % (BOLD, scr)) if ansi_ok() else 'screens ' + scr) + ' (%s)' % APP_DATE
         print('App: %s · open %s · stop with Ctrl+C or by closing this window' % (scr or APP_DATE, url))
     nv = newer_pc()   # 1.20: tell when a newer PC version is out (no automatic update)
     if nv:

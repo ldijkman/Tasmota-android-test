@@ -809,6 +809,7 @@ T = [
     ('PC 1.23: 💻 the app window no longer turns white after many hours open (Chrome stopped drawing it when it thought the window was hidden).', 'PC 1.23: 💻 het app-venster wordt niet meer wit na vele uren open (Chrome tekende het niet meer als het dacht dat het venster verborgen was).'),
     ('aria-label="Play in a mini window" title="Play in a mini window"', 'aria-label="In een mini-venster afspelen" title="In een mini-venster afspelen"'),
     ('PC 1.24: 💻 Windows: no longer stops at the start when its text goes to a log file or Task Scheduler instead of a window.', 'PC 1.24: 💻 Windows: stopt niet meer bij het starten als de tekst naar een logbestand of Taakplanner gaat in plaats van een venster.'),
+    ('PC 1.25: 💻 Windows: the version number on the start screen is readable again (black on green).', 'PC 1.25: 💻 Windows: het versienummer op het startscherm is weer leesbaar (zwart op groen).'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

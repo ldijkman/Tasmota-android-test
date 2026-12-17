@@ -942,6 +942,7 @@ T = [
     ('PC 1.23: 💻 the app window no longer turns white after many hours open (Chrome stopped drawing it when it thought the window was hidden).', 'PC 1.23: 💻 окно приложения больше не становится белым после многих часов (Chrome переставал его рисовать, когда считал окно скрытым).'),
     ('aria-label="Play in a mini window" title="Play in a mini window"', 'aria-label="Воспроизвести в мини-окне" title="Воспроизвести в мини-окне"'),
     ('PC 1.24: 💻 Windows: no longer stops at the start when its text goes to a log file or Task Scheduler instead of a window.', 'PC 1.24: 💻 Windows: больше не останавливается при запуске, когда текст идёт в файл журнала или Планировщик заданий вместо окна.'),
+    ('PC 1.25: 💻 Windows: the version number on the start screen is readable again (black on green).', 'PC 1.25: 💻 Windows: номер версии на стартовом экране снова читается (чёрное на зелёном).'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

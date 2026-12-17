@@ -647,6 +647,7 @@ T = [
     ('PC 1.23: 💻 the app window no longer turns white after many hours open (Chrome stopped drawing it when it thought the window was hidden).', 'PC 1.23 : 💻 la fenêtre de l’app ne devient plus blanche après de longues heures ouverte (Chrome cessait de la dessiner quand il la croyait cachée).'),
     ('aria-label="Play in a mini window" title="Play in a mini window"', 'aria-label="Lire dans une mini-fenêtre" title="Lire dans une mini-fenêtre"'),
     ('PC 1.24: 💻 Windows: no longer stops at the start when its text goes to a log file or Task Scheduler instead of a window.', 'PC 1.24 : 💻 Windows : ne s’arrête plus au démarrage quand le texte va dans un fichier journal ou le Planificateur de tâches au lieu d’une fenêtre.'),
+    ('PC 1.25: 💻 Windows: the version number on the start screen is readable again (black on green).', 'PC 1.25 : 💻 Windows : le numéro de version de l’écran de démarrage est de nouveau lisible (noir sur vert).'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
