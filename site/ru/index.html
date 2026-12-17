@@ -1354,7 +1354,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   <p class="tp"><b>lubèrth@scan-control</b>:<i>~</i>$ cat website-changes.txt</p>
   
   <h4>17 December</h4>
-  <ul>
+  <ul><li>✈️ Paper airplane close: now flies right side up (wings on top, keel underneath).</li>
     <li>🎬 New video: OpenBeken schedules, kept in the plug (2 min), first in the video list and in the nerd page OpenBeken item.</li>
     <li>🧩 FAQ, Ask helper and the nerd page OpenBeken item: OpenBeken schedules work now (app 28.79).</li>
     <li>❄️ A bit less snow: 36 flakes on phones, 80 on a PC (was 55 and 120).</li>
@@ -1827,7 +1827,7 @@ function tmPlane(el){ try {   /* 15 Dec 2026: a 3D paper dart (2 wings + keel, l
   (function step(now){ var t = now - t0, P, e = 0, fl = -1;
     if (t < T1) { var u = ez(t / T1); P = K0.map(function(p, i){ return p.map(function(v, j){ return v + (K1[i][j] - v) * u; }); }); }
     else { e = ez(Math.min(1, (t - T1) / T2)); P = K1.map(function(p, i){ return p.map(function(v, j){ return v + (K2[i][j] - v) * e; }); }); if (t > T1 + T2) fl = Math.min(1, (t - T1 - T2) / FLY); }
-    var q = fl > 0 ? fl * fl : 0, V = P.map(function(p){ return rot(p, -.85 * e, .8 * e); });
+    var q = fl > 0 ? fl * fl : 0, V = P.map(function(p){ return rot(p, .85 * e, .8 * e); });
     var sc = fl > 0 ? .8 - .5 * q : 1 - .2 * e, pos = fl > 0 ? [bz(q, 0), bz(q, 1)] : [cx, cy];
     var pr = function(p){ var f = F / (F - p[2]); return [p[0] * f, p[1] * f]; }, D2 = V.map(pr);
     var nose = D2[1], tail = [(D2[3][0] + D2[5][0]) / 2, (D2[3][1] + D2[5][1]) / 2];
