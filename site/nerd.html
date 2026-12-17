@@ -3597,7 +3597,7 @@ document.querySelectorAll('.yago').forEach(e => { e.textContent = new Date().get
     if (!cv) { cv = document.createElement('canvas'); cv.id = 'snowFx'; cv.setAttribute('aria-hidden', 'true');
       cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:70'; document.body.appendChild(cv); g = cv.getContext('2d'); addEventListener('resize', fit);
       for (var i = 0; i < 28; i++) SP.push(crystal(64 + ((R() * 3) | 0) * 32)); for (i = 0; i < 3; i++) SP.push(soft(24)); }
-    fit(); cv.style.display = ''; var n = innerWidth < 600 ? 55 : 120; F = []; for (var i = 0; i < n; i++) F.push(flake(true));
+    fit(); cv.style.display = ''; var n = innerWidth < 600 ? 36 : 80; F = []; for (var i = 0; i < n; i++) F.push(flake(true));
     end = Date.now() + 12000;   /* a shower lasts 12 s */ run = true; requestAnimationFrame(frame); }
   var tm; function schedule(){ clearTimeout(tm); tm = setTimeout(start, run ? 0 : (F.length ? 120000 + R() * 180000 : 6000 + R() * 14000)); }
   window.letItSnow = function(){ clearTimeout(tm); start(); };
