@@ -307,7 +307,7 @@ The app compares build numbers, so 27.10 counts as newer than 27.9.
 - **Foldable nerd items** (3 Dec 2026): a script wraps every `h3.ao-head` + what follows (until the next one) in `<details class="nerd-fold">`, closed at the start; a link or menu item to an id inside opens it (`openTo`). The three Shelly script boxes (`div.jsbox`) fold the same way (`details.js-fold`); the live chart `#temp-history` stays open. New nerd items: just start them with `<h3 class="ao-head" id="…">`. Hint text `#nfTap` ("Tap to open", translated).
 - **Nerd stuff**: Add-on drawings (NTC on VREF+R1 OUT bridged to ANALOG IN; DHT22; "do not connect a DHT22 and DS18B20s at the same time"; no I2C so no BME280 — Tasmota on an ESP can) and the Shelly Add-on manual swipe strip.
 - **Latest app changes**: dialog `#chg` on the website, newest date first.
-- **Latest website changes**: dialog `#wchg` on the website (green), opened by `…/#webchanges`; menu item in all three menus. **Add a line there after every website change** (newest date first; English only).
+- **Latest website changes**: dialog `#wchg` on the website (green), opened by `…/#webchanges`; menu item in all three menus. **Add a line there after every website change** (newest date first; English only). **Each line links to the place it talks about** (Lubèrth, 17 Dec 2026): absolute links `/Tasmota-android-test/#…` or `/Tasmota-android-test/nerd.html#…` (nerd page and language pages use the same list); a tap on a link in `#wchg`/`#chg` closes that terminal (small script before `</body>` in index + nerd).
 - Text on the site can say "Claude says it takes about 3 minutes… What the F…. 🤯" and "My woodstove f*cks up the data 😅": Lubèrth's humour, keep it.
 
 ## PC guide (`site/chart-setup.html`)

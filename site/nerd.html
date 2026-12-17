@@ -1687,7 +1687,8 @@ Rule1 1</pre>
     </div>
     <p class="pcv-tested">✅ Works on: Linux Mint 21.2 Cinnamon · an old Intel Core i3-4130T · 3.7 GB RAM · Python 3.10, with my own Tasmotas and the Shelly thermostat. Lubèrth has used Linux since Red Hat 5, more or less<span class="tux">🐧</span><br>✅ Windows 11 64-bit: ScanControl.exe starts and runs (17 Dec 2026, online test PC, not yet with real switches).</p>
     <div class="tlog-shots pcv-shots" tabindex="0" aria-label="The PC version on Linux Mint and Windows 11, swipe sideways">
-      <figure class="pcv-slide"><img src="img/pc-win11-125.jpg" alt="🪟 Windows 11 64-bit: ScanControl.exe (PC 1.25) runs, with the app window in Edge. Tested in an online test PC without switches, 17 Dec 2026." loading="lazy" width="619" height="452"><figcaption>🪟 Windows 11 64-bit: ScanControl.exe (PC 1.25) runs, with the app window in Edge. Tested in an online test PC without switches, 17 Dec 2026.</figcaption></figure>
+      <figure class="pcv-slide"><img src="img/pc-win11-125.jpg" alt="🪟 Windows 11 64-bit (LTSC 2024): ScanControl.exe PC 1.25 runs, with the app window in Edge. Tested in the Triage online sandbox, without switches, 17 Dec 2026." loading="lazy" width="619" height="452"><figcaption>🪟 Windows 11 64-bit (LTSC 2024): ScanControl.exe PC 1.25 runs, with the app window in Edge. Tested in the <a href="https://tria.ge/" rel="noopener">Triage</a> online sandbox, without switches, 17 Dec 2026.</figcaption></figure>
+      <figure class="pcv-slide"><img src="img/pc-win11-124.jpg" alt="🪟 The first Windows 11 run (PC 1.24): the start screen and the app window. The version number in the green box was hard to read, fixed in 1.25." loading="lazy" width="1024" height="576"><figcaption>🪟 The first Windows 11 run (PC 1.24): the start screen and the app window. The version number in the green box was hard to read, fixed in 1.25.</figcaption></figure>
       <figure class="pcv-slide"><img src="img/pc-linux-wget.jpg" alt="💻 In the terminal: wget gets the newest version, then python3 scan-control.py --lan." loading="lazy" width="1024" height="768"><figcaption>💻 In the terminal: wget gets the newest version, then python3 scan-control.py --lan.</figcaption></figure>
       <figure class="pcv-slide"><img src="img/pc-linux-running.jpg" alt="🏠 Running as house server: the addresses for the other devices, and Today in the app window." loading="lazy" width="1024" height="768"><figcaption>🏠 Running as house server: the addresses for the other devices, and Today in the app window.</figcaption></figure>
       <figure class="pcv-slide"><img src="img/pc-linux-switches.jpg" alt="Linux Mint: the PC version with my own Tasmotas, next to the terminal it runs in." loading="lazy" width="1024" height="768"><figcaption>Linux Mint: the PC version with my own Tasmotas, next to the terminal it runs in.</figcaption></figure>
@@ -3728,5 +3729,8 @@ document.querySelectorAll('.yago').forEach(e => { e.textContent = new Date().get
   schedule();
 } catch(e){} })();
 </script>
+<script>/* links in App/Website changes: close the terminal so the place it links to shows */
+document.addEventListener('click', e => { const a = e.target.closest('#wchg li a[href], #chg li a[href]'); if (!a) return;
+  const d = a.closest('dialog'); if (d && d.open) setTimeout(() => d.close(), 0); });</script>
 </body>
 </html>
