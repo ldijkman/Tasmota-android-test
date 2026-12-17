@@ -2797,7 +2797,6 @@ const unm = document.getElementById('pUnmute');
 unm.addEventListener('click', () => { pv.muted = false; unm.hidden = true; pv.play().catch(() => {}); });
 pv.addEventListener('volumechange', () => { if (!pv.muted) unm.hidden = true; });
 function playAt(i){
-  if (document.pictureInPictureElement === pv) document.exitPictureInPicture().catch(() => {});
   vi = (i + vcards.length) % vcards.length; const b = vcards[vi];
   dlg.classList.toggle('wide', b.hasAttribute('data-wide'));
   { const g = document.getElementById('pGuide'); g.hidden = !b.dataset.guide; dlg.classList.toggle('hasguide', !!b.dataset.guide); if (b.dataset.guide) g.href = b.dataset.guide; if (!g.dataset.def) g.dataset.def = g.textContent; g.textContent = b.dataset.gt || g.dataset.def; } { const a = document.getElementById('pApp'); if (a){ a.hidden = !b.hasAttribute('data-app'); dlg.classList.toggle('hasapp', !a.hidden); } }
@@ -2806,7 +2805,9 @@ function playAt(i){
     pv.muted = true; pv.play().then(() => { unm.hidden = false; }).catch(() => {}); });
   document.getElementById('pTitle').innerHTML = (b.querySelector('b') || {}).textContent.replace(/[<>&]/g, '') + `<small>${vi + 1} / ${vcards.length}</small>`;
 }
-vcards.forEach((b, i) => b.addEventListener('click', () => { dlg.showModal(); playAt(i); }));
+vcards.forEach((b, i) => b.addEventListener('click', () => { if (document.pictureInPictureElement === pv) document.exitPictureInPicture().catch(() => {}); dlg.showModal(); playAt(i); }));
+// auto-play: at the end of a video the next one starts (also in the mini window); stops after the last one
+pv.addEventListener('ended', () => { if (vi < vcards.length - 1 && (dlg.open || document.pictureInPictureElement === pv)) playAt(vi + 1); });
 document.getElementById('pPrev').addEventListener('click', () => playAt(vi - 1));
 document.getElementById('pNext').addEventListener('click', () => playAt(vi + 1));
 dlg.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' && e.target !== pv) playAt(vi - 1); if (e.key === 'ArrowRight' && e.target !== pv) playAt(vi + 1); });

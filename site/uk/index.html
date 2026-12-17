@@ -1412,7 +1412,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   <p class="tp"><b>lubèrth@scan-control</b>:<i>~</i>$ cat website-changes.txt</p>
   
   <h4>17 December</h4>
-  <ul><li>📺 Videos: new mini-window button next to Share. The video keeps playing in a small window while you scroll the website (Chrome, Edge, Safari).</li><li>📺💡✨ Three new terminal close effects: old TV switching off, fuse blows (flicker, sparks, dark) and magic lamp (the window pours itself into the ✨ button). Now 7 effects, picked at random.</li><li>✈️ Paper airplane close: rebuilt so the wings are on top and the keel hangs underneath, and it now makes a U-turn (it banks, never flies on its back) before it leaves at the top left.</li><li>👷 Parade along the bottom: Santa walks left to right, then a few hard-hat workers (with a ladder, a light bulb that lights up, a wave), then Santa again. Off with the ✨ effects switch.</li><li>❄️ Snow showers are shorter: 6 seconds.</li><li>✈️ Paper airplane close: now flies right side up (wings on top, keel underneath).</li>
+  <ul><li>📺 Videos: new mini-window button next to Share. The video keeps playing in a small window while you scroll the website (Chrome, Edge, Safari).</li><li>▶️ Videos play on: when one ends, the next one starts (also in the mini window), until the last one.</li><li>📺💡✨ Three new terminal close effects: old TV switching off, fuse blows (flicker, sparks, dark) and magic lamp (the window pours itself into the ✨ button). Now 7 effects, picked at random.</li><li>✈️ Paper airplane close: rebuilt so the wings are on top and the keel hangs underneath, and it now makes a U-turn (it banks, never flies on its back) before it leaves at the top left.</li><li>👷 Parade along the bottom: Santa walks left to right, then a few hard-hat workers (with a ladder, a light bulb that lights up, a wave), then Santa again. Off with the ✨ effects switch.</li><li>❄️ Snow showers are shorter: 6 seconds.</li><li>✈️ Paper airplane close: now flies right side up (wings on top, keel underneath).</li>
     <li>🎬 New video: OpenBeken schedules, kept in the plug (2 min), first in the video list and in the nerd page OpenBeken item.</li>
     <li>🧩 FAQ, Ask helper and the nerd page OpenBeken item: OpenBeken schedules work now (app 28.79).</li>
     <li>❄️ A bit less snow: 36 flakes on phones, 80 on a PC (was 55 and 120).</li>
@@ -2165,7 +2165,6 @@ const unm = document.getElementById('pUnmute');
 unm.addEventListener('click', () => { pv.muted = false; unm.hidden = true; pv.play().catch(() => {}); });
 pv.addEventListener('volumechange', () => { if (!pv.muted) unm.hidden = true; });
 function playAt(i){
-  if (document.pictureInPictureElement === pv) document.exitPictureInPicture().catch(() => {});
   vi = (i + vcards.length) % vcards.length; const b = vcards[vi];
   dlg.classList.toggle('wide', b.hasAttribute('data-wide'));
   { const g = document.getElementById('pGuide'); g.hidden = !b.dataset.guide; dlg.classList.toggle('hasguide', !!b.dataset.guide); if (b.dataset.guide) g.href = b.dataset.guide; if (!g.dataset.def) g.dataset.def = g.textContent; g.textContent = b.dataset.gt || g.dataset.def; } { const a = document.getElementById('pApp'); if (a){ a.hidden = !b.hasAttribute('data-app'); dlg.classList.toggle('hasapp', !a.hidden); } }
@@ -2174,7 +2173,9 @@ function playAt(i){
     pv.muted = true; pv.play().then(() => { unm.hidden = false; }).catch(() => {}); });
   document.getElementById('pTitle').innerHTML = (b.querySelector('b') || {}).textContent.replace(/[<>&]/g, '') + `<small>${vi + 1} / ${vcards.length}</small>`;
 }
-vcards.forEach((b, i) => b.addEventListener('click', () => { dlg.showModal(); playAt(i); }));
+vcards.forEach((b, i) => b.addEventListener('click', () => { if (document.pictureInPictureElement === pv) document.exitPictureInPicture().catch(() => {}); dlg.showModal(); playAt(i); }));
+// auto-play: at the end of a video the next one starts (also in the mini window); stops after the last one
+pv.addEventListener('ended', () => { if (vi < vcards.length - 1 && (dlg.open || document.pictureInPictureElement === pv)) playAt(vi + 1); });
 document.getElementById('pPrev').addEventListener('click', () => playAt(vi - 1));
 document.getElementById('pNext').addEventListener('click', () => playAt(vi + 1));
 dlg.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' && e.target !== pv) playAt(vi - 1); if (e.key === 'ArrowRight' && e.target !== pv) playAt(vi + 1); });
