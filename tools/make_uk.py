@@ -913,6 +913,7 @@ T = [
     ('data-gt="🧩 OpenBeken notes: flashing and schedules"', 'data-gt="🧩 Нотатки OpenBeken: прошивка і розклади"'),
     ('PC 1.23: 💻 the app window no longer turns white after many hours open (Chrome stopped drawing it when it thought the window was hidden).', 'PC 1.23: 💻 вікно застосунку більше не стає білим після багатьох годин (Chrome переставав його малювати, коли вважав вікно прихованим).'),
     ('aria-label="Play in a mini window" title="Play in a mini window"', 'aria-label="Відтворити в міні-вікні" title="Відтворити в міні-вікні"'),
+    ('PC 1.24: 💻 Windows: no longer stops at the start when its text goes to a log file or Task Scheduler instead of a window.', 'PC 1.24: 💻 Windows: більше не зупиняється під час запуску, коли текст іде у файл журналу або Планувальник завдань замість вікна.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

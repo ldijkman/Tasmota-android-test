@@ -9,6 +9,9 @@ and the house server (--lan): PIN page, wrong PIN, right PIN, cookie.
 """
 import json, os, re, socket, subprocess, sys, tempfile, time, urllib.error, urllib.parse, urllib.request
 
+for _st in (sys.stdout, sys.stderr):   # Windows runners print in cp1252: the program's log may hold other characters
+    try: _st.reconfigure(encoding='utf-8', errors='replace')
+    except Exception: pass
 CMD = sys.argv[1:]
 OK = []
 

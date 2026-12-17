@@ -27,6 +27,28 @@ jobs:
           python-version: '3.12'
       - name: Test
         run: python pc/test_pc.py python pc/scan-control.py
+      # Windows only: start the program the normal way (it opens its app window in Edge/Chrome) and take a picture of the screen
+      - name: Screenshot of the app window on Windows
+        if: runner.os == 'Windows'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          Start-Process python -ArgumentList 'pc/scan-control.py','--port','8820' -WindowStyle Minimized
+          Start-Sleep -Seconds 30
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("$PWD\windows-app.png", [System.Drawing.Imaging.ImageFormat]::Png)
+          Get-Item windows-app.png
+      - name: Keep the screenshot
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-screenshot
+          path: windows-app.png
+          if-no-files-found: warn
 
   exe:
     name: ScanControl.exe on Windows

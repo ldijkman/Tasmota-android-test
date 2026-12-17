@@ -786,6 +786,7 @@ T = [
     ('data-gt="🧩 OpenBeken notes: flashing and schedules"', 'data-gt="🧩 Notas de OpenBeken: flashear y horarios"'),
     ('PC 1.23: 💻 the app window no longer turns white after many hours open (Chrome stopped drawing it when it thought the window was hidden).', 'PC 1.23: 💻 la ventana de la app ya no se queda en blanco tras muchas horas abierta (Chrome dejaba de dibujarla cuando creía que estaba oculta).'),
     ('aria-label="Play in a mini window" title="Play in a mini window"', 'aria-label="Reproducir en una miniventana" title="Reproducir en una miniventana"'),
+    ('PC 1.24: 💻 Windows: no longer stops at the start when its text goes to a log file or Task Scheduler instead of a window.', 'PC 1.24: 💻 Windows: ya no se detiene al arrancar cuando el texto va a un archivo de registro o al Programador de tareas en vez de a una ventana.'),
 ]
 
 

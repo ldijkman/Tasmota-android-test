@@ -651,6 +651,7 @@ T = [
     ('data-gt="🧩 OpenBeken notes: flashing and schedules"', 'data-gt="🧩 OpenBeken-Notizen: Flashen und Zeitpläne"'),
     ('PC 1.23: 💻 the app window no longer turns white after many hours open (Chrome stopped drawing it when it thought the window was hidden).', 'PC 1.23: 💻 das App-Fenster wird nach vielen Stunden nicht mehr weiß (Chrome zeichnete es nicht mehr, wenn es das Fenster für verdeckt hielt).'),
     ('aria-label="Play in a mini window" title="Play in a mini window"', 'aria-label="In einem Mini-Fenster abspielen" title="In einem Mini-Fenster abspielen"'),
+    ('PC 1.24: 💻 Windows: no longer stops at the start when its text goes to a log file or Task Scheduler instead of a window.', 'PC 1.24: 💻 Windows: bricht beim Start nicht mehr ab, wenn der Text in eine Logdatei oder die Aufgabenplanung statt in ein Fenster geht.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

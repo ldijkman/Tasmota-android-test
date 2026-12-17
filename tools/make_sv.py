@@ -593,6 +593,7 @@ T = [
     ('data-gt="🧩 OpenBeken notes: flashing and schedules"', 'data-gt="🧩 OpenBeken-anteckningar: flasha och scheman"'),
     ('PC 1.23: 💻 the app window no longer turns white after many hours open (Chrome stopped drawing it when it thought the window was hidden).', 'PC 1.23: 💻 appfönstret blir inte längre vitt efter många timmar (Chrome slutade rita det när det trodde att fönstret var dolt).'),
     ('aria-label="Play in a mini window" title="Play in a mini window"', 'aria-label="Spela i ett minifönster" title="Spela i ett minifönster"'),
+    ('PC 1.24: 💻 Windows: no longer stops at the start when its text goes to a log file or Task Scheduler instead of a window.', 'PC 1.24: 💻 Windows: stannar inte längre vid start när texten går till en loggfil eller Schemaläggaren i stället för ett fönster.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

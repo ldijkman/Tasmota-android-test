@@ -30,7 +30,7 @@ import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowse
 import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.23'
+VERSION = '1.24'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -1895,6 +1895,10 @@ def open_window(url):
 
 
 def main():
+    # 1.24: when the output is not a UTF-8 terminal (Windows log file, pipe, Task Scheduler), a character like ☰ crashed the start; now it prints as ?
+    for st in (sys.stdout, sys.stderr):
+        try: st.reconfigure(errors='replace')
+        except Exception: pass
     ap = argparse.ArgumentParser(description='Shelly & Tasmota Scan & Control for the PC')
     ap.add_argument('--port', type=int, default=8800)
     ap.add_argument('--no-open', action='store_true', help='do not open a browser window')
