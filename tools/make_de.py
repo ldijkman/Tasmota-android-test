@@ -680,6 +680,7 @@ T = [
     ('📱 A real user’s app: two OpenBeken 1.17 wall heaters (BK7231N) next to a Tasmota. Thank you for sharing! (addresses and room names blurred)', '📱 Die App eines echten Nutzers: zwei OpenBeken-1.17-Wandheizungen (BK7231N) neben einem Tasmota. Danke fürs Teilen! (Adressen und Raumnamen unkenntlich)'),
     ('OpenBeken section</a>: a real user’s screenshot with OpenBeken devices.', 'OpenBeken-Abschnitt</a>: ein echter Screenshot eines Nutzers mit OpenBeken-Geräten.'),
     ('28.83: 💡 WiZ search also uses the usual WiZ search message (some lamps only answer that one); clearer help when no lamp is found.', '28.83: 💡 Die WiZ-Suche nutzt auch die übliche WiZ-Suchnachricht (manche Lampen antworten nur darauf); klarere Hilfe, wenn keine Lampe gefunden wird.'),
+    ('28.84: 🧪 WiZ test button (shows the lamp’s own answers); error answers from a WiZ lamp are shown.', '28.84: 🧪 WiZ-Testknopf (zeigt die Antworten der Lampe); Fehlerantworten einer WiZ-Lampe werden angezeigt.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

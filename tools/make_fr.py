@@ -675,6 +675,7 @@ T = [
     ('📱 A real user’s app: two OpenBeken 1.17 wall heaters (BK7231N) next to a Tasmota. Thank you for sharing! (addresses and room names blurred)', '📱 L’app d’un vrai utilisateur : deux radiateurs muraux OpenBeken 1.17 (BK7231N) à côté d’un Tasmota. Merci du partage ! (adresses et noms de pièces floutés)'),
     ('OpenBeken section</a>: a real user’s screenshot with OpenBeken devices.', 'Section OpenBeken</a> : une vraie capture d’un utilisateur avec des appareils OpenBeken.'),
     ('28.83: 💡 WiZ search also uses the usual WiZ search message (some lamps only answer that one); clearer help when no lamp is found.', '28.83 : 💡 la recherche WiZ utilise aussi le message de recherche WiZ habituel (certaines lampes ne répondent qu’à celui-là) ; aide plus claire quand aucune lampe n’est trouvée.'),
+    ('28.84: 🧪 WiZ test button (shows the lamp’s own answers); error answers from a WiZ lamp are shown.', '28.84 : 🧪 bouton de test WiZ (montre les réponses de la lampe) ; les réponses d’erreur d’une lampe WiZ s’affichent.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

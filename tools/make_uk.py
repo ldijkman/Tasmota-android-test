@@ -941,6 +941,7 @@ T = [
     ('📱 A real user’s app: two OpenBeken 1.17 wall heaters (BK7231N) next to a Tasmota. Thank you for sharing! (addresses and room names blurred)', '📱 Застосунок справжнього користувача: два настінні обігрівачі OpenBeken 1.17 (BK7231N) поруч із Tasmota. Дякуємо, що поділилися! (адреси й назви кімнат розмиті)'),
     ('OpenBeken section</a>: a real user’s screenshot with OpenBeken devices.', 'Розділ OpenBeken</a>: справжній знімок екрана користувача з пристроями OpenBeken.'),
     ('28.83: 💡 WiZ search also uses the usual WiZ search message (some lamps only answer that one); clearer help when no lamp is found.', '28.83: 💡 пошук WiZ також надсилає звичайне пошукове повідомлення WiZ (деякі лампи відповідають лише на нього); зрозуміліша допомога, коли лампу не знайдено.'),
+    ('28.84: 🧪 WiZ test button (shows the lamp’s own answers); error answers from a WiZ lamp are shown.', '28.84: 🧪 кнопка тесту WiZ (показує відповіді самої лампи); відповіді з помилкою від лампи WiZ показуються.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
