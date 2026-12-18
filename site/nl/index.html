@@ -101,7 +101,7 @@ nav ul a:hover{color:#fff}
 .dln{display:block;font-size:.72em;font-weight:600;opacity:.85;margin-top:1px}
 .last .dlcount{margin-top:16px}
 
-.stage{position:relative;height:640px;pointer-events:none}#dlFloat [hidden]{display:none}#dlfP{line-height:1.4}
+.stage{position:relative;height:640px;pointer-events:none}#dlFloat [hidden]{display:none}#dlFloat a{pointer-events:auto;color:inherit;text-decoration:none}#dlFloat a:hover{text-decoration:underline}#dlfP{line-height:1.4}
 .pendant{position:absolute;left:50%;top:-40px;width:150px;transform:translateX(-50%);z-index:2}
 .pendant .bulb{fill:#3a4560;transition:fill .5s}
 .lit .pendant .bulb{fill:var(--light);filter:drop-shadow(0 0 18px rgba(255,214,140,.95))}
@@ -2636,7 +2636,7 @@ async function ghJson(url){
         let x = el.querySelector('.dln'); if (!x){ x = document.createElement('small'); x.className = 'dln'; const v = el.querySelector('.dlv'); v ? v.after(x) : el.appendChild(x); }
         x.textContent = '⬇ ' + total.toLocaleString('en') + dlw; });
       const fl = document.getElementById('dlFloat');
-      const fa = document.getElementById('dlfA'); if (fl && fa){ fa.textContent = total.toLocaleString('en') + ' Android-downloads'; fa.hidden = false; fl.hidden = false; }
+      const fa = document.getElementById('dlfA'); if (fl && fa){ fa.innerHTML = '<a href="https://github.com/ldijkman/Tasmota-android-test/releases/latest/download/PlafondLED.apk">' + total.toLocaleString('en') + ' Android-downloads' + '</a>'; fa.hidden = false; fl.hidden = false; }
     }
   } catch(e){}
 })();
@@ -2697,7 +2697,8 @@ fetch('https://api.github.com/repos/ldijkman/Tasmota-android-test/releases/tags/
     s.textContent = '🐧 .py (Linux / Mac) ' + py + ' · 🪟 .exe (Windows 10/11) ' + ex + ' · 🪟 Win 7 ' + w7 + ' (since 18 Dec 2026)'; }
   /* 18 Dec 2026: the PC counts under the Android count top left, one per line */
   const t = document.getElementById('dlfP'), fl = document.getElementById('dlFloat');
-  if (t && fl && n > 0){ t.innerHTML = n.toLocaleString('en') + ' PC downloads<br>🐧 .py (Linux / Mac) ' + py + '<br>🪟 .exe (Windows 10/11) ' + ex + '<br>🪟 Win 7 ' + w7; t.hidden = false; fl.hidden = false; }
+  if (t && fl && n > 0){ const D = 'https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/';
+    t.innerHTML = '<a href="/Tasmota-android-test/nerd.html#pc-version">' + n.toLocaleString('en') + ' PC downloads</a><br><a href="' + D + 'scan-control.py">🐧 .py (Linux / Mac) ' + py + '</a><br><a href="' + D + 'ScanControl.exe">🪟 .exe (Windows 10/11) ' + ex + '</a><br><a href="' + D + 'ScanControl-win7-32bit.exe">🪟 Win 7 ' + w7 + '</a>'; t.hidden = false; fl.hidden = false; }
 }).catch(() => {});
 
 // 👀 eyes in the footer: the pupils follow the mouse or finger, and blink now and then
