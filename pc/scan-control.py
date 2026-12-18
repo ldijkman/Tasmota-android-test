@@ -30,7 +30,7 @@ import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowse
 import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.29'
+VERSION = '1.30'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -108,7 +108,7 @@ BRIDGE_JS = r"""
   if (PC.lan) {
     // House server: switches, groups, scenes and icons are shared by every device; view settings stay per device
     // 1.14: Philips Hue + IKEA settings shared too; tas_share_v marks a store that already knows them. 1.29: WiZ lamps (tas_wiz) too
-    const SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto|wiz)|hv_devs_(?!open$).+)$/.test(k);
+    const SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto|wiz|wiz_loc)|hv_devs_(?!open$).+)$/.test(k);
     const NEW2 = k => /^tas_(links|link_mode|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto)$/.test(k);
     const ls = window.localStorage, P = Storage.prototype, oSet = P.setItem, oRem = P.removeItem;
     let pend = {}, tmr = 0;
@@ -237,6 +237,9 @@ BRIDGE_JS = r"""
         try { const x = new XMLHttpRequest(); x.open('POST', '/api/wizkey', false); x.setRequestHeader('Content-Type', 'application/json'); x.setRequestHeader('X-PC-Token', T);
           x.send(JSON.stringify({ text: String(text || '') })); const r = JSON.parse(x.responseText).body; if (r === 'ok') wk = true; if (r === 'removed') wk = false; return r; } catch (e) { return 'bad'; }
       },
+      // PC 1.30: WiZ schedules + auto-off run in this program (wiz_loop), the app sends them here
+      wizCfg(json) { fetch('/api/wizcfg', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: String(json) }).catch(() => {}); },
+      wizAuto(m, ip, end) { fetch('/api/wizauto', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ m, ip, end: +end || 0 }) }).catch(() => {}); },
       wizKeyUrl(url, id) { fetch('/api/wizkeyurl', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ url }) })
         .then(r => r.json()).then(j => { try { if (JSON.parse(j.body).r === 'ok') wk = true; } catch (e) {} reply(id, !!j.ok, j.body); }).catch(e => reply(id, false, 'PC program not reachable: ' + e)); }
     });
@@ -534,6 +537,128 @@ def wiz_find(ms=2500):
         except Exception: pass
         lamps.append(o)
     return {'ok': True, 'body': json.dumps({'lamps': lamps})}
+
+
+# ---------- WiZ schedules + auto-off (PC 1.30; same as WizSched.java on a phone house server) ----------
+# WiZ keeps the WiZ app's schedules in its cloud (encrypted), so ours can't go into the lamp: this thread switches the lamps
+# at the set times while the program runs. Config from the app: {"loc":[lat,lon]|null,"lamps":[{"m","ip","on","t":[{"n","E","M","T","D","A","B"}]}]}
+WIZSF = os.path.join(CACHE, 'wiz-sched.json')
+WIZS = {'cfg': {}, 'auto': {}}
+_WIZ_FIRED = set()
+_wizl = threading.Lock()
+
+
+def wiz_sched_load():
+    try:
+        with open(WIZSF, encoding='utf-8') as f: d = json.load(f)
+        WIZS['cfg'] = d.get('cfg') or {}; WIZS['auto'] = d.get('auto') or {}
+    except Exception: pass
+
+
+def wiz_sched_save():
+    try:
+        os.makedirs(CACHE, exist_ok=True)
+        with open(WIZSF, 'w', encoding='utf-8') as f: json.dump(WIZS, f)
+    except Exception: pass
+
+
+def wiz_cfg_set(q):
+    if not isinstance(q, dict) or not isinstance(q.get('lamps', []), list): return
+    with _wizl: WIZS['cfg'] = q; wiz_sched_save()
+
+
+def wiz_auto_set(m, ip, end):
+    m = str(m or '').lower()
+    if not re.fullmatch(r'[0-9a-f]{12}', m): return
+    with _wizl:
+        try: end = int(end or 0)
+        except Exception: end = 0
+        if end > 0 and ikea_ip_ok(str(ip)): WIZS['auto'][m] = [str(ip), end]
+        else: WIZS['auto'].pop(m, None)
+        wiz_sched_save()
+
+
+def sun_minutes(day, lat, lon):
+    """Sunrise and sunset as minutes of the local day (same formula as sunRiseSet in the app); None = polar day/night."""
+    r = math.pi / 180
+    J = datetime.datetime(day.year, day.month, day.day, 12, tzinfo=datetime.timezone.utc).timestamp() / 86400 + 2440587.5
+    n = round(J - 2451545 + 0.0008)
+    Js = n - lon / 360; M = (357.5291 + 0.98560028 * Js) % 360
+    C = 1.9148 * math.sin(M * r) + 0.02 * math.sin(2 * M * r) + 0.0003 * math.sin(3 * M * r)
+    lam = (M + C + 180 + 102.9372) % 360
+    Jt = 2451545 + Js + 0.0053 * math.sin(M * r) - 0.0069 * math.sin(2 * lam * r)
+    dec = math.asin(math.sin(lam * r) * math.sin(23.4397 * r))
+    cw = (math.sin(-0.833 * r) - math.sin(lat * r) * math.sin(dec)) / (math.cos(lat * r) * math.cos(dec))
+    if cw < -1 or cw > 1: return None
+    w = math.acos(cw) / r / 360
+    def loc(j):
+        t = datetime.datetime.fromtimestamp((j - 2440587.5) * 86400); return t.hour * 60 + t.minute
+    return loc(Jt - w), loc(Jt + w)
+
+
+def wiz_slot_min(t, sun):
+    s = str(t.get('T') or '00:00'); sg = -1 if s.startswith('-') else 1; s = s.lstrip('+-')
+    try: h, mi = s.split(':'); off = int(h) * 60 + int(mi)
+    except Exception: return -1
+    mode = int(t.get('M') or 0)
+    if mode == 0: return off
+    if not sun: return -1
+    v = (sun[0] if mode == 1 else sun[1]) + sg * off
+    return v if 0 <= v < 1440 else -1
+
+
+def wiz_send_to(m, ip, msg):
+    """send; when the lamp does not answer, look for it again (the router may have given it a new address)"""
+    try: return wiz_send(ip, wiz_sign(msg))
+    except Exception: pass
+    try:
+        for x in json.loads(wiz_find()['body']).get('lamps', []):
+            if re.sub(r'[^0-9a-f]', '', str(x.get('mac', '')).lower()) == m: return wiz_send(x['ip'], wiz_sign(msg))
+    except Exception: pass
+    return None
+
+
+def wiz_cycle(now=None):
+    now = now or datetime.datetime.now()
+    ms = int(time.time() * 1000)
+    with _wizl: auto = dict(WIZS['auto']); cfg = WIZS['cfg'] or {}
+    for m, (ip, end) in auto.items():
+        if ms >= end:
+            wiz_send_to(m, ip, {'method': 'setPilot', 'params': {'state': False}})
+            wiz_auto_set(m, '', 0)
+    day = now.strftime('%Y-%m-%d'); nm = now.hour * 60 + now.minute; dow = (now.weekday() + 1) % 7   # 0 = Sunday
+    loc = cfg.get('loc'); sun = None
+    if isinstance(loc, list) and len(loc) == 2:
+        try: sun = sun_minutes(now.date(), float(loc[0]), float(loc[1]))
+        except Exception: sun = None
+    for k in [x for x in _WIZ_FIRED if not x.endswith('|' + day)]: _WIZ_FIRED.discard(k)
+    for l in cfg.get('lamps') or []:
+        if not isinstance(l, dict) or l.get('on') is False: continue
+        m = str(l.get('m') or ''); ip = str(l.get('ip') or '')
+        for t in l.get('t') or []:
+            if not isinstance(t, dict) or int(t.get('E') or 0) != 1: continue
+            d = str(t.get('D') or '')
+            if len(d) < 7 or d[dow] != '1': continue
+            at = wiz_slot_min(t, sun)
+            if at < 0 or not (at <= nm < at + 3): continue   # its minute, or up to 2 min late
+            key = '%s|%s|%s' % (m, t.get('n'), day)
+            if key in _WIZ_FIRED: continue
+            _WIZ_FIRED.add(key)
+            act = int(t.get('A') if t.get('A') is not None else 1); b = int(t.get('B') or 0)
+            if act == 2:
+                try: on = bool(json.loads(wiz_send(ip, '{"method":"getPilot","params":{}}'))['result']['state'])
+                except Exception: on = False
+                act = 0 if on else 1; b = 0
+            p = {'state': False} if act == 0 else ({'state': True, 'dimming': max(10, min(100, b))} if b > 0 else {'state': True})
+            wiz_send_to(m, ip, {'method': 'setPilot', 'params': p})
+            print('WiZ schedule: %s %s at %s' % (l.get('m'), 'off' if act == 0 else 'on', now.strftime('%H:%M')))
+
+
+def wiz_loop():
+    while True:
+        try: wiz_cycle()
+        except Exception: pass
+        time.sleep(15)
 
 
 # ---------- IKEA hub event stream (PC 1.15; same as Ikea.ws / ikeaStreamSet in the Android app) ----------
@@ -2003,6 +2128,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, json.dumps(ikea_events(since)))
         elif self.path == '/api/wiz': r = wiz_request(str(q.get('ip', '')), str(q.get('json') or ''))
         elif self.path == '/api/wizfind': r = wiz_find()
+        elif self.path == '/api/wizcfg': wiz_cfg_set(q); r = {'ok': True, 'body': ''}
+        elif self.path == '/api/wizauto': wiz_auto_set(q.get('m'), q.get('ip'), q.get('end')); r = {'ok': True, 'body': ''}
         elif self.path == '/api/wizhas': r = {'ok': True, 'body': 'yes' if wiz_has_key() else 'no'}
         elif self.path == '/api/wizkey': r = {'ok': True, 'body': wiz_key_set(str(q.get('text') or ''))}
         elif self.path == '/api/wizkeyurl': r = {'ok': True, 'body': json.dumps({'r': wiz_key_url(str(q.get('url') or ''))})}
@@ -2065,6 +2192,7 @@ def main():
     a = ap.parse_args()
     ikea_load()   # IKEA hub pairing (token + certificate fingerprint)
     wiz_load()    # 1.29: WiZ signing key
+    wiz_sched_load()   # 1.30: WiZ schedules + auto-off
     auth_load()   # device passwords from last time (Shelly login), so the page needs no reload after a restart
     hist_load()   # 1.17: house log settings and the devices to read
     global LOCAL, LAN
@@ -2105,6 +2233,7 @@ def main():
         else: how = 'get it: wget -O scan-control.py ' + PC_URL + 'scan-control.py'
         print('%s (you run %s) · %s' % (badge, VERSION, how))
     threading.Thread(target=hist_loop, daemon=True, name='house-log').start()
+    threading.Thread(target=wiz_loop, daemon=True, name='wiz-sched').start()   # 1.30
     if not ART: print('Tailscale: ' + ts_line(a.port, False))
     if ts_hijack():   # 1.22: say what is wrong and how to fix it
         print(('\033[1;97;101m ⚠ Tailscale \033[0m' if ansi_ok() else '*** Tailscale ***') + ' sends your home network (switches) into the tunnel, so no switch answers.')
