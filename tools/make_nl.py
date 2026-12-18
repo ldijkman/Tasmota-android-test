@@ -537,7 +537,7 @@ T = [
 ('<b>iPhone and iPad: the house server</b>', '<b>iPhone en iPad: de huisserver</b>'),
 ('>📱 iPhone &amp; iPad video</a></li>', '>📱 iPhone- &amp; iPad-video</a></li>'),
 ('<b>Update: iPhone, iPad and the house server, tested</b>', '<b>Update: iPhone, iPad en de huisserver, getest</b>'),
-("' Android downloads'", "' Android-downloads'"),
+("</b> Android downloads'", "</b> Android-downloads'"),
 ('<b>New: Shelly and Tasmota on iPhone and iPad, explained</b>', '<b>Nieuw: Shelly en Tasmota op iPhone en iPad, uitgelegd</b>'),
 ('<b>New: power lines, what to update, and the house server on iPhone and Android</b>', '<b>Nieuw: stroomlijnen, wat je moet bijwerken, en de huisserver op iPhone en Android</b>'),
 ('<b>🤖 Let an AI guide you</b>', '<b>🤖 Laat een AI je helpen</b>'),
@@ -833,6 +833,7 @@ T = [
     ('28.80: 🏠 the house server on the phone never waits for the Wi-Fi or Tailscale info (like PC 1.26). 🧩 On the OpenBeken schedules screen, the IP address opens the plug’s own page.', '28.80: 🏠 de huisserver op de telefoon wacht nooit meer op de wifi- of Tailscale-info (zoals PC 1.26). 🧩 Op het OpenBeken-schemascherm opent het IP-adres de eigen pagina van de stekker.'),
     ('28.81 · PC 1.27: 🧩 OpenBeken is on the start screen now (under Philips Hue and IKEA).', '28.81 · PC 1.27: 🧩 OpenBeken staat nu op het startscherm (onder Philips Hue en IKEA).'),
     ('PC 1.28: 🖼️ the lamp icon is sent as favicon too (no more favicon.ico error in the browser console).', 'PC 1.28: 🖼️ het lampicoon wordt nu ook als favicon gestuurd (geen favicon.ico-fout meer in de browserconsole).'),
+    ('🟢 Download count (top left): the Android number is green.', '🟢 Downloadteller (linksboven): het Android-getal is groen.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

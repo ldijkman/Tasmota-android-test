@@ -512,7 +512,7 @@ T = [
 ('<b>iPhone and iPad: the house server</b>', '<b>iPhone i iPad: serwer domowy</b>'),
 ('>📱 iPhone &amp; iPad video</a></li>', '>📱 Film iPhone &amp; iPad</a></li>'),
 ('<b>Update: iPhone, iPad and the house server, tested</b>', '<b>Aktualizacja: iPhone, iPad i serwer domowy, przetestowane</b>'),
-("' Android downloads'", "' pobrań na Androida'"),
+("</b> Android downloads'", "</b> pobrań na Androida'"),
 ('<b>New: Shelly and Tasmota on iPhone and iPad, explained</b>', '<b>Nowość: Shelly i Tasmota na iPhonie i iPadzie, wyjaśnione</b>'),
 ('<b>New: power lines, what to update, and the house server on iPhone and Android</b>', '<b>Nowość: linie mocy, co zaktualizować i serwer domowy na iPhonie i Androidzie</b>'),
 ('<b>🤖 Let an AI guide you</b>', '<b>🤖 Niech AI cię poprowadzi</b>'),
@@ -808,6 +808,7 @@ T = [
     ('28.80: 🏠 the house server on the phone never waits for the Wi-Fi or Tailscale info (like PC 1.26). 🧩 On the OpenBeken schedules screen, the IP address opens the plug’s own page.', '28.80: 🏠 serwer domowy na telefonie nie czeka już na dane Wi-Fi ani Tailscale (jak PC 1.26). 🧩 Na ekranie harmonogramów OpenBeken adres IP otwiera stronę gniazdka.'),
     ('28.81 · PC 1.27: 🧩 OpenBeken is on the start screen now (under Philips Hue and IKEA).', '28.81 · PC 1.27: 🧩 OpenBeken jest teraz na ekranie startowym (pod Philips Hue i IKEA).'),
     ('PC 1.28: 🖼️ the lamp icon is sent as favicon too (no more favicon.ico error in the browser console).', 'PC 1.28: 🖼️ ikona lampy jest teraz wysyłana też jako favicon (koniec z błędem favicon.ico w konsoli przeglądarki).'),
+    ('🟢 Download count (top left): the Android number is green.', '🟢 Licznik pobrań (u góry po lewej): liczba Android jest zielona.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

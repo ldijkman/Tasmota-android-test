@@ -629,8 +629,8 @@ T = [
  '>📱 Видео про iPhone и iPad</a></li>'),
 ('<b>Update: iPhone, iPad and the house server, tested</b>',
  '<b>Обновление: iPhone, iPad и домашний сервер проверены</b>'),
-("' Android downloads'",
- "' скачиваний Android'"),
+("</b> Android downloads'",
+ "</b> скачиваний Android'"),
 ('<b>New: Shelly and Tasmota on iPhone and iPad, explained</b>',
  '<b>Новое: Shelly и Tasmota на iPhone и iPad, с пояснениями</b>'),
 ('<b>New: power lines, what to update, and the house server on iPhone and Android</b>',
@@ -966,6 +966,7 @@ T = [
     ('28.80: 🏠 the house server on the phone never waits for the Wi-Fi or Tailscale info (like PC 1.26). 🧩 On the OpenBeken schedules screen, the IP address opens the plug’s own page.', '28.80: 🏠 домашний сервер на телефоне больше не ждёт данных Wi-Fi или Tailscale (как PC 1.26). 🧩 На экране расписаний OpenBeken IP-адрес открывает страницу самой розетки.'),
     ('28.81 · PC 1.27: 🧩 OpenBeken is on the start screen now (under Philips Hue and IKEA).', '28.81 · PC 1.27: 🧩 OpenBeken теперь есть на стартовом экране (под Philips Hue и IKEA).'),
     ('PC 1.28: 🖼️ the lamp icon is sent as favicon too (no more favicon.ico error in the browser console).', 'PC 1.28: 🖼️ значок лампы теперь отправляется и как favicon (больше нет ошибки favicon.ico в консоли браузера).'),
+    ('🟢 Download count (top left): the Android number is green.', '🟢 Счётчик загрузок (вверху слева): число Android зелёное.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
