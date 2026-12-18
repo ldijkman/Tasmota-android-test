@@ -3297,6 +3297,11 @@ fetch('https://api.github.com/repos/ldijkman/Tasmota-android-test/releases/tags/
   (rel.assets || []).forEach(a => n += a.download_count || 0);
   const b = document.getElementById('pcN'), p = document.getElementById('pcCount');
   if (b && p && n > 0) { b.textContent = n.toLocaleString(); if (n === 1 && document.documentElement.lang === 'en') p.lastChild.textContent = ' time.'; p.hidden = false; }
+  /* 18 Dec 2026: per file, counted since 18 Dec (pc.yml keeps py=/exe=/win7= in the notes) */
+  const pf = k => { const x = new RegExp(k + '=(\\d+)').exec(rel.body || ''); return x ? +x[1] : 0; }, cur = nm => ((rel.assets || []).find(a => a.name === nm) || {}).download_count || 0;
+  const py = pf('py') + cur('scan-control.py'), ex = pf('exe') + cur('ScanControl.exe'), w7 = pf('win7') + cur('ScanControl-win7-32bit.exe');
+  if (p && !p.hidden && (py + ex + w7) > 0){ let s = p.querySelector('.pcv-split'); if (!s){ s = document.createElement('span'); s.className = 'pcv-split'; s.style.cssText = 'display:block;font-size:.88em;opacity:.85;margin-top:2px'; p.appendChild(s); }
+    s.textContent = '🐧 .py (Linux / Mac) ' + py + ' · 🪟 .exe (Windows 10/11) ' + ex + ' · 🪟 Win 7 ' + w7 + ' (since 18 Dec 2026)'; }
 }).catch(() => {});
 
 // 👀 eyes in the footer: the pupils follow the mouse or finger, and blink now and then
