@@ -971,6 +971,7 @@ T = [
     ('28.83: 💡 WiZ search also uses the usual WiZ search message (some lamps only answer that one); clearer help when no lamp is found.', '28.83: 💡 поиск WiZ также отправляет обычное поисковое сообщение WiZ (некоторые лампы отвечают только на него); понятнее подсказка, если лампа не найдена.'),
     ('28.84: 🧪 WiZ test button (shows the lamp’s own answers); error answers from a WiZ lamp are shown.', '28.84: 🧪 кнопка теста WiZ (показывает ответы самой лампы); ответы с ошибкой от лампы WiZ показываются.'),
     ('28.85: 🔑 WiZ key: new WiZ firmware only takes signed commands. Paste your WiZ home key once in ☰ › WiZ (it stays in the app), or allow all controls in the WiZ app’s security settings.', '28.85: 🔑 ключ WiZ: новая прошивка WiZ принимает только подписанные команды. Вставьте ключ своего дома WiZ один раз в ☰ › WiZ (он остаётся в приложении) или разрешите все элементы управления в настройках безопасности приложения WiZ.'),
+    ('28.86: 🔑 WiZ key made easy: paste the link from the WiZ app (Local Integrations) in ☰ › WiZ, the app fetches the key itself.', '28.86: 🔑 ключ WiZ проще: вставьте ссылку из приложения WiZ (Локальные интеграции) в ☰ › WiZ, приложение само получит ключ.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

@@ -839,6 +839,7 @@ T = [
     ('28.83: 💡 WiZ search also uses the usual WiZ search message (some lamps only answer that one); clearer help when no lamp is found.', '28.83: 💡 WiZ-zoeken gebruikt ook het gewone WiZ-zoekbericht (sommige lampen antwoorden alleen daarop); duidelijkere hulp als er geen lamp gevonden wordt.'),
     ('28.84: 🧪 WiZ test button (shows the lamp’s own answers); error answers from a WiZ lamp are shown.', '28.84: 🧪 WiZ-testknop (toont de eigen antwoorden van de lamp); foutantwoorden van een WiZ-lamp worden getoond.'),
     ('28.85: 🔑 WiZ key: new WiZ firmware only takes signed commands. Paste your WiZ home key once in ☰ › WiZ (it stays in the app), or allow all controls in the WiZ app’s security settings.', '28.85: 🔑 WiZ-sleutel: nieuwe WiZ-firmware neemt alleen ondertekende opdrachten aan. Plak je WiZ-thuissleutel één keer in ☰ › WiZ (hij blijft in de app), of sta alle bedieningselementen toe in de beveiligingsinstellingen van de WiZ-app.'),
+    ('28.86: 🔑 WiZ key made easy: paste the link from the WiZ app (Local Integrations) in ☰ › WiZ, the app fetches the key itself.', '28.86: 🔑 WiZ-sleutel makkelijk: plak de link uit de WiZ-app (Lokale integraties) in ☰ › WiZ, de app haalt de sleutel zelf op.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

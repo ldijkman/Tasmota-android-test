@@ -677,6 +677,7 @@ T = [
     ('28.83: 💡 WiZ search also uses the usual WiZ search message (some lamps only answer that one); clearer help when no lamp is found.', '28.83 : 💡 la recherche WiZ utilise aussi le message de recherche WiZ habituel (certaines lampes ne répondent qu’à celui-là) ; aide plus claire quand aucune lampe n’est trouvée.'),
     ('28.84: 🧪 WiZ test button (shows the lamp’s own answers); error answers from a WiZ lamp are shown.', '28.84 : 🧪 bouton de test WiZ (montre les réponses de la lampe) ; les réponses d’erreur d’une lampe WiZ s’affichent.'),
     ('28.85: 🔑 WiZ key: new WiZ firmware only takes signed commands. Paste your WiZ home key once in ☰ › WiZ (it stays in the app), or allow all controls in the WiZ app’s security settings.', '28.85 : 🔑 clé WiZ : le nouveau firmware WiZ n’accepte que des commandes signées. Collez une fois la clé de votre maison WiZ dans ☰ › WiZ (elle reste dans l’app), ou autorisez toutes les commandes dans les réglages de sécurité de l’app WiZ.'),
+    ('28.86: 🔑 WiZ key made easy: paste the link from the WiZ app (Local Integrations) in ☰ › WiZ, the app fetches the key itself.', '28.86 : 🔑 clé WiZ simplifiée : collez le lien de l’app WiZ (Intégrations locales) dans ☰ › WiZ, l’app récupère la clé elle-même.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
