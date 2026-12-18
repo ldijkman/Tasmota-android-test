@@ -30,7 +30,7 @@ import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowse
 import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.26'
+VERSION = '1.27'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -1650,7 +1650,7 @@ def art_banner(info):
         return o + '\033[0m'
     print()
     for i, l in enumerate(ART_SCAN):
-        print(row(l, i) + ('  \033[38;2;255;190;70m&\033[0m' if i == 2 else '') + ('   \033[90mShelly · Tasmota · Hue · IKEA\033[0m' if i == 4 else ''))
+        print(row(l, i) + ('  \033[38;2;255;190;70m&\033[0m' if i == 2 else '') + ('   \033[90mShelly · Tasmota · Hue · IKEA · OpenBeken\033[0m' if i == 4 else ''))
     for i, l in enumerate(ART_CTRL): print(row(l, i + 6))
     print('\033[90m  GPL-3.0 · Dirk Lubèrth Dijkman, with Claude\033[0m\n')
     lamp = art_lamp()
