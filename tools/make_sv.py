@@ -321,7 +321,6 @@ T = [
     ('<b>iPhone and iPad: the house server</b>', '<b>iPhone och iPad: hemservern</b>'),
     ('>📱 iPhone &amp; iPad video</a></li>', '>📱 Video om iPhone &amp; iPad</a></li>'),
     ('<b>Update: iPhone, iPad and the house server, tested</b>', '<b>Uppdatering: iPhone, iPad och hemservern, testat</b>'),
-    ("</b> Android downloads'", "</b> Android-nedladdningar'"),
     ('<b>New: Shelly and Tasmota on iPhone and iPad, explained</b>', '<b>Nytt: Shelly och Tasmota på iPhone och iPad, förklarat</b>'),
     ('<b>New: power lines, what to update, and the house server on iPhone and Android</b>', '<b>Nytt: effektlinjer, vad som ska uppdateras och hemservern på iPhone och Android</b>'),
     ('<b>🤖 Let an AI guide you</b>', '<b>🤖 Låt en AI guida dig</b>'),
@@ -618,7 +617,7 @@ T = [
     ('28.80: 🏠 the house server on the phone never waits for the Wi-Fi or Tailscale info (like PC 1.26). 🧩 On the OpenBeken schedules screen, the IP address opens the plug’s own page.', '28.80: 🏠 husservern på telefonen väntar aldrig mer på wifi- eller Tailscale-info (som PC 1.26). 🧩 På OpenBeken-schemaskärmen öppnar IP-adressen uttagets egen sida.'),
     ('28.81 · PC 1.27: 🧩 OpenBeken is on the start screen now (under Philips Hue and IKEA).', '28.81 · PC 1.27: 🧩 OpenBeken finns nu på startskärmen (under Philips Hue och IKEA).'),
     ('PC 1.28: 🖼️ the lamp icon is sent as favicon too (no more favicon.ico error in the browser console).', 'PC 1.28: 🖼️ lampikonen skickas nu också som favicon (inget favicon.ico-fel i webbläsarens konsol längre).'),
-    ('🟢 Download count (top left): the Android number is green.', '🟢 Nedladdningsräknaren (uppe till vänster): Android-siffran är grön.'),
+    ('🟢 Download counts (top left): numbers green in their own column, clearer names (Win 10/11 64-bit, Win 7/8.1 32-bit).', '🟢 Nedladdningsräknare (uppe till vänster): siffrorna gröna i en egen kolumn, tydligare namn (Win 10/11 64-bit, Win 7/8.1 32-bit).'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
