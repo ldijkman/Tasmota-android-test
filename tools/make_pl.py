@@ -815,6 +815,7 @@ T = [
     ('28.84: 🧪 WiZ test button (shows the lamp’s own answers); error answers from a WiZ lamp are shown.', '28.84: 🧪 przycisk testu WiZ (pokazuje odpowiedzi lampy); odpowiedzi z błędem z lampy WiZ są wyświetlane.'),
     ('28.85: 🔑 WiZ key: new WiZ firmware only takes signed commands. Paste your WiZ home key once in ☰ › WiZ (it stays in the app), or allow all controls in the WiZ app’s security settings.', '28.85: 🔑 klucz WiZ: nowe oprogramowanie WiZ przyjmuje tylko podpisane polecenia. Wklej raz klucz swojego domu WiZ w ☰ › WiZ (zostaje w aplikacji) albo zezwól na wszystkie sterowania w ustawieniach bezpieczeństwa aplikacji WiZ.'),
     ('28.86: 🔑 WiZ key made easy: paste the link from the WiZ app (Local Integrations) in ☰ › WiZ, the app fetches the key itself.', '28.86: 🔑 klucz WiZ prościej: wklej link z aplikacji WiZ (Integracje lokalne) w ☰ › WiZ, aplikacja sama pobierze klucz.'),
+    ('28.87 · PC 1.29: 💡 WiZ lamps in Tiles, Scenes and Linked cards, an Edit screen (✎) with icon and colour, and the lamp’s fade in / fade out times. WiZ also works in the PC version now.', '28.87 · PC 1.29: 💡 lampy WiZ w Kafelkach, Scenach i Połączonych kartach, ekran Edycji (✎) z ikoną i kolorem oraz czas płynnego włączania i wyłączania lampy. WiZ działa teraz też w wersji na PC.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

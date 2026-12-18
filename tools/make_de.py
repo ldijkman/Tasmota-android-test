@@ -683,6 +683,7 @@ T = [
     ('28.84: 🧪 WiZ test button (shows the lamp’s own answers); error answers from a WiZ lamp are shown.', '28.84: 🧪 WiZ-Testknopf (zeigt die Antworten der Lampe); Fehlerantworten einer WiZ-Lampe werden angezeigt.'),
     ('28.85: 🔑 WiZ key: new WiZ firmware only takes signed commands. Paste your WiZ home key once in ☰ › WiZ (it stays in the app), or allow all controls in the WiZ app’s security settings.', '28.85: 🔑 WiZ-Schlüssel: neue WiZ-Firmware nimmt nur signierte Befehle an. Füge deinen WiZ-Home-Schlüssel einmal in ☰ › WiZ ein (er bleibt in der App), oder erlaube alle Steuerungen in den Sicherheitseinstellungen der WiZ-App.'),
     ('28.86: 🔑 WiZ key made easy: paste the link from the WiZ app (Local Integrations) in ☰ › WiZ, the app fetches the key itself.', '28.86: 🔑 WiZ-Schlüssel ganz einfach: füge den Link aus der WiZ-App (Lokale Integrationen) in ☰ › WiZ ein, die App holt den Schlüssel selbst.'),
+    ('28.87 · PC 1.29: 💡 WiZ lamps in Tiles, Scenes and Linked cards, an Edit screen (✎) with icon and colour, and the lamp’s fade in / fade out times. WiZ also works in the PC version now.', '28.87 · PC 1.29: 💡 WiZ-Lampen in Kacheln, Szenen und Verknüpften Karten, ein Bearbeiten-Bildschirm (✎) mit Symbol und Farbe, und die Ein- und Ausblendzeit der Lampe. WiZ läuft jetzt auch in der PC-Version.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

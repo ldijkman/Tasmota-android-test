@@ -678,6 +678,7 @@ T = [
     ('28.84: 🧪 WiZ test button (shows the lamp’s own answers); error answers from a WiZ lamp are shown.', '28.84 : 🧪 bouton de test WiZ (montre les réponses de la lampe) ; les réponses d’erreur d’une lampe WiZ s’affichent.'),
     ('28.85: 🔑 WiZ key: new WiZ firmware only takes signed commands. Paste your WiZ home key once in ☰ › WiZ (it stays in the app), or allow all controls in the WiZ app’s security settings.', '28.85 : 🔑 clé WiZ : le nouveau firmware WiZ n’accepte que des commandes signées. Collez une fois la clé de votre maison WiZ dans ☰ › WiZ (elle reste dans l’app), ou autorisez toutes les commandes dans les réglages de sécurité de l’app WiZ.'),
     ('28.86: 🔑 WiZ key made easy: paste the link from the WiZ app (Local Integrations) in ☰ › WiZ, the app fetches the key itself.', '28.86 : 🔑 clé WiZ simplifiée : collez le lien de l’app WiZ (Intégrations locales) dans ☰ › WiZ, l’app récupère la clé elle-même.'),
+    ('28.87 · PC 1.29: 💡 WiZ lamps in Tiles, Scenes and Linked cards, an Edit screen (✎) with icon and colour, and the lamp’s fade in / fade out times. WiZ also works in the PC version now.', '28.87 · PC 1.29 : 💡 lampes WiZ dans Tuiles, Scènes et Cartes liées, un écran Modifier (✎) avec icône et couleur, et les durées de fondu à l’allumage et à l’extinction. WiZ marche aussi dans la version PC.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
