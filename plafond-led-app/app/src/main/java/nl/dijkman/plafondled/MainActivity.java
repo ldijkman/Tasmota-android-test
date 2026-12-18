@@ -1292,6 +1292,25 @@ public class MainActivity extends Activity {
             }).start();
         }
 
+        // ---- 28.82 WiZ lamps (Wiz.java): UDP port 38899 on the home network, no hub, no password ----
+        /** Tasmota.wiz(ip, json, id): one message to one lamp ({"method":"getPilot"|"setPilot"|…}); ok = the lamp's answer */
+        @JavascriptInterface
+        public void wiz(final String ip, final String json, final String id) {
+            new Thread(() -> {
+                try { callback(id, true, Wiz.request(ip, json)); }
+                catch (Exception e) { callback(id, false, e.getMessage() == null ? e.toString() : e.getMessage()); }
+            }).start();
+        }
+
+        /** Tasmota.wizFind(id): {lamps:[{ip, mac, mod, fw, pilot}]} = the WiZ lamps that answer a broadcast (about 2.5 s) */
+        @JavascriptInterface
+        public void wizFind(final String id) {
+            new Thread(() -> {
+                try { callback(id, true, "{\"lamps\":" + Wiz.find(2500) + "}"); }
+                catch (Exception e) { callback(id, false, e.toString()); }
+            }).start();
+        }
+
         @JavascriptInterface
         public void routerCheck(final String id) {
             new Thread(() -> {

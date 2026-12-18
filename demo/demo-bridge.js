@@ -505,6 +505,27 @@
       if (b.ct != null) hueL[m[1]].state.colormode = 'ct'; else if (b.hue != null || b.xy) hueL[m[1]].state.colormode = 'hs'; return Object.keys(b).map(k => ({success: {[`/lights/${m[1]}/state/${k}`]: b[k]}})); }
     return [{error: {type: 1, description: 'unauthorized user'}}];
   }
+  // 28.82 WiZ lamps: UDP port 38899 in the real app (Wiz.java); here two simulated lamps (.90 colour, .91 white), already added
+  const WIZ = {
+    [SUBNET + '90']: {mac: 'a8bb5012ab90', mod: 'ESP03_SHRGB1W_01', fw: '1.31.1', P: {state: true, sceneId: 0, r: 255, g: 120, b: 30, c: 0, w: 0, dimming: 70, rssi: -58}},
+    [SUBNET + '91']: {mac: 'a8bb5012ab91', mod: 'ESP06_SHTW1C_31', fw: '1.30.0', P: {state: false, sceneId: 0, temp: 2700, dimming: 100, rssi: -64}}};
+  try { if (!localStorage.getItem('tas_demo_wiz')) { localStorage.setItem('tas_wiz', JSON.stringify([
+    {m: 'a8bb5012ab90', ip: SUBNET + '90', mod: WIZ[SUBNET + '90'].mod, fw: '1.31.1', n: 'Desk lamp'},
+    {m: 'a8bb5012ab91', ip: SUBNET + '91', mod: WIZ[SUBNET + '91'].mod, fw: '1.30.0', n: 'Hall lamp'}])); localStorage.setItem('tas_demo_wiz', '1'); } } catch (e) {}
+  function wizApi(ip, json) {
+    const L = WIZ[ip]; if (!L) return null; let q = {}; try { q = JSON.parse(json); } catch (e) { return null; }
+    const P = L.P, pr = q.params || {};
+    if (q.method === 'getPilot') return {method: 'getPilot', env: 'pro', result: Object.assign({mac: L.mac}, P)};
+    if (q.method === 'getSystemConfig') return {method: 'getSystemConfig', env: 'pro', result: {mac: L.mac, homeId: 1, roomId: 1, moduleName: L.mod, fwVersion: L.fw}};
+    if (q.method === 'setPilot' || q.method === 'setState') {
+      if (pr.temp != null) { delete P.r; delete P.g; delete P.b; delete P.c; delete P.w; P.temp = Math.max(2200, Math.min(6500, +pr.temp)); P.sceneId = 0; }
+      if (pr.r != null) { delete P.temp; P.r = +pr.r; P.g = +pr.g; P.b = +pr.b; P.c = 0; P.w = 0; P.sceneId = 0; }
+      if (pr.dimming != null) P.dimming = Math.max(10, Math.min(100, +pr.dimming));
+      if (pr.state != null) P.state = !!pr.state;
+      return {method: q.method, env: 'pro', result: {success: true}};
+    }
+    return {method: q.method, env: 'pro', error: {code: -32601, message: 'Method not found'}};
+  }
   // IKEA DIRIGERA hub (28.21): https :8443 in the real app (Ikea.java); here a simulated hub at .60, starts paired
   const IKEAIP = SUBNET + '60';
   try { if (!localStorage.getItem('tas_demo_ikea')) { localStorage.setItem('tas_ikea', JSON.stringify({ip: IKEAIP})); localStorage.setItem('tas_demo_ikea', '1'); } } catch (e) {}
@@ -630,6 +651,8 @@
     ikeaPaired(ip) { return ip === IKEAIP && ikeaTok; },
     ikeaForget() { ikeaTok = false; },
     ikeaFind(prefix, id) { reply(id, true, JSON.stringify({hubs: [{ip: IKEAIP, cn: 'CN=gw2-demo-dirigera'}]}), 2500); },
+    wiz(ip, json, id) { const r = wizApi(ip, json); if (!r) return reply(id, false, 'no answer from ' + ip + ' (is "Allow local communication" on in the WiZ app?)', 2100); reply(id, true, JSON.stringify(r), 60); },
+    wizFind(id) { reply(id, true, JSON.stringify({lamps: Object.keys(WIZ).map(ip => ({ip, mac: WIZ[ip].mac, mod: WIZ[ip].mod, fw: WIZ[ip].fw, pilot: Object.assign({mac: WIZ[ip].mac}, WIZ[ip].P)}))}), 2500); },
     // 28.65: ☰ › House log: a made-up house server with 60 days of values (temperatures, watts, on/off, thermostat)
     histCfg() {},
     hist(path, id) { try { reply(id, true, demoHist(String(path))); } catch (e) { reply(id, false, String(e)); } },

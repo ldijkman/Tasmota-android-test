@@ -1333,6 +1333,9 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   <button role="menuitem" onclick="openSheet('ikea')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     IKEA DIRIGERA <span style="opacity:.6;font-weight:400;font-size:.8em">test</span></button>
+  <button role="menuitem" onclick="openSheet('wiz')">
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
+    WiZ <span style="opacity:.6;font-weight:400;font-size:.8em">Philips Smart LED · test</span></button>
   <button role="menuitem" id="mHl" onclick="openHl()">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 15l4-5 3 3 5-7"/></svg>
     House log <span style="opacity:.6;font-weight:400;font-size:.8em">temperature &amp; power</span></button>
@@ -1904,19 +1907,20 @@ function renderDevs(){
   const cur = ipEl.value.trim(), gids = new Set(groups.map(g => g.id));
   hueTick();   // Philips Hue: lamps and their next switching times stay fresh
   ikeaTick();   // IKEA hub: lamps and plugs
+  wizTick();   // 28.82 WiZ lamps
   { const nb = document.getElementById('scanNoteBox'); if (nb) nb.innerHTML = scanNote ? `<div class="hint" style="margin-top:10px">${scanNote}</div>` : ''; }   /* 28.10: note under Scan network, above the group buttons */
-  if (!devs.length && !hueCount() && !ikeaCount()){ gfRender([], []); list.innerHTML = ''; return; }
-  const grip = devs.length + hueCount() + ikeaCount() > 1 || groups.length > 0;
+  if (!devs.length && !hueCount() && !ikeaCount() && !wizCount()){ gfRender([], []); list.innerHTML = ''; return; }
+  const grip = devs.length + hueCount() + ikeaCount() + wizCount() > 1 || groups.length > 0;
   let html = '';
   const det = showDetails();
   detFabSet(det);
   // 'Show details & edit buttons' is now a floating button at the bottom centre, only while the pencil is on (detFabSet)
-  gfRender(groups, devs.concat(hueAsDevs(), ikeaAsDevs())); const gfSel = groups.length ? gfShown(groups) : null;
+  gfRender(groups, devs.concat(hueAsDevs(), ikeaAsDevs(), wizAsDevs())); const gfSel = groups.length ? gfShown(groups) : null;
   const opt = showOpts();
   SHOW_ITEMS.forEach(([k]) => list.classList.toggle('h-' + k, !det && !opt[k]));   // aan = alles, uit = alleen aangevinkt
   groups.forEach(g => {
-    const mine = devs.filter(d => d.group === g.id), hues = hueIn(g.id), iks = ikeaIn(g.id), nAll = mine.length + hues.length + iks.length;
-    const nOn = mine.filter(isOn).length + hues.filter(hueIsOn).length + iks.filter(ikeaIsOn).length, was = litBefore[g.id];
+    const mine = devs.filter(d => d.group === g.id), hues = hueIn(g.id), iks = ikeaIn(g.id), wzs = wizIn(g.id), nAll = mine.length + hues.length + iks.length + wzs.length;
+    const nOn = mine.filter(isOn).length + hues.filter(hueIsOn).length + iks.filter(ikeaIsOn).length + wzs.filter(wizIsOn).length, was = litBefore[g.id];
     // zachte overgang alleen als de stand echt verandert (de lijst wordt vaak opnieuw getekend)
     const litCls = nOn ? (was === false ? ' lit fade-in' : ' lit') : (was === true ? ' fade-out' : '');
     litBefore[g.id] = !!nOn;
@@ -1932,14 +1936,14 @@ function renderDevs(){
         <button class="gbtn" aria-label="Rename group" onclick="renameGroup('${g.id}')">${PEN_SVG}</button>
         <button class="gbtn" aria-label="Delete group" onclick="deleteGroup('${g.id}')">${BIN_SVG}</button>
       </div>
-      <div class="zone${nAll ? '' : ' empty'}" data-group="${g.id}">${hueMerge(mine.map(d => devCard(d, cur, grip)), hues, iks)}
+      <div class="zone${nAll ? '' : ' empty'}" data-group="${g.id}">${hueMerge(mine.map(d => devCard(d, cur, grip)), hues, iks, wzs)}
         <div class="zone-empty">Drag switches here</div></div>
     </div>`;
   });
-  const loose = devs.filter(d => !d.group || !gids.has(d.group)), hueLoose = hueIn(''), ikeaLoose = ikeaIn('');
+  const loose = devs.filter(d => !d.group || !gids.has(d.group)), hueLoose = hueIn(''), ikeaLoose = ikeaIn(''), wizLoose = wizIn('');
   const lh = gfSel && !gfSel.has('') ? ' gf-hide' : '';
   if (groups.length) html += `<div class="loose-lbl${lh}">Not in a group</div>`;
-  html += `<div class="zone loose${lh}${loose.length || hueLoose.length || ikeaLoose.length ? '' : ' empty'}" data-group="">${hueMerge(loose.map(d => devCard(d, cur, grip)), hueLoose, ikeaLoose)}
+  html += `<div class="zone loose${lh}${loose.length || hueLoose.length || ikeaLoose.length || wizLoose.length ? '' : ' empty'}" data-group="">${hueMerge(loose.map(d => devCard(d, cur, grip)), hueLoose, ikeaLoose, wizLoose)}
     ${groups.length ? '<div class="zone-empty">Drag here to take out of a group</div>' : ''}</div>`;
   html += `<button class="b-tog addgrp" onclick="newGroup()">+ New group</button>`;
   list.innerHTML = html;
@@ -1962,8 +1966,9 @@ function askName(title, value, onOk){
 var grpBusy = {};
 async function groupPower(id){
   if (grpBusy[id]) return;
-  const mine = loadDevs().filter(d => d.group === id), hues = hueIn(id), iks = ikeaIn(id); if (!mine.length && !hues.length && !iks.length) return;
-  const target = mine.some(isOn) || hues.some(hueIsOn) || iks.some(ikeaIsOn) ? 'OFF' : 'ON';
+  const mine = loadDevs().filter(d => d.group === id), hues = hueIn(id), iks = ikeaIn(id), wzs = wizIn(id); if (!mine.length && !hues.length && !iks.length && !wzs.length) return;
+  const target = mine.some(isOn) || hues.some(hueIsOn) || iks.some(ikeaIsOn) || wzs.some(wizIsOn) ? 'OFF' : 'ON';
+  wzs.filter(wizUp).forEach(m => wizSet(m, {state: target === 'ON'}, true));   // 28.82 WiZ lamps in this group
   hues.forEach(h => hueSet(h, {on: target === 'ON'}));   // Philips Hue lamps in this group
   iks.filter(k => !ikeaIsSensor((ikeaDevs || {})[k])).forEach(k => ikeaSet(k, {isOn: target === 'ON'}, true));   // IKEA lamps and plugs (not sensors)
   grpBusy[id] = true; mine.forEach(d => { (devLive[d.ip] = devLive[d.ip] || {}).busy = true; }); renderDevs();
@@ -2627,6 +2632,7 @@ function grpClick(id){ if (dpowHeld){ dpowHeld = false; return; } toggleGroup(id
       if (b.classList.contains('grp-toggle')) renameGroup(b.dataset.gid);
       else if (b.closest('.hue-dev')) hueEdit(b.closest('.hue-dev').dataset.hue);
       else if (b.closest('.ikea-dev')) ikeaEdit(b.closest('.ikea-dev').dataset.ikea);
+      else if (b.closest('.wiz-dev')) wizLightOpen(b.closest('.wiz-dev').dataset.wiz);
       else editDev(b.dataset.ip || b.closest('.dev').dataset.ip); }, 2000);
   });
   list.addEventListener('pointermove', e => { if (btn && (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10)) stop(); });
@@ -3455,7 +3461,7 @@ const MTIPS = [
   ['#tsCard', 'Tailscale: reach your switches from outside the house'],
   ['.up-all', 'All of today: a bar per switch, with a time slider'],
   ['.gfc', 'Show only this group\nHold: pick more groups'],
-  ['.dev .grip, .hue-dev .grip, .ikea-dev .grip', 'Drag to move this card'],
+  ['.dev .grip, .hue-dev .grip, .ikea-dev .grip, .wiz-dev .grip', 'Drag to move this card'],
   ['.ggrip', 'Drag to move this group'],
   ['.grp-toggle', 'Tap: fold or unfold this group\nHold 2 s: edit name and colour'],
   ['.grp-head .tgl', 'Switch the whole group on or off'],
@@ -4570,6 +4576,7 @@ function startDrag(e, grip){
     saveDevs(out.concat(Object.values(byIp)));
     hueDropSave(list);   // Philips Hue cards: their group and place
     ikeaDropSave(list);   // IKEA cards too
+    wizDropSave(list);   // 28.82 WiZ cards too
     dragging = false; renderPending = false;
     renderDevs();
   };
@@ -7408,9 +7415,10 @@ function hueIn(gid){   // the Hue lamps in this group ('' = not in a group), in 
 }
 const hueAsDevs = () => hueCount() ? Object.keys(hueLights).map(id => ({ip: 'hue:' + id, group: hueGroupOf(id)})) : [];   // for the group chip counts
 const hueIsOn = id => { const st = ((hueLights || {})[id] || {}).state || {}; return !!st.on && st.reachable !== false; };
-function hueMerge(cards, hues, iks){   // Hue (and IKEA) cards at their saved place among the switch cards of a group
+function hueMerge(cards, hues, iks, wzs){   // Hue (and IKEA) cards at their saved place among the switch cards of a group
   const out = cards.slice();
   hues.map((id, k) => [() => hueCard(id, true), +hueMetaOf(id).pos, k]).concat((iks || []).map((id, k) => [() => ikeaCard(id, true), +ikeaMetaOf(id).pos, 1000 + k]))
+    .concat((wzs || []).map((m, k) => [() => wizCard(m, true), +((wizOf(m) || {}).pos), 2000 + k]))
     .sort((x, y) => ((isNaN(x[1]) ? 1e9 : x[1]) - (isNaN(y[1]) ? 1e9 : y[1])) || x[2] - y[2])
     .forEach(([card, p]) => out.splice(isNaN(p) ? out.length : Math.min(p, out.length), 0, card()));
   return out.join('');
@@ -7871,7 +7879,7 @@ async function hueAutoStart(id){
 // a finger (or mouse button) down on a Hue card: redraw after letting go, so a tap is never lost
 let huePtr = 0, hueUpd = false;
 const huePtrOn = () => huePtr && Date.now() - huePtr < 5000;
-document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.hue-dev, .ikea-dev')) huePtr = Date.now(); }, true);
+document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.hue-dev, .ikea-dev, .wiz-dev')) huePtr = Date.now(); }, true);
 ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { if (!huePtr) return; huePtr = 0;
   setTimeout(() => { if (dragging) return; if (renderPending){ renderPending = false; hueUpd = false; renderDevs(); } else if (hueUpd){ hueUpd = false; hueCardsUpdate(); } }, 80); }, true));
 let hueRT = null;
@@ -8719,6 +8727,189 @@ function ikeaRename(id){
 }
 let ikeaRT = null;
 function ikeaCardsUpdate(){ if (dragging || huePtrOn()){ hueUpd = true; return; } clearTimeout(ikeaRT); ikeaRT = setTimeout(renderDevs, 30); }
+/* ---------- 28.82 WiZ lamps and plugs (test): also sold as "Philips Smart LED, connected by WiZ". No hub: each lamp is on the Wi-Fi.
+   Java Wiz.java talks UDP port 38899 (Tasmota.wiz / Tasmota.wizFind). Needs "Allow local communication" in the WiZ app (on by default).
+   tas_wiz = [{m: mac, ip, mod: moduleName, fw, n: name, g: group, pos, ic: icon}]; key in shared code 'wiz:<mac>'.
+   Not yet: schedules, auto-off, links, Tiles/Scenes, house server / PC version. ---------- */
+const wizOk = () => !!(window.Tasmota && window.Tasmota.wiz);
+let wizSt = {}, wizAt = 0, wizFindAt = 0, wizBusy = false, wizMsg = '', wizSig = '', wizLtId = null;
+function wizList(){ try { const a = JSON.parse(localStorage.getItem('tas_wiz') || '[]'); return Array.isArray(a) ? a.filter(x => x && x.m && x.ip) : []; } catch(e){ return []; } }
+function wizSave(a){ try { localStorage.setItem('tas_wiz', JSON.stringify(a)); } catch(e){} }
+const wizOf = m => wizList().find(x => x.m === m);
+function wizUpd(m, o){ const a = wizList(), x = a.find(y => y.m === m); if (!x) return; Object.assign(x, o); wizSave(a); }
+const wizCount = () => wizOk() ? wizList().length : 0;
+const wizCall = (ip, o) => appCall('wiz', [ip, JSON.stringify(o)], 5000);
+const wizKind = mod => /SOCKET|PLUG/i.test(mod || '') ? 'plug' : /RGB/i.test(mod || '') ? 'rgb' : /TW/i.test(mod || '') ? 'tw' : /DW/i.test(mod || '') ? 'dw' : 'rgb';   // unknown model: show everything
+const wizName = x => (x && x.n) || (x && wizKind(x.mod) === 'plug' ? 'WiZ plug' : 'WiZ lamp');
+const wizCtR = x => wizKind(x.mod) === 'tw' ? [154, 370] : [154, 455];   // white range in mired: 6500 K (cool) … 2700 / 2200 K (warm)
+const wizP = m => (wizSt[m] || {}).P || {};
+const wizUp = m => !!(wizSt[m] && wizSt[m].ok);
+const wizIsOn = m => wizUp(m) && !!wizP(m).state;
+const wizRgbHue = (r, g, b) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return [0, 0];
+  let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = Math.round(h * 60); if (h < 0) h += 360; return [h, Math.round(d / mx * 100)]; };
+const wizHsv = (h, s) => { const x = hsvHex(h, s, 100); return [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)); };
+const wizCss = P => P.r != null && (P.r || P.g || P.b) && !P.temp ? `rgb(${P.r},${P.g},${P.b})` : P.temp ? hueCtCss(1e6 / P.temp) : '';
+function wizMerge(found){   // lamps from a search: new ones are added, known ones get their new address
+  const a = wizList(); let added = 0;
+  (found || []).forEach(f => { if (!f || !f.mac || !f.ip) return; const m = String(f.mac).toLowerCase().replace(/[^0-9a-f]/g, '');
+    const x = a.find(y => y.m === m);
+    if (x){ x.ip = f.ip; if (f.mod) x.mod = f.mod; if (f.fw) x.fw = f.fw; }
+    else { a.push({m, ip: f.ip, mod: f.mod || '', fw: f.fw || ''}); added++; }
+    if (f.pilot) wizSt[m] = {ok: true, P: f.pilot, at: Date.now()}; });
+  wizSave(a); return added;
+}
+async function wizFind(quiet){
+  if (!wizOk() || wizBusy) return; wizBusy = true; wizFindAt = Date.now(); if (!quiet){ wizMsg = ''; wizRender(); }
+  try { const r = await appCall('wizFind', [], 12000), L = (r && r.lamps) || [], n = wizMerge(L);
+    if (!quiet) wizMsg = L.length ? `✅ Found ${L.length} WiZ ${L.length === 1 ? 'lamp' : 'lamps'}${n ? ` (${n} new)` : ''}` : 'No WiZ lamp answered. Is it on, on this Wi-Fi, and is "Allow local communication" on in the WiZ app?';
+  } catch(e){ if (!quiet) wizMsg = 'Search failed: ' + esc(String(e && e.message || e)); }
+  wizBusy = false; wizRender(); wizCardsUpdate();
+}
+async function wizAddIp(){
+  const ip = ((document.getElementById('wizIp') || {}).value || '').trim(); if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)){ showToast('Type an address like 192.168.1.40', 3000); return; }
+  wizMsg = 'Asking ' + esc(ip) + '…'; wizRender();
+  try { const P = ((await wizCall(ip, {method: 'getPilot', params: {}})) || {}).result || {}; let C = {};
+    try { C = ((await wizCall(ip, {method: 'getSystemConfig', params: {}})) || {}).result || {}; } catch(_){}
+    const mac = P.mac || C.mac; if (!mac) throw new Error('no WiZ answer');
+    wizMerge([{ip, mac, mod: C.moduleName, fw: C.fwVersion, pilot: P}]); wizMsg = '✅ Added ' + esc(ip);
+  } catch(e){ wizMsg = 'No WiZ answer from ' + esc(ip) + ': ' + esc(String(e && e.message || e)); }
+  wizRender(); wizCardsUpdate();
+}
+function wizRemove(m){ const x = wizOf(m); if (!x) return;
+  askConfirm(`Remove <b>${esc(wizName(x))}</b> from this app?<br><span class="hint">The lamp itself stays as it is.</span>`, () => {
+    wizSave(wizList().filter(y => y.m !== m)); delete wizSt[m]; if (wizLtId === m) closeSheet(); wizRender(); wizCardsUpdate(); }, 'Remove', true, 'Cancel'); }
+async function wizLoad(){
+  const L = wizList(); if (!L.length) return;
+  await Promise.all(L.map(x => wizCall(x.ip, {method: 'getPilot', params: {}})
+    .then(r => { if (!wizPend[x.m] && !wizQ[x.m]) wizSt[x.m] = {ok: true, P: Object.assign({}, (r || {}).result || {}), at: Date.now()}; })
+    .catch(() => { const s = wizSt[x.m] || {}; s.miss = (s.miss || 0) + 1; if (s.miss >= 2) s.ok = false; wizSt[x.m] = s; })));
+  if (L.some(x => !wizUp(x.m)) && Date.now() - wizFindAt > 120000) wizFind(true);   // a lamp that got a new address from the router
+  const sig = JSON.stringify(wizSt, (k, v) => k === 'at' || k === 'rssi' ? undefined : v); if (sig !== wizSig){ wizSig = sig; wizCardsUpdate(); if (document.getElementById('wizBox')) wizRender(); }
+}
+function wizTick(){ if (!wizCount()) return; if (Date.now() - wizAt > 15000){ wizAt = Date.now(); setTimeout(wizLoad, 0); } }
+// sending: at most every 200 ms per lamp; one setPilot with what changed
+const wizPend = {}, wizT = {}, wizSent = {}, wizQ = {};
+async function wizSend(m){
+  const a = wizPend[m]; delete wizPend[m]; clearTimeout(wizT[m]); wizT[m] = null; if (!a) return;
+  if (wizQ[m]){ wizPend[m] = Object.assign(a, wizPend[m]); return; }
+  const x = wizOf(m); if (!x) return; wizSent[m] = Date.now(); wizQ[m] = true;
+  const p = a.state === false ? {state: false} : Object.assign({state: true}, a);
+  try { await wizCall(x.ip, {method: 'setPilot', params: p}); }
+  catch(e){ showToast('WiZ: ' + esc(String(e && e.message || e)), 4000); }
+  wizQ[m] = false; if (wizPend[m]) wizSend(m);
+}
+function wizSet(m, a, now){
+  const s = wizSt[m] = wizSt[m] || {ok: true, P: {}}, P = s.P = s.P || {};
+  if (a.state == null && !P.state && (a.dimming != null || a.temp != null || a.r != null)) a = Object.assign({state: true}, a);   // sliding a dark lamp switches it on
+  if (a.temp != null){ delete P.r; delete P.g; delete P.b; delete P.sceneId; }
+  if (a.r != null){ delete P.temp; delete P.sceneId; }
+  Object.assign(P, a);
+  const Q = wizPend[m] || {};
+  if (a.temp != null){ delete Q.r; delete Q.g; delete Q.b; }
+  if (a.r != null) delete Q.temp;
+  wizPend[m] = Object.assign(Q, a);
+  const wait = now ? 0 : Math.max(0, 200 - (Date.now() - (wizSent[m] || 0)));
+  if (!wait) wizSend(m); else if (!wizT[m]) wizT[m] = setTimeout(() => wizSend(m), wait);
+  if (now) wizCardsUpdate();
+  if (m === wizLtId && document.getElementById('ltBig')) wizLtBig();
+}
+function wizToggle(m){ if (dpowHeld){ dpowHeld = false; return; } if (!wizUp(m)) return; wizSet(m, {state: !wizP(m).state}, true); }
+function wizBri(m, el){
+  const b = el.parentNode.querySelector('button'); if (b){ const t = [...b.childNodes].find(n => n.nodeType === 3); if (t) t.textContent = el.value + '%'; }
+  wizSet(m, {dimming: Math.max(10, Math.min(100, +el.value))});
+}
+// cards: like IKEA (group + place kept in tas_wiz)
+function wizIn(gid){ if (!wizCount()) return []; const gids = new Set(loadGroups().map(g => g.id));
+  return wizList().filter(x => gid ? x.g === gid : !x.g || !gids.has(x.g)).map(x => x.m); }
+const wizAsDevs = () => wizCount() ? wizList().map(x => ({ip: 'wiz:' + x.m, group: x.g || ''})) : [];
+function wizDropSave(list){
+  if (!list.querySelector('.wiz-dev')) return;
+  const a = wizList(), by = {}, out = []; a.forEach(x => by[x.m] = x);
+  list.querySelectorAll('.zone').forEach(z => { const g = z.dataset.group || '';
+    [...z.querySelectorAll('.dev')].forEach((c, i) => { const x = by[c.dataset.wiz]; if (!x) return; x.pos = i; if (g) x.g = g; else delete x.g; out.push(x); delete by[x.m]; }); });
+  wizSave(out.concat(Object.values(by)));
+}
+const wizIconOf = x => x.ic && ICONS[x.ic] ? x.ic : wizKind(x.mod) === 'plug' ? 'plug' : 'bulb';
+function wizCard(m, grip){
+  const x = wizOf(m); if (!x) return '';
+  const P = wizP(m), off = !wizUp(m), on = !off && !!P.state, sid = esc(m), name = wizName(x), k = wizKind(x.mod);
+  const dim = k !== 'plug' && !off, pct = Math.max(10, Math.min(100, +P.dimming || 100)), oc = k === 'plug' ? '' : wizCss(P);
+  return `<div class="dev wiz-dev${off ? ' gone' : ''}${dim ? ' dimmable' : ''}" data-wiz="${sid}">
+    ${grip ? `<div class="grip" aria-label="Drag to move" onpointerdown="startDrag(event,this)" onclick="event.stopPropagation()">${GRIP_SVG}</div>` : ''}
+    <button class="ed" aria-label="Edit" onclick="event.stopPropagation();wizLightOpen('${sid}')">${PEN_SVG}</button>
+    <div class="dfn"><b>${esc(name)}</b><span class="kb">WiZ</span></div>
+    <div class="hint"><span class="dn">${esc(x.ip)}${off ? ' · ' : ''}</span>${off ? (wizSt[m] ? '<span class="nt">not reachable</span>' : '<span class="nt">…</span>') : ''}</div>
+    ${off ? '' : `<button class="dpow${on ? ' on' : ''}${oc ? ' oc' : ''}" role="switch" aria-checked="${on}"${oc ? ` style="--oc:${oc}"` : ''}
+      aria-label="Toggle ${esc(name)}" onclick="event.stopPropagation();wizToggle('${sid}')">${iconSvg(wizIconOf(x), 30)}</button>`}
+    ${dim ? `<div class="brow${on ? '' : ' off'}" onclick="event.stopPropagation()" onpointerdown="event.stopPropagation()">${SUN_SVG}
+      <input type="range" min="10" max="100" value="${pct}" aria-label="Brightness"${on ? '' : ' disabled'} oninput="wizBri('${sid}', this)">
+      <button type="button" onclick="wizLightOpen('${sid}')" aria-label="Brightness ${pct}%, open light settings">${oc ? `<i style="background:${oc}"></i>` : ''}${pct}%${TUNE_SVG}</button></div>` : ''}
+  </div>`;
+}
+let wizRT = null;
+function wizCardsUpdate(){ if (dragging || huePtrOn()){ hueUpd = true; return; } clearTimeout(wizRT); wizRT = setTimeout(renderDevs, 30); }
+// light screen
+function wizLightOpen(m){ if (!wizOf(m)) return; wizLtId = m; openSheet('wizlight'); }
+function wizLtHtml(m){
+  const x = wizOf(m), P = wizP(m), sid = esc(m), k = wizKind(x.mod), [a, b] = wizCtR(x);
+  const ct = P.temp ? Math.min(b, Math.max(a, Math.round(1e6 / P.temp))) : Math.round((a + b) / 2), hs = P.r != null && !P.temp ? wizRgbHue(+P.r, +P.g, +P.b) : [0, 0];
+  return `<div class="lt">
+    <div class="big" id="ltBig"></div>
+    ${k !== 'plug' ? `<h4>Brightness</h4><input type="range" class="r-b" id="ltDim" min="10" max="100" value="${Math.max(10, +P.dimming || 100)}" aria-label="Brightness"
+      oninput="document.getElementById('ltPct').textContent=this.value+'%';wizSet('${sid}',{dimming:+this.value})" onchange="wizCardsUpdate()">
+    <div class="lbl2"><span>10%</span><span>100%</span></div>` : ''}
+    ${k === 'rgb' || k === 'tw' ? `<h4>White</h4><input type="range" class="r-ct" id="ltCt" min="${a}" max="${b}" value="${ct}" aria-label="White, cool to warm"
+      oninput="wizSet('${sid}',{temp:Math.round(1e6/this.value/100)*100})" onchange="wizCardsUpdate()"><div class="lbl2"><span>Cool</span><span>Warm</span></div>` : ''}
+    ${k === 'rgb' ? `<h4 class="lt-ch">Colour <span class="lt-cur" id="ltCur"><i></i><span></span></span></h4><input type="range" class="r-h" id="ltHue" min="0" max="359" value="${hs[0]}" aria-label="Colour"
+      oninput="lightCur(this.value,100);wizCol('${sid}',+this.value,100)" onchange="wizCardsUpdate()">
+      <div class="csw">${LT_COLORS.map(([h, sat]) => `<button type="button" style="background:${hsvHex(h, sat, 100)}" aria-label="Colour"
+        onclick="lightCur(${h},${sat});wizCol('${sid}',${h},${sat},true)"></button>`).join('')}</div>` : ''}
+    ${k === 'rgb' || k === 'tw' ? `<h4>Presets</h4><div class="pre">${LT_PRESETS.map(([n, dim, mm, c]) => `<button type="button" onclick="wizPreset('${sid}',${dim},${mm})"><i style="background:${c}"></i>${n}</button>`).join('')}</div>` : ''}
+    <h4>Name</h4><div class="hs-pin"><input id="wizName" maxlength="40" style="letter-spacing:normal;text-align:left" value="${esc(wizName(x))}" aria-label="Name">
+      <button type="button" class="b-tog" onclick="wizRename('${sid}')">Save name</button></div>
+    <p class="hint">Kept on this phone (WiZ names live in the WiZ cloud).</p>
+    <p class="hint">${esc(x.mod || 'WiZ')}${x.fw ? ' · firmware ' + esc(x.fw) : ''} · ${esc(x.ip)} · MAC ${esc(m)}${P.rssi ? ' · Wi-Fi ' + esc(String(P.rssi)) + ' dBm' : ''}</p>
+    <button type="button" class="b-off" style="margin-top:8px" onclick="wizRemove('${sid}')">Remove from this app</button>
+  </div>`;
+}
+function wizCol(m, h, s, now){ const [r, g, b] = wizHsv(h, s); wizSet(m, {r, g, b}, now); }
+function wizLtBig(){
+  const big = document.getElementById('ltBig'), m = wizLtId, x = wizOf(m); if (!big || !x) return;
+  const P = wizP(m), on = wizIsOn(m), oc = wizKind(x.mod) === 'plug' ? '' : wizCss(P);
+  big.innerHTML = `<span class="dpow${on ? ' on' : ''}${oc ? ' oc' : ''}" role="switch" aria-checked="${on}" style="cursor:pointer${oc ? ';--oc:' + oc : ''}"
+      onclick="wizToggle('${esc(m)}');wizLtBig()">${iconSvg(wizIconOf(x), 30)}</span>
+    <div><b id="ltPct">${wizKind(x.mod) !== 'plug' ? Math.max(10, +P.dimming || 100) + '%' : on ? 'On' : 'Off'}</b><small>${!wizUp(m) ? 'not reachable' : on ? 'On' : 'Off · tap the lamp to switch on'}</small></div>`;
+  if (P.r != null && !P.temp && document.getElementById('ltCur')){ const [h, s] = wizRgbHue(+P.r, +P.g, +P.b); lightCur(h, s); }
+  else if (document.getElementById('ltCur')) lightCur(0, 0);
+}
+function wizPreset(m, dim, mm){
+  const x = wizOf(m); if (!x) return; const [a, b] = wizCtR(x), v = Math.min(b, Math.max(a, mm));
+  wizSet(m, {dimming: Math.max(10, dim), temp: Math.round(1e6 / v / 100) * 100}, true);
+  const c = document.getElementById('ltCt'); if (c) c.value = v; const el = document.getElementById('ltDim'); if (el) el.value = Math.max(10, dim); wizLtBig();
+}
+function wizRename(m){
+  const v = ((document.getElementById('wizName') || {}).value || '').trim().slice(0, 40); if (!v) return;
+  wizUpd(m, {n: v}); document.getElementById('sheetTitle').textContent = v; showToast('Name saved', 2000); wizCardsUpdate();
+}
+// ☰ › WiZ
+const WIZ_WARN = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b><br>WiZ lamps (also sold as <span style="font-weight:800">Philips Smart LED, connected by WiZ</span>) are on your Wi-Fi themselves: no hub, no password.
+  In the WiZ app, <span style="font-weight:800">Settings › Security › Allow local communication</span> must be on (it is on by default).<br>Not yet: schedules, auto-off, Tiles, Scenes.</div>`;
+function wizRender(){
+  const B = document.getElementById('wizBox'); if (!B) return;
+  const msg = wizMsg ? (wizMsg.startsWith('✅') ? `<p style="color:#2fd02a;font-weight:700">${wizMsg}</p>` : `<p class="${wizBusy ? 'hint' : 'adn-err'}">${wizMsg}</p>`) : '';
+  if (!wizOk()){ B.innerHTML = `${WIZ_WARN}<p>WiZ needs the Android app for now (it talks UDP, which a web page can't). PC version and house server: later.</p>`; return; }
+  const L = wizList();
+  B.innerHTML = `${WIZ_WARN}
+    <button type="button" class="b-on" style="margin-top:10px" onclick="wizFind()" ${wizBusy ? 'disabled' : ''}>${wizBusy ? 'Searching…' : '🔎 Find WiZ lamps'}</button>${msg}
+    ${L.length ? `<h4 style="margin:14px 0 6px">On this phone (${L.length})</h4>` + L.map(x => { const up = wizUp(x.m);
+      return `<div class="hd-kv" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)">
+        <button type="button" class="iplink" style="flex:1;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit" onclick="wizLightOpen('${esc(x.m)}')"><b>${esc(wizName(x))}</b><br>
+        <span class="hint">${esc(x.ip)} · ${esc(x.mod || 'WiZ')}${up ? '' : ' · <span style="color:var(--err)">no answer</span>'}</span></button>
+        <button type="button" class="b-tog" aria-label="Remove ${esc(wizName(x))}" onclick="wizRemove('${esc(x.m)}')">✕</button></div>`; }).join('') : ''}
+    <div class="hs-pin" style="margin-top:14px"><label for="wizIp">Or type the lamp's address</label><input id="wizIp" inputmode="decimal" placeholder="192.168.1.40">
+      <button type="button" class="b-tog" onclick="wizAddIp()">Add</button></div>
+    <p class="hint" style="margin-top:8px">The cards show up in the main list. Hold a card's icon 2 s, or tap ✎, for colour, white and name.</p>`;
+}
 /* ---------- Find new devices (28.09): one Wi-Fi scan for the hotspots of new or reset devices ----------
    Tasmota and Shelly go straight into the normal setup (adnPick); OpenBeken, WLED, ESPHome, Tuya get a short how-to. */
 const FN_KINDS = [
@@ -8949,6 +9140,15 @@ function openSheet(which){
     document.getElementById('sheetTitle').textContent = 'IKEA hub data';
     body.innerHTML = '<div id="ikeaDataBox"></div>';
     ikeaDataLoad();
+  } else if (which === 'wiz'){
+    document.getElementById('sheetTitle').textContent = 'WiZ lamps (test)';
+    body.innerHTML = '<div id="wizBox"></div>';
+    wizRender(); if (wizOk() && !wizList().length) wizFind();
+  } else if (which === 'wizlight'){
+    const x = wizOf(wizLtId);
+    document.getElementById('sheetTitle').textContent = x ? wizName(x) : 'WiZ';
+    body.innerHTML = x ? wizLtHtml(wizLtId) : '';
+    wizLtBig();
   } else if (which === 'ikea'){
     document.getElementById('sheetTitle').textContent = 'IKEA DIRIGERA (test)';
     body.innerHTML = '<div id="ikeaBox"></div>';
