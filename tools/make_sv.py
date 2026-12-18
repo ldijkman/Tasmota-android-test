@@ -616,6 +616,7 @@ T = [
     ('aria-label="Hide the hints line" title="Hide the hints line"', 'aria-label="Dölj tipsraden" title="Dölj tipsraden"'),
     ('PC 1.26: 💻 the app window should no longer turn white overnight: it draws without the graphics card, and never waits for the Wi-Fi or Tailscale info.', 'PC 1.26: 💻 appfönstret ska inte längre bli vitt på natten: det ritas utan grafikkortet och väntar aldrig på wifi- eller Tailscale-info.'),
     ('28.80: 🏠 the house server on the phone never waits for the Wi-Fi or Tailscale info (like PC 1.26). 🧩 On the OpenBeken schedules screen, the IP address opens the plug’s own page.', '28.80: 🏠 husservern på telefonen väntar aldrig mer på wifi- eller Tailscale-info (som PC 1.26). 🧩 På OpenBeken-schemaskärmen öppnar IP-adressen uttagets egen sida.'),
+    ('28.81 · PC 1.27: 🧩 OpenBeken is on the start screen now (under Philips Hue and IKEA).', '28.81 · PC 1.27: 🧩 OpenBeken finns nu på startskärmen (under Philips Hue och IKEA).'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

@@ -809,6 +809,7 @@ T = [
     ('aria-label="Hide the hints line" title="Hide the hints line"', 'aria-label="Ocultar la línea de consejos" title="Ocultar la línea de consejos"'),
     ('PC 1.26: 💻 the app window should no longer turn white overnight: it draws without the graphics card, and never waits for the Wi-Fi or Tailscale info.', 'PC 1.26: 💻 la ventana de la app ya no debería quedarse en blanco por la noche: se dibuja sin la tarjeta gráfica y nunca espera la info de Wi-Fi o Tailscale.'),
     ('28.80: 🏠 the house server on the phone never waits for the Wi-Fi or Tailscale info (like PC 1.26). 🧩 On the OpenBeken schedules screen, the IP address opens the plug’s own page.', '28.80: 🏠 el servidor de casa en el móvil ya nunca espera la info de Wi-Fi o Tailscale (como PC 1.26). 🧩 En la pantalla de horarios de OpenBeken, la dirección IP abre la página del enchufe.'),
+    ('28.81 · PC 1.27: 🧩 OpenBeken is on the start screen now (under Philips Hue and IKEA).', '28.81 · PC 1.27: 🧩 OpenBeken ya aparece en la pantalla de inicio (debajo de Philips Hue e IKEA).'),
 ]
 
 

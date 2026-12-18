@@ -674,6 +674,7 @@ T = [
     ('aria-label="Hide the hints line" title="Hide the hints line"', 'aria-label="Hinweiszeile ausblenden" title="Hinweiszeile ausblenden"'),
     ('PC 1.26: 💻 the app window should no longer turn white overnight: it draws without the graphics card, and never waits for the Wi-Fi or Tailscale info.', 'PC 1.26: 💻 das App-Fenster sollte nachts nicht mehr weiß werden: es zeichnet ohne Grafikkarte und wartet nie mehr auf die WLAN- oder Tailscale-Infos.'),
     ('28.80: 🏠 the house server on the phone never waits for the Wi-Fi or Tailscale info (like PC 1.26). 🧩 On the OpenBeken schedules screen, the IP address opens the plug’s own page.', '28.80: 🏠 der Hausserver auf dem Handy wartet nie mehr auf die WLAN- oder Tailscale-Infos (wie PC 1.26). 🧩 Im OpenBeken-Zeitplanbildschirm öffnet die IP-Adresse die eigene Seite der Steckdose.'),
+    ('28.81 · PC 1.27: 🧩 OpenBeken is on the start screen now (under Philips Hue and IKEA).', '28.81 · PC 1.27: 🧩 OpenBeken steht jetzt auf dem Startbildschirm (unter Philips Hue und IKEA).'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

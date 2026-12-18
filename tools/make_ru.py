@@ -964,6 +964,7 @@ T = [
     ('aria-label="Hide the hints line" title="Hide the hints line"', 'aria-label="Скрыть строку подсказок" title="Скрыть строку подсказок"'),
     ('PC 1.26: 💻 the app window should no longer turn white overnight: it draws without the graphics card, and never waits for the Wi-Fi or Tailscale info.', 'PC 1.26: 💻 окно приложения больше не должно белеть ночью: оно рисуется без видеокарты и никогда не ждёт данных Wi-Fi или Tailscale.'),
     ('28.80: 🏠 the house server on the phone never waits for the Wi-Fi or Tailscale info (like PC 1.26). 🧩 On the OpenBeken schedules screen, the IP address opens the plug’s own page.', '28.80: 🏠 домашний сервер на телефоне больше не ждёт данных Wi-Fi или Tailscale (как PC 1.26). 🧩 На экране расписаний OpenBeken IP-адрес открывает страницу самой розетки.'),
+    ('28.81 · PC 1.27: 🧩 OpenBeken is on the start screen now (under Philips Hue and IKEA).', '28.81 · PC 1.27: 🧩 OpenBeken теперь есть на стартовом экране (под Philips Hue и IKEA).'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

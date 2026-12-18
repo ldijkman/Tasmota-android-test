@@ -669,6 +669,7 @@ T = [
     ('aria-label="Hide the hints line" title="Hide the hints line"', 'aria-label="Masquer la ligne d’astuces" title="Masquer la ligne d’astuces"'),
     ('PC 1.26: 💻 the app window should no longer turn white overnight: it draws without the graphics card, and never waits for the Wi-Fi or Tailscale info.', 'PC 1.26 : 💻 la fenêtre de l’app ne devrait plus devenir blanche la nuit : elle s’affiche sans la carte graphique et n’attend plus les infos Wi-Fi ou Tailscale.'),
     ('28.80: 🏠 the house server on the phone never waits for the Wi-Fi or Tailscale info (like PC 1.26). 🧩 On the OpenBeken schedules screen, the IP address opens the plug’s own page.', '28.80 : 🏠 le serveur maison sur le téléphone n’attend plus les infos Wi-Fi ou Tailscale (comme PC 1.26). 🧩 Sur l’écran des horaires OpenBeken, l’adresse IP ouvre la page de la prise.'),
+    ('28.81 · PC 1.27: 🧩 OpenBeken is on the start screen now (under Philips Hue and IKEA).', '28.81 · PC 1.27 : 🧩 OpenBeken figure maintenant sur l’écran de démarrage (sous Philips Hue et IKEA).'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
