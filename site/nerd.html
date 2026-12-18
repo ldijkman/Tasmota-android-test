@@ -3819,7 +3819,7 @@ document.addEventListener('click', e => {
   if (!toNerd && !document.pictureInPictureElement) return;
   e.preventDefault(); window.open(u.href, '_blank', 'noopener');
 }, true);</script>
-<!-- Status line: a terminal prompt at the bottom of the screen with a new hint every 15 s (Lubèrth, 18 Dec 2026) -->
+<!-- Status line: a terminal prompt at the bottom of the screen with a new hint every 20 s (Lubèrth, 18 Dec 2026) -->
 <style>
 #stLine{position:fixed;left:0;right:0;bottom:0;z-index:49;display:flex;align-items:center;gap:8px;height:26px;padding:0 34px env(safe-area-inset-bottom,0px) 10px;box-sizing:content-box;background:#1e1e1e;border-top:1px solid #444;color:#e6e6e6;font:500 12.5px/26px "DejaVu Sans Mono","Ubuntu Mono",Menlo,Consolas,monospace;white-space:nowrap;overflow:hidden}
 #stLine[hidden]{display:none}
@@ -3852,11 +3852,11 @@ html.has-sl #santa{bottom:calc(var(--slh,27px) + 1px)}
   fitH(); addEventListener('resize', function(){ if (!L.hidden) setTimeout(fitH, 50); });
   function show(){
     clearTimeout(tm); var h = hs[i % hs.length]; i++;
-    if (calm || window.__fx === false){ T.innerHTML = h; fitH(); tm = setTimeout(show, 15000); return; }
+    if (calm || window.__fx === false){ T.innerHTML = h; fitH(); tm = setTimeout(show, 20000); return; }
     var tmp = document.createElement('div'); tmp.innerHTML = h; var a = tmp.firstChild, full = Array.from(a.textContent), n = 0;
     a.textContent = ''; T.innerHTML = ''; T.appendChild(a);
     (function type(){ n += 1 + (Math.random() < .3 ? 1 : 0); a.textContent = full.slice(0, n).join(''); fitH();
-      if (n < full.length) tm = setTimeout(type, 28 + Math.random() * 40); else tm = setTimeout(show, 15000); })();
+      if (n < full.length) tm = setTimeout(type, 28 + Math.random() * 40); else tm = setTimeout(show, 20000); })();
   }
   setTimeout(show, 1200);
   L.querySelector('.sl-x').addEventListener('click', function(){ clearTimeout(tm); L.hidden = true; document.documentElement.classList.remove('has-sl');
