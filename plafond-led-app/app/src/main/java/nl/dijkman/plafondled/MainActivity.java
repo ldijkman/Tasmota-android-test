@@ -1320,6 +1320,17 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean wizKeySet() { Wiz.load(MainActivity.this); return Wiz.hasKey(); }
 
+        /** 28.88 Tasmota.wizCfg(json): WiZ schedules for the house server on this phone (WizSched) */
+        @JavascriptInterface
+        public void wizCfg(String json) { if (json != null) WizSched.setCfg(MainActivity.this, json); }
+
+        /** 28.88 Tasmota.wizAuto(mac, ip, endMs): the house server switches the lamp off at endMs ("0" = cancel) */
+        @JavascriptInterface
+        public void wizAuto(String mac, String ip, String end) {
+            long e = 0; try { e = Long.parseLong(end); } catch (Exception ignored) { }
+            WizSched.setAuto(MainActivity.this, mac, ip, e);
+        }
+
         /** Tasmota.wizFind(id): {lamps:[{ip, mac, mod, fw, pilot}]} = the WiZ lamps that answer a broadcast (about 2.5 s) */
         @JavascriptInterface
         public void wizFind(final String id) {
