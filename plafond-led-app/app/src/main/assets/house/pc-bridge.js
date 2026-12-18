@@ -11,6 +11,14 @@
     } catch (e) { reply(id, false, 'PC program not reachable: ' + e); }
   }
   let hints = '', wifi = null, wifiT = 0, lock = null, ts = null, tsT = 0;
+  // 1.26: Wi-Fi and Tailscale info are fetched in the background (3 s timeout); the page never waits on them (a waiting page went white overnight)
+  let wifiB = false, tsB = false;
+  const bgGet = (path, set, done) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 3000);
+    fetch(path, { headers: { 'X-PC-Token': T }, signal: c.signal }).then(r => r.ok ? r.text() : null).then(x => { if (x) set(x); })
+      .catch(() => {}).finally(() => { clearTimeout(t); done(); }); };
+  const wifiGo = () => { if (wifiB) return; wifiB = true; wifiT = Date.now(); bgGet('/api/wifi', x => wifi = x, () => wifiB = false); };
+  const tsGo = () => { if (tsB) return; tsB = true; tsT = Date.now(); bgGet('/api/ts', x => ts = x, () => tsB = false); };
+  wifiGo(); tsGo();
   if (PC.lan) {
     // House server: switches, groups, scenes and icons are shared by every device; view settings stay per device
     // 1.14: Philips Hue + IKEA settings shared too; tas_share_v marks a store that already knows them
@@ -78,11 +86,8 @@
     scanRange(range, id) { api('/api/scan', { range, hints }, id); },
     scanHints(csv) { hints = csv || ''; },
     wifiInfo() {
-      if (!wifi || Date.now() - wifiT > 4000) {
-        try { const x = new XMLHttpRequest(); x.open('GET', '/api/wifi', false); x.setRequestHeader('X-PC-Token', T); x.send(); wifi = x.responseText; } catch (e) { wifi = wifi || '{}'; }
-        wifiT = Date.now();
-      }
-      return wifi;
+      if (!wifi || Date.now() - wifiT > 4000) wifiGo();
+      return wifi || '{}';
     },
     appInfo() { return JSON.stringify({ version: PC.version, code: 0, date: PC.date }); },
     location(id) {
@@ -103,11 +108,8 @@
     },
     fullscreen(on) { try { if (on) document.documentElement.requestFullscreen().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} },
     tailscaleInfo() {
-      if (!ts || Date.now() - tsT > 2500) {
-        try { const x = new XMLHttpRequest(); x.open('GET', '/api/ts', false); x.setRequestHeader('X-PC-Token', T); x.send(); ts = x.responseText; } catch (e) { ts = ts || '{}'; }
-        tsT = Date.now();
-      }
-      return ts;
+      if (!ts || Date.now() - tsT > 2500) tsGo();
+      return ts || '{}';
     },
     tailscale(on) { tsT = 0; fetch('/api/tsset', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ on: !!on }) }).then(() => tsT = 0).catch(() => {}); },
     openTailscale() { window.open('https://login.tailscale.com/admin/machines', '_blank', 'noopener'); },

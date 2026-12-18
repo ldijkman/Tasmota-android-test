@@ -615,6 +615,7 @@ T = [
     ('>Videos keep playing in a mini window while you read on</a></li>', '>Videor fortsätter i ett minifönster medan du läser vidare</a></li>'),
     ('aria-label="Hide the hints line" title="Hide the hints line"', 'aria-label="Dölj tipsraden" title="Dölj tipsraden"'),
     ('PC 1.26: 💻 the app window should no longer turn white overnight: it draws without the graphics card, and never waits for the Wi-Fi or Tailscale info.', 'PC 1.26: 💻 appfönstret ska inte längre bli vitt på natten: det ritas utan grafikkortet och väntar aldrig på wifi- eller Tailscale-info.'),
+    ('28.80: 🏠 the house server on the phone never waits for the Wi-Fi or Tailscale info (like PC 1.26). 🧩 On the OpenBeken schedules screen, the IP address opens the plug’s own page.', '28.80: 🏠 husservern på telefonen väntar aldrig mer på wifi- eller Tailscale-info (som PC 1.26). 🧩 På OpenBeken-schemaskärmen öppnar IP-adressen uttagets egen sida.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
