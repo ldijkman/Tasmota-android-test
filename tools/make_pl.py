@@ -807,6 +807,7 @@ T = [
     ('PC 1.26: 💻 the app window should no longer turn white overnight: it draws without the graphics card, and never waits for the Wi-Fi or Tailscale info.', 'PC 1.26: 💻 okno aplikacji nie powinno już bieleć w nocy: rysuje bez karty graficznej i nigdy nie czeka na dane Wi-Fi ani Tailscale.'),
     ('28.80: 🏠 the house server on the phone never waits for the Wi-Fi or Tailscale info (like PC 1.26). 🧩 On the OpenBeken schedules screen, the IP address opens the plug’s own page.', '28.80: 🏠 serwer domowy na telefonie nie czeka już na dane Wi-Fi ani Tailscale (jak PC 1.26). 🧩 Na ekranie harmonogramów OpenBeken adres IP otwiera stronę gniazdka.'),
     ('28.81 · PC 1.27: 🧩 OpenBeken is on the start screen now (under Philips Hue and IKEA).', '28.81 · PC 1.27: 🧩 OpenBeken jest teraz na ekranie startowym (pod Philips Hue i IKEA).'),
+    ('PC 1.28: 🖼️ the lamp icon is sent as favicon too (no more favicon.ico error in the browser console).', 'PC 1.28: 🖼️ ikona lampy jest teraz wysyłana też jako favicon (koniec z błędem favicon.ico w konsoli przeglądarki).'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

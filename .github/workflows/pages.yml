@@ -45,6 +45,8 @@ jobs:
           sed "0,/<script>/s//<script src=\"demo-bridge.js?v=${GITHUB_SHA::7}\"><\/script>\n<script>/" \
             plafond-led-app/app/src/main/assets/index.html > _site/demo/index.html
           grep -q 'demo-bridge.js' _site/demo/index.html
+          # The app page has no icon of its own: give the demo the website's lamp icon (no favicon.ico 404)
+          sed -i '0,/<\/head>/s##<link rel="icon" href="../favicon.svg" type="image/svg+xml">\n</head>#' _site/demo/index.html
           test -f _site/index.html
 
       - uses: actions/configure-pages@v5

@@ -30,7 +30,7 @@ import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowse
 import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.27'
+VERSION = '1.28'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -1761,6 +1761,7 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split('?')[0].split('#')[0]
         if path == '/manifest.json': return self.send(200, MANIFEST, 'application/manifest+json')   # browsers fetch these without the PIN cookie
         if path in ('/icon-180.png', '/icon-192.png', '/icon-512.png'): return self.send(200, icon_png(int(path[6:9])), 'image/png')
+        if path == '/favicon.ico': return self.send(200, icon_png(64), 'image/png')   # 1.28: browsers ask for it (was a 404 in the console)
         if path == '/sw.js': return self.send(200, SW_JS, 'text/javascript; charset=utf-8')
         if path.startswith('/api/hist'):   # 1.17: the house log
             qs = urllib.parse.parse_qs(self.path.split('?', 1)[1] if '?' in self.path else '')
