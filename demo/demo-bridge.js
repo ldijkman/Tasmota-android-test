@@ -512,6 +512,7 @@
   try { if (!localStorage.getItem('tas_demo_wiz')) { localStorage.setItem('tas_wiz', JSON.stringify([
     {m: 'a8bb5012ab90', ip: SUBNET + '90', mod: WIZ[SUBNET + '90'].mod, fw: '1.31.1', n: 'Desk lamp'},
     {m: 'a8bb5012ab91', ip: SUBNET + '91', mod: WIZ[SUBNET + '91'].mod, fw: '1.30.0', n: 'Hall lamp'}])); localStorage.setItem('tas_demo_wiz', '1'); } } catch (e) {}
+  let wizK = false;
   function wizApi(ip, json) {
     const L = WIZ[ip]; if (!L) return null; let q = {}; try { q = JSON.parse(json); } catch (e) { return null; }
     const P = L.P, pr = q.params || {};
@@ -652,6 +653,8 @@
     ikeaForget() { ikeaTok = false; },
     ikeaFind(prefix, id) { reply(id, true, JSON.stringify({hubs: [{ip: IKEAIP, cn: 'CN=gw2-demo-dirigera'}]}), 2500); },
     wiz(ip, json, id) { const r = wizApi(ip, json); if (!r) return reply(id, false, 'no answer from ' + ip + ' (is "Allow local communication" on in the WiZ app?)', 2100); reply(id, true, JSON.stringify(r), 60); },
+    wizKey(t) { const m = /"udp_signing_key"\s*:\s*"([0-9a-fA-F]{32})"/.exec(t || ''), k = m ? m[1] : String(t || '').replace(/\s/g, ''); if (!k) { wizK = false; return 'removed'; } if (!/^[0-9a-fA-F]{32}$/.test(k)) return 'bad'; wizK = true; return 'ok'; },   // demo: the key is only remembered as "set"
+    wizKeySet() { return wizK; },
     wizFind(id) { reply(id, true, JSON.stringify({lamps: Object.keys(WIZ).map(ip => ({ip, mac: WIZ[ip].mac, mod: WIZ[ip].mod, fw: WIZ[ip].fw, pilot: Object.assign({mac: WIZ[ip].mac}, WIZ[ip].P)}))}), 2500); },
     // 28.65: ☰ › House log: a made-up house server with 60 days of values (temperatures, watts, on/off, thermostat)
     histCfg() {},

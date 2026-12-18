@@ -8732,6 +8732,7 @@ function ikeaCardsUpdate(){ if (dragging || huePtrOn()){ hueUpd = true; return; 
    tas_wiz = [{m: mac, ip, mod: moduleName, fw, n: name, g: group, pos, ic: icon}]; key in shared code 'wiz:<mac>'.
    Not yet: schedules, auto-off, links, Tiles/Scenes, house server / PC version. ---------- */
 const wizOk = () => !!(window.Tasmota && window.Tasmota.wiz);
+let wizSig2 = false;   // 28.85: a lamp signs its answers = new firmware, may need the signing key
 let wizSt = {}, wizAt = 0, wizFindAt = 0, wizBusy = false, wizMsg = '', wizSig = '', wizLtId = null;
 function wizList(){ try { const a = JSON.parse(localStorage.getItem('tas_wiz') || '[]'); return Array.isArray(a) ? a.filter(x => x && x.m && x.ip) : []; } catch(e){ return []; } }
 function wizSave(a){ try { localStorage.setItem('tas_wiz', JSON.stringify(a)); } catch(e){} }
@@ -8781,7 +8782,7 @@ function wizRemove(m){ const x = wizOf(m); if (!x) return;
 async function wizLoad(){
   const L = wizList(); if (!L.length) return;
   await Promise.all(L.map(x => wizCall(x.ip, {method: 'getPilot', params: {}})
-    .then(r => { if (!wizPend[x.m] && !wizQ[x.m]) wizSt[x.m] = {ok: true, P: Object.assign({}, (r || {}).result || {}), at: Date.now()}; })
+    .then(r => { if (r && r.hmac) wizSig2 = true; if (!wizPend[x.m] && !wizQ[x.m]) wizSt[x.m] = {ok: true, P: Object.assign({}, (r || {}).result || {}), at: Date.now()}; })
     .catch(() => { const s = wizSt[x.m] || {}; s.miss = (s.miss || 0) + 1; if (s.miss >= 2) s.ok = false; wizSt[x.m] = s; })));
   if (L.some(x => !wizUp(x.m)) && Date.now() - wizFindAt > 120000) wizFind(true);   // a lamp that got a new address from the router
   const sig = JSON.stringify(wizSt, (k, v) => k === 'at' || k === 'rssi' ? undefined : v); if (sig !== wizSig){ wizSig = sig; wizCardsUpdate(); if (document.getElementById('wizBox')) wizRender(); }
@@ -8795,7 +8796,8 @@ async function wizSend(m){
   const x = wizOf(m); if (!x) return; wizSent[m] = Date.now(); wizQ[m] = true;
   const p = a.state === false ? {state: false} : Object.assign({state: true}, a);
   try { const r = await wizCall(x.ip, {method: 'setPilot', params: p});
-    if (!r || r.error || (r.result && r.result.success === false)) showToast('WiZ lamp said: ' + esc(JSON.stringify(r && (r.error || r.result) || r)), 6000); }
+    if (r && r.hmac) wizSig2 = true;
+    if (!r || r.error || (r.result && r.result.success === false)) showToast(wizErrTxt(r), 8000); }
   catch(e){ showToast('WiZ: ' + esc(String(e && e.message || e)), 6000); }
   wizQ[m] = false; if (wizPend[m]) wizSend(m);
 }
@@ -8897,8 +8899,8 @@ let wizTestTxt = '';
 async function wizTest(m){
   const x = wizOf(m); if (!x) return; const L = []; const out = () => { wizTestTxt = L.join('\n'); const el = document.getElementById('wizTestOut'); if (el){ el.hidden = false; el.textContent = wizTestTxt; } else wizRender(); };
   const step = async (t, o) => { L.push('> ' + t); out(); const t0 = Date.now();
-    try { const r = await wizCall(x.ip, o); L.push('< ' + (Date.now() - t0) + ' ms ' + JSON.stringify(r)); return r; } catch(e){ L.push('✗ ' + (Date.now() - t0) + ' ms ' + String(e && e.message || e)); return null; } finally { out(); } };
-  L.push('WiZ test ' + x.ip + ' · MAC ' + m + ' · ' + new Date().toLocaleString('en-GB')); wizRender();
+    try { const r = await wizCall(x.ip, o); if (r && r.hmac) wizSig2 = true; L.push('< ' + (Date.now() - t0) + ' ms ' + JSON.stringify(r)); return r; } catch(e){ L.push('✗ ' + (Date.now() - t0) + ' ms ' + String(e && e.message || e)); return null; } finally { out(); } };
+  L.push('WiZ test ' + x.ip + ' · MAC ' + m + ' · ' + new Date().toLocaleString('en-GB') + ' · key ' + (wizKeyOn() ? 'saved (set… commands are signed)' : 'none')); wizRender();
   await step('getSystemConfig', {method: 'getSystemConfig', params: {}});
   const P = await step('getPilot', {method: 'getPilot', params: {}});
   const on = !!(P && P.result && P.result.state);
@@ -8908,6 +8910,33 @@ async function wizTest(m){
   L.push('done. Did the lamp switch ' + (on ? 'off and on' : 'on and off') + '?'); out();
 }
 function wizTestCopy(){ try { navigator.clipboard.writeText(wizTestTxt).then(() => showToast('✓ Copied', 1500), () => {}); } catch(e){} }
+// 28.85: signing key (WiZ firmware 1.38+ / "Only verified controls"): the key lives in Java (Tasmota.wizKey), never here
+const wizKeyOn = () => { try { return !!(window.Tasmota && Tasmota.wizKeySet && Tasmota.wizKeySet()); } catch(e){ return false; } };
+function wizErrTxt(r){
+  const c = r && r.error && r.error.code;
+  if (c === -32602 && !wizKeyOn()) return '🔑 This WiZ lamp only takes signed commands (new firmware). Add your WiZ key in ☰ › WiZ, or in the WiZ app turn off Settings › Security › Only verified controls.';
+  if (c === -32602) return 'WiZ lamp said "Invalid params" even with the key. Is it the key of the WiZ home this lamp is in?';
+  if (c === -32605) return '🔑 The WiZ lamp refused the signature: wrong key (each WiZ home has its own), or the phone clock is off.';
+  return 'WiZ lamp said: ' + esc(JSON.stringify(r && (r.error || r.result) || r));
+}
+function wizKeySave(){
+  const el = document.getElementById('wizKeyIn'), v = (el && el.value || '').trim(); if (!v) return;
+  let r = 'bad'; try { r = Tasmota.wizKey(v); } catch(e){}
+  if (el) el.value = '';
+  showToast(r === 'ok' ? '🔑 WiZ key saved (kept inside the app)' : 'That is not a WiZ key: paste the 32 characters of udp_signing_key, or the whole exported file text', 5000);
+  wizRender();
+}
+function wizKeyDel(){ askConfirm('Remove the WiZ key from this phone?', () => { try { Tasmota.wizKey(''); } catch(e){} wizRender(); }, 'Remove', true, 'Cancel'); }
+function wizKeyHtml(){
+  if (!(window.Tasmota && Tasmota.wizKey)) return '';
+  const on = wizKeyOn(), need = wizSig2 && !on;
+  return `<div class="hs-pin" style="margin-top:14px;padding:10px 12px;border-radius:12px;border:1px solid ${need ? 'var(--amber)' : 'var(--line)'}">
+    <div style="width:100%"><b>🔑 WiZ key</b> <span class="hint">${on ? '✅ saved: commands are signed' : need ? '⚠️ needed: your lamp has new firmware' : 'only for new firmware (1.38 and up)'}</span></div>
+    <p class="hint" style="margin:6px 0">New WiZ firmware only takes <b>signed</b> commands. In the WiZ app: <b>Settings › Integrations › Local Integrations</b>, export your home and copy <b>udp_signing_key</b> (32 characters), or the whole file text. One key per WiZ home. It stays inside this app, never on a server.<br>
+    Or, without a key: WiZ app › Settings › Security › turn off <b>Only verified controls</b>.</p>
+    <input id="wizKeyIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${on ? 'paste a new key to replace it' : 'paste the key or the file text'}" style="letter-spacing:normal;text-align:left;flex:1;min-width:0;font-size:15px">
+    <button type="button" class="b-tog" onclick="wizKeySave()">Save key</button>${on ? '<button type="button" class="b-tog" onclick="wizKeyDel()">Remove</button>' : ''}</div>`;
+}
 // ☰ › WiZ
 const WIZ_WARN = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b><br>WiZ lamps (also sold as <span style="font-weight:800">Philips Smart LED, connected by WiZ</span>) are on your Wi-Fi themselves: no hub, no password.
   In the WiZ app, <span style="font-weight:800">Settings › Security › Allow local communication</span> must be on (it is on by default).<br>Not yet: schedules, auto-off, Tiles, Scenes.</div>`;
@@ -8925,6 +8954,7 @@ function wizRender(){
         <button type="button" class="b-tog" onclick="wizTest('${esc(x.m)}')">🧪 Test</button>
         <button type="button" class="b-tog" aria-label="Remove ${esc(wizName(x))}" onclick="wizRemove('${esc(x.m)}')">✕</button></div>`; }).join('') : ''}
     <pre id="wizTestOut" class="hd-raw" style="white-space:pre-wrap;word-break:break-all;font-size:11px;max-height:260px;overflow:auto"${wizTestTxt ? '' : ' hidden'}>${esc(wizTestTxt)}</pre>${wizTestTxt ? '<button type="button" class="b-tog" onclick="wizTestCopy()">📋 Copy test result</button>' : ''}
+    ${wizKeyHtml()}
     <div class="hs-pin" style="margin-top:14px"><label for="wizIp">Or type the lamp's address</label><input id="wizIp" inputmode="decimal" placeholder="192.168.1.40">
       <button type="button" class="b-tog" onclick="wizAddIp()">Add</button></div>
     <p class="hint" style="margin-top:8px">The cards show up in the main list. Hold a card's icon 2 s, or tap ✎, for colour, white and name.</p>`;
