@@ -8761,7 +8761,7 @@ function wizMerge(found){   // lamps from a search: new ones are added, known on
 async function wizFind(quiet){
   if (!wizOk() || wizBusy) return; wizBusy = true; wizFindAt = Date.now(); if (!quiet){ wizMsg = ''; wizRender(); }
   try { const r = await appCall('wizFind', [], 12000), L = (r && r.lamps) || [], n = wizMerge(L);
-    if (!quiet) wizMsg = L.length ? `✅ Found ${L.length} WiZ ${L.length === 1 ? 'lamp' : 'lamps'}${n ? ` (${n} new)` : ''}` : 'No WiZ lamp answered. Is it on, on this Wi-Fi, and is "Allow local communication" on in the WiZ app?';
+    if (!quiet) wizMsg = L.length ? `✅ Found ${L.length} WiZ ${L.length === 1 ? 'lamp' : 'lamps'}${n ? ` (${n} new)` : ''}` : 'No WiZ lamp answered the search. Is it on, on this Wi-Fi (not the guest Wi-Fi), and is "Allow local communication" on in the WiZ app? Some routers block the search: then type the lamp\'s address below (your router\'s device list shows it, often named wiz_…).';
   } catch(e){ if (!quiet) wizMsg = 'Search failed: ' + esc(String(e && e.message || e)); }
   wizBusy = false; wizRender(); wizCardsUpdate();
 }

@@ -53,6 +53,8 @@ final class Wiz {
      *  [{ip, mac, mod, fw, pilot}] */
     static JSONArray find(int ms) throws Exception {
         byte[] out = "{\"method\":\"getPilot\",\"params\":{}}".getBytes(StandardCharsets.UTF_8);
+        // 28.83: the usual WiZ search message (pywizlight, Home Assistant): some lamps only answer this one to a broadcast
+        byte[] reg = "{\"method\":\"registration\",\"params\":{\"phoneMac\":\"AAAAAAAAAAAA\",\"register\":false,\"phoneIp\":\"1.2.3.4\",\"id\":\"1\"}}".getBytes(StandardCharsets.UTF_8);
         Map<String, JSONObject> got = new LinkedHashMap<>();
         try (DatagramSocket s = new DatagramSocket()) {
             s.setBroadcast(true);
@@ -63,6 +65,7 @@ final class Wiz {
             while (System.currentTimeMillis() < end) {
                 if (sent < 3 && System.currentTimeMillis() >= next) {   // 3 rounds, 0.8 s apart (UDP can drop a packet)
                     for (InetAddress b : broadcasts()) {
+                        try { s.send(new DatagramPacket(reg, reg.length, b, PORT)); } catch (Exception ignored) { }
                         try { s.send(new DatagramPacket(out, out.length, b, PORT)); } catch (Exception ignored) { }
                     }
                     sent++; next = System.currentTimeMillis() + 800;
@@ -82,7 +85,9 @@ final class Wiz {
             JSONObject o = new JSONObject();
             o.put("ip", e.getKey());
             o.put("mac", e.getValue().optString("mac", ""));
-            o.put("pilot", e.getValue());
+            JSONObject pl = e.getValue();
+            if (!pl.has("state")) { try { JSONObject r = new JSONObject(request(e.getKey(), "{\"method\":\"getPilot\",\"params\":{}}")).optJSONObject("result"); if (r != null) pl = r; } catch (Exception ignored) { } }
+            if (pl.has("state")) o.put("pilot", pl);
             try {
                 JSONObject c = new JSONObject(request(e.getKey(), "{\"method\":\"getSystemConfig\",\"params\":{}}")).optJSONObject("result");
                 if (c != null) { o.put("mod", c.optString("moduleName", "")); o.put("fw", c.optString("fwVersion", ""));
