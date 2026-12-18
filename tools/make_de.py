@@ -679,6 +679,7 @@ T = [
     ('28.82: 💡 WiZ lamps (test), also sold as “Philips Smart LED, connected by WiZ”: ☰ › WiZ finds them on your Wi-Fi (no hub), cards with on/off and brightness, light screen with white and colour.', '28.82: 💡 WiZ-Lampen (Test), auch verkauft als „Philips Smart LED, connected by WiZ“: ☰ › WiZ findet sie im WLAN (kein Hub), Karten mit Ein/Aus und Helligkeit, Lampenbildschirm mit Weiß und Farbe.'),
     ('📱 A real user’s app: two OpenBeken 1.17 wall heaters (BK7231N) next to a Tasmota. Thank you for sharing! (addresses and room names blurred)', '📱 Die App eines echten Nutzers: zwei OpenBeken-1.17-Wandheizungen (BK7231N) neben einem Tasmota. Danke fürs Teilen! (Adressen und Raumnamen unkenntlich)'),
     ('OpenBeken section</a>: a real user’s screenshot with OpenBeken devices.', 'OpenBeken-Abschnitt</a>: ein echter Screenshot eines Nutzers mit OpenBeken-Geräten.'),
+    ('28.83: 💡 WiZ search also uses the usual WiZ search message (some lamps only answer that one); clearer help when no lamp is found.', '28.83: 💡 Die WiZ-Suche nutzt auch die übliche WiZ-Suchnachricht (manche Lampen antworten nur darauf); klarere Hilfe, wenn keine Lampe gefunden wird.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

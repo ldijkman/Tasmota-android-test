@@ -674,6 +674,7 @@ T = [
     ('28.82: 💡 WiZ lamps (test), also sold as “Philips Smart LED, connected by WiZ”: ☰ › WiZ finds them on your Wi-Fi (no hub), cards with on/off and brightness, light screen with white and colour.', '28.82 : 💡 lampes WiZ (test), aussi vendues comme « Philips Smart LED, connected by WiZ » : ☰ › WiZ les trouve sur votre Wi-Fi (sans hub), cartes avec marche/arrêt et luminosité, écran de lampe avec blanc et couleur.'),
     ('📱 A real user’s app: two OpenBeken 1.17 wall heaters (BK7231N) next to a Tasmota. Thank you for sharing! (addresses and room names blurred)', '📱 L’app d’un vrai utilisateur : deux radiateurs muraux OpenBeken 1.17 (BK7231N) à côté d’un Tasmota. Merci du partage ! (adresses et noms de pièces floutés)'),
     ('OpenBeken section</a>: a real user’s screenshot with OpenBeken devices.', 'Section OpenBeken</a> : une vraie capture d’un utilisateur avec des appareils OpenBeken.'),
+    ('28.83: 💡 WiZ search also uses the usual WiZ search message (some lamps only answer that one); clearer help when no lamp is found.', '28.83 : 💡 la recherche WiZ utilise aussi le message de recherche WiZ habituel (certaines lampes ne répondent qu’à celui-là) ; aide plus claire quand aucune lampe n’est trouvée.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

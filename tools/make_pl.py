@@ -811,6 +811,7 @@ T = [
     ('28.82: 💡 WiZ lamps (test), also sold as “Philips Smart LED, connected by WiZ”: ☰ › WiZ finds them on your Wi-Fi (no hub), cards with on/off and brightness, light screen with white and colour.', '28.82: 💡 lampy WiZ (test), sprzedawane też jako „Philips Smart LED, connected by WiZ”: ☰ › WiZ znajduje je w Wi-Fi (bez huba), karty z wł./wył. i jasnością, ekran lampy z bielą i kolorem.'),
     ('📱 A real user’s app: two OpenBeken 1.17 wall heaters (BK7231N) next to a Tasmota. Thank you for sharing! (addresses and room names blurred)', '📱 Aplikacja prawdziwego użytkownika: dwa grzejniki ścienne OpenBeken 1.17 (BK7231N) obok Tasmoty. Dzięki za udostępnienie! (adresy i nazwy pokoi rozmyte)'),
     ('OpenBeken section</a>: a real user’s screenshot with OpenBeken devices.', 'Sekcja OpenBeken</a>: prawdziwy zrzut ekranu użytkownika z urządzeniami OpenBeken.'),
+    ('28.83: 💡 WiZ search also uses the usual WiZ search message (some lamps only answer that one); clearer help when no lamp is found.', '28.83: 💡 wyszukiwanie WiZ używa też zwykłej wiadomości wyszukiwania WiZ (niektóre lampy odpowiadają tylko na nią); jaśniejsza pomoc, gdy nie znaleziono lampy.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
