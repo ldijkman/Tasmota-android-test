@@ -834,6 +834,8 @@ T = [
     ('PC 1.28: 🖼️ the lamp icon is sent as favicon too (no more favicon.ico error in the browser console).', 'PC 1.28: 🖼️ het lampicoon wordt nu ook als favicon gestuurd (geen favicon.ico-fout meer in de browserconsole).'),
     ('🟢 Download counts (top left): numbers green in their own column, clearer names (Win 10/11 64-bit, Win 7/8.1 32-bit).', '🟢 Downloadtellers (linksboven): getallen groen in een eigen kolom, duidelijkere namen (Win 10/11 64-bit, Win 7/8.1 32-bit).'),
     ('28.82: 💡 WiZ lamps (test), also sold as “Philips Smart LED, connected by WiZ”: ☰ › WiZ finds them on your Wi-Fi (no hub), cards with on/off and brightness, light screen with white and colour.', '28.82: 💡 WiZ-lampen (test), ook verkocht als “Philips Smart LED, connected by WiZ”: ☰ › WiZ vindt ze op je wifi (geen hub), kaarten met aan/uit en helderheid, lampscherm met wit en kleur.'),
+    ('📱 A real user’s app: two OpenBeken 1.17 wall heaters (BK7231N) next to a Tasmota. Thank you for sharing! (addresses and room names blurred)', '📱 De app van een echte gebruiker: twee OpenBeken 1.17-wandverwarmingen (BK7231N) naast een Tasmota. Bedankt voor het delen! (adressen en kamernamen vervaagd)'),
+    ('OpenBeken section</a>: a real user’s screenshot with OpenBeken devices.', 'OpenBeken-sectie</a>: een echte screenshot van een gebruiker met OpenBeken-apparaten.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

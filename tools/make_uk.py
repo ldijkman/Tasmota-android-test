@@ -938,6 +938,8 @@ T = [
     ('PC 1.28: 🖼️ the lamp icon is sent as favicon too (no more favicon.ico error in the browser console).', 'PC 1.28: 🖼️ значок лампи тепер надсилається і як favicon (більше немає помилки favicon.ico в консолі браузера).'),
     ('🟢 Download counts (top left): numbers green in their own column, clearer names (Win 10/11 64-bit, Win 7/8.1 32-bit).', '🟢 Лічильники завантажень (угорі ліворуч): числа зелені в окремому стовпці, зрозуміліші назви (Win 10/11 64-bit, Win 7/8.1 32-bit).'),
     ('28.82: 💡 WiZ lamps (test), also sold as “Philips Smart LED, connected by WiZ”: ☰ › WiZ finds them on your Wi-Fi (no hub), cards with on/off and brightness, light screen with white and colour.', '28.82: 💡 лампи WiZ (тест), продаються також як «Philips Smart LED, connected by WiZ»: ☰ › WiZ знаходить їх у Wi-Fi (без хаба), картки з увімк./вимк. і яскравістю, екран лампи з білим і кольором.'),
+    ('📱 A real user’s app: two OpenBeken 1.17 wall heaters (BK7231N) next to a Tasmota. Thank you for sharing! (addresses and room names blurred)', '📱 Застосунок справжнього користувача: два настінні обігрівачі OpenBeken 1.17 (BK7231N) поруч із Tasmota. Дякуємо, що поділилися! (адреси й назви кімнат розмиті)'),
+    ('OpenBeken section</a>: a real user’s screenshot with OpenBeken devices.', 'Розділ OpenBeken</a>: справжній знімок екрана користувача з пристроями OpenBeken.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
