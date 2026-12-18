@@ -1,5 +1,9 @@
 package nl.dijkman.plafondled;
 
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.util.Base64;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -14,6 +18,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 
 /**
  * WiZ lamps and plugs (also sold as "Philips Smart LED, connected by WiZ"), test 28.82.
@@ -25,11 +34,67 @@ import java.util.Map;
 final class Wiz {
     static final int PORT = 38899;
 
+    // ---- 28.85 signed commands: WiZ firmware 1.38+ (or "Only verified controls" in the WiZ app) refuses an unsigned
+    // setPilot with -32602 "Invalid params". The home's udp_signing_key (32 hex, WiZ app › Settings › Integrations ›
+    // Local Integrations export) signs them like pywizlight 0.6.7: params get sigTs (unix s), then
+    // {"method", "env":"pro", "params", "hmac": base64 HMAC-SHA256(compact params JSON, hex-decoded key)}.
+    // The key stays here (app-private prefs "wiz"), never in the page.
+    private static volatile byte[] KEY = null;
+    private static volatile boolean loaded = false;
+
+    private static SharedPreferences prefs(Context c) { return c.getApplicationContext().getSharedPreferences("wiz", Context.MODE_PRIVATE); }
+
+    static void load(Context c) {
+        if (loaded) return;
+        loaded = true;
+        String k = prefs(c).getString("k", "");
+        KEY = k.matches("[0-9a-f]{32}") ? hex(k) : null;
+    }
+
+    static boolean hasKey() { return KEY != null; }
+
+    /** Paste = the 32 hex characters, or the whole exported JSON with "udp_signing_key". Empty = remove. ok | removed | bad */
+    static String setKey(Context c, String in) {
+        load(c);
+        String s = in == null ? "" : in.trim();
+        if (s.isEmpty()) { prefs(c).edit().remove("k").apply(); KEY = null; return "removed"; }
+        Matcher m = Pattern.compile("\"udp_signing_key\"\\s*:\\s*\"([0-9a-fA-F]{32})\"").matcher(s);
+        String k = m.find() ? m.group(1) : s.replaceAll("\\s", "");
+        if (!k.matches("[0-9a-fA-F]{32}")) return "bad";
+        k = k.toLowerCase(java.util.Locale.ROOT);
+        prefs(c).edit().putString("k", k).apply();
+        KEY = hex(k);
+        return "ok";
+    }
+
+    private static byte[] hex(String h) {
+        byte[] b = new byte[h.length() / 2];
+        for (int i = 0; i < b.length; i++) b[i] = (byte) Integer.parseInt(h.substring(2 * i, 2 * i + 2), 16);
+        return b;
+    }
+
+    /** Signs set… commands when a key is saved; other messages go out as they are. */
+    static String sign(String json) throws Exception {
+        JSONObject o = new JSONObject(json);
+        String m = o.optString("method", "");
+        byte[] key = KEY;
+        if (key == null || !m.startsWith("set")) return json;
+        JSONObject p = o.optJSONObject("params");
+        if (p == null) p = new JSONObject();
+        p.put("sigTs", System.currentTimeMillis() / 1000);
+        String ps = p.toString();
+        Mac mac = Mac.getInstance("HmacSHA256");
+        mac.init(new SecretKeySpec(key, "HmacSHA256"));
+        String h = Base64.encodeToString(mac.doFinal(ps.getBytes(StandardCharsets.UTF_8)), Base64.NO_WRAP);
+        return "{\"method\":" + JSONObject.quote(m) + ",\"env\":\"pro\",\"params\":" + ps + ",\"hmac\":\"" + h + "\"}";
+    }
+
     /** One message to one lamp, the answer as text. UDP can drop a packet, so it is sent up to 3 times. */
     static String request(String ip, String json) throws Exception {
         if (!Ikea.isPrivate(ip)) throw new Exception("not a home network address");
         Home.check(ip);
         new JSONObject(json);   // only JSON goes out
+        json = sign(json);
         byte[] out = json.getBytes(StandardCharsets.UTF_8);
         InetAddress to = InetAddress.getByName(ip);
         try (DatagramSocket s = new DatagramSocket()) {

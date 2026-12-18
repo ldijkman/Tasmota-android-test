@@ -1296,15 +1296,25 @@ public class MainActivity extends Activity {
         /** Tasmota.wiz(ip, json, id): one message to one lamp ({"method":"getPilot"|"setPilot"|…}); ok = the lamp's answer */
         @JavascriptInterface
         public void wiz(final String ip, final String json, final String id) {
+            Wiz.load(MainActivity.this);
             new Thread(() -> {
                 try { callback(id, true, Wiz.request(ip, json)); }
                 catch (Exception e) { callback(id, false, e.getMessage() == null ? e.toString() : e.getMessage()); }
             }).start();
         }
 
+        /** 28.85 Tasmota.wizKey(text): save the WiZ home's signing key (32 hex, or the exported JSON); "" removes it. ok | removed | bad */
+        @JavascriptInterface
+        public String wizKey(String text) { return Wiz.setKey(MainActivity.this, text); }
+
+        /** Tasmota.wizKeySet(): a signing key is saved (the key itself never goes to the page) */
+        @JavascriptInterface
+        public boolean wizKeySet() { Wiz.load(MainActivity.this); return Wiz.hasKey(); }
+
         /** Tasmota.wizFind(id): {lamps:[{ip, mac, mod, fw, pilot}]} = the WiZ lamps that answer a broadcast (about 2.5 s) */
         @JavascriptInterface
         public void wizFind(final String id) {
+            Wiz.load(MainActivity.this);
             new Thread(() -> {
                 try { callback(id, true, "{\"lamps\":" + Wiz.find(2500) + "}"); }
                 catch (Exception e) { callback(id, false, e.toString()); }
