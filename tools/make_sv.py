@@ -626,6 +626,7 @@ T = [
     ('28.85: 🔑 WiZ key: new WiZ firmware only takes signed commands. Paste your WiZ home key once in ☰ › WiZ (it stays in the app), or allow all controls in the WiZ app’s security settings.', '28.85: 🔑 WiZ-nyckel: ny WiZ-firmware tar bara emot signerade kommandon. Klistra in din WiZ-hemnyckel en gång i ☰ › WiZ (den stannar i appen), eller tillåt alla kontroller i WiZ-appens säkerhetsinställningar.'),
     ('28.86: 🔑 WiZ key made easy: paste the link from the WiZ app (Local Integrations) in ☰ › WiZ, the app fetches the key itself.', '28.86: 🔑 WiZ-nyckel enkelt: klistra in länken från WiZ-appen (Lokala integrationer) i ☰ › WiZ, appen hämtar nyckeln själv.'),
     ('28.87 · PC 1.29: 💡 WiZ lamps in Tiles, Scenes and Linked cards, an Edit screen (✎) with icon and colour, and the lamp’s fade in / fade out times. WiZ also works in the PC version now.', '28.87 · PC 1.29: 💡 WiZ-lampor i Brickor, Scener och Länkade kort, en Redigera-skärm (✎) med ikon och färg, och lampans tona in / tona ut-tider. WiZ fungerar nu också i PC-versionen.'),
+    ('28.88 · PC 1.30: ⏰ WiZ schedules (also sunrise and sunset) and ⏳ auto-off. Your house server switches the lamps: the PC version, or a phone with House server on.', '28.88 · PC 1.30: ⏰ WiZ-scheman (även soluppgång och solnedgång) och ⏳ auto-av. Din hemserver tänder och släcker lamporna: PC-versionen, eller en telefon med Hemserver på.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
