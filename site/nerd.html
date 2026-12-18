@@ -1830,7 +1830,7 @@ Rule1 1</pre>
       <p><b>💡 What works</b></p>
       <ul><li>On/off, brightness (10–100 %), white (cool to warm), colour, presets.</li>
       <li>Cards in your groups (drag them), group on/off, Tiles, Scenes, linked cards.</li>
-      <li>✎ Edit: name, icon, on colour, linked cards, and the lamp’s own <b>fade in / fade out</b> times (how slowly it goes on and off). WiZ never documented changing those from another app: the app tries, reads the lamp back and tells you honestly if it didn’t take it. Then change it in the WiZ app.</li>
+      <li>✎ Edit: name, icon, on colour, linked cards, and the lamp’s own <b>fade in / fade out</b> times (how slowly it goes on and off). WiZ never documented changing those from another app: the app tries and reads the lamp back. <b style="color:#e5484d">Tested 18 Dec 2026: my bulb (firmware 1.39) refuses it, also with the key.</b> Change the fade times in the WiZ app (lamp › Settings › Fade in / Fade out).</li>
       <li>⏰ <b>Schedules</b> (fixed times, sunrise / sunset ± offset, days, brightness at On) and ⏳ <b>auto-off</b> (app 28.88, PC 1.30).</li>
       <li>💻 The <a href="#pc-version">PC version</a> (1.29 and up) and the <a href="#pc-house-server">house server</a> control WiZ too.</li></ul>
       <p><b>⏰ Why schedules need the house server</b></p>
@@ -1841,6 +1841,7 @@ Rule1 1</pre>
       <li>No answer: local communication is off, or the lamp is on another Wi-Fi.</li>
       <li>The PC version shows the lamp but can’t switch it: the PC has no key yet. Paste a fresh WiZ link there too.</li></ul>
       <p>🔒 <b>No router setting needed.</b> Never forward port 38899 to the internet.</p>
+      <p style="color:#f0a630;font-weight:600">🙏 Dear Philips and WiZ, please open up your lamps: publish how to talk to them on the home network, how to set schedules in the lamp itself (setSchd) and how to set the fade times. Every other app and smart home system could then do it right, without your cloud, and your lamps keep working for years. Everybody wins, our planet Earth <span style="font-size:1.8em;vertical-align:-0.2em">🌍💚</span></p>
       <p><b>Not yet:</b> WiZ’s own light scenes (fireplace, ocean…), power use of WiZ plugs, WiZ in the House log.</p>
       <p style="font-size:.78rem;opacity:.7;margin:0">The signing works like <a href="https://github.com/sbidy/pywizlight" target="_blank" rel="noopener">pywizlight</a> (Home Assistant’s WiZ library): HMAC-SHA256 of the command with your home’s key. Thank you!</p>
     </div>
