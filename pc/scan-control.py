@@ -30,7 +30,7 @@ import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowse
 import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.28'
+VERSION = '1.29'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -70,7 +70,7 @@ def load_app():
     # served over http://, the app would think it runs on the Termux mini-server: use the bridge instead
     html = html.replace("if (location.protocol === 'http:') return `/cm?", "if (!APP && location.protocol === 'http:') return `/cm?")
     boot = ('<script>window.__PC=%s</script><script src="/pc-bridge.js"></script>\n<script>'
-            % json.dumps({'token': TOKEN, 'version': 'PC ' + VERSION, 'date': APP_DATE or '?', 'lan': LAN, 'netscan': True, 'ikea': True, 'ikeaev': True, 'hist': True}))
+            % json.dumps({'token': TOKEN, 'version': 'PC ' + VERSION, 'date': APP_DATE or '?', 'lan': LAN, 'netscan': True, 'ikea': True, 'ikeaev': True, 'hist': True, 'wiz': True}))
     html = html.replace('<script>', boot, 1)
     html = html.replace('<title>', '<title>PC %s · ' % VERSION, 1)
     # 1.18: the window title always starts with the version (the app sets the title to the device name later)
@@ -107,8 +107,8 @@ BRIDGE_JS = r"""
   wifiGo(); tsGo();
   if (PC.lan) {
     // House server: switches, groups, scenes and icons are shared by every device; view settings stay per device
-    // 1.14: Philips Hue + IKEA settings shared too; tas_share_v marks a store that already knows them
-    const SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto)|hv_devs_(?!open$).+)$/.test(k);
+    // 1.14: Philips Hue + IKEA settings shared too; tas_share_v marks a store that already knows them. 1.29: WiZ lamps (tas_wiz) too
+    const SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto|wiz)|hv_devs_(?!open$).+)$/.test(k);
     const NEW2 = k => /^tas_(links|link_mode|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto)$/.test(k);
     const ls = window.localStorage, P = Storage.prototype, oSet = P.setItem, oRem = P.removeItem;
     let pend = {}, tmr = 0;
@@ -120,7 +120,9 @@ BRIDGE_JS = r"""
       if (!Object.keys(st).length) push(mine(), true);                    // first device: its setup becomes the shared one
       else {
         const m0 = mine(), add = {};
-        if (!('tas_share_v' in st)) { Object.keys(m0).forEach(k => { if (NEW2(k) && !(k in st)) add[k] = m0[k]; }); add.tas_share_v = '2'; push(add); Object.assign(st, add); }
+        if (!('tas_share_v' in st)) { Object.keys(m0).forEach(k => { if (NEW2(k) && !(k in st)) add[k] = m0[k]; }); add.tas_share_v = '2'; }
+        if ('tas_wiz' in m0 && !('tas_wiz' in st)) add.tas_wiz = m0.tas_wiz;   // 1.29: WiZ lamps, shared from the first device that has them
+        if (Object.keys(add).length) { push(add); Object.assign(st, add); }
         Object.keys(m0).forEach(k => { if (!(k in st)) oRem.call(ls, k); });
         Object.keys(st).forEach(k => { if (SHARE(k)) oSet.call(ls, k, st[k]); });
       }
@@ -223,6 +225,22 @@ BRIDGE_JS = r"""
         x.send(JSON.stringify({ ip })); return x.status === 200 && JSON.parse(x.responseText).body === 'yes'; } catch (e) { return false; }
     }
   });
+  // PC 1.29 / app 28.87: WiZ lamps (UDP 38899). The signing key stays in the Python program (~/.scan-control/wiz.json), never in the page
+  if (PC.wiz) {
+    let wk = false;   // is a key saved? asked once at start (the page itself never sees the key)
+    fetch('/api/wizhas', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: '{}' }).then(r => r.json()).then(j => wk = j.body === 'yes').catch(() => {});
+    Object.assign(window.Tasmota, {
+      wiz(ip, json, id) { api('/api/wiz', { ip, json }, id); },
+      wizFind(id) { api('/api/wizfind', {}, id); },
+      wizKeySet() { return wk; },
+      wizKey(text) {   // a tap on Save key: one short synchronous call is fine here
+        try { const x = new XMLHttpRequest(); x.open('POST', '/api/wizkey', false); x.setRequestHeader('Content-Type', 'application/json'); x.setRequestHeader('X-PC-Token', T);
+          x.send(JSON.stringify({ text: String(text || '') })); const r = JSON.parse(x.responseText).body; if (r === 'ok') wk = true; if (r === 'removed') wk = false; return r; } catch (e) { return 'bad'; }
+      },
+      wizKeyUrl(url, id) { fetch('/api/wizkeyurl', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ url }) })
+        .then(r => r.json()).then(j => { try { if (JSON.parse(j.body).r === 'ok') wk = true; } catch (e) {} reply(id, !!j.ok, j.body); }).catch(e => reply(id, false, 'PC program not reachable: ' + e)); }
+    });
+  }
   // PC 1.15: the hub's event stream. Listen to the hub, and BILRESA "Button actions via this app" (only on this PC's own page)
   if (PC.ikeaev) {
     window.Tasmota.ikeaListen = (ip, sec, id) => api('/api/ikealisten', { ip, sec }, id);
@@ -389,6 +407,133 @@ def ikea_find(prefix):
         except Exception: return None
     with cf.ThreadPoolExecutor(64) as ex: hubs = [h for h in ex.map(probe, range(1, 255)) if h]
     return {'ok': True, 'body': json.dumps({'hubs': hubs})}
+
+
+# ---------- WiZ lamps (PC 1.29; same as Wiz.java in the Android app) ----------
+# Each lamp answers JSON over UDP port 38899. New firmware (1.38+) only takes signed set… commands: the WiZ home's
+# udp_signing_key (WiZ app › Settings › Integrations › Local Integrations) signs them like pywizlight 0.6.7.
+# The key is kept in ~/.scan-control/wiz.json (0600), never sent to the page.
+WIZF = os.path.join(CACHE, 'wiz.json')
+WIZ = {'k': ''}
+
+
+def wiz_load():
+    try:
+        with open(WIZF, encoding='utf-8') as f: k = str(json.load(f).get('k') or '')
+        WIZ['k'] = k if re.fullmatch(r'[0-9a-f]{32}', k) else ''
+    except Exception: pass
+
+
+def wiz_has_key(): return bool(WIZ.get('k'))
+
+
+def wiz_key_set(text):
+    t = (text or '').strip()
+    if not t: WIZ['k'] = ''
+    else:
+        m = re.search(r'"udp_signing_key"\s*:\s*"([0-9a-fA-F]{32})"', t)
+        k = m.group(1) if m else re.sub(r'\s', '', t)
+        if not re.fullmatch(r'[0-9a-fA-F]{32}', k): return 'bad'
+        WIZ['k'] = k.lower()
+    try:
+        os.makedirs(CACHE, exist_ok=True)
+        with open(WIZF, 'w', encoding='utf-8') as f: json.dump({'k': WIZ['k']}, f)
+        if os.name != 'nt': os.chmod(WIZF, 0o600)
+    except Exception: pass
+    return 'ok' if WIZ['k'] else 'removed'
+
+
+def wiz_key_url(url):
+    """The WiZ app's 15-minute export link: download it (https only, 512 KB max) and keep only udp_signing_key."""
+    u = (url or '').strip()
+    if not re.fullmatch(r'https://\S+', u): return 'only an https:// link'
+    try:
+        req = urllib.request.Request(u, headers={'Accept': 'application/json, text/plain, */*', 'User-Agent': UA})
+        with urllib.request.urlopen(req, timeout=10, context=ssl.create_default_context()) as r:
+            if not r.geturl().startswith('https://'): return 'the link went to a non-https page'
+            body = r.read(512 * 1024).decode('utf-8', 'replace')
+    except urllib.error.HTTPError as e: return 'the link answered HTTP %d (it only works for 15 minutes)' % e.code
+    except Exception as e: return str(e)
+    m = re.search(r'udp_signing_key\\?"\s*:\s*\\?"([0-9a-fA-F]{32})', body)
+    return wiz_key_set(m.group(1)) if m else 'nokey'
+
+
+def wiz_sign(o):
+    """Message text to send: set… commands signed when a key is saved (params + sigTs, env pro, hmac)."""
+    m = str(o.get('method') or '')
+    k = WIZ.get('k')
+    if not k or not m.startswith('set'): return json.dumps(o, separators=(',', ':'))
+    p = dict(o.get('params') or {}); p['sigTs'] = int(time.time())
+    ps = json.dumps(p, separators=(',', ':'))
+    h = base64.b64encode(hmac.new(bytes.fromhex(k), ps.encode('utf-8'), hashlib.sha256).digest()).decode('ascii')
+    return '{"method":%s,"env":"pro","params":%s,"hmac":"%s"}' % (json.dumps(m), ps, h)
+
+
+def wiz_send(ip, text, port=38899):
+    data = text.encode('utf-8')
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.settimeout(0.7)
+        for _ in range(3):   # UDP can drop a packet
+            s.sendto(data, (ip, port))
+            end = time.time() + 0.7
+            while time.time() < end:
+                try: b, a = s.recvfrom(2048)
+                except socket.timeout: break
+                if a[0] == ip: return b.decode('utf-8', 'replace')
+    raise RuntimeError('no answer from %s (is "Allow local communication" on in the WiZ app?)' % ip)
+
+
+def wiz_request(ip, text):
+    if not ikea_ip_ok(ip): return {'ok': False, 'body': 'not a home network address'}
+    try:
+        o = json.loads(text)
+        if not isinstance(o, dict): raise ValueError
+    except Exception: return {'ok': False, 'body': 'bad message'}
+    try: return {'ok': True, 'body': wiz_send(ip, wiz_sign(o))}
+    except Exception as e: return {'ok': False, 'body': str(e)}
+
+
+def wiz_find(ms=2500):
+    """Broadcast getPilot + registration; then ask each lamp that answered for its model. {lamps:[{ip, mac, mod, fw, pilot}]}"""
+    out = b'{"method":"getPilot","params":{}}'
+    reg = b'{"method":"registration","params":{"phoneMac":"AAAAAAAAAAAA","register":false,"phoneIp":"1.2.3.4","id":"1"}}'
+    bc = ['255.255.255.255']
+    ip = local_ip()
+    if ikea_ip_ok(ip) and not ip.startswith('127.'): bc.append(ip[:ip.rfind('.') + 1] + '255')
+    got = {}
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1); s.settimeout(0.3)
+        end = time.time() + ms / 1000.0; nxt = 0; sent = 0
+        while time.time() < end:
+            if sent < 3 and time.time() >= nxt:
+                for b in bc:
+                    for m in (reg, out):
+                        try: s.sendto(m, (b, 38899))
+                        except Exception: pass
+                sent += 1; nxt = time.time() + 0.8
+            try: b, a = s.recvfrom(2048)
+            except socket.timeout: continue
+            except Exception: continue
+            if not ikea_ip_ok(a[0]) or a[0] in got: continue
+            try:
+                r = json.loads(b.decode('utf-8', 'replace'))
+                if isinstance(r.get('result'), dict): got[a[0]] = r['result']
+            except Exception: pass
+    lamps = []
+    for lip, res in got.items():
+        o = {'ip': lip, 'mac': str(res.get('mac') or '')}
+        pl = res
+        if 'state' not in pl:
+            try: pl = json.loads(wiz_send(lip, '{"method":"getPilot","params":{}}')).get('result') or pl
+            except Exception: pass
+        if 'state' in pl: o['pilot'] = pl
+        try:
+            c = json.loads(wiz_send(lip, '{"method":"getSystemConfig","params":{}}')).get('result') or {}
+            o['mod'] = str(c.get('moduleName') or ''); o['fw'] = str(c.get('fwVersion') or '')
+            if not o['mac']: o['mac'] = str(c.get('mac') or '')
+        except Exception: pass
+        lamps.append(o)
+    return {'ok': True, 'body': json.dumps({'lamps': lamps})}
 
 
 # ---------- IKEA hub event stream (PC 1.15; same as Ikea.ws / ikeaStreamSet in the Android app) ----------
@@ -1856,6 +2001,11 @@ class Handler(BaseHTTPRequestHandler):
             try: since = int(q.get('since', -1))
             except Exception: since = -1
             return self.send(200, json.dumps(ikea_events(since)))
+        elif self.path == '/api/wiz': r = wiz_request(str(q.get('ip', '')), str(q.get('json') or ''))
+        elif self.path == '/api/wizfind': r = wiz_find()
+        elif self.path == '/api/wizhas': r = {'ok': True, 'body': 'yes' if wiz_has_key() else 'no'}
+        elif self.path == '/api/wizkey': r = {'ok': True, 'body': wiz_key_set(str(q.get('text') or ''))}
+        elif self.path == '/api/wizkeyurl': r = {'ok': True, 'body': json.dumps({'r': wiz_key_url(str(q.get('url') or ''))})}
         elif self.path == '/api/ikeapaired':
             h = IKEA.get(str(q.get('ip', ''))) or {}; r = {'ok': True, 'body': 'yes' if h.get('tok') and h.get('pin') else 'no'}
         elif self.path == '/api/ikeaforget':
@@ -1914,6 +2064,7 @@ def main():
     ap.add_argument('--pin', metavar='PIN', help='with --lan: set a new PIN (4 to 8 digits)')
     a = ap.parse_args()
     ikea_load()   # IKEA hub pairing (token + certificate fingerprint)
+    wiz_load()    # 1.29: WiZ signing key
     auth_load()   # device passwords from last time (Shelly login), so the page needs no reload after a restart
     hist_load()   # 1.17: house log settings and the devices to read
     global LOCAL, LAN
