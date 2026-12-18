@@ -2837,11 +2837,11 @@ async function pipDoc(){
   const st = d.createElement('style');
   st.textContent = `html,body{margin:0;height:100%;background:#000;overflow:hidden;font:14px system-ui,sans-serif;color:#fff}
 video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
-.nv{position:fixed;top:50%;transform:translateY(-50%);width:58px;height:58px;border-radius:50%;border:2px solid rgba(255,255,255,.75);
- background:rgba(0,0,0,.55);color:#fff;font-size:40px;line-height:1;padding:0 0 6px;cursor:pointer;opacity:0;transition:opacity .2s,background .15s;z-index:2}
-.nv.l{left:10px}.nv.r{right:10px}.nv:hover,.nv:focus-visible{background:#f0a630;border-color:#f0a630;color:#111;opacity:1}
-#bk{position:fixed;top:8px;right:8px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:20px;cursor:pointer;opacity:0;transition:opacity .2s;z-index:2}
-#bk:hover{background:#f0a630;color:#111}
+.nv{position:fixed;top:50%;transform:translateY(-50%);width:58px;height:58px;border-radius:50%;border:2px solid rgba(255,255,255,.45);
+ background:rgba(255,255,255,.1);color:rgba(255,255,255,.9);font-size:40px;line-height:1;padding:0 0 6px;cursor:pointer;opacity:0;transition:opacity .2s,background .15s;z-index:2}
+.nv.l{left:10px}.nv.r{right:10px}.nv:hover,.nv:focus-visible{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.8);color:#fff;opacity:1}
+#bk{position:fixed;top:8px;right:8px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:20px;cursor:pointer;opacity:0;transition:opacity .2s;z-index:2}
+#bk:hover{background:rgba(255,255,255,.22)}
 #t{position:fixed;left:0;right:54px;top:0;padding:12px 12px 22px;background:linear-gradient(#000c,#0000);font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:1}
 body.on .nv,body.on #bk,body.on #t{opacity:1}
 .nv[hidden]{display:none}
