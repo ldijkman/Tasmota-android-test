@@ -658,6 +658,15 @@ T = [
     ('>🎬 Watch the video (2 min)<', '>🎬 Voir la vidéo (2 min)<'),
     ('>🤓 Flashing and details<', '>🤓 Flasher et détails<'),
     ('>OpenBeken on GitHub ›<', '>OpenBeken sur GitHub ›<'),
+    ('>You really should try Tailscale VPN: control your switches from anywhere, it is super good 👍</a></li>', '>Essayez vraiment le VPN Tailscale : pilotez vos interrupteurs de partout, c’est super 👍</a></li>'),
+    ('>Try the live demo in your browser: no install, no devices needed</a></li>', '>Essayez la démo en direct dans votre navigateur : rien à installer, aucun appareil</a></li>'),
+    ('>Cheap Action plugs with OpenBeken now get schedules: testers wanted</a></li>', '>Les prises Action bon marché sous OpenBeken ont maintenant des horaires : testeurs recherchés</a></li>'),
+    ('>Old phone in a drawer? Make it the house server for the whole family</a></li>', '>Un vieux téléphone dans un tiroir ? Faites-en le serveur de la maison pour toute la famille</a></li>'),
+    ('>The 30 euro thermostat: Shelly 1 Gen3 + Add-on + DS18B20</a></li>', '>Le thermostat à 30 euros : Shelly 1 Gen3 + Add-on + DS18B20</a></li>'),
+    ('>House log: graphs of temperature and power, without Google</a></li>', '>Journal de la maison : graphiques de température et d’énergie, sans Google</a></li>'),
+    ('>PC version: Windows 10/11, Linux and Mac, one small file</a></li>', '>Version PC : Windows 10/11, Linux et Mac, un seul petit fichier</a></li>'),
+    ('>Videos keep playing in a mini window while you read on</a></li>', '>Les vidéos continuent dans une mini-fenêtre pendant que vous lisez</a></li>'),
+    ('aria-label="Hide the hints line" title="Hide the hints line"', 'aria-label="Masquer la ligne d’astuces" title="Masquer la ligne d’astuces"'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

@@ -1431,7 +1431,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   <p class="tp"><b>lubèrth@scan-control</b>:<i>~</i>$ cat website-changes.txt</p>
   
   <h4>18 December</h4>
-  <ul><li>📺 <a href="/Tasmota-android-test/#videos">Video mini window</a>: the ‹ › buttons have no background now (only a thin white ring), no amber.</li><li>📺 <a href="/Tasmota-android-test/#videos">Video mini window</a> (Chrome, Edge): big ‹ › buttons on the left and right in the middle when the mouse is over the video, the title at the top, and ⤢ to go back to the big player. ← → keys work too.</li></ul>
+  <ul><li>💻 New terminal status line at the bottom of the <a href="/Tasmota-android-test/">main page</a> and the <a href="/Tasmota-android-test/nerd.html">nerd page</a>: <code>lubèrth@scan-control:~$</code> types a new hint every 15 s (Tailscale, demo, OpenBeken, house server…). × hides it for this visit.</li><li>📺 <a href="/Tasmota-android-test/#videos">Video mini window</a>: the ‹ › buttons have no background now (only a thin white ring), no amber.</li><li>📺 <a href="/Tasmota-android-test/#videos">Video mini window</a> (Chrome, Edge): big ‹ › buttons on the left and right in the middle when the mouse is over the video, the title at the top, and ⤢ to go back to the big player. ← → keys work too.</li></ul>
   <h4>17 December</h4>
   <ul><li>🧩 New <a href="/Tasmota-android-test/#openbeken">OpenBeken section</a> on the main page, above "Questions people ask": cheap Action plugs, schedules kept in the plug, video, testers wanted.</li><li>🔗 Links to the <a href="/Tasmota-android-test/nerd.html">nerd page</a> open in a new tab. While a video plays in the mini window, every link to another page does too, so the video keeps playing.</li><li>⏭️ <a href="/Tasmota-android-test/#videos">Videos</a>: the mini window has ⏮ previous and ⏭ next buttons (move the mouse over it; Chrome and Edge).</li><li>🪟 <a href="/Tasmota-android-test/nerd.html#pc-version">Nerd page, PC screenshots</a>: the Windows 11 pictures (PC 1.25 and the first run with 1.24), with the Triage logo.</li><li>🪟 Windows 11 64-bit works: green ✓ on the PC version button, and a Windows 11 screenshot first in the <a href="/Tasmota-android-test/nerd.html#pc-version">PC screenshots (nerd page)</a>.</li><li>💻 <a href="/Tasmota-android-test/nerd.html#pc-version">PC version</a> button: second line "Win 10/11 64-bit ?" (still needs a tester).</li><li>📺 <a href="/Tasmota-android-test/#videos">Videos</a>: new mini-window button next to Share. The video keeps playing in a small window while you scroll the website (Chrome, Edge, Safari).</li><li>▶️ <a href="/Tasmota-android-test/#videos">Videos</a> play on: when one ends, the next one starts (also in the mini window), until the last one.</li><li>📺💡✨ Three new <a href="/Tasmota-android-test/#why">terminal close effects</a>: old TV switching off, fuse blows (flicker, sparks, dark) and magic lamp (the window pours itself into the ✨ button). Now 7 effects, picked at random.</li><li>✈️ <a href="/Tasmota-android-test/#why">Paper airplane close</a>: rebuilt so the wings are on top and the keel hangs underneath, and it now makes a U-turn (it banks, never flies on its back) before it leaves at the top left.</li><li>👷 Parade along the bottom: Santa walks left to right, then a few hard-hat workers (with a ladder, a light bulb that lights up, a wave), then Santa again. Off with the ✨ effects switch.</li><li>❄️ <a href="/Tasmota-android-test/?snow">Snow showers</a> are shorter: 6 seconds.</li><li>✈️ <a href="/Tasmota-android-test/#why">Paper airplane close</a>: now flies right side up (wings on top, keel underneath).</li>
     <li>🎬 <a href="/Tasmota-android-test/#video-shelly-tasmota-openbeken-schedules">New video: OpenBeken schedules, kept in the plug (2 min)</a>, first in the video list and in the <a href="/Tasmota-android-test/nerd.html#openbeken">nerd page OpenBeken item</a>.</li>
@@ -3259,6 +3259,7 @@ document.querySelectorAll('.yago').forEach(e => { e.textContent = new Date().get
     line('<span class="gr"># Try one:</span>');
     ['my shelly is not found', 'use it away from home', 'house log', '30 euro thermostat', 'pc version on linux', 'iphone'].forEach(function(q){ line('  <span class="qq" data-q="' + q + '">ask "' + q + '"</span>'); }); }
   function place(){ var r = bar && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect() : null, b = (r && r.top < innerHeight - 4) ? innerHeight - r.top : 0;
+    var sl = document.getElementById('stLine'); if (sl && !sl.hidden){ var sr = sl.getBoundingClientRect(); b = Math.max(b, innerHeight - sr.top); }
     B.style.bottom = 'calc(' + (b + 12) + 'px + ' + (b ? '0px' : 'env(safe-area-inset-bottom,0px)') + ')';
     if (peek) { var br = B.getBoundingClientRect(); peek.style.bottom = (innerHeight - br.top - 42) + 'px'; }
     fit(); }
@@ -3326,5 +3327,49 @@ document.addEventListener('click', e => {
   if (!toNerd && !document.pictureInPictureElement) return;
   e.preventDefault(); window.open(u.href, '_blank', 'noopener');
 }, true);</script>
+<!-- Status line: a terminal prompt at the bottom of the screen with a new hint every 15 s (Lubèrth, 18 Dec 2026) -->
+<style>
+#stLine{position:fixed;left:0;right:0;bottom:0;z-index:49;display:flex;align-items:center;gap:8px;height:26px;padding:0 34px env(safe-area-inset-bottom,0px) 10px;box-sizing:content-box;background:#1e1e1e;border-top:1px solid #444;color:#e6e6e6;font:500 12.5px/26px "DejaVu Sans Mono","Ubuntu Mono",Menlo,Consolas,monospace;white-space:nowrap;overflow:hidden}
+#stLine[hidden]{display:none}
+#stLine .sl-p{flex:none}#stLine .sl-p b{color:#8ae234;font-weight:700}#stLine .sl-p i{color:#729fcf;font-style:normal;font-weight:700}
+#stLine .sl-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#stLine .sl-t a{color:#e6e6e6;text-decoration:none}#stLine .sl-t a:hover{text-decoration:underline;color:#fff}
+#stLine .sl-c{flex:none;display:inline-block;width:.6em;height:1.05em;margin-left:-6px;background:#e6e6e6;animation:slBlink 1s steps(1) infinite}
+@keyframes slBlink{50%{opacity:0}}
+#stLine .sl-x{position:absolute;right:6px;top:2px;width:22px;height:22px;border:0;border-radius:50%;background:transparent;color:#9a9a9a;font:16px/22px system-ui,sans-serif;cursor:pointer;padding:0}
+#stLine .sl-x:hover{color:#fff;background:#333}
+html.has-sl body{padding-bottom:calc(var(--slh,27px) + 1px)}
+html.has-sl #dlbar{bottom:var(--slh,27px)}
+@media (max-width:900px){html.has-sl #dlbar:not(.show){transform:translateY(calc(110% + var(--slh,27px) + 6px))}}
+html.has-sl #qrFloat{bottom:calc(var(--slh,27px) + 7px)}
+html.has-sl #santa{bottom:calc(var(--slh,27px) + 1px)}
+@media (max-width:600px){#stLine{display:block;height:auto;white-space:normal;padding:4px 34px calc(4px + env(safe-area-inset-bottom,0px)) 10px;font-size:12px;line-height:18px}#stLine .sl-t{overflow:visible}#stLine .sl-c{margin-left:1px;vertical-align:-2px}}
+@media (prefers-reduced-motion:reduce){#stLine .sl-c{animation:none}}
+@media print{#stLine{display:none}}
+</style>
+<ul id="stHints" hidden><li><a href="https://tailscale.com/" rel="noopener">Наистина пробвайте Tailscale VPN: управлявайте ключовете си отвсякъде, супер е 👍</a></li><li><a href="/Tasmota-android-test/demo/">Пробвайте демото в браузъра: без инсталиране и без устройства</a></li><li><a href="/Tasmota-android-test/#openbeken">Евтините контакти от Action с OpenBeken вече имат графици: търсим тестери</a></li><li><a href="/Tasmota-android-test/nerd.html#house-server-flow">Стар телефон в чекмеджето? Направете го домашен сървър за цялото семейство</a></li><li><a href="/Tasmota-android-test/#thermostat-kit">Термостатът за 30 евро: Shelly 1 Gen3 + Add-on + DS18B20</a></li><li><a href="/Tasmota-android-test/nerd.html#house-log">Дневник на дома: графики на температура и ток, без Google</a></li><li><a href="/Tasmota-android-test/nerd.html#pc-version">PC версия: Windows 10/11, Linux и Mac, един малък файл</a></li><li><a href="/Tasmota-android-test/#videos">Видеото продължава в мини прозорец, докато четете</a></li></ul>
+<div id="stLine" role="status" aria-live="polite" hidden><span class="sl-p"><b>lubèrth@scan-control</b>:<i>~</i>$</span> <span class="sl-t"></span><span class="sl-c" aria-hidden="true"></span><button type="button" class="sl-x" aria-label="Скрий реда с подсказки" title="Скрий реда с подсказки">×</button></div>
+<script>
+(function(){
+  var L = document.getElementById('stLine'), H = document.getElementById('stHints'); if (!L || !H) return;
+  try { if (sessionStorage.getItem('sl_off')) return; } catch (e) {}
+  var hs = [].slice.call(H.querySelectorAll('li')).map(function(li){ return li.innerHTML; }), T = L.querySelector('.sl-t'), i = 0, tm = 0;
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  L.hidden = false; document.documentElement.classList.add('has-sl');
+  var lastH = 0; function fitH(){ var h = L.offsetHeight; if (h && h !== lastH){ lastH = h; document.documentElement.style.setProperty('--slh', h + 'px'); window.dispatchEvent(new Event('resize')); } }
+  fitH(); addEventListener('resize', function(){ if (!L.hidden) setTimeout(fitH, 50); });
+  function show(){
+    clearTimeout(tm); var h = hs[i % hs.length]; i++;
+    if (calm || window.__fx === false){ T.innerHTML = h; fitH(); tm = setTimeout(show, 15000); return; }
+    var tmp = document.createElement('div'); tmp.innerHTML = h; var a = tmp.firstChild, full = Array.from(a.textContent), n = 0;
+    a.textContent = ''; T.innerHTML = ''; T.appendChild(a);
+    (function type(){ n += 1 + (Math.random() < .3 ? 1 : 0); a.textContent = full.slice(0, n).join(''); fitH();
+      if (n < full.length) tm = setTimeout(type, 28 + Math.random() * 40); else tm = setTimeout(show, 15000); })();
+  }
+  setTimeout(show, 1200);
+  L.querySelector('.sl-x').addEventListener('click', function(){ clearTimeout(tm); L.hidden = true; document.documentElement.classList.remove('has-sl');
+    try { sessionStorage.setItem('sl_off', '1'); } catch (e) {} window.dispatchEvent(new Event('resize')); });
+})();
+</script>
 </body>
 </html>

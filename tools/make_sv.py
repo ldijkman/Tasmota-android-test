@@ -605,6 +605,15 @@ T = [
     ('>🎬 Watch the video (2 min)<', '>🎬 Se videon (2 min)<'),
     ('>🤓 Flashing and details<', '>🤓 Flasha och detaljer<'),
     ('>OpenBeken on GitHub ›<', '>OpenBeken på GitHub ›<'),
+    ('>You really should try Tailscale VPN: control your switches from anywhere, it is super good 👍</a></li>', '>Du borde verkligen testa Tailscale VPN: styr dina brytare var du än är, det är superbra 👍</a></li>'),
+    ('>Try the live demo in your browser: no install, no devices needed</a></li>', '>Testa livedemon i webbläsaren: inget att installera, inga enheter behövs</a></li>'),
+    ('>Cheap Action plugs with OpenBeken now get schedules: testers wanted</a></li>', '>Billiga Action-uttag med OpenBeken får nu scheman: testare sökes</a></li>'),
+    ('>Old phone in a drawer? Make it the house server for the whole family</a></li>', '>Gammal telefon i en låda? Gör den till husets server för hela familjen</a></li>'),
+    ('>The 30 euro thermostat: Shelly 1 Gen3 + Add-on + DS18B20</a></li>', '>Termostaten för 30 euro: Shelly 1 Gen3 + Add-on + DS18B20</a></li>'),
+    ('>House log: graphs of temperature and power, without Google</a></li>', '>Huslogg: diagram över temperatur och el, utan Google</a></li>'),
+    ('>PC version: Windows 10/11, Linux and Mac, one small file</a></li>', '>PC-version: Windows 10/11, Linux och Mac, en liten fil</a></li>'),
+    ('>Videos keep playing in a mini window while you read on</a></li>', '>Videor fortsätter i ett minifönster medan du läser vidare</a></li>'),
+    ('aria-label="Hide the hints line" title="Hide the hints line"', 'aria-label="Dölj tipsraden" title="Dölj tipsraden"'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

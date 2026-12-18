@@ -3794,5 +3794,49 @@ document.addEventListener('click', e => {
   if (!toNerd && !document.pictureInPictureElement) return;
   e.preventDefault(); window.open(u.href, '_blank', 'noopener');
 }, true);</script>
+<!-- Status line: a terminal prompt at the bottom of the screen with a new hint every 15 s (Lubèrth, 18 Dec 2026) -->
+<style>
+#stLine{position:fixed;left:0;right:0;bottom:0;z-index:49;display:flex;align-items:center;gap:8px;height:26px;padding:0 34px env(safe-area-inset-bottom,0px) 10px;box-sizing:content-box;background:#1e1e1e;border-top:1px solid #444;color:#e6e6e6;font:500 12.5px/26px "DejaVu Sans Mono","Ubuntu Mono",Menlo,Consolas,monospace;white-space:nowrap;overflow:hidden}
+#stLine[hidden]{display:none}
+#stLine .sl-p{flex:none}#stLine .sl-p b{color:#8ae234;font-weight:700}#stLine .sl-p i{color:#729fcf;font-style:normal;font-weight:700}
+#stLine .sl-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#stLine .sl-t a{color:#e6e6e6;text-decoration:none}#stLine .sl-t a:hover{text-decoration:underline;color:#fff}
+#stLine .sl-c{flex:none;display:inline-block;width:.6em;height:1.05em;margin-left:-6px;background:#e6e6e6;animation:slBlink 1s steps(1) infinite}
+@keyframes slBlink{50%{opacity:0}}
+#stLine .sl-x{position:absolute;right:6px;top:2px;width:22px;height:22px;border:0;border-radius:50%;background:transparent;color:#9a9a9a;font:16px/22px system-ui,sans-serif;cursor:pointer;padding:0}
+#stLine .sl-x:hover{color:#fff;background:#333}
+html.has-sl body{padding-bottom:calc(var(--slh,27px) + 1px)}
+html.has-sl #dlbar{bottom:var(--slh,27px)}
+@media (max-width:900px){html.has-sl #dlbar:not(.show){transform:translateY(calc(110% + var(--slh,27px) + 6px))}}
+html.has-sl #qrFloat{bottom:calc(var(--slh,27px) + 7px)}
+html.has-sl #santa{bottom:calc(var(--slh,27px) + 1px)}
+@media (max-width:600px){#stLine{display:block;height:auto;white-space:normal;padding:4px 34px calc(4px + env(safe-area-inset-bottom,0px)) 10px;font-size:12px;line-height:18px}#stLine .sl-t{overflow:visible}#stLine .sl-c{margin-left:1px;vertical-align:-2px}}
+@media (prefers-reduced-motion:reduce){#stLine .sl-c{animation:none}}
+@media print{#stLine{display:none}}
+</style>
+<ul id="stHints" hidden><li><a href="https://tailscale.com/" rel="noopener">You really should try Tailscale VPN: control your switches from anywhere, it is super good 👍</a></li><li><a href="/Tasmota-android-test/demo/">Try the live demo in your browser: no install, no devices needed</a></li><li><a href="/Tasmota-android-test/#openbeken">Cheap Action plugs with OpenBeken now get schedules: testers wanted</a></li><li><a href="/Tasmota-android-test/nerd.html#house-server-flow">Old phone in a drawer? Make it the house server for the whole family</a></li><li><a href="/Tasmota-android-test/#thermostat-kit">The 30 euro thermostat: Shelly 1 Gen3 + Add-on + DS18B20</a></li><li><a href="/Tasmota-android-test/nerd.html#house-log">House log: graphs of temperature and power, without Google</a></li><li><a href="/Tasmota-android-test/nerd.html#pc-version">PC version: Windows 10/11, Linux and Mac, one small file</a></li><li><a href="/Tasmota-android-test/#videos">Videos keep playing in a mini window while you read on</a></li></ul>
+<div id="stLine" role="status" aria-live="polite" hidden><span class="sl-p"><b>lubèrth@scan-control</b>:<i>~</i>$</span> <span class="sl-t"></span><span class="sl-c" aria-hidden="true"></span><button type="button" class="sl-x" aria-label="Hide the hints line" title="Hide the hints line">×</button></div>
+<script>
+(function(){
+  var L = document.getElementById('stLine'), H = document.getElementById('stHints'); if (!L || !H) return;
+  try { if (sessionStorage.getItem('sl_off')) return; } catch (e) {}
+  var hs = [].slice.call(H.querySelectorAll('li')).map(function(li){ return li.innerHTML; }), T = L.querySelector('.sl-t'), i = 0, tm = 0;
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  L.hidden = false; document.documentElement.classList.add('has-sl');
+  var lastH = 0; function fitH(){ var h = L.offsetHeight; if (h && h !== lastH){ lastH = h; document.documentElement.style.setProperty('--slh', h + 'px'); window.dispatchEvent(new Event('resize')); } }
+  fitH(); addEventListener('resize', function(){ if (!L.hidden) setTimeout(fitH, 50); });
+  function show(){
+    clearTimeout(tm); var h = hs[i % hs.length]; i++;
+    if (calm || window.__fx === false){ T.innerHTML = h; fitH(); tm = setTimeout(show, 15000); return; }
+    var tmp = document.createElement('div'); tmp.innerHTML = h; var a = tmp.firstChild, full = Array.from(a.textContent), n = 0;
+    a.textContent = ''; T.innerHTML = ''; T.appendChild(a);
+    (function type(){ n += 1 + (Math.random() < .3 ? 1 : 0); a.textContent = full.slice(0, n).join(''); fitH();
+      if (n < full.length) tm = setTimeout(type, 28 + Math.random() * 40); else tm = setTimeout(show, 15000); })();
+  }
+  setTimeout(show, 1200);
+  L.querySelector('.sl-x').addEventListener('click', function(){ clearTimeout(tm); L.hidden = true; document.documentElement.classList.remove('has-sl');
+    try { sessionStorage.setItem('sl_off', '1'); } catch (e) {} window.dispatchEvent(new Event('resize')); });
+})();
+</script>
 </body>
 </html>

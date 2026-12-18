@@ -953,6 +953,15 @@ T = [
     ('>🎬 Watch the video (2 min)<', '>🎬 Смотреть видео (2 мин)<'),
     ('>🤓 Flashing and details<', '>🤓 Прошивка и подробности<'),
     ('>OpenBeken on GitHub ›<', '>OpenBeken на GitHub ›<'),
+    ('>You really should try Tailscale VPN: control your switches from anywhere, it is super good 👍</a></li>', '>Обязательно попробуйте Tailscale VPN: управляйте выключателями откуда угодно, это супер 👍</a></li>'),
+    ('>Try the live demo in your browser: no install, no devices needed</a></li>', '>Попробуйте демо в браузере: ничего не устанавливать, устройства не нужны</a></li>'),
+    ('>Cheap Action plugs with OpenBeken now get schedules: testers wanted</a></li>', '>Дешёвые розетки из Action на OpenBeken теперь с расписаниями: ищем тестировщиков</a></li>'),
+    ('>Old phone in a drawer? Make it the house server for the whole family</a></li>', '>Старый телефон в ящике? Сделайте из него домашний сервер для всей семьи</a></li>'),
+    ('>The 30 euro thermostat: Shelly 1 Gen3 + Add-on + DS18B20</a></li>', '>Термостат за 30 евро: Shelly 1 Gen3 + Add-on + DS18B20</a></li>'),
+    ('>House log: graphs of temperature and power, without Google</a></li>', '>Журнал дома: графики температуры и энергии, без Google</a></li>'),
+    ('>PC version: Windows 10/11, Linux and Mac, one small file</a></li>', '>Версия для ПК: Windows 10/11, Linux и Mac, один маленький файл</a></li>'),
+    ('>Videos keep playing in a mini window while you read on</a></li>', '>Видео продолжает играть в мини-окне, пока вы читаете</a></li>'),
+    ('aria-label="Hide the hints line" title="Hide the hints line"', 'aria-label="Скрыть строку подсказок" title="Скрыть строку подсказок"'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

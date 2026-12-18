@@ -798,6 +798,15 @@ T = [
     ('>🎬 Watch the video (2 min)<', '>🎬 Ver el vídeo (2 min)<'),
     ('>🤓 Flashing and details<', '>🤓 Flashear y detalles<'),
     ('>OpenBeken on GitHub ›<', '>OpenBeken en GitHub ›<'),
+    ('>You really should try Tailscale VPN: control your switches from anywhere, it is super good 👍</a></li>', '>De verdad, prueba la VPN Tailscale: controla tus interruptores desde cualquier sitio, es genial 👍</a></li>'),
+    ('>Try the live demo in your browser: no install, no devices needed</a></li>', '>Prueba la demo en tu navegador: sin instalar nada y sin dispositivos</a></li>'),
+    ('>Cheap Action plugs with OpenBeken now get schedules: testers wanted</a></li>', '>Los enchufes baratos de Action con OpenBeken ya tienen horarios: buscamos testers</a></li>'),
+    ('>Old phone in a drawer? Make it the house server for the whole family</a></li>', '>¿Un móvil viejo en un cajón? Conviértelo en el servidor de casa para toda la familia</a></li>'),
+    ('>The 30 euro thermostat: Shelly 1 Gen3 + Add-on + DS18B20</a></li>', '>El termostato de 30 euros: Shelly 1 Gen3 + Add-on + DS18B20</a></li>'),
+    ('>House log: graphs of temperature and power, without Google</a></li>', '>Registro de la casa: gráficos de temperatura y consumo, sin Google</a></li>'),
+    ('>PC version: Windows 10/11, Linux and Mac, one small file</a></li>', '>Versión para PC: Windows 10/11, Linux y Mac, un solo archivo pequeño</a></li>'),
+    ('>Videos keep playing in a mini window while you read on</a></li>', '>Los vídeos siguen en una miniventana mientras sigues leyendo</a></li>'),
+    ('aria-label="Hide the hints line" title="Hide the hints line"', 'aria-label="Ocultar la línea de consejos" title="Ocultar la línea de consejos"'),
 ]
 
 

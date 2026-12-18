@@ -663,6 +663,15 @@ T = [
     ('>🎬 Watch the video (2 min)<', '>🎬 Video ansehen (2 Min.)<'),
     ('>🤓 Flashing and details<', '>🤓 Flashen und Details<'),
     ('>OpenBeken on GitHub ›<', '>OpenBeken auf GitHub ›<'),
+    ('>You really should try Tailscale VPN: control your switches from anywhere, it is super good 👍</a></li>', '>Du solltest unbedingt Tailscale VPN ausprobieren: steuere deine Schalter von überall, es ist super 👍</a></li>'),
+    ('>Try the live demo in your browser: no install, no devices needed</a></li>', '>Probier die Live-Demo im Browser: nichts installieren, keine Geräte nötig</a></li>'),
+    ('>Cheap Action plugs with OpenBeken now get schedules: testers wanted</a></li>', '>Günstige Action-Steckdosen mit OpenBeken bekommen jetzt Zeitpläne: Tester gesucht</a></li>'),
+    ('>Old phone in a drawer? Make it the house server for the whole family</a></li>', '>Altes Handy in der Schublade? Mach es zum Hausserver für die ganze Familie</a></li>'),
+    ('>The 30 euro thermostat: Shelly 1 Gen3 + Add-on + DS18B20</a></li>', '>Das 30-Euro-Thermostat: Shelly 1 Gen3 + Add-on + DS18B20</a></li>'),
+    ('>House log: graphs of temperature and power, without Google</a></li>', '>Hausprotokoll: Grafiken von Temperatur und Strom, ohne Google</a></li>'),
+    ('>PC version: Windows 10/11, Linux and Mac, one small file</a></li>', '>PC-Version: Windows 10/11, Linux und Mac, eine kleine Datei</a></li>'),
+    ('>Videos keep playing in a mini window while you read on</a></li>', '>Videos laufen in einem Mini-Fenster weiter, während du weiterliest</a></li>'),
+    ('aria-label="Hide the hints line" title="Hide the hints line"', 'aria-label="Hinweiszeile ausblenden" title="Hinweiszeile ausblenden"'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
