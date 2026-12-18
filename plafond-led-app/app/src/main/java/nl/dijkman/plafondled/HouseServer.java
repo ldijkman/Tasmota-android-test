@@ -346,6 +346,8 @@ final class HouseServer {
             case "/api/wizfind":
                 try { Wiz.load(app); reply(out, new Object[]{true, "{\"lamps\":" + Wiz.find(2500) + "}"}); } catch (Exception e) { reply(out, new Object[]{false, e.toString()}); }
                 return;
+            case "/api/wizcfg": WizSched.setCfg(app, r.body); reply(out, new Object[]{true, ""}); return;   // 28.88
+            case "/api/wizauto": WizSched.setAuto(app, q.optString("m"), q.optString("ip"), q.optLong("end")); reply(out, new Object[]{true, ""}); return;
             case "/api/wizhas": Wiz.load(app); reply(out, new Object[]{true, Wiz.hasKey() ? "yes" : "no"}); return;
             case "/api/wizkey": reply(out, new Object[]{true, Wiz.setKey(app, q.optString("text"))}); return;
             case "/api/wizkeyurl":
