@@ -655,6 +655,7 @@
     wiz(ip, json, id) { const r = wizApi(ip, json); if (!r) return reply(id, false, 'no answer from ' + ip + ' (is "Allow local communication" on in the WiZ app?)', 2100); reply(id, true, JSON.stringify(r), 60); },
     wizKey(t) { const m = /"udp_signing_key"\s*:\s*"([0-9a-fA-F]{32})"/.exec(t || ''), k = m ? m[1] : String(t || '').replace(/\s/g, ''); if (!k) { wizK = false; return 'removed'; } if (!/^[0-9a-fA-F]{32}$/.test(k)) return 'bad'; wizK = true; return 'ok'; },   // demo: the key is only remembered as "set"
     wizKeySet() { return wizK; },
+    wizKeyUrl(u, id) { if (!/^https:\/\//.test(u)) return reply(id, true, JSON.stringify({r: 'only an https:// link'})); wizK = true; reply(id, true, JSON.stringify({r: 'ok'}), 1200); },   // demo: any https link 'works'
     wizFind(id) { reply(id, true, JSON.stringify({lamps: Object.keys(WIZ).map(ip => ({ip, mac: WIZ[ip].mac, mod: WIZ[ip].mod, fw: WIZ[ip].fw, pilot: Object.assign({mac: WIZ[ip].mac}, WIZ[ip].P)}))}), 2500); },
     // 28.65: ☰ › House log: a made-up house server with 60 days of values (temperatures, watts, on/off, thermostat)
     histCfg() {},

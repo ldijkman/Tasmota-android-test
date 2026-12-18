@@ -1307,6 +1307,15 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String wizKey(String text) { return Wiz.setKey(MainActivity.this, text); }
 
+        /** 28.86 Tasmota.wizKeyUrl(url, id): download the WiZ app's export link and keep its key; answer {r: ok|nokey|error text} */
+        @JavascriptInterface
+        public void wizKeyUrl(final String url, final String id) {
+            new Thread(() -> {
+                String r = Wiz.keyFromUrl(MainActivity.this, url);
+                callback(id, true, "{\"r\":" + org.json.JSONObject.quote(r) + "}");
+            }).start();
+        }
+
         /** Tasmota.wizKeySet(): a signing key is saved (the key itself never goes to the page) */
         @JavascriptInterface
         public boolean wizKeySet() { Wiz.load(MainActivity.this); return Wiz.hasKey(); }
