@@ -8919,11 +8919,16 @@ function wizErrTxt(r){
   if (c === -32605) return '🔑 The WiZ lamp refused the signature: wrong key (each WiZ home has its own), or the phone clock is off.';
   return 'WiZ lamp said: ' + esc(JSON.stringify(r && (r.error || r.result) || r));
 }
-function wizKeySave(){
+async function wizKeySave(){
   const el = document.getElementById('wizKeyIn'), v = (el && el.value || '').trim(); if (!v) return;
-  let r = 'bad'; try { r = Tasmota.wizKey(v); } catch(e){}
+  let r = 'bad';
+  if (/^https?:\/\//i.test(v) && Tasmota.wizKeyUrl){   // 28.86: the WiZ app's 15-minute export link: the app downloads it and keeps only the key
+    showToast('Getting the key from the WiZ link…', 3000);
+    try { r = ((await appCall('wizKeyUrl', [v], 25000)) || {}).r || 'bad'; } catch(e){ r = String(e && e.message || e); }
+    if (r !== 'ok'){ showToast(r === 'nokey' ? 'No WiZ key found at that link. Make a new link in the WiZ app (each one works 15 minutes) and paste it again.' : 'WiZ link: ' + esc(r), 7000); return; }
+  } else try { r = Tasmota.wizKey(v); } catch(e){}
   if (el) el.value = '';
-  showToast(r === 'ok' ? '🔑 WiZ key saved (kept inside the app)' : 'That is not a WiZ key: paste the 32 characters of udp_signing_key, or the whole exported file text', 5000);
+  showToast(r === 'ok' ? '🔑 WiZ key saved (kept inside the app)' : 'That is not a WiZ key: paste the link from the WiZ app, the 32 characters of udp_signing_key, or the file text', 5000);
   wizRender();
 }
 function wizKeyDel(){ askConfirm('Remove the WiZ key from this phone?', () => { try { Tasmota.wizKey(''); } catch(e){} wizRender(); }, 'Remove', true, 'Cancel'); }
@@ -8932,9 +8937,9 @@ function wizKeyHtml(){
   const on = wizKeyOn(), need = wizSig2 && !on;
   return `<div class="hs-pin" style="margin-top:14px;padding:10px 12px;border-radius:12px;border:1px solid ${need ? 'var(--amber)' : 'var(--line)'}">
     <div style="width:100%"><b>🔑 WiZ key</b> <span class="hint">${on ? '✅ saved: commands are signed' : need ? '⚠️ needed: your lamp has new firmware' : 'only for new firmware (1.38 and up)'}</span></div>
-    <p class="hint" style="margin:6px 0">New WiZ firmware only takes <b>signed</b> commands. In the WiZ app: <b>Settings › Integrations › Local Integrations</b>, export your home and copy <b>udp_signing_key</b> (32 characters), or the whole file text. One key per WiZ home. It stays inside this app, never on a server.<br>
+    <p class="hint" style="margin:6px 0">New WiZ firmware only takes <b>signed</b> commands. In the WiZ app: <b>Settings › Integrations › Local Integrations</b>, make the link (it works 15 minutes), <b>copy the link and paste it here</b>. The app downloads it and keeps only the key. A key (32 characters) or the file text also works. One key per WiZ home. It stays inside this app, never on a server.<br>
     Or, without a key: WiZ app › Settings › Security › turn off <b>Only verified controls</b>.</p>
-    <input id="wizKeyIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${on ? 'paste a new key to replace it' : 'paste the key or the file text'}" style="letter-spacing:normal;text-align:left;flex:1;min-width:0;font-size:15px">
+    <input id="wizKeyIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${on ? 'paste a new key to replace it' : 'paste the WiZ link (or the key)'}" style="letter-spacing:normal;text-align:left;flex:1;min-width:0;font-size:15px">
     <button type="button" class="b-tog" onclick="wizKeySave()">Save key</button>${on ? '<button type="button" class="b-tog" onclick="wizKeyDel()">Remove</button>' : ''}</div>`;
 }
 // ☰ › WiZ

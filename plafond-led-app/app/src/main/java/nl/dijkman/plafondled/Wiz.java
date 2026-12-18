@@ -67,6 +67,31 @@ final class Wiz {
         return "ok";
     }
 
+    /** 28.86: the WiZ app's 15-minute "Local Integrations" export link: download it (https only, max 512 KB) and take
+     *  udp_signing_key out of it. The key never goes to the page. ok | nokey | <error text> */
+    static String keyFromUrl(Context c, String url) {
+        try {
+            String u = url == null ? "" : url.trim();
+            if (!u.matches("https://[^\\s]+")) return "only an https:// link";
+            java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL(u).openConnection();
+            h.setConnectTimeout(8000); h.setReadTimeout(10000);
+            h.setInstanceFollowRedirects(true);
+            h.setRequestProperty("Accept", "application/json, text/plain, */*");
+            int code = h.getResponseCode();
+            if (code >= 400) return "the link answered HTTP " + code + " (it only works for 15 minutes)";
+            if (!"https".equals(h.getURL().getProtocol())) return "the link went to a non-https page";
+            java.io.InputStream in = h.getInputStream();
+            java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[8192]; int n;
+            while ((n = in.read(buf)) > 0) { b.write(buf, 0, n); if (b.size() > 512 * 1024) break; }
+            in.close(); h.disconnect();
+            String body = b.toString("UTF-8");
+            Matcher m = Pattern.compile("udp_signing_key\\\\?\"\\s*:\\s*\\\\?\"([0-9a-fA-F]{32})").matcher(body);
+            if (!m.find()) return "nokey";
+            return setKey(c, m.group(1));
+        } catch (Exception e) { return e.getMessage() == null ? e.toString() : e.getMessage(); }
+    }
+
     private static byte[] hex(String h) {
         byte[] b = new byte[h.length() / 2];
         for (int i = 0; i < b.length; i++) b[i] = (byte) Integer.parseInt(h.substring(2 * i, 2 * i + 2), 16);
