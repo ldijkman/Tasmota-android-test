@@ -1428,6 +1428,8 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   <div class="chg-body">
   <p class="tp"><b>lubèrth@scan-control</b>:<i>~</i>$ cat website-changes.txt</p>
   
+  <h4>18 December</h4>
+  <ul><li>📺 <a href="/Tasmota-android-test/#videos">Video mini window</a> (Chrome, Edge): big ‹ › buttons on the left and right in the middle when the mouse is over the video, the title at the top, and ⤢ to go back to the big player. ← → keys work too.</li></ul>
   <h4>17 December</h4>
   <ul><li>🧩 New <a href="/Tasmota-android-test/#openbeken">OpenBeken section</a> on the main page, above "Questions people ask": cheap Action plugs, schedules kept in the plug, video, testers wanted.</li><li>🔗 Links to the <a href="/Tasmota-android-test/nerd.html">nerd page</a> open in a new tab. While a video plays in the mini window, every link to another page does too, so the video keeps playing.</li><li>⏭️ <a href="/Tasmota-android-test/#videos">Videos</a>: the mini window has ⏮ previous and ⏭ next buttons (move the mouse over it; Chrome and Edge).</li><li>🪟 <a href="/Tasmota-android-test/nerd.html#pc-version">Nerd page, PC screenshots</a>: the Windows 11 pictures (PC 1.25 and the first run with 1.24), with the Triage logo.</li><li>🪟 Windows 11 64-bit works: green ✓ on the PC version button, and a Windows 11 screenshot first in the <a href="/Tasmota-android-test/nerd.html#pc-version">PC screenshots (nerd page)</a>.</li><li>💻 <a href="/Tasmota-android-test/nerd.html#pc-version">PC version</a> button: second line "Win 10/11 64-bit ?" (still needs a tester).</li><li>📺 <a href="/Tasmota-android-test/#videos">Videos</a>: new mini-window button next to Share. The video keeps playing in a small window while you scroll the website (Chrome, Edge, Safari).</li><li>▶️ <a href="/Tasmota-android-test/#videos">Videos</a> play on: when one ends, the next one starts (also in the mini window), until the last one.</li><li>📺💡✨ Three new <a href="/Tasmota-android-test/#why">terminal close effects</a>: old TV switching off, fuse blows (flicker, sparks, dark) and magic lamp (the window pours itself into the ✨ button). Now 7 effects, picked at random.</li><li>✈️ <a href="/Tasmota-android-test/#why">Paper airplane close</a>: rebuilt so the wings are on top and the keel hangs underneath, and it now makes a U-turn (it banks, never flies on its back) before it leaves at the top left.</li><li>👷 Parade along the bottom: Santa walks left to right, then a few hard-hat workers (with a ladder, a light bulb that lights up, a wave), then Santa again. Off with the ✨ effects switch.</li><li>❄️ <a href="/Tasmota-android-test/?snow">Snow showers</a> are shorter: 6 seconds.</li><li>✈️ <a href="/Tasmota-android-test/#why">Paper airplane close</a>: now flies right side up (wings on top, keel underneath).</li>
     <li>🎬 <a href="/Tasmota-android-test/#video-shelly-tasmota-openbeken-schedules">New video: OpenBeken schedules, kept in the plug (2 min)</a>, first in the video list and in the <a href="/Tasmota-android-test/nerd.html#openbeken">nerd page OpenBeken item</a>.</li>
@@ -2190,9 +2192,9 @@ function playAt(i){
     pv.muted = true; pv.play().then(() => { unm.hidden = false; }).catch(() => {}); });
   document.getElementById('pTitle').innerHTML = (b.querySelector('b') || {}).textContent.replace(/[<>&]/g, '') + `<small>${vi + 1} / ${vcards.length}</small>`;
 }
-vcards.forEach((b, i) => b.addEventListener('click', () => { if (document.pictureInPictureElement === pv) document.exitPictureInPicture().catch(() => {}); dlg.showModal(); playAt(i); }));
+vcards.forEach((b, i) => b.addEventListener('click', () => { if (document.pictureInPictureElement === pv) document.exitPictureInPicture().catch(() => {}); if (window.__pipW){ window.__pipKeep = true; window.__pipW.close(); } dlg.showModal(); playAt(i); }));
 // auto-play: at the end of a video the next one starts (also in the mini window); stops after the last one
-pv.addEventListener('ended', () => { if (vi < vcards.length - 1 && (dlg.open || document.pictureInPictureElement === pv)) playAt(vi + 1); });
+pv.addEventListener('ended', () => { if (vi < vcards.length - 1 && (dlg.open || document.pictureInPictureElement === pv || window.__pipW)) playAt(vi + 1); });
 document.getElementById('pPrev').addEventListener('click', () => playAt(vi - 1));
 // mini window: ⏮ ⏭ buttons (Media Session); Chrome/Edge show them when the mouse is over the video
 if ('mediaSession' in navigator){
@@ -2206,12 +2208,54 @@ if ('mediaSession' in navigator){
 }
 document.getElementById('pNext').addEventListener('click', () => playAt(vi + 1));
 dlg.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' && e.target !== pv) playAt(vi - 1); if (e.key === 'ArrowRight' && e.target !== pv) playAt(vi + 1); });
-dlg.addEventListener('close', () => { if (document.pictureInPictureElement === pv) return; pv.pause(); pv.removeAttribute('src'); pv.load(); });
+dlg.addEventListener('close', () => { if (document.pictureInPictureElement === pv || window.__pipW) return; pv.pause(); pv.removeAttribute('src'); pv.load(); });
+// Chrome/Edge: our own mini window (Document Picture-in-Picture) with big ‹ › buttons on the left and right, shown when the mouse is over the video
+async function pipDoc(){
+  if (pv.paused) pv.play().catch(() => {});
+  const vw = pv.videoWidth || 1080, vh = pv.videoHeight || 1920;
+  const H = Math.min(640, Math.round((screen.availHeight || 900) * .6)), W = Math.max(240, Math.round(H * vw / vh));
+  let w; try { w = await documentPictureInPicture.requestWindow({ width: W, height: H, disallowReturnToOpener: true }); }
+  catch (e) { if (pv.requestPictureInPicture) pv.requestPictureInPicture().then(() => dlg.close()).catch(() => {}); return; }
+  window.__pipW = w; window.__pipKeep = false;
+  const home = { p: pv.parentNode, n: pv.nextSibling }, d = w.document;
+  d.title = 'Scan & Control';
+  const st = d.createElement('style');
+  st.textContent = `html,body{margin:0;height:100%;background:#000;overflow:hidden;font:14px system-ui,sans-serif;color:#fff}
+video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+.nv{position:fixed;top:50%;transform:translateY(-50%);width:58px;height:58px;border-radius:50%;border:2px solid rgba(255,255,255,.75);
+ background:rgba(0,0,0,.55);color:#fff;font-size:40px;line-height:1;padding:0 0 6px;cursor:pointer;opacity:0;transition:opacity .2s,background .15s;z-index:2}
+.nv.l{left:10px}.nv.r{right:10px}.nv:hover,.nv:focus-visible{background:#f0a630;border-color:#f0a630;color:#111;opacity:1}
+#bk{position:fixed;top:8px;right:8px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:20px;cursor:pointer;opacity:0;transition:opacity .2s;z-index:2}
+#bk:hover{background:#f0a630;color:#111}
+#t{position:fixed;left:0;right:54px;top:0;padding:12px 12px 22px;background:linear-gradient(#000c,#0000);font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:1}
+body.on .nv,body.on #bk,body.on #t{opacity:1}
+.nv[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.nv,#bk,#t{transition:none}}`;
+  d.head.append(st);
+  d.body.innerHTML = '<div id="t"></div><button class="nv l" id="pPv" aria-label="Previous video">‹</button><button class="nv r" id="pNx" aria-label="Next video">›</button><button id="bk" aria-label="Back to the player" title="Back to the player">⤢</button>';
+  d.body.prepend(pv);
+  const $ = id => d.getElementById(id), prv = $('pPv'), nxt = $('pNx');
+  const upd = () => { prv.hidden = vi <= 0; nxt.hidden = vi >= vcards.length - 1;
+    $('t').textContent = ((vcards[vi].querySelector('b') || {}).textContent || '').trim(); };
+  upd(); pv.addEventListener('play', upd);
+  prv.addEventListener('click', () => { if (vi > 0) playAt(vi - 1); });
+  nxt.addEventListener('click', () => { if (vi < vcards.length - 1) playAt(vi + 1); });
+  $('bk').addEventListener('click', () => { window.__pipKeep = true; w.close(); dlg.showModal(); });
+  let tm = 0; const show = () => { d.body.classList.add('on'); clearTimeout(tm); tm = setTimeout(() => d.body.classList.remove('on'), 2500); };
+  d.addEventListener('mousemove', show); d.addEventListener('mouseleave', () => { clearTimeout(tm); d.body.classList.remove('on'); });
+  d.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' && vi > 0) playAt(vi - 1); if (e.key === 'ArrowRight' && vi < vcards.length - 1) playAt(vi + 1); });
+  w.addEventListener('pagehide', () => {
+    pv.removeEventListener('play', upd); home.p.insertBefore(pv, home.n);
+    window.__pipW = null; const keep = window.__pipKeep; window.__pipKeep = false;
+    if (!keep){ pv.pause(); pv.removeAttribute('src'); pv.load(); }
+  });
+  dlg.close();
+}
 // Picture-in-Picture: the video keeps playing in a small window while you scroll the page (Chrome, Edge, Safari; Firefox has its own button)
 { const pip = document.getElementById('pPip');
-  if (pip && document.pictureInPictureEnabled && pv.requestPictureInPicture){
+  if (pip && (window.documentPictureInPicture || (document.pictureInPictureEnabled && pv.requestPictureInPicture))){
     pip.hidden = false;
-    pip.addEventListener('click', () => { if (pv.paused) pv.play().catch(() => {});
+    pip.addEventListener('click', () => { if (window.documentPictureInPicture){ pipDoc(); return; } if (pv.paused) pv.play().catch(() => {});
       pv.requestPictureInPicture().then(() => dlg.close()).catch(() => {}); });
     // back from the mini window: still playing ("back to tab") = open the player again; closed with x (paused) = stop
     pv.addEventListener('leavepictureinpicture', () => { if (dlg.open) return;
