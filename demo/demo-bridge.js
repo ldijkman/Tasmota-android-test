@@ -525,6 +525,9 @@
       if (pr.state != null) P.state = !!pr.state;
       return {method: q.method, env: 'pro', result: {success: true}};
     }
+    // 28.87 fade times (the demo lamp takes them; a real lamp may not)
+    if (q.method === 'getUserConfig') return {method: 'getUserConfig', env: 'pro', result: {fadeIn: L.fi == null ? 500 : L.fi, fadeOut: L.fo == null ? 5000 : L.fo, fadeNight: false, dftDim: 100, whiteRange: [2700, 6500], extRange: [2200, 6500], po: false}};
+    if (q.method === 'setUserConfig') { if (pr.fadeIn != null) L.fi = +pr.fadeIn; if (pr.fadeOut != null) L.fo = +pr.fadeOut; return {method: q.method, env: 'pro', result: {success: true}}; }
     return {method: q.method, env: 'pro', error: {code: -32601, message: 'Method not found'}};
   }
   // IKEA DIRIGERA hub (28.21): https :8443 in the real app (Ikea.java); here a simulated hub at .60, starts paired

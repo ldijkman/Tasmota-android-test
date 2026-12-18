@@ -1599,6 +1599,8 @@ const appGet = u => {
   if (u.startsWith('huex:')) return Promise.reject(new Error('not supported on Hue'));
   if (u.startsWith('ikeasched:')) return ikeaSched(JSON.parse(decodeURIComponent(u.slice(10))));
   if (u.startsWith('ikeax:')) return Promise.reject(new Error('not supported on IKEA'));
+  if (u.startsWith('wizsched:')) return wizSched(JSON.parse(decodeURIComponent(u.slice(9))));
+  if (u.startsWith('wizx:')) return Promise.reject(new Error('not supported on WiZ yet'));
   if (u.startsWith('obksched:')) return obkSched(JSON.parse(decodeURIComponent(u.slice(9))));
   if (u.startsWith('shellybacklog:')) return (async () => { let r = {}; for (const x of JSON.parse(decodeURIComponent(u.slice(14)))) r = await appGet(x); return r; })();
   if (u.startsWith('shellyname:')) return appCall('get', [u.slice(11)], 9000).then(() => ({}));
@@ -2082,6 +2084,7 @@ function devNote(d){
 // Staat dit apparaat aan? (live stand, anders laatst bekende stand uit de scan)
 function isOn(d){
   if (d && ikeaKey(d.ip)) return ikeaIsOn(ikeaKey(d.ip));   // IKEA (Tiles, Scenes)
+  if (d && wizKey(d.ip)) return wizIsOn(wizKey(d.ip));   // 28.87 WiZ (Tiles, Scenes)
   const st = (devLive[d.ip] || {}).state;
   if (st) return st === 'on';
   return !d.missing && d.power !== undefined && d.power !== '' && /1/.test(d.power);
@@ -2414,6 +2417,7 @@ function shellyOf(ip){ try { const d = loadDevs().find(x => x.ip === ip); return
 function urlFor(ip, cmd){
   const hl = hueKey(ip); if (hl) return hueCmdUrl(hl, cmd);   // Philips Hue lamp: translated in hueSched()
   const ik = ikeaKey(ip); if (ik) return ikeaCmdUrl(ik, cmd);   // IKEA lamp/plug: translated in ikeaSched()
+  const wz = wizKey(ip); if (wz) return wizCmdUrl(wz, cmd);   // 28.87 WiZ: translated in wizSched()
   if (obkOf(ip)){ const o = obkCmdUrl(ip, cmd); if (o) return o; }   // OpenBeken: schedules in autoexec.bat (obkSched)
   const sh = shellyOf(ip);
   if (sh){
@@ -2632,7 +2636,7 @@ function grpClick(id){ if (dpowHeld){ dpowHeld = false; return; } toggleGroup(id
       if (b.classList.contains('grp-toggle')) renameGroup(b.dataset.gid);
       else if (b.closest('.hue-dev')) hueEdit(b.closest('.hue-dev').dataset.hue);
       else if (b.closest('.ikea-dev')) ikeaEdit(b.closest('.ikea-dev').dataset.ikea);
-      else if (b.closest('.wiz-dev')) wizLightOpen(b.closest('.wiz-dev').dataset.wiz);
+      else if (b.closest('.wiz-dev')) wizEdit(b.closest('.wiz-dev').dataset.wiz);
       else editDev(b.dataset.ip || b.closest('.dev').dataset.ip); }, 2000);
   });
   list.addEventListener('pointermove', e => { if (btn && (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10)) stop(); });
@@ -2641,6 +2645,7 @@ function grpClick(id){ if (dpowHeld){ dpowHeld = false; return; } toggleGroup(id
 })();
 async function quickToggle(ip){
   if (ikeaKey(ip)){ dpowHeld = false; ikeaToggle(ikeaKey(ip)); return; }   // IKEA tile
+  if (wizKey(ip)){ dpowHeld = false; wizToggle(wizKey(ip)); return; }   // 28.87 WiZ tile
   const T = devThermo[ip];
   if (thermoOf(ip) && T && !T.err && !T.test){ showToast('Thermostat: use − / + or On/Off', 2500); return; }
   { const R = devTT[ip]; if (ttOf(ip) && R && !R.err && R.on && !R.test){ showToast('Thermostat: use − / + or On/Off', 2500); return; } }   // Tasmota Rules thermostat: icon does not switch the relay   // thermostaat: icoon schakelt niet (per ongeluk tikken)
@@ -2783,6 +2788,7 @@ function hsvHex(h, s, v){ s /= 100; v /= 100; const f = n => { const k = (n + h 
   return '#' + [f(5), f(3), f(1)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join(''); }
 function openLight(ip){
   if (String(ip).startsWith('ikea:')) { ikeaLightOpen(ip.slice(5)); return; }   // 28.41: IKEA lamp tile → IKEA light screen
+  if (String(ip).startsWith('wiz:')) { wizLightOpen(ip.slice(4)); return; }   // 28.87 WiZ lamp tile
   const L = lightOf(ip), d = loadDevs().find(x => x.ip === ip); if (!L || !d) return;
   openSheet('none'); ltIp = ip;
   document.getElementById('sheetTitle').textContent = d.friendly || d.name || ip;
@@ -3106,9 +3112,9 @@ async function runScene(id){
   const sc = loadScenes().find(x => x.id === id); if (!sc) return;
   const btns = [...document.querySelectorAll(`.scbtn[data-id="${id}"]`)];
   if (btns.some(b => b.classList.contains('run'))) return;
-  const devs = loadDevs().concat(ikeaDevList());
+  const devs = loadDevs().concat(ikeaDevList(), wizDevList());
   const jobs = devs.map(d => [d, (sc.acts || {})[d.ip] || (sc.others ? 'off' : null)]).filter(j => j[1]);
-  const timerDevs = sc.timers ? devs.filter(d => (sc.acts || {})[d.ip] || sc.others) : [];
+  const timerDevs = sc.timers ? devs.filter(d => !wizKey(d.ip) && ((sc.acts || {})[d.ip] || sc.others)) : [];   // WiZ: no schedules on the lamp
   btns.forEach(b => { b.classList.remove('done'); b.classList.add('run'); });
   // uitkomst op de scènekaart zelf tonen (onderregel van de tegel), daarna weer de gewone tekst
   const cardSay = (html, cls, ms) => btns.forEach(b => { const sub = b.querySelector('.ss-sub'); if (!sub) return;
@@ -3200,7 +3206,7 @@ function closeSceneView(){
   if (document.getElementById('scenesView').hidden && document.getElementById('tileView').hidden) document.body.classList.remove('noscroll');
 }
 function renderSceneDraft(){
-  const D = sceneDraft, devs = loadDevs().concat(ikeaDevList()), groups = loadGroups(), body = document.getElementById('sceneBody');
+  const D = sceneDraft, devs = loadDevs().concat(ikeaDevList(), wizDevList()), groups = loadGroups(), body = document.getElementById('sceneBody');
   const row = d => { const v = D.acts[d.ip] || 'keep';
     return `<div class="sc-row"><span class="ic">${iconSvg(d.icon, 22)}</span><span class="n">${esc(d.friendly || d.name || d.ip)}</span>
       <div class="seg3" data-ip="${d.ip}">${[['on','On'],['off','Off'],['keep','–']].map(([k, t]) =>
@@ -4178,11 +4184,11 @@ function openIconPicker(cur, onPick){
 }
 function tileHtml(d){
   const L = devLive[d.ip] || {}, st = L.state;
-  const on = isOn(d), off = st === 'offline' || st === 'locked', wide = !off && thWideOk(d);
+  const on = isOn(d), off = wizKey(d.ip) ? !wizUp(wizKey(d.ip)) : st === 'offline' || st === 'locked', wide = !off && thWideOk(d);
   return `<button class="tile${wide ? ' thw' + (thFacts(d.ip).off ? ' thoff' : '') : ''}${on ? ' on' : ''}${isWater(d.icon) ? ' water' : ''}${ocCls(d)}${off ? ' offline' : ''}${L.busy ? ' busy' : ''}" data-ip="${d.ip}"${ocStyle(d)}
       aria-pressed="${on}" aria-label="${esc(d.friendly || d.name || d.ip)} ${on ? 'on' : 'off'}">
     <span class="t-top"><span class="t-ico${pulseRingCls(d.ip, on)}"${pulseRingAttr(d.ip, on)}>${iconSvg(d.icon)}${pulseBadge(d.ip)}</span>
-      <span class="t-st">${off ? (st === 'locked' ? 'password needed' : 'not reachable') : on ? 'On' : 'Off'}${!off && lightOf(d.ip) ? ` · <span class="tpct">${lightDot(d.ip)}${lightOf(d.ip).dim}%${TUNE_SVG.replace('13', '11').replace('13', '11')}</span>` : ''}${!off && !lightOf(d.ip) ? ikeaTilePill(d) : ''}${on && pulseLeft(d.ip) != null ? ` · <span class="pcd" data-ip="${d.ip}">${mmss(pulseLeft(d.ip))}</span>` : ''}</span></span>
+      <span class="t-st">${off ? (st === 'locked' ? 'password needed' : 'not reachable') : on ? 'On' : 'Off'}${!off && lightOf(d.ip) ? ` · <span class="tpct">${lightDot(d.ip)}${lightOf(d.ip).dim}%${TUNE_SVG.replace('13', '11').replace('13', '11')}</span>` : ''}${!off && !lightOf(d.ip) ? ikeaTilePill(d) + wizTilePill(d) : ''}${on && pulseLeft(d.ip) != null ? ` · <span class="pcd" data-ip="${d.ip}">${mmss(pulseLeft(d.ip))}</span>` : ''}</span></span>
     <span class="t-name">${esc(d.friendly || d.name || d.ip)}</span>
     ${!off && sensorShort(d.ip) && sensOn() && !thTile(d.ip) ? `<span class="t-sn">${esc(sensorShort(d.ip))}</span>` : ''}
     ${wide ? thWide(d.ip) : !off ? thTile(d.ip) : ''}
@@ -4190,7 +4196,7 @@ function tileHtml(d){
 }
 const thFirst = l => [...l.filter(thWideOk), ...l.filter(d => !thWideOk(d))];   // brede thermostaattegel bovenaan de groep
 function renderTiles(){
-  const body = document.getElementById('tileBody'), devs = loadDevs().concat(ikeaDevList()), groups = loadGroups(), sens = ikeaSensorList();
+  const body = document.getElementById('tileBody'), devs = loadDevs().concat(ikeaDevList(), wizDevList()), groups = loadGroups(), sens = ikeaSensorList();
   gfRender(devs.length ? groups : [], devs, 'tvGfRow'); const gfSel = groups.length ? gfShown(groups) : null;
   if (!devs.length){ body.innerHTML = '<div class="hint" style="padding:20px 4px">No switches saved yet. Scan the network first.</div>'; return; }
   let html = '';
@@ -6276,6 +6282,7 @@ function linkOf(k){ return linksLoad().find(g => g.includes(k)) || []; }
 function linkName(k){
   if (k.startsWith('hue:')){ const L = (hueLights || {})[k.slice(4)]; return L ? L.name || 'Lamp' : 'Hue lamp'; }
   if (ikeaKey(k)){ const d = (ikeaDevs || {})[ikeaKey(k)]; return d ? ikeaName(d) : 'IKEA'; }
+  if (wizKey(k)) return wizName(wizOf(wizKey(k)));
   const d = loadDevs().find(x => x.ip === k); return d ? d.friendly || d.name || k : k;
 }
 function linkChip(k){
@@ -6308,25 +6315,27 @@ async function linkFollow(k, on){   // k was switched by a tap: the linked cards
 async function keyPower(x, on){
   if (x.startsWith('hue:')){ if ((hueLights || {})[x.slice(4)]) hueSet(x.slice(4), {on}, true); return; }
   if (ikeaKey(x)){ const i = ikeaKey(x); if ((ikeaDevs || {})[i]){ ikeaSet(i, {isOn: on}, true); if (on) ikeaAutoStart(i); else ikeaAutoStop(i); } return; }
+  if (wizKey(x)){ const m = wizKey(x); if (wizOf(m)) wizSet(m, {state: on}, true); return; }
   if (!loadDevs().some(d => d.ip === x)) return;
   try { setLive(x, await appGet(urlFor(x, on ? 'Power ON' : 'Power OFF'))); } catch(e){ liveError(x, e); }
 }
 function keyIsOn(x){
   if (x.startsWith('hue:')) return hueIsOn(x.slice(4));
   if (ikeaKey(x)) return ikeaIsOn(ikeaKey(x));
+  if (wizKey(x)) return wizIsOn(wizKey(x));
   const d = loadDevs().find(d => d.ip === x); return !!(d && isOn(d));
 }
 function keyList(skip){   // [key, name] of every switchable card (same list as Linked cards)
   return loadDevs().filter(d => d.ip !== skip && !thermoOf(d.ip) && !ttOf(d.ip)).map(d => [d.ip, d.friendly || d.name || d.ip])
     .concat(Object.keys(hueLights || {}).map(id => ['hue:' + id, (hueLights[id].name || 'Lamp ' + id) + ' · Hue']))
-    .concat(ikeaDevList().map(d => [d.ip, d.friendly + ' · IKEA']));
+    .concat(ikeaDevList().map(d => [d.ip, d.friendly + ' · IKEA']), wizDevList().map(d => [d.ip, d.friendly + ' · WiZ']));
 }
 function linkBoxAdd(k){
   const body = document.getElementById('editViewBody'); if (!body) return;
   const me = linkOf(k);
   const all = loadDevs().filter(d => d.ip !== k && !thermoOf(d.ip) && !ttOf(d.ip)).map(d => [d.ip, d.friendly || d.name || d.ip])
     .concat(Object.keys(hueLights || {}).map(id => ['hue:' + id, (hueLights[id].name || 'Lamp ' + id) + ' · Hue']).filter(([x]) => x !== k))
-    .concat(ikeaDevList().map(d => [d.ip, d.friendly + ' · IKEA']).filter(([x]) => x !== k));
+    .concat(ikeaDevList().map(d => [d.ip, d.friendly + ' · IKEA']).filter(([x]) => x !== k), wizDevList().map(d => [d.ip, d.friendly + ' · WiZ']).filter(([x]) => x !== k));
   if (!all.length) return;
   body.insertAdjacentHTML('beforeend', `<div class="card ev-card lk-box">
     <label class="t">🔗 Linked cards <span style="opacity:.7">(when you tap this card)</span></label>
@@ -6335,7 +6344,7 @@ function linkBoxAdd(k){
     ${all.map(([x, n]) => `<label class="lk-row"><input type="checkbox" ${me.includes(x) ? 'checked' : ''} onchange="linkSet('${esc(k)}','${esc(x)}',this.checked)"><span>${esc(n)}</span></label>`).join('')}
     <div class="hint" style="margin-top:6px">Only taps in this app. A wall switch, a schedule or a widget still switches one lamp. Two things that must never be on together (a motor up/down)? Use the switch's own interlock (Tasmota <code>Interlock</code>), not this.</div></div>`);
 }
-function editDev(ip){ if (ikeaKey(ip)) return ikeaEdit(ikeaKey(ip)); editDevBase(ip); linkBoxAdd(ip); }
+function editDev(ip){ if (ikeaKey(ip)) return ikeaEdit(ikeaKey(ip)); if (wizKey(ip)) return wizEdit(wizKey(ip)); editDevBase(ip); linkBoxAdd(ip); }
 function editDevBase(ip){
   const d = loadDevs().find(x => x.ip === ip); if (!d) return;
   const before = {fn: d.friendly || '', dn: d.name || ''};
@@ -8730,7 +8739,7 @@ function ikeaCardsUpdate(){ if (dragging || huePtrOn()){ hueUpd = true; return; 
 /* ---------- 28.82 WiZ lamps and plugs (test): also sold as "Philips Smart LED, connected by WiZ". No hub: each lamp is on the Wi-Fi.
    Java Wiz.java talks UDP port 38899 (Tasmota.wiz / Tasmota.wizFind). Needs "Allow local communication" in the WiZ app (on by default).
    tas_wiz = [{m: mac, ip, mod: moduleName, fw, n: name, g: group, pos, ic: icon}]; key in shared code 'wiz:<mac>'.
-   Not yet: schedules, auto-off, links, Tiles/Scenes, house server / PC version. ---------- */
+   28.87: Tiles, Scenes, links, Edit, fade times, PC version 1.29 + house servers. Not yet: schedules, auto-off. ---------- */
 const wizOk = () => !!(window.Tasmota && window.Tasmota.wiz);
 let wizSig2 = false;   // 28.85: a lamp signs its answers = new firmware, may need the signing key
 let wizSt = {}, wizAt = 0, wizFindAt = 0, wizBusy = false, wizMsg = '', wizSig = '', wizLtId = null;
@@ -8816,7 +8825,8 @@ function wizSet(m, a, now){
   if (now) wizCardsUpdate();
   if (m === wizLtId && document.getElementById('ltBig')) wizLtBig();
 }
-function wizToggle(m){ if (dpowHeld){ dpowHeld = false; return; } if (!wizUp(m)){ showToast('WiZ: this lamp has not answered yet (try ☰ › WiZ › 🧪 Test)', 4000); return; } wizSet(m, {state: !wizP(m).state}, true); }
+function wizToggle(m){ if (dpowHeld){ dpowHeld = false; return; } if (!wizUp(m)){ showToast('WiZ: this lamp has not answered yet (try ☰ › WiZ › 🧪 Test)', 4000); return; }
+  const on = !wizP(m).state; wizSet(m, {state: on}, true); linkFollow('wiz:' + m, on); }
 function wizBri(m, el){
   const b = el.parentNode.querySelector('button'); if (b){ const t = [...b.childNodes].find(n => n.nodeType === 3); if (t) t.textContent = el.value + '%'; }
   wizSet(m, {dimming: Math.max(10, Math.min(100, +el.value))});
@@ -8836,11 +8846,11 @@ const wizIconOf = x => x.ic && ICONS[x.ic] ? x.ic : wizKind(x.mod) === 'plug' ? 
 function wizCard(m, grip){
   const x = wizOf(m); if (!x) return '';
   const P = wizP(m), off = !wizUp(m), on = !off && !!P.state, sid = esc(m), name = wizName(x), k = wizKind(x.mod);
-  const dim = k !== 'plug' && !off, pct = Math.max(10, Math.min(100, +P.dimming || 100)), oc = k === 'plug' ? '' : wizCss(P);
+  const dim = k !== 'plug' && !off, pct = Math.max(10, Math.min(100, +P.dimming || 100)), oc = wizOc(x);
   return `<div class="dev wiz-dev${off ? ' gone' : ''}${dim ? ' dimmable' : ''}" data-wiz="${sid}">
     ${grip ? `<div class="grip" aria-label="Drag to move" onpointerdown="startDrag(event,this)" onclick="event.stopPropagation()">${GRIP_SVG}</div>` : ''}
-    <button class="ed" aria-label="Edit" onclick="event.stopPropagation();wizLightOpen('${sid}')">${PEN_SVG}</button>
-    <div class="dfn"><b>${esc(name)}</b><span class="kb">WiZ</span></div>
+    <button class="ed" aria-label="Edit" onclick="event.stopPropagation();wizEdit('${sid}')">${PEN_SVG}</button>
+    <div class="dfn"><b>${esc(name)}</b><span class="kb">WiZ</span>${linkChip('wiz:' + m)}</div>
     <div class="hint"><span class="dn">${esc(x.ip)}${off ? ' · ' : ''}</span>${off ? (wizSt[m] ? '<span class="nt">not reachable</span>' : '<span class="nt">…</span>') : ''}</div>
     ${off ? '' : `<button class="dpow${on ? ' on' : ''}${oc ? ' oc' : ''}" role="switch" aria-checked="${on}"${oc ? ` style="--oc:${oc}"` : ''}
       aria-label="Toggle ${esc(name)}" onclick="event.stopPropagation();wizToggle('${sid}')">${iconSvg(wizIconOf(x), 30)}</button>`}
@@ -8851,6 +8861,106 @@ function wizCard(m, grip){
 }
 let wizRT = null;
 function wizCardsUpdate(){ if (dragging || huePtrOn()){ hueUpd = true; return; } clearTimeout(wizRT); wizRT = setTimeout(renderDevs, 30); }
+/* ---- 28.87 WiZ in Tiles, Scenes, Linked cards and the Edit screen. Key 'wiz:<mac>' works like a switch's ip in the shared code
+   (urlFor → wizCmdUrl → 'wizsched:' → wizSched: Power for now). Own icon / on colour in tas_wiz (ic, oc). ---- */
+function wizKey(ip){ const m = /^wiz:([0-9a-f]{12})$/.exec(String(ip || '')); return m ? m[1] : null; }
+const wizOc = x => okColor(x.oc) ? x.oc : wizKind(x.mod) === 'plug' ? '' : wizCss(wizP(x.m));
+function wizDevList(){
+  return wizCount() ? wizList().map(x => ({ip: 'wiz:' + x.m, friendly: wizName(x), icon: wizIconOf(x), oncolor: okColor(x.oc) ? x.oc : '', group: x.g || '', wiz: 1})) : [];
+}
+function wizTilePill(d){
+  const m = d.wiz && wizKey(d.ip), x = m && wizOf(m); if (!x || wizKind(x.mod) === 'plug' || !wizUp(m)) return '';
+  const P = wizP(m), c = wizCss(P);
+  return ` · <span class="tpct">${c ? `<i style="background:${c}"></i>` : ''}${Math.max(10, +P.dimming || 100)}%${TUNE_SVG.replace('13', '11').replace('13', '11')}</span>`;
+}
+function wizCmdUrl(m, cmd){
+  const t = String(cmd).trim(); let r;
+  if ((r = t.match(/^Power1?(?:\s+(on|off|toggle|1|0|2))?$/i))) return 'wizsched:' + encodeURIComponent(JSON.stringify({m, a: {pw: ({'1': 'on', '0': 'off', '2': 'toggle'})[r[1]] || (r[1] || '').toLowerCase()}}));
+  return 'wizx:' + t;
+}
+async function wizSched({m, a}){
+  const x = wizOf(m); if (!x) throw new Error('WiZ lamp not found');
+  if (a.pw != null){
+    if (a.pw){ if (!wizUp(m) && a.pw === 'toggle') await wizLoad(); const on = a.pw === 'toggle' ? !wizP(m).state : a.pw === 'on';
+      wizSet(m, {state: on}, true); return {POWER: on ? 'ON' : 'OFF'}; }
+    if (!wizUp(m)) await wizLoad();
+    return {POWER: wizIsOn(m) ? 'ON' : 'OFF'};
+  }
+  throw new Error('not supported on WiZ yet');
+}
+// Edit (pencil, or hold the icon/name 2 s): name, icon, on colour, fade in / fade out (lamp setting), linked cards
+let wizUC = {};   // mac → the lamp's getUserConfig answer
+function wizEdit(m){
+  const x = wizOf(m); if (!x) return;
+  let icon = wizIconOf(x), oc = okColor(x.oc) ? x.oc.toLowerCase() : '';
+  const plug = wizKind(x.mod) === 'plug';
+  document.getElementById('evTitle').textContent = wizName(x);
+  document.getElementById('evSub').textContent = 'Edit WiZ · ' + x.ip;
+  document.getElementById('editViewBody').innerHTML = `<div class="card ev-card">
+    <label class="t" for="edF">Name <span style="opacity:.7">(kept in this app; WiZ names live in the WiZ cloud)</span></label>
+    <input type="text" id="edF" maxlength="40" autocomplete="off">
+    <label class="t" id="edIcLbl">Icon <span style="opacity:.7">(the on/off button on the card)</span></label>
+    <button type="button" class="b-tog icbtn" id="edIcon" aria-labelledby="edIcLbl"></button>
+    <label class="t">On colour <span style="opacity:.7">(icon colour when switched on)</span></label>
+    <div class="swatches" id="ocSw">${ON_COLORS.map(c => `<button type="button" class="sw${c ? '' : ' def'}" data-c="${c}" aria-label="${c || 'Automatic'}" ${c ? `style="--c:${c}"` : ''}>${c ? '' : 'A'}</button>`).join('')}</div>
+    <div class="hint" style="margin-top:6px">A = automatic: the colour the lamp has now${plug ? ' (amber for a plug)' : ''}</div>
+    <div class="oc-prev"><span>Preview when on</span><span id="ocPrev" style="flex:none"></span></div>
+    ${plug ? '' : `<div id="wizFade" style="margin-top:14px"><label class="t">Fade in / fade out <span style="opacity:.7">(how slowly the lamp goes on and off)</span></label><div class="hint">Reading the lamp…</div></div>
+    <button type="button" class="b-tog" style="margin-top:12px" onclick="closeEditView();wizLightOpen('${esc(m)}')">💡 Brightness, white and colour…</button>`}
+    <div class="hint" id="edMsg"></div>
+  </div>`;
+  document.getElementById('edF').value = wizName(x);
+  const show = () => {
+    document.getElementById('edIcon').innerHTML = `<span class="ic-cur${isWater(icon) ? ' w' : ''}">${iconSvg(icon, 24)}</span><span>${ICONS[icon][0]}</span>
+      <svg class="chev" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M6 9l6 6 6-6"/></svg>`;
+    document.querySelectorAll('#ocSw .sw').forEach(b => b.classList.toggle('sel', b.dataset.c === oc));
+    const c = oc || (plug ? '' : wizCss(wizP(m)));
+    document.getElementById('ocPrev').innerHTML = `<span class="dpow on${isWater(icon) ? ' water' : ''}${c ? ' oc' : ''}"${c ? ` style="--oc:${c}"` : ''}>${iconSvg(icon, 30)}</span>`;
+  };
+  show();
+  document.getElementById('edIcon').onclick = () => openIconPicker(icon, k => { icon = k; show(); });
+  document.getElementById('ocSw').onclick = e => { const b = e.target.closest('.sw'); if (!b) return; oc = b.dataset.c; show(); };
+  document.getElementById('evSave').onclick = () => {
+    const nm = document.getElementById('edF').value.replace(/[<>"\\]/g, '').trim().slice(0, 40), o = {ic: icon, oc};
+    if (nm) o.n = nm; if (!ICONS[o.ic]) delete o.ic; if (!okColor(o.oc)) delete o.oc;
+    const a = wizList(), y = a.find(z => z.m === m); if (y){ delete y.ic; delete y.oc; Object.assign(y, o); wizSave(a); }
+    closeEditView(); wizCardsUpdate();
+  };
+  const v = document.getElementById('editView');
+  v.hidden = false; v.scrollTop = 0; document.body.classList.add('noscroll');
+  linkBoxAdd('wiz:' + m);
+  if (!plug) wizFadeLoad(m);
+}
+// Fade in / fade out = the lamp's own setting (getUserConfig fadeIn / fadeOut, in ms). WiZ never documented writing it (setUserConfig);
+// we try, then read it back and say honestly whether the lamp took it.
+const WIZ_FADES = [0, 300, 500, 1000, 1500, 2000, 3000, 5000];
+const wizFs = ms => ms >= 1000 ? (ms / 1000).toLocaleString('en', {maximumFractionDigits: 1}) + ' s' : ms + ' ms';
+async function wizFadeLoad(m, note){
+  const B = document.getElementById('wizFade'), x = wizOf(m); if (!B || !x) return;
+  const head = '<label class="t">Fade in / fade out <span style="opacity:.7">(how slowly the lamp goes on and off)</span></label>';
+  let U = null; try { const r = await wizCall(x.ip, {method: 'getUserConfig', params: {}}); U = r && r.result; } catch(e){}
+  const B2 = document.getElementById('wizFade'); if (!B2) return;
+  if (!U || (U.fadeIn == null && U.fadeOut == null)){ B2.innerHTML = head + '<div class="hint">This lamp did not tell its fade times. Change them in the WiZ app (lamp › Settings › Fade in / Fade out).</div>'; return; }
+  wizUC[m] = U;
+  const sel = (id, v) => { const L = WIZ_FADES.includes(+v) ? WIZ_FADES : WIZ_FADES.concat(+v).sort((p, q) => p - q);
+    return `<select id="${id}" style="min-width:0">${L.map(o => `<option value="${o}"${o === +v ? ' selected' : ''}>${o ? wizFs(o) : 'off (at once)'}</option>`).join('')}</select>`; };
+  B2.innerHTML = head + `<div style="display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;margin-top:6px">
+      <span>Fade in <span class="hint">(on)</span></span>${sel('wizFi', U.fadeIn || 0)}<span>Fade out <span class="hint">(off)</span></span>${sel('wizFo', U.fadeOut || 0)}</div>
+    <button type="button" class="b-tog" style="margin-top:10px" onclick="wizFadeSave('${esc(m)}')">Save fade times on the lamp</button>
+    <div class="hint" style="margin-top:6px" id="wizFadeMsg">${note || 'Now: fade in ' + wizFs(+U.fadeIn || 0) + ', fade out ' + wizFs(+U.fadeOut || 0) + '. Test: WiZ never documented changing this from another app; if the lamp does not take it, change it in the WiZ app.'}</div>`;
+}
+async function wizFadeSave(m){
+  const x = wizOf(m), fi = +((document.getElementById('wizFi') || {}).value), fo = +((document.getElementById('wizFo') || {}).value); if (!x) return;
+  const msg = t => { const el = document.getElementById('wizFadeMsg'); if (el) el.innerHTML = t; };
+  msg('Saving…'); let r = null;
+  try { r = await wizCall(x.ip, {method: 'setUserConfig', params: {fadeIn: fi, fadeOut: fo}}); } catch(e){ msg('No answer from the lamp: ' + esc(String(e && e.message || e))); return; }
+  if (r && r.error){ wizFadeLoad(m, '<span style="color:var(--err)">The lamp refused: ' + esc(r.error.message || JSON.stringify(r.error)) + '.</span> Change the fade times in the WiZ app.'); return; }
+  await new Promise(z => setTimeout(z, 600));
+  let U = null; try { U = ((await wizCall(x.ip, {method: 'getUserConfig', params: {}})) || {}).result; } catch(e){}
+  const ok = U && +U.fadeIn === fi && +U.fadeOut === fo;
+  wizFadeLoad(m, ok ? '<span style="color:var(--ok);font-weight:700">✓ The lamp took it: fade in ' + wizFs(fi) + ', fade out ' + wizFs(fo) + '.</span> Switch it off and on to see.'
+    : '<span style="color:var(--err)">The lamp answered, but kept its old times.</span> Change them in the WiZ app (lamp › Settings › Fade in / Fade out).');
+}
 // light screen
 function wizLightOpen(m){ if (!wizOf(m)) return; wizLtId = m; openSheet('wizlight'); }
 function wizLtHtml(m){
@@ -8870,7 +8980,7 @@ function wizLtHtml(m){
     ${k === 'rgb' || k === 'tw' ? `<h4>Presets</h4><div class="pre">${LT_PRESETS.map(([n, dim, mm, c]) => `<button type="button" onclick="wizPreset('${sid}',${dim},${mm})"><i style="background:${c}"></i>${n}</button>`).join('')}</div>` : ''}
     <h4>Name</h4><div class="hs-pin"><input id="wizName" maxlength="40" style="letter-spacing:normal;text-align:left" value="${esc(wizName(x))}" aria-label="Name">
       <button type="button" class="b-tog" onclick="wizRename('${sid}')">Save name</button></div>
-    <p class="hint">Kept on this phone (WiZ names live in the WiZ cloud).</p>
+    <p class="hint">Kept in this app (WiZ names live in the WiZ cloud). Icon, on colour, fade times and links: tap ✎ on the card.</p>
     <p class="hint">${esc(x.mod || 'WiZ')}${x.fw ? ' · firmware ' + esc(x.fw) : ''} · ${esc(x.ip)} · MAC ${esc(m)}${P.rssi ? ' · Wi-Fi ' + esc(String(P.rssi)) + ' dBm' : ''}</p>
     <button type="button" class="b-off" style="margin-top:8px" onclick="wizRemove('${sid}')">Remove from this app</button>
   </div>`;
@@ -8878,7 +8988,7 @@ function wizLtHtml(m){
 function wizCol(m, h, s, now){ const [r, g, b] = wizHsv(h, s); wizSet(m, {r, g, b}, now); }
 function wizLtBig(){
   const big = document.getElementById('ltBig'), m = wizLtId, x = wizOf(m); if (!big || !x) return;
-  const P = wizP(m), on = wizIsOn(m), oc = wizKind(x.mod) === 'plug' ? '' : wizCss(P);
+  const P = wizP(m), on = wizIsOn(m), oc = wizOc(x);
   big.innerHTML = `<span class="dpow${on ? ' on' : ''}${oc ? ' oc' : ''}" role="switch" aria-checked="${on}" style="cursor:pointer${oc ? ';--oc:' + oc : ''}"
       onclick="wizToggle('${esc(m)}');wizLtBig()">${iconSvg(wizIconOf(x), 30)}</span>
     <div><b id="ltPct">${wizKind(x.mod) !== 'plug' ? Math.max(10, +P.dimming || 100) + '%' : on ? 'On' : 'Off'}</b><small>${!wizUp(m) ? 'not reachable' : on ? 'On' : 'Off · tap the lamp to switch on'}</small></div>`;
@@ -8907,6 +9017,8 @@ async function wizTest(m){
   await step('setPilot state ' + !on, {method: 'setPilot', params: {state: !on}});
   await new Promise(r => setTimeout(r, 1500));
   await step('setState state ' + on + ' (older command)', {method: 'setState', params: {state: on}});
+  await step('getUserConfig (fade times, read only)', {method: 'getUserConfig', params: {}});   // 28.87
+  await step('getSchd (stored schedules?, read only)', {method: 'getSchd', params: {}});
   L.push('done. Did the lamp switch ' + (on ? 'off and on' : 'on and off') + '?'); out();
 }
 function wizTestCopy(){ try { navigator.clipboard.writeText(wizTestTxt).then(() => showToast('✓ Copied', 1500), () => {}); } catch(e){} }
@@ -8944,15 +9056,15 @@ function wizKeyHtml(){
 }
 // ☰ › WiZ
 const WIZ_WARN = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b><br>WiZ lamps (also sold as <span style="font-weight:800">Philips Smart LED, connected by WiZ</span>) are on your Wi-Fi themselves: no hub, no password.
-  In the WiZ app, <span style="font-weight:800">Settings › Security › Allow local communication</span> must be on (it is on by default).<br>Not yet: schedules, auto-off, Tiles, Scenes.</div>`;
+  In the WiZ app, <span style="font-weight:800">Settings › Security › Allow local communication</span> must be on (it is on by default).<br>Not yet: schedules, auto-off.</div>`;
 function wizRender(){
   const B = document.getElementById('wizBox'); if (!B) return;
   const msg = wizMsg ? (wizMsg.startsWith('✅') ? `<p style="color:#2fd02a;font-weight:700">${wizMsg}</p>` : `<p class="${wizBusy ? 'hint' : 'adn-err'}">${wizMsg}</p>`) : '';
-  if (!wizOk()){ B.innerHTML = `${WIZ_WARN}<p>WiZ needs the Android app for now (it talks UDP, which a web page can't). PC version and house server: later.</p>`; return; }
+  if (!wizOk()){ B.innerHTML = `${WIZ_WARN}<p>WiZ needs the Android app or the PC version 1.29 or newer (it talks UDP, which a web page can't).</p>`; return; }
   const L = wizList();
   B.innerHTML = `${WIZ_WARN}
     <button type="button" class="b-on" style="margin-top:10px" onclick="wizFind()" ${wizBusy ? 'disabled' : ''}>${wizBusy ? 'Searching…' : '🔎 Find WiZ lamps'}</button>${msg}
-    ${L.length ? `<h4 style="margin:14px 0 6px">On this phone (${L.length})</h4>` + L.map(x => { const up = wizUp(x.m);
+    ${L.length ? `<h4 style="margin:14px 0 6px">Saved here (${L.length})</h4>` + L.map(x => { const up = wizUp(x.m);
       return `<div class="hd-kv" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)">
         <button type="button" class="iplink" style="flex:1;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit" onclick="wizLightOpen('${esc(x.m)}')"><b>${esc(wizName(x))}</b><br>
         <span class="hint">${esc(x.ip)} · ${esc(x.mod || 'WiZ')}${up ? '' : ' · <span style="color:var(--err)">no answer</span>'}</span></button>
@@ -8962,7 +9074,7 @@ function wizRender(){
     ${wizKeyHtml()}
     <div class="hs-pin" style="margin-top:14px"><label for="wizIp">Or type the lamp's address</label><input id="wizIp" inputmode="decimal" placeholder="192.168.1.40">
       <button type="button" class="b-tog" onclick="wizAddIp()">Add</button></div>
-    <p class="hint" style="margin-top:8px">The cards show up in the main list. Hold a card's icon 2 s, or tap ✎, for colour, white and name.</p>`;
+    <p class="hint" style="margin-top:8px">The cards show up in the main list, in Tiles and in Scenes. Tap the % on a card for colour and white; tap ✎ (or hold the icon 2 s) for name, icon, fade times and linked cards.</p>`;
 }
 /* ---------- Find new devices (28.09): one Wi-Fi scan for the hotspots of new or reset devices ----------
    Tasmota and Shelly go straight into the normal setup (adnPick); OpenBeken, WLED, ESPHome, Tuya get a short how-to. */
@@ -9406,7 +9518,7 @@ function houseQrBig(b){
 function houseCopy(u){ try { navigator.clipboard.writeText(u); msg('Address copied'); } catch(e){ msg(u); } }
 // this phone's own setup and the house server's shared setup stay the same (same keys as the PC bridge)
 // 28.43: Philips Hue + IKEA settings shared too (tas_share_v = the store already knows them)
-const HS_SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto)|hv_devs_(?!open$).+)$/.test(k);
+const HS_SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto|wiz)|hv_devs_(?!open$).+)$/.test(k);
 const HS_NEW2 = k => /^tas_(hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto)$/.test(k);
 function houseMine(){ const o = {}; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (HS_SHARE(k)) o[k] = localStorage.getItem(k); } return o; }
 function houseShare(all){ try { window.Tasmota.houseStoreSet(JSON.stringify(houseMine()), !!all); } catch(e){} }
@@ -9421,6 +9533,8 @@ function houseShare(all){ try { window.Tasmota.houseStoreSet(JSON.stringify(hous
   else {
     let changed = false; const m0 = houseMine();
     if (!('tas_share_v' in st)){ const add = {tas_share_v: '2'}; Object.keys(m0).forEach(k => { if (HS_NEW2(k) && !(k in st)) add[k] = m0[k]; });
+      try { window.Tasmota.houseStoreSet(JSON.stringify(add), false); } catch(e){} Object.assign(st, add); }
+    if ('tas_wiz' in m0 && !('tas_wiz' in st)){ const add = {tas_wiz: m0.tas_wiz};   // 28.87: WiZ lamps, shared from the first device that has them
       try { window.Tasmota.houseStoreSet(JSON.stringify(add), false); } catch(e){} Object.assign(st, add); }
     Object.keys(m0).forEach(k => { if (!(k in st)){ oRem.call(ls, k); changed = true; } });
     Object.keys(st).forEach(k => { if (HS_SHARE(k) && m0[k] !== st[k]){ oSet.call(ls, k, st[k]); changed = true; } });
