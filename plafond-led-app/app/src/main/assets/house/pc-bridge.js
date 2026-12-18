@@ -21,8 +21,8 @@
   wifiGo(); tsGo();
   if (PC.lan) {
     // House server: switches, groups, scenes and icons are shared by every device; view settings stay per device
-    // 1.14: Philips Hue + IKEA settings shared too; tas_share_v marks a store that already knows them
-    const SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto)|hv_devs_(?!open$).+)$/.test(k);
+    // 1.14: Philips Hue + IKEA settings shared too; tas_share_v marks a store that already knows them. 1.29: WiZ lamps (tas_wiz) too
+    const SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto|wiz)|hv_devs_(?!open$).+)$/.test(k);
     const NEW2 = k => /^tas_(links|link_mode|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto)$/.test(k);
     const ls = window.localStorage, P = Storage.prototype, oSet = P.setItem, oRem = P.removeItem;
     let pend = {}, tmr = 0;
@@ -34,7 +34,9 @@
       if (!Object.keys(st).length) push(mine(), true);                    // first device: its setup becomes the shared one
       else {
         const m0 = mine(), add = {};
-        if (!('tas_share_v' in st)) { Object.keys(m0).forEach(k => { if (NEW2(k) && !(k in st)) add[k] = m0[k]; }); add.tas_share_v = '2'; push(add); Object.assign(st, add); }
+        if (!('tas_share_v' in st)) { Object.keys(m0).forEach(k => { if (NEW2(k) && !(k in st)) add[k] = m0[k]; }); add.tas_share_v = '2'; }
+        if ('tas_wiz' in m0 && !('tas_wiz' in st)) add.tas_wiz = m0.tas_wiz;   // 1.29: WiZ lamps, shared from the first device that has them
+        if (Object.keys(add).length) { push(add); Object.assign(st, add); }
         Object.keys(m0).forEach(k => { if (!(k in st)) oRem.call(ls, k); });
         Object.keys(st).forEach(k => { if (SHARE(k)) oSet.call(ls, k, st[k]); });
       }
@@ -137,6 +139,22 @@
         x.send(JSON.stringify({ ip })); return x.status === 200 && JSON.parse(x.responseText).body === 'yes'; } catch (e) { return false; }
     }
   });
+  // PC 1.29 / app 28.87: WiZ lamps (UDP 38899). The signing key stays in the Python program (~/.scan-control/wiz.json), never in the page
+  if (PC.wiz) {
+    let wk = false;   // is a key saved? asked once at start (the page itself never sees the key)
+    fetch('/api/wizhas', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: '{}' }).then(r => r.json()).then(j => wk = j.body === 'yes').catch(() => {});
+    Object.assign(window.Tasmota, {
+      wiz(ip, json, id) { api('/api/wiz', { ip, json }, id); },
+      wizFind(id) { api('/api/wizfind', {}, id); },
+      wizKeySet() { return wk; },
+      wizKey(text) {   // a tap on Save key: one short synchronous call is fine here
+        try { const x = new XMLHttpRequest(); x.open('POST', '/api/wizkey', false); x.setRequestHeader('Content-Type', 'application/json'); x.setRequestHeader('X-PC-Token', T);
+          x.send(JSON.stringify({ text: String(text || '') })); const r = JSON.parse(x.responseText).body; if (r === 'ok') wk = true; if (r === 'removed') wk = false; return r; } catch (e) { return 'bad'; }
+      },
+      wizKeyUrl(url, id) { fetch('/api/wizkeyurl', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ url }) })
+        .then(r => r.json()).then(j => { try { if (JSON.parse(j.body).r === 'ok') wk = true; } catch (e) {} reply(id, !!j.ok, j.body); }).catch(e => reply(id, false, 'PC program not reachable: ' + e)); }
+    });
+  }
   // PC 1.15: the hub's event stream. Listen to the hub, and BILRESA "Button actions via this app" (only on this PC's own page)
   if (PC.ikeaev) {
     window.Tasmota.ikeaListen = (ip, sec, id) => api('/api/ikealisten', { ip, sec }, id);

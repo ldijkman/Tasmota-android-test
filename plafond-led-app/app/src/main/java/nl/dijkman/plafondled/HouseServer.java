@@ -339,6 +339,18 @@ final class HouseServer {
                     if (!pf.matches("\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.") || !Ikea.isPrivate(pf + "1")) { reply(out, new Object[]{false, "bad range"}); return; }
                     reply(out, new Object[]{true, "{\"hubs\":" + Ikea.find(pf) + "}"}); } catch (Exception e) { reply(out, new Object[]{false, e.toString()}); }
                 return;
+            // 28.87: WiZ lamps through this phone (UDP 38899); the signing key stays in this phone's prefs
+            case "/api/wiz":
+                try { Wiz.load(app); reply(out, new Object[]{true, Wiz.request(q.optString("ip"), q.optString("json", "{}"))}); } catch (Exception e) { reply(out, new Object[]{false, e.getMessage() == null ? e.toString() : e.getMessage()}); }
+                return;
+            case "/api/wizfind":
+                try { Wiz.load(app); reply(out, new Object[]{true, "{\"lamps\":" + Wiz.find(2500) + "}"}); } catch (Exception e) { reply(out, new Object[]{false, e.toString()}); }
+                return;
+            case "/api/wizhas": Wiz.load(app); reply(out, new Object[]{true, Wiz.hasKey() ? "yes" : "no"}); return;
+            case "/api/wizkey": reply(out, new Object[]{true, Wiz.setKey(app, q.optString("text"))}); return;
+            case "/api/wizkeyurl":
+                try { reply(out, new Object[]{true, new JSONObject().put("r", Wiz.keyFromUrl(app, q.optString("url"))).toString()}); } catch (Exception e) { reply(out, new Object[]{false, e.toString()}); }
+                return;
             case "/api/ikeaforget": reply(out, new Object[]{true, ""}); return;   // the pairing stays on the server phone; forget it there
             case "/api/tsset": reply(out, new Object[]{true, ""}); return;   // Tailscale: switch it on the server phone itself
             case "/api/histcfg": Hist.setCfg(app, r.body); reply(out, new Object[]{true, ""}); return;   // 28.65: the devices the house log reads
@@ -420,7 +432,7 @@ final class HouseServer {
             date = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new java.util.Date(pi.lastUpdateTime));
         } catch (Exception ignored) { }
         JSONObject pc = new JSONObject();
-        pc.put("token", token); pc.put("version", "Phone " + ver); pc.put("date", date); pc.put("lan", true); pc.put("ikea", true); pc.put("hist", true);   // 28.43: IKEA through this phone (the token stays here)
+        pc.put("token", token); pc.put("version", "Phone " + ver); pc.put("date", date); pc.put("lan", true); pc.put("ikea", true); pc.put("hist", true); pc.put("wiz", true);   // 28.43: IKEA through this phone (the token stays here)
         String mk = android.os.Build.MANUFACTURER == null ? "" : android.os.Build.MANUFACTURER, md = android.os.Build.MODEL == null ? "" : android.os.Build.MODEL;
         if (!md.toLowerCase(Locale.ROOT).startsWith(mk.toLowerCase(Locale.ROOT)) && !mk.isEmpty()) md = Character.toUpperCase(mk.charAt(0)) + mk.substring(1) + " " + md;
         pc.put("server", md.trim() + " · Android " + android.os.Build.VERSION.RELEASE);   // shown at the bottom of the page on the other devices
