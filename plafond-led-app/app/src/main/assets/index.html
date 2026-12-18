@@ -8794,8 +8794,9 @@ async function wizSend(m){
   if (wizQ[m]){ wizPend[m] = Object.assign(a, wizPend[m]); return; }
   const x = wizOf(m); if (!x) return; wizSent[m] = Date.now(); wizQ[m] = true;
   const p = a.state === false ? {state: false} : Object.assign({state: true}, a);
-  try { await wizCall(x.ip, {method: 'setPilot', params: p}); }
-  catch(e){ showToast('WiZ: ' + esc(String(e && e.message || e)), 4000); }
+  try { const r = await wizCall(x.ip, {method: 'setPilot', params: p});
+    if (!r || r.error || (r.result && r.result.success === false)) showToast('WiZ lamp said: ' + esc(JSON.stringify(r && (r.error || r.result) || r)), 6000); }
+  catch(e){ showToast('WiZ: ' + esc(String(e && e.message || e)), 6000); }
   wizQ[m] = false; if (wizPend[m]) wizSend(m);
 }
 function wizSet(m, a, now){
@@ -8813,7 +8814,7 @@ function wizSet(m, a, now){
   if (now) wizCardsUpdate();
   if (m === wizLtId && document.getElementById('ltBig')) wizLtBig();
 }
-function wizToggle(m){ if (dpowHeld){ dpowHeld = false; return; } if (!wizUp(m)) return; wizSet(m, {state: !wizP(m).state}, true); }
+function wizToggle(m){ if (dpowHeld){ dpowHeld = false; return; } if (!wizUp(m)){ showToast('WiZ: this lamp has not answered yet (try ☰ › WiZ › 🧪 Test)', 4000); return; } wizSet(m, {state: !wizP(m).state}, true); }
 function wizBri(m, el){
   const b = el.parentNode.querySelector('button'); if (b){ const t = [...b.childNodes].find(n => n.nodeType === 3); if (t) t.textContent = el.value + '%'; }
   wizSet(m, {dimming: Math.max(10, Math.min(100, +el.value))});
@@ -8891,6 +8892,22 @@ function wizRename(m){
   const v = ((document.getElementById('wizName') || {}).value || '').trim().slice(0, 40); if (!v) return;
   wizUpd(m, {n: v}); document.getElementById('sheetTitle').textContent = v; showToast('Name saved', 2000); wizCardsUpdate();
 }
+let wizTestTxt = '';
+// 28.84: 🧪 Test = the lamp's own answers (getSystemConfig, getPilot, switch the other way and back), to see why a lamp does not react
+async function wizTest(m){
+  const x = wizOf(m); if (!x) return; const L = []; const out = () => { wizTestTxt = L.join('\n'); const el = document.getElementById('wizTestOut'); if (el){ el.hidden = false; el.textContent = wizTestTxt; } else wizRender(); };
+  const step = async (t, o) => { L.push('> ' + t); out(); const t0 = Date.now();
+    try { const r = await wizCall(x.ip, o); L.push('< ' + (Date.now() - t0) + ' ms ' + JSON.stringify(r)); return r; } catch(e){ L.push('✗ ' + (Date.now() - t0) + ' ms ' + String(e && e.message || e)); return null; } finally { out(); } };
+  L.push('WiZ test ' + x.ip + ' · MAC ' + m + ' · ' + new Date().toLocaleString('en-GB')); wizRender();
+  await step('getSystemConfig', {method: 'getSystemConfig', params: {}});
+  const P = await step('getPilot', {method: 'getPilot', params: {}});
+  const on = !!(P && P.result && P.result.state);
+  await step('setPilot state ' + !on, {method: 'setPilot', params: {state: !on}});
+  await new Promise(r => setTimeout(r, 1500));
+  await step('setState state ' + on + ' (older command)', {method: 'setState', params: {state: on}});
+  L.push('done. Did the lamp switch ' + (on ? 'off and on' : 'on and off') + '?'); out();
+}
+function wizTestCopy(){ try { navigator.clipboard.writeText(wizTestTxt).then(() => showToast('✓ Copied', 1500), () => {}); } catch(e){} }
 // ☰ › WiZ
 const WIZ_WARN = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b><br>WiZ lamps (also sold as <span style="font-weight:800">Philips Smart LED, connected by WiZ</span>) are on your Wi-Fi themselves: no hub, no password.
   In the WiZ app, <span style="font-weight:800">Settings › Security › Allow local communication</span> must be on (it is on by default).<br>Not yet: schedules, auto-off, Tiles, Scenes.</div>`;
@@ -8905,7 +8922,9 @@ function wizRender(){
       return `<div class="hd-kv" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)">
         <button type="button" class="iplink" style="flex:1;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit" onclick="wizLightOpen('${esc(x.m)}')"><b>${esc(wizName(x))}</b><br>
         <span class="hint">${esc(x.ip)} · ${esc(x.mod || 'WiZ')}${up ? '' : ' · <span style="color:var(--err)">no answer</span>'}</span></button>
+        <button type="button" class="b-tog" onclick="wizTest('${esc(x.m)}')">🧪 Test</button>
         <button type="button" class="b-tog" aria-label="Remove ${esc(wizName(x))}" onclick="wizRemove('${esc(x.m)}')">✕</button></div>`; }).join('') : ''}
+    <pre id="wizTestOut" class="hd-raw" style="white-space:pre-wrap;word-break:break-all;font-size:11px;max-height:260px;overflow:auto"${wizTestTxt ? '' : ' hidden'}>${esc(wizTestTxt)}</pre>${wizTestTxt ? '<button type="button" class="b-tog" onclick="wizTestCopy()">📋 Copy test result</button>' : ''}
     <div class="hs-pin" style="margin-top:14px"><label for="wizIp">Or type the lamp's address</label><input id="wizIp" inputmode="decimal" placeholder="192.168.1.40">
       <button type="button" class="b-tog" onclick="wizAddIp()">Add</button></div>
     <p class="hint" style="margin-top:8px">The cards show up in the main list. Hold a card's icon 2 s, or tap ✎, for colour, white and name.</p>`;
