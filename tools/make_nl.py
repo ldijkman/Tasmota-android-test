@@ -838,6 +838,7 @@ T = [
     ('OpenBeken section</a>: a real user’s screenshot with OpenBeken devices.', 'OpenBeken-sectie</a>: een echte screenshot van een gebruiker met OpenBeken-apparaten.'),
     ('28.83: 💡 WiZ search also uses the usual WiZ search message (some lamps only answer that one); clearer help when no lamp is found.', '28.83: 💡 WiZ-zoeken gebruikt ook het gewone WiZ-zoekbericht (sommige lampen antwoorden alleen daarop); duidelijkere hulp als er geen lamp gevonden wordt.'),
     ('28.84: 🧪 WiZ test button (shows the lamp’s own answers); error answers from a WiZ lamp are shown.', '28.84: 🧪 WiZ-testknop (toont de eigen antwoorden van de lamp); foutantwoorden van een WiZ-lamp worden getoond.'),
+    ('28.85: 🔑 WiZ key: new WiZ firmware only takes signed commands. Paste your WiZ home key once in ☰ › WiZ (it stays in the app), or allow all controls in the WiZ app’s security settings.', '28.85: 🔑 WiZ-sleutel: nieuwe WiZ-firmware neemt alleen ondertekende opdrachten aan. Plak je WiZ-thuissleutel één keer in ☰ › WiZ (hij blijft in de app), of sta alle bedieningselementen toe in de beveiligingsinstellingen van de WiZ-app.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

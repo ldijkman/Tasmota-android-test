@@ -816,6 +816,7 @@ T = [
     ('OpenBeken section</a>: a real user’s screenshot with OpenBeken devices.', 'Sección OpenBeken</a>: una captura real de un usuario con dispositivos OpenBeken.'),
     ('28.83: 💡 WiZ search also uses the usual WiZ search message (some lamps only answer that one); clearer help when no lamp is found.', '28.83: 💡 la búsqueda WiZ también usa el mensaje de búsqueda habitual de WiZ (algunas lámparas solo responden a ese); ayuda más clara cuando no se encuentra ninguna lámpara.'),
     ('28.84: 🧪 WiZ test button (shows the lamp’s own answers); error answers from a WiZ lamp are shown.', '28.84: 🧪 botón de prueba WiZ (muestra las respuestas de la lámpara); se muestran las respuestas de error de una lámpara WiZ.'),
+    ('28.85: 🔑 WiZ key: new WiZ firmware only takes signed commands. Paste your WiZ home key once in ☰ › WiZ (it stays in the app), or allow all controls in the WiZ app’s security settings.', '28.85: 🔑 clave WiZ: el firmware nuevo de WiZ solo acepta órdenes firmadas. Pega una vez la clave de tu casa WiZ en ☰ › WiZ (se queda en la app), o permite todos los controles en los ajustes de seguridad de la app WiZ.'),
 ]
 
 

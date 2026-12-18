@@ -942,6 +942,7 @@ T = [
     ('OpenBeken section</a>: a real user’s screenshot with OpenBeken devices.', 'Розділ OpenBeken</a>: справжній знімок екрана користувача з пристроями OpenBeken.'),
     ('28.83: 💡 WiZ search also uses the usual WiZ search message (some lamps only answer that one); clearer help when no lamp is found.', '28.83: 💡 пошук WiZ також надсилає звичайне пошукове повідомлення WiZ (деякі лампи відповідають лише на нього); зрозуміліша допомога, коли лампу не знайдено.'),
     ('28.84: 🧪 WiZ test button (shows the lamp’s own answers); error answers from a WiZ lamp are shown.', '28.84: 🧪 кнопка тесту WiZ (показує відповіді самої лампи); відповіді з помилкою від лампи WiZ показуються.'),
+    ('28.85: 🔑 WiZ key: new WiZ firmware only takes signed commands. Paste your WiZ home key once in ☰ › WiZ (it stays in the app), or allow all controls in the WiZ app’s security settings.', '28.85: 🔑 ключ WiZ: нова прошивка WiZ приймає лише підписані команди. Вставте ключ свого дому WiZ один раз у ☰ › WiZ (він лишається в застосунку) або дозвольте всі елементи керування в налаштуваннях безпеки застосунку WiZ.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
