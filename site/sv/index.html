@@ -465,6 +465,15 @@ footer .foot-pc{width:100%;flex-basis:100%;text-align:center;color:#ff8a8a;font-
 .ytbar a{color:#cfd6e6;font-size:.9rem}
 .ytframe{flex:1;display:flex;align-items:center;justify-content:center}
 .ytframe iframe{width:100%;aspect-ratio:16/9;max-height:100%;border:0}
+#ytd.mini{position:fixed;inset:auto 12px calc(var(--slh,0px) + 12px) auto;width:min(380px,calc(100vw - 24px));height:auto;max-height:none;margin:0;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.65);z-index:75}
+#ytd.mini #ytBox{height:auto}
+#ytd.mini .ytbar{padding:6px 8px;gap:6px;font-size:13px}
+#ytd.mini .ytframe{flex:none}
+#ytd.mini #ytOpen,#ytd.mini #ytStop,#ytd.mini #ytPlay,#ytd.mini #ytRe{display:none}
+.ytbar .ytx{min-width:34px;padding:4px 8px}
+#ytName{display:none;color:#e8e4da;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ytd.mini #ytName{display:block;flex:1}
+
 
 /* zwevende downloadbalk, alleen op telefoons */
 .xtree{display:inline-block;margin-top:6px}.xtree .xl circle{animation:xmasTw 1.2s ease-in-out infinite}@keyframes xmasTw{0%,100%{opacity:1}50%{opacity:.15}}@media (prefers-reduced-motion:reduce){.xtree .xl circle{animation:none}}
@@ -1431,7 +1440,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   <p class="tp"><b>lubèrth@scan-control</b>:<i>~</i>$ cat website-changes.txt</p>
   
   <h4>18 December</h4>
-  <ul><li>💻 Status line: the Tailscale hint now opens the <a href="/Tasmota-android-test/#video-tasmota-tailscale">Tailscale video</a>.</li><li>💻 New terminal status line at the bottom of the <a href="/Tasmota-android-test/">main page</a> and the <a href="/Tasmota-android-test/nerd.html">nerd page</a>: <code>lubèrth@scan-control:~$</code> types a new hint every 15 s (Tailscale, demo, OpenBeken, house server…). × hides it for this visit.</li><li>📺 <a href="/Tasmota-android-test/#videos">Video mini window</a>: the ‹ › buttons have no background now (only a thin white ring), no amber.</li><li>📺 <a href="/Tasmota-android-test/#videos">Video mini window</a> (Chrome, Edge): big ‹ › buttons on the left and right in the middle when the mouse is over the video, the title at the top, and ⤢ to go back to the big player. ← → keys work too.</li></ul>
+  <ul><li>🎵 <a href="/Tasmota-android-test/#funLink">The music links</a> (2 Unlimited, Computer Blue…): ‹ › previous and next song, and ▭ a mini player in the corner that keeps playing while you scroll.</li><li>💻 Status line: the Tailscale hint now opens the <a href="/Tasmota-android-test/#video-tasmota-tailscale">Tailscale video</a>.</li><li>💻 New terminal status line at the bottom of the <a href="/Tasmota-android-test/">main page</a> and the <a href="/Tasmota-android-test/nerd.html">nerd page</a>: <code>lubèrth@scan-control:~$</code> types a new hint every 15 s (Tailscale, demo, OpenBeken, house server…). × hides it for this visit.</li><li>📺 <a href="/Tasmota-android-test/#videos">Video mini window</a>: the ‹ › buttons have no background now (only a thin white ring), no amber.</li><li>📺 <a href="/Tasmota-android-test/#videos">Video mini window</a> (Chrome, Edge): big ‹ › buttons on the left and right in the middle when the mouse is over the video, the title at the top, and ⤢ to go back to the big player. ← → keys work too.</li></ul>
   <h4>17 December</h4>
   <ul><li>🧩 New <a href="/Tasmota-android-test/#openbeken">OpenBeken section</a> on the main page, above "Questions people ask": cheap Action plugs, schedules kept in the plug, video, testers wanted.</li><li>🔗 Links to the <a href="/Tasmota-android-test/nerd.html">nerd page</a> open in a new tab. While a video plays in the mini window, every link to another page does too, so the video keeps playing.</li><li>⏭️ <a href="/Tasmota-android-test/#videos">Videos</a>: the mini window has ⏮ previous and ⏭ next buttons (move the mouse over it; Chrome and Edge).</li><li>🪟 <a href="/Tasmota-android-test/nerd.html#pc-version">Nerd page, PC screenshots</a>: the Windows 11 pictures (PC 1.25 and the first run with 1.24), with the Triage logo.</li><li>🪟 Windows 11 64-bit works: green ✓ on the PC version button, and a Windows 11 screenshot first in the <a href="/Tasmota-android-test/nerd.html#pc-version">PC screenshots (nerd page)</a>.</li><li>💻 <a href="/Tasmota-android-test/nerd.html#pc-version">PC version</a> button: second line "Win 10/11 64-bit ?" (still needs a tester).</li><li>📺 <a href="/Tasmota-android-test/#videos">Videos</a>: new mini-window button next to Share. The video keeps playing in a small window while you scroll the website (Chrome, Edge, Safari).</li><li>▶️ <a href="/Tasmota-android-test/#videos">Videos</a> play on: when one ends, the next one starts (also in the mini window), until the last one.</li><li>📺💡✨ Three new <a href="/Tasmota-android-test/#why">terminal close effects</a>: old TV switching off, fuse blows (flicker, sparks, dark) and magic lamp (the window pours itself into the ✨ button). Now 7 effects, picked at random.</li><li>✈️ <a href="/Tasmota-android-test/#why">Paper airplane close</a>: rebuilt so the wings are on top and the keel hangs underneath, and it now makes a U-turn (it banks, never flies on its back) before it leaves at the top left.</li><li>👷 Parade along the bottom: Santa walks left to right, then a few hard-hat workers (with a ladder, a light bulb that lights up, a wave), then Santa again. Off with the ✨ effects switch.</li><li>❄️ <a href="/Tasmota-android-test/?snow">Snow showers</a> are shorter: 6 seconds.</li><li>✈️ <a href="/Tasmota-android-test/#why">Paper airplane close</a>: now flies right side up (wings on top, keel underneath).</li>
     <li>🎬 <a href="/Tasmota-android-test/#video-shelly-tasmota-openbeken-schedules">New video: OpenBeken schedules, kept in the plug (2 min)</a>, first in the video list and in the <a href="/Tasmota-android-test/nerd.html#openbeken">nerd page OpenBeken item</a>.</li>
@@ -2700,20 +2709,36 @@ fetch('https://api.github.com/repos/ldijkman/Tasmota-android-test/releases/tags/
   setTimeout(blink, 3000);
 })();
 
-// 2 Unlimited: in een eigen schermvullende speler (valt terug op YouTube als het filmpje niet ingesloten mag worden)
+// YouTube songs: big player (full screen) or a mini player in the corner that keeps playing while you scroll; ‹ › = previous / next song
 (() => {
   const d = document.getElementById('ytd'), f = document.getElementById('ytf'), box = document.getElementById('ytBox');
   if (!d || !d.showModal) return;
-  // elke link met data-yt="id" opent in deze speler
-  document.querySelectorAll('a[data-yt]').forEach(a => a.addEventListener('click', e => {
-    e.preventDefault(); const id = a.dataset.yt;
-    document.getElementById('ytOpen').href = 'https://youtu.be/' + id;
-    f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1'; f.dataset.src = f.src; document.getElementById('ytStop').hidden = false; document.getElementById('ytPlay').hidden = true;
-    d.showModal();
-    try { (box.requestFullscreen || box.webkitRequestFullscreen).call(box).catch(() => {}); } catch (_) {}
+  const links = [...document.querySelectorAll('a[data-yt]')], ids = [...new Set(links.map(a => a.dataset.yt))];
+  const nameOf = id => { const a = links.find(x => x.dataset.yt === id); return a ? a.textContent.trim() : ''; };
+  const $ = id => document.getElementById(id), bar = d.querySelector('.ytbar');
+  let cur = 0;
+  bar.insertAdjacentHTML('afterbegin', '<span id="ytName"></span>');
+  $('ytClose').insertAdjacentHTML('beforebegin', '<button type="button" class="ytx" id="ytPrev" aria-label="Previous song" title="Previous song">‹</button><button type="button" class="ytx" id="ytNext" aria-label="Next song" title="Next song">›</button><button type="button" class="ytx" id="ytMini" aria-label="Mini player" title="Mini player: keeps playing while you scroll">▭</button>');
+  const mini = () => d.classList.contains('mini');
+  const play = i => { cur = (i + ids.length) % ids.length; const id = ids[cur];
+    $('ytOpen').href = 'https://youtu.be/' + id; $('ytName').textContent = nameOf(id);
+    f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1'; f.dataset.src = f.src; $('ytStop').hidden = false; $('ytPlay').hidden = true; };
+  const big = () => { try { (box.requestFullscreen || box.webkitRequestFullscreen).call(box).catch(() => {}); } catch (_) {} };
+  const unFull = () => { try { if (document.fullscreenElement) document.exitFullscreen(); } catch (_) {} };
+  links.forEach(a => a.addEventListener('click', e => {
+    e.preventDefault(); play(ids.indexOf(a.dataset.yt));
+    if (mini()) return;
+    d.showModal(); big();
   }));
-  const close = () => { f.src = 'about:blank'; try { if (document.fullscreenElement) document.exitFullscreen(); } catch (_) {} d.close(); };
-  document.getElementById('ytClose').addEventListener('click', close);
+  $('ytPrev').addEventListener('click', () => play(cur - 1));
+  $('ytNext').addEventListener('click', () => play(cur + 1));
+  $('ytMini').addEventListener('click', () => {
+    unFull();
+    if (mini()){ d.close(); d.classList.remove('mini'); $('ytMini').textContent = '▭'; $('ytMini').title = 'Mini player: keeps playing while you scroll'; d.showModal(); big(); }
+    else { d.close(); d.classList.add('mini'); $('ytMini').textContent = '⤢'; $('ytMini').title = 'Big player'; d.show(); }
+  });
+  const close = () => { f.src = 'about:blank'; unFull(); d.close(); d.classList.remove('mini'); $('ytMini').textContent = '▭'; };
+  $('ytClose').addEventListener('click', close);
   d.addEventListener('cancel', e => { e.preventDefault(); close(); });
 })();
 </script>
