@@ -946,6 +946,7 @@ T = [
     ('28.86: 🔑 WiZ key made easy: paste the link from the WiZ app (Local Integrations) in ☰ › WiZ, the app fetches the key itself.', '28.86: 🔑 ключ WiZ просто: вставте посилання із застосунку WiZ (Локальні інтеграції) у ☰ › WiZ, застосунок сам отримає ключ.'),
     ('28.87 · PC 1.29: 💡 WiZ lamps in Tiles, Scenes and Linked cards, an Edit screen (✎) with icon and colour, and the lamp’s fade in / fade out times. WiZ also works in the PC version now.', '28.87 · PC 1.29: 💡 лампи WiZ у Плитках, Сценах і Пов’язаних картках, екран Редагування (✎) з іконкою та кольором, і час плавного вмикання й вимикання лампи. WiZ тепер працює і у версії для ПК.'),
     ('28.88 · PC 1.30: ⏰ WiZ schedules (also sunrise and sunset) and ⏳ auto-off. Your house server switches the lamps: the PC version, or a phone with House server on.', '28.88 · PC 1.30: ⏰ розклади WiZ (також схід і захід сонця) та ⏳ автовимкнення. Лампи перемикає ваш домашній сервер: версія для ПК або телефон з увімкненим домашнім сервером.'),
+    ('>💡 WiZ lamps (Philips Smart LED)</a></li>', '>💡 Лампи WiZ (Philips Smart LED)</a></li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

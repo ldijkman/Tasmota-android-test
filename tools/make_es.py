@@ -820,6 +820,7 @@ T = [
     ('28.86: 🔑 WiZ key made easy: paste the link from the WiZ app (Local Integrations) in ☰ › WiZ, the app fetches the key itself.', '28.86: 🔑 clave WiZ fácil: pega el enlace de la app WiZ (Integraciones locales) en ☰ › WiZ, la app obtiene la clave sola.'),
     ('28.87 · PC 1.29: 💡 WiZ lamps in Tiles, Scenes and Linked cards, an Edit screen (✎) with icon and colour, and the lamp’s fade in / fade out times. WiZ also works in the PC version now.', '28.87 · PC 1.29: 💡 lámparas WiZ en Mosaicos, Escenas y Tarjetas vinculadas, una pantalla Editar (✎) con icono y color, y los tiempos de encendido y apagado suave de la lámpara. WiZ también funciona ahora en la versión para PC.'),
     ('28.88 · PC 1.30: ⏰ WiZ schedules (also sunrise and sunset) and ⏳ auto-off. Your house server switches the lamps: the PC version, or a phone with House server on.', '28.88 · PC 1.30: ⏰ horarios WiZ (también amanecer y atardecer) y ⏳ apagado automático. Tu servidor de casa enciende las lámparas: la versión para PC, o un teléfono con Servidor de casa activado.'),
+    ('>💡 WiZ lamps (Philips Smart LED)</a></li>', '>💡 Lámparas WiZ (Philips Smart LED)</a></li>'),
 ]
 
 

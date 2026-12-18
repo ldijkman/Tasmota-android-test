@@ -842,6 +842,7 @@ T = [
     ('28.86: 🔑 WiZ key made easy: paste the link from the WiZ app (Local Integrations) in ☰ › WiZ, the app fetches the key itself.', '28.86: 🔑 WiZ-sleutel makkelijk: plak de link uit de WiZ-app (Lokale integraties) in ☰ › WiZ, de app haalt de sleutel zelf op.'),
     ('28.87 · PC 1.29: 💡 WiZ lamps in Tiles, Scenes and Linked cards, an Edit screen (✎) with icon and colour, and the lamp’s fade in / fade out times. WiZ also works in the PC version now.', '28.87 · PC 1.29: 💡 WiZ-lampen in Tegels, Scènes en Gekoppelde kaarten, een Bewerk-scherm (✎) met pictogram en kleur, en de in- en uitfadetijd van de lamp. WiZ werkt nu ook in de pc-versie.'),
     ('28.88 · PC 1.30: ⏰ WiZ schedules (also sunrise and sunset) and ⏳ auto-off. Your house server switches the lamps: the PC version, or a phone with House server on.', '28.88 · PC 1.30: ⏰ WiZ-schema’s (ook zonsopkomst en zonsondergang) en ⏳ automatisch uit. Je huisserver schakelt de lampen: de pc-versie, of een telefoon met Huisserver aan.'),
+    ('>💡 WiZ lamps (Philips Smart LED)</a></li>', '>💡 WiZ-lampen (Philips Smart LED)</a></li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
