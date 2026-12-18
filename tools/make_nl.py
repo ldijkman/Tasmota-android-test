@@ -829,6 +829,7 @@ T = [
     ('>PC version: Windows 10/11, Linux and Mac, one small file</a></li>', '>PC-versie: Windows 10/11, Linux en Mac, één klein bestand</a></li>'),
     ('>Videos keep playing in a mini window while you read on</a></li>', '>Video’s spelen door in een mini-venster terwijl je verder leest</a></li>'),
     ('aria-label="Hide the hints line" title="Hide the hints line"', 'aria-label="Verberg de hintregel" title="Verberg de hintregel"'),
+    ('PC 1.26: 💻 the app window should no longer turn white overnight: it draws without the graphics card, and never waits for the Wi-Fi or Tailscale info.', 'PC 1.26: 💻 het app-venster zou ’s nachts niet meer wit moeten worden: het tekent zonder de videokaart en wacht nooit meer op de wifi- of Tailscale-info.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

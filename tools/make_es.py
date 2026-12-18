@@ -807,6 +807,7 @@ T = [
     ('>PC version: Windows 10/11, Linux and Mac, one small file</a></li>', '>Versión para PC: Windows 10/11, Linux y Mac, un solo archivo pequeño</a></li>'),
     ('>Videos keep playing in a mini window while you read on</a></li>', '>Los vídeos siguen en una miniventana mientras sigues leyendo</a></li>'),
     ('aria-label="Hide the hints line" title="Hide the hints line"', 'aria-label="Ocultar la línea de consejos" title="Ocultar la línea de consejos"'),
+    ('PC 1.26: 💻 the app window should no longer turn white overnight: it draws without the graphics card, and never waits for the Wi-Fi or Tailscale info.', 'PC 1.26: 💻 la ventana de la app ya no debería quedarse en blanco por la noche: se dibuja sin la tarjeta gráfica y nunca espera la info de Wi-Fi o Tailscale.'),
 ]
 
 

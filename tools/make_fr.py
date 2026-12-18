@@ -667,6 +667,7 @@ T = [
     ('>PC version: Windows 10/11, Linux and Mac, one small file</a></li>', '>Version PC : Windows 10/11, Linux et Mac, un seul petit fichier</a></li>'),
     ('>Videos keep playing in a mini window while you read on</a></li>', '>Les vidéos continuent dans une mini-fenêtre pendant que vous lisez</a></li>'),
     ('aria-label="Hide the hints line" title="Hide the hints line"', 'aria-label="Masquer la ligne d’astuces" title="Masquer la ligne d’astuces"'),
+    ('PC 1.26: 💻 the app window should no longer turn white overnight: it draws without the graphics card, and never waits for the Wi-Fi or Tailscale info.', 'PC 1.26 : 💻 la fenêtre de l’app ne devrait plus devenir blanche la nuit : elle s’affiche sans la carte graphique et n’attend plus les infos Wi-Fi ou Tailscale.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

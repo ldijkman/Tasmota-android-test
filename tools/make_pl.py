@@ -804,6 +804,7 @@ T = [
     ('>PC version: Windows 10/11, Linux and Mac, one small file</a></li>', '>Wersja na PC: Windows 10/11, Linux i Mac, jeden mały plik</a></li>'),
     ('>Videos keep playing in a mini window while you read on</a></li>', '>Filmy grają dalej w małym oknie, gdy czytasz dalej</a></li>'),
     ('aria-label="Hide the hints line" title="Hide the hints line"', 'aria-label="Ukryj linię podpowiedzi" title="Ukryj linię podpowiedzi"'),
+    ('PC 1.26: 💻 the app window should no longer turn white overnight: it draws without the graphics card, and never waits for the Wi-Fi or Tailscale info.', 'PC 1.26: 💻 okno aplikacji nie powinno już bieleć w nocy: rysuje bez karty graficznej i nigdy nie czeka na dane Wi-Fi ani Tailscale.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

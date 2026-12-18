@@ -934,6 +934,7 @@ T = [
     ('>PC version: Windows 10/11, Linux and Mac, one small file</a></li>', '>Версія для ПК: Windows 10/11, Linux і Mac, один маленький файл</a></li>'),
     ('>Videos keep playing in a mini window while you read on</a></li>', '>Відео грає далі в міні-вікні, поки ви читаєте</a></li>'),
     ('aria-label="Hide the hints line" title="Hide the hints line"', 'aria-label="Сховати рядок підказок" title="Сховати рядок підказок"'),
+    ('PC 1.26: 💻 the app window should no longer turn white overnight: it draws without the graphics card, and never waits for the Wi-Fi or Tailscale info.', 'PC 1.26: 💻 вікно застосунку більше не має біліти вночі: воно малюється без відеокарти й ніколи не чекає на дані Wi-Fi чи Tailscale.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
