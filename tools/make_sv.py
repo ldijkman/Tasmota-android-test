@@ -618,6 +618,7 @@ T = [
     ('28.81 · PC 1.27: 🧩 OpenBeken is on the start screen now (under Philips Hue and IKEA).', '28.81 · PC 1.27: 🧩 OpenBeken finns nu på startskärmen (under Philips Hue och IKEA).'),
     ('PC 1.28: 🖼️ the lamp icon is sent as favicon too (no more favicon.ico error in the browser console).', 'PC 1.28: 🖼️ lampikonen skickas nu också som favicon (inget favicon.ico-fel i webbläsarens konsol längre).'),
     ('🟢 Download counts (top left): numbers green in their own column, clearer names (Win 10/11 64-bit, Win 7/8.1 32-bit).', '🟢 Nedladdningsräknare (uppe till vänster): siffrorna gröna i en egen kolumn, tydligare namn (Win 10/11 64-bit, Win 7/8.1 32-bit).'),
+    ('28.82: 💡 WiZ lamps (test), also sold as “Philips Smart LED, connected by WiZ”: ☰ › WiZ finds them on your Wi-Fi (no hub), cards with on/off and brightness, light screen with white and colour.', '28.82: 💡 WiZ-lampor (test), säljs även som ”Philips Smart LED, connected by WiZ”: ☰ › WiZ hittar dem på ditt Wi-Fi (ingen hubb), kort med på/av och ljusstyrka, lampskärm med vitt och färg.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

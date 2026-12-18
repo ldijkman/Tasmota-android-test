@@ -676,6 +676,7 @@ T = [
     ('28.81 · PC 1.27: 🧩 OpenBeken is on the start screen now (under Philips Hue and IKEA).', '28.81 · PC 1.27: 🧩 OpenBeken steht jetzt auf dem Startbildschirm (unter Philips Hue und IKEA).'),
     ('PC 1.28: 🖼️ the lamp icon is sent as favicon too (no more favicon.ico error in the browser console).', 'PC 1.28: 🖼️ das Lampensymbol wird jetzt auch als Favicon gesendet (kein favicon.ico-Fehler mehr in der Browserkonsole).'),
     ('🟢 Download counts (top left): numbers green in their own column, clearer names (Win 10/11 64-bit, Win 7/8.1 32-bit).', '🟢 Download-Zähler (oben links): Zahlen grün in einer eigenen Spalte, klarere Namen (Win 10/11 64-Bit, Win 7/8.1 32-Bit).'),
+    ('28.82: 💡 WiZ lamps (test), also sold as “Philips Smart LED, connected by WiZ”: ☰ › WiZ finds them on your Wi-Fi (no hub), cards with on/off and brightness, light screen with white and colour.', '28.82: 💡 WiZ-Lampen (Test), auch verkauft als „Philips Smart LED, connected by WiZ“: ☰ › WiZ findet sie im WLAN (kein Hub), Karten mit Ein/Aus und Helligkeit, Lampenbildschirm mit Weiß und Farbe.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

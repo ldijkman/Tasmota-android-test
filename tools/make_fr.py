@@ -671,6 +671,7 @@ T = [
     ('28.81 · PC 1.27: 🧩 OpenBeken is on the start screen now (under Philips Hue and IKEA).', '28.81 · PC 1.27 : 🧩 OpenBeken figure maintenant sur l’écran de démarrage (sous Philips Hue et IKEA).'),
     ('PC 1.28: 🖼️ the lamp icon is sent as favicon too (no more favicon.ico error in the browser console).', 'PC 1.28 : 🖼️ l’icône de la lampe est aussi envoyée comme favicon (plus d’erreur favicon.ico dans la console du navigateur).'),
     ('🟢 Download counts (top left): numbers green in their own column, clearer names (Win 10/11 64-bit, Win 7/8.1 32-bit).', '🟢 Compteurs de téléchargements (en haut à gauche) : nombres en vert dans leur propre colonne, noms plus clairs (Win 10/11 64 bits, Win 7/8.1 32 bits).'),
+    ('28.82: 💡 WiZ lamps (test), also sold as “Philips Smart LED, connected by WiZ”: ☰ › WiZ finds them on your Wi-Fi (no hub), cards with on/off and brightness, light screen with white and colour.', '28.82 : 💡 lampes WiZ (test), aussi vendues comme « Philips Smart LED, connected by WiZ » : ☰ › WiZ les trouve sur votre Wi-Fi (sans hub), cartes avec marche/arrêt et luminosité, écran de lampe avec blanc et couleur.'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

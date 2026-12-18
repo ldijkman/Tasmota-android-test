@@ -937,6 +937,7 @@ T = [
     ('28.81 · PC 1.27: 🧩 OpenBeken is on the start screen now (under Philips Hue and IKEA).', '28.81 · PC 1.27: 🧩 OpenBeken тепер є на стартовому екрані (під Philips Hue та IKEA).'),
     ('PC 1.28: 🖼️ the lamp icon is sent as favicon too (no more favicon.ico error in the browser console).', 'PC 1.28: 🖼️ значок лампи тепер надсилається і як favicon (більше немає помилки favicon.ico в консолі браузера).'),
     ('🟢 Download counts (top left): numbers green in their own column, clearer names (Win 10/11 64-bit, Win 7/8.1 32-bit).', '🟢 Лічильники завантажень (угорі ліворуч): числа зелені в окремому стовпці, зрозуміліші назви (Win 10/11 64-bit, Win 7/8.1 32-bit).'),
+    ('28.82: 💡 WiZ lamps (test), also sold as “Philips Smart LED, connected by WiZ”: ☰ › WiZ finds them on your Wi-Fi (no hub), cards with on/off and brightness, light screen with white and colour.', '28.82: 💡 лампи WiZ (тест), продаються також як «Philips Smart LED, connected by WiZ»: ☰ › WiZ знаходить їх у Wi-Fi (без хаба), картки з увімк./вимк. і яскравістю, екран лампи з білим і кольором.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
