@@ -54,6 +54,29 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   }
   .ib-i{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:6px;padding:0;border:1.5px solid var(--acc,#f0a630);border-radius:50%;background:transparent;color:var(--acc,#f0a630);font:italic 700 13px/1 Georgia,serif;cursor:pointer;vertical-align:middle;flex:none}
   .dpow .ib-bd{position:absolute;top:-7px;right:-7px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--card,#1e1e1e);border:1.5px solid #f0a630;color:#f0a630;font:italic 700 13px/1 Georgia,serif}
+  #confirmBox{z-index:95}
+  #camView{position:fixed;inset:0;z-index:90;background:#000;color:#eee;display:flex;flex-direction:column;overflow:auto}
+  #camView .cam-h{display:flex;align-items:center;gap:8px;padding:10px 12px;position:sticky;top:0;z-index:1;background:rgba(0,0,0,.85)}
+  #camView .cam-h b{flex:1;font-size:1.05rem}
+  #camView .cam-h button{background:transparent;color:inherit;border:1px solid #555;border-radius:14px;padding:5px 11px;cursor:pointer;font:inherit;font-size:.85rem}
+  #camView .cam-h .cam-x{border:0;font-size:20px;padding:2px 8px}
+  #camView .cam-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;padding:8px 12px}
+  #camView.one .cam-g{grid-template-columns:1fr}
+  #camView .cam-f{margin:0}
+  #camView .cam-p{position:relative;background:#111;border-radius:10px;overflow:hidden;aspect-ratio:4/3;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  #camView.one .cam-p{aspect-ratio:auto;height:calc(100dvh - 130px);cursor:zoom-in}
+  #camView .cam-p:fullscreen{height:100%;border-radius:0}
+  #camView .cam-img{width:100%;height:100%;object-fit:contain;display:block}
+  #camView .cam-err{display:none;position:absolute;padding:14px;text-align:center;font-size:.9rem;color:#f99}
+  #camView .cam-f.err .cam-err{display:block}
+  #camView .cam-f.err .cam-img{visibility:hidden}
+  #camView figcaption{font-size:.88rem;margin-top:5px}
+  #camView figcaption a{color:#f0a630}
+  #camView .cam-add{margin:4px 12px;font-size:.9rem}
+  #camView .cam-add summary{cursor:pointer;color:#f0a630}
+  #camView .cam-add input{width:100%;box-sizing:border-box;margin:5px 0;padding:8px 10px;border-radius:9px;border:1px solid #555;background:#111;color:#eee;font:inherit}
+  #camView .cam-add button{padding:8px 16px;border-radius:9px;border:0;background:#f0a630;color:#111;font-weight:700;cursor:pointer}
+  #camView .hint{margin:6px 12px 14px;opacity:.75;font-size:.8rem;line-height:1.4}
   #ibInfo{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
   #ibInfo .ibi-box{position:relative;width:min(420px,100%);max-height:80vh;overflow:auto;background:var(--card,#1c1c1c);color:var(--ink,#eee);border:1px solid var(--line,#333);border-radius:16px;padding:14px 16px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
   #ibInfo .ibi-t{display:block;font-size:1.05rem;margin:0 30px 6px 0}
@@ -1340,6 +1363,9 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   <button role="menuitem" id="mHl" onclick="openHl()">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 15l4-5 3 3 5-7"/></svg>
     House log <span style="opacity:.6;font-weight:400;font-size:.8em">temperature &amp; power</span></button>
+  <button role="menuitem" id="mCam" onclick="camOpen()">
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></g></svg>
+    Cameras <span style="opacity:.6;font-weight:400;font-size:.8em">ESP32-CAM, live picture</span></button>
   <button role="menuitem" id="mNet" onclick="openSheet('net')" hidden>
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5M8 11h6M11 8v6"/></g></svg>
     Network scan <span style="opacity:.6;font-weight:400;font-size:.8em">all devices</span></button>
@@ -1847,6 +1873,7 @@ function devCard(d, cur, grip){
         <span>${nextLabel(d.ip) || 'Schedules'}</span></button>`}
       ${pulseLine(d.ip)}
       ${energyLine(d.ip)}
+      ${camLine(d.ip)}
       ${sensorLine(d.ip)}
       ${th}
       ${devTimeLine(d.ip)}
@@ -9683,9 +9710,53 @@ function closeSheet(silent){
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape'){ toggleMenu(false); if (!document.getElementById('sheetBox').hidden) closeSheet(); else if (!document.getElementById('editView').hidden) closeEditView(); else if (!document.getElementById('tileView').hidden) closeTiles(); else if (!document.getElementById('energyView').hidden) closeEnergyView(); else if (!document.getElementById('sceneView').hidden) closeSceneView(); else if (!document.getElementById('scenesView').hidden) closeScenes(); else if (!document.getElementById('todayView').hidden) closeToday(); else closeSchedView(); } });
 // Terugknop van de telefoon: eerst popup/menu sluiten (true = afgehandeld)
+// ---- 28.92: cameras. An ESP32-CAM with Tasmota's webcam build (Status 2 version has "webcam") shows up by itself;
+// any other MJPEG stream can be added by URL (tas_cams = [{n, u}]). The picture is a plain <img>: no player, no cloud. ----
+function camIsTas(ip){ const f = devInfo[ip] && devInfo[ip].fw; return !!(f && /webcam/i.test(f.full || '')); }
+function camCustom(){ try { const a = JSON.parse(localStorage.getItem('tas_cams') || '[]'); return Array.isArray(a) ? a.filter(x => x && /^https?:\/\//i.test(x.u || '')) : []; } catch(e){ return []; } }
+function camList(){
+  const out = [];
+  loadDevs().forEach(d => { if (d.kind === 'shelly' || !camIsTas(d.ip)) return; const h = hostOf(d.ip);
+    out.push({k: d.ip, n: d.friendly || d.name || h, u: `http://${h}:81/stream`, s: `http://${h}/snapshot.jpg`, t: d.ip}); });
+  camCustom().forEach((c, i) => out.push({k: 'cam:' + i, n: c.n || 'Camera', u: c.u, s: '', i}));
+  return out;
+}
+function camLine(ip){ return camIsTas(ip) ? `<button class="sch cam-b" onclick="event.stopPropagation();camOpen('${esc(ip)}')" aria-label="Live camera"><span>📷 Live camera</span></button>` : ''; }
+function camClose(){ const o = document.getElementById('camView'); if (!o) return;
+  o.querySelectorAll('img').forEach(i => i.removeAttribute('src'));   // stop the stream: an ESP32-CAM serves only a few viewers
+  try { if (document.fullscreenElement) document.exitFullscreen(); } catch(e){}
+  o.remove(); }
+function camOpen(k){
+  try { toggleMenu(false); } catch(e){}
+  camClose();
+  const all = camList(), one = k != null ? all.find(c => c.k === k) : null, show = one ? [one] : all;
+  show.forEach(c => { if (c.t && APP) appGet(urlFor(c.t, 'WcStream 1')).catch(() => {}); });   // make sure the Tasmota stream server runs
+  const o = document.createElement('div'); o.id = 'camView'; if (one) o.className = 'one';
+  o.innerHTML = `<div class="cam-h"><b>📷 ${one ? esc(one.n) : 'Cameras'}</b>${one && all.length > 1 ? '<button type="button" onclick="camOpen()">All cameras</button>' : ''}<button type="button" class="cam-x" aria-label="Close" onclick="camClose()">✕</button></div>
+    <div class="cam-g">${show.map(c => `<figure class="cam-f"><div class="cam-p" onclick="${one ? 'camFull(this)' : `camOpen('${esc(c.k)}')`}"><img class="cam-img" alt="${esc(c.n)}, live" src="${esc(c.u)}" onerror="this.closest('.cam-f').classList.add('err')"><span class="cam-err">No picture. Is the camera on, and can this device reach ${esc(c.u.replace(/^https?:\/\//i, '').split('/')[0])}?</span></div>
+      <figcaption>${esc(c.n)}${c.s ? ` · <a href="#" onclick="event.preventDefault();camSnap('${esc(c.k)}')">📸 Snapshot</a>` : ''}${one ? ' · <a href="#" onclick="event.preventDefault();camFull(this.closest(\'.cam-f\').firstElementChild)">⛶ Full screen</a>' : ''}${c.i != null ? ` · <a href="#" onclick="event.preventDefault();camDel(${c.i})">🗑 Remove</a>` : ''}</figcaption></figure>`).join('')}</div>
+    ${show.length ? '' : '<p class="hint" style="font-size:.9rem;opacity:.9">No cameras yet. An ESP32-CAM with Tasmota\'s <b>webcam</b> firmware shows up here by itself after a scan, with a 📷 line on its card.</p>'}
+    ${one ? '' : `<details class="cam-add"${show.length ? '' : ' open'}><summary>➕ Add a camera by its address</summary>
+      <p class="hint" style="margin:6px 0">Any camera with an MJPEG stream, for example an ESP32-CAM: <code>http://10.10.100.x:81/stream</code></p>
+      <input id="camN" placeholder="Name, e.g. Front door" autocomplete="off"><input id="camU" placeholder="http://…/stream" inputmode="url" autocomplete="off">
+      <button type="button" onclick="camAdd()">Add</button></details>`}
+    <p class="hint">The picture comes straight from the camera to this screen: no cloud. At home it works on the Wi-Fi; away from home with Tailscale. Tap a picture to make it big${one ? ', tap again for full screen' : ''}.</p>`;
+  document.body.appendChild(o);
+}
+function camFull(el){ try { if (document.fullscreenElement) document.exitFullscreen(); else (el.requestFullscreen || el.webkitRequestFullscreen).call(el); } catch(e){} }
+function camSnap(k){ const c = camList().find(x => x.k === k); if (!c || !c.s) return; const u = c.s + '?t=' + Date.now();
+  if (APP && window.Tasmota && window.Tasmota.openUrl) window.Tasmota.openUrl(u); else window.open(u, '_blank', 'noopener'); }
+function camAdd(){
+  const n = safeTxt((document.getElementById('camN').value || '').trim()).slice(0, 40), u = (document.getElementById('camU').value || '').trim();
+  if (!/^https?:\/\/[^\s"'<>]+$/i.test(u)) return showToast('⚠ Fill in an address that starts with http://');
+  const a = camCustom(); a.push({n: n || 'Camera', u}); try { localStorage.setItem('tas_cams', JSON.stringify(a)); } catch(e){}
+  camOpen();
+}
+function camDel(i){ askConfirm('Remove this camera from the list?', () => { const a = camCustom(); a.splice(i, 1); try { localStorage.setItem('tas_cams', JSON.stringify(a)); } catch(e){} camOpen(); }, 'Remove'); }
 window.__back = () => {
   const c = document.getElementById('confirmBox'), sh = document.getElementById('sheetBox'), m = document.getElementById('menu');
   if (!c.hidden){ document.getElementById('confirmNo').click(); return true; }
+  if (document.getElementById('camView')){ camClose(); return true; }
   if (window.__whClose){ window.__whClose(); return true; }
   const pk = document.getElementById('pickBox'); if (!pk.hidden){ pk.hidden = true; return true; }
   const ib = document.getElementById('iconBox'); if (!ib.hidden){ ib.hidden = true; return true; }
