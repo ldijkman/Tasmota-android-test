@@ -686,6 +686,7 @@ T = [
     ('28.87 · PC 1.29: 💡 WiZ lamps in Tiles, Scenes and Linked cards, an Edit screen (✎) with icon and colour, and the lamp’s fade in / fade out times. WiZ also works in the PC version now.', '28.87 · PC 1.29: 💡 WiZ-Lampen in Kacheln, Szenen und Verknüpften Karten, ein Bearbeiten-Bildschirm (✎) mit Symbol und Farbe, und die Ein- und Ausblendzeit der Lampe. WiZ läuft jetzt auch in der PC-Version.'),
     ('28.88 · PC 1.30: ⏰ WiZ schedules (also sunrise and sunset) and ⏳ auto-off. Your house server switches the lamps: the PC version, or a phone with House server on.', '28.88 · PC 1.30: ⏰ WiZ-Zeitpläne (auch Sonnenauf- und -untergang) und ⏳ Auto-Aus. Dein Hausserver schaltet die Lampen: die PC-Version oder ein Handy mit eingeschaltetem Hausserver.'),
     ('>💡 WiZ lamps (Philips Smart LED)</a></li>', '>💡 WiZ-Lampen (Philips Smart LED)</a></li>'),
+    ('PC 1.31: starts in a few seconds again, also when GitHub is slow (it uses the saved app screens and fetches the new ones in the background).', 'PC 1.31: startet wieder in wenigen Sekunden, auch wenn GitHub langsam ist (nutzt die gespeicherten App-Bildschirme und holt die neuen im Hintergrund).'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

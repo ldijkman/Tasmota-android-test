@@ -681,6 +681,7 @@ T = [
     ('28.87 · PC 1.29: 💡 WiZ lamps in Tiles, Scenes and Linked cards, an Edit screen (✎) with icon and colour, and the lamp’s fade in / fade out times. WiZ also works in the PC version now.', '28.87 · PC 1.29 : 💡 lampes WiZ dans Tuiles, Scènes et Cartes liées, un écran Modifier (✎) avec icône et couleur, et les durées de fondu à l’allumage et à l’extinction. WiZ marche aussi dans la version PC.'),
     ('28.88 · PC 1.30: ⏰ WiZ schedules (also sunrise and sunset) and ⏳ auto-off. Your house server switches the lamps: the PC version, or a phone with House server on.', '28.88 · PC 1.30 : ⏰ horaires WiZ (aussi lever et coucher du soleil) et ⏳ arrêt auto. Votre serveur maison commande les lampes : la version PC, ou un téléphone avec Serveur maison activé.'),
     ('>💡 WiZ lamps (Philips Smart LED)</a></li>', '>💡 Lampes WiZ (Philips Smart LED)</a></li>'),
+    ('PC 1.31: starts in a few seconds again, also when GitHub is slow (it uses the saved app screens and fetches the new ones in the background).', 'PC 1.31 : démarre de nouveau en quelques secondes, même quand GitHub est lent (il utilise les écrans enregistrés et télécharge les nouveaux en arrière-plan).'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

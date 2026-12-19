@@ -947,6 +947,7 @@ T = [
     ('28.87 · PC 1.29: 💡 WiZ lamps in Tiles, Scenes and Linked cards, an Edit screen (✎) with icon and colour, and the lamp’s fade in / fade out times. WiZ also works in the PC version now.', '28.87 · PC 1.29: 💡 лампи WiZ у Плитках, Сценах і Пов’язаних картках, екран Редагування (✎) з іконкою та кольором, і час плавного вмикання й вимикання лампи. WiZ тепер працює і у версії для ПК.'),
     ('28.88 · PC 1.30: ⏰ WiZ schedules (also sunrise and sunset) and ⏳ auto-off. Your house server switches the lamps: the PC version, or a phone with House server on.', '28.88 · PC 1.30: ⏰ розклади WiZ (також схід і захід сонця) та ⏳ автовимкнення. Лампи перемикає ваш домашній сервер: версія для ПК або телефон з увімкненим домашнім сервером.'),
     ('>💡 WiZ lamps (Philips Smart LED)</a></li>', '>💡 Лампи WiZ (Philips Smart LED)</a></li>'),
+    ('PC 1.31: starts in a few seconds again, also when GitHub is slow (it uses the saved app screens and fetches the new ones in the background).', 'PC 1.31: знову запускається за кілька секунд, навіть коли GitHub повільний (бере збережені екрани застосунку, а нові завантажує у фоні).'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
