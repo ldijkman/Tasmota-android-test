@@ -850,6 +850,7 @@ T = [
     ('Cameras (☰ › Cameras): live picture from ESP32 cameras, without a cloud. Tasmota webcam builds show up by themselves; other cameras by their stream address, e.g. one you ', 'Cámaras (☰ › Cámaras): imagen en directo de cámaras ESP32, sin nube. Las compilaciones Tasmota webcam aparecen solas; otras cámaras por su dirección de stream, p. ej. una que '),
     ('flash from your browser</a>. Tap for full screen, 📸 snapshot.</li>', 'flasheas desde tu navegador</a>. Toca para pantalla completa, 📸 captura.</li>'),
     ('Cameras on the main list and in Tiles, with a still picture that refreshes every 15 s (tap = live). ☰ › Network scan › 📷 Add as camera: no typing of addresses.</li>', 'Cámaras en la lista principal y en Mosaicos, con una imagen fija que se actualiza cada 15 s (toca = en directo). ☰ › Escaneo de red › 📷 Añadir como cámara: sin teclear direcciones.</li>'),
+    ('📷 ESP32-S3 camera, no cloud (how to)</a></li>', '📷 Cámara ESP32-S3, sin nube (cómo hacerlo)</a></li>'),
 ]
 
 

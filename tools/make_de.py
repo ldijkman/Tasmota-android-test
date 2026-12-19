@@ -715,6 +715,7 @@ T = [
     ('Cameras (☰ › Cameras): live picture from ESP32 cameras, without a cloud. Tasmota webcam builds show up by themselves; other cameras by their stream address, e.g. one you ', 'Kameras (☰ › Kameras): Livebild von ESP32-Kameras, ohne Cloud. Tasmota-Webcam-Builds erscheinen von selbst; andere Kameras über ihre Stream-Adresse, z. B. eine, die du '),
     ('flash from your browser</a>. Tap for full screen, 📸 snapshot.</li>', 'aus dem Browser flashst</a>. Tippen für Vollbild, 📸 Schnappschuss.</li>'),
     ('Cameras on the main list and in Tiles, with a still picture that refreshes every 15 s (tap = live). ☰ › Network scan › 📷 Add as camera: no typing of addresses.</li>', 'Kameras in der Hauptliste und in Kacheln, mit einem Standbild, das alle 15 s neu lädt (tippen = live). ☰ › Netzwerk-Scan › 📷 Als Kamera hinzufügen: keine Adressen tippen.</li>'),
+    ('📷 ESP32-S3 camera, no cloud (how to)</a></li>', '📷 ESP32-S3-Kamera, ohne Cloud (Anleitung)</a></li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

@@ -1004,6 +1004,7 @@ T = [
     ('Cameras (☰ › Cameras): live picture from ESP32 cameras, without a cloud. Tasmota webcam builds show up by themselves; other cameras by their stream address, e.g. one you ', 'Камеры (☰ › Камеры): живое изображение с камер ESP32, без облака. Сборки Tasmota с вебкамерой появляются сами; другие камеры — по адресу потока, напр. та, которую вы '),
     ('flash from your browser</a>. Tap for full screen, 📸 snapshot.</li>', 'прошиваете из браузера</a>. Нажмите для полного экрана, 📸 снимок.</li>'),
     ('Cameras on the main list and in Tiles, with a still picture that refreshes every 15 s (tap = live). ☰ › Network scan › 📷 Add as camera: no typing of addresses.</li>', 'Камеры в главном списке и в Плитках, со снимком, который обновляется каждые 15 с (нажмите = вживую). ☰ › Сканирование сети › 📷 Добавить как камеру: без ввода адресов.</li>'),
+    ('📷 ESP32-S3 camera, no cloud (how to)</a></li>', '📷 Камера ESP32-S3 без облака (как сделать)</a></li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
