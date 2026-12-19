@@ -995,6 +995,7 @@ T = [
     ('<li style="margin:6px 0"><b>Open:</b> GPL-3.0 source code, a live demo in your browser, videos and a nerd page.</li>', '<li style="margin:6px 0"><b>Открытое:</b> исходный код GPL-3.0, живое демо в браузере, видео и страница для нердов.</li>'),
     ('💪 New block <a href="/Tasmota-android-test/#strong">“Why our app, not the brand apps?”</a> under the features: all strong points in one list.', '💪 Новый блок <a href="/Tasmota-android-test/#strong">«Почему наше приложение, а не приложения брендов?»</a> под функциями: все сильные стороны в одном списке.'),
     ('<b>🤯 Mind-blowing charts on the house server:</b> the house server reads every device once a minute and draws temperature, watts, kWh and on/off for days, weeks and months. No Google, no cloud: it stays in your home.', '<b>🤯 Потрясающие графики на домашнем сервере:</b> домашний сервер раз в минуту читает каждое устройство и рисует температуру, ватты, кВт·ч и вкл./выкл. за дни, недели и месяцы. Без Google, без облака: всё остаётся дома.'),
+    ('28.89 + PC 1.33: 📈 House log: choose how often the house server reads your devices (every 1, 2, 5, 10, 15 or 30 minutes).', '28.89 + PC 1.33: 📈 Журнал дома: выберите, как часто домашний сервер читает ваши устройства (каждые 1, 2, 5, 10, 15 или 30 минут).'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

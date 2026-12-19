@@ -701,6 +701,7 @@ T = [
     ('<li style="margin:6px 0"><b>Open:</b> GPL-3.0 source code, a live demo in your browser, videos and a nerd page.</li>', '<li style="margin:6px 0"><b>Ouverte :</b> code source GPL-3.0, une démo en direct dans votre navigateur, des vidéos et une page nerd.</li>'),
     ('💪 New block <a href="/Tasmota-android-test/#strong">“Why our app, not the brand apps?”</a> under the features: all strong points in one list.', '💪 Nouveau bloc <a href="/Tasmota-android-test/#strong">« Pourquoi notre appli, et pas celles des marques ? »</a> sous les fonctions : tous les points forts en une liste.'),
     ('<b>🤯 Mind-blowing charts on the house server:</b> the house server reads every device once a minute and draws temperature, watts, kWh and on/off for days, weeks and months. No Google, no cloud: it stays in your home.', '<b>🤯 Des graphiques époustouflants sur le serveur maison :</b> le serveur maison lit chaque appareil une fois par minute et trace température, watts, kWh et marche/arrêt sur des jours, semaines et mois. Pas de Google, pas de cloud : tout reste chez vous.'),
+    ('28.89 + PC 1.33: 📈 House log: choose how often the house server reads your devices (every 1, 2, 5, 10, 15 or 30 minutes).', '28.89 + PC 1.33 : 📈 Journal de la maison : choisissez à quelle fréquence le serveur maison lit vos appareils (toutes les 1, 2, 5, 10, 15 ou 30 minutes).'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

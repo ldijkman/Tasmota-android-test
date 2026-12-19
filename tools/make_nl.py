@@ -863,6 +863,7 @@ T = [
     ('<li style="margin:6px 0"><b>Open:</b> GPL-3.0 source code, a live demo in your browser, videos and a nerd page.</li>', '<li style="margin:6px 0"><b>Open:</b> GPL-3.0-broncode, een live demo in je browser, video\'s en een nerdpagina.</li>'),
     ('💪 New block <a href="/Tasmota-android-test/#strong">“Why our app, not the brand apps?”</a> under the features: all strong points in one list.', '💪 Nieuw blok <a href="/Tasmota-android-test/#strong">“Waarom onze app, en niet de apps van de merken?”</a> onder de functies: alle sterke punten in één lijst.'),
     ('<b>🤯 Mind-blowing charts on the house server:</b> the house server reads every device once a minute and draws temperature, watts, kWh and on/off for days, weeks and months. No Google, no cloud: it stays in your home.', '<b>🤯 Verbluffende grafieken op de huisserver:</b> de huisserver leest elk apparaat één keer per minuut en tekent temperatuur, watt, kWh en aan/uit voor dagen, weken en maanden. Geen Google, geen cloud: het blijft in je huis.'),
+    ('28.89 + PC 1.33: 📈 House log: choose how often the house server reads your devices (every 1, 2, 5, 10, 15 or 30 minutes).', '28.89 + PC 1.33: 📈 Huislogboek: kies hoe vaak de huisserver je apparaten uitleest (elke 1, 2, 5, 10, 15 of 30 minuten).'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
