@@ -2052,6 +2052,46 @@ Rule1 1</pre>
       <p style="color:#3ddc84;font-weight:700">✅ Tested 19 Dec 2026: PC version 1.31 as house server (<code>python3 scan-control.py --lan</code>) on my Raspberry Pi 400 keyboard computer, with all my Tasmota, Shelly and the Living room thermostat in Tiles. Type <b>python3</b>, not <i>python</i>: on the Pi, <i>python</i> is the old Python 2 and stops with “Non-ASCII character”.</p>
       <figure style="margin:10px 0 16px;text-align:center"><button type="button" onclick="imgPop(this)" style="all:unset;cursor:zoom-in"><img src="img/pi-house-server.jpg?v=2" alt="Raspberry Pi screenshot with the whole menu bar: the app in Tiles on the left, the house server start screen with QR code on the right" width="1360" height="768" loading="lazy" style="max-width:100%;height:auto;border-radius:12px;border:1.5px solid var(--line)"></button>
       <figcaption style="font-size:.85rem;opacity:.8;margin-top:6px">🍓 The app in Tiles (left) and the house server with its QR code for the phones (right), on a Raspberry Pi 400. Tap to enlarge.<br><span style="color:#f0a630">📅 This Pi runs a very old system: Raspbian 10 “buster”, 32-bit (armv7l), from 2019, end-of-life. Even so, the house server (PC version, Python 3) works fine on it. For a new Pi, take the current Raspberry Pi OS 64-bit.</span></figcaption></figure>
+      <figure style="margin:10px 0 16px;text-align:center"><button type="button" onclick="imgPop(this)" style="all:unset;cursor:zoom-in"><img src="img/pi-house-server-64bit.jpg" alt="Raspberry Pi 400 with a fresh 64-bit Raspberry Pi OS: the app in Tiles on the left, the house server PC 1.33 with Tailscale and QR code on the right, terminal luberth@scan-control" width="1360" height="768" loading="lazy" style="max-width:100%;height:auto;border-radius:12px;border:1.5px solid var(--line)"></button>
+      <figcaption style="font-size:.85rem;opacity:.8;margin-top:6px">🍓 The same Pi 400, same day, after a fresh <b>Raspberry Pi OS 64-bit</b>: house server PC 1.33 with Tailscale, terminal <code>luberth@scan-control</code>. Tap to enlarge.</figcaption></figure>
+      <div style="border:2px solid #3ddc84;border-radius:12px;padding:10px 14px;margin:6px 0 16px">
+      <p style="margin:0 0 6px;color:#3ddc84;font-weight:700">🛠️ How I moved my Pi 400 from the old system to 64-bit (19 Dec 2026), step by step</p>
+      <p><b>Why:</b> my old card had Raspbian 10 “buster”, 32-bit (from 2019). <code>apt</code> gave “404 Not Found” (buster is end-of-life), the browsers were too old for claude.ai, and 32-bit can't run newer software. Check yours with:</p>
+      <pre class="tth-code">lsb_release -d; uname -m</pre>
+      <p class="tth-copy"><button type="button" class="aiask" data-p="lsb_release -d; uname -m" data-msg="✓ Copied. Paste it in the terminal of the Pi.">📋 Copy</button></p>
+      <p style="font-size:.85rem;opacity:.85"><code>armv7l</code> = 32-bit, <code>aarch64</code> = 64-bit. The Pi 400 (and Pi 4/5) can do 64-bit.</p>
+      <p><b>1. A new card.</b> 32 GB is plenty; take one with <b>A1</b> (fast for apps), e.g. a 32 GB A1 / U1 / V10 card. Keep the old card as a backup.</p>
+      <p><b>2. Write it</b> on the Linux Mint PC with Raspberry Pi Imager:</p>
+      <pre class="tth-code">sudo apt install -y rpi-imager</pre>
+      <p class="tth-copy"><button type="button" class="aiask" data-p="sudo apt install -y rpi-imager" data-msg="✓ Copied. Paste it in the terminal of your PC.">📋 Copy</button></p>
+      <p>Choose <b>Raspberry Pi OS (64-bit)</b> and the SD card (check the size, not your PC disk). In the settings: user name, password, Wi-Fi, SSH on, host name <code>scan-control</code>.</p>
+      <p style="color:#f0a630">⚠️ The user name may only have plain letters a–z, numbers, - and _. So <code>luberth</code>, not <code>lubèrth</code>.</p>
+      <p><b>3. First start:</b> card in the Pi, power on, follow the welcome screen. My old Imager (1.7.2) forgot the host name, so I set it afterwards:</p>
+      <pre class="tth-code">sudo raspi-config nonint do_hostname scan-control &amp;&amp; sudo reboot</pre>
+      <p class="tth-copy"><button type="button" class="aiask" data-p="sudo raspi-config nonint do_hostname scan-control &amp;&amp; sudo reboot" data-msg="✓ Copied. Paste it in the terminal of the Pi.">📋 Copy</button></p>
+      <p><b>4. Update everything:</b></p>
+      <pre class="tth-code">sudo apt update &amp;&amp; sudo apt full-upgrade -y</pre>
+      <p class="tth-copy"><button type="button" class="aiask" data-p="sudo apt update &amp;&amp; sudo apt full-upgrade -y" data-msg="✓ Copied. Paste it in the terminal of the Pi.">📋 Copy</button></p>
+      <p><b>5. Emoji font</b> (otherwise the app shows boxes instead of 🌡️ 🌙 📱); then close all Chromium windows and start again:</p>
+      <pre class="tth-code">sudo apt install -y fonts-noto-color-emoji</pre>
+      <p class="tth-copy"><button type="button" class="aiask" data-p="sudo apt install -y fonts-noto-color-emoji" data-msg="✓ Copied. Paste it in the terminal of the Pi.">📋 Copy</button></p>
+      <p><b>6. The house server</b> (PC version):</p>
+      <pre class="tth-code">wget -O scan-control.py https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py &amp;&amp; python3 scan-control.py --lan</pre>
+      <p class="tth-copy"><button type="button" class="aiask" data-p="wget -O scan-control.py https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py &amp;&amp; python3 scan-control.py --lan" data-msg="✓ Copied. Paste it in the terminal of the Pi.">📋 Copy</button></p>
+      <p>Choose a PIN; phones scan the QR code. Shellys with a password say “password needed”: fill it in once (hold the tile › Edit), or copy the folder <code>~/.scan-control</code> from the old card.</p>
+      <p><b>7. Tailscale</b> for away from home:</p>
+      <pre class="tth-code">curl -fsSL https://tailscale.com/install.sh | sh &amp;&amp; sudo tailscale up</pre>
+      <p class="tth-copy"><button type="button" class="aiask" data-p="curl -fsSL https://tailscale.com/install.sh | sh &amp;&amp; sudo tailscale up" data-msg="✓ Copied. Paste it in the terminal of the Pi.">📋 Copy</button></p>
+      <p><b>8. Screenshots</b> of a part of the screen, straight to the clipboard (paste with Ctrl+V), like Shift+PrtScn in Mint:</p>
+      <pre class="tth-code">sudo apt install -y grim slurp wl-clipboard</pre>
+      <p class="tth-copy"><button type="button" class="aiask" data-p="sudo apt install -y grim slurp wl-clipboard" data-msg="✓ Copied. Paste it in the terminal of the Pi.">📋 Copy</button></p>
+      <pre class="tth-code">grim -g &quot;$(slurp)&quot; - | wl-copy</pre>
+      <p class="tth-copy"><button type="button" class="aiask" data-p="grim -g &quot;$(slurp)&quot; - | wl-copy" data-msg="✓ Copied. Paste it in the terminal of the Pi.">📋 Copy</button></p>
+      <p><b>9. Get files off the Pi</b> to your phone: start a little web server in a folder <i>without</i> an index.html, open <code>http://&lt;Pi IP&gt;:8000</code> on the phone, Ctrl+C to stop:</p>
+      <pre class="tth-code">mkdir -p ~/shot &amp;&amp; cp ~/*.png ~/shot/ &amp;&amp; cd ~/shot &amp;&amp; python3 -m http.server 8000</pre>
+      <p class="tth-copy"><button type="button" class="aiask" data-p="mkdir -p ~/shot &amp;&amp; cp ~/*.png ~/shot/ &amp;&amp; cd ~/shot &amp;&amp; python3 -m http.server 8000" data-msg="✓ Copied. Paste it in the terminal of the Pi.">📋 Copy</button></p>
+      <p style="font-size:.85rem;opacity:.85">💡 Tips: always type <b>python3</b> (on old systems <i>python</i> is Python 2). Typo? Press ↑ to get the last command back. Google Chrome doesn't exist for the Pi: use Chromium (it's already there) or Firefox.</p>
+      </div>
       <p><b>You need:</b> a Raspberry Pi (Zero 2 W, 3, 4 or 5; the keyboard models work too), a power supply, a microSD card, and a PC to prepare the card. No screen or keyboard on the Pi.</p>
       <p><b>1. The card.</b> With <a href="https://www.raspberrypi.com/software/" target="_blank" rel="noopener">Raspberry Pi Imager</a> on your PC: choose Raspberry Pi OS Lite, and in the settings fill in your Wi-Fi, a user name and password, and switch on SSH. Put the card in the Pi and power it on.</p>
       <p><b>2. Log in</b> from the terminal of your PC (use your own user name):</p>
