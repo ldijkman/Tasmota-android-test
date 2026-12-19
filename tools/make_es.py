@@ -823,6 +823,7 @@ T = [
     ('>💡 WiZ lamps (Philips Smart LED)</a></li>', '>💡 Lámparas WiZ (Philips Smart LED)</a></li>'),
     ('PC 1.31: starts in a few seconds again, also when GitHub is slow (it uses the saved app screens and fetches the new ones in the background).', 'PC 1.31: vuelve a arrancar en pocos segundos, también cuando GitHub va lento (usa las pantallas guardadas y descarga las nuevas en segundo plano).'),
     ('PC 1.32: the terminal text starts a bit in from the left edge, easier to read.', 'PC 1.32: el texto de la terminal empieza un poco más lejos del borde izquierdo, se lee mejor.'),
+    ('>⛔ Do not buy Philips / Signify WiZ: it cannot save schedules in the bulb</a></li>', '>⛔ No compres Philips / Signify WiZ: no puede guardar horarios en la bombilla</a></li>'),
 ]
 
 

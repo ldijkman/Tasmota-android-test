@@ -845,6 +845,7 @@ T = [
     ('>💡 WiZ lamps (Philips Smart LED)</a></li>', '>💡 WiZ-lampen (Philips Smart LED)</a></li>'),
     ('PC 1.31: starts in a few seconds again, also when GitHub is slow (it uses the saved app screens and fetches the new ones in the background).', 'PC 1.31: start weer in een paar seconden, ook als GitHub traag is (hij gebruikt de opgeslagen app-schermen en haalt de nieuwe op de achtergrond).'),
     ('PC 1.32: the terminal text starts a bit in from the left edge, easier to read.', 'PC 1.32: de tekst in de terminal begint iets van de linkerrand af, leest makkelijker.'),
+    ('>⛔ Do not buy Philips / Signify WiZ: it cannot save schedules in the bulb</a></li>', '>⛔ Koop geen Philips / Signify WiZ: hij kan geen schema’s in de lamp opslaan</a></li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
