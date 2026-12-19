@@ -1,16 +1,17 @@
 {
  "name": "esp32cam-rtsp camera firmware (esp32cam_s3_wroom_n16r8)",
- "version": "208e3e6-s3fix",
+ "version": "208e3e6-sc2",
  "new_install_prompt_erase": true,
  "builds": [
   {
    "chipFamily": "ESP32-S3",
    "parts": [
     {
-     "path": "esp32cam_s3_wroom_n16r8.bin?v=2",
+     "path": "esp32cam_s3_wroom_n16r8.bin?v=3",
      "offset": 0
     }
    ]
   }
- ]
+ ],
+ "new_install_improv_wait_time": 20
 }

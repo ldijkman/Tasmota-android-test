@@ -23,7 +23,7 @@ esp-web-install-button button[slot=activate]{background:#f0a630;color:#111;borde
 <p><a href="/Tasmota-android-test/">‹ Shelly &amp; Tasmota Scan &amp; Control</a></p>
 <h1>📷 Flash an ESP32-S3 camera from your browser</h1>
 <p>Turn a cheap ESP32-S3 camera board into a local Wi-Fi camera: a live picture on your home network, <b>no cloud, no account, no app from the seller</b>. Then watch it in our app (☰ › 📷 Cameras, app 28.92+).</p>
-<div class="box warn">🧪 New (19 Dec 2026): not tested on a real board yet. Tried it? Tell me in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions">GitHub Discussions</a>. The board's factory firmware is erased.</div>
+<div class="box warn">✅ Tested by Lubèrth on an ESP32-S3 N16R8 board with an OV2640 camera (19 Dec 2026): live video. Other boards: tried it? Tell me in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions">GitHub Discussions</a>. The board's factory firmware is erased.</div>
 
 <h2>1. Flash</h2>
 <p>Use <b>Chrome, Edge or Chromium</b> on a PC, Mac or Raspberry Pi (not a phone). Connect the board with a USB <b>data</b> cable (the port marked COM/UART if it has two).</p>
@@ -34,10 +34,12 @@ Linux: “permission denied”? Run <code>sudo usermod -aG dialout $USER</code> 
 No connection? Hold <b>BOOT</b>, tap <b>RST</b>, let go of BOOT, and try again.</p>
 
 <h2>2. Connect it to your Wi-Fi</h2>
+<p>Easiest: right after Install, the installer asks <b>Configure Wi-Fi</b>. Pick your home Wi-Fi (2.4 GHz), type the password, done: it shows the camera's address. Later: <b>⚡ Connect and install</b> › pick the port › <b>Change Wi-Fi</b>.<br>The camera's settings page then asks for user <code>admin</code> + your Wi-Fi password (or the setup password, if you set one before).</p>
+<p>Or by hand, with a phone:</p>
 <ol>
-<li>After flashing, the board makes its own Wi-Fi network <b><code>ESP32CAM-RTSP</code></b> (no password). Connect your phone to it.</li>
+<li>After flashing, the board makes its own Wi-Fi network <b><code>ESP32CAM-RTSP-…</code></b> (with its MAC at the end, no password). Connect your phone to it.</li>
 <li>Open <b><code>http://192.168.4.1</code></b> (it may open by itself).</li>
-<li>Fill in: a password for that setup network (required), your <b>home Wi-Fi name and password</b> (2.4 GHz), and the camera settings. Save.</li>
+<li>Fill in: a password for that setup network (required, <b>at least 8 characters</b>, else it never joins your Wi-Fi; later the login for Change settings with user <code>admin</code>), your <b>home Wi-Fi name and password</b> (2.4 GHz), and the camera settings. Save.</li>
 <li>The board restarts and joins your Wi-Fi. Find its address in your router, or with ☰ › 🔎 Network scan in our app.</li>
 </ol>
 
@@ -50,7 +52,7 @@ VLC, Motion on Linux and other recorders: <code>rtsp://&lt;camera address&gt;:55
 </div>
 
 <h2>Credits</h2>
-<p class="small">The firmware is <a href="https://github.com/rzeldent/esp32cam-rtsp">esp32cam-rtsp</a> by Rene Zeldenthuis (rzeldent), GPL-3.0, built unchanged from commit <a href="https://github.com/rzeldent/esp32cam-rtsp/tree/208e3e68f8655d5f6f9b2e4f63a7baa6a803f982">208e3e6</a> by our <a href="https://github.com/ldijkman/Tasmota-android-test/blob/cam-fw-build/.github/workflows/cam-fw.yml">build workflow</a>. Installer: <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a>. Thanks! 🙏</p>
+<p class="small">The firmware is <a href="https://github.com/rzeldent/esp32cam-rtsp">esp32cam-rtsp</a> by Rene Zeldenthuis (rzeldent), GPL-3.0, built from commit <a href="https://github.com/rzeldent/esp32cam-rtsp/tree/208e3e68f8655d5f6f9b2e4f63a7baa6a803f982">208e3e6</a> by our <a href="https://github.com/ldijkman/Tasmota-android-test/blob/cam-fw-build/.github/workflows/cam-fw.yml">build workflow</a> with two changes (<a href="https://github.com/ldijkman/Tasmota-android-test/tree/cam-fw-build/tools/cam">source</a>): no brownout register write (it reset ESP32-S3 boards in a loop) and Improv Wi-Fi over USB. Installer: <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a>. Thanks! 🙏</p>
 <p class="small">Why? Because the cameras in the shop are closed: <a href="/Tasmota-android-test/nerd.html#wiz">the LSC indoor camera only streams through the Tuya cloud</a>.</p>
 </main>
 <script>
