@@ -713,6 +713,7 @@ T = [
     ('📷 ESP32-S3 camera, no cloud (how to)</a></li>', '📷 Caméra ESP32-S3, sans cloud (mode d’emploi)</a></li>'),
     ('Cameras screen: 🔎 Find cameras on the network, then tap 📷 Add. Starts by itself when you have no camera yet.</li>', 'Écran Caméras : 🔎 Chercher les caméras sur le réseau, puis touchez 📷 Ajouter. Démarre tout seul s’il n’y a encore aucune caméra.</li>'),
     ('Camera cards: 📸 Snapshot and ⚙️ Setup buttons (the camera’s own settings page).</li>', 'Cartes caméra : boutons 📸 Instantané et ⚙️ Réglages (la page de réglages de la caméra).</li>'),
+    ('>⏳ Anthropic says: “Heads up. At this pace you’ll run out Monday evening, before Friday’s reset.” Building with Claude goes fast 😅</a></li>', '>⏳ Anthropic dit : « Attention : à ce rythme, vous serez à court lundi soir, avant la remise à zéro de vendredi. » Construire avec Claude va vite 😅</a></li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

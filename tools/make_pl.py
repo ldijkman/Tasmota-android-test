@@ -850,6 +850,7 @@ T = [
     ('📷 ESP32-S3 camera, no cloud (how to)</a></li>', '📷 Kamera ESP32-S3, bez chmury (jak to zrobić)</a></li>'),
     ('Cameras screen: 🔎 Find cameras on the network, then tap 📷 Add. Starts by itself when you have no camera yet.</li>', 'Ekran Kamery: 🔎 Szukaj kamer w sieci, potem dotknij 📷 Dodaj. Startuje sam, gdy nie masz jeszcze kamery.</li>'),
     ('Camera cards: 📸 Snapshot and ⚙️ Setup buttons (the camera’s own settings page).</li>', 'Karty kamer: przyciski 📸 Zdjęcie i ⚙️ Ustawienia (własna strona ustawień kamery).</li>'),
+    ('>⏳ Anthropic says: “Heads up. At this pace you’ll run out Monday evening, before Friday’s reset.” Building with Claude goes fast 😅</a></li>', '>⏳ Anthropic mówi: „Uwaga: w tym tempie limit skończy się w poniedziałek wieczorem, przed piątkowym resetem.” Budowanie z Claude idzie szybko 😅</a></li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
