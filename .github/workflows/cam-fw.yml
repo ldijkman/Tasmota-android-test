@@ -13,7 +13,7 @@ jobs:
         env: [esp32cam_s3_wroom_n16r8, esp32cam_freenove_s3_wroom_n8r8, esp32cam_espressif_esp32s3_eye]
     steps:
       - uses: actions/checkout@v4
-        with: {repository: rzeldent/esp32cam-rtsp, ref: 208e3e6, submodules: 'true'}
+        with: {repository: rzeldent/esp32cam-rtsp, ref: 208e3e68f8655d5f6f9b2e4f63a7baa6a803f982, submodules: 'true'}
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: pip install -U platformio esptool
