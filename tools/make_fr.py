@@ -709,6 +709,7 @@ T = [
     ('>👴 At my work they say: “ouwe mensen met een PC, dat kunnen ouwe mensen niet, hè!” (old people can’t do computers). Well… this old man made an app, a PC version and a Pi house server 😄</a></li>', '>👴 Au travail, on dit : “ouwe mensen met een PC, dat kunnen ouwe mensen niet, hè!” (les vieux ne savent pas utiliser un ordinateur). Eh bien… ce vieux a fait une appli, une version PC et un serveur maison sur Pi 😄</a></li>'),
     ('Cameras (☰ › Cameras): live picture from ESP32 cameras, without a cloud. Tasmota webcam builds show up by themselves; other cameras by their stream address, e.g. one you ', 'Caméras (☰ › Caméras) : image en direct des caméras ESP32, sans cloud. Les builds Tasmota webcam apparaissent tout seuls ; les autres caméras via leur adresse de flux, par ex. une que vous '),
     ('flash from your browser</a>. Tap for full screen, 📸 snapshot.</li>', 'flashez depuis votre navigateur</a>. Touchez pour le plein écran, 📸 instantané.</li>'),
+    ('Cameras on the main list and in Tiles, with a still picture that refreshes every 15 s (tap = live). ☰ › Network scan › 📷 Add as camera: no typing of addresses.</li>', 'Caméras dans la liste principale et dans les Tuiles, avec une image fixe rafraîchie toutes les 15 s (toucher = direct). ☰ › Scan réseau › 📷 Ajouter comme caméra : plus d’adresses à taper.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

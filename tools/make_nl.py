@@ -871,6 +871,7 @@ T = [
     ('>👴 At my work they say: “ouwe mensen met een PC, dat kunnen ouwe mensen niet, hè!” (old people can’t do computers). Well… this old man made an app, a PC version and a Pi house server 😄</a></li>', '>👴 Op mijn werk zeggen ze: “ouwe mensen met een PC, dat kunnen ouwe mensen niet, hè!” Nou… deze ouwe man maakte een app, een pc-versie en een Pi-huisserver 😄</a></li>'),
     ('Cameras (☰ › Cameras): live picture from ESP32 cameras, without a cloud. Tasmota webcam builds show up by themselves; other cameras by their stream address, e.g. one you ', "Camera's (☰ › Camera's): live beeld van ESP32-camera's, zonder cloud. Tasmota-webcambuilds verschijnen vanzelf; andere camera's via hun streamadres, bijv. een die je "),
     ('flash from your browser</a>. Tap for full screen, 📸 snapshot.</li>', 'vanuit je browser flasht</a>. Tik voor volledig scherm, 📸 momentopname.</li>'),
+    ('Cameras on the main list and in Tiles, with a still picture that refreshes every 15 s (tap = live). ☰ › Network scan › 📷 Add as camera: no typing of addresses.</li>', "Camera's op de hoofdlijst en in Tegels, met een stilstaand beeld dat elke 15 s ververst (tik = live). ☰ › Netwerkscan › 📷 Toevoegen als camera: geen adressen typen.</li>"),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

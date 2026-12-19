@@ -1003,6 +1003,7 @@ T = [
     ('>👴 At my work they say: “ouwe mensen met een PC, dat kunnen ouwe mensen niet, hè!” (old people can’t do computers). Well… this old man made an app, a PC version and a Pi house server 😄</a></li>', '>👴 На работе говорят: “ouwe mensen met een PC, dat kunnen ouwe mensen niet, hè!” (старики не умеют с компьютером). Ну… этот старик сделал приложение, версию для ПК и домашний сервер на Pi 😄</a></li>'),
     ('Cameras (☰ › Cameras): live picture from ESP32 cameras, without a cloud. Tasmota webcam builds show up by themselves; other cameras by their stream address, e.g. one you ', 'Камеры (☰ › Камеры): живое изображение с камер ESP32, без облака. Сборки Tasmota с вебкамерой появляются сами; другие камеры — по адресу потока, напр. та, которую вы '),
     ('flash from your browser</a>. Tap for full screen, 📸 snapshot.</li>', 'прошиваете из браузера</a>. Нажмите для полного экрана, 📸 снимок.</li>'),
+    ('Cameras on the main list and in Tiles, with a still picture that refreshes every 15 s (tap = live). ☰ › Network scan › 📷 Add as camera: no typing of addresses.</li>', 'Камеры в главном списке и в Плитках, со снимком, который обновляется каждые 15 с (нажмите = вживую). ☰ › Сканирование сети › 📷 Добавить как камеру: без ввода адресов.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
