@@ -30,7 +30,7 @@ import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowse
 import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.32'
+VERSION = '1.33'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -1355,9 +1355,10 @@ def ts_set(on):
 # The phone house server (Hist.java) does the same, with the same /api/hist answers.
 HISTDB = os.path.join(CACHE, 'history.db')
 HISTCFGF = os.path.join(CACHE, 'hist-cfg.json')    # the devices to read, sent by the app page (Tasmota.histCfg)
-HISTSETF = os.path.join(CACHE, 'hist.json')        # {"on": true|false}
+HISTSETF = os.path.join(CACHE, 'hist.json')        # {"on": true|false, "iv": minutes}
+HIST_IVS = (1, 2, 5, 10, 15, 30)                  # 1.33: read every N minutes
 RAW_DAYS = 7
-_H = {'cfg': {}, 'on': True, 'db': None, 'ids': {}, 'err': {}, 'last': 0, 'took': 0.0, 'prune': 0}
+_H = {'cfg': {}, 'on': True, 'iv': 1, 'db': None, 'ids': {}, 'err': {}, 'last': 0, 'took': 0.0, 'prune': 0}
 _HL = threading.Lock()
 
 
@@ -1376,7 +1377,8 @@ def hist_load():
         with open(HISTCFGF, encoding='utf-8') as f: _H['cfg'] = json.load(f)
     except Exception: _H['cfg'] = {}
     try:
-        with open(HISTSETF, encoding='utf-8') as f: _H['on'] = bool(json.load(f).get('on', True))
+        with open(HISTSETF, encoding='utf-8') as f: hs = json.load(f)
+        _H['on'] = bool(hs.get('on', True)); _H['iv'] = hs.get('iv') if hs.get('iv') in HIST_IVS else 1
     except Exception: pass
 
 
@@ -1590,7 +1592,7 @@ def hist_loop():
     while True:
         now = time.time(); nxt = (int(now) // 60 + 1) * 60   # on the whole minute
         time.sleep(max(0.5, nxt - now))
-        if not _H['on']: continue
+        if not _H['on'] or (nxt // 60) % _H['iv']: continue
         try: hist_cycle(nxt)
         except Exception as e: _H['err'] = {'log': exc_text(e)[:140]}
 
@@ -1609,7 +1611,9 @@ def hist_api(path, qs):
     now = int(time.time())
     if path == '/api/hist/set':
         if q('on') in ('0', '1'):
-            _H['on'] = q('on') == '1'; _jsave(HISTSETF, {'on': _H['on']})
+            _H['on'] = q('on') == '1'
+        if q('iv') in [str(x) for x in HIST_IVS]: _H['iv'] = int(q('iv'))
+        if q('on') in ('0', '1') or q('iv'): _jsave(HISTSETF, {'on': _H['on'], 'iv': _H['iv']})
         if q('clear') == '1':
             with _HL:
                 db.executescript('DELETE FROM raw; DELETE FROM agg; DELETE FROM series; DELETE FROM meta;'); _H['ids'] = {}
@@ -1622,7 +1626,7 @@ def hist_api(path, qs):
         since = min([x for x in (r[1], a[1]) if x] or [0])
         cfg = _H['cfg'] or {}
         return 200, J, json.dumps({'on': _H['on'], 'running': True, 'server': 'PC ' + VERSION, 'since': since, 'last': _H['last'], 'took': _H['took'],
-                                   'rows': r[0] + a[0], 'bytes': size, 'series': ns, 'interval': 60, 'devs': len(cfg.get('devs') or []),
+                                   'rows': r[0] + a[0], 'bytes': size, 'series': ns, 'interval': 60 * _H['iv'], 'ivs': list(HIST_IVS), 'devs': len(cfg.get('devs') or []),
                                    'ikea': bool(cfg.get('ikea')), 'err': _H['err']})
     if path == '/api/hist/series':
         with _HL: rows = db.execute('SELECT k, d, n, m, u, l, v, t FROM series ORDER BY n, m').fetchall()
@@ -1662,11 +1666,11 @@ def hist_api(path, qs):
     with _HL:
         aggd = int(_meta(db, 'agg') or 0)
         if span <= 36 * 3600 and fr >= now - RAW_DAYS * 86400:
-            step = 60
+            step = 60 * _H['iv']
             for s, t, v in db.execute('SELECT s, t, v FROM raw WHERE t >= ? AND t <= ? AND s IN (%s) ORDER BY t' % marks, (fr, to, *sids)):
                 out.setdefault(sids[s], []).append([t, round(v, 3)])
         else:
-            step = 600 * max(1, math.ceil(span / 600 / 1500))   # at most ~1500 points per line
+            step = max(60 * _H['iv'], 600 * max(1, math.ceil(span / 600 / 1500)))   # at most ~1500 points per line
             got = {}
             for s, tb, mn, av, mx in db.execute('SELECT s, (t / ?) * ?, MIN(mn), AVG(av), MAX(mx) FROM agg WHERE t >= ? AND t < ? AND t < ? AND s IN (%s) GROUP BY s, t / ?'
                                                  % marks, (step, step, fr, to, aggd or to, *sids, step)):
