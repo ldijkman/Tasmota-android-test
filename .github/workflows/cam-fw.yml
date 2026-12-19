@@ -29,3 +29,17 @@ jobs:
           ls -la ${{ matrix.env }}.bin
       - uses: actions/upload-artifact@v4
         with: {name: '${{ matrix.env }}', path: '${{ matrix.env }}.bin'}
+  collect:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: cam-fw-build}
+      - uses: actions/download-artifact@v4
+        with: {path: fw, merge-multiple: true}
+      - name: Commit the images to this branch (copied to site/flash/ on main by hand)
+        run: |
+          mkdir -p site/flash && cp fw/*.bin site/flash/ && ls -la site/flash
+          git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          git add site/flash && git commit -m "Camera firmware images [skip ci]" && git push
