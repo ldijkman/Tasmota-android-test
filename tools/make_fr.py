@@ -712,6 +712,7 @@ T = [
     ('Cameras on the main list and in Tiles, with a still picture that refreshes every 15 s (tap = live). ☰ › Network scan › 📷 Add as camera: no typing of addresses.</li>', 'Caméras dans la liste principale et dans les Tuiles, avec une image fixe rafraîchie toutes les 15 s (toucher = direct). ☰ › Scan réseau › 📷 Ajouter comme caméra : plus d’adresses à taper.</li>'),
     ('📷 ESP32-S3 camera, no cloud (how to)</a></li>', '📷 Caméra ESP32-S3, sans cloud (mode d’emploi)</a></li>'),
     ('Cameras screen: 🔎 Find cameras on the network, then tap 📷 Add. Starts by itself when you have no camera yet.</li>', 'Écran Caméras : 🔎 Chercher les caméras sur le réseau, puis touchez 📷 Ajouter. Démarre tout seul s’il n’y a encore aucune caméra.</li>'),
+    ('Camera cards: 📸 Snapshot and ⚙️ Setup buttons (the camera’s own settings page).</li>', 'Cartes caméra : boutons 📸 Instantané et ⚙️ Réglages (la page de réglages de la caméra).</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

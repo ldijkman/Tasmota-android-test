@@ -659,6 +659,7 @@ T = [
     ('Cameras on the main list and in Tiles, with a still picture that refreshes every 15 s (tap = live). ☰ › Network scan › 📷 Add as camera: no typing of addresses.</li>', 'Kameror i huvudlistan och i Rutor, med en stillbild som uppdateras var 15:e s (tryck = live). ☰ › Nätverksskanning › 📷 Lägg till som kamera: inga adresser att skriva.</li>'),
     ('📷 ESP32-S3 camera, no cloud (how to)</a></li>', '📷 ESP32-S3-kamera utan moln (så gör du)</a></li>'),
     ('Cameras screen: 🔎 Find cameras on the network, then tap 📷 Add. Starts by itself when you have no camera yet.</li>', 'Kameraskärmen: 🔎 Hitta kameror i nätverket, tryck sedan 📷 Lägg till. Startar av sig själv när du inte har någon kamera än.</li>'),
+    ('Camera cards: 📸 Snapshot and ⚙️ Setup buttons (the camera’s own settings page).</li>', 'Kamerakort: knappar 📸 Ögonblicksbild och ⚙️ Inställningar (kamerans egen inställningssida).</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
