@@ -57,6 +57,9 @@ final class Hist {
 
     private static SharedPreferences prefs(Context c) { return c.getApplicationContext().getSharedPreferences("hist", Context.MODE_PRIVATE); }
     static boolean on(Context c) { return prefs(c).getBoolean("on", true); }
+    // 28.89: read every 1, 2, 5, 10, 15 or 30 minutes (Lubèrth: logging time setting)
+    static final int[] IVS = {1, 2, 5, 10, 15, 30};
+    static int iv(Context c) { int v = prefs(c).getInt("iv", 1); for (int x : IVS) if (x == v) return v; return 1; }
 
     private static final class DB extends SQLiteOpenHelper {
         DB(Context c) { super(c.getApplicationContext(), "history.db", null, 1); }
@@ -128,7 +131,7 @@ final class Hist {
                 long now = System.currentTimeMillis(), next = (now / 60000 + 1) * 60000;   // on the whole minute
                 try { Thread.sleep(Math.max(500, next - now)); } catch (InterruptedException e) { if (!run) break; }
                 if (!run) break;
-                if (!on(app)) continue;
+                if (!on(app) || (next / 60000) % iv(app) != 0) continue;
                 try { cycle(app, next / 1000); }
                 catch (Throwable e) { try { err = new JSONObject().put("log", String.valueOf(e)); } catch (Exception ignored) { } }
             }
@@ -448,6 +451,8 @@ final class Hist {
         if (path.equals("/api/hist/set")) {
             String o = q.get("on");
             if ("0".equals(o) || "1".equals(o)) prefs(c).edit().putBoolean("on", "1".equals(o)).apply();
+            String v = q.get("iv");
+            if (v != null) for (int x : IVS) if (String.valueOf(x).equals(v)) prefs(c).edit().putInt("iv", x).apply();
             if ("1".equals(q.get("clear"))) synchronized (L) {
                 d.execSQL("DELETE FROM raw"); d.execSQL("DELETE FROM agg"); d.execSQL("DELETE FROM series"); d.execSQL("DELETE FROM meta"); IDS.clear();
             }
@@ -468,7 +473,7 @@ final class Hist {
             JSONArray dv = cf.optJSONArray("devs");
             o.put("on", on(c)); o.put("running", run && HouseServer.running()); o.put("server", serverName());
             o.put("since", since); o.put("last", last); o.put("took", took); o.put("rows", rows); o.put("bytes", size); o.put("series", ns);
-            o.put("interval", 60); o.put("devs", dv == null ? 0 : dv.length()); o.put("ikea", !cf.optString("ikea", "").isEmpty()); o.put("err", err);
+            o.put("interval", 60 * iv(c)); o.put("ivs", new JSONArray(IVS)); o.put("devs", dv == null ? 0 : dv.length()); o.put("ikea", !cf.optString("ikea", "").isEmpty()); o.put("err", err);
             return o.toString();
         }
         if (path.equals("/api/hist/series")) {
@@ -532,7 +537,7 @@ final class Hist {
             return new JSONObject().put("days", n).put("d", out).toString();
         }
         Map<String, JSONArray> out = new HashMap<>();
-        long step = 60;
+        long step = 60L * iv(c);
         if (!sids.isEmpty()) {
             String in = join(sids.keySet());
             synchronized (L) {
@@ -542,7 +547,7 @@ final class Hist {
                         while (x.moveToNext()) arr(out, sids.get(x.getLong(0))).put(new JSONArray().put(x.getLong(1)).put(r3(x.getDouble(2))));
                     }
                 } else {
-                    step = 600 * Math.max(1, (long) Math.ceil((to - fr) / 600.0 / 1500));   // at most ~1500 points per line
+                    step = Math.max(60L * iv(c), 600 * Math.max(1, (long) Math.ceil((to - fr) / 600.0 / 1500)));   // at most ~1500 points per line
                     Map<Long, TreeMap<Long, double[]>> got = new HashMap<>();   // series -> block -> {average, min, max}
                     try (Cursor x = d.rawQuery("SELECT s, (t / " + step + ") * " + step + " AS tb, MIN(mn), AVG(av), MAX(mx) FROM agg WHERE t >= " + fr + " AND t < " + to
                             + " AND t < " + (aggd > 0 ? aggd : to) + " AND s IN (" + in + ") GROUP BY s, tb", null)) {

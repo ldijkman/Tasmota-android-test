@@ -1497,7 +1497,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   <div class="sv-head">
     <button class="sv-back" aria-label="Back" onclick="closeHl()">
       <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="sv-t"><div class="tv-title">📈 House log</div><div class="sv-sub">Temperature &amp; power, every minute</div></div>
+    <div class="sv-t"><div class="tv-title">📈 House log</div><div class="sv-sub">Temperature &amp; power of all your devices</div></div>
   </div>
   <p class="hl-vid" style="margin:10px 16px 0"><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-house-log" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🎬 Video: House log, explained simply (3 min)</a></p>
   <div class="tv-body" id="hlBody"></div>
@@ -5313,7 +5313,7 @@ function hlSrcTxt(){
   const i = HL.info || {}, s = HL.src || {}, d = t => new Date(t * 1000).toLocaleDateString([], {day: 'numeric', month: 'short'});
   const where = s.m === 'remote' ? esc(s.a) : esc(i.server || 'house server');
   const mb = i.bytes ? (i.bytes / 1048576).toFixed(i.bytes < 10485760 ? 1 : 0) + ' MB' : '';
-  return `🏠 ${where} · ${i.on === false ? '<b style="color:var(--err)">logging is off</b>' : i.running === false ? '<b style="color:var(--err)">the house server is off</b>' : 'every minute'}${i.since ? ' · since ' + d(i.since) : ''} · ${i.series || 0} lines${mb ? ' · ' + mb : ''}`;
+  return `🏠 ${where} · ${i.on === false ? '<b style="color:var(--err)">logging is off</b>' : i.running === false ? '<b style="color:var(--err)">the house server is off</b>' : !i.interval || i.interval <= 60 ? 'every minute' : 'every ' + Math.round(i.interval / 60) + ' minutes'}${i.since ? ' · since ' + d(i.since) : ''} · ${i.series || 0} lines${mb ? ' · ' + mb : ''}`;
 }
 function hlFormHtml(){ const c = hlSrcSaved() || {};
   return `<div class="hl-form"><b>The house server is another phone or PC:</b>
@@ -5360,8 +5360,9 @@ async function hlRender(){
     <button class="hv-btn sec" id="hlCsv">⬇ Download this period (CSV)</button>
     <button class="hv-btn sec" id="hlRe">⟳ Reload</button>
     <div class="hl-set"><label class="hl-sw"><input type="checkbox" id="hlOnOff"${i.on !== false ? ' checked' : ''}> Logging on ${s.m === 'remote' ? 'that' : 'this'} house server</label>
+      ${Array.isArray(i.ivs) ? `<label class="hl-sw">Read every <select id="hlIv">${i.ivs.map(m => `<option value="${m}"${m * 60 === i.interval ? ' selected' : ''}>${m === 1 ? '1 minute' : m + ' minutes'}</option>`).join('')}</select></label>` : ''}
       <button class="hl-del" id="hlDel">🗑 Delete the house log</button>${s.m === 'remote' ? `<button class="hl-del" id="hlForget">Forget ${esc(s.a)}</button>` : ''}</div>
-    <p class="hint" style="margin-top:10px">The house server reads every device once a minute while it runs: watts, kWh, temperatures, humidity, on/off and the thermostat. Minutes are kept 7 days, after that 10-minute averages. Tap a name to show or hide its line.</p>`;
+    <p class="hint" style="margin-top:10px">The house server reads every device ${!i.interval || i.interval <= 60 ? 'once a minute' : 'every ' + Math.round(i.interval / 60) + ' minutes'} while it runs (fewer readings = less work for your devices and the server): watts, kWh, temperatures, humidity, on/off and the thermostat. Minutes are kept 7 days, after that 10-minute averages. Tap a name to show or hide its line.</p>`;
   body.querySelectorAll('.hv-rng button').forEach(b => b.onclick = () => { HL.hours = +b.dataset.h; HL.end = null; try { localStorage.setItem('hl_hours', HL.hours); } catch(e){}
     body.querySelectorAll('.hv-rng button').forEach(x => x.classList.toggle('on', x === b)); hlLoad(); });
   document.getElementById('hlPrev').onclick = () => hlShift(-1); document.getElementById('hlNext').onclick = () => hlShift(1);
@@ -5369,6 +5370,7 @@ async function hlRender(){
   document.getElementById('hlRe').onclick = () => hlRender();
   document.getElementById('hlCsv').onclick = hlCsv;
   document.getElementById('hlOnOff').onchange = e => hlSet('on=' + (e.target.checked ? 1 : 0));
+  const iv = document.getElementById('hlIv'); if (iv) iv.onchange = () => hlSet('iv=' + iv.value);
   document.getElementById('hlDel').onclick = () => askConfirm('Delete the whole house log on the house server? The values of all devices are gone; logging goes on.', () => hlSet('clear=1'), 'Yes, delete');
   const fg = document.getElementById('hlForget'); if (fg) fg.onclick = () => { try { localStorage.removeItem('hl_src'); } catch(e){} HL.src = {m: 'none'}; openHl(); };
   hlGestures('T'); hlGestures('W');
