@@ -88,7 +88,9 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   #camView .cam-fr button{padding:7px 14px;border-radius:9px;border:0;background:#f0a630;color:#111;font-weight:700;cursor:pointer}
   #camView .cam-fr .ok{color:#4ade80;font-size:.85rem}
   /* 28.93: camera cards on the main list and camera tiles (snapshot every 15 s, tap = live) */
-  #scanList .dev.cam-dev{display:flex;align-items:center;gap:12px;padding:8px 12px;cursor:pointer}
+  #scanList .dev.cam-dev{display:flex;align-items:center;gap:12px;padding:8px 12px;position:relative}
+  #scanList .dev.cam-dev.cam-hg{padding-left:40px}
+  .cam-dev .cam-pv{cursor:pointer;flex:none;display:block;-webkit-tap-highlight-color:transparent}
   .cam-th{width:112px;height:84px;object-fit:cover;border-radius:8px;background:#111 center/34px no-repeat;flex:none;display:block}
   .cam-th.bad{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23777' d='M4 7h3l2-2h6l2 2h3v12H4zm8 3a3.5 3.5 0 100 7 3.5 3.5 0 000-7z'/%3E%3C/svg%3E")}
   img.cam-th.bad{object-position:-999px 0}
@@ -9752,8 +9754,44 @@ function camSnapOf(u){ u = String(u || ''); let m;   // 28.93: still picture nex
   return ''; }
 var camTs = Date.now();
 function camThumb(c){ return c.s ? `<img class="cam-th" alt="" src="${esc(c.s + (c.s.includes('?') ? '&' : '?') + 't=' + camTs)}" onerror="this.classList.add('bad')" onload="this.classList.remove('bad')">` : '<span class="cam-th bad"></span>'; }
-function camCards(){ return camList().filter(c => c.i != null).map(c => `<div class="dev cam-dev" role="button" tabindex="0" data-cam="${esc(c.k)}" onclick="camOpen('${esc(c.k)}')">${camThumb(c)}<div><div class="cam-nm">${esc(c.n)}</div><div class="hint">📷 Live camera · tap to watch</div>
+function camCards(){ const cs = camList().filter(c => c.i != null), grip = cs.length > 1;   // 28.97: only the picture opens the live view; drag the grip to reorder
+  return cs.map(c => `<div class="dev cam-dev${grip ? ' cam-hg' : ''}" data-cam="${esc(c.k)}">${grip ? `<div class="grip" aria-label="Drag to move" onpointerdown="camDrag(event,this)" onclick="event.stopPropagation()">${GRIP_SVG}</div>` : ''}<span class="cam-pv" role="button" tabindex="0" aria-label="${esc(c.n)}, watch live" onclick="camOpen('${esc(c.k)}')">${camThumb(c)}</span><div><div class="cam-nm">${esc(c.n)}</div><div class="hint">📷 Live camera · tap the picture to watch</div>
   <div class="cam-bt">${c.s ? `<button type="button" onclick="event.stopPropagation();camSnap('${esc(c.k)}')">📸 Snapshot</button>` : ''}<button type="button" onclick="event.stopPropagation();camSetup('${esc(c.k)}')">⚙️ Setup</button></div></div></div>`).join(''); }
+function camDrag(e, grip){   // 28.97: reorder camera cards inside the camera zone (tas_cams order)
+  e.preventDefault(); e.stopPropagation(); dragNoSel();
+  const card = grip.closest('.cam-dev'), zone = card.parentNode;
+  dragging = true;
+  const r = card.getBoundingClientRect(), offY = e.clientY - r.top;
+  const ph = document.createElement('div'); ph.className = 'ph'; ph.style.height = r.height + 'px';
+  zone.insertBefore(ph, card);
+  Object.assign(card.style, {position:'fixed', left:r.left+'px', top:r.top+'px', width:r.width+'px', margin:'0', pointerEvents:'none', zIndex:'20'});
+  card.classList.add('dragging'); zone.classList.add('sorting');
+  try { grip.setPointerCapture(e.pointerId); } catch(_){}
+  let lastY = e.clientY, scroller = null;
+  const place = () => {
+    card.style.top = (lastY - offY) + 'px';
+    const others = [...zone.querySelectorAll('.cam-dev:not(.dragging)')];
+    const next = others.find(o => { const rr = o.getBoundingClientRect(); return lastY < rr.top + rr.height / 2; });
+    if (next){ if (ph.nextSibling !== next) zone.insertBefore(ph, next); } else if (zone.lastElementChild !== ph) zone.appendChild(ph);
+  };
+  const move = ev => { lastY = ev.clientY; place();
+    clearInterval(scroller); scroller = null;
+    const edge = 70, vh = window.innerHeight, v = ev.clientY < edge ? -10 : ev.clientY > vh - edge ? 10 : 0;
+    if (v) scroller = setInterval(() => { window.scrollBy(0, v); place(); }, 16); };
+  const end = () => {
+    clearInterval(scroller);
+    document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', end);
+    document.removeEventListener('pointercancel', end); document.removeEventListener('touchmove', noScroll);
+    zone.insertBefore(card, ph); ph.remove(); card.removeAttribute('style'); zone.classList.remove('sorting');
+    const a = camCustom(), out = [];
+    zone.querySelectorAll('.cam-dev').forEach(c => { const m = /^cam:(\d+)$/.exec(c.dataset.cam || ''); if (m && a[+m[1]]){ out.push(a[+m[1]]); a[+m[1]] = null; } });
+    a.forEach(x => { if (x) out.push(x); });
+    try { localStorage.setItem('tas_cams', JSON.stringify(out)); } catch(_){}
+    dragging = false; renderPending = false; renderDevs();
+  };
+  document.addEventListener('pointermove', move); document.addEventListener('pointerup', end);
+  document.addEventListener('pointercancel', end); document.addEventListener('touchmove', noScroll, {passive: false});
+}
 function camSetupUrl(c){ const m = /^(https?:\/\/[^\/]+)/i.exec(c && c.u || ''); return m ? m[1].replace(/:81$/, '') + '/' : ''; }   // 28.95: the camera's own settings page
 function camSetup(k){ const c = camList().find(x => x.k === k), u = camSetupUrl(c); if (!u) return;
   showToast('⚙️ Camera page: login admin + your camera setup password');
