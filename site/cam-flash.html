@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flash an ESP32-S3 camera from your browser · Scan &amp; Control</title>
+<meta name="description" content="Put a free open-source camera firmware on an ESP32-S3 camera board straight from Chrome, Edge or Chromium, set up Wi-Fi on the board, and watch the live picture in Shelly &amp; Tasmota Scan &amp; Control. No cloud.">
+<link rel="icon" href="favicon.svg">
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<style>
+body{margin:0;background:#0d1b2a;color:#e8eef5;font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:1.5rem;color:#f0a630;margin:.4em 0} h2{font-size:1.15rem;color:#f0a630;margin:1.4em 0 .4em}
+a{color:#f0a630} code{background:#14253a;padding:1px 5px;border-radius:5px}
+.box{background:#14253a;border:1px solid #23395a;border-radius:12px;padding:12px 14px;margin:10px 0}
+.warn{border-color:#e5484d;color:#ffb4a8} .ok{border-color:#3ddc84}
+.bd{display:block;margin:6px 0;cursor:pointer} .bd input{margin-right:6px}
+esp-web-install-button button[slot=activate]{background:#f0a630;color:#111;border:0;border-radius:10px;padding:12px 22px;font-weight:800;font-size:1rem;cursor:pointer}
+.small{font-size:.85rem;opacity:.8} ol li{margin:6px 0}
+</style>
+</head>
+<body><main>
+<p><a href="/Tasmota-android-test/">‹ Shelly &amp; Tasmota Scan &amp; Control</a></p>
+<h1>📷 Flash an ESP32-S3 camera from your browser</h1>
+<p>Turn a cheap ESP32-S3 camera board into a local Wi-Fi camera: a live picture on your home network, <b>no cloud, no account, no app from the seller</b>. Then watch it in our app (☰ › 📷 Cameras, app 28.92+).</p>
+<div class="box warn">🧪 New (19 Dec 2026): not tested on a real board yet. Tried it? Tell me in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions">GitHub Discussions</a>. The board's factory firmware is erased.</div>
+
+<h2>1. Flash</h2>
+<p>Use <b>Chrome, Edge or Chromium</b> on a PC, Mac or Raspberry Pi (not a phone). Connect the board with a USB <b>data</b> cable (the port marked COM/UART if it has two).</p>
+<div class="box"><label class="bd"><input type="radio" name="bd" value="esp32cam_s3_wroom_n16r8" checked> ESP32-S3 WROOM N16R8 camera board (16 MB flash, 8 MB PSRAM), most “ESP32-S3-CAM” boards with two USB-C ports</label><label class="bd"><input type="radio" name="bd" value="esp32cam_freenove_s3_wroom_n8r8"> Freenove ESP32-S3 WROOM CAM (N8R8)</label><label class="bd"><input type="radio" name="bd" value="esp32cam_espressif_esp32s3_eye"> Espressif ESP32-S3-EYE</label></div>
+<p><esp-web-install-button id="inst" manifest="flash/esp32cam_s3_wroom_n16r8.json"><button slot="activate">⚡ Connect and install</button><span slot="unsupported">⚠ This browser can't flash. Use Chrome, Edge or Chromium on a computer.</span><span slot="not-allowed">⚠ Open this page over https.</span></esp-web-install-button></p>
+<p class="small">Pick the port (Linux: <code>/dev/ttyUSB0</code> or <code>/dev/ttyACM0</code>), tick <b>Erase device</b>, then Install (about 1–2 minutes).<br>
+Linux: “permission denied”? Run <code>sudo usermod -aG dialout $USER</code> and log in again.<br>
+No connection? Hold <b>BOOT</b>, tap <b>RST</b>, let go of BOOT, and try again.</p>
+
+<h2>2. Connect it to your Wi-Fi</h2>
+<ol>
+<li>After flashing, the board makes its own Wi-Fi network <b><code>ESP32CAM-RTSP</code></b> (no password). Connect your phone to it.</li>
+<li>Open <b><code>http://192.168.4.1</code></b> (it may open by itself).</li>
+<li>Fill in: a password for that setup network (required), your <b>home Wi-Fi name and password</b> (2.4 GHz), and the camera settings. Save.</li>
+<li>The board restarts and joins your Wi-Fi. Find its address in your router, or with ☰ › 🔎 Network scan in our app.</li>
+</ol>
+
+<h2>3. Watch it</h2>
+<div class="box ok">
+<p>Live picture in any browser: <code>http://&lt;camera address&gt;/stream</code><br>
+Snapshot: <code>http://&lt;camera address&gt;/snapshot</code><br>
+VLC, Motion on Linux and other recorders: <code>rtsp://&lt;camera address&gt;:554/mjpeg/1</code></p>
+<p>In <b>Shelly &amp; Tasmota Scan &amp; Control</b>: ☰ › 📷 Cameras › ➕ Add a camera by its address › <code>http://&lt;camera address&gt;/stream</code>.</p>
+</div>
+
+<h2>Credits</h2>
+<p class="small">The firmware is <a href="https://github.com/rzeldent/esp32cam-rtsp">esp32cam-rtsp</a> by Rene Zeldenthuis (rzeldent), GPL-3.0, built unchanged from commit <a href="https://github.com/rzeldent/esp32cam-rtsp/tree/208e3e68f8655d5f6f9b2e4f63a7baa6a803f982">208e3e6</a> by our <a href="https://github.com/ldijkman/Tasmota-android-test/blob/cam-fw-build/.github/workflows/cam-fw.yml">build workflow</a>. Installer: <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a>. Thanks! 🙏</p>
+<p class="small">Why? Because the cameras in the shop are closed: <a href="/Tasmota-android-test/nerd.html#wiz">the LSC indoor camera only streams through the Tuya cloud</a>.</p>
+</main>
+<script>
+document.querySelectorAll('input[name=bd]').forEach(r => r.onchange = () => document.getElementById('inst').setAttribute('manifest', 'flash/' + r.value + '.json'));
+</script>
+</body></html>
