@@ -664,6 +664,7 @@ T = [
     ('New: ESP32-S3 camera, live in the app, no cloud', 'Nytt: ESP32-S3-kamera, live i appen, utan moln'),
     ('📷 Camera flash page: all steps with pictures', '📷 Kamerans flashsida: alla steg med bilder'),
     ('Cameras screen: links to the camera video and the <a href="/Tasmota-android-test/cam-flash.html">camera flash page</a>.</li>', 'Kameraskärmen: länkar till kameravideon och till ' + '<a href="/Tasmota-android-test/cam-flash.html">' + 'kamerans flash-sida' + '</a>.</li>'),
+    ('Camera cards: drag them into your own order; only the picture opens the live view.</li>', 'Kamerakort: dra dem i din egen ordning; bara bilden öppnar livebilden.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

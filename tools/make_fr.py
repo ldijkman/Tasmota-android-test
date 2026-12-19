@@ -717,6 +717,7 @@ T = [
     ('New: ESP32-S3 camera, live in the app, no cloud', 'Nouveau : caméra ESP32-S3, en direct dans l’app, sans cloud'),
     ('📷 Camera flash page: all steps with pictures', '📷 Page de flash caméra : toutes les étapes en images'),
     ('Cameras screen: links to the camera video and the <a href="/Tasmota-android-test/cam-flash.html">camera flash page</a>.</li>', 'Écran Caméras : liens vers la vidéo de la caméra et la ' + '<a href="/Tasmota-android-test/cam-flash.html">' + 'page de flashage de la caméra' + '</a>.</li>'),
+    ('Camera cards: drag them into your own order; only the picture opens the live view.</li>', 'Cartes caméra : faites-les glisser dans votre ordre ; seule l’image ouvre la vue en direct.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
