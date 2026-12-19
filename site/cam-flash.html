@@ -50,6 +50,7 @@ Snapshot: <code>http://&lt;camera address&gt;/snapshot</code><br>
 VLC, Motion on Linux and other recorders: <code>rtsp://&lt;camera address&gt;:554/mjpeg/1</code></p>
 <p>In <b>Shelly &amp; Tasmota Scan &amp; Control</b>: ☰ › 📷 Cameras › ➕ Add a camera by its address › <code>http://&lt;camera address&gt;/stream</code>.</p>
 </div>
+<figure style="margin:14px 0;text-align:center"><img src="img/cam-app-live.jpg" alt="Lubèrth live in the app’s Cameras screen, from his ESP32-S3 N16R8 camera" width="432" height="524" loading="lazy" style="max-width:100%;height:auto;border-radius:12px;border:1px solid #2a3b4f"><figcaption style="font-size:.85rem;color:#9fb0c3">It works! Lubèrth live in ☰ › 📷 Cameras (app 28.92), straight from his ESP32-S3 N16R8 camera to the phone, no cloud (19 Dec 2026).</figcaption></figure>
 
 <h2>Credits</h2>
 <p class="small">The firmware is <a href="https://github.com/rzeldent/esp32cam-rtsp">esp32cam-rtsp</a> by Rene Zeldenthuis (rzeldent), GPL-3.0, built from commit <a href="https://github.com/rzeldent/esp32cam-rtsp/tree/208e3e68f8655d5f6f9b2e4f63a7baa6a803f982">208e3e6</a> by our <a href="https://github.com/ldijkman/Tasmota-android-test/blob/cam-fw-build/.github/workflows/cam-fw.yml">build workflow</a> with two changes (<a href="https://github.com/ldijkman/Tasmota-android-test/tree/cam-fw-build/tools/cam">source</a>): no brownout register write (it reset ESP32-S3 boards in a loop) and Improv Wi-Fi over USB. Installer: <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a>. Thanks! 🙏</p>
