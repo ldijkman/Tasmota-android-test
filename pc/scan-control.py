@@ -2224,13 +2224,13 @@ BOLD = '' if os.name == 'nt' else '1;'   # 1.25: Windows consoles draw bold blac
 
 
 class Indent:
-    """1.32: stdout that puts 2 spaces at the start of every line (only on a terminal, not in logs or pipes)"""
+    """1.32: stdout that puts 4 spaces at the start of every line (only on a terminal, not in logs or pipes)"""
     def __init__(self, f): self.f = f; self.bol = True
     def write(self, t):
         if not t: return 0
         out = []
         for ch in str(t).splitlines(True):
-            if self.bol and ch not in ('\n', '\r\n'): out.append('  ')
+            if self.bol and ch not in ('\n', '\r\n'): out.append('    ')
             out.append(ch); self.bol = ch.endswith('\n')
         self.f.write(''.join(out)); return len(t)
     def flush(self): self.f.flush()
@@ -2242,7 +2242,7 @@ def main():
     for st in (sys.stdout, sys.stderr):
         try: st.reconfigure(errors='replace')
         except Exception: pass
-    # 1.32: everything printed starts 2 spaces in from the left edge of the terminal window (Lubèrth: lines stuck to the edge)
+    # 1.32: everything printed starts 4 spaces in from the left edge of the terminal window (Lubèrth: lines stuck to the edge)
     if sys.stdout.isatty(): sys.stdout = Indent(sys.stdout)
     ap = argparse.ArgumentParser(description='Shelly & Tasmota Scan & Control for the PC')
     ap.add_argument('--port', type=int, default=8800)
