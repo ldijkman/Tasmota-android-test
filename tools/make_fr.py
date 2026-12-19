@@ -684,6 +684,8 @@ T = [
     ('PC 1.31: starts in a few seconds again, also when GitHub is slow (it uses the saved app screens and fetches the new ones in the background).', 'PC 1.31 : démarre de nouveau en quelques secondes, même quand GitHub est lent (il utilise les écrans enregistrés et télécharge les nouveaux en arrière-plan).'),
     ('PC 1.32: the terminal text starts a bit in from the left edge, easier to read.', 'PC 1.32 : le texte du terminal commence un peu plus loin du bord gauche, plus facile à lire.'),
     ('>⛔ Do not buy Philips / Signify WiZ: it cannot save schedules in the bulb</a></li>', '>⛔ N’achetez pas Philips / Signify WiZ : impossible d’enregistrer des horaires dans l’ampoule</a></li>'),
+    ('>⛔ Do not buy Philips / Signify WiZ: it cannot save schedules in the bulb</span> · <a', '>⛔ N’achetez pas Philips / Signify WiZ : impossible d’enregistrer des horaires dans l’ampoule</span> · <a'),
+    ('>🤓 WiZ section</a><br><span class="tp tl">', '>🤓 Section WiZ</a><br><span class="tp tl">'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

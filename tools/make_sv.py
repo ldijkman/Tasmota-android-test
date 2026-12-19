@@ -631,6 +631,8 @@ T = [
     ('PC 1.31: starts in a few seconds again, also when GitHub is slow (it uses the saved app screens and fetches the new ones in the background).', 'PC 1.31: startar på några sekunder igen, även när GitHub är långsamt (använder de sparade appskärmarna och hämtar de nya i bakgrunden).'),
     ('PC 1.32: the terminal text starts a bit in from the left edge, easier to read.', 'PC 1.32: texten i terminalen börjar en bit in från vänsterkanten, lättare att läsa.'),
     ('>⛔ Do not buy Philips / Signify WiZ: it cannot save schedules in the bulb</a></li>', '>⛔ Köp inte Philips / Signify WiZ: den kan inte spara scheman i lampan</a></li>'),
+    ('>⛔ Do not buy Philips / Signify WiZ: it cannot save schedules in the bulb</span> · <a', '>⛔ Köp inte Philips / Signify WiZ: den kan inte spara scheman i lampan</span> · <a'),
+    ('>🤓 WiZ section</a><br><span class="tp tl">', '>🤓 WiZ-avsnittet</a><br><span class="tp tl">'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
