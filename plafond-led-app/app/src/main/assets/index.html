@@ -88,8 +88,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   #camView .cam-fr button{padding:7px 14px;border-radius:9px;border:0;background:#f0a630;color:#111;font-weight:700;cursor:pointer}
   #camView .cam-fr .ok{color:#4ade80;font-size:.85rem}
   /* 28.93: camera cards on the main list and camera tiles (snapshot every 15 s, tap = live) */
-  #scanList .dev.cam-dev{display:flex;align-items:center;gap:12px;padding:8px 12px;position:relative}
-  #scanList .dev.cam-dev.cam-hg{padding-left:40px}
+  #scanList .dev.cam-dev{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 40px;position:relative}
   .cam-dev .cam-pv{cursor:pointer;flex:none;display:block;-webkit-tap-highlight-color:transparent}
   .cam-th{width:112px;height:84px;object-fit:cover;border-radius:8px;background:#111 center/34px no-repeat;flex:none;display:block}
   .cam-th.bad{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23777' d='M4 7h3l2-2h6l2 2h3v12H4zm8 3a3.5 3.5 0 100 7 3.5 3.5 0 000-7z'/%3E%3C/svg%3E")}
@@ -1962,16 +1961,16 @@ function renderDevs(){
   wizTick();   // 28.82 WiZ lamps
   { const nb = document.getElementById('scanNoteBox'); if (nb) nb.innerHTML = scanNote ? `<div class="hint" style="margin-top:10px">${scanNote}</div>` : ''; }   /* 28.10: note under Scan network, above the group buttons */
   if (!devs.length && !hueCount() && !ikeaCount() && !wizCount() && !camCustom().length){ gfRender([], []); list.innerHTML = ''; return; }
-  const grip = devs.length + hueCount() + ikeaCount() + wizCount() > 1 || groups.length > 0;
+  const grip = devs.length + hueCount() + ikeaCount() + wizCount() + camCustom().length > 1 || groups.length > 0;
   let html = '';
   const det = showDetails();
   detFabSet(det);
   // 'Show details & edit buttons' is now a floating button at the bottom centre, only while the pencil is on (detFabSet)
-  gfRender(groups, devs.concat(hueAsDevs(), ikeaAsDevs(), wizAsDevs())); const gfSel = groups.length ? gfShown(groups) : null;
+  gfRender(groups, devs.concat(hueAsDevs(), ikeaAsDevs(), wizAsDevs(), camAsDevs())); const gfSel = groups.length ? gfShown(groups) : null;
   const opt = showOpts();
   SHOW_ITEMS.forEach(([k]) => list.classList.toggle('h-' + k, !det && !opt[k]));   // aan = alles, uit = alleen aangevinkt
   groups.forEach(g => {
-    const mine = devs.filter(d => d.group === g.id), hues = hueIn(g.id), iks = ikeaIn(g.id), wzs = wizIn(g.id), nAll = mine.length + hues.length + iks.length + wzs.length;
+    const mine = devs.filter(d => d.group === g.id), hues = hueIn(g.id), iks = ikeaIn(g.id), wzs = wizIn(g.id), cms = camIn(g.id), nAll = mine.length + hues.length + iks.length + wzs.length;
     const nOn = mine.filter(isOn).length + hues.filter(hueIsOn).length + iks.filter(ikeaIsOn).length + wzs.filter(wizIsOn).length, was = litBefore[g.id];
     // zachte overgang alleen als de stand echt verandert (de lijst wordt vaak opnieuw getekend)
     const litCls = nOn ? (was === false ? ' lit fade-in' : ' lit') : (was === true ? ' fade-out' : '');
@@ -1988,16 +1987,16 @@ function renderDevs(){
         <button class="gbtn" aria-label="Rename group" onclick="renameGroup('${g.id}')">${PEN_SVG}</button>
         <button class="gbtn" aria-label="Delete group" onclick="deleteGroup('${g.id}')">${BIN_SVG}</button>
       </div>
-      <div class="zone${nAll ? '' : ' empty'}" data-group="${g.id}">${hueMerge(mine.map(d => devCard(d, cur, grip)), hues, iks, wzs)}
+      <div class="zone${nAll || cms.length ? '' : ' empty'}" data-group="${g.id}">${hueMerge(mine.map(d => devCard(d, cur, grip)), hues, iks, wzs, cms)}
         <div class="zone-empty">Drag switches here</div></div>
     </div>`;
   });
-  const loose = devs.filter(d => !d.group || !gids.has(d.group)), hueLoose = hueIn(''), ikeaLoose = ikeaIn(''), wizLoose = wizIn('');
+  const loose = devs.filter(d => !d.group || !gids.has(d.group)), hueLoose = hueIn(''), ikeaLoose = ikeaIn(''), wizLoose = wizIn(''), camLoose = camIn('');
   const lh = gfSel && !gfSel.has('') ? ' gf-hide' : '';
   if (groups.length) html += `<div class="loose-lbl${lh}">Not in a group</div>`;
-  html += `<div class="zone loose${lh}${loose.length || hueLoose.length || ikeaLoose.length || wizLoose.length ? '' : ' empty'}" data-group="">${hueMerge(loose.map(d => devCard(d, cur, grip)), hueLoose, ikeaLoose, wizLoose)}
+  html += `<div class="zone loose${lh}${loose.length || hueLoose.length || ikeaLoose.length || wizLoose.length || camLoose.length ? '' : ' empty'}" data-group="">${hueMerge(loose.map(d => devCard(d, cur, grip)), hueLoose, ikeaLoose, wizLoose, camLoose)}
     ${groups.length ? '<div class="zone-empty">Drag here to take out of a group</div>' : ''}</div>`;
-  { const cc = camCards(); if (cc) html += `${groups.length ? `<div class="loose-lbl${lh}">Cameras</div>` : ''}<div class="cam-zone${lh}">${cc}</div>`; }   // 28.93
+
   html += `<button class="b-tog addgrp" onclick="newGroup()">+ New group</button>`;
   list.innerHTML = html;
   if (!document.getElementById('tileView').hidden) renderTiles();
@@ -4637,6 +4636,7 @@ function startDrag(e, grip){
     hueDropSave(list);   // Philips Hue cards: their group and place
     ikeaDropSave(list);   // IKEA cards too
     wizDropSave(list);   // 28.82 WiZ cards too
+    camDropSave(list);   // 28.98 camera cards too
     dragging = false; renderPending = false;
     renderDevs();
   };
@@ -7508,10 +7508,11 @@ function hueIn(gid){   // the Hue lamps in this group ('' = not in a group), in 
 }
 const hueAsDevs = () => hueCount() ? Object.keys(hueLights).map(id => ({ip: 'hue:' + id, group: hueGroupOf(id)})) : [];   // for the group chip counts
 const hueIsOn = id => { const st = ((hueLights || {})[id] || {}).state || {}; return !!st.on && st.reachable !== false; };
-function hueMerge(cards, hues, iks, wzs){   // Hue (and IKEA) cards at their saved place among the switch cards of a group
+function hueMerge(cards, hues, iks, wzs, cms){   // Hue (and IKEA) cards at their saved place among the switch cards of a group
   const out = cards.slice();
   hues.map((id, k) => [() => hueCard(id, true), +hueMetaOf(id).pos, k]).concat((iks || []).map((id, k) => [() => ikeaCard(id, true), +ikeaMetaOf(id).pos, 1000 + k]))
     .concat((wzs || []).map((m, k) => [() => wizCard(m, true), +((wizOf(m) || {}).pos), 2000 + k]))
+    .concat((cms || []).map((i, k) => [() => camCard(i), +((camCustom()[i] || {}).pos), 3000 + k]))
     .sort((x, y) => ((isNaN(x[1]) ? 1e9 : x[1]) - (isNaN(y[1]) ? 1e9 : y[1])) || x[2] - y[2])
     .forEach(([card, p]) => out.splice(isNaN(p) ? out.length : Math.min(p, out.length), 0, card()));
   return out.join('');
@@ -9754,44 +9755,21 @@ function camSnapOf(u){ u = String(u || ''); let m;   // 28.93: still picture nex
   return ''; }
 var camTs = Date.now();
 function camThumb(c){ return c.s ? `<img class="cam-th" alt="" src="${esc(c.s + (c.s.includes('?') ? '&' : '?') + 't=' + camTs)}" onerror="this.classList.add('bad')" onload="this.classList.remove('bad')">` : '<span class="cam-th bad"></span>'; }
-function camCards(){ const cs = camList().filter(c => c.i != null), grip = cs.length > 1;   // 28.97: only the picture opens the live view; drag the grip to reorder
-  return cs.map(c => `<div class="dev cam-dev${grip ? ' cam-hg' : ''}" data-cam="${esc(c.k)}">${grip ? `<div class="grip" aria-label="Drag to move" onpointerdown="camDrag(event,this)" onclick="event.stopPropagation()">${GRIP_SVG}</div>` : ''}<span class="cam-pv" role="button" tabindex="0" aria-label="${esc(c.n)}, watch live" onclick="camOpen('${esc(c.k)}')">${camThumb(c)}</span><div><div class="cam-nm">${esc(c.n)}</div><div class="hint">📷 Live camera · tap the picture to watch</div>
-  <div class="cam-bt">${c.s ? `<button type="button" onclick="event.stopPropagation();camSnap('${esc(c.k)}')">📸 Snapshot</button>` : ''}<button type="button" onclick="event.stopPropagation();camSetup('${esc(c.k)}')">⚙️ Setup</button></div></div></div>`).join(''); }
-function camDrag(e, grip){   // 28.97: reorder camera cards inside the camera zone (tas_cams order)
-  e.preventDefault(); e.stopPropagation(); dragNoSel();
-  const card = grip.closest('.cam-dev'), zone = card.parentNode;
-  dragging = true;
-  const r = card.getBoundingClientRect(), offY = e.clientY - r.top;
-  const ph = document.createElement('div'); ph.className = 'ph'; ph.style.height = r.height + 'px';
-  zone.insertBefore(ph, card);
-  Object.assign(card.style, {position:'fixed', left:r.left+'px', top:r.top+'px', width:r.width+'px', margin:'0', pointerEvents:'none', zIndex:'20'});
-  card.classList.add('dragging'); zone.classList.add('sorting');
-  try { grip.setPointerCapture(e.pointerId); } catch(_){}
-  let lastY = e.clientY, scroller = null;
-  const place = () => {
-    card.style.top = (lastY - offY) + 'px';
-    const others = [...zone.querySelectorAll('.cam-dev:not(.dragging)')];
-    const next = others.find(o => { const rr = o.getBoundingClientRect(); return lastY < rr.top + rr.height / 2; });
-    if (next){ if (ph.nextSibling !== next) zone.insertBefore(ph, next); } else if (zone.lastElementChild !== ph) zone.appendChild(ph);
-  };
-  const move = ev => { lastY = ev.clientY; place();
-    clearInterval(scroller); scroller = null;
-    const edge = 70, vh = window.innerHeight, v = ev.clientY < edge ? -10 : ev.clientY > vh - edge ? 10 : 0;
-    if (v) scroller = setInterval(() => { window.scrollBy(0, v); place(); }, 16); };
-  const end = () => {
-    clearInterval(scroller);
-    document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', end);
-    document.removeEventListener('pointercancel', end); document.removeEventListener('touchmove', noScroll);
-    zone.insertBefore(card, ph); ph.remove(); card.removeAttribute('style'); zone.classList.remove('sorting');
-    const a = camCustom(), out = [];
-    zone.querySelectorAll('.cam-dev').forEach(c => { const m = /^cam:(\d+)$/.exec(c.dataset.cam || ''); if (m && a[+m[1]]){ out.push(a[+m[1]]); a[+m[1]] = null; } });
-    a.forEach(x => { if (x) out.push(x); });
-    try { localStorage.setItem('tas_cams', JSON.stringify(out)); } catch(_){}
-    dragging = false; renderPending = false; renderDevs();
-  };
-  document.addEventListener('pointermove', move); document.addEventListener('pointerup', end);
-  document.addEventListener('pointercancel', end); document.addEventListener('touchmove', noScroll, {passive: false});
+function camIn(gid){ const gids = new Set(loadGroups().map(g => g.id)), out = [];   // 28.98: custom cameras in a group (like WiZ: group + place kept in tas_cams)
+  camCustom().forEach((c, i) => { if (gid ? c.g === gid : !c.g || !gids.has(c.g)) out.push(i); }); return out; }
+const camAsDevs = () => camCustom().map((c, i) => ({ip: 'cam:' + i, group: c.g || ''}));
+function camDropSave(list){
+  if (!list.querySelector('.cam-dev')) return;
+  const a = camCustom(), out = [];
+  list.querySelectorAll('.zone').forEach(z => { const g = z.dataset.group || '';
+    [...z.querySelectorAll('.dev')].forEach((el, i) => { const m = /^cam:(\d+)$/.exec(el.dataset.cam || ''); const x = m && a[+m[1]]; if (!x) return;
+      x.pos = i; if (g) x.g = g; else delete x.g; out.push(x); a[+m[1]] = null; }); });
+  a.forEach(x => { if (x) out.push(x); });
+  try { localStorage.setItem('tas_cams', JSON.stringify(out)); } catch(_){}
 }
+function camCard(i){ const c = camList().find(x => x.i === i); if (!c) return '';   // 28.97/98: only the picture opens the live view; drag with the grip like any card
+  return `<div class="dev cam-dev" data-cam="${esc(c.k)}"><div class="grip" aria-label="Drag to move" onpointerdown="startDrag(event,this)" onclick="event.stopPropagation()">${GRIP_SVG}</div><span class="cam-pv" role="button" tabindex="0" aria-label="${esc(c.n)}, watch live" onclick="camOpen('${esc(c.k)}')">${camThumb(c)}</span><div><div class="cam-nm">${esc(c.n)}</div><div class="hint">📷 Live camera · tap the picture to watch</div>
+  <div class="cam-bt">${c.s ? `<button type="button" onclick="event.stopPropagation();camSnap('${esc(c.k)}')">📸 Snapshot</button>` : ''}<button type="button" onclick="event.stopPropagation();camSetup('${esc(c.k)}')">⚙️ Setup</button></div></div></div>`; }
 function camSetupUrl(c){ const m = /^(https?:\/\/[^\/]+)/i.exec(c && c.u || ''); return m ? m[1].replace(/:81$/, '') + '/' : ''; }   // 28.95: the camera's own settings page
 function camSetup(k){ const c = camList().find(x => x.k === k), u = camSetupUrl(c); if (!u) return;
   showToast('⚙️ Camera page: login admin + your camera setup password');
