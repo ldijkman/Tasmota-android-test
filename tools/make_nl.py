@@ -878,6 +878,7 @@ T = [
     ('>⏳ Anthropic says: “Heads up. At this pace you’ll run out Monday evening, before Friday’s reset.” Building with Claude goes fast 😅</a></li>', '>⏳ Anthropic zegt: “Heads up. In dit tempo ben je maandagavond door je tegoed heen, vóór de reset van vrijdag.” Bouwen met Claude gaat snel 😅</a></li>'),
     ('New: ESP32-S3 camera, live in the app, no cloud', 'Nieuw: ESP32-S3-camera, live in de app, zonder cloud'),
     ('📷 Camera flash page: all steps with pictures', '📷 Camera-flashpagina: alle stappen met plaatjes'),
+    ('Cameras screen: links to the camera video and the <a href="/Tasmota-android-test/cam-flash.html">camera flash page</a>.</li>', 'Camerascherm: links naar de cameravideo en de ' + '<a href="/Tasmota-android-test/cam-flash.html">' + 'flashpagina voor de camera' + '</a>.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

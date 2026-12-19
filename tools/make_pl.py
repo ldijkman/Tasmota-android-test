@@ -853,6 +853,7 @@ T = [
     ('>⏳ Anthropic says: “Heads up. At this pace you’ll run out Monday evening, before Friday’s reset.” Building with Claude goes fast 😅</a></li>', '>⏳ Anthropic mówi: „Uwaga: w tym tempie limit skończy się w poniedziałek wieczorem, przed piątkowym resetem.” Budowanie z Claude idzie szybko 😅</a></li>'),
     ('New: ESP32-S3 camera, live in the app, no cloud', 'Nowość: kamera ESP32-S3, na żywo w aplikacji, bez chmury'),
     ('📷 Camera flash page: all steps with pictures', '📷 Strona wgrywania kamery: wszystkie kroki ze zdjęciami'),
+    ('Cameras screen: links to the camera video and the <a href="/Tasmota-android-test/cam-flash.html">camera flash page</a>.</li>', 'Ekran Kamery: linki do filmu o kamerze i do ' + '<a href="/Tasmota-android-test/cam-flash.html">' + 'strony flashowania kamery' + '</a>.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

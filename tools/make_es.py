@@ -856,6 +856,7 @@ T = [
     ('>⏳ Anthropic says: “Heads up. At this pace you’ll run out Monday evening, before Friday’s reset.” Building with Claude goes fast 😅</a></li>', '>⏳ Anthropic dice: “Aviso: a este ritmo te quedarás sin uso el lunes por la noche, antes del reinicio del viernes.” Construir con Claude va rápido 😅</a></li>'),
     ('New: ESP32-S3 camera, live in the app, no cloud', 'Nuevo: cámara ESP32-S3, en directo en la app, sin nube'),
     ('📷 Camera flash page: all steps with pictures', '📷 Página de flasheo de la cámara: todos los pasos con imágenes'),
+    ('Cameras screen: links to the camera video and the <a href="/Tasmota-android-test/cam-flash.html">camera flash page</a>.</li>', 'Pantalla Cámaras: enlaces al vídeo de la cámara y a la ' + '<a href="/Tasmota-android-test/cam-flash.html">' + 'página para flashear la cámara' + '</a>.</li>'),
 ]
 
 
