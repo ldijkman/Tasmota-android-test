@@ -18,6 +18,10 @@ jobs:
         with: {python-version: '3.12'}
       - run: pip install -U platformio esptool
       - run: chmod +x ./generate_html.sh && ./generate_html.sh
+      - name: Remove the brownout register write (on ESP32-S3 it triggers a brownout reset itself)
+        run: |
+          sed -i 's|WRITE_PERI_REG(RTC_CNTL_BROWN_OUT_REG, 0);|// brownout write removed: resets an ESP32-S3|' src/main.cpp
+          ! grep -n 'RTC_CNTL_BROWN_OUT_REG, 0' src/main.cpp
       - run: pio run -e ${{ matrix.env }}
       - name: Merge into one image
         run: |
