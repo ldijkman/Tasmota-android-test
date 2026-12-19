@@ -30,7 +30,7 @@ import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowse
 import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.30'
+VERSION = '1.31'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -44,28 +44,74 @@ APP_DATE = ''
 
 
 # ---------- the app files ----------
+# 1.31: try IPv4 before IPv6. On some home networks IPv6 looks present but goes nowhere; then every GitHub request
+# first waited for the IPv6 timeout (Lubèrth's start took 20 s).
+_gai0 = socket.getaddrinfo
+def _gai4(*a, **k):
+    return sorted(_gai0(*a, **k), key=lambda x: x[0] != socket.AF_INET)
+socket.getaddrinfo = _gai4
+
+
+def _fetch_app(name, cached, timeout):
+    req = urllib.request.Request(RAW + name + '?t=' + str(int(time.time())), headers={'User-Agent': UA})
+    data = urllib.request.urlopen(req, timeout=timeout).read()
+    if name == 'index.html' and b'</html>' not in data[-4000:].lower(): raise ValueError('incomplete download')
+    open(cached, 'wb').write(data)
+    return data
+
+
+def _late_app(name, cached):
+    """1.31: GitHub was slow at start, so we started with the saved copy; keep trying here, the next page load gets the new one."""
+    for wait in (0, 20, 60, 180):
+        time.sleep(wait)
+        try:
+            data = _fetch_app(name, cached, 30)
+            if name == 'index.html': data = prep_index(data)
+            if data != FILES.get(name):
+                FILES[name] = data
+                if name == 'index.html':
+                    m = re.search(rb"const SCREENS = '([0-9.]+)'", data)
+                    print('✓ New app screens from GitHub%s: press F5 in the app window.' % ((' (' + m.group(1).decode() + ')') if m else ''))
+            return
+        except Exception: pass
+
+
 def load_app():
-    """Newest index.html from GitHub (cached); a copy next to this program wins (handy for testing)."""
+    """Newest index.html from GitHub (cached); a copy next to this program wins (handy for testing).
+    1.31: the files are fetched at the same time; with a saved copy we wait at most 4 s, then start with that copy
+    and keep fetching in the background (_late_app)."""
     global APP_DATE
     os.makedirs(CACHE, exist_ok=True)
+    todo = []
     for name in APP_FILES:
         if LOCAL:   # --local DIR: use the app files from that folder (for testing)
             local = os.path.join(LOCAL, name)
             if os.path.isfile(local):
                 FILES[name] = open(local, 'rb').read(); APP_DATE = 'local copy'; continue
-        cached = os.path.join(CACHE, name)
-        try:
-            req = urllib.request.Request(RAW + name + '?t=' + str(int(time.time())), headers={'User-Agent': UA})
-            data = urllib.request.urlopen(req, timeout=15).read()
-            open(cached, 'wb').write(data); FILES[name] = data; APP_DATE = APP_DATE or time.strftime('%Y-%m-%d')
-        except Exception as e:
-            if os.path.isfile(cached):
-                FILES[name] = open(cached, 'rb').read()
-                APP_DATE = APP_DATE or time.strftime('%Y-%m-%d', time.localtime(os.path.getmtime(cached))) + ' (offline copy)'
-            elif name == 'index.html':
-                sys.exit('Could not download the app (%s) and there is no copy yet. Check the internet connection.' % e)
-    html = FILES['index.html'].decode('utf-8', 'replace')
+        todo.append(name)
+    if todo:
+        with cf.ThreadPoolExecutor(len(todo)) as ex:
+            futs = {name: ex.submit(_fetch_app, name, os.path.join(CACHE, name), 4 if os.path.isfile(os.path.join(CACHE, name)) else 15) for name in todo}
+            for name, fu in futs.items():
+                cached = os.path.join(CACHE, name)
+                try:
+                    FILES[name] = fu.result(); APP_DATE = APP_DATE or time.strftime('%Y-%m-%d')
+                except Exception as e:
+                    if os.path.isfile(cached):
+                        FILES[name] = open(cached, 'rb').read()
+                        if name == 'index.html' or not APP_DATE:
+                            APP_DATE = time.strftime('%Y-%m-%d', time.localtime(os.path.getmtime(cached))) + ' (saved copy, GitHub slow: still trying)'
+                        threading.Thread(target=_late_app, args=(name, cached), daemon=True).start()
+                    elif name == 'index.html':
+                        sys.exit('Could not download the app (%s) and there is no copy yet. Check the internet connection.' % e)
+    FILES['index.html'] = prep_index(FILES['index.html'], True)
+
+
+def prep_index(raw, first=False):
+    """the app page with the PC bridge, title keeper and web-app tags (also for screens that arrive later)"""
+    html = raw.decode('utf-8', 'replace')
     if 'window.Tasmota' not in html or 'Scan' not in html:
+        if not first: raise ValueError('not the app')
         sys.exit('The app file is not the Scan & Control app. Delete the folder %s and start again.' % CACHE)
     # served over http://, the app would think it runs on the Termux mini-server: use the bridge instead
     html = html.replace("if (location.protocol === 'http:') return `/cm?", "if (!APP && location.protocol === 'http:') return `/cm?")
@@ -81,7 +127,7 @@ def load_app():
                         '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
                         '<meta name="apple-mobile-web-app-title" content="Scan & Control"><meta name="theme-color" content="#0e1525">'
                         "<script>if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('/sw.js').catch(function(){});</script>", 1)
-    FILES['index.html'] = html.encode('utf-8')
+    return html.encode('utf-8')
 
 
 BRIDGE_JS = r"""
