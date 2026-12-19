@@ -32,7 +32,7 @@ esp-web-install-button button[slot=activate]{background:#f0a630;color:#111;borde
 <p><esp-web-install-button id="inst" manifest="flash/esp32cam_s3_wroom_n16r8.json"><button slot="activate">⚡ Connect and install</button><span slot="unsupported">⚠ This browser can't flash. Use Chrome, Edge or Chromium on a computer.</span><span slot="not-allowed">⚠ Open this page over https.</span></esp-web-install-button></p>
 <p class="small">Pick the port (Linux: <code>/dev/ttyUSB0</code> or <code>/dev/ttyACM0</code>), tick <b>Erase device</b>, then Install (about 1–2 minutes).<br>
 Linux: “permission denied”? Run <code>sudo usermod -aG dialout $USER</code> and log in again.<br>
-No connection? Hold <b>BOOT</b>, tap <b>RST</b>, let go of BOOT, and try again.</p>
+No connection? Hold <b>BOOT</b> (on some boards <b>IO0</b>), tap <b>RST</b>, let go of BOOT, and try again.</p>
 
 <h2>2. Connect it to your Wi-Fi</h2>
 <p>Easiest: right after Install, the installer asks <b>Configure Wi-Fi</b>. Pick your home Wi-Fi (2.4 GHz), type the password, and a <b>camera setup password</b> (at least 8 characters, 👁 shows what you type), done: it shows the camera's address. Later: <b>⚡ Connect and install</b> › pick the port › <b>Change Wi-Fi</b>.<br>The camera's settings page then asks for user <code>admin</code> + that camera setup password (left empty: your Wi-Fi password).</p>
