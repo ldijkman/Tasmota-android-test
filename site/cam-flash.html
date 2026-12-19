@@ -117,10 +117,33 @@ document.querySelectorAll('input[name=bd]').forEach(r => r.onchange = () => docu
     };
     r.addEventListener('click', go, true); r.addEventListener('keydown', go, true);
   }
+  /* IP addresses in the Logs & Console terminal: Android green and clickable (opens the camera page) */
+  const IPRX = /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g;
+  function ipLink(root){
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), hits = [];
+    for (let t; (t = w.nextNode());) if (!t.parentElement.closest('a') && (IPRX.lastIndex = 0, IPRX.test(t.data))) hits.push(t);
+    hits.forEach(t => { const f = document.createDocumentFragment(); let last = 0; IPRX.lastIndex = 0;
+      for (let m; (m = IPRX.exec(t.data));) {
+        if (m[0] === '0.0.0.0') continue;
+        f.append(t.data.slice(last, m.index));
+        const a = document.createElement('a'); a.className = 'sc-ip'; a.href = 'http://' + m[0] + '/'; a.target = '_blank'; a.rel = 'noopener';
+        a.title = 'Open the camera page'; a.textContent = m[0]; f.append(a); last = m.index + m[0].length;
+      }
+      f.append(t.data.slice(last)); t.replaceWith(f); });
+  }
+  function hookLog(r){
+    const c = r.querySelector('ewt-console'), cr = c && c.shadowRoot, log = cr && cr.querySelector('.log');
+    if (!log || log.__scIp) return; log.__scIp = 1;
+    const st = document.createElement('style');
+    st.textContent = 'a.sc-ip{color:#3ddc84;font-weight:700;text-decoration:underline;cursor:pointer}a.sc-ip:hover{color:#7cf0ae}';
+    cr.appendChild(st);
+    ipLink(log);
+    new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) ipLink(n); }))).observe(log, {childList: true});
+  }
   setInterval(() => {
     document.querySelectorAll('ewt-install-dialog').forEach(d => {
       const r = d.shadowRoot; if (!r) return;
-      hook(r); addSetup(r);
+      hook(r); addSetup(r); hookLog(r);
       r.querySelectorAll('ew-filled-text-field[name=password]').forEach(add);
     });
   }, 400);
