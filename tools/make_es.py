@@ -847,6 +847,8 @@ T = [
     ('>🟦 All Shelly devices (gallery)</a>', '>🟦 Todos los dispositivos Shelly (galería)</a>'),
     ('28.91: one scroll bar instead of two on a PC or Pi while Tiles, Scenes or Heating is open.', '28.91: una barra de desplazamiento en vez de dos en PC o Pi mientras Mosaicos, Escenas o Calefacción está abierto.'),
     ('>👴 At my work they say: “ouwe mensen met een PC, dat kunnen ouwe mensen niet, hè!” (old people can’t do computers). Well… this old man made an app, a PC version and a Pi house server 😄</a></li>', '>👴 En mi trabajo dicen: “ouwe mensen met een PC, dat kunnen ouwe mensen niet, hè!” (los mayores no saben de ordenadores). Pues… este viejo hizo una app, una versión para PC y un servidor de casa en una Pi 😄</a></li>'),
+    ('Cameras (☰ › Cameras): live picture from ESP32 cameras, without a cloud. Tasmota webcam builds show up by themselves; other cameras by their stream address, e.g. one you ', 'Cámaras (☰ › Cámaras): imagen en directo de cámaras ESP32, sin nube. Las compilaciones Tasmota webcam aparecen solas; otras cámaras por su dirección de stream, p. ej. una que '),
+    ('flash from your browser</a>. Tap for full screen, 📸 snapshot.</li>', 'flasheas desde tu navegador</a>. Toca para pantalla completa, 📸 captura.</li>'),
 ]
 
 

@@ -1001,6 +1001,8 @@ T = [
     ('>🟦 All Shelly devices (gallery)</a>', '>🟦 Все устройства Shelly (галерея)</a>'),
     ('28.91: one scroll bar instead of two on a PC or Pi while Tiles, Scenes or Heating is open.', '28.91: одна полоса прокрутки вместо двух на ПК или Pi, когда открыты Плитки, Сцены или Отопление.'),
     ('>👴 At my work they say: “ouwe mensen met een PC, dat kunnen ouwe mensen niet, hè!” (old people can’t do computers). Well… this old man made an app, a PC version and a Pi house server 😄</a></li>', '>👴 На работе говорят: “ouwe mensen met een PC, dat kunnen ouwe mensen niet, hè!” (старики не умеют с компьютером). Ну… этот старик сделал приложение, версию для ПК и домашний сервер на Pi 😄</a></li>'),
+    ('Cameras (☰ › Cameras): live picture from ESP32 cameras, without a cloud. Tasmota webcam builds show up by themselves; other cameras by their stream address, e.g. one you ', 'Камеры (☰ › Камеры): живое изображение с камер ESP32, без облака. Сборки Tasmota с вебкамерой появляются сами; другие камеры — по адресу потока, напр. та, которую вы '),
+    ('flash from your browser</a>. Tap for full screen, 📸 snapshot.</li>', 'прошиваете из браузера</a>. Нажмите для полного экрана, 📸 снимок.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

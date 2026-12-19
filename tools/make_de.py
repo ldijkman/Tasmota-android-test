@@ -712,6 +712,8 @@ T = [
     ('>🟦 All Shelly devices (gallery)</a>', '>🟦 Alle Shelly-Geräte (Galerie)</a>'),
     ('28.91: one scroll bar instead of two on a PC or Pi while Tiles, Scenes or Heating is open.', '28.91: eine Bildlaufleiste statt zwei auf PC oder Pi, solange Kacheln, Szenen oder Heizung offen ist.'),
     ('>👴 At my work they say: “ouwe mensen met een PC, dat kunnen ouwe mensen niet, hè!” (old people can’t do computers). Well… this old man made an app, a PC version and a Pi house server 😄</a></li>', '>👴 Auf meiner Arbeit sagen sie: “ouwe mensen met een PC, dat kunnen ouwe mensen niet, hè!” (alte Leute können keine Computer). Na ja… dieser alte Mann hat eine App, eine PC-Version und einen Pi-Hausserver gebaut 😄</a></li>'),
+    ('Cameras (☰ › Cameras): live picture from ESP32 cameras, without a cloud. Tasmota webcam builds show up by themselves; other cameras by their stream address, e.g. one you ', 'Kameras (☰ › Kameras): Livebild von ESP32-Kameras, ohne Cloud. Tasmota-Webcam-Builds erscheinen von selbst; andere Kameras über ihre Stream-Adresse, z. B. eine, die du '),
+    ('flash from your browser</a>. Tap for full screen, 📸 snapshot.</li>', 'aus dem Browser flashst</a>. Tippen für Vollbild, 📸 Schnappschuss.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
