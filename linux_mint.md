@@ -74,3 +74,23 @@ for n in 1 2 3; do
   xdotool windowmove "$wid" "$x" "$y" windowsize "$wid" "$w" "$h"
 done
 ```
+
+## Sharp text on the Sony TV (19 Dec 2026)
+
+The Pi 400 at 1360×768 looked much sharper on the Sony TV than Mint. The TV panel is about 1360×768; Mint sends 1920×1080 and the TV shrinks it (soft text). Fix: give Mint the TV's own size.
+
+```
+xrandr                                          # find the output name (e.g. HDMI-1) and the sizes
+xrandr --output HDMI-1 --mode 1360x768          # use your output name
+```
+
+If 1360x768 is not in the list, add it first:
+
+```
+xrandr --newmode "1360x768_60" $(cvt 1360 768 60 | grep Modeline | cut -d' ' -f3-)
+xrandr --addmode HDMI-1 1360x768_60
+xrandr --output HDMI-1 --mode 1360x768_60
+```
+
+- `xrandr` lasts until logout: pick the same size once in Menu › Display (saved), or put the line in Menu › Startup Applications.
+- On the TV: picture mode "Graphics" / "PC" / "Game", screen size "Full Pixel" / "Just Scan" (no overscan, no sharpening).
