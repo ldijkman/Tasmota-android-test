@@ -880,6 +880,7 @@ T = [
     ('📷 Camera flash page: all steps with pictures', '📷 Camera-flashpagina: alle stappen met plaatjes'),
     ('Cameras screen: links to the camera video and the <a href="/Tasmota-android-test/cam-flash.html">camera flash page</a>.</li>', 'Camerascherm: links naar de cameravideo en de ' + '<a href="/Tasmota-android-test/cam-flash.html">' + 'flashpagina voor de camera' + '</a>.</li>'),
     ('Camera cards: drag them into your own order; only the picture opens the live view.</li>', 'Camerakaarten: sleep ze in je eigen volgorde; alleen de afbeelding opent het livebeeld.</li>'),
+    ('📷 Camera cards drag anywhere in the list, also into groups.</li>', '📷 Camerakaarten slepen naar elke plek in de lijst, ook in groepen.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

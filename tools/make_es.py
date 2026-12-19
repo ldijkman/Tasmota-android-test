@@ -858,6 +858,7 @@ T = [
     ('📷 Camera flash page: all steps with pictures', '📷 Página de flasheo de la cámara: todos los pasos con imágenes'),
     ('Cameras screen: links to the camera video and the <a href="/Tasmota-android-test/cam-flash.html">camera flash page</a>.</li>', 'Pantalla Cámaras: enlaces al vídeo de la cámara y a la ' + '<a href="/Tasmota-android-test/cam-flash.html">' + 'página para flashear la cámara' + '</a>.</li>'),
     ('Camera cards: drag them into your own order; only the picture opens the live view.</li>', 'Tarjetas de cámara: arrástralas a tu propio orden; solo la imagen abre la vista en directo.</li>'),
+    ('📷 Camera cards drag anywhere in the list, also into groups.</li>', '📷 Tarjetas de cámara: arrástralas a cualquier lugar de la lista, también a grupos.</li>'),
 ]
 
 

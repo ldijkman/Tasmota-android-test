@@ -718,6 +718,7 @@ T = [
     ('📷 Camera flash page: all steps with pictures', '📷 Page de flash caméra : toutes les étapes en images'),
     ('Cameras screen: links to the camera video and the <a href="/Tasmota-android-test/cam-flash.html">camera flash page</a>.</li>', 'Écran Caméras : liens vers la vidéo de la caméra et la ' + '<a href="/Tasmota-android-test/cam-flash.html">' + 'page de flashage de la caméra' + '</a>.</li>'),
     ('Camera cards: drag them into your own order; only the picture opens the live view.</li>', 'Cartes caméra : faites-les glisser dans votre ordre ; seule l’image ouvre la vue en direct.</li>'),
+    ('📷 Camera cards drag anywhere in the list, also into groups.</li>', '📷 Cartes caméra : glissez-les n’importe où dans la liste, aussi dans des groupes.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
