@@ -19,7 +19,7 @@ jobs:
       - run: pip install -U platformio esptool
       - run: chmod +x ./generate_html.sh && ./generate_html.sh
       - uses: actions/checkout@v4
-        with: {ref: ${{ github.sha }}, path: sc}
+        with: {ref: '${{ github.sha }}', path: sc}
       - name: Patch (no brownout write, add Improv Wi-Fi)
         run: python sc/tools/cam/patch.py src/main.cpp sc/tools/cam/improv.cpp && rm -rf sc
       - run: pio run -e ${{ matrix.env }}
