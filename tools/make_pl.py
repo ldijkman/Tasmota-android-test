@@ -840,6 +840,7 @@ T = [
     ('<b>🤯 Mind-blowing charts on the house server:</b> the house server reads every device once a minute and draws temperature, watts, kWh and on/off for days, weeks and months. No Google, no cloud: it stays in your home.', '<b>🤯 Niesamowite wykresy na serwerze domowym:</b> serwer domowy co minutę odczytuje każde urządzenie i rysuje temperaturę, waty, kWh oraz wł./wył. dla dni, tygodni i miesięcy. Bez Google, bez chmury: wszystko zostaje w domu.'),
     ('28.89 + PC 1.33: 📈 House log: choose how often the house server reads your devices (every 1, 2, 5, 10, 15 or 30 minutes).', '28.89 + PC 1.33: 📈 Dziennik domu: wybierz, jak często serwer domowy odczytuje urządzenia (co 1, 2, 5, 10, 15 lub 30 minut).'),
     ('<b>OverKill 😄:</b> an app, a PC version, a house server, a live demo, 20+ videos, 10 languages, snow and Santa on the website. All free.', '<b>OverKill 😄:</b> aplikacja, wersja na PC, serwer domowy, demo na żywo, ponad 20 filmów, 10 języków, śnieg i Mikołaj na stronie. Wszystko za darmo.'),
+    ('28.90: 🖱️ House log: drag with the mouse over a chart to zoom in on that time; double-click to go back.', '28.90: 🖱️ Dziennik domu: przeciągnij myszą po wykresie, aby powiększyć ten czas; podwójne kliknięcie wraca.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
