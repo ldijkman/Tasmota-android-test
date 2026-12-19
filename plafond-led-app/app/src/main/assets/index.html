@@ -92,6 +92,8 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   .cam-th.bad{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23777' d='M4 7h3l2-2h6l2 2h3v12H4zm8 3a3.5 3.5 0 100 7 3.5 3.5 0 000-7z'/%3E%3C/svg%3E")}
   img.cam-th.bad{object-position:-999px 0}
   .cam-dev .cam-nm{font-weight:700;margin-bottom:2px}
+  .cam-dev .cam-bt{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+  .cam-dev .cam-bt button{font:inherit;font-size:.8rem;padding:5px 10px;border-radius:9px;border:1px solid var(--amber,#f0a630);background:transparent;color:var(--amber,#f0a630);cursor:pointer}
   .tile.cam-tile{grid-column:span 2;padding:8px;gap:6px;cursor:pointer}
   .tile.cam-tile .cam-th{width:100%;height:auto;aspect-ratio:4/3}
   #ibInfo{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -9749,7 +9751,12 @@ function camSnapOf(u){ u = String(u || ''); let m;   // 28.93: still picture nex
   return ''; }
 var camTs = Date.now();
 function camThumb(c){ return c.s ? `<img class="cam-th" alt="" src="${esc(c.s + (c.s.includes('?') ? '&' : '?') + 't=' + camTs)}" onerror="this.classList.add('bad')" onload="this.classList.remove('bad')">` : '<span class="cam-th bad"></span>'; }
-function camCards(){ return camList().filter(c => c.i != null).map(c => `<div class="dev cam-dev" role="button" tabindex="0" data-cam="${esc(c.k)}" onclick="camOpen('${esc(c.k)}')">${camThumb(c)}<div><div class="cam-nm">${esc(c.n)}</div><div class="hint">📷 Live camera · tap to watch</div></div></div>`).join(''); }
+function camCards(){ return camList().filter(c => c.i != null).map(c => `<div class="dev cam-dev" role="button" tabindex="0" data-cam="${esc(c.k)}" onclick="camOpen('${esc(c.k)}')">${camThumb(c)}<div><div class="cam-nm">${esc(c.n)}</div><div class="hint">📷 Live camera · tap to watch</div>
+  <div class="cam-bt">${c.s ? `<button type="button" onclick="event.stopPropagation();camSnap('${esc(c.k)}')">📸 Snapshot</button>` : ''}<button type="button" onclick="event.stopPropagation();camSetup('${esc(c.k)}')">⚙️ Setup</button></div></div></div>`).join(''); }
+function camSetupUrl(c){ const m = /^(https?:\/\/[^\/]+)/i.exec(c && c.u || ''); return m ? m[1].replace(/:81$/, '') + '/' : ''; }   // 28.95: the camera's own settings page
+function camSetup(k){ const c = camList().find(x => x.k === k), u = camSetupUrl(c); if (!u) return;
+  showToast('⚙️ Camera page: login admin + your camera setup password');
+  if (APP && window.Tasmota && window.Tasmota.openUrl) window.Tasmota.openUrl(u); else window.open(u, '_blank', 'noopener'); }
 function camTile(c){ return `<div class="tile cam-tile" data-cam="${esc(c.k)}" role="button" aria-label="${esc(c.n)}, live camera">${camThumb(c)}<span class="t-name">📷 ${esc(c.n)}</span></div>`; }
 setInterval(() => {   // fresh snapshots on cards and tiles; not while a live view is open (an ESP32 camera serves one viewer well)
   if (document.hidden || document.getElementById('camView')) return;
@@ -9796,7 +9803,7 @@ function camOpen(k){
   const o = document.createElement('div'); o.id = 'camView'; if (one) o.className = 'one';
   o.innerHTML = `<div class="cam-h"><b>📷 ${one ? esc(one.n) : 'Cameras'}</b>${one && all.length > 1 ? '<button type="button" onclick="camOpen()">All cameras</button>' : ''}<button type="button" class="cam-x" aria-label="Close" onclick="camClose()">✕</button></div>
     <div class="cam-g">${show.map(c => `<figure class="cam-f"><div class="cam-p" onclick="${one ? 'camFull(this)' : `camOpen('${esc(c.k)}')`}"><img class="cam-img" alt="${esc(c.n)}, live" src="${esc(c.u)}" onerror="this.closest('.cam-f').classList.add('err')"><span class="cam-err">No picture. Is the camera on, and can this device reach ${esc(c.u.replace(/^https?:\/\//i, '').split('/')[0])}?</span></div>
-      <figcaption>${esc(c.n)}${c.s ? ` · <a href="#" onclick="event.preventDefault();camSnap('${esc(c.k)}')">📸 Snapshot</a>` : ''}${one ? ' · <a href="#" onclick="event.preventDefault();camFull(this.closest(\'.cam-f\').firstElementChild)">⛶ Full screen</a>' : ''}${c.i != null ? ` · <a href="#" onclick="event.preventDefault();camRen(${c.i})">✏️ Rename</a> · <a href="#" onclick="event.preventDefault();camDel(${c.i})">🗑 Remove</a>` : ''}</figcaption></figure>`).join('')}</div>
+      <figcaption>${esc(c.n)}${c.s ? ` · <a href="#" onclick="event.preventDefault();camSnap('${esc(c.k)}')">📸 Snapshot</a>` : ''} · <a href="#" onclick="event.preventDefault();camSetup('${esc(c.k)}')">⚙️ Setup</a>${one ? ' · <a href="#" onclick="event.preventDefault();camFull(this.closest(\'.cam-f\').firstElementChild)">⛶ Full screen</a>' : ''}${c.i != null ? ` · <a href="#" onclick="event.preventDefault();camRen(${c.i})">✏️ Rename</a> · <a href="#" onclick="event.preventDefault();camDel(${c.i})">🗑 Remove</a>` : ''}</figcaption></figure>`).join('')}</div>
     ${show.length ? '' : '<p class="hint" style="font-size:.9rem;opacity:.9">No cameras yet. An ESP32-CAM with Tasmota\'s <b>webcam</b> firmware shows up here by itself after a scan, with a 📷 line on its card.</p>'}
     ${one ? '' : `<div class="cam-find"><button type="button" id="camFindB" onclick="camFind()">🔎 Find cameras on the network</button><div id="camFound">${camFoundHtml()}</div></div>`}
     ${one ? '' : `<details class="cam-add"><summary>➕ Add a camera by its address</summary>
