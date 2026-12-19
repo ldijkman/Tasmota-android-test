@@ -59,4 +59,34 @@ VLC, Motion on Linux and other recorders: <code>rtsp://&lt;camera address&gt;:55
 <script>
 document.querySelectorAll('input[name=bd]').forEach(r => r.onchange = () => document.getElementById('inst').setAttribute('manifest', 'flash/' + r.value + '.json'));
 </script>
+<script>
+/* 👁 show/hide button on the Wi-Fi password field of the installer's "Configure Wi-Fi" (Improv) box.
+   ESP Web Tools draws its dialog in a shadow root; we add a trailing icon to its password field. */
+(() => {
+  const EYE = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5C6.5 5 2.7 9.3 1.5 12c1.2 2.7 5 7 10.5 7s9.3-4.3 10.5-7C21.3 9.3 17.5 5 12 5zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9zm0-7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>';
+  const SHUT = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2.3 3.7l1.4-1.4 18 18-1.4 1.4-3.2-3.2A11.6 11.6 0 0 1 12 19C6.5 19 2.7 14.7 1.5 12a13 13 0 0 1 4.3-5.2zM12 5c5.5 0 9.3 4.3 10.5 7a12.9 12.9 0 0 1-3.2 4.4l-3.4-3.4A4.5 4.5 0 0 0 11 7.6L8.9 5.5A11 11 0 0 1 12 5zm-4.5 7a4.5 4.5 0 0 0 6.3 4.1l-1.6-1.6a2.5 2.5 0 0 1-3.2-3.2L7.4 9.7c-.1.4-.1.9.1 2.3z"/></svg>';
+  function add(f){
+    if (f.__eye) return; f.__eye = 1;
+    const b = document.createElement('span');
+    b.slot = 'trailing-icon'; b.setAttribute('role', 'button'); b.tabIndex = 0;
+    b.setAttribute('aria-label', 'Show password'); b.title = 'Show password';
+    b.style.cssText = 'cursor:pointer;display:inline-flex;padding:4px;margin-right:4px;color:#555;border-radius:50%';
+    b.innerHTML = EYE;
+    const flip = e => { e.preventDefault(); e.stopPropagation();
+      const show = f.type === 'password'; f.type = show ? 'text' : 'password';
+      b.innerHTML = show ? SHUT : EYE; const t = show ? 'Hide password' : 'Show password'; b.title = t; b.setAttribute('aria-label', t);
+      try { f.focus(); } catch(_){} };
+    b.addEventListener('pointerdown', e => e.preventDefault());   // keep the cursor in the field
+    b.addEventListener('click', flip);
+    b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') flip(e); });
+    f.appendChild(b); f.hasTrailingIcon = true; f.setAttribute('has-trailing-icon', '');
+  }
+  setInterval(() => {
+    document.querySelectorAll('ewt-install-dialog').forEach(d => {
+      const r = d.shadowRoot; if (!r) return;
+      r.querySelectorAll('ew-filled-text-field[name=password]').forEach(add);
+    });
+  }, 400);
+})();
+</script>
 </body></html>
