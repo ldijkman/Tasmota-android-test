@@ -826,6 +826,20 @@ T = [
     ('>⛔ Do not buy Philips / Signify WiZ: it cannot save schedules in the bulb</a></li>', '>⛔ No compres Philips / Signify WiZ: no puede guardar horarios en la bombilla</a></li>'),
     ('>⛔ Do not buy Philips / Signify WiZ: it cannot save schedules in the bulb</span> · <a', '>⛔ No compres Philips / Signify WiZ: no puede guardar horarios en la bombilla</span> · <a'),
     ('>🤓 WiZ section</a><br><span class="tp tl">', '>🤓 Sección WiZ</a><br><span class="tp tl">'),
+    ('💪 Why our app, not the brand apps?', '💪 ¿Por qué nuestra app y no las de las marcas?'),
+    ('<li style="margin:6px 0"><b>Tiny:</b> under 500 KB. The LSC Smart Connect app is 130 MB on Google Play: more than 250 times bigger.</li>', '<li style="margin:6px 0"><b>Diminuta:</b> menos de 500 KB. La app LSC Smart Connect ocupa 130 MB en Google Play: más de 250 veces más.</li>'),
+    ('<li style="margin:6px 0"><b>Free:</b> no ads, no account, no cloud, no tracking.</li>', '<li style="margin:6px 0"><b>Gratis:</b> sin anuncios, sin cuenta, sin nube, sin rastreo.</li>'),
+    ('<li style="margin:6px 0"><b>One app for many brands:</b> Tasmota, Shelly, OpenBeken, Philips Hue, IKEA DIRIGERA and WiZ.</li>', '<li style="margin:6px 0"><b>Una app para muchas marcas:</b> Tasmota, Shelly, OpenBeken, Philips Hue, IKEA DIRIGERA y WiZ.</li>'),
+    ('<li style="margin:6px 0"><b>Schedules in the device:</b> they keep running without the app, the PC or the internet.</li>', '<li style="margin:6px 0"><b>Horarios en el dispositivo:</b> siguen funcionando sin la app, el PC o internet.</li>'),
+    ('<li style="margin:6px 0"><b>One schedule overview:</b> Today and Coming up today show all your devices at once, with sunrise and sunset.</li>', '<li style="margin:6px 0"><b>Una vista de horarios:</b> Hoy y Próximamente hoy muestran todos tus dispositivos a la vez, con amanecer y atardecer.</li>'),
+    ('<li style="margin:6px 0"><b>Easy to get around:</b> swipe between the list, Tiles, Scenes and Heating.</li>', '<li style="margin:6px 0"><b>Fácil de recorrer:</b> desliza entre la lista, Mosaicos, Escenas y Calefacción.</li>'),
+    ('<li style="margin:6px 0"><b>More than on/off:</b> scenes, linked cards, auto-off with a countdown, a 30 euro thermostat, watts, kWh and cost, House log charts.</li>', '<li style="margin:6px 0"><b>Más que encender/apagar:</b> escenas, tarjetas enlazadas, apagado automático con cuenta atrás, un termostato de 30 euros, vatios, kWh y coste, gráficos del registro de la casa.</li>'),
+    ('<li style="margin:6px 0"><b>Old phones welcome:</b> Android 7 and newer, or any phone, tablet or iPad through the house server on a phone, PC or Raspberry Pi.</li>', '<li style="margin:6px 0"><b>Teléfonos viejos bienvenidos:</b> Android 7 o más nuevo, o cualquier teléfono, tableta o iPad a través del servidor de casa en un teléfono, PC o Raspberry Pi.</li>'),
+    ('<li style="margin:6px 0"><b>PC version:</b> Windows, Linux and Mac.</li>', '<li style="margin:6px 0"><b>Versión para PC:</b> Windows, Linux y Mac.</li>'),
+    ('<li style="margin:6px 0"><b>Away from home:</b> with Tailscale, no open ports on your router.</li>', '<li style="margin:6px 0"><b>Fuera de casa:</b> con Tailscale, sin abrir puertos en tu router.</li>'),
+    ('<li style="margin:6px 0"><b>Safe:</b> sends no passwords outside your home Wi-Fi, updates only from our own GitHub.</li>', '<li style="margin:6px 0"><b>Segura:</b> no envía contraseñas fuera de tu Wi-Fi, actualizaciones solo desde nuestro propio GitHub.</li>'),
+    ('<li style="margin:6px 0"><b>Open:</b> GPL-3.0 source code, a live demo in your browser, videos and a nerd page.</li>', '<li style="margin:6px 0"><b>Abierta:</b> código fuente GPL-3.0, una demo en vivo en tu navegador, vídeos y una página nerd.</li>'),
+    ('💪 New block <a href="/Tasmota-android-test/#strong">“Why our app, not the brand apps?”</a> under the features: all strong points in one list.', '💪 Nuevo bloque <a href="/Tasmota-android-test/#strong">«¿Por qué nuestra app y no las de las marcas?»</a> bajo las funciones: todos los puntos fuertes en una lista.'),
 ]
 
 

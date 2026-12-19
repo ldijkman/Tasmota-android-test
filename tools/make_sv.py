@@ -633,6 +633,20 @@ T = [
     ('>⛔ Do not buy Philips / Signify WiZ: it cannot save schedules in the bulb</a></li>', '>⛔ Köp inte Philips / Signify WiZ: den kan inte spara scheman i lampan</a></li>'),
     ('>⛔ Do not buy Philips / Signify WiZ: it cannot save schedules in the bulb</span> · <a', '>⛔ Köp inte Philips / Signify WiZ: den kan inte spara scheman i lampan</span> · <a'),
     ('>🤓 WiZ section</a><br><span class="tp tl">', '>🤓 WiZ-avsnittet</a><br><span class="tp tl">'),
+    ('💪 Why our app, not the brand apps?', '💪 Varför vår app och inte märkenas appar?'),
+    ('<li style="margin:6px 0"><b>Tiny:</b> under 500 KB. The LSC Smart Connect app is 130 MB on Google Play: more than 250 times bigger.</li>', '<li style="margin:6px 0"><b>Pytteliten:</b> under 500 KB. LSC Smart Connect-appen är 130 MB på Google Play: över 250 gånger större.</li>'),
+    ('<li style="margin:6px 0"><b>Free:</b> no ads, no account, no cloud, no tracking.</li>', '<li style="margin:6px 0"><b>Gratis:</b> ingen reklam, inget konto, inget moln, ingen spårning.</li>'),
+    ('<li style="margin:6px 0"><b>One app for many brands:</b> Tasmota, Shelly, OpenBeken, Philips Hue, IKEA DIRIGERA and WiZ.</li>', '<li style="margin:6px 0"><b>En app för många märken:</b> Tasmota, Shelly, OpenBeken, Philips Hue, IKEA DIRIGERA och WiZ.</li>'),
+    ('<li style="margin:6px 0"><b>Schedules in the device:</b> they keep running without the app, the PC or the internet.</li>', '<li style="margin:6px 0"><b>Scheman i enheten:</b> de fortsätter utan appen, datorn eller internet.</li>'),
+    ('<li style="margin:6px 0"><b>One schedule overview:</b> Today and Coming up today show all your devices at once, with sunrise and sunset.</li>', '<li style="margin:6px 0"><b>En schemaöversikt:</b> Idag och Snart idag visar alla dina enheter på en gång, med soluppgång och solnedgång.</li>'),
+    ('<li style="margin:6px 0"><b>Easy to get around:</b> swipe between the list, Tiles, Scenes and Heating.</li>', '<li style="margin:6px 0"><b>Lätt att hitta runt:</b> svep mellan listan, Rutor, Scener och Värme.</li>'),
+    ('<li style="margin:6px 0"><b>More than on/off:</b> scenes, linked cards, auto-off with a countdown, a 30 euro thermostat, watts, kWh and cost, House log charts.</li>', '<li style="margin:6px 0"><b>Mer än på/av:</b> scener, länkade kort, auto-av med nedräkning, en termostat för 30 euro, watt, kWh och kostnad, diagram i huslogg.</li>'),
+    ('<li style="margin:6px 0"><b>Old phones welcome:</b> Android 7 and newer, or any phone, tablet or iPad through the house server on a phone, PC or Raspberry Pi.</li>', '<li style="margin:6px 0"><b>Gamla telefoner välkomna:</b> Android 7 och nyare, eller vilken telefon, surfplatta eller iPad som helst via husservern på en telefon, dator eller Raspberry Pi.</li>'),
+    ('<li style="margin:6px 0"><b>PC version:</b> Windows, Linux and Mac.</li>', '<li style="margin:6px 0"><b>PC-version:</b> Windows, Linux och Mac.</li>'),
+    ('<li style="margin:6px 0"><b>Away from home:</b> with Tailscale, no open ports on your router.</li>', '<li style="margin:6px 0"><b>Borta från hemmet:</b> med Tailscale, inga öppna portar i routern.</li>'),
+    ('<li style="margin:6px 0"><b>Safe:</b> sends no passwords outside your home Wi-Fi, updates only from our own GitHub.</li>', '<li style="margin:6px 0"><b>Säker:</b> skickar inga lösenord utanför ditt hem-wifi, uppdateringar bara från vår egen GitHub.</li>'),
+    ('<li style="margin:6px 0"><b>Open:</b> GPL-3.0 source code, a live demo in your browser, videos and a nerd page.</li>', '<li style="margin:6px 0"><b>Öppen:</b> GPL-3.0-källkod, en livedemo i webbläsaren, videor och en nördsida.</li>'),
+    ('💪 New block <a href="/Tasmota-android-test/#strong">“Why our app, not the brand apps?”</a> under the features: all strong points in one list.', '💪 Nytt block <a href="/Tasmota-android-test/#strong">”Varför vår app och inte märkenas appar?”</a> under funktionerna: alla styrkor i en lista.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

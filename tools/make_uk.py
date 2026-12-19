@@ -952,6 +952,20 @@ T = [
     ('>⛔ Do not buy Philips / Signify WiZ: it cannot save schedules in the bulb</a></li>', '>⛔ Не купуйте Philips / Signify WiZ: у лампі не можна зберегти розклади</a></li>'),
     ('>⛔ Do not buy Philips / Signify WiZ: it cannot save schedules in the bulb</span> · <a', '>⛔ Не купуйте Philips / Signify WiZ: у лампі не можна зберегти розклади</span> · <a'),
     ('>🤓 WiZ section</a><br><span class="tp tl">', '>🤓 Розділ WiZ</a><br><span class="tp tl">'),
+    ('💪 Why our app, not the brand apps?', '💪 Чому наш застосунок, а не застосунки брендів?'),
+    ('<li style="margin:6px 0"><b>Tiny:</b> under 500 KB. The LSC Smart Connect app is 130 MB on Google Play: more than 250 times bigger.</li>', '<li style="margin:6px 0"><b>Крихітний:</b> менше 500 КБ. Застосунок LSC Smart Connect важить 130 МБ у Google Play: більш ніж у 250 разів більше.</li>'),
+    ('<li style="margin:6px 0"><b>Free:</b> no ads, no account, no cloud, no tracking.</li>', '<li style="margin:6px 0"><b>Безкоштовний:</b> без реклами, без акаунта, без хмари, без стеження.</li>'),
+    ('<li style="margin:6px 0"><b>One app for many brands:</b> Tasmota, Shelly, OpenBeken, Philips Hue, IKEA DIRIGERA and WiZ.</li>', '<li style="margin:6px 0"><b>Один застосунок для багатьох брендів:</b> Tasmota, Shelly, OpenBeken, Philips Hue, IKEA DIRIGERA і WiZ.</li>'),
+    ('<li style="margin:6px 0"><b>Schedules in the device:</b> they keep running without the app, the PC or the internet.</li>', '<li style="margin:6px 0"><b>Розклади в пристрої:</b> вони працюють без застосунку, ПК чи інтернету.</li>'),
+    ('<li style="margin:6px 0"><b>One schedule overview:</b> Today and Coming up today show all your devices at once, with sunrise and sunset.</li>', '<li style="margin:6px 0"><b>Один огляд розкладів:</b> Сьогодні та Незабаром сьогодні показують усі пристрої разом, зі сходом і заходом сонця.</li>'),
+    ('<li style="margin:6px 0"><b>Easy to get around:</b> swipe between the list, Tiles, Scenes and Heating.</li>', '<li style="margin:6px 0"><b>Легко переходити:</b> гортайте між списком, Плитками, Сценами й Опаленням.</li>'),
+    ('<li style="margin:6px 0"><b>More than on/off:</b> scenes, linked cards, auto-off with a countdown, a 30 euro thermostat, watts, kWh and cost, House log charts.</li>', '<li style="margin:6px 0"><b>Більше, ніж увімк./вимк.:</b> сцени, пов\'язані картки, автовимкнення з відліком, термостат за 30 євро, вати, кВт·год і вартість, графіки журналу дому.</li>'),
+    ('<li style="margin:6px 0"><b>Old phones welcome:</b> Android 7 and newer, or any phone, tablet or iPad through the house server on a phone, PC or Raspberry Pi.</li>', '<li style="margin:6px 0"><b>Старі телефони — ласкаво просимо:</b> Android 7 і новіше, або будь-який телефон, планшет чи iPad через домашній сервер на телефоні, ПК чи Raspberry Pi.</li>'),
+    ('<li style="margin:6px 0"><b>PC version:</b> Windows, Linux and Mac.</li>', '<li style="margin:6px 0"><b>Версія для ПК:</b> Windows, Linux і Mac.</li>'),
+    ('<li style="margin:6px 0"><b>Away from home:</b> with Tailscale, no open ports on your router.</li>', '<li style="margin:6px 0"><b>Поза домом:</b> через Tailscale, без відкритих портів на роутері.</li>'),
+    ('<li style="margin:6px 0"><b>Safe:</b> sends no passwords outside your home Wi-Fi, updates only from our own GitHub.</li>', '<li style="margin:6px 0"><b>Безпечний:</b> не надсилає паролі поза вашим домашнім Wi-Fi, оновлення лише з нашого GitHub.</li>'),
+    ('<li style="margin:6px 0"><b>Open:</b> GPL-3.0 source code, a live demo in your browser, videos and a nerd page.</li>', '<li style="margin:6px 0"><b>Відкритий:</b> вихідний код GPL-3.0, живе демо в браузері, відео та сторінка для нердів.</li>'),
+    ('💪 New block <a href="/Tasmota-android-test/#strong">“Why our app, not the brand apps?”</a> under the features: all strong points in one list.', '💪 Новий блок <a href="/Tasmota-android-test/#strong">«Чому наш застосунок, а не застосунки брендів?»</a> під функціями: усі сильні сторони в одному списку.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

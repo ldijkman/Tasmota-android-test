@@ -1012,6 +1012,20 @@ T = [
     ('>⛔ Do not buy Philips / Signify WiZ: it cannot save schedules in the bulb</a></li>', '>⛔ Не купувайте Philips / Signify WiZ: в крушката не могат да се запазят графици</a></li>'),
     ('>⛔ Do not buy Philips / Signify WiZ: it cannot save schedules in the bulb</span> · <a', '>⛔ Не купувайте Philips / Signify WiZ: в крушката не могат да се запазят графици</span> · <a'),
     ('>🤓 WiZ section</a><br><span class="tp tl">', '>🤓 Раздел WiZ</a><br><span class="tp tl">'),
+    ('💪 Why our app, not the brand apps?', '💪 Защо нашето приложение, а не тези на марките?'),
+    ('<li style="margin:6px 0"><b>Tiny:</b> under 500 KB. The LSC Smart Connect app is 130 MB on Google Play: more than 250 times bigger.</li>', '<li style="margin:6px 0"><b>Мъничко:</b> под 500 KB. Приложението LSC Smart Connect е 130 MB в Google Play: над 250 пъти по-голямо.</li>'),
+    ('<li style="margin:6px 0"><b>Free:</b> no ads, no account, no cloud, no tracking.</li>', '<li style="margin:6px 0"><b>Безплатно:</b> без реклами, без акаунт, без облак, без проследяване.</li>'),
+    ('<li style="margin:6px 0"><b>One app for many brands:</b> Tasmota, Shelly, OpenBeken, Philips Hue, IKEA DIRIGERA and WiZ.</li>', '<li style="margin:6px 0"><b>Едно приложение за много марки:</b> Tasmota, Shelly, OpenBeken, Philips Hue, IKEA DIRIGERA и WiZ.</li>'),
+    ('<li style="margin:6px 0"><b>Schedules in the device:</b> they keep running without the app, the PC or the internet.</li>', '<li style="margin:6px 0"><b>Графиците са в устройството:</b> работят и без приложението, компютъра или интернет.</li>'),
+    ('<li style="margin:6px 0"><b>One schedule overview:</b> Today and Coming up today show all your devices at once, with sunrise and sunset.</li>', '<li style="margin:6px 0"><b>Един преглед на графиците:</b> Днес и Предстои днес показват всички устройства наведнъж, с изгрев и залез.</li>'),
+    ('<li style="margin:6px 0"><b>Easy to get around:</b> swipe between the list, Tiles, Scenes and Heating.</li>', '<li style="margin:6px 0"><b>Лесна навигация:</b> плъзгайте между списъка, Плочките, Сцените и Отоплението.</li>'),
+    ('<li style="margin:6px 0"><b>More than on/off:</b> scenes, linked cards, auto-off with a countdown, a 30 euro thermostat, watts, kWh and cost, House log charts.</li>', '<li style="margin:6px 0"><b>Повече от вкл./изкл.:</b> сцени, свързани карти, автоматично изключване с обратно броене, термостат за 30 евро, ватове, kWh и цена, графики в дневника на дома.</li>'),
+    ('<li style="margin:6px 0"><b>Old phones welcome:</b> Android 7 and newer, or any phone, tablet or iPad through the house server on a phone, PC or Raspberry Pi.</li>', '<li style="margin:6px 0"><b>Старите телефони са добре дошли:</b> Android 7 и по-нов, или всеки телефон, таблет или iPad през домашния сървър на телефон, компютър или Raspberry Pi.</li>'),
+    ('<li style="margin:6px 0"><b>PC version:</b> Windows, Linux and Mac.</li>', '<li style="margin:6px 0"><b>Версия за компютър:</b> Windows, Linux и Mac.</li>'),
+    ('<li style="margin:6px 0"><b>Away from home:</b> with Tailscale, no open ports on your router.</li>', '<li style="margin:6px 0"><b>Извън дома:</b> с Tailscale, без отворени портове на рутера.</li>'),
+    ('<li style="margin:6px 0"><b>Safe:</b> sends no passwords outside your home Wi-Fi, updates only from our own GitHub.</li>', '<li style="margin:6px 0"><b>Сигурно:</b> не праща пароли извън домашния Wi-Fi, обновления само от нашия GitHub.</li>'),
+    ('<li style="margin:6px 0"><b>Open:</b> GPL-3.0 source code, a live demo in your browser, videos and a nerd page.</li>', '<li style="margin:6px 0"><b>Отворено:</b> код GPL-3.0, демо на живо в браузъра, видеа и страница за нърдове.</li>'),
+    ('💪 New block <a href="/Tasmota-android-test/#strong">“Why our app, not the brand apps?”</a> under the features: all strong points in one list.', '💪 Нов блок <a href="/Tasmota-android-test/#strong">„Защо нашето приложение, а не тези на марките?“</a> под функциите: всички силни страни в един списък.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

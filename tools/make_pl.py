@@ -823,6 +823,20 @@ T = [
     ('>⛔ Do not buy Philips / Signify WiZ: it cannot save schedules in the bulb</a></li>', '>⛔ Nie kupuj Philips / Signify WiZ: nie da się zapisać harmonogramów w żarówce</a></li>'),
     ('>⛔ Do not buy Philips / Signify WiZ: it cannot save schedules in the bulb</span> · <a', '>⛔ Nie kupuj Philips / Signify WiZ: nie da się zapisać harmonogramów w żarówce</span> · <a'),
     ('>🤓 WiZ section</a><br><span class="tp tl">', '>🤓 Sekcja WiZ</a><br><span class="tp tl">'),
+    ('💪 Why our app, not the brand apps?', '💪 Dlaczego nasza aplikacja, a nie aplikacje producentów?'),
+    ('<li style="margin:6px 0"><b>Tiny:</b> under 500 KB. The LSC Smart Connect app is 130 MB on Google Play: more than 250 times bigger.</li>', '<li style="margin:6px 0"><b>Malutka:</b> poniżej 500 KB. Aplikacja LSC Smart Connect ma 130 MB w Google Play: ponad 250 razy więcej.</li>'),
+    ('<li style="margin:6px 0"><b>Free:</b> no ads, no account, no cloud, no tracking.</li>', '<li style="margin:6px 0"><b>Darmowa:</b> bez reklam, bez konta, bez chmury, bez śledzenia.</li>'),
+    ('<li style="margin:6px 0"><b>One app for many brands:</b> Tasmota, Shelly, OpenBeken, Philips Hue, IKEA DIRIGERA and WiZ.</li>', '<li style="margin:6px 0"><b>Jedna aplikacja dla wielu marek:</b> Tasmota, Shelly, OpenBeken, Philips Hue, IKEA DIRIGERA i WiZ.</li>'),
+    ('<li style="margin:6px 0"><b>Schedules in the device:</b> they keep running without the app, the PC or the internet.</li>', '<li style="margin:6px 0"><b>Harmonogramy w urządzeniu:</b> działają dalej bez aplikacji, komputera i internetu.</li>'),
+    ('<li style="margin:6px 0"><b>One schedule overview:</b> Today and Coming up today show all your devices at once, with sunrise and sunset.</li>', '<li style="margin:6px 0"><b>Jeden przegląd harmonogramów:</b> Dziś i Wkrótce dziś pokazują wszystkie urządzenia naraz, ze wschodem i zachodem słońca.</li>'),
+    ('<li style="margin:6px 0"><b>Easy to get around:</b> swipe between the list, Tiles, Scenes and Heating.</li>', '<li style="margin:6px 0"><b>Łatwa nawigacja:</b> przesuwaj między listą, Kafelkami, Scenami i Ogrzewaniem.</li>'),
+    ('<li style="margin:6px 0"><b>More than on/off:</b> scenes, linked cards, auto-off with a countdown, a 30 euro thermostat, watts, kWh and cost, House log charts.</li>', '<li style="margin:6px 0"><b>Więcej niż wł./wył.:</b> sceny, połączone karty, auto-wyłączanie z odliczaniem, termostat za 30 euro, waty, kWh i koszt, wykresy dziennika domu.</li>'),
+    ('<li style="margin:6px 0"><b>Old phones welcome:</b> Android 7 and newer, or any phone, tablet or iPad through the house server on a phone, PC or Raspberry Pi.</li>', '<li style="margin:6px 0"><b>Stare telefony mile widziane:</b> Android 7 i nowsze, albo każdy telefon, tablet lub iPad przez serwer domowy na telefonie, komputerze lub Raspberry Pi.</li>'),
+    ('<li style="margin:6px 0"><b>PC version:</b> Windows, Linux and Mac.</li>', '<li style="margin:6px 0"><b>Wersja na PC:</b> Windows, Linux i Mac.</li>'),
+    ('<li style="margin:6px 0"><b>Away from home:</b> with Tailscale, no open ports on your router.</li>', '<li style="margin:6px 0"><b>Poza domem:</b> przez Tailscale, bez otwierania portów w routerze.</li>'),
+    ('<li style="margin:6px 0"><b>Safe:</b> sends no passwords outside your home Wi-Fi, updates only from our own GitHub.</li>', '<li style="margin:6px 0"><b>Bezpieczna:</b> nie wysyła haseł poza Twoje Wi-Fi, aktualizacje tylko z naszego GitHuba.</li>'),
+    ('<li style="margin:6px 0"><b>Open:</b> GPL-3.0 source code, a live demo in your browser, videos and a nerd page.</li>', '<li style="margin:6px 0"><b>Otwarta:</b> kod źródłowy GPL-3.0, demo na żywo w przeglądarce, filmy i strona dla nerdów.</li>'),
+    ('💪 New block <a href="/Tasmota-android-test/#strong">“Why our app, not the brand apps?”</a> under the features: all strong points in one list.', '💪 Nowy blok <a href="/Tasmota-android-test/#strong">„Dlaczego nasza aplikacja, a nie aplikacje producentów?”</a> pod funkcjami: wszystkie mocne strony na jednej liście.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
