@@ -5362,8 +5362,8 @@ async function hlRender(){
     <div class="hl-set"><label class="hl-sw"><input type="checkbox" id="hlOnOff"${i.on !== false ? ' checked' : ''}> Logging on ${s.m === 'remote' ? 'that' : 'this'} house server</label>
       ${Array.isArray(i.ivs) ? `<label class="hl-sw">Read every <select id="hlIv">${i.ivs.map(m => `<option value="${m}"${m * 60 === i.interval ? ' selected' : ''}>${m === 1 ? '1 minute' : m + ' minutes'}</option>`).join('')}</select></label>` : ''}
       <button class="hl-del" id="hlDel">🗑 Delete the house log</button>${s.m === 'remote' ? `<button class="hl-del" id="hlForget">Forget ${esc(s.a)}</button>` : ''}</div>
-    <p class="hint" style="margin-top:10px">The house server reads every device ${!i.interval || i.interval <= 60 ? 'once a minute' : 'every ' + Math.round(i.interval / 60) + ' minutes'} while it runs (fewer readings = less work for your devices and the server): watts, kWh, temperatures, humidity, on/off and the thermostat. Minutes are kept 7 days, after that 10-minute averages. Tap a name to show or hide its line.</p>`;
-  body.querySelectorAll('.hv-rng button').forEach(b => b.onclick = () => { HL.hours = +b.dataset.h; HL.end = null; try { localStorage.setItem('hl_hours', HL.hours); } catch(e){}
+    <p class="hint" style="margin-top:10px">The house server reads every device ${!i.interval || i.interval <= 60 ? 'once a minute' : 'every ' + Math.round(i.interval / 60) + ' minutes'} while it runs (fewer readings = less work for your devices and the server): watts, kWh, temperatures, humidity, on/off and the thermostat. Minutes are kept 7 days, after that 10-minute averages. Tap a name to show or hide its line.${matchMedia('(hover:hover) and (pointer:fine)').matches ? ' 🖱️ Drag with the mouse over a chart to zoom in on that time; double-click to go back.' : ''}</p>`;
+  body.querySelectorAll('.hv-rng button').forEach(b => b.onclick = () => { HL.hours = +b.dataset.h; HL.end = null; HL.zoom = []; try { localStorage.setItem('hl_hours', HL.hours); } catch(e){}
     body.querySelectorAll('.hv-rng button').forEach(x => x.classList.toggle('on', x === b)); hlLoad(); });
   document.getElementById('hlPrev').onclick = () => hlShift(-1); document.getElementById('hlNext').onclick = () => hlShift(1);
   document.getElementById('hlNow').onclick = () => { HL.end = null; hlLoad(); };
@@ -5525,12 +5525,40 @@ function hlTipAt(id, clientX){
   const r = svg.getBoundingClientRect(), px = Math.min(Math.max((clientX - r.left) / r.width * g.W, g.L), g.W - g.R);
   const t = g.t0 + (px - g.L) / (g.W - g.L - g.R) * (g.t1 - g.t0); HL.cur = HL.cur || {}; HL.cur[id] = t; hlCursor(id, t);
 }
-function hlGestures(id){ const svg = document.getElementById('hlSvg' + id); if (!svg) return; let x0 = null, y0 = 0, moved = false;
-  svg.onpointerdown = e => { x0 = e.clientX; y0 = e.clientY; moved = false; hlTipAt(id, e.clientX); };
-  svg.onpointermove = e => { if (x0 == null && e.pointerType !== 'mouse') return; if (x0 != null && Math.abs(e.clientX - x0) > 12) moved = true; hlTipAt(id, e.clientX); };
-  svg.onpointerup = e => { if (x0 != null && moved && Math.abs(e.clientX - x0) > 60 && Math.abs(e.clientX - x0) > Math.abs(e.clientY - y0)) hlShift(e.clientX > x0 ? -1 : 1); x0 = null; };
-  svg.ondblclick = () => { if (HL.cur) delete HL.cur[id]; hlCursor(id, null); };   // 28.73: double tap clears; the cursor stays after letting go (like History)
+function hlGestures(id){ const svg = document.getElementById('hlSvg' + id); if (!svg) return; let x0 = null, y0 = 0, moved = false, sel = null;
+  // 28.90: mouse drag = select a time zone (shaded band), release = zoom to it; double-click = back. Touch keeps swipe = earlier/later.
+  const tAt = cx => { const g = svg._geo, r = svg.getBoundingClientRect(); if (!g) return null;
+    const px = Math.min(Math.max((cx - r.left) / r.width * g.W, g.L), g.W - g.R); return g.t0 + (px - g.L) / (g.W - g.L - g.R) * (g.t1 - g.t0); };
+  const band = (ta, tb) => { const g = svg._geo; let b = svg.querySelector('.hl-sel'); if (!g) return;
+    if (ta == null){ if (b) b.remove(); return; }
+    const X = t => g.L + (t - g.t0) / (g.t1 - g.t0) * (g.W - g.L - g.R), a = Math.min(ta, tb), z = Math.max(ta, tb), m = Math.round((z - a) / 60);
+    if (!b){ b = document.createElementNS('http://www.w3.org/2000/svg', 'g'); b.setAttribute('class', 'hl-sel'); b.style.pointerEvents = 'none';
+      b.innerHTML = '<rect fill="#f0a630" fill-opacity=".22" stroke="#f0a630" stroke-width="1.2"></rect><text fill="#f0a630" font-size="11" font-weight="700" text-anchor="middle"></text>'; svg.appendChild(b); }
+    const r = b.firstChild, tx = b.lastChild, y = g.T, h = (g.PH || (g.H - g.T - 20));
+    r.setAttribute('x', X(a)); r.setAttribute('width', Math.max(1, X(z) - X(a))); r.setAttribute('y', y); r.setAttribute('height', h);
+    tx.setAttribute('x', (X(a) + X(z)) / 2); tx.setAttribute('y', y + 13);
+    tx.textContent = m < 120 ? m + ' min' : m < 2880 ? (m / 60).toFixed(m < 600 ? 1 : 0) + ' h' : (m / 1440).toFixed(1) + ' days'; };
+  svg.onpointerdown = e => { x0 = e.clientX; y0 = e.clientY; moved = false; sel = null;
+    if (e.pointerType === 'mouse' && e.button === 0){ e.preventDefault(); sel = tAt(e.clientX); try { svg.setPointerCapture(e.pointerId); } catch(_){} }
+    hlTipAt(id, e.clientX); };
+  svg.onpointermove = e => { if (x0 == null && e.pointerType !== 'mouse') return; if (x0 != null && Math.abs(e.clientX - x0) > (sel != null ? 6 : 12)) moved = true;
+    if (sel != null && moved) band(sel, tAt(e.clientX)); hlTipAt(id, e.clientX); };
+  svg.onpointerup = e => {
+    if (sel != null){ const tb = tAt(e.clientX), ta = sel; sel = null; x0 = null; band(null);
+      if (moved && tb != null && Math.abs(tb - ta) >= 300) hlZoom(Math.min(ta, tb), Math.max(ta, tb));
+      return; }
+    if (x0 != null && moved && Math.abs(e.clientX - x0) > 60 && Math.abs(e.clientX - x0) > Math.abs(e.clientY - y0)) hlShift(e.clientX > x0 ? -1 : 1); x0 = null; };
+  svg.onpointercancel = () => { sel = null; x0 = null; band(null); };
+  svg.ondblclick = () => { if (HL.cur) delete HL.cur[id]; hlCursor(id, null); if (HL.zoom && HL.zoom.length) hlUnzoom(); };   // 28.73: double tap clears; the cursor stays after letting go (like History)
 }
+// 28.90: zoom to a selected period (mouse drag) and back
+function hlRngMark(){ document.querySelectorAll('#hlBody .hv-rng button').forEach(b => b.classList.toggle('on', +b.dataset.h === HL.hours)); }
+function hlZoom(fr, to){ const now = Math.floor(Date.now() / 1000); to = Math.min(Math.round(to), now); fr = Math.round(fr); if (to - fr < 300) return;
+  (HL.zoom = HL.zoom || []).push({hours: HL.hours, end: HL.end});
+  HL.hours = (to - fr) / 3600; HL.end = to >= now - 30 ? null : to; hlRngMark(); hlLoad();
+  const f = t => new Date(t * 1000).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hour12: false});
+  showToast(`🔍 ${f(fr)} – ${f(to)} · double-click to go back`); }
+function hlUnzoom(){ const z = HL.zoom && HL.zoom.pop(); if (!z) return; HL.hours = z.hours; HL.end = z.end; hlRngMark(); hlLoad(); }
 async function hlKwh(){
   const box = document.getElementById('hlKwh'); if (!box) return;
   let r; try { r = await hlApi('/api/hist/kwh?days=31'); } catch(e){ box.innerHTML = ''; return; }
