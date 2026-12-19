@@ -653,6 +653,7 @@ T = [
     ('28.90: 🖱️ House log: drag with the mouse over a chart to zoom in on that time; double-click to go back.', '28.90: 🖱️ Huslogg: dra med musen över ett diagram för att zooma in på den tiden; dubbelklicka för att gå tillbaka.'),
     ('>🟦 All Shelly devices (gallery)</a>', '>🟦 Alla Shelly-enheter (galleri)</a>'),
     ('28.91: one scroll bar instead of two on a PC or Pi while Tiles, Scenes or Heating is open.', '28.91: en rullningslist i stället för två på PC eller Pi när Rutor, Scener eller Värme är öppet.'),
+    ('>👴 At my work they say: “ouwe mensen met een PC, dat kunnen ouwe mensen niet, hè!” (old people can’t do computers). Well… this old man made an app, a PC version and a Pi house server 😄</a></li>', '>👴 På jobbet säger de: “ouwe mensen met een PC, dat kunnen ouwe mensen niet, hè!” (gamla kan inte datorer). Tja… den här gamle mannen gjorde en app, en PC-version och en husserver på en Pi 😄</a></li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

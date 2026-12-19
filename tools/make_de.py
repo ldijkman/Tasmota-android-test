@@ -711,6 +711,7 @@ T = [
     ('28.90: 🖱️ House log: drag with the mouse over a chart to zoom in on that time; double-click to go back.', '28.90: 🖱️ Hausprotokoll: mit der Maus über ein Diagramm ziehen, um diese Zeit zu vergrößern; Doppelklick geht zurück.'),
     ('>🟦 All Shelly devices (gallery)</a>', '>🟦 Alle Shelly-Geräte (Galerie)</a>'),
     ('28.91: one scroll bar instead of two on a PC or Pi while Tiles, Scenes or Heating is open.', '28.91: eine Bildlaufleiste statt zwei auf PC oder Pi, solange Kacheln, Szenen oder Heizung offen ist.'),
+    ('>👴 At my work they say: “ouwe mensen met een PC, dat kunnen ouwe mensen niet, hè!” (old people can’t do computers). Well… this old man made an app, a PC version and a Pi house server 😄</a></li>', '>👴 Auf meiner Arbeit sagen sie: “ouwe mensen met een PC, dat kunnen ouwe mensen niet, hè!” (alte Leute können keine Computer). Na ja… dieser alte Mann hat eine App, eine PC-Version und einen Pi-Hausserver gebaut 😄</a></li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

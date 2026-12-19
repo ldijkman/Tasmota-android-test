@@ -868,6 +868,7 @@ T = [
     ('28.90: 🖱️ House log: drag with the mouse over a chart to zoom in on that time; double-click to go back.', '28.90: 🖱️ Huislogboek: sleep met de muis over een grafiek om op die tijd in te zoomen; dubbelklik om terug te gaan.'),
     ('>🟦 All Shelly devices (gallery)</a>', '>🟦 Alle Shelly-apparaten (galerij)</a>'),
     ('28.91: one scroll bar instead of two on a PC or Pi while Tiles, Scenes or Heating is open.', '28.91: één schuifbalk in plaats van twee op een pc of Pi zolang Tegels, Scènes of Verwarming open is.'),
+    ('>👴 At my work they say: “ouwe mensen met een PC, dat kunnen ouwe mensen niet, hè!” (old people can’t do computers). Well… this old man made an app, a PC version and a Pi house server 😄</a></li>', '>👴 Op mijn werk zeggen ze: “ouwe mensen met een PC, dat kunnen ouwe mensen niet, hè!” Nou… deze ouwe man maakte een app, een pc-versie en een Pi-huisserver 😄</a></li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

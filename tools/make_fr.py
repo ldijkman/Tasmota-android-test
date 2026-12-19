@@ -706,6 +706,7 @@ T = [
     ('28.90: 🖱️ House log: drag with the mouse over a chart to zoom in on that time; double-click to go back.', '28.90 : 🖱️ Journal de la maison : glissez la souris sur un graphique pour zoomer sur cette période ; double-clic pour revenir.'),
     ('>🟦 All Shelly devices (gallery)</a>', '>🟦 Tous les appareils Shelly (galerie)</a>'),
     ('28.91: one scroll bar instead of two on a PC or Pi while Tiles, Scenes or Heating is open.', '28.91 : une seule barre de défilement au lieu de deux sur PC ou Pi quand Tuiles, Scènes ou Chauffage est ouvert.'),
+    ('>👴 At my work they say: “ouwe mensen met een PC, dat kunnen ouwe mensen niet, hè!” (old people can’t do computers). Well… this old man made an app, a PC version and a Pi house server 😄</a></li>', '>👴 Au travail, on dit : “ouwe mensen met een PC, dat kunnen ouwe mensen niet, hè!” (les vieux ne savent pas utiliser un ordinateur). Eh bien… ce vieux a fait une appli, une version PC et un serveur maison sur Pi 😄</a></li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
