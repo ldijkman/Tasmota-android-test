@@ -1,13 +1,13 @@
 {
  "name": "esp32cam-rtsp camera firmware (esp32cam_espressif_esp32s3_eye)",
- "version": "208e3e6-sc2",
+ "version": "208e3e6-sc3",
  "new_install_prompt_erase": true,
  "builds": [
   {
    "chipFamily": "ESP32-S3",
    "parts": [
     {
-     "path": "esp32cam_espressif_esp32s3_eye.bin?v=3",
+     "path": "esp32cam_espressif_esp32s3_eye.bin?v=4",
      "offset": 0
     }
    ]

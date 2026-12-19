@@ -34,7 +34,7 @@ Linux: “permission denied”? Run <code>sudo usermod -aG dialout $USER</code> 
 No connection? Hold <b>BOOT</b>, tap <b>RST</b>, let go of BOOT, and try again.</p>
 
 <h2>2. Connect it to your Wi-Fi</h2>
-<p>Easiest: right after Install, the installer asks <b>Configure Wi-Fi</b>. Pick your home Wi-Fi (2.4 GHz), type the password, done: it shows the camera's address. Later: <b>⚡ Connect and install</b> › pick the port › <b>Change Wi-Fi</b>.<br>The camera's settings page then asks for user <code>admin</code> + your Wi-Fi password (or the setup password, if you set one before).</p>
+<p>Easiest: right after Install, the installer asks <b>Configure Wi-Fi</b>. Pick your home Wi-Fi (2.4 GHz), type the password, and a <b>camera setup password</b> (at least 8 characters, 👁 shows what you type), done: it shows the camera's address. Later: <b>⚡ Connect and install</b> › pick the port › <b>Change Wi-Fi</b>.<br>The camera's settings page then asks for user <code>admin</code> + that camera setup password (left empty: your Wi-Fi password).</p>
 <p>Or by hand, with a phone:</p>
 <ol>
 <li>After flashing, the board makes its own Wi-Fi network <b><code>ESP32CAM-RTSP-…</code></b> (with its MAC at the end, no password). Connect your phone to it.</li>
@@ -81,9 +81,39 @@ document.querySelectorAll('input[name=bd]').forEach(r => r.onchange = () => docu
     b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') flip(e); });
     f.appendChild(b); f.hasTrailingIcon = true; f.setAttribute('has-trailing-icon', '');
   }
+  /* Camera setup password (the "admin" login of the camera's settings page, min. 8, max. 32).
+     Improv only carries a Wi-Fi name + password, so on Connect it goes along inside the password,
+     after a 0x1F separator; our firmware build splits it again. Empty = the Wi-Fi password. */
+  let setupVal = '';
+  function addSetup(r){
+    const pw = r.querySelector('ew-filled-text-field[name=password]'); if (!pw || r.querySelector('#scSetup')) return;
+    const f = document.createElement('ew-filled-text-field');
+    f.id = 'scSetup'; f.label = 'Camera setup password'; f.type = 'password'; f.maxLength = 32;
+    f.supportingText = 'Min. 8 characters. Login of the camera page: admin + this. Empty = your Wi-Fi password.';
+    f.value = setupVal; f.style.cssText = 'display:block;margin-top:12px';
+    f.addEventListener('input', () => { setupVal = f.value; f.error = false; f.errorText = ''; });
+    pw.parentElement.insertBefore(f, pw.nextSibling); add(f);
+  }
+  function hook(r){
+    if (r.__scHook) return; r.__scHook = 1;
+    const go = e => {
+      const path = e.composedPath(), btn = path.find(x => x.tagName === 'EW-TEXT-BUTTON');
+      const enter = e.type === 'keydown' && e.key === 'Enter' && path.some(x => x.tagName === 'EW-FILLED-TEXT-FIELD');
+      if (!(enter || (e.type === 'click' && btn && /^\s*Connect\s*$/.test(btn.textContent)))) return;
+      const pw = r.querySelector('ew-filled-text-field[name=password]'), sf = r.querySelector('#scSetup');
+      if (!pw || !sf) return;
+      const v = sf.value || '';
+      if (v && v.length < 8){ e.stopImmediatePropagation(); e.preventDefault(); sf.error = true; sf.errorText = 'At least 8 characters (or leave it empty)'; try { sf.focus(); } catch(_){} return; }
+      if (!v) return;
+      const keep = pw.value; pw.value = keep + '\x1f' + v;   // read at once by the installer, then put back
+      setTimeout(() => { try { if (pw.isConnected) pw.value = keep; } catch(_){} }, 0);
+    };
+    r.addEventListener('click', go, true); r.addEventListener('keydown', go, true);
+  }
   setInterval(() => {
     document.querySelectorAll('ewt-install-dialog').forEach(d => {
       const r = d.shadowRoot; if (!r) return;
+      hook(r); addSetup(r);
       r.querySelectorAll('ew-filled-text-field[name=password]').forEach(add);
     });
   }, 400);
