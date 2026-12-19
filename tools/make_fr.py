@@ -714,6 +714,8 @@ T = [
     ('Cameras screen: 🔎 Find cameras on the network, then tap 📷 Add. Starts by itself when you have no camera yet.</li>', 'Écran Caméras : 🔎 Chercher les caméras sur le réseau, puis touchez 📷 Ajouter. Démarre tout seul s’il n’y a encore aucune caméra.</li>'),
     ('Camera cards: 📸 Snapshot and ⚙️ Setup buttons (the camera’s own settings page).</li>', 'Cartes caméra : boutons 📸 Instantané et ⚙️ Réglages (la page de réglages de la caméra).</li>'),
     ('>⏳ Anthropic says: “Heads up. At this pace you’ll run out Monday evening, before Friday’s reset.” Building with Claude goes fast 😅</a></li>', '>⏳ Anthropic dit : « Attention : à ce rythme, vous serez à court lundi soir, avant la remise à zéro de vendredi. » Construire avec Claude va vite 😅</a></li>'),
+    ('New: ESP32-S3 camera, live in the app, no cloud', 'Nouveau : caméra ESP32-S3, en direct dans l’app, sans cloud'),
+    ('📷 Camera flash page: all steps with pictures', '📷 Page de flash caméra : toutes les étapes en images'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

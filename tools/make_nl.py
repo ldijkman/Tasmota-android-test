@@ -876,6 +876,8 @@ T = [
     ('Cameras screen: 🔎 Find cameras on the network, then tap 📷 Add. Starts by itself when you have no camera yet.</li>', "Camera's-scherm: 🔎 Camera's zoeken op het netwerk, dan 📷 Toevoegen. Start vanzelf als je nog geen camera hebt.</li>"),
     ('Camera cards: 📸 Snapshot and ⚙️ Setup buttons (the camera’s own settings page).</li>', 'Camerakaarten: knoppen 📸 Momentopname en ⚙️ Instellen (de eigen instellingenpagina van de camera).</li>'),
     ('>⏳ Anthropic says: “Heads up. At this pace you’ll run out Monday evening, before Friday’s reset.” Building with Claude goes fast 😅</a></li>', '>⏳ Anthropic zegt: “Heads up. In dit tempo ben je maandagavond door je tegoed heen, vóór de reset van vrijdag.” Bouwen met Claude gaat snel 😅</a></li>'),
+    ('New: ESP32-S3 camera, live in the app, no cloud', 'Nieuw: ESP32-S3-camera, live in de app, zonder cloud'),
+    ('📷 Camera flash page: all steps with pictures', '📷 Camera-flashpagina: alle stappen met plaatjes'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

@@ -854,6 +854,8 @@ T = [
     ('Cameras screen: 🔎 Find cameras on the network, then tap 📷 Add. Starts by itself when you have no camera yet.</li>', 'Pantalla Cámaras: 🔎 Buscar cámaras en la red y luego toca 📷 Añadir. Empieza sola si aún no tienes cámara.</li>'),
     ('Camera cards: 📸 Snapshot and ⚙️ Setup buttons (the camera’s own settings page).</li>', 'Tarjetas de cámara: botones 📸 Captura y ⚙️ Ajustes (la página de ajustes de la propia cámara).</li>'),
     ('>⏳ Anthropic says: “Heads up. At this pace you’ll run out Monday evening, before Friday’s reset.” Building with Claude goes fast 😅</a></li>', '>⏳ Anthropic dice: “Aviso: a este ritmo te quedarás sin uso el lunes por la noche, antes del reinicio del viernes.” Construir con Claude va rápido 😅</a></li>'),
+    ('New: ESP32-S3 camera, live in the app, no cloud', 'Nuevo: cámara ESP32-S3, en directo en la app, sin nube'),
+    ('📷 Camera flash page: all steps with pictures', '📷 Página de flasheo de la cámara: todos los pasos con imágenes'),
 ]
 
 

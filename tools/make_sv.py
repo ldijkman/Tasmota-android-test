@@ -661,6 +661,8 @@ T = [
     ('Cameras screen: 🔎 Find cameras on the network, then tap 📷 Add. Starts by itself when you have no camera yet.</li>', 'Kameraskärmen: 🔎 Hitta kameror i nätverket, tryck sedan 📷 Lägg till. Startar av sig själv när du inte har någon kamera än.</li>'),
     ('Camera cards: 📸 Snapshot and ⚙️ Setup buttons (the camera’s own settings page).</li>', 'Kamerakort: knappar 📸 Ögonblicksbild och ⚙️ Inställningar (kamerans egen inställningssida).</li>'),
     ('>⏳ Anthropic says: “Heads up. At this pace you’ll run out Monday evening, before Friday’s reset.” Building with Claude goes fast 😅</a></li>', '>⏳ Anthropic säger: ”Obs: i den här takten tar det slut måndag kväll, före fredagens återställning.” Att bygga med Claude går fort 😅</a></li>'),
+    ('New: ESP32-S3 camera, live in the app, no cloud', 'Nytt: ESP32-S3-kamera, live i appen, utan moln'),
+    ('📷 Camera flash page: all steps with pictures', '📷 Kamerans flashsida: alla steg med bilder'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
