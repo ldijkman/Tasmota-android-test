@@ -618,9 +618,9 @@
   const hlR = v => Math.round(v * 1000) / 1000;
   function demoHist(path) {
     const u = new URL(path, 'http://x'), q = k => u.searchParams.get(k) || '', now = Math.floor(Date.now() / 1000), since = now - 60 * 86400;
-    if (u.pathname === '/api/hist/set') { if (q('on')) HLD.on = q('on') === '1'; return demoHist('/api/hist/info'); }
+    if (u.pathname === '/api/hist/set') { if (q('on')) HLD.on = q('on') === '1'; if (q('iv')) HLD.iv = +q('iv'); return demoHist('/api/hist/info'); }
     if (u.pathname === '/api/hist/info') return JSON.stringify({on: HLD.on, running: true, server: 'Demo house server', since, last: now - now % 60, took: .4,
-      rows: 1234567, bytes: 19.4 * 1048576, series: HL_SER.length, interval: 60, devs: 5, ikea: true, err: {}});
+      rows: 1234567, bytes: 19.4 * 1048576, series: HL_SER.length, interval: 60 * (HLD.iv || 1), ivs: [1, 2, 5, 10, 15, 30], devs: 5, ikea: true, err: {}});
     if (u.pathname === '/api/hist/series') return JSON.stringify(HL_SER.map(x => ({k: hlKey(x), d: x[0], n: x[1], m: x[2], u: x[3], l: x[4], v: hlR(x[5](now)), t: now - now % 60})));
     if (u.pathname === '/api/hist/kwh') {
       const n = Math.min(400, +q('days') || 30), d0 = new Date(); d0.setHours(0, 0, 0, 0); const out = {};
