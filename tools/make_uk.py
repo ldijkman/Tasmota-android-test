@@ -971,6 +971,7 @@ T = [
     ('<b>OverKill 😄:</b> an app, a PC version, a house server, a live demo, 20+ videos, 10 languages, snow and Santa on the website. All free.', '<b>OverKill 😄:</b> застосунок, версія для ПК, домашній сервер, живе демо, 20+ відео, 10 мов, сніг і Санта на сайті. Усе безкоштовно.'),
     ('28.90: 🖱️ House log: drag with the mouse over a chart to zoom in on that time; double-click to go back.', '28.90: 🖱️ Журнал дому: проведіть мишею по графіку, щоб збільшити цей час; подвійний клік повертає назад.'),
     ('>🟦 All Shelly devices (gallery)</a>', '>🟦 Усі пристрої Shelly (галерея)</a>'),
+    ('28.91: one scroll bar instead of two on a PC or Pi while Tiles, Scenes or Heating is open.', '28.91: одна смуга прокрутки замість двох на ПК або Pi, коли відкриті Плитки, Сцени чи Опалення.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

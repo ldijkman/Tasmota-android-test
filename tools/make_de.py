@@ -710,6 +710,7 @@ T = [
     ('<b>OverKill 😄:</b> an app, a PC version, a house server, a live demo, 20+ videos, 10 languages, snow and Santa on the website. All free.', '<b>OverKill 😄:</b> eine App, eine PC-Version, ein Hausserver, eine Live-Demo, 20+ Videos, 10 Sprachen, Schnee und der Weihnachtsmann auf der Website. Alles kostenlos.'),
     ('28.90: 🖱️ House log: drag with the mouse over a chart to zoom in on that time; double-click to go back.', '28.90: 🖱️ Hausprotokoll: mit der Maus über ein Diagramm ziehen, um diese Zeit zu vergrößern; Doppelklick geht zurück.'),
     ('>🟦 All Shelly devices (gallery)</a>', '>🟦 Alle Shelly-Geräte (Galerie)</a>'),
+    ('28.91: one scroll bar instead of two on a PC or Pi while Tiles, Scenes or Heating is open.', '28.91: eine Bildlaufleiste statt zwei auf PC oder Pi, solange Kacheln, Szenen oder Heizung offen ist.'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

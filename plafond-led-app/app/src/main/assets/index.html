@@ -779,6 +779,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   .sv-foot button{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px}
   .sv-foot .b-save{margin-top:0}
   body.noscroll{overflow:hidden}
+  html:has(body.noscroll){overflow:hidden}   /* 28.91: html has overflow-x since 28.58, so body overflow no longer reaches the viewport: one scroll bar, not two */
   body.noscroll .burger{display:none}
   .dev .meta{font-size:.72rem;color:var(--muted);margin-top:2px;display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
   .dev .rst, .dev .fw{gap:4px}
@@ -10550,7 +10551,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '28.90';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '28.91';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();
