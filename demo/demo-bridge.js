@@ -719,7 +719,8 @@
         {ip: HUEIP, web: true, kind: 'hue', name: 'Hue Bridge (demo)', model: 'BSB002', mac: 'EC:B5:FA:00:0D:E0', upnp: 'Philips hue (' + HUEIP + ')', umodel: 'Philips hue bridge 2015'},
         {ip: SUBNET + '60', web: true, kind: 'web', title: 'Scan & Control', mdns: 'raspberrypi.local', dns: 'raspberrypi.lan'},
         {ip: SUBNET + '70', web: true, kind: 'web', title: 'Printer status', upnp: 'Office printer'},
-        {ip: SUBNET + '80', web: false, kind: 'other', upnp: 'Living room TV', umodel: 'Smart TV'}];
+        {ip: SUBNET + '80', web: false, kind: 'other', upnp: 'Living room TV', umodel: 'Smart TV'},
+        {ip: SUBNET + '141', web: true, kind: 'web', title: 'ESP32CAM-RTSP v1.0', mac: 'DC:DA:0C:18:E3:98'}];   // 28.93: 📷 Add as camera
       const list = extra.concat(
         Object.keys(devices).map(ip => { const d = devices[ip]; return d.protected ? {ip, web: true, kind: 'tasmota', protected: true} : {ip, web: true, kind: 'tasmota', name: d.friendly || d.name, model: d.name}; }),
         Object.keys(shellies).map(ip => { const sh = shellies[ip]; return {ip, web: true, kind: 'shelly', name: sh.name || sh.app, model: sh.app + ' · Gen' + sh.gen, mac: sh.mac.replace(/(..)(?!$)/g, '$1:')}; }))
