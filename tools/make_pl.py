@@ -819,6 +819,7 @@ T = [
     ('28.88 · PC 1.30: ⏰ WiZ schedules (also sunrise and sunset) and ⏳ auto-off. Your house server switches the lamps: the PC version, or a phone with House server on.', '28.88 · PC 1.30: ⏰ harmonogramy WiZ (także wschód i zachód słońca) i ⏳ auto-wyłączanie. Lampy przełącza twój serwer domowy: wersja na PC albo telefon z włączonym serwerem domowym.'),
     ('>💡 WiZ lamps (Philips Smart LED)</a></li>', '>💡 Lampy WiZ (Philips Smart LED)</a></li>'),
     ('PC 1.31: starts in a few seconds again, also when GitHub is slow (it uses the saved app screens and fetches the new ones in the background).', 'PC 1.31: znów startuje w kilka sekund, także gdy GitHub jest wolny (używa zapisanych ekranów aplikacji, a nowe pobiera w tle).'),
+    ('PC 1.32: the terminal text starts a bit in from the left edge, easier to read.', 'PC 1.32: tekst w terminalu zaczyna się trochę dalej od lewej krawędzi, łatwiej czytać.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
