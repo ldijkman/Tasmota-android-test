@@ -1,0 +1,31 @@
+# Builds the open-source esp32cam-rtsp firmware (GPL-3.0, github.com/rzeldent/esp32cam-rtsp)
+# for ESP32-S3 camera boards, merged into one image for the ESP Web Tools installer on the website.
+name: Camera firmware
+on:
+  push:
+    branches: [cam-fw-build]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        env: [esp32cam_s3_wroom_n16r8, esp32cam_freenove_s3_wroom_n8r8, esp32cam_espressif_esp32s3_eye]
+    steps:
+      - uses: actions/checkout@v4
+        with: {repository: rzeldent/esp32cam-rtsp, ref: 208e3e6, submodules: 'true'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -U platformio esptool
+      - run: chmod +x ./generate_html.sh && ./generate_html.sh
+      - run: pio run -e ${{ matrix.env }}
+      - name: Merge into one image
+        run: |
+          B=.pio/build/${{ matrix.env }}
+          A0=$(find ~/.platformio/packages -name boot_app0.bin | head -1)
+          ls -la $B
+          python -m esptool --chip esp32s3 merge_bin -o ${{ matrix.env }}.bin \
+            0x0 $B/bootloader.bin 0x8000 $B/partitions.bin 0xe000 "$A0" 0x10000 $B/firmware.bin
+          ls -la ${{ matrix.env }}.bin
+      - uses: actions/upload-artifact@v4
+        with: {name: '${{ matrix.env }}', path: '${{ matrix.env }}.bin'}
