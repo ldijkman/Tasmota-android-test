@@ -140,3 +140,5 @@ DONE (app, not yet released): no fallback to all rows; chips "Rows in the Sheet 
 - Actions: arrive after sunset → porch light (+ auto-off), arrive → scene, everyone gone → all off / heating eco, 2 days gone → holiday mode.
 - Alternative: the Android app tells the house server when it joins a home Wi-Fi (less reliable: background limits).
 - Other brainstorm ideas from that day: washing machine done (watts drop), House log alarms (freezer, frost, Flood), holiday mode, TV/wall dashboard for the Pi, scenes on a schedule, Shelly BLU sensors via a Gen3 Shelly, energy cost per day/month, backup in one file. ESPHome dropped (schedules need reflashing).
+
+- **Camera flash page: Improv Wi-Fi** (19 Dec 2026, Lubèrth: "add it later"): add an Improv serial listener to our esp32cam-rtsp build (cam-fw.yml patch step) that writes SSID/password into the IotWebConf wifi parameters, `saveConfig()`, restart; then ESP Web Tools shows "Configure Wi-Fi" after Install. Now: phone → open AP `ESP32CAM-RTSP-<mac>` → http://192.168.4.1. Also fix the AP name on cam-flash.html (it has the MAC at the end).
