@@ -842,6 +842,7 @@ T = [
     ('💪 New block <a href="/Tasmota-android-test/#strong">“Why our app, not the brand apps?”</a> under the features: all strong points in one list.', '💪 Nuevo bloque <a href="/Tasmota-android-test/#strong">«¿Por qué nuestra app y no las de las marcas?»</a> bajo las funciones: todos los puntos fuertes en una lista.'),
     ('<b>🤯 Mind-blowing charts on the house server:</b> the house server reads every device once a minute and draws temperature, watts, kWh and on/off for days, weeks and months. No Google, no cloud: it stays in your home.', '<b>🤯 Gráficos alucinantes en el servidor de casa:</b> el servidor de casa lee cada dispositivo una vez por minuto y dibuja temperatura, vatios, kWh y encendido/apagado durante días, semanas y meses. Sin Google, sin nube: todo se queda en tu casa.'),
     ('28.89 + PC 1.33: 📈 House log: choose how often the house server reads your devices (every 1, 2, 5, 10, 15 or 30 minutes).', '28.89 + PC 1.33: 📈 Registro de la casa: elige cada cuánto el servidor de casa lee tus dispositivos (cada 1, 2, 5, 10, 15 o 30 minutos).'),
+    ('<b>OverKill 😄:</b> an app, a PC version, a house server, a live demo, 20+ videos, 10 languages, snow and Santa on the website. All free.', '<b>OverKill 😄:</b> una app, una versión para PC, un servidor de casa, una demo en vivo, más de 20 vídeos, 10 idiomas, nieve y Papá Noel en la web. Todo gratis.'),
 ]
 
 

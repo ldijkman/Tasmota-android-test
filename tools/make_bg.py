@@ -1028,6 +1028,7 @@ T = [
     ('💪 New block <a href="/Tasmota-android-test/#strong">“Why our app, not the brand apps?”</a> under the features: all strong points in one list.', '💪 Нов блок <a href="/Tasmota-android-test/#strong">„Защо нашето приложение, а не тези на марките?“</a> под функциите: всички силни страни в един списък.'),
     ('<b>🤯 Mind-blowing charts on the house server:</b> the house server reads every device once a minute and draws temperature, watts, kWh and on/off for days, weeks and months. No Google, no cloud: it stays in your home.', '<b>🤯 Невероятни графики на домашния сървър:</b> домашният сървър чете всяко устройство веднъж в минута и рисува температура, ватове, kWh и вкл./изкл. за дни, седмици и месеци. Без Google, без облак: всичко остава у дома.'),
     ('28.89 + PC 1.33: 📈 House log: choose how often the house server reads your devices (every 1, 2, 5, 10, 15 or 30 minutes).', '28.89 + PC 1.33: 📈 Дневник на дома: изберете колко често домашният сървър чете устройствата (на всеки 1, 2, 5, 10, 15 или 30 минути).'),
+    ('<b>OverKill 😄:</b> an app, a PC version, a house server, a live demo, 20+ videos, 10 languages, snow and Santa on the website. All free.', '<b>OverKill 😄:</b> приложение, версия за компютър, домашен сървър, демо на живо, 20+ видеа, 10 езика, сняг и Дядо Коледа на сайта. Всичко безплатно.'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
