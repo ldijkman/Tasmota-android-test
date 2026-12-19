@@ -4,12 +4,14 @@
 // Scan & Control build (github.com/ldijkman/Tasmota-android-test, GPL-3.0).
 // ESP Web Tools sends the Wi-Fi name + password over USB right after flashing;
 // we test them, store them in the IotWebConf settings and restart.
-// The AP password (needed by IotWebConf, min. 8 chars) is set to the Wi-Fi
-// password when it was empty (or to the thing name when the Wi-Fi password is
-// shorter than 8 characters).
+// The AP password (needed by IotWebConf, min. 8 chars; also the "admin" login of
+// the settings page): our flash page can send it inside the password field,
+// after a 0x1F separator ("wifi-password\x1Fsetup-password"). Without it, an
+// empty AP password becomes the Wi-Fi password (or the thing name when the
+// Wi-Fi password is shorter than 8 characters).
 // ---------------------------------------------------------------------------
 #ifndef IMPROV_FW_VERSION
-#define IMPROV_FW_VERSION "208e3e6-sc2"
+#define IMPROV_FW_VERSION "208e3e6-sc3"
 #endif
 
 #include <vector>
@@ -65,7 +67,7 @@ static String improv_url()
   return "http://" + WiFi.localIP().toString() + "/";
 }
 
-static void improv_wifi(const char *ssid, const char *pass)
+static void improv_wifi(const char *ssid, const char *pass, const char *setup)
 {
   improv_state(0x03); // provisioning
   improv_error(0x00);
@@ -86,7 +88,9 @@ static void improv_wifi(const char *ssid, const char *pass)
   auto ap = (iotwebconf::Parameter *)iotWebConf.getApPasswordParameter();
   strlcpy(ss->valueBuffer, ssid, ss->getLength());
   strlcpy(sp->valueBuffer, pass, sp->getLength());
-  if (ap->valueBuffer[0] == '\0')
+  if (strlen(setup) >= 8)
+    strlcpy(ap->valueBuffer, setup, ap->getLength());
+  else if (ap->valueBuffer[0] == '\0')
     strlcpy(ap->valueBuffer, strlen(pass) >= 8 ? pass : thingName.c_str(), ap->getLength());
   iotWebConf.saveConfig();
   improv_state(0x04); // provisioned
@@ -108,10 +112,16 @@ static void improv_packet(uint8_t type, const uint8_t *d, uint8_t len)
     uint8_t pl = d[3 + sl];
     if (4 + sl + pl > len)
       return improv_error(0x01);
-    char ssid[65] = {0}, pass[65] = {0};
+    char ssid[65] = {0}, pass[200] = {0};
     memcpy(ssid, d + 3, std::min<int>(sl, 64));
-    memcpy(pass, d + 4 + sl, std::min<int>(pl, 64));
-    improv_wifi(ssid, pass);
+    memcpy(pass, d + 4 + sl, std::min<int>(pl, 199));
+    char *sep = strchr(pass, 0x1F), *setup = (char *)"";
+    if (sep)
+    {
+      *sep = 0;
+      setup = sep + 1;
+    }
+    improv_wifi(ssid, pass, setup);
   }
   else if (cmd == 0x02) // current state
   {
