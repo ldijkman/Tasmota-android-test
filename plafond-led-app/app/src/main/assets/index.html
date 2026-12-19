@@ -77,6 +77,15 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   #camView .cam-add input{width:100%;box-sizing:border-box;margin:5px 0;padding:8px 10px;border-radius:9px;border:1px solid #555;background:#111;color:#eee;font:inherit}
   #camView .cam-add button{padding:8px 16px;border-radius:9px;border:0;background:#f0a630;color:#111;font-weight:700;cursor:pointer}
   #camView .hint{margin:6px 12px 14px;opacity:.75;font-size:.8rem;line-height:1.4}
+  /* 28.94: find cameras on the network from the Cameras screen */
+  #camView .cam-find{margin:6px 12px 4px}
+  #camView .cam-find > button{padding:9px 16px;border-radius:10px;border:1.5px solid #f0a630;background:transparent;color:#f0a630;font:inherit;font-weight:700;cursor:pointer}
+  #camView .cam-find > button:disabled{opacity:.6;cursor:default}
+  #camView .cam-fr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #333}
+  #camView .cam-fr b{display:block} #camView .cam-fr span{font-size:.8rem;opacity:.7}
+  #camView .cam-fr > div{flex:1;min-width:0}
+  #camView .cam-fr button{padding:7px 14px;border-radius:9px;border:0;background:#f0a630;color:#111;font-weight:700;cursor:pointer}
+  #camView .cam-fr .ok{color:#4ade80;font-size:.85rem}
   /* 28.93: camera cards on the main list and camera tiles (snapshot every 15 s, tap = live) */
   #scanList .dev.cam-dev{display:flex;align-items:center;gap:12px;padding:8px 12px;cursor:pointer}
   .cam-th{width:112px;height:84px;object-fit:cover;border-radius:8px;background:#111 center/34px no-repeat;flex:none;display:block}
@@ -9751,6 +9760,29 @@ function camAddUrl(n, u){ const a = camCustom(); if (a.some(c => c.u === u)) ret
 function camRen(i){ const a = camCustom(); if (!a[i]) return; askName('Camera name', a[i].n, v => { a[i].n = safeTxt(v).slice(0, 40); try { localStorage.setItem('tas_cams', JSON.stringify(a)); } catch(e){} camOpen('cam:' + i); renderDevs(); }); }
 function netIsCam(d){ return /esp32-?cam|camera|webcam/i.test([d.title, d.model, d.upnp, d.server].filter(Boolean).join(' ')) && d.kind !== 'tasmota'; }
 function netAddCam(ip, nm){ askName('Name for this camera', nm || 'Camera', v => { const ok = camAddUrl(v, `http://${ip}/stream`); showToast(ok ? '📷 Camera added: on your list, in Tiles and ☰ › Cameras' : 'Already in your cameras'); renderDevs(); netRender(); }); }
+let camFindBusy = 0, camFindRes = null, camFindErr = '', camFindT = null;
+function camFoundHtml(){
+  if (camFindBusy) return `<p class="hint" style="margin:8px 0">🔎 Looking for cameras on your network… ${Math.round((Date.now() - camFindBusy) / 1000)} s (takes about a minute)</p>`;
+  if (camFindErr) return `<p class="hint" style="margin:8px 0;color:#f99;opacity:1">${esc(camFindErr)}</p>`;
+  if (!camFindRes) return '';
+  if (!camFindRes.length) return '<p class="hint" style="margin:8px 0">No cameras found on this network. Is the camera on and on the same Wi-Fi? You can also add it by its address below.</p>';
+  const have = new Set(camCustom().map(c => c.u.replace(/^https?:\/\//i, '').split(/[\/:]/)[0]));
+  return camFindRes.map(d => { const ip = String(d.ip || ''), n = netName(d) || 'Camera', sid = esc(ip);
+    return `<div class="cam-fr"><div><b>${esc(n)}</b><span>${sid}${d.mac ? ' · ' + esc(d.mac) : ''}</span></div>${have.has(ip) ? '<span class="ok">✓ added</span>' : `<button type="button" onclick="camFoundAdd('${sid}')">📷 Add</button>`}</div>`; }).join('');
+}
+function camFoundDraw(){ const el = document.getElementById('camFound'), b = document.getElementById('camFindB'); if (el) el.innerHTML = camFoundHtml(); if (b){ b.disabled = !!camFindBusy; b.textContent = camFindBusy ? '🔎 Searching…' : '🔎 Find cameras on the network'; } }
+async function camFind(){   // the same scan as ☰ › Network scan, then only the cameras
+  if (camFindBusy) return;
+  if (!(window.Tasmota && window.Tasmota.netScan)){ camFindErr = 'Finding cameras needs the Android app or the PC version 1.12 or newer. Add the camera by its address below.'; camFindRes = null; return camFoundDraw(); }
+  const r = (netRanges().find(x => / of your switches$/.test(x[1])) || [''])[0];   // where your switches are, else this phone's network
+  camFindBusy = Date.now(); camFindErr = ''; camFindRes = null; camFoundDraw();
+  clearInterval(camFindT); camFindT = setInterval(camFoundDraw, 1000);
+  try { netLast = await appCall('netScan', [r], 120000); camFindRes = ((netLast && netLast.devices) || []).filter(netIsCam); }
+  catch(e){ camFindErr = 'Search failed: ' + String(e && e.message || e); }
+  clearInterval(camFindT); camFindBusy = 0; camFoundDraw();
+}
+function camFoundAdd(ip){ const d = (camFindRes || []).find(x => x.ip === ip);
+  askName('Name for this camera', 'Camera', v => { camAddUrl(v, `http://${ip}/stream`); renderDevs(); camOpen(); }); }
 function camLine(ip){ return camIsTas(ip) ? `<button class="sch cam-b" onclick="event.stopPropagation();camOpen('${esc(ip)}')" aria-label="Live camera"><span>📷 Live camera</span></button>` : ''; }
 function camClose(){ const o = document.getElementById('camView'); if (!o) return;
   o.querySelectorAll('img').forEach(i => i.removeAttribute('src'));   // stop the stream: an ESP32-CAM serves only a few viewers
@@ -9766,12 +9798,15 @@ function camOpen(k){
     <div class="cam-g">${show.map(c => `<figure class="cam-f"><div class="cam-p" onclick="${one ? 'camFull(this)' : `camOpen('${esc(c.k)}')`}"><img class="cam-img" alt="${esc(c.n)}, live" src="${esc(c.u)}" onerror="this.closest('.cam-f').classList.add('err')"><span class="cam-err">No picture. Is the camera on, and can this device reach ${esc(c.u.replace(/^https?:\/\//i, '').split('/')[0])}?</span></div>
       <figcaption>${esc(c.n)}${c.s ? ` · <a href="#" onclick="event.preventDefault();camSnap('${esc(c.k)}')">📸 Snapshot</a>` : ''}${one ? ' · <a href="#" onclick="event.preventDefault();camFull(this.closest(\'.cam-f\').firstElementChild)">⛶ Full screen</a>' : ''}${c.i != null ? ` · <a href="#" onclick="event.preventDefault();camRen(${c.i})">✏️ Rename</a> · <a href="#" onclick="event.preventDefault();camDel(${c.i})">🗑 Remove</a>` : ''}</figcaption></figure>`).join('')}</div>
     ${show.length ? '' : '<p class="hint" style="font-size:.9rem;opacity:.9">No cameras yet. An ESP32-CAM with Tasmota\'s <b>webcam</b> firmware shows up here by itself after a scan, with a 📷 line on its card.</p>'}
-    ${one ? '' : `<details class="cam-add"${show.length ? '' : ' open'}><summary>➕ Add a camera by its address</summary>
+    ${one ? '' : `<div class="cam-find"><button type="button" id="camFindB" onclick="camFind()">🔎 Find cameras on the network</button><div id="camFound">${camFoundHtml()}</div></div>`}
+    ${one ? '' : `<details class="cam-add"><summary>➕ Add a camera by its address</summary>
       <p class="hint" style="margin:6px 0">Easier: ☰ › 🔎 Network scan › 📷 Add as camera. Or any camera with an MJPEG stream, for example <code>http://10.10.100.x/stream</code></p>
       <input id="camN" placeholder="Name, e.g. Front door" autocomplete="off"><input id="camU" placeholder="http://…/stream" inputmode="url" autocomplete="off">
       <button type="button" onclick="camAdd()">Add</button></details>`}
     <p class="hint">The picture comes straight from the camera to this screen: no cloud. At home it works on the Wi-Fi; away from home with Tailscale. Tap a picture to make it big${one ? ', tap again for full screen' : ''}.</p>`;
   document.body.appendChild(o);
+  camFoundDraw();
+  if (!one && !show.length && !camFindRes && !camFindBusy && window.Tasmota && window.Tasmota.netScan) camFind();   // no cameras yet: look for them at once
 }
 function camFull(el){ try { if (document.fullscreenElement) document.exitFullscreen(); else (el.requestFullscreen || el.webkitRequestFullscreen).call(el); } catch(e){} }
 function camSnap(k){ const c = camList().find(x => x.k === k); if (!c || !c.s) return; const u = c.s + '?t=' + Date.now();
