@@ -134,3 +134,9 @@ DONE (app, not yet released): no fallback to all rows; chips "Rows in the Sheet 
 - 28.69 done: IKEA bulbs, brightness per On time (hub scene `lightLevel`), tested OK by Lubèrth.
 - **White or colour per On time (IKEA):** pick the same 3 whites + 8 colours as the button actions (`IKEA_BCH`, `ikeaBtnAttrs`), e.g. a warm 20 % at sunset. Store in the scene action (`colorTemperature` or `colorHue`/`colorSaturation`), read back in `ikeaMine`, extra field in the Timer JSON (like `Bri`).
 - **Philips Hue lamps:** brightness (and later white/colour) per On time. The Bridge schedule/rule body can carry `bri` (1–254), `ct`, `hue`/`sat` next to `on:true` (`hueBody`, `hueSched`).
+
+## Coming home / leaving (idea, 19 Dec 2026, "maybe later")
+- House server checks every 30 s if Lubèrth's phone is home: MAC in `ip neigh` (same network) or ping of a fixed IP (DHCP reservation) on each home network: his phone can be on Ziggo (192.168.178.x, where the Pi is) or bangert (10.10.100.x). Arrive = seen again; gone = 10 min not seen (phones sleep).
+- Actions: arrive after sunset → porch light (+ auto-off), arrive → scene, everyone gone → all off / heating eco, 2 days gone → holiday mode.
+- Alternative: the Android app tells the house server when it joins a home Wi-Fi (less reliable: background limits).
+- Other brainstorm ideas from that day: washing machine done (watts drop), House log alarms (freezer, frost, Flood), holiday mode, TV/wall dashboard for the Pi, scenes on a schedule, Shelly BLU sensors via a Gen3 Shelly, energy cost per day/month, backup in one file. ESPHome dropped (schedules need reflashing).
