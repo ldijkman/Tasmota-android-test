@@ -1005,6 +1005,7 @@ T = [
     ('flash from your browser</a>. Tap for full screen, 📸 snapshot.</li>', 'прошиваете из браузера</a>. Нажмите для полного экрана, 📸 снимок.</li>'),
     ('Cameras on the main list and in Tiles, with a still picture that refreshes every 15 s (tap = live). ☰ › Network scan › 📷 Add as camera: no typing of addresses.</li>', 'Камеры в главном списке и в Плитках, со снимком, который обновляется каждые 15 с (нажмите = вживую). ☰ › Сканирование сети › 📷 Добавить как камеру: без ввода адресов.</li>'),
     ('📷 ESP32-S3 camera, no cloud (how to)</a></li>', '📷 Камера ESP32-S3 без облака (как сделать)</a></li>'),
+    ('Cameras screen: 🔎 Find cameras on the network, then tap 📷 Add. Starts by itself when you have no camera yet.</li>', 'Экран Камеры: 🔎 Найти камеры в сети, затем нажмите 📷 Добавить. Запускается сам, если камер ещё нет.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

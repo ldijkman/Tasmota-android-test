@@ -851,6 +851,7 @@ T = [
     ('flash from your browser</a>. Tap for full screen, 📸 snapshot.</li>', 'flasheas desde tu navegador</a>. Toca para pantalla completa, 📸 captura.</li>'),
     ('Cameras on the main list and in Tiles, with a still picture that refreshes every 15 s (tap = live). ☰ › Network scan › 📷 Add as camera: no typing of addresses.</li>', 'Cámaras en la lista principal y en Mosaicos, con una imagen fija que se actualiza cada 15 s (toca = en directo). ☰ › Escaneo de red › 📷 Añadir como cámara: sin teclear direcciones.</li>'),
     ('📷 ESP32-S3 camera, no cloud (how to)</a></li>', '📷 Cámara ESP32-S3, sin nube (cómo hacerlo)</a></li>'),
+    ('Cameras screen: 🔎 Find cameras on the network, then tap 📷 Add. Starts by itself when you have no camera yet.</li>', 'Pantalla Cámaras: 🔎 Buscar cámaras en la red y luego toca 📷 Añadir. Empieza sola si aún no tienes cámara.</li>'),
 ]
 
 

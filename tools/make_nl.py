@@ -873,6 +873,7 @@ T = [
     ('flash from your browser</a>. Tap for full screen, 📸 snapshot.</li>', 'vanuit je browser flasht</a>. Tik voor volledig scherm, 📸 momentopname.</li>'),
     ('Cameras on the main list and in Tiles, with a still picture that refreshes every 15 s (tap = live). ☰ › Network scan › 📷 Add as camera: no typing of addresses.</li>', "Camera's op de hoofdlijst en in Tegels, met een stilstaand beeld dat elke 15 s ververst (tik = live). ☰ › Netwerkscan › 📷 Toevoegen als camera: geen adressen typen.</li>"),
     ('📷 ESP32-S3 camera, no cloud (how to)</a></li>', '📷 ESP32-S3-camera, zonder cloud (zo doe je het)</a></li>'),
+    ('Cameras screen: 🔎 Find cameras on the network, then tap 📷 Add. Starts by itself when you have no camera yet.</li>', "Camera's-scherm: 🔎 Camera's zoeken op het netwerk, dan 📷 Toevoegen. Start vanzelf als je nog geen camera hebt.</li>"),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
