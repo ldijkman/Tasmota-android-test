@@ -651,6 +651,7 @@ T = [
     ('28.89 + PC 1.33: 📈 House log: choose how often the house server reads your devices (every 1, 2, 5, 10, 15 or 30 minutes).', '28.89 + PC 1.33: 📈 Huslogg: välj hur ofta husservern läser dina enheter (var 1:a, 2:a, 5:e, 10:e, 15:e eller 30:e minut).'),
     ('<b>OverKill 😄:</b> an app, a PC version, a house server, a live demo, 20+ videos, 10 languages, snow and Santa on the website. All free.', '<b>OverKill 😄:</b> en app, en PC-version, en husserver, en livedemo, 20+ videor, 10 språk, snö och tomten på webbplatsen. Allt gratis.'),
     ('28.90: 🖱️ House log: drag with the mouse over a chart to zoom in on that time; double-click to go back.', '28.90: 🖱️ Huslogg: dra med musen över ett diagram för att zooma in på den tiden; dubbelklicka för att gå tillbaka.'),
+    ('>🟦 All Shelly devices (gallery)</a>', '>🟦 Alla Shelly-enheter (galleri)</a>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

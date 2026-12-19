@@ -704,6 +704,7 @@ T = [
     ('28.89 + PC 1.33: 📈 House log: choose how often the house server reads your devices (every 1, 2, 5, 10, 15 or 30 minutes).', '28.89 + PC 1.33 : 📈 Journal de la maison : choisissez à quelle fréquence le serveur maison lit vos appareils (toutes les 1, 2, 5, 10, 15 ou 30 minutes).'),
     ('<b>OverKill 😄:</b> an app, a PC version, a house server, a live demo, 20+ videos, 10 languages, snow and Santa on the website. All free.', '<b>OverKill 😄 :</b> une appli, une version PC, un serveur maison, une démo en direct, plus de 20 vidéos, 10 langues, de la neige et le Père Noël sur le site. Tout gratuit.'),
     ('28.90: 🖱️ House log: drag with the mouse over a chart to zoom in on that time; double-click to go back.', '28.90 : 🖱️ Journal de la maison : glissez la souris sur un graphique pour zoomer sur cette période ; double-clic pour revenir.'),
+    ('>🟦 All Shelly devices (gallery)</a>', '>🟦 Tous les appareils Shelly (galerie)</a>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

@@ -866,6 +866,7 @@ T = [
     ('28.89 + PC 1.33: 📈 House log: choose how often the house server reads your devices (every 1, 2, 5, 10, 15 or 30 minutes).', '28.89 + PC 1.33: 📈 Huislogboek: kies hoe vaak de huisserver je apparaten uitleest (elke 1, 2, 5, 10, 15 of 30 minuten).'),
     ('<b>OverKill 😄:</b> an app, a PC version, a house server, a live demo, 20+ videos, 10 languages, snow and Santa on the website. All free.', "<b>OverKill 😄:</b> een app, een pc-versie, een huisserver, een live demo, 20+ video's, 10 talen, sneeuw en de Kerstman op de website. Alles gratis."),
     ('28.90: 🖱️ House log: drag with the mouse over a chart to zoom in on that time; double-click to go back.', '28.90: 🖱️ Huislogboek: sleep met de muis over een grafiek om op die tijd in te zoomen; dubbelklik om terug te gaan.'),
+    ('>🟦 All Shelly devices (gallery)</a>', '>🟦 Alle Shelly-apparaten (galerij)</a>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

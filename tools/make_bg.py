@@ -1030,6 +1030,7 @@ T = [
     ('28.89 + PC 1.33: 📈 House log: choose how often the house server reads your devices (every 1, 2, 5, 10, 15 or 30 minutes).', '28.89 + PC 1.33: 📈 Дневник на дома: изберете колко често домашният сървър чете устройствата (на всеки 1, 2, 5, 10, 15 или 30 минути).'),
     ('<b>OverKill 😄:</b> an app, a PC version, a house server, a live demo, 20+ videos, 10 languages, snow and Santa on the website. All free.', '<b>OverKill 😄:</b> приложение, версия за компютър, домашен сървър, демо на живо, 20+ видеа, 10 езика, сняг и Дядо Коледа на сайта. Всичко безплатно.'),
     ('28.90: 🖱️ House log: drag with the mouse over a chart to zoom in on that time; double-click to go back.', '28.90: 🖱️ Дневник на дома: плъзнете с мишката по графиката, за да увеличите това време; двоен клик връща назад.'),
+    ('>🟦 All Shelly devices (gallery)</a>', '>🟦 Всички устройства Shelly (галерия)</a>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
