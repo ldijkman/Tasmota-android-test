@@ -1849,6 +1849,18 @@ Rule1 1</pre>
     </div>
     <h3 class="ao-head" id="old-phone-cam">💡 Old phone as camera (idea)</h3>
       <p style="font-size:1.3rem;line-height:1.4;font-weight:800;color:#ffc83d">💡 What if we use an even older phone to stream camera<br>, like the ESP32-S3-CAMera?<br>Then it becomes less Nerdish 😄</p>
+      <p><b>No soldering, no flashing.</b> An old Android phone already has a camera, Wi-Fi and a battery (a built-in power cut backup). An app turns it into a camera that sends its picture as an <b>MJPEG stream</b>: the same kind of stream the ESP32-S3 sends, so our App can show it. Still no cloud.</p>
+      <p><b>1. Pick an app for the old phone</b> (any one):</p>
+      <ul>
+        <li><b>IP Webcam</b> (Google Play, free with ads): live stream at <code>http://&lt;phone&gt;:8080/video</code>, a still picture at <code>/shot.jpg</code>.</li>
+        <li><b>Android IP Camera</b> (F-Droid, open source, Android 7 or newer): stream at <code>/video/mjpeg</code> on port 4444, with an optional username and password.</li>
+        <li><b>cameraserve</b> (GitHub, open source, install the APK yourself): MJPEG stream on port 8080. Handy for very old phones without a Google account.</li>
+      </ul>
+      <p><b>2. Set up the old phone:</b> join your home Wi-Fi, start the stream in the app, and note the address it shows (for example <code>http://10.10.100.150:8080/video</code>). Give the phone a fixed address in your router, turn off battery saving for that app, and keep it on the charger.</p>
+      <p><b>3. Add it in our App:</b> ☰ › 📷 Cameras › paste the stream address › give it a name. It gets a card and a tile like the ESP32-S3 camera, and you can drag it into a group.</p>
+      <p><b>4. Away from home:</b> the same as the ESP32-S3 camera. Tailscale on your phone and a house server at home as subnet router.</p>
+      <p style="color:#f0a630"><b>⚠️ Good to know:</b> “Find cameras on the network” looks at port 80, so add a phone camera by hand. The still picture on the card is only made for ESP32 and Tasmota cameras so far; the live picture works. A phone that stays on the charger for months can get a swollen battery: check it now and then, keep it cool and out of the sun. Not tested by Lubèrth yet: tell us if it works for you.</p>
+
 
     <h3 class="ao-head" id="shelly-products">🟦 All Shelly devices: which work in our App</h3>
     <p>Shelly makes a lot of devices (93 shown here, one per model: no colours, packs or country versions). Every Shelly on <b>Wi-Fi</b> talks the same open local API, so the switches, plugs, bulbs and dimmers should all work like the ones I tested. Schedules are saved <b>in the Shelly itself</b>: they keep running without the app, the PC or the internet. 💚</p>
