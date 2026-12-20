@@ -862,6 +862,7 @@ T = [
     ('📷 Cameras count in their group, and in Tiles they sit inside their group.</li>', '📷 Las cámaras cuentan en su grupo y en Mosaicos están dentro de su grupo.</li>'),
     ('>📱 Old phone as camera streamer for live video in app cards &amp; tiles</a></li>', '>📱 Teléfono viejo como cámara en directo en las tarjetas &amp; mosaicos de la app</a></li>'),
     ('📷 Cameras screen: the live picture can also come from other devices (an old phone, other cameras), with a link to the how-to.</li>', '📷 Pantalla Cámaras: la imagen en directo también puede venir de otros dispositivos (teléfono viejo, otras cámaras), con enlace a la guía.</li>'),
+    ('📷 Cameras screen: with more cameras the texts at the bottom no longer overlap, the screen scrolls.</li>', '📷 Pantalla Cámaras: con más cámaras los textos de abajo ya no se superponen, la pantalla se desplaza.</li>'),
 ]
 
 

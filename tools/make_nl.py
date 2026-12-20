@@ -884,6 +884,7 @@ T = [
     ('📷 Cameras count in their group, and in Tiles they sit inside their group.</li>', "📷 Camera's tellen mee in hun groep, en in Tegels staan ze in hun groep.</li>"),
     ('>📱 Old phone as camera streamer for live video in app cards &amp; tiles</a></li>', '>📱 Oude telefoon als camera-streamer voor live beeld in app-kaarten &amp; tegels</a></li>'),
     ('📷 Cameras screen: the live picture can also come from other devices (an old phone, other cameras), with a link to the how-to.</li>', "📷 Camerascherm: het livebeeld kan ook van andere apparaten komen (oude telefoon, andere camera's), met een link naar de uitleg.</li>"),
+    ('📷 Cameras screen: with more cameras the texts at the bottom no longer overlap, the screen scrolls.</li>', "📷 Camerascherm: met meer camera's lopen de teksten onderaan niet meer over elkaar, het scherm scrolt.</li>"),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

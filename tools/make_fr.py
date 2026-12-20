@@ -722,6 +722,7 @@ T = [
     ('📷 Cameras count in their group, and in Tiles they sit inside their group.</li>', '📷 Les caméras comptent dans leur groupe et, dans Tuiles, elles sont dans leur groupe.</li>'),
     ('>📱 Old phone as camera streamer for live video in app cards &amp; tiles</a></li>', '>📱 Vieux téléphone comme caméra pour la vidéo en direct dans les cartes &amp; tuiles de l’appli</a></li>'),
     ('📷 Cameras screen: the live picture can also come from other devices (an old phone, other cameras), with a link to the how-to.</li>', '📷 Écran Caméras : l’image en direct peut aussi venir d’autres appareils (vieux téléphone, autres caméras), avec un lien vers le guide.</li>'),
+    ('📷 Cameras screen: with more cameras the texts at the bottom no longer overlap, the screen scrolls.</li>', '📷 Écran Caméras : avec plus de caméras, les textes du bas ne se chevauchent plus, l’écran défile.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
