@@ -7293,7 +7293,7 @@ async function hueFind(){
     if (found.length) break;
   }
   hueBusy = false;
-  if (found.length === 1){ HUE = {ip: found[0].ip}; hueSave(); hueMsg = ''; }
+  if (found.length === 1){ HUE = Object.assign(HUE.key ? {key: HUE.key} : {}, {ip: found[0].ip});   /* keep the key: a Bridge on a new address still knows it */ hueSave(); hueMsg = ''; hueGone = 0; hueChk = 0; }
   else if (found.length > 1) hueMsg = '✅ More than one Hue Bridge: tap the one to use.<br>' + found.map(d =>
     `<button type="button" class="b-tog net-btn" onclick="netUseHue('${esc(d.ip)}')">${esc(d.name || 'Hue Bridge')} · ${esc(d.ip)}</button>`).join(' ');
   else hueMsg = 'No Hue Bridge found. Try ☰ › Network scan with another range, or type its address.';
@@ -7308,13 +7308,24 @@ async function hueFindOld(){   // PC version and house server: probe the compute
     if (r && r.bridgeid && !found) found = pre + n; } catch(e){} };
   for (let n = 1; n < 255 && !found; n += 32){ const b = []; for (let i = n; i < n + 32 && i < 255; i++) b.push(probe(i)); await Promise.all(b); }
   hueBusy = false;
-  if (found){ HUE = {ip: found}; hueSave(); hueMsg = ''; } else hueMsg = 'No Hue Bridge found. Is it on the same Wi-Fi network? You can also type its address.';
+  if (found){ HUE = Object.assign(HUE.key ? {key: HUE.key} : {}, {ip: found}); hueSave(); hueMsg = ''; hueGone = 0; hueChk = 0; } else hueMsg = 'No Hue Bridge found. Is it on the same Wi-Fi network? You can also type its address.';
   hueRender();
+}
+// 29.03: is HUE.ip still our Bridge? (/api/config needs no key and gives the bridgeid.) When another device got the
+// Bridge's old address (DHCP) or the Bridge is off, stop asking it every few seconds: check again every 2 min.
+let hueGone = 0, hueChk = 0;
+async function hueCheck(){
+  hueChk = Date.now();
+  try { const r = await appCall('get', [hueUrl('/config')], 7000), id = r && r.bridgeid;
+    if (id && (!HUE.bid || HUE.bid === id)){ if (!HUE.bid){ HUE.bid = id; hueSave(); } if (hueGone){ hueGone = 0; hueMsg = ''; hueAt = 0; } return true; }
+  } catch(e){}
+  if (!hueGone){ hueGone = Date.now(); hueMsg = `No Hue Bridge at ${esc(HUE.ip)} (switched off, or the router gave that address to another device). The app checks again every 2 minutes.<br><button type="button" class="b-tog net-btn" onclick="hueFind()">🔎 Find Hue Bridge</button>`; hueRender(true); hueCardsUpdate(); }
+  return false;
 }
 function hueSetIp(){
   const v = (document.getElementById('hueIp') || {}).value || '';
   if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(v.trim())){ hueMsg = 'That is not an address like 192.168.1.20.'; return hueRender(); }
-  HUE = {ip: v.trim()}; hueSave(); hueMsg = ''; hueRender();
+  HUE = {ip: v.trim()}; hueSave(); hueMsg = ''; hueGone = 0; hueChk = 0; hueRender();
 }
 async function huePair(){
   try {
@@ -7326,11 +7337,13 @@ async function huePair(){
   hueRender();
 }
 async function hueLoad(quiet){
+  if (hueGone) return;   // 29.03: no Bridge at that address (hueCheck tries again)
   try {
     const r = await appCall('get', [hueUrl(`/${HUE.key}/lights`)], 9000);
     if (hueErr(r)){ if (/unauthorized/i.test(hueErr(r))){ delete HUE.key; hueSave(); hueMsg = 'The Bridge forgot this phone: pair again.'; } else hueMsg = esc(hueErr(r)); hueLights = {}; }
+    else if (hueGone) return;
     else { hueLights = r || {}; hueMsg = ''; }
-  } catch(e){ if (!quiet || !hueLights) hueLights = {}; hueMsg = 'The Bridge is not answering.'; }
+  } catch(e){ if (!quiet || !hueLights) hueLights = {}; hueMsg = 'The Bridge is not answering.'; hueCheck(); }
   hueAt = Date.now();
   const sig = JSON.stringify(hueLights) + hueMsg;   // nothing changed: leave the cards alone (no redraw under a finger)
   if (!quiet || sig !== hueSig){ hueSig = sig; hueRender(true); hueCardsUpdate(); }
@@ -7373,7 +7386,7 @@ function hueColour(id, el){
   hueSet(id, {on: true, hue: +el.value, sat: 254});
   el.style.opacity = '1'; const w = el.parentElement.querySelector('.hue-ct'); if (w) w.style.opacity = '.45';
 }
-function hueForget(){ HUE = {}; hueSave(); hueLights = null; hueMsg = ''; hueRender(); hueCardsUpdate(); }
+function hueForget(){ HUE = {}; hueGone = 0; hueChk = 0; hueSave(); hueLights = null; hueMsg = ''; hueRender(); hueCardsUpdate(); }
 // add new lamps and plugs to the Bridge (Zigbee search, like "Add lights" in the Hue app; no account): POST /lights, then GET /lights/new
 let hueSearchEnd = 0;
 async function hueSearch(bySerial){
@@ -7490,6 +7503,8 @@ function hueDataCopy(btn){ if (!hueAll) return; try { navigator.clipboard.writeT
 let hueAt = 0;
 function hueTick(){   // refresh the Hue lamps every 15 s, and each lamp's next switching time every 5 min (same code as the other cards)
   if (!HUE.ip || !HUE.key) return;
+  if (hueGone){ if (Date.now() - hueChk > 120000) hueCheck(); return; }   // 29.03: no Bridge at that address: only a check every 2 min
+  if (!hueChk || Date.now() - hueChk > 600000) hueCheck();                // and a quick identity check at start + every 10 min
   if (!hueLights || Date.now() - hueAt > 15000){ hueAt = Date.now(); setTimeout(() => hueLoad(true), 0); }
   hueOrdered().forEach(id => { const k = 'hue:' + id, S = devSched[k];
     if ((!S || Date.now() - S.fetched > 5 * 60e3) && !hueSF[k]){ hueSF[k] = 1;
@@ -7892,6 +7907,7 @@ async function hueFix2(O){   // after saving (and quietly when reading): Dayligh
 }
 async function hueSched({l, a}){
   if (!HUE.ip || !HUE.key) throw new Error('Hue Bridge not paired');
+  if (hueGone) throw new Error('No Hue Bridge at ' + HUE.ip);
   const tas = (v, n) => v ? {Enable: v.E, Mode: v.M, Time: v.T, Window: 0, Days: v.D, Repeat: 1, Output: 1, Action: v.A}
     : {Enable: 0, Mode: 0, Time: '00:00', Window: 0, Days: '0000000', Repeat: 1, Output: 1, Action: n % 2 ? 1 : 0};
   if (a.pw != null){
