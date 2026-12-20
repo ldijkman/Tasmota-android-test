@@ -80,6 +80,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   /* 28.94: find cameras on the network from the Cameras screen */
   #camView .cam-find{margin:6px 12px 4px}
   #camView .cam-links{margin:4px 16px 14px;line-height:2;font-size:.92rem}
+  #camView .cam-other a{color:var(--amber,#f5a623)}
   #camView .cam-find > button{padding:9px 16px;border-radius:10px;border:1.5px solid #f0a630;background:transparent;color:#f0a630;font:inherit;font-weight:700;cursor:pointer}
   #camView .cam-find > button:disabled{opacity:.6;cursor:default}
   #camView .cam-fr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #333}
@@ -9825,9 +9826,10 @@ function camOpen(k){
     ${one ? '' : `<details class="cam-add"><summary>➕ Add a camera by its address</summary>
       <p class="hint" style="margin:6px 0">Easier: ☰ › 🔎 Network scan › 📷 Add as camera. Or any camera with an MJPEG stream, for example <code>http://10.10.100.x/stream</code></p>
       <input id="camN" placeholder="Name, e.g. Front door" autocomplete="off"><input id="camU" placeholder="http://…/stream" inputmode="url" autocomplete="off">
-      <button type="button" onclick="camAdd()">Add</button></details>`}
+      <button type="button" onclick="camAdd()">Add</button></details>
+    <p class="hint cam-other">📱 The live picture can also come from <b>other devices</b>: an old phone with an IP camera app (for example IP Webcam: <code>http://&lt;phone&gt;:8080/video</code>), or another camera with an MJPEG stream. Type its stream address by hand under <a href="#" onclick="event.preventDefault();const d=document.querySelector('#camView .cam-add');if(d){d.open=true;d.scrollIntoView({block:'center'});const u=document.getElementById('camN');if(u)u.focus();}">➕ Add a camera by its address</a>.</p>`}
     <p class="hint">The picture comes straight from the camera to this screen: no cloud. At home it works on the Wi-Fi; away from home with Tailscale. Tap a picture to make it big${one ? ', tap again for full screen' : ''}.</p>
-    ${one ? '' : `<p class="cam-links"><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-esp32-camera" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🎬 Video: ESP32-S3 camera, no cloud (6 min)</a><br><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/cam-flash.html" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🔧 Flash page: make your own camera (about €10)</a></p>`}`;
+    ${one ? '' : `<p class="cam-links"><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-esp32-camera" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🎬 Video: ESP32-S3 camera, no cloud (6 min)</a><br><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/cam-flash.html" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🔧 Flash page: make your own camera (about €10)</a><br><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/nerd.html#old-phone-cam" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🦴 Old phone as camera: how to</a></p>`}`;
   document.body.appendChild(o);
   camFoundDraw();
   if (!one && !show.length && !camFindRes && !camFindBusy && window.Tasmota && window.Tasmota.netScan) camFind();   // no cameras yet: look for them at once
