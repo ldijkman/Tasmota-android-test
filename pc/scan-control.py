@@ -30,7 +30,7 @@ import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowse
 import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.33'
+VERSION = '1.34'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -1192,7 +1192,7 @@ def look(ip):
     return o
 
 
-def ssdp(prefix, a, b, loc):
+def ssdp(prefix, a, b, loc, cam=None):
     """UPnP devices (TV, printer, router, Hue Bridge …) answer an SSDP search with the address of their description"""
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
@@ -1208,7 +1208,12 @@ def ssdp(prefix, a, b, loc):
                 except socket.timeout: continue
                 ip = addr[0]
                 if not ip.startswith(prefix) or not a <= int(ip.rsplit('.', 1)[1]) <= b: continue
-                m = re.search(r'(?im)^location:\s*(http://\S+)', d.decode('utf-8', 'replace'))
+                txt = d.decode('utf-8', 'replace')
+                xm = re.search(r'(?im)^x-stream-location:\s*(http://\S+)', txt)   # Camera Stream (old phone camera)
+                if cam is not None and xm and urllib.parse.urlsplit(xm.group(1)).hostname == ip:
+                    sm = re.search(r'(?im)^server:\s*([^\r\n]{1,80})', txt)
+                    cam[ip] = (xm.group(1), sm.group(1).strip() if sm else '')
+                m = re.search(r'(?im)^location:\s*(http://\S+)', txt)
                 if m and urllib.parse.urlsplit(m.group(1)).hostname == ip: loc.setdefault(ip, m.group(1))   # only its own address
     except Exception:
         pass
@@ -1251,19 +1256,23 @@ def do_netscan(rng):
     prefix, a, b = p
     if not home_range(prefix): return {'ok': False, 'body': 'Only home network ranges: 10.x, 172.16–31.x or 192.168.x.'}
     t0 = time.time()
-    loc = {}
-    ss = threading.Thread(target=ssdp, args=(prefix, a, b, loc), daemon=True); ss.start()
+    loc, cam = {}, {}
+    ss = threading.Thread(target=ssdp, args=(prefix, a, b, loc, cam), daemon=True); ss.start()
     with cf.ThreadPoolExecutor(64) as pool:
         by_ip = {o['ip']: o for o in pool.map(look, [prefix + str(i) for i in range(a, b + 1)]) if o}
         ss.join(6)
         arp = arp_table()
-        extra = [ip for ip in list(loc) + list(arp) if ip not in by_ip and ip.startswith(prefix) and a <= int(ip.rsplit('.', 1)[1]) <= b]
+        extra = [ip for ip in list(loc) + list(cam) + list(arp) if ip not in by_ip and ip.startswith(prefix) and a <= int(ip.rsplit('.', 1)[1]) <= b]
         for ip in dict.fromkeys(extra):    # answered the UPnP search, or this PC talked to it: there too, with its names
             o = by_ip[ip] = {'ip': ip, 'web': False, 'kind': 'other'}
             pool.submit(names, ip, o)
     with cf.ThreadPoolExecutor(16) as pool:
         for ip, url in loc.items():
             if ip in by_ip: pool.submit(upnp, url, by_ip[ip])
+    for ip, (url, srv) in cam.items():
+        if ip in by_ip:
+            by_ip[ip]['stream'] = url
+            if srv: by_ip[ip].setdefault('server', srv)
     for ip, o in by_ip.items():
         if 'mac' not in o and ip in arp: o['mac'] = arp[ip]
     lst = sorted(by_ip.values(), key=lambda o: int(o['ip'].rsplit('.', 1)[1]))
