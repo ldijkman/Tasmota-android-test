@@ -858,6 +858,7 @@ T = [
     ('📷 Camera cards drag anywhere in the list, also into groups.</li>', '📷 Karty kamer można przeciągać w dowolne miejsce listy, także do grup.</li>'),
     ('📷 Cameras count in their group, and in Tiles they sit inside their group.</li>', '📷 Kamery liczą się w swojej grupie, a w Kafelkach są w swojej grupie.</li>'),
     ('>📱 Old phone as camera streamer for live video in app cards &amp; tiles</a></li>', '>📱 Stary telefon jako kamera z obrazem na żywo w kartach &amp; kafelkach aplikacji</a></li>'),
+    ('📷 Cameras screen: the live picture can also come from other devices (an old phone, other cameras), with a link to the how-to.</li>', '📷 Ekran Kamery: obraz na żywo może też pochodzić z innych urządzeń (stary telefon, inne kamery), z linkiem do poradnika.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

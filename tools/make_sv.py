@@ -668,6 +668,7 @@ T = [
     ('📷 Camera cards drag anywhere in the list, also into groups.</li>', '📷 Kamerakort kan dras var som helst i listan, även till grupper.</li>'),
     ('📷 Cameras count in their group, and in Tiles they sit inside their group.</li>', '📷 Kameror räknas i sin grupp, och i Rutor står de i sin grupp.</li>'),
     ('>📱 Old phone as camera streamer for live video in app cards &amp; tiles</a></li>', '>📱 Gammal telefon som kamera med livebild i appens kort &amp; rutor</a></li>'),
+    ('📷 Cameras screen: the live picture can also come from other devices (an old phone, other cameras), with a link to the how-to.</li>', '📷 Kameraskärmen: livebilden kan också komma från andra enheter (gammal telefon, andra kameror), med länk till guiden.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
