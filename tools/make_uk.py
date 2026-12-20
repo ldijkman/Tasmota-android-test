@@ -990,6 +990,8 @@ T = [
     ('📷 Cameras screen: the live picture can also come from other devices (an old phone, other cameras), with a link to the how-to.</li>', '📷 Екран «Камери»: живе відео може йти й з інших пристроїв (старий телефон, інші камери), з посиланням на інструкцію.</li>'),
     ('📷 Cameras screen: with more cameras the texts at the bottom no longer overlap, the screen scrolls.</li>', '📷 Екран «Камери»: з більшою кількістю камер тексти внизу більше не накладаються, екран прокручується.</li>'),
     ('📱 Cameras screen: one scroll bar on a PC, and a link to our free Camera Stream app that turns an old phone into a camera.</li>', '📱 Екран камер: одна смуга прокрутки на ПК і посилання на наш безкоштовний застосунок Camera Stream, що перетворює старий телефон на камеру.</li>'),
+    ('New: Camera Stream, an old phone as a live camera', 'Нове: Camera Stream, старий телефон як камера наживо'),
+    ('🦴 Old phone as camera: how to + download', '🦴 Старий телефон як камера: як + завантаження'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

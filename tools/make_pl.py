@@ -861,6 +861,8 @@ T = [
     ('📷 Cameras screen: the live picture can also come from other devices (an old phone, other cameras), with a link to the how-to.</li>', '📷 Ekran Kamery: obraz na żywo może też pochodzić z innych urządzeń (stary telefon, inne kamery), z linkiem do poradnika.</li>'),
     ('📷 Cameras screen: with more cameras the texts at the bottom no longer overlap, the screen scrolls.</li>', '📷 Ekran Kamery: przy większej liczbie kamer teksty na dole już się nie nakładają, ekran się przewija.</li>'),
     ('📱 Cameras screen: one scroll bar on a PC, and a link to our free Camera Stream app that turns an old phone into a camera.</li>', '📱 Ekran kamer: jeden pasek przewijania na PC i link do naszej darmowej aplikacji Camera Stream, która zmienia stary telefon w kamerę.</li>'),
+    ('New: Camera Stream, an old phone as a live camera', 'Nowość: Camera Stream, stary telefon jako kamera na żywo'),
+    ('🦴 Old phone as camera: how to + download', '🦴 Stary telefon jako kamera: jak to zrobić + pobierz'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

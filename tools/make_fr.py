@@ -724,6 +724,8 @@ T = [
     ('📷 Cameras screen: the live picture can also come from other devices (an old phone, other cameras), with a link to the how-to.</li>', '📷 Écran Caméras : l’image en direct peut aussi venir d’autres appareils (vieux téléphone, autres caméras), avec un lien vers le guide.</li>'),
     ('📷 Cameras screen: with more cameras the texts at the bottom no longer overlap, the screen scrolls.</li>', '📷 Écran Caméras : avec plus de caméras, les textes du bas ne se chevauchent plus, l’écran défile.</li>'),
     ('📱 Cameras screen: one scroll bar on a PC, and a link to our free Camera Stream app that turns an old phone into a camera.</li>', '📱 Écran Caméras : une seule barre de défilement sur PC, et un lien vers notre appli gratuite Camera Stream qui transforme un vieux téléphone en caméra.</li>'),
+    ('New: Camera Stream, an old phone as a live camera', 'Nouveau : Camera Stream, un vieux téléphone comme caméra en direct'),
+    ('🦴 Old phone as camera: how to + download', '🦴 Vieux téléphone en caméra : mode d’emploi + téléchargement'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

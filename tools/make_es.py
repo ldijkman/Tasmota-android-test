@@ -864,6 +864,8 @@ T = [
     ('📷 Cameras screen: the live picture can also come from other devices (an old phone, other cameras), with a link to the how-to.</li>', '📷 Pantalla Cámaras: la imagen en directo también puede venir de otros dispositivos (teléfono viejo, otras cámaras), con enlace a la guía.</li>'),
     ('📷 Cameras screen: with more cameras the texts at the bottom no longer overlap, the screen scrolls.</li>', '📷 Pantalla Cámaras: con más cámaras los textos de abajo ya no se superponen, la pantalla se desplaza.</li>'),
     ('📱 Cameras screen: one scroll bar on a PC, and a link to our free Camera Stream app that turns an old phone into a camera.</li>', '📱 Pantalla de cámaras: una sola barra de desplazamiento en el PC y un enlace a nuestra app gratuita Camera Stream, que convierte un móvil viejo en cámara.</li>'),
+    ('New: Camera Stream, an old phone as a live camera', 'Nuevo: Camera Stream, un móvil viejo como cámara en directo'),
+    ('🦴 Old phone as camera: how to + download', '🦴 Móvil viejo como cámara: cómo + descarga'),
 ]
 
 
