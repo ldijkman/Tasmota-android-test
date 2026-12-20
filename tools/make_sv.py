@@ -670,6 +670,7 @@ T = [
     ('>📱 Old phone as camera streamer for live video in app cards &amp; tiles</a></li>', '>📱 Gammal telefon som kamera med livebild i appens kort &amp; rutor</a></li>'),
     ('📷 Cameras screen: the live picture can also come from other devices (an old phone, other cameras), with a link to the how-to.</li>', '📷 Kameraskärmen: livebilden kan också komma från andra enheter (gammal telefon, andra kameror), med länk till guiden.</li>'),
     ('📷 Cameras screen: with more cameras the texts at the bottom no longer overlap, the screen scrolls.</li>', '📷 Kameraskärmen: med fler kameror hamnar texterna längst ner inte längre ovanpå varandra, skärmen rullar.</li>'),
+    ('📱 Cameras screen: one scroll bar on a PC, and a link to our free Camera Stream app that turns an old phone into a camera.</li>', '📱 Kameraskärmen: en rullningslist på datorn, och en länk till vår gratis Camera Stream-app som gör en gammal telefon till kamera.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

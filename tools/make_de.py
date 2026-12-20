@@ -728,6 +728,7 @@ T = [
     ('>📱 Old phone as camera streamer for live video in app cards &amp; tiles</a></li>', '>📱 Altes Handy als Kamera-Streamer für Livebild in App-Karten &amp; Kacheln</a></li>'),
     ('📷 Cameras screen: the live picture can also come from other devices (an old phone, other cameras), with a link to the how-to.</li>', '📷 Kamera-Bildschirm: Das Livebild kann auch von anderen Geräten kommen (altes Handy, andere Kameras), mit Link zur Anleitung.</li>'),
     ('📷 Cameras screen: with more cameras the texts at the bottom no longer overlap, the screen scrolls.</li>', '📷 Kamera-Bildschirm: Mit mehr Kameras überlappen die Texte unten nicht mehr, der Bildschirm scrollt.</li>'),
+    ('📱 Cameras screen: one scroll bar on a PC, and a link to our free Camera Stream app that turns an old phone into a camera.</li>', '📱 Kamerabildschirm: nur noch eine Bildlaufleiste am PC, und ein Link zu unserer kostenlosen Camera-Stream-App, die ein altes Handy zur Kamera macht.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

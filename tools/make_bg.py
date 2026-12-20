@@ -1049,6 +1049,7 @@ T = [
     ('>📱 Old phone as camera streamer for live video in app cards &amp; tiles</a></li>', '>📱 Стар телефон като камера с видео на живо в картите &amp; плочките на приложението</a></li>'),
     ('📷 Cameras screen: the live picture can also come from other devices (an old phone, other cameras), with a link to the how-to.</li>', '📷 Екран „Камери“: образът на живо може да идва и от други устройства (стар телефон, други камери), с връзка към упътването.</li>'),
     ('📷 Cameras screen: with more cameras the texts at the bottom no longer overlap, the screen scrolls.</li>', '📷 Екран „Камери“: с повече камери текстовете долу вече не се застъпват, екранът се превърта.</li>'),
+    ('📱 Cameras screen: one scroll bar on a PC, and a link to our free Camera Stream app that turns an old phone into a camera.</li>', '📱 Екран с камери: една лента за превъртане на компютър и връзка към нашето безплатно приложение Camera Stream, което превръща стар телефон в камера.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
