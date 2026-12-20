@@ -1632,11 +1632,63 @@ window.__tasCb = (id, ok, b64) => {
   try { p.resolve(JSON.parse(txt)); } catch(e){ p.resolve(null); }
 };
 function appCall(fn, args, timeout){
-  return new Promise((resolve, reject) => {
+  const t0 = Date.now(), L = reqLogAdd(fn, args);
+  const p = new Promise((resolve, reject) => {
     const id = 'c' + (++_cbN); _cbs[id] = {resolve, reject};
     window.Tasmota[fn](...args, id);
     setTimeout(() => { if (_cbs[id]) { delete _cbs[id]; reject(new Error('timeout')); } }, timeout);
   });
+  if (L) p.then(() => { L.ms = Date.now() - t0; L.ok = 1; }, e => { L.ms = Date.now() - t0; L.ok = 0; L.e = String(e && e.message || e).slice(0, 40); });
+  return p;
+}
+/* 29.04: 📡 Request log. Every request this phone/browser sends to a device goes through appCall: keep the last 600
+   (time, kind, address, how long, ok) so ☰ › 🧪 Experimental › Request log can show who is asked how often.
+   Passwords, PINs, tokens and the Hue key are masked; bodies are never kept. Only in memory, gone after a restart. */
+const REQLOG = [], REQ_SKIP = /^(wifiInfo|tailscaleInfo|location|appInfo|houseStoreGet|houseStoreSet|backupSet|backupGet|hist|histCfg|keepScreenOn)$/;
+let reqPause = false, reqTimer = 0;
+function reqMask(u){
+  return String(u).replace(/((?:password|pass|pw|pin|token|user|key)=)[^&#\s]*/gi, '$1•••').replace(/\/api\/([A-Za-z0-9_-]{16,})/, '/api/•••').replace(/\/\/[^/@\s]*@/, '//•••@');
+}
+function reqLogAdd(fn, args){
+  if (reqPause || REQ_SKIP.test(fn)) return null;
+  let u = '', host = '';
+  const a0 = String(args && args[0] != null ? args[0] : '');
+  if (fn === 'get' || fn === 'post'){ u = a0.replace(/^(put|del):/, m => m.toUpperCase().slice(0, -1) + ' '); const m = /\/\/([^/:?#]+)/.exec(a0); host = m ? m[1] : a0.split('?')[0].slice(0, 30); }
+  else { host = /^\d+\.\d+\.\d+\.\d+$/.test(a0) ? a0 : ''; u = fn + (host ? ' ' + host : '') + (fn === 'ikea' ? ' ' + (args[1] || '') + ' ' + (args[2] || '') : ''); }
+  const L = {t: Date.now(), fn, host: host || fn, u: reqMask(u).slice(0, 160), ms: null, ok: null};
+  REQLOG.push(L); if (REQLOG.length > 600) REQLOG.splice(0, REQLOG.length - 600);
+  return L;
+}
+function reqName(h){
+  try { const d = loadDevs().find(x => hostOf(x.ip) === h); if (d) return d.friendly || d.name || ''; } catch(e){}
+  if (typeof HUE !== 'undefined' && HUE.ip === h) return 'Philips Hue Bridge';
+  try { const c = (JSON.parse(localStorage.getItem('tas_cams') || '[]') || []).find(x => (x.u || '').includes('//' + h)); if (c) return '📷 ' + (c.n || 'camera'); } catch(e){}
+  try { const w = (JSON.parse(localStorage.getItem('tas_wiz') || '[]') || []).find(x => x.ip === h); if (w) return 'WiZ ' + (w.n || ''); } catch(e){}
+  try { if ((JSON.parse(localStorage.getItem('tas_ikea') || '{}') || {}).ip === h) return 'IKEA hub'; } catch(e){}
+  return '';
+}
+function reqHtml(){
+  const now = Date.now(), m1 = REQLOG.filter(x => now - x.t < 60e3), m10 = REQLOG.filter(x => now - x.t < 600e3);
+  const by = {}; m10.forEach(x => { const b = by[x.host] = by[x.host] || {n: 0, m1: 0, err: 0, ms: 0, k: 0}; b.n++; if (now - x.t < 60e3) b.m1++; if (x.ok === 0) b.err++; if (x.ms != null){ b.ms += x.ms; b.k++; } });
+  const rows = Object.keys(by).sort((a, b) => by[b].n - by[a].n).map(h => { const b = by[h], hot = b.m1 >= 20;
+    return `<tr${hot ? ' style="color:#ff6b6b;font-weight:700"' : ''}><td>${esc(h)}<br><small class="hint">${esc(reqName(h))}</small></td><td style="text-align:right">${b.m1}</td><td style="text-align:right">${b.n}</td><td style="text-align:right">${b.err ? '<span style="color:#ff6b6b">' + b.err + '</span>' : '0'}</td><td style="text-align:right">${b.k ? Math.round(b.ms / b.k) : '–'}</td></tr>`; }).join('');
+  const tm = t => new Date(t).toTimeString().slice(0, 8);
+  const last = REQLOG.slice(-120).reverse().map(x => `<div style="white-space:nowrap"><span class="hint">${tm(x.t)}</span> ${x.ok === null ? '…' : x.ok ? '<span style="color:#3ddc84">✓</span>' : '<span style="color:#ff6b6b">✗</span>'} <span class="hint">${x.ms == null ? '' : x.ms + ' ms'}</span> ${esc(x.u)}${x.e ? ' <span style="color:#ff6b6b">' + esc(x.e) + '</span>' : ''}</div>`).join('');
+  return `<p class="hint">Every request <b>this</b> ${APP ? 'phone' : 'browser'} sends to your devices, live. Passwords and keys are hidden. Red = 20 or more a minute. Another phone, a house server or a widget has its own list.</p>
+    <p style="margin:6px 0"><b>${m1.length}</b> in the last minute · <b>${m10.length}</b> in 10 minutes</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
+      <button type="button" class="b-tog" onclick="reqPause=!reqPause;reqDraw()">${reqPause ? '▶ Go on' : '⏸ Pause'}</button>
+      <button type="button" class="b-tog" onclick="REQLOG.length=0;reqDraw()">🗑 Clear</button>
+      <button type="button" class="b-tog" onclick="reqCopy()">📋 Copy</button></div>
+    <table style="width:100%;border-collapse:collapse;font-size:.86rem"><thead><tr class="hint"><th style="text-align:left">Address</th><th style="text-align:right">/min</th><th style="text-align:right">10 min</th><th style="text-align:right">errors</th><th style="text-align:right">ms</th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="hint">Nothing yet.</td></tr>'}</tbody></table>
+    <p style="margin:14px 0 4px;font-weight:700">Last requests</p>
+    <div style="font-family:ui-monospace,monospace;font-size:.72rem;line-height:1.45;max-height:46vh;overflow:auto;border:1px solid var(--line,#2a3b55);border-radius:10px;padding:6px 8px">${last || '<span class="hint">Nothing yet.</span>'}</div>`;
+}
+function reqDraw(){ const b = document.getElementById('reqBox'); if (!b){ clearInterval(reqTimer); reqTimer = 0; return; } b.innerHTML = reqHtml(); }
+function reqOpen(){ openSheet('reqlog'); }
+function reqCopy(){
+  const t = REQLOG.map(x => `${new Date(x.t).toISOString().slice(11, 19)} ${x.ok === null ? '...' : x.ok ? 'ok' : 'ERR'} ${x.ms == null ? '' : x.ms + 'ms'} ${x.u}${x.e ? ' ' + x.e : ''}`).join('\n');
+  try { navigator.clipboard.writeText(t).then(() => showToast('📋 Copied ' + REQLOG.length + ' lines'), () => showToast('Copy did not work')); } catch(e){ showToast('Copy did not work'); }
 }
 // Shelly: urlFor geeft "shelly:<modus>|<url>"; hier wordt het antwoord vertaald naar Tasmota-vorm ({POWER:'ON'})
 const appGet = u => {
@@ -1668,11 +1720,14 @@ const appGet = u => {
 };
 // zelfde, maar de tekst zelf (bijv. een SVG) i.p.v. JSON
 function appGetText(u, timeout = 20000){
-  return new Promise((resolve, reject) => {
+  const t0 = Date.now(), L = reqLogAdd('get', [u]);
+  const p = new Promise((resolve, reject) => {
     const id = 'c' + (++_cbN); _cbs[id] = {resolve, reject, raw: true};
     window.Tasmota.get(u, id);
     setTimeout(() => { if (_cbs[id]) { delete _cbs[id]; reject(new Error('timeout')); } }, timeout);
   });
+  if (L) p.then(() => { L.ms = Date.now() - t0; L.ok = 1; }, e => { L.ms = Date.now() - t0; L.ok = 0; L.e = String(e && e.message || e).slice(0, 40); });
+  return p;
 }
 
 // Scanbereik: leeg = automatisch, anders bijv. 192.168.1.x, 192.168.1.0/24 of 192.168.1.50-120
@@ -9420,7 +9475,10 @@ function expHtml(){
     <div class="adn-chk"><p class="adn-chk-h">🔒 Router check</p>
       <p>Asks your router which doors it opened from the internet to a device in your house (port forwarding over UPnP). An open door to a Tasmota, Shelly, Hue Bridge or house server lets anyone on the internet switch it.</p>
       <div id="expOut"></div>
-      <button type="button" class="b-on adn-b" onclick="expRouter()">Check my router</button></div>`;
+      <button type="button" class="b-on adn-b" onclick="expRouter()">Check my router</button></div>
+    <div class="adn-chk"><p class="adn-chk-h">📡 Request log</p>
+      <p>Shows every request this ${APP ? 'phone' : 'browser'} sends to your devices: which address, how often, how fast, and errors. Handy when a device gets too many questions.</p>
+      <button type="button" class="b-on adn-b" onclick="reqOpen()">Open request log</button></div>`;
 }
 function expWho(ip){
   const d = loadDevs().find(x => hostOf(x.ip) === ip);
@@ -9517,6 +9575,10 @@ function openSheet(which){
     document.getElementById('sheetTitle').textContent = 'Hue Bridge data';
     body.innerHTML = '<div id="hueDataBox"></div>';
     hueDataLoad();
+  } else if (which === 'reqlog'){
+    document.getElementById('sheetTitle').textContent = '📡 Request log';
+    body.innerHTML = '<div id="reqBox"></div>'; reqDraw();
+    clearInterval(reqTimer); reqTimer = setInterval(reqDraw, 2000);
   } else if (which === 'exp'){
     document.getElementById('sheetTitle').textContent = 'Experimental';
     body.innerHTML = expHtml();
