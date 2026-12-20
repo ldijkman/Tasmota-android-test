@@ -9812,6 +9812,7 @@ function camLine(ip){ return camIsTas(ip) ? `<button class="sch cam-b" onclick="
 function camClose(){ const o = document.getElementById('camView'); if (!o) return;
   o.querySelectorAll('img').forEach(i => i.removeAttribute('src'));   // stop the stream: an ESP32-CAM serves only a few viewers
   try { if (document.fullscreenElement) document.exitFullscreen(); } catch(e){}
+  if (o.dataset.ns) document.body.classList.remove('noscroll');   // 29.02
   o.remove(); }
 function camOpen(k){
   try { toggleMenu(false); } catch(e){}
@@ -9819,6 +9820,7 @@ function camOpen(k){
   const all = camList(), one = k != null ? all.find(c => c.k === k) : null, show = one ? [one] : all;
   show.forEach(c => { if (c.t && APP) appGet(urlFor(c.t, 'WcStream 1')).catch(() => {}); });   // make sure the Tasmota stream server runs
   const o = document.createElement('div'); o.id = 'camView'; if (one) o.className = 'one';
+  if (!document.body.classList.contains('noscroll')){ document.body.classList.add('noscroll'); o.dataset.ns = '1'; }   // 29.02: one scroll bar (the page behind stops scrolling)
   o.innerHTML = `<div class="cam-h"><b>📷 ${one ? esc(one.n) : 'Cameras'}</b>${one && all.length > 1 ? '<button type="button" onclick="camOpen()">All cameras</button>' : ''}<button type="button" class="cam-x" aria-label="Close" onclick="camClose()">✕</button></div>
     <div class="cam-g">${show.map(c => `<figure class="cam-f"><div class="cam-p" onclick="${one ? 'camFull(this)' : `camOpen('${esc(c.k)}')`}"><img class="cam-img" alt="${esc(c.n)}, live" src="${esc(c.u)}" onerror="this.closest('.cam-f').classList.add('err')"><span class="cam-err">No picture. Is the camera on, and can this device reach ${esc(c.u.replace(/^https?:\/\//i, '').split('/')[0])}?</span></div>
       <figcaption>${esc(c.n)}${c.s ? ` · <a href="#" onclick="event.preventDefault();camSnap('${esc(c.k)}')">📸 Snapshot</a>` : ''} · <a href="#" onclick="event.preventDefault();camSetup('${esc(c.k)}')">⚙️ Setup</a>${one ? ' · <a href="#" onclick="event.preventDefault();camFull(this.closest(\'.cam-f\').firstElementChild)">⛶ Full screen</a>' : ''}${c.i != null ? ` · <a href="#" onclick="event.preventDefault();camRen(${c.i})">✏️ Rename</a> · <a href="#" onclick="event.preventDefault();camDel(${c.i})">🗑 Remove</a>` : ''}</figcaption></figure>`).join('')}</div>
