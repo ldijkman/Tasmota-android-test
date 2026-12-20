@@ -56,6 +56,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   .dpow .ib-bd{position:absolute;top:-7px;right:-7px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--card,#1e1e1e);border:1.5px solid #f0a630;color:#f0a630;font:italic 700 13px/1 Georgia,serif}
   #confirmBox{z-index:95}
   #camView{position:fixed;inset:0;z-index:90;background:#000;color:#eee;display:flex;flex-direction:column;overflow:auto}
+  #camView > *{flex-shrink:0}   /* 29.01: long screens scroll instead of squeezing the texts on top of each other */
   #camView .cam-h{display:flex;align-items:center;gap:8px;padding:10px 12px;position:sticky;top:0;z-index:1;background:rgba(0,0,0,.85)}
   #camView .cam-h b{flex:1;font-size:1.05rem}
   #camView .cam-h button{background:transparent;color:inherit;border:1px solid #555;border-radius:14px;padding:5px 11px;cursor:pointer;font:inherit;font-size:.85rem}
