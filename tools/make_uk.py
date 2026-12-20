@@ -986,6 +986,7 @@ T = [
     ('Camera cards: drag them into your own order; only the picture opens the live view.</li>', 'Картки камер: перетягуйте у свій порядок; лише зображення відкриває живе відео.</li>'),
     ('📷 Camera cards drag anywhere in the list, also into groups.</li>', '📷 Картки камер можна перетягувати будь-куди в списку, також у групи.</li>'),
     ('📷 Cameras count in their group, and in Tiles they sit inside their group.</li>', '📷 Камери враховуються у своїй групі, а в Плитках стоять у своїй групі.</li>'),
+    ('>📱 Old phone as camera streamer for live video in app cards &amp; tiles</a></li>', '>📱 Старий телефон як камера з живим відео в картках &amp; плитках застосунку</a></li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

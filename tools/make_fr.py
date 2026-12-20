@@ -720,6 +720,7 @@ T = [
     ('Camera cards: drag them into your own order; only the picture opens the live view.</li>', 'Cartes caméra : faites-les glisser dans votre ordre ; seule l’image ouvre la vue en direct.</li>'),
     ('📷 Camera cards drag anywhere in the list, also into groups.</li>', '📷 Cartes caméra : glissez-les n’importe où dans la liste, aussi dans des groupes.</li>'),
     ('📷 Cameras count in their group, and in Tiles they sit inside their group.</li>', '📷 Les caméras comptent dans leur groupe et, dans Tuiles, elles sont dans leur groupe.</li>'),
+    ('>📱 Old phone as camera streamer for live video in app cards &amp; tiles</a></li>', '>📱 Vieux téléphone comme caméra pour la vidéo en direct dans les cartes &amp; tuiles de l’appli</a></li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

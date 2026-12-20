@@ -882,6 +882,7 @@ T = [
     ('Camera cards: drag them into your own order; only the picture opens the live view.</li>', 'Camerakaarten: sleep ze in je eigen volgorde; alleen de afbeelding opent het livebeeld.</li>'),
     ('📷 Camera cards drag anywhere in the list, also into groups.</li>', '📷 Camerakaarten slepen naar elke plek in de lijst, ook in groepen.</li>'),
     ('📷 Cameras count in their group, and in Tiles they sit inside their group.</li>', "📷 Camera's tellen mee in hun groep, en in Tegels staan ze in hun groep.</li>"),
+    ('>📱 Old phone as camera streamer for live video in app cards &amp; tiles</a></li>', '>📱 Oude telefoon als camera-streamer voor live beeld in app-kaarten &amp; tegels</a></li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
