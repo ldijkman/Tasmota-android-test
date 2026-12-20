@@ -891,6 +891,7 @@ T = [
     ('🦴 New: Camera Stream, our free app: an old Android phone (2.3+, from 2010) as a live camera, no cloud, 54 KB · ', '🦴 Nieuw: Camera Stream, onze gratis app: een oude Android-telefoon (2.3+, uit 2010) als live camera, zonder cloud, 54 KB · '),
     ('🎬 Watch the video</a> · <a href="https://github.com/ldijkman/camerastream', '🎬 Bekijk de video</a> · <a href="https://github.com/ldijkman/camerastream'),
     ("💡 Philips Hue: when the saved address isn't a Hue Bridge any more (Bridge off, or another device got its address), the app stops asking it and checks again every 2 minutes, with a Find button.</li>", '💡 Philips Hue: als het bewaarde adres geen Hue Bridge meer is (Bridge uit, of een ander apparaat kreeg dat adres), stopt de app met vragen en kijkt elke 2 minuten opnieuw, met een Zoek-knop.</li>'),
+    ('📡 ☰ › Experimental › Request log: see every request this phone or browser sends to your devices, per address, live (too many in red).</li>', '📡 ☰ › Experimenteel › Request log: zie elk verzoek dat deze telefoon of browser naar je apparaten stuurt, per adres, live (te veel in rood).</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
