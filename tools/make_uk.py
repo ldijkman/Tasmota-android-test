@@ -951,7 +951,7 @@ T = [
     ('PC 1.32: the terminal text starts a bit in from the left edge, easier to read.', 'PC 1.32: текст у терміналі починається трохи далі від лівого краю, його легше читати.'),
     ('>⛔ Do not buy Philips / Signify WiZ: it cannot save schedules in the bulb</a></li>', '>⛔ Не купуйте Philips / Signify WiZ: у лампі не можна зберегти розклади</a></li>'),
     ('>⛔ Do not buy Philips / Signify WiZ: it cannot save schedules in the bulb</span> · <a', '>⛔ Не купуйте Philips / Signify WiZ: у лампі не можна зберегти розклади</span> · <a'),
-    ('>🤓 WiZ section</a><br><span class="tp tl">', '>🤓 Розділ WiZ</a><br><span class="tp tl">'),
+    ('>🤓 WiZ section</a><br>🦴', '>🤓 Розділ WiZ</a><br>🦴'),
     ('💪 Why our app, not the brand apps?', '💪 Чому наш застосунок, а не застосунки брендів?'),
     ('<li style="margin:6px 0"><b>Tiny:</b> under 500 KB. The LSC Smart Connect app is 130 MB on Google Play: more than 250 times bigger. (And that\'s only LSC: every brand wants its own huge app.)</li>', '<li style="margin:6px 0"><b>Крихітний:</b> менше 500 КБ. Застосунок LSC Smart Connect важить 130 МБ у Google Play: більш ніж у 250 разів більше. (І це лише LSC: кожен бренд хоче свій величезний застосунок.)</li>'),
     ('<li style="margin:6px 0"><b>Free:</b> no ads, no account, no cloud, no tracking.</li>', '<li style="margin:6px 0"><b>Безкоштовний:</b> без реклами, без акаунта, без хмари, без стеження.</li>'),
@@ -992,6 +992,8 @@ T = [
     ('📱 Cameras screen: one scroll bar on a PC, and a link to our free Camera Stream app that turns an old phone into a camera.</li>', '📱 Екран камер: одна смуга прокрутки на ПК і посилання на наш безкоштовний застосунок Camera Stream, що перетворює старий телефон на камеру.</li>'),
     ('New: Camera Stream, an old phone as a live camera', 'Нове: Camera Stream, старий телефон як камера наживо'),
     ('🦴 Old phone as camera: how to + download', '🦴 Старий телефон як камера: як + завантаження'),
+    ('🦴 New: Camera Stream, our free app: an old Android phone (2.3+, from 2010) as a live camera, no cloud, 54 KB · ', '🦴 Нове: Camera Stream, наш безкоштовний застосунок: старий Android-телефон (2.3+, з 2010) як камера наживо, без хмари, 54 КБ · '),
+    ('🎬 Watch the video</a> · <a href="https://github.com/ldijkman/camerastream', '🎬 Дивитися відео</a> · <a href="https://github.com/ldijkman/camerastream'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

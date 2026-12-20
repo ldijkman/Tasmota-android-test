@@ -825,7 +825,7 @@ T = [
     ('PC 1.32: the terminal text starts a bit in from the left edge, easier to read.', 'PC 1.32: el texto de la terminal empieza un poco más lejos del borde izquierdo, se lee mejor.'),
     ('>⛔ Do not buy Philips / Signify WiZ: it cannot save schedules in the bulb</a></li>', '>⛔ No compres Philips / Signify WiZ: no puede guardar horarios en la bombilla</a></li>'),
     ('>⛔ Do not buy Philips / Signify WiZ: it cannot save schedules in the bulb</span> · <a', '>⛔ No compres Philips / Signify WiZ: no puede guardar horarios en la bombilla</span> · <a'),
-    ('>🤓 WiZ section</a><br><span class="tp tl">', '>🤓 Sección WiZ</a><br><span class="tp tl">'),
+    ('>🤓 WiZ section</a><br>🦴', '>🤓 Sección WiZ</a><br>🦴'),
     ('💪 Why our app, not the brand apps?', '💪 ¿Por qué nuestra app y no las de las marcas?'),
     ('<li style="margin:6px 0"><b>Tiny:</b> under 500 KB. The LSC Smart Connect app is 130 MB on Google Play: more than 250 times bigger. (And that\'s only LSC: every brand wants its own huge app.)</li>', '<li style="margin:6px 0"><b>Diminuta:</b> menos de 500 KB. La app LSC Smart Connect ocupa 130 MB en Google Play: más de 250 veces más. (Y eso es solo LSC: cada marca quiere su propia app enorme.)</li>'),
     ('<li style="margin:6px 0"><b>Free:</b> no ads, no account, no cloud, no tracking.</li>', '<li style="margin:6px 0"><b>Gratis:</b> sin anuncios, sin cuenta, sin nube, sin rastreo.</li>'),
@@ -866,6 +866,8 @@ T = [
     ('📱 Cameras screen: one scroll bar on a PC, and a link to our free Camera Stream app that turns an old phone into a camera.</li>', '📱 Pantalla de cámaras: una sola barra de desplazamiento en el PC y un enlace a nuestra app gratuita Camera Stream, que convierte un móvil viejo en cámara.</li>'),
     ('New: Camera Stream, an old phone as a live camera', 'Nuevo: Camera Stream, un móvil viejo como cámara en directo'),
     ('🦴 Old phone as camera: how to + download', '🦴 Móvil viejo como cámara: cómo + descarga'),
+    ('🦴 New: Camera Stream, our free app: an old Android phone (2.3+, from 2010) as a live camera, no cloud, 54 KB · ', '🦴 Nuevo: Camera Stream, nuestra app gratuita: un móvil Android viejo (2.3+, de 2010) como cámara en directo, sin nube, 54 KB · '),
+    ('🎬 Watch the video</a> · <a href="https://github.com/ldijkman/camerastream', '🎬 Ver el vídeo</a> · <a href="https://github.com/ldijkman/camerastream'),
 ]
 
 

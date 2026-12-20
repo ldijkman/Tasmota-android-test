@@ -685,7 +685,7 @@ T = [
     ('PC 1.32: the terminal text starts a bit in from the left edge, easier to read.', 'PC 1.32 : le texte du terminal commence un peu plus loin du bord gauche, plus facile à lire.'),
     ('>⛔ Do not buy Philips / Signify WiZ: it cannot save schedules in the bulb</a></li>', '>⛔ N’achetez pas Philips / Signify WiZ : impossible d’enregistrer des horaires dans l’ampoule</a></li>'),
     ('>⛔ Do not buy Philips / Signify WiZ: it cannot save schedules in the bulb</span> · <a', '>⛔ N’achetez pas Philips / Signify WiZ : impossible d’enregistrer des horaires dans l’ampoule</span> · <a'),
-    ('>🤓 WiZ section</a><br><span class="tp tl">', '>🤓 Section WiZ</a><br><span class="tp tl">'),
+    ('>🤓 WiZ section</a><br>🦴', '>🤓 Section WiZ</a><br>🦴'),
     ('💪 Why our app, not the brand apps?', '💪 Pourquoi notre appli, et pas celles des marques ?'),
     ('<li style="margin:6px 0"><b>Tiny:</b> under 500 KB. The LSC Smart Connect app is 130 MB on Google Play: more than 250 times bigger. (And that\'s only LSC: every brand wants its own huge app.)</li>', '<li style="margin:6px 0"><b>Minuscule :</b> moins de 500 Ko. L\'appli LSC Smart Connect pèse 130 Mo sur Google Play : plus de 250 fois plus. (Et ce n\'est que LSC : chaque marque veut sa propre appli énorme.)</li>'),
     ('<li style="margin:6px 0"><b>Free:</b> no ads, no account, no cloud, no tracking.</li>', '<li style="margin:6px 0"><b>Gratuite :</b> pas de pub, pas de compte, pas de cloud, pas de pistage.</li>'),
@@ -726,6 +726,8 @@ T = [
     ('📱 Cameras screen: one scroll bar on a PC, and a link to our free Camera Stream app that turns an old phone into a camera.</li>', '📱 Écran Caméras : une seule barre de défilement sur PC, et un lien vers notre appli gratuite Camera Stream qui transforme un vieux téléphone en caméra.</li>'),
     ('New: Camera Stream, an old phone as a live camera', 'Nouveau : Camera Stream, un vieux téléphone comme caméra en direct'),
     ('🦴 Old phone as camera: how to + download', '🦴 Vieux téléphone en caméra : mode d’emploi + téléchargement'),
+    ('🦴 New: Camera Stream, our free app: an old Android phone (2.3+, from 2010) as a live camera, no cloud, 54 KB · ', '🦴 Nouveau : Camera Stream, notre appli gratuite : un vieux téléphone Android (2.3+, de 2010) comme caméra en direct, sans cloud, 54 Ko · '),
+    ('🎬 Watch the video</a> · <a href="https://github.com/ldijkman/camerastream', '🎬 Voir la vidéo</a> · <a href="https://github.com/ldijkman/camerastream'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

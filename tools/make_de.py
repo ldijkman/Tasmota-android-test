@@ -690,7 +690,7 @@ T = [
     ('PC 1.32: the terminal text starts a bit in from the left edge, easier to read.', 'PC 1.32: der Text im Terminal beginnt etwas weg vom linken Rand, leichter zu lesen.'),
     ('>⛔ Do not buy Philips / Signify WiZ: it cannot save schedules in the bulb</a></li>', '>⛔ Kauf kein Philips / Signify WiZ: es kann keine Zeitpläne in der Lampe speichern</a></li>'),
     ('>⛔ Do not buy Philips / Signify WiZ: it cannot save schedules in the bulb</span> · <a', '>⛔ Kauf kein Philips / Signify WiZ: es kann keine Zeitpläne in der Lampe speichern</span> · <a'),
-    ('>🤓 WiZ section</a><br><span class="tp tl">', '>🤓 WiZ-Abschnitt</a><br><span class="tp tl">'),
+    ('>🤓 WiZ section</a><br>🦴', '>🤓 WiZ-Abschnitt</a><br>🦴'),
     ('💪 Why our app, not the brand apps?', '💪 Warum unsere App und nicht die Apps der Marken?'),
     ('<li style="margin:6px 0"><b>Tiny:</b> under 500 KB. The LSC Smart Connect app is 130 MB on Google Play: more than 250 times bigger. (And that\'s only LSC: every brand wants its own huge app.)</li>', '<li style="margin:6px 0"><b>Winzig:</b> unter 500 KB. Die LSC-Smart-Connect-App hat 130 MB bei Google Play: mehr als 250-mal größer. (Und das ist nur LSC: jede Marke will ihre eigene riesige App.)</li>'),
     ('<li style="margin:6px 0"><b>Free:</b> no ads, no account, no cloud, no tracking.</li>', '<li style="margin:6px 0"><b>Kostenlos:</b> keine Werbung, kein Konto, keine Cloud, kein Tracking.</li>'),
@@ -731,6 +731,8 @@ T = [
     ('📱 Cameras screen: one scroll bar on a PC, and a link to our free Camera Stream app that turns an old phone into a camera.</li>', '📱 Kamerabildschirm: nur noch eine Bildlaufleiste am PC, und ein Link zu unserer kostenlosen Camera-Stream-App, die ein altes Handy zur Kamera macht.</li>'),
     ('New: Camera Stream, an old phone as a live camera', 'Neu: Camera Stream, ein altes Handy als Live-Kamera'),
     ('🦴 Old phone as camera: how to + download', '🦴 Altes Handy als Kamera: Anleitung + Download'),
+    ('🦴 New: Camera Stream, our free app: an old Android phone (2.3+, from 2010) as a live camera, no cloud, 54 KB · ', '🦴 Neu: Camera Stream, unsere kostenlose App: ein altes Android-Handy (2.3+, von 2010) als Live-Kamera, ohne Cloud, 54 KB · '),
+    ('🎬 Watch the video</a> · <a href="https://github.com/ldijkman/camerastream', '🎬 Video ansehen</a> · <a href="https://github.com/ldijkman/camerastream'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
