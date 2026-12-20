@@ -856,6 +856,7 @@ T = [
     ('Cameras screen: links to the camera video and the <a href="/Tasmota-android-test/cam-flash.html">camera flash page</a>.</li>', 'Ekran Kamery: linki do filmu o kamerze i do ' + '<a href="/Tasmota-android-test/cam-flash.html">' + 'strony flashowania kamery' + '</a>.</li>'),
     ('Camera cards: drag them into your own order; only the picture opens the live view.</li>', 'Karty kamer: przeciągnij je we własnej kolejności; tylko obraz otwiera podgląd na żywo.</li>'),
     ('📷 Camera cards drag anywhere in the list, also into groups.</li>', '📷 Karty kamer można przeciągać w dowolne miejsce listy, także do grup.</li>'),
+    ('📷 Cameras count in their group, and in Tiles they sit inside their group.</li>', '📷 Kamery liczą się w swojej grupie, a w Kafelkach są w swojej grupie.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

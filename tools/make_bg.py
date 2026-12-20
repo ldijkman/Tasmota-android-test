@@ -1045,6 +1045,7 @@ T = [
     ('Cameras screen: links to the camera video and the <a href="/Tasmota-android-test/cam-flash.html">camera flash page</a>.</li>', 'Екран „Камери“: връзки към видеото за камерата и към ' + '<a href="/Tasmota-android-test/cam-flash.html">' + 'страницата за флашване на камерата' + '</a>.</li>'),
     ('Camera cards: drag them into your own order; only the picture opens the live view.</li>', 'Карти на камерите: плъзнете ги в своя ред; само картината отваря живия образ.</li>'),
     ('📷 Camera cards drag anywhere in the list, also into groups.</li>', '📷 Картите на камерите се плъзгат навсякъде в списъка, също и в групи.</li>'),
+    ('📷 Cameras count in their group, and in Tiles they sit inside their group.</li>', '📷 Камерите се броят в групата си, а в Плочки са в своята група.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

@@ -724,6 +724,7 @@ T = [
     ('Cameras screen: links to the camera video and the <a href="/Tasmota-android-test/cam-flash.html">camera flash page</a>.</li>', 'Kamera-Bildschirm: Links zum Kamera-Video und zur ' + '<a href="/Tasmota-android-test/cam-flash.html">' + 'Kamera-Flash-Seite' + '</a>.</li>'),
     ('Camera cards: drag them into your own order; only the picture opens the live view.</li>', 'Kamerakarten: in eigene Reihenfolge ziehen; nur das Bild öffnet das Livebild.</li>'),
     ('📷 Camera cards drag anywhere in the list, also into groups.</li>', '📷 Kamerakarten überallhin in der Liste ziehen, auch in Gruppen.</li>'),
+    ('📷 Cameras count in their group, and in Tiles they sit inside their group.</li>', '📷 Kameras zählen in ihrer Gruppe mit, und in Kacheln stehen sie in ihrer Gruppe.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

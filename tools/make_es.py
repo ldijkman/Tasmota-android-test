@@ -859,6 +859,7 @@ T = [
     ('Cameras screen: links to the camera video and the <a href="/Tasmota-android-test/cam-flash.html">camera flash page</a>.</li>', 'Pantalla Cámaras: enlaces al vídeo de la cámara y a la ' + '<a href="/Tasmota-android-test/cam-flash.html">' + 'página para flashear la cámara' + '</a>.</li>'),
     ('Camera cards: drag them into your own order; only the picture opens the live view.</li>', 'Tarjetas de cámara: arrástralas a tu propio orden; solo la imagen abre la vista en directo.</li>'),
     ('📷 Camera cards drag anywhere in the list, also into groups.</li>', '📷 Tarjetas de cámara: arrástralas a cualquier lugar de la lista, también a grupos.</li>'),
+    ('📷 Cameras count in their group, and in Tiles they sit inside their group.</li>', '📷 Las cámaras cuentan en su grupo y en Mosaicos están dentro de su grupo.</li>'),
 ]
 
 
