@@ -1365,7 +1365,8 @@ public class MainActivity extends Activity {
                     if (!homeRange(prefix)) { callback(id, false, "Only home network ranges: 10.x, 172.16–31.x or 192.168.x."); return; }
                     long t0 = System.currentTimeMillis();
                     final java.util.Map<String, String> loc = new java.util.concurrent.ConcurrentHashMap<>();
-                    Thread ss = new Thread(() -> ssdp(prefix, fr[0], fr[1], loc));
+                    final java.util.Map<String, String[]> cam = new java.util.concurrent.ConcurrentHashMap<>();   // 29.05: Camera Stream answers with X-Stream-Location
+                    Thread ss = new Thread(() -> ssdp(prefix, fr[0], fr[1], loc, cam));
                     ss.start();
                     List<Future<JSONObject>> jobs = new ArrayList<>();
                     for (int i = fr[0]; i <= fr[1]; i++) { final String ip = prefix + i; jobs.add(pool.submit(() -> look(ip))); }
@@ -1389,6 +1390,16 @@ public class MainActivity extends Activity {
                         }));
                     }
                     for (Future<Object> f : up) { try { f.get(10, TimeUnit.SECONDS); } catch (Exception ignored) { } }
+                    for (java.util.Map.Entry<String, String[]> e : cam.entrySet()) {   // old phone with Camera Stream (port 8080, not found by the port 80 sweep)
+                        JSONObject o = byIp.get(e.getKey());
+                        if (o == null) {
+                            o = new JSONObject().put("ip", e.getKey()).put("web", false).put("kind", "other");
+                            try { names(e.getKey(), o); } catch (Exception ignored) { }
+                            byIp.put(e.getKey(), o);
+                        }
+                        o.put("stream", e.getValue()[0]);
+                        if (!o.has("server") && !e.getValue()[1].isEmpty()) o.put("server", e.getValue()[1]);
+                    }
                     List<JSONObject> list = new ArrayList<>(byIp.values());
                     Collections.sort(list, (a, b) -> lastPart(a.optString("ip")) - lastPart(b.optString("ip")));
                     JSONArray out = new JSONArray();
@@ -1756,7 +1767,7 @@ public class MainActivity extends Activity {
     }
 
     /** UPnP devices (TV, printer, router, Hue Bridge …) answer an SSDP search with the address of their description */
-    private static void ssdp(String prefix, int from, int to, java.util.Map<String, String> loc) {
+    private static void ssdp(String prefix, int from, int to, java.util.Map<String, String> loc, java.util.Map<String, String[]> cam) {
         try (java.net.DatagramSocket s = new java.net.DatagramSocket()) {
             s.setSoTimeout(400);
             byte[] q = ("M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nMX: 2\r\nST: ssdp:all\r\n\r\n")
@@ -1768,6 +1779,8 @@ public class MainActivity extends Activity {
             long end = System.currentTimeMillis() + 3500;
             byte[] buf = new byte[2048];
             java.util.regex.Pattern lp = java.util.regex.Pattern.compile("(?im)^location:\\s*(http://\\S+)");
+            java.util.regex.Pattern xp = java.util.regex.Pattern.compile("(?im)^x-stream-location:\\s*(http://\\S+)");
+            java.util.regex.Pattern sp = java.util.regex.Pattern.compile("(?im)^server:\\s*([^\\r\\n]{1,80})");
             while (System.currentTimeMillis() < end) {
                 java.net.DatagramPacket p = new java.net.DatagramPacket(buf, buf.length);
                 try { s.receive(p); } catch (java.net.SocketTimeoutException e) { continue; }
@@ -1775,7 +1788,12 @@ public class MainActivity extends Activity {
                 if (!ip.startsWith(prefix)) continue;
                 int last = lastPart(ip);
                 if (last < from || last > to) continue;
-                java.util.regex.Matcher m = lp.matcher(new String(p.getData(), 0, p.getLength(), StandardCharsets.UTF_8));
+                String txt = new String(p.getData(), 0, p.getLength(), StandardCharsets.UTF_8);
+                java.util.regex.Matcher xm = xp.matcher(txt);
+                if (xm.find()) {
+                    try { if (ip.equals(new URL(xm.group(1)).getHost())) { java.util.regex.Matcher sm = sp.matcher(txt); cam.put(ip, new String[]{xm.group(1), sm.find() ? sm.group(1).trim() : ""}); } } catch (Exception ignored) { }
+                }
+                java.util.regex.Matcher m = lp.matcher(txt);
                 if (m.find()) {
                     try { if (ip.equals(new URL(m.group(1)).getHost()) && !loc.containsKey(ip)) loc.put(ip, m.group(1)); } catch (Exception ignored) { }   // only its own address
                 }
