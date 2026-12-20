@@ -1854,9 +1854,9 @@ Rule1 1</pre>
       <p><b>No soldering, no flashing.</b> An old Android phone already has a camera, Wi-Fi and a battery (a built-in power cut backup). An app turns it into a camera that sends its picture as an <b>MJPEG stream</b>: the same kind of stream the ESP32-S3 sends, so our App can show it. Still no cloud.</p>
       <p><b>1. Pick an app for the old phone</b> (any one):</p>
       <ul>
-        <li><b>IP Webcam</b> (Google Play, free with ads): live stream at <code>http://&lt;phone&gt;:8080/video</code>, a still picture at <code>/shot.jpg</code>.</li>
-        <li><b>Android IP Camera</b> (F-Droid, open source, Android 7 or newer): stream at <code>/video/mjpeg</code> on port 4444, with an optional username and password.</li>
-        <li><b>cameraserve</b> (GitHub, open source, install the APK yourself): MJPEG stream on port 8080. Handy for very old phones without a Google account.</li>
+        <li><b><a href="https://play.google.com/store/apps/details?id=com.pas.webcam" target="_blank" rel="noopener">IP Webcam</a></b> (Google Play, free with ads): live stream at <code>http://&lt;phone&gt;:8080/video</code>, a still picture at <code>/shot.jpg</code>.</li>
+        <li><b><a href="https://f-droid.org/en/packages/com.github.digitallyrefined.androidipcamera/" target="_blank" rel="noopener">Android IP Camera</a></b> (F-Droid, open source, Android 7 or newer): stream at <code>/video/mjpeg</code> on port 4444, with an optional username and password.</li>
+        <li><b><a href="https://github.com/arktronic/cameraserve" target="_blank" rel="noopener">cameraserve</a></b> (GitHub, open source, install the APK yourself): MJPEG stream on port 8080. Runs on Android 2.3 and newer: handy for very old phones without a Google account. Real stone age 🦴</li>
       </ul>
       <p><b>2. Set up the old phone:</b> join your home Wi-Fi, start the stream in the app, and note the address it shows (for example <code>http://10.10.100.150:8080/video</code>). Give the phone a fixed address in your router, turn off battery saving for that app, and keep it on the charger.</p>
       <p><b>3. Add it in our App:</b> ☰ › 📷 Cameras › paste the stream address › give it a name. It gets a card and a tile like the ESP32-S3 camera, and you can drag it into a group.</p>
