@@ -1981,7 +1981,7 @@ function renderDevs(){
         <button class="grp-toggle" data-gid="${g.id}" aria-expanded="${!g.collapsed}" onclick="grpClick('${g.id}')">
           <svg class="chev" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
           <span class="grp-name">${esc(g.name)}</span></button>
-        <span class="grp-count" title="${nAll} switches, ${nOn} on">${g.collapsed && nOn ? nOn + ' on · ' : ''}${nAll}</span>
+        <span class="grp-count" title="${nAll + cms.length} cards, ${nOn} on">${g.collapsed && nOn ? nOn + ' on · ' : ''}${nAll + cms.length}</span>
         ${nAll ? `<button class="tgl${nOn ? ' on' : ''}${grpBusy[g.id] ? ' busy' : ''}" role="switch" aria-checked="${!!nOn}"
           aria-label="${nOn ? 'Switch all off' : 'Switch all on'} in ${esc(g.name)}" onclick="groupPower('${g.id}')"><span></span></button>` : ''}
         <button class="gbtn" aria-label="Rename group" onclick="renameGroup('${g.id}')">${PEN_SVG}</button>
@@ -4247,23 +4247,22 @@ function tileHtml(d){
 const thFirst = l => [...l.filter(thWideOk), ...l.filter(d => !thWideOk(d))];   // brede thermostaattegel bovenaan de groep
 function renderTiles(){
   const body = document.getElementById('tileBody'), devs = loadDevs().concat(ikeaDevList(), wizDevList()), groups = loadGroups(), sens = ikeaSensorList();
-  gfRender(devs.length ? groups : [], devs, 'tvGfRow'); const gfSel = groups.length ? gfShown(groups) : null;
-  const cams = camList().filter(c => c.i != null);
+  const cams = camList().filter(c => c.i != null), camsOf = gid => { const ix = camIn(gid); return cams.filter(c => ix.includes(c.i)).sort((a, b) => (+camCustom()[a.i].pos || 0) - (+camCustom()[b.i].pos || 0)); };   // 28.99 cameras follow their group
+  gfRender(devs.length || cams.length ? groups : [], devs.concat(camAsDevs()), 'tvGfRow'); const gfSel = groups.length ? gfShown(groups) : null;
   if (!devs.length && !cams.length){ body.innerHTML = '<div class="hint" style="padding:20px 4px">No switches saved yet. Scan the network first.</div>'; return; }
   let html = '';
   groups.forEach(g => {
-    const mine = devs.filter(d => d.group === g.id), ms = sens.filter(d => d.group === g.id); if ((!mine.length && !ms.length) || (gfSel && !gfSel.has(g.id))) return;
+    const mine = devs.filter(d => d.group === g.id), ms = sens.filter(d => d.group === g.id), mc = camsOf(g.id); if ((!mine.length && !ms.length && !mc.length) || (gfSel && !gfSel.has(g.id))) return;
     const nOn = mine.filter(isOn).length;
     html += `<section class="tv-grp"${g.color ? ` style="--gc:${g.color}"` : ''}>
-      <div class="tv-gh"><span class="tv-gn${g.color ? ' tinted' : ''}" data-gid="${g.id}" title="Hold to edit">${esc(g.name)}</span><span class="grp-count">${nOn ? nOn + ' on · ' : ''}${mine.length + ms.length}</span>
-        <button class="tgl${nOn ? ' on' : ''}${grpBusy[g.id] ? ' busy' : ''}" role="switch" aria-checked="${!!nOn}"
-          aria-label="${nOn ? 'Switch all off' : 'Switch all on'} in ${esc(g.name)}" onclick="groupPower('${g.id}')"><span></span></button></div>
-      <div class="tv-grid">${thFirst(mine).map(tileHtml).join('')}${ms.map(ikeaSensorTile).join('')}</div></section>`;
+      <div class="tv-gh"><span class="tv-gn${g.color ? ' tinted' : ''}" data-gid="${g.id}" title="Hold to edit">${esc(g.name)}</span><span class="grp-count">${nOn ? nOn + ' on · ' : ''}${mine.length + ms.length + mc.length}</span>
+        ${mine.length ? `<button class="tgl${nOn ? ' on' : ''}${grpBusy[g.id] ? ' busy' : ''}" role="switch" aria-checked="${!!nOn}"
+          aria-label="${nOn ? 'Switch all off' : 'Switch all on'} in ${esc(g.name)}" onclick="groupPower('${g.id}')"><span></span></button>` : ''}</div>
+      <div class="tv-grid">${thFirst(mine).map(tileHtml).join('')}${ms.map(ikeaSensorTile).join('')}${mc.map(camTile).join('')}</div></section>`;
   });
-  const loose = devs.filter(d => !d.group || !groups.some(g => g.id === d.group)), ls = sens.filter(d => !d.group || !groups.some(g => g.id === d.group));
-  if ((loose.length || ls.length) && !(gfSel && !gfSel.has(''))) html += `<section class="tv-grp">${groups.length ? '<div class="tv-gh"><span class="tv-gn" style="color:var(--muted)">Not in a group</span></div>' : ''}
-    <div class="tv-grid">${thFirst(loose).map(tileHtml).join('')}${ls.map(ikeaSensorTile).join('')}</div></section>`;
-  if (cams.length) html += `<section class="tv-grp"><div class="tv-gh"><span class="tv-gn" style="color:var(--muted)">Cameras</span></div><div class="tv-grid">${cams.map(camTile).join('')}</div></section>`;   // 28.93
+  const loose = devs.filter(d => !d.group || !groups.some(g => g.id === d.group)), ls = sens.filter(d => !d.group || !groups.some(g => g.id === d.group)), lc = camsOf('');
+  if ((loose.length || ls.length || lc.length) && !(gfSel && !gfSel.has(''))) html += `<section class="tv-grp">${groups.length ? '<div class="tv-gh"><span class="tv-gn" style="color:var(--muted)">Not in a group</span></div>' : ''}
+    <div class="tv-grid">${thFirst(loose).map(tileHtml).join('')}${ls.map(ikeaSensorTile).join('')}${lc.map(camTile).join('')}</div></section>`;
   body.innerHTML = html;
   const n = devs.filter(isOn).length;
   document.getElementById('tvSub').textContent = (n ? `${n} of ${devs.length} on` : 'All off') + ' · tap to switch, hold to edit';
