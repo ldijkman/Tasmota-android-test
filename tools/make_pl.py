@@ -868,6 +868,7 @@ T = [
     ("💡 Philips Hue: when the saved address isn't a Hue Bridge any more (Bridge off, or another device got its address), the app stops asking it and checks again every 2 minutes, with a Find button.</li>", '💡 Philips Hue: gdy zapisany adres nie jest już Hue Bridge (Bridge wyłączony albo inne urządzenie dostało ten adres), aplikacja przestaje go odpytywać i sprawdza co 2 minuty, z przyciskiem Szukaj.</li>'),
     ('📡 ☰ › Experimental › Request log: see every request this phone or browser sends to your devices, per address, live (too many in red).</li>', '📡 ☰ › Eksperymentalne › Request log: każde zapytanie, które ten telefon lub przeglądarka wysyła do urządzeń, według adresu, na żywo (za dużo na czerwono).</li>'),
     ('🔔 Doorbell camera: all options (idea)</a></li>', '🔔 Kamera przy dzwonku: wszystkie opcje (pomysł)</a></li>'),
+    ('<li>29.05: 📷 Cameras › Find cameras on the network also finds old phones with our Camera Stream app (2.5 and newer), with the right address (port 8080).</li>', '<li>29.05: 📷 Kamery › Szukaj kamer w sieci znajduje też stare telefony z naszą aplikacją Camera Stream (2.5 i nowsze), z właściwym adresem (port 8080).</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

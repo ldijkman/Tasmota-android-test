@@ -871,6 +871,7 @@ T = [
     ("💡 Philips Hue: when the saved address isn't a Hue Bridge any more (Bridge off, or another device got its address), the app stops asking it and checks again every 2 minutes, with a Find button.</li>", '💡 Philips Hue: si la dirección guardada ya no es un Hue Bridge (Bridge apagado u otro aparato recibió su dirección), la app deja de consultarla y vuelve a comprobar cada 2 minutos, con un botón Buscar.</li>'),
     ('📡 ☰ › Experimental › Request log: see every request this phone or browser sends to your devices, per address, live (too many in red).</li>', '📡 ☰ › Experimental › Request log: cada petición que este móvil o navegador envía a tus aparatos, por dirección, en directo (demasiadas en rojo).</li>'),
     ('🔔 Doorbell camera: all options (idea)</a></li>', '🔔 Cámara de timbre: todas las opciones (idea)</a></li>'),
+    ('<li>29.05: 📷 Cameras › Find cameras on the network also finds old phones with our Camera Stream app (2.5 and newer), with the right address (port 8080).</li>', '<li>29.05: 📷 Cámaras › Buscar cámaras en la red ahora también encuentra teléfonos viejos con nuestra app Camera Stream (2.5 o posterior), con la dirección correcta (puerto 8080).</li>'),
 ]
 
 
