@@ -996,6 +996,7 @@ T = [
     ('🎬 Watch the video</a> · <a href="https://github.com/ldijkman/camerastream', '🎬 Дивитися відео</a> · <a href="https://github.com/ldijkman/camerastream'),
     ("💡 Philips Hue: when the saved address isn't a Hue Bridge any more (Bridge off, or another device got its address), the app stops asking it and checks again every 2 minutes, with a Find button.</li>", '💡 Philips Hue: якщо збережена адреса вже не Hue Bridge (Bridge вимкнено або інший пристрій отримав цю адресу), застосунок перестає її опитувати й перевіряє кожні 2 хвилини, з кнопкою Знайти.</li>'),
     ('📡 ☰ › Experimental › Request log: see every request this phone or browser sends to your devices, per address, live (too many in red).</li>', '📡 ☰ › Експериментальне › Request log: кожен запит, який цей телефон або браузер надсилає вашим пристроям, за адресою, наживо (забагато — червоним).</li>'),
+    ('🔔 Doorbell camera: all options (idea)</a></li>', '🔔 Камера-дзвінок: усі варіанти (ідея)</a></li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
