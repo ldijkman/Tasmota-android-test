@@ -865,6 +865,7 @@ T = [
     ('🦴 Old phone as camera: how to + download', '🦴 Stary telefon jako kamera: jak to zrobić + pobierz'),
     ('🦴 New: Camera Stream, our free app: an old Android phone (2.3+, from 2010) as a live camera, no cloud, 54 KB · ', '🦴 Nowość: Camera Stream, nasza darmowa aplikacja: stary telefon z Androidem (2.3+, z 2010) jako kamera na żywo, bez chmury, 54 KB · '),
     ('🎬 Watch the video</a> · <a href="https://github.com/ldijkman/camerastream', '🎬 Obejrzyj film</a> · <a href="https://github.com/ldijkman/camerastream'),
+    ("💡 Philips Hue: when the saved address isn't a Hue Bridge any more (Bridge off, or another device got its address), the app stops asking it and checks again every 2 minutes, with a Find button.</li>", '💡 Philips Hue: gdy zapisany adres nie jest już Hue Bridge (Bridge wyłączony albo inne urządzenie dostało ten adres), aplikacja przestaje go odpytywać i sprawdza co 2 minuty, z przyciskiem Szukaj.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
