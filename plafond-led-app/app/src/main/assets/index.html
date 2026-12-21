@@ -6110,6 +6110,7 @@ function swDots(cur){
   d.classList.add('show'); clearTimeout(d._t); d._t = setTimeout(() => d.classList.remove('show'), 1300);
 }
 function swGo(dir){
+  if (window.swSlide && !matchMedia('(prefers-reduced-motion: reduce)').matches) return window.swSlide(dir);   // 29.06: ‹ › and ← → slide like a real swipe
   const cur = swNow(); if (!cur) return;
   const P = swPages(), i = P.indexOf(cur); if (i < 0) return;
   const nx = P[(i + dir + P.length) % P.length]; if (nx === cur) return;
@@ -6129,7 +6130,7 @@ function swGo(dir){
   });
   if (!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
   const mk = (c, t, d) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sw-arr ' + c; b.textContent = t;
-    b.title = (d > 0 ? 'Next screen' : 'Previous screen') + ' (' + (d > 0 ? '→' : '←') + ' key; on a phone: swipe left or right)'; b.setAttribute('aria-label', b.title);
+    b.title = (d > 0 ? 'Next screen' : 'Previous screen') + ' (' + (d > 0 ? '→' : '←') + ' key)\nOn a phone: swipe left or right'; b.setAttribute('aria-label', b.title);
     b.onclick = e => { e.stopPropagation(); swGo(d); }; document.body.appendChild(b); return b; };
   const L = mk('l', '‹', -1), R = mk('r', '›', 1);
   const upd = () => { const h = !swNow() || document.documentElement.classList.contains('ld'); L.hidden = R.hidden = h; };
@@ -6139,7 +6140,7 @@ function swGo(dir){
 (() => {
   let sx = 0, sy = 0, st = 0, ok = false, lock = 0, dir = 0, cur = null, nx = null, cEl = null, nEl = null, W = 0, dx = 0, busy = false;
   const el = p => p === 'main' ? document.querySelector('main') : document.getElementById(SW_VIEWS[p][0]);   // 28.47: the list slides along too
-  const put = (e, x, anim) => { if (!e) return; e.style.transition = anim ? 'transform .24s cubic-bezier(.2,.8,.2,1)' : 'none'; e.style.transform = `translate3d(${x}px,0,0)`; };
+  const put = (e, x, anim) => { if (!e) return; e.style.transition = anim ? `transform ${typeof anim === 'number' ? anim : .24}s cubic-bezier(.2,.8,.2,1)` : 'none'; e.style.transform = `translate3d(${x}px,0,0)`; };
   // 28.36: after a swipe the screen keeps animation:none, so the open animation (slide up + fade) does not replay = no bounce;
   // it gets its normal open animation back once it is closed
   const calm = e => { if (!e || e.hidden) return; e.style.animation = 'none';
@@ -6184,16 +6185,16 @@ function swGo(dir){
     if (nEl) put(nEl, dir * W + dx);
   }
   document.addEventListener('touchmove', move, {passive: true});
-  function finish(go){
-    busy = true;
+  function finish(go, sec){
+    busy = true; const a = sec || true;
     const c = cEl, n = nEl, from = cur, to = nx, d = dir;
-    if (go){ put(c, -d * W, true); put(n, 0, true); }
-    else { put(c, 0, true); put(n, d * W, true); }
+    if (go){ put(c, -d * W, a); put(n, 0, a); }
+    else { put(c, 0, a); put(n, d * W, a); }
     setTimeout(() => {
       if (go){ if (from !== 'main') SW_VIEWS[from][2](); if (to !== 'main') document.body.classList.add('noscroll'); swDots(to); }
       else if (n && to !== 'main') SW_VIEWS[to][2]();
       clean(c); clean(n); busy = false;
-    }, 260);
+    }, (sec || .24) * 1000 + 20);
     reset();
   }
   function end(e){
@@ -6205,6 +6206,19 @@ function swGo(dir){
   document.addEventListener('touchend', end, {passive: true});
   function cancel(){ if (ok && lock){ ok = false; finish(false); } else ok = false; }
   document.addEventListener('touchcancel', cancel, {passive: true});
+  // 29.06: the ‹ › buttons and ← → keys play the same slide as a finger swipe, a bit slower
+  window.swSlide = d => {
+    if (busy || ok) return; const c0 = swNow(); if (!c0) return;
+    const P = swPages(), i = P.indexOf(c0); if (i < 0) return;
+    const n0 = P[(i + d + P.length) % P.length]; if (n0 === c0) return;
+    W = innerWidth; const c = el(c0); let n;
+    if (n0 !== 'main'){ SW_VIEWS[n0][1](); n = el(n0); if (n){ n.classList.remove('sw-l', 'sw-r'); n.classList.add('sw-drag'); } }
+    else n = el('main');
+    if (c) c.classList.add('sw-drag');
+    put(c, 0); put(n, d * W); void (n || c || document.body).offsetWidth;   // start places, then animate
+    busy = true;
+    requestAnimationFrame(() => { cur = c0; nx = n0; cEl = c; nEl = n; dir = d; finish(true, .45); });
+  };
 })();
 // Device card: only the actual temperature and the active level (Comfort / Eco); a tap opens the big Thermostat screen
 function thMini(ip, o){
