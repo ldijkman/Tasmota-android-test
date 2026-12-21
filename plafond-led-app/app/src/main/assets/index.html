@@ -6129,7 +6129,7 @@ function swGo(dir){
   });
   if (!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
   const mk = (c, t, d) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sw-arr ' + c; b.textContent = t;
-    b.title = (d > 0 ? 'Next screen' : 'Previous screen') + ' (' + (d > 0 ? '→' : '←') + ' key)'; b.setAttribute('aria-label', b.title);
+    b.title = (d > 0 ? 'Next screen' : 'Previous screen') + ' (' + (d > 0 ? '→' : '←') + ' key; on a phone: swipe left or right)'; b.setAttribute('aria-label', b.title);
     b.onclick = e => { e.stopPropagation(); swGo(d); }; document.body.appendChild(b); return b; };
   const L = mk('l', '‹', -1), R = mk('r', '›', 1);
   const upd = () => { const h = !swNow() || document.documentElement.classList.contains('ld'); L.hidden = R.hidden = h; };
