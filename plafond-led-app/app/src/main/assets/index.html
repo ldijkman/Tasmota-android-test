@@ -6140,7 +6140,7 @@ function swGo(dir){
 (() => {
   let sx = 0, sy = 0, st = 0, ok = false, lock = 0, dir = 0, cur = null, nx = null, cEl = null, nEl = null, W = 0, dx = 0, busy = false;
   const el = p => p === 'main' ? document.querySelector('main') : document.getElementById(SW_VIEWS[p][0]);   // 28.47: the list slides along too
-  const put = (e, x, anim) => { if (!e) return; e.style.transition = anim ? `transform ${typeof anim === 'number' ? anim : .24}s cubic-bezier(.2,.8,.2,1)` : 'none'; e.style.transform = `translate3d(${x}px,0,0)`; };
+  const put = (e, x, anim) => { if (!e) return; e.style.transition = anim ? (typeof anim === 'number' ? `transform ${anim}s cubic-bezier(.4,0,.2,1)` : 'transform .24s cubic-bezier(.2,.8,.2,1)') : 'none'; e.style.transform = `translate3d(${x}px,0,0)`; };
   // 28.36: after a swipe the screen keeps animation:none, so the open animation (slide up + fade) does not replay = no bounce;
   // it gets its normal open animation back once it is closed
   const calm = e => { if (!e || e.hidden) return; e.style.animation = 'none';
@@ -6206,7 +6206,7 @@ function swGo(dir){
   document.addEventListener('touchend', end, {passive: true});
   function cancel(){ if (ok && lock){ ok = false; finish(false); } else ok = false; }
   document.addEventListener('touchcancel', cancel, {passive: true});
-  // 29.06: the ‹ › buttons and ← → keys play the same slide as a finger swipe, a bit slower
+  // 29.06: the ‹ › buttons and ← → keys play the same slide as a finger swipe, in 2 seconds (Lubèrth)
   window.swSlide = d => {
     if (busy || ok) return; const c0 = swNow(); if (!c0) return;
     const P = swPages(), i = P.indexOf(c0); if (i < 0) return;
@@ -6217,7 +6217,7 @@ function swGo(dir){
     if (c) c.classList.add('sw-drag');
     put(c, 0); put(n, d * W); void (n || c || document.body).offsetWidth;   // start places, then animate
     busy = true;
-    requestAnimationFrame(() => { cur = c0; nx = n0; cEl = c; nEl = n; dir = d; finish(true, .45); });
+    requestAnimationFrame(() => { cur = c0; nx = n0; cEl = c; nEl = n; dir = d; finish(true, 2); });
   };
 })();
 // Device card: only the actual temperature and the active level (Comfort / Eco); a tap opens the big Thermostat screen
