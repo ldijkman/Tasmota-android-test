@@ -870,6 +870,9 @@ T = [
     ('🔔 Doorbell camera: all options (idea)</a></li>', '🔔 Kamera przy dzwonku: wszystkie opcje (pomysł)</a></li>'),
     ('<li>29.05: 📷 Cameras › Find cameras on the network also finds old phones with our Camera Stream app (2.5 and newer) via SSDP, with the right address (port 8080).</li>', '<li>29.05: 📷 Kamery › Szukaj kamer w sieci znajduje też stare telefony z naszą aplikacją Camera Stream (2.5 i nowsze) przez SSDP, z właściwym adresem (port 8080).</li>'),
     ('🏃 Motion detection with our cameras (ideas)</a></li>', '🏃 Wykrywanie ruchu z naszymi kamerami (pomysły)</a></li>'),
+    ('🔌 New, testers wanted: TP-Link Tapo &amp; Kasa plugs and bulbs in the app (29.08, test): on/off, dim, colour, watts, local only · ', '🔌 Nowość, szukamy testerów: wtyczki i żarówki TP-Link Tapo &amp; Kasa w aplikacji (29.08, test): wł./wył., ściemnianie, kolor, waty, tylko lokalnie · '),
+    ('>🔌 Testers wanted: TP-Link Tapo &amp; Kasa plugs and bulbs now in the app (29.08, test)</a></li>', '>🔌 Szukamy testerów: wtyczki i żarówki TP-Link Tapo &amp; Kasa już w aplikacji (29.08, test)</a></li>'),
+    (">📰 What's new</a>", '>📰 Co nowego</a>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

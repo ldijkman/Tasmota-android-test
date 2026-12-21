@@ -895,6 +895,9 @@ T = [
     ('🔔 Doorbell camera: all options (idea)</a></li>', '🔔 Deurbelcamera: alle mogelijkheden (idee)</a></li>'),
     ('<li>29.05: 📷 Cameras › Find cameras on the network also finds old phones with our Camera Stream app (2.5 and newer) via SSDP, with the right address (port 8080).</li>', "<li>29.05: 📷 Camera's › Camera's zoeken op het netwerk vindt nu ook oude telefoons met onze Camera Stream-app (2.5 en nieuwer) via SSDP, met het juiste adres (poort 8080).</li>"),
     ('🏃 Motion detection with our cameras (ideas)</a></li>', "🏃 Bewegingsdetectie met onze camera's (ideeën)</a></li>"),
+    ('🔌 New, testers wanted: TP-Link Tapo &amp; Kasa plugs and bulbs in the app (29.08, test): on/off, dim, colour, watts, local only · ', '🔌 Nieuw, testers gezocht: TP-Link Tapo &amp; Kasa stekkers en lampen in de app (29.08, test): aan/uit, dimmen, kleur, watt, alleen lokaal · '),
+    ('>🔌 Testers wanted: TP-Link Tapo &amp; Kasa plugs and bulbs now in the app (29.08, test)</a></li>', '>🔌 Testers gezocht: TP-Link Tapo &amp; Kasa stekkers en lampen nu in de app (29.08, test)</a></li>'),
+    (">📰 What's new</a>", '>📰 Wat is nieuw</a>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

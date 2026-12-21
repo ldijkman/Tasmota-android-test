@@ -733,6 +733,9 @@ T = [
     ('🔔 Doorbell camera: all options (idea)</a></li>', '🔔 Caméra de sonnette : toutes les options (idée)</a></li>'),
     ('<li>29.05: 📷 Cameras › Find cameras on the network also finds old phones with our Camera Stream app (2.5 and newer) via SSDP, with the right address (port 8080).</li>', '<li>29.05 : 📷 Caméras › Chercher des caméras sur le réseau trouve aussi les vieux téléphones avec notre appli Camera Stream (2.5 et plus) via SSDP, avec la bonne adresse (port 8080).</li>'),
     ('🏃 Motion detection with our cameras (ideas)</a></li>', '🏃 Détection de mouvement avec nos caméras (idées)</a></li>'),
+    ('🔌 New, testers wanted: TP-Link Tapo &amp; Kasa plugs and bulbs in the app (29.08, test): on/off, dim, colour, watts, local only · ', '🔌 Nouveau, testeurs recherchés : prises et ampoules TP-Link Tapo &amp; Kasa dans l’app (29.08, test) : marche/arrêt, variation, couleur, watts, local uniquement · '),
+    ('>🔌 Testers wanted: TP-Link Tapo &amp; Kasa plugs and bulbs now in the app (29.08, test)</a></li>', '>🔌 Testeurs recherchés : prises et ampoules TP-Link Tapo &amp; Kasa maintenant dans l’app (29.08, test)</a></li>'),
+    (">📰 What's new</a>", '>📰 Nouveautés</a>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
