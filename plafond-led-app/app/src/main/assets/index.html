@@ -112,6 +112,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   /* 28.58: the list sliding in from the right (Thermostat → main) widened the page, so full-screen views got wider than the screen */
   html,body{overflow-x:hidden;overflow-x:clip}
   .schedview.sw-drag{animation:none!important;box-shadow:0 0 28px rgba(0,0,0,.55);will-change:transform}
+  .schedview.sw-drag{scrollbar-color:transparent transparent}   /* 29.06: the view's own scroll bar does not slide along (same width, so nothing jumps) */
   .schedview.sw-l{animation:swL .2s ease-out}.schedview.sw-r{animation:swR .2s ease-out}
   @keyframes swL{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}
   @keyframes swR{from{transform:translateX(-40px);opacity:.3}to{transform:none;opacity:1}}
