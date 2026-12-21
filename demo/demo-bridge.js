@@ -512,6 +512,30 @@
   try { if (!localStorage.getItem('tas_demo_wiz')) { localStorage.setItem('tas_wiz', JSON.stringify([
     {m: 'a8bb5012ab90', ip: SUBNET + '90', mod: WIZ[SUBNET + '90'].mod, fw: '1.31.1', n: 'Desk lamp'},
     {m: 'a8bb5012ab91', ip: SUBNET + '91', mod: WIZ[SUBNET + '91'].mod, fw: '1.30.0', n: 'Hall lamp'}])); localStorage.setItem('tas_demo_wiz', '1'); } } catch (e) {}
+  // 29.08 TP-Link Tapo: in the real app Tapo.java (encrypted, TP-Link account); here two P110 plugs and an L530E bulb, already added
+  const TAPO = {
+    [SUBNET + '95']: {model: 'P110', type: 'SMART.TAPOPLUG', mac: '5C-62-8B-11-22-95', fw_ver: '1.3.1 Build 240621 Rel.162048', nickname: btoa('Coffee machine'), device_on: false, rssi: -49, w: 1450},
+    [SUBNET + '96']: {model: 'P110', type: 'SMART.TAPOPLUG', mac: '5C-62-8B-11-22-96', fw_ver: '1.3.1 Build 240621 Rel.162048', nickname: btoa('TV corner'), device_on: true, rssi: -61, w: 86},
+    [SUBNET + '97']: {model: 'L530', type: 'SMART.TAPOBULB', mac: '5C-62-8B-11-22-97', fw_ver: '1.1.9 Build 240524', nickname: btoa('Reading lamp'), device_on: true, rssi: -55,
+      brightness: 60, hue: 0, saturation: 100, color_temp: 2700, color_temp_range: [2500, 6500]}};
+  try { if (!localStorage.getItem('tas_demo_tapo')) { localStorage.setItem('tas_tapo', JSON.stringify(Object.keys(TAPO).map(ip => { const D = TAPO[ip];
+    return {m: D.mac.toLowerCase().replace(/[^0-9a-f]/g, ''), ip, p: 'klap', f: 'tapo', k: D.type === 'SMART.TAPOBULB' ? 'rgb' : 'plug', mod: D.model, fw: D.fw_ver, n: atob(D.nickname)}; })));
+    localStorage.setItem('tas_demo_tapo', '1'); } } catch (e) {}
+  let tapoAcct = true, tapoKwh = {};
+  function tapoInfo(ip) { const D = Object.assign({}, TAPO[ip]); delete D.w; D.ip = ip; D.device_id = 'demo' + ip.split('.').pop(); return D; }
+  function tapoApi(ip, json) {
+    const D = TAPO[ip]; if (!D) return null; let q = {}; try { q = JSON.parse(json); } catch (e) { return {error_code: -1003}; }
+    const pr = q.params || {};
+    if (q.method === 'get_device_info') return {error_code: 0, result: tapoInfo(ip)};
+    if (q.method === 'set_device_info') { ['device_on', 'brightness', 'hue', 'saturation', 'color_temp', 'nickname'].forEach(k => { if (pr[k] != null) D[k] = pr[k]; }); return {error_code: 0}; }
+    if (q.method === 'get_energy_usage' && D.type === 'SMART.TAPOPLUG') { const w = D.device_on ? D.w * (0.92 + Math.random() * 0.16) : 0; tapoKwh[ip] = (tapoKwh[ip] || D.w * 1.7) + w / 240;
+      return {error_code: 0, result: {current_power: Math.round(w * 1000), today_energy: Math.round(tapoKwh[ip]), month_energy: Math.round(tapoKwh[ip] * 21), today_runtime: 95, month_runtime: 2210}}; }
+    if (q.method === 'get_schedule_rules') return {error_code: 0, result: {rule_list: [], schedule_rule_max_count: 32, start_index: 0, sum: 0, enable: false}};
+    if (q.method === 'get_countdown_rules') return {error_code: 0, result: {rule_list: [], countdown_rule_max_count: 1, enable: false}};
+    if (q.method === 'get_device_time') return {error_code: 0, result: {timestamp: Math.floor(Date.now() / 1000), time_diff: 60, region: 'Europe/Amsterdam'}};
+    return {error_code: -1002};
+  }
+  function tapoFound(ip) { return {ip, p: 'klap', auth: tapoAcct, who: 'account', f: 'tapo', info: tapoAcct ? tapoInfo(ip) : undefined}; }
   let wizK = false;
   function wizApi(ip, json) {
     const L = WIZ[ip]; if (!L) return null; let q = {}; try { q = JSON.parse(json); } catch (e) { return null; }
@@ -658,6 +682,12 @@
     wiz(ip, json, id) { const r = wizApi(ip, json); if (!r) return reply(id, false, 'no answer from ' + ip + ' (is "Allow local communication" on in the WiZ app?)', 2100); reply(id, true, JSON.stringify(r), 60); },
     wizKey(t) { const m = /"udp_signing_key"\s*:\s*"([0-9a-fA-F]{32})"/.exec(t || ''), k = m ? m[1] : String(t || '').replace(/\s/g, ''); if (!k) { wizK = false; return 'removed'; } if (!/^[0-9a-fA-F]{32}$/.test(k)) return 'bad'; wizK = true; return 'ok'; },   // demo: the key is only remembered as "set"
     wizKeySet() { return wizK; },
+    tapo(ip, proto, json, id) { if (!TAPO[ip]) return reply(id, false, 'failed to connect to /' + ip, 1500); if (!tapoAcct) return reply(id, false, 'the TP-Link email or password is wrong (or not saved yet)', 300);
+      reply(id, true, JSON.stringify(tapoApi(ip, json)), 80); },
+    tapoAcct(e, p) { if (!e) { tapoAcct = false; return 'removed'; } if (!/@/.test(e) || !p) return 'bad'; tapoAcct = true; return 'ok'; },   // demo: any email + password 'works'
+    tapoAcctSet() { return tapoAcct; },
+    tapoFind(prefix, id) { reply(id, true, JSON.stringify({devs: Object.keys(TAPO).map(tapoFound)}), 3000); },
+    tapoProbe(ip, id) { reply(id, true, JSON.stringify({dev: TAPO[ip] ? tapoFound(ip) : null}), 900); },
     wizCfg(json) { window.__wizCfg = json; },   // 28.88: the house server would run these; the demo only keeps them
     wizAuto(m, ip, end) { (window.__wizAuto = window.__wizAuto || {})[m] = +end; },
     wizKeyUrl(u, id) { if (!/^https:\/\//.test(u)) return reply(id, true, JSON.stringify({r: 'only an https:// link'})); wizK = true; reply(id, true, JSON.stringify({r: 'ok'}), 1200); },   // demo: any https link 'works'
