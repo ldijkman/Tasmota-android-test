@@ -874,6 +874,10 @@ T = [
     ('>🔌 Testers wanted: TP-Link Tapo &amp; Kasa plugs and bulbs now in the app (29.08, test)</a></li>', '>🔌 Szukamy testerów: wtyczki i żarówki TP-Link Tapo &amp; Kasa już w aplikacji (29.08, test)</a></li>'),
     (">📰 What's new</a>", '>📰 Co nowego</a>'),
     ('>📱 Old phone as camera? On that phone open ldijkman.github.io/camerastream: one big download button</a></li>', '>📱 Stary telefon jako kamera? Na tym telefonie otwórz ldijkman.github.io/camerastream: jeden duży przycisk pobierania</a></li>'),
+    ('<b>New: Old phone as baby camera, picture + sound</b>', '<b>Nowość: stary telefon jako niania, obraz + dźwięk</b>'),
+    ('👶 New video: an old phone as baby camera, with picture and sound', '👶 Nowy film: stary telefon jako niania elektroniczna, z obrazem i dźwiękiem'),
+    ('#video-shelly-tasmota-baby-camera" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-baby-camera" style="color:inherit;text-decoration:underline">🎬 Obejrzyj wideo</a>'),
+    ('camerastream/" style="color:inherit;text-decoration:underline">📱 Download</a>', 'camerastream/" style="color:inherit;text-decoration:underline">📱 Pobierz</a>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

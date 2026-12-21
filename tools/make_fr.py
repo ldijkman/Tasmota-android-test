@@ -737,6 +737,10 @@ T = [
     ('>🔌 Testers wanted: TP-Link Tapo &amp; Kasa plugs and bulbs now in the app (29.08, test)</a></li>', '>🔌 Testeurs recherchés : prises et ampoules TP-Link Tapo &amp; Kasa maintenant dans l’app (29.08, test)</a></li>'),
     (">📰 What's new</a>", '>📰 Nouveautés</a>'),
     ('>📱 Old phone as camera? On that phone open ldijkman.github.io/camerastream: one big download button</a></li>', '>📱 Vieux téléphone comme caméra ? Sur ce téléphone, ouvrez ldijkman.github.io/camerastream : un grand bouton de téléchargement</a></li>'),
+    ('<b>New: Old phone as baby camera, picture + sound</b>', '<b>Nouveau : vieux téléphone comme babyphone, image + son</b>'),
+    ('👶 New video: an old phone as baby camera, with picture and sound', '👶 Nouvelle vidéo : un vieux téléphone comme babyphone, avec image et son'),
+    ('#video-shelly-tasmota-baby-camera" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-baby-camera" style="color:inherit;text-decoration:underline">🎬 Voir la vidéo</a>'),
+    ('camerastream/" style="color:inherit;text-decoration:underline">📱 Download</a>', 'camerastream/" style="color:inherit;text-decoration:underline">📱 Télécharger</a>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
