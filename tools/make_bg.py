@@ -1062,6 +1062,7 @@ T = [
     ('🔌 New, testers wanted: TP-Link Tapo &amp; Kasa plugs and bulbs in the app (29.08, test): on/off, dim, colour, watts, local only · ', '🔌 Ново, търсим тестери: контакти и лампи TP-Link Tapo &amp; Kasa в приложението (29.08, тест): вкл./изкл., яркост, цвят, вата, само локално · '),
     ('>🔌 Testers wanted: TP-Link Tapo &amp; Kasa plugs and bulbs now in the app (29.08, test)</a></li>', '>🔌 Търсим тестери: контакти и лампи TP-Link Tapo &amp; Kasa вече в приложението (29.08, тест)</a></li>'),
     (">📰 What's new</a>", '>📰 Какво ново</a>'),
+    ('>📱 Old phone as camera? On that phone open ldijkman.github.io/camerastream: one big download button</a></li>', '>📱 Стар телефон като камера? На него отворете ldijkman.github.io/camerastream: един голям бутон за изтегляне</a></li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

@@ -898,6 +898,7 @@ T = [
     ('🔌 New, testers wanted: TP-Link Tapo &amp; Kasa plugs and bulbs in the app (29.08, test): on/off, dim, colour, watts, local only · ', '🔌 Nieuw, testers gezocht: TP-Link Tapo &amp; Kasa stekkers en lampen in de app (29.08, test): aan/uit, dimmen, kleur, watt, alleen lokaal · '),
     ('>🔌 Testers wanted: TP-Link Tapo &amp; Kasa plugs and bulbs now in the app (29.08, test)</a></li>', '>🔌 Testers gezocht: TP-Link Tapo &amp; Kasa stekkers en lampen nu in de app (29.08, test)</a></li>'),
     (">📰 What's new</a>", '>📰 Wat is nieuw</a>'),
+    ('>📱 Old phone as camera? On that phone open ldijkman.github.io/camerastream: one big download button</a></li>', '>📱 Oude telefoon als camera? Open op die telefoon ldijkman.github.io/camerastream: één grote downloadknop</a></li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

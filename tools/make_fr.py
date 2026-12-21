@@ -736,6 +736,7 @@ T = [
     ('🔌 New, testers wanted: TP-Link Tapo &amp; Kasa plugs and bulbs in the app (29.08, test): on/off, dim, colour, watts, local only · ', '🔌 Nouveau, testeurs recherchés : prises et ampoules TP-Link Tapo &amp; Kasa dans l’app (29.08, test) : marche/arrêt, variation, couleur, watts, local uniquement · '),
     ('>🔌 Testers wanted: TP-Link Tapo &amp; Kasa plugs and bulbs now in the app (29.08, test)</a></li>', '>🔌 Testeurs recherchés : prises et ampoules TP-Link Tapo &amp; Kasa maintenant dans l’app (29.08, test)</a></li>'),
     (">📰 What's new</a>", '>📰 Nouveautés</a>'),
+    ('>📱 Old phone as camera? On that phone open ldijkman.github.io/camerastream: one big download button</a></li>', '>📱 Vieux téléphone comme caméra ? Sur ce téléphone, ouvrez ldijkman.github.io/camerastream : un grand bouton de téléchargement</a></li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
