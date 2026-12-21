@@ -1384,6 +1384,9 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   <button role="menuitem" onclick="openSheet('wiz')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
     WiZ <span style="opacity:.6;font-weight:400;font-size:.8em">Philips Smart LED · test</span></button>
+  <button role="menuitem" onclick="openSheet('tapo')">
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 3v5M16 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3"/></svg>
+    TP-Link <span style="opacity:.6;font-weight:400;font-size:.8em">Tapo · Kasa · test</span></button>
   <button role="menuitem" id="mHl" onclick="openHl()">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 15l4-5 3 3 5-7"/></svg>
     House log <span style="opacity:.6;font-weight:400;font-size:.8em">temperature &amp; power</span></button>
@@ -1665,6 +1668,7 @@ function reqName(h){
   if (typeof HUE !== 'undefined' && HUE.ip === h) return 'Philips Hue Bridge';
   try { const c = (JSON.parse(localStorage.getItem('tas_cams') || '[]') || []).find(x => (x.u || '').includes('//' + h)); if (c) return '📷 ' + (c.n || 'camera'); } catch(e){}
   try { const w = (JSON.parse(localStorage.getItem('tas_wiz') || '[]') || []).find(x => x.ip === h); if (w) return 'WiZ ' + (w.n || ''); } catch(e){}
+  try { const t = (JSON.parse(localStorage.getItem('tas_tapo') || '[]') || []).find(x => x.ip === h); if (t) return 'TP-Link ' + (t.n || ''); } catch(e){}
   try { if ((JSON.parse(localStorage.getItem('tas_ikea') || '{}') || {}).ip === h) return 'IKEA hub'; } catch(e){}
   return '';
 }
@@ -2017,19 +2021,20 @@ function renderDevs(){
   hueTick();   // Philips Hue: lamps and their next switching times stay fresh
   ikeaTick();   // IKEA hub: lamps and plugs
   wizTick();   // 28.82 WiZ lamps
+  tapoTick();   // 29.08 TP-Link Tapo / Kasa
   { const nb = document.getElementById('scanNoteBox'); if (nb) nb.innerHTML = scanNote ? `<div class="hint" style="margin-top:10px">${scanNote}</div>` : ''; }   /* 28.10: note under Scan network, above the group buttons */
-  if (!devs.length && !hueCount() && !ikeaCount() && !wizCount() && !camCustom().length){ gfRender([], []); list.innerHTML = ''; return; }
-  const grip = devs.length + hueCount() + ikeaCount() + wizCount() + camCustom().length > 1 || groups.length > 0;
+  if (!devs.length && !hueCount() && !ikeaCount() && !wizCount() && !tapoCount() && !camCustom().length){ gfRender([], []); list.innerHTML = ''; return; }
+  const grip = devs.length + hueCount() + ikeaCount() + wizCount() + tapoCount() + camCustom().length > 1 || groups.length > 0;
   let html = '';
   const det = showDetails();
   detFabSet(det);
   // 'Show details & edit buttons' is now a floating button at the bottom centre, only while the pencil is on (detFabSet)
-  gfRender(groups, devs.concat(hueAsDevs(), ikeaAsDevs(), wizAsDevs(), camAsDevs())); const gfSel = groups.length ? gfShown(groups) : null;
+  gfRender(groups, devs.concat(hueAsDevs(), ikeaAsDevs(), wizAsDevs(), tapoAsDevs(), camAsDevs())); const gfSel = groups.length ? gfShown(groups) : null;
   const opt = showOpts();
   SHOW_ITEMS.forEach(([k]) => list.classList.toggle('h-' + k, !det && !opt[k]));   // aan = alles, uit = alleen aangevinkt
   groups.forEach(g => {
-    const mine = devs.filter(d => d.group === g.id), hues = hueIn(g.id), iks = ikeaIn(g.id), wzs = wizIn(g.id), cms = camIn(g.id), nAll = mine.length + hues.length + iks.length + wzs.length;
-    const nOn = mine.filter(isOn).length + hues.filter(hueIsOn).length + iks.filter(ikeaIsOn).length + wzs.filter(wizIsOn).length, was = litBefore[g.id];
+    const mine = devs.filter(d => d.group === g.id), hues = hueIn(g.id), iks = ikeaIn(g.id), wzs = wizIn(g.id), tps = tapoIn(g.id), cms = camIn(g.id), nAll = mine.length + hues.length + iks.length + wzs.length + tps.length;
+    const nOn = mine.filter(isOn).length + hues.filter(hueIsOn).length + iks.filter(ikeaIsOn).length + wzs.filter(wizIsOn).length + tps.filter(tapoIsOn).length, was = litBefore[g.id];
     // zachte overgang alleen als de stand echt verandert (de lijst wordt vaak opnieuw getekend)
     const litCls = nOn ? (was === false ? ' lit fade-in' : ' lit') : (was === true ? ' fade-out' : '');
     litBefore[g.id] = !!nOn;
@@ -2045,14 +2050,14 @@ function renderDevs(){
         <button class="gbtn" aria-label="Rename group" onclick="renameGroup('${g.id}')">${PEN_SVG}</button>
         <button class="gbtn" aria-label="Delete group" onclick="deleteGroup('${g.id}')">${BIN_SVG}</button>
       </div>
-      <div class="zone${nAll || cms.length ? '' : ' empty'}" data-group="${g.id}">${hueMerge(mine.map(d => devCard(d, cur, grip)), hues, iks, wzs, cms)}
+      <div class="zone${nAll || cms.length ? '' : ' empty'}" data-group="${g.id}">${hueMerge(mine.map(d => devCard(d, cur, grip)), hues, iks, wzs, cms, tps)}
         <div class="zone-empty">Drag switches here</div></div>
     </div>`;
   });
-  const loose = devs.filter(d => !d.group || !gids.has(d.group)), hueLoose = hueIn(''), ikeaLoose = ikeaIn(''), wizLoose = wizIn(''), camLoose = camIn('');
+  const loose = devs.filter(d => !d.group || !gids.has(d.group)), hueLoose = hueIn(''), ikeaLoose = ikeaIn(''), wizLoose = wizIn(''), tapoLoose = tapoIn(''), camLoose = camIn('');
   const lh = gfSel && !gfSel.has('') ? ' gf-hide' : '';
   if (groups.length) html += `<div class="loose-lbl${lh}">Not in a group</div>`;
-  html += `<div class="zone loose${lh}${loose.length || hueLoose.length || ikeaLoose.length || wizLoose.length || camLoose.length ? '' : ' empty'}" data-group="">${hueMerge(loose.map(d => devCard(d, cur, grip)), hueLoose, ikeaLoose, wizLoose, camLoose)}
+  html += `<div class="zone loose${lh}${loose.length || hueLoose.length || ikeaLoose.length || wizLoose.length || tapoLoose.length || camLoose.length ? '' : ' empty'}" data-group="">${hueMerge(loose.map(d => devCard(d, cur, grip)), hueLoose, ikeaLoose, wizLoose, camLoose, tapoLoose)}
     ${groups.length ? '<div class="zone-empty">Drag here to take out of a group</div>' : ''}</div>`;
 
   html += `<button class="b-tog addgrp" onclick="newGroup()">+ New group</button>`;
@@ -2076,8 +2081,9 @@ function askName(title, value, onOk){
 var grpBusy = {};
 async function groupPower(id){
   if (grpBusy[id]) return;
-  const mine = loadDevs().filter(d => d.group === id), hues = hueIn(id), iks = ikeaIn(id), wzs = wizIn(id); if (!mine.length && !hues.length && !iks.length && !wzs.length) return;
-  const target = mine.some(isOn) || hues.some(hueIsOn) || iks.some(ikeaIsOn) || wzs.some(wizIsOn) ? 'OFF' : 'ON';
+  const mine = loadDevs().filter(d => d.group === id), hues = hueIn(id), iks = ikeaIn(id), wzs = wizIn(id), tps = tapoIn(id); if (!mine.length && !hues.length && !iks.length && !wzs.length && !tps.length) return;
+  const target = mine.some(isOn) || hues.some(hueIsOn) || iks.some(ikeaIsOn) || wzs.some(wizIsOn) || tps.some(tapoIsOn) ? 'OFF' : 'ON';
+  tps.filter(tapoUp).forEach(m => tapoSet(m, {on: target === 'ON'}, true));   // 29.08 TP-Link in this group
   wzs.filter(wizUp).forEach(m => { wizSet(m, {state: target === 'ON'}, true); if (target === 'ON') wizAutoStart(m); else wizAutoStop(m); });   // 28.82 WiZ lamps in this group
   hues.forEach(h => hueSet(h, {on: target === 'ON'}));   // Philips Hue lamps in this group
   iks.filter(k => !ikeaIsSensor((ikeaDevs || {})[k])).forEach(k => ikeaSet(k, {isOn: target === 'ON'}, true));   // IKEA lamps and plugs (not sensors)
@@ -2745,6 +2751,7 @@ function grpClick(id){ if (dpowHeld){ dpowHeld = false; return; } toggleGroup(id
       else if (b.closest('.hue-dev')) hueEdit(b.closest('.hue-dev').dataset.hue);
       else if (b.closest('.ikea-dev')) ikeaEdit(b.closest('.ikea-dev').dataset.ikea);
       else if (b.closest('.wiz-dev')) wizEdit(b.closest('.wiz-dev').dataset.wiz);
+      else if (b.closest('.tapo-dev')) tapoLightOpen(b.closest('.tapo-dev').dataset.tapo);
       else editDev(b.dataset.ip || b.closest('.dev').dataset.ip); }, 2000);
   });
   list.addEventListener('pointermove', e => { if (btn && (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10)) stop(); });
@@ -3575,7 +3582,7 @@ const MTIPS = [
   ['#tsCard', 'Tailscale: reach your switches from outside the house'],
   ['.up-all', 'All of today: a bar per switch, with a time slider'],
   ['.gfc', 'Show only this group\nHold: pick more groups'],
-  ['.dev .grip, .hue-dev .grip, .ikea-dev .grip, .wiz-dev .grip', 'Drag to move this card'],
+  ['.dev .grip, .hue-dev .grip, .ikea-dev .grip, .wiz-dev .grip, .tapo-dev .grip', 'Drag to move this card'],
   ['.ggrip', 'Drag to move this group'],
   ['.grp-toggle', 'Tap: fold or unfold this group\nHold 2 s: edit name and colour'],
   ['.grp-head .tgl', 'Switch the whole group on or off'],
@@ -4693,6 +4700,7 @@ function startDrag(e, grip){
     hueDropSave(list);   // Philips Hue cards: their group and place
     ikeaDropSave(list);   // IKEA cards too
     wizDropSave(list);   // 28.82 WiZ cards too
+    tapoDropSave(list);   // 29.08 TP-Link cards too
     camDropSave(list);   // 28.98 camera cards too
     dragging = false; renderPending = false;
     renderDevs();
@@ -7594,11 +7602,12 @@ function hueIn(gid){   // the Hue lamps in this group ('' = not in a group), in 
 }
 const hueAsDevs = () => hueCount() ? Object.keys(hueLights).map(id => ({ip: 'hue:' + id, group: hueGroupOf(id)})) : [];   // for the group chip counts
 const hueIsOn = id => { const st = ((hueLights || {})[id] || {}).state || {}; return !!st.on && st.reachable !== false; };
-function hueMerge(cards, hues, iks, wzs, cms){   // Hue (and IKEA) cards at their saved place among the switch cards of a group
+function hueMerge(cards, hues, iks, wzs, cms, tps){   // Hue (and IKEA) cards at their saved place among the switch cards of a group
   const out = cards.slice();
   hues.map((id, k) => [() => hueCard(id, true), +hueMetaOf(id).pos, k]).concat((iks || []).map((id, k) => [() => ikeaCard(id, true), +ikeaMetaOf(id).pos, 1000 + k]))
     .concat((wzs || []).map((m, k) => [() => wizCard(m, true), +((wizOf(m) || {}).pos), 2000 + k]))
     .concat((cms || []).map((i, k) => [() => camCard(i), +((camCustom()[i] || {}).pos), 3000 + k]))
+    .concat((tps || []).map((m, k) => [() => tapoCard(m, true), +((tapoOf(m) || {}).pos), 4000 + k]))
     .sort((x, y) => ((isNaN(x[1]) ? 1e9 : x[1]) - (isNaN(y[1]) ? 1e9 : y[1])) || x[2] - y[2])
     .forEach(([card, p]) => out.splice(isNaN(p) ? out.length : Math.min(p, out.length), 0, card()));
   return out.join('');
@@ -8061,7 +8070,7 @@ async function hueAutoStart(id){
 // a finger (or mouse button) down on a Hue card: redraw after letting go, so a tap is never lost
 let huePtr = 0, hueUpd = false;
 const huePtrOn = () => huePtr && Date.now() - huePtr < 5000;
-document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.hue-dev, .ikea-dev, .wiz-dev')) huePtr = Date.now(); }, true);
+document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.hue-dev, .ikea-dev, .wiz-dev, .tapo-dev')) huePtr = Date.now(); }, true);
 ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { if (!huePtr) return; huePtr = 0;
   setTimeout(() => { if (dragging) return; if (renderPending){ renderPending = false; hueUpd = false; renderDevs(); } else if (hueUpd){ hueUpd = false; hueCardsUpdate(); } }, 80); }, true));
 let hueRT = null;
@@ -9340,6 +9349,267 @@ function wizRender(){
       <button type="button" class="b-tog" onclick="wizAddIp()">Add</button></div>
     <p class="hint" style="margin-top:8px">The cards show up in the main list, in Tiles and in Scenes. Tap the % on a card for colour and white; tap ✎ (or hold the icon 2 s) for name, icon, fade times and linked cards.</p>`;
 }
+/* ---------- 29.08 TP-Link Tapo / Kasa (test). Java Tapo.java: "klap" = http port 80, encrypted, login with the TP-Link account
+   (the one from the Tapo/Kasa app; stays in the app, never in this page); "xor" = older Kasa on tcp 9999, no login.
+   tas_tapo = [{m: mac, ip, p: klap|xor, f: tapo|kasa, k: plug|dim|tw|rgb, mod, fw, n: name, g: group, pos, ic, oc}].
+   Not yet: schedules, auto-off, links, Tiles, Scenes, house server / PC. ---------- */
+const tapoOk = () => !!(window.Tasmota && window.Tasmota.tapo);
+let tapoSt = {}, tapoAt = 0, tapoFindAt = 0, tapoBusy = false, tapoMsg = '', tapoSig = '', tapoLtId = null, tapoTestTxt = '';
+function tapoList(){ try { const a = JSON.parse(localStorage.getItem('tas_tapo') || '[]'); return Array.isArray(a) ? a.filter(x => x && x.m && x.ip) : []; } catch(e){ return []; } }
+function tapoSave(a){ try { localStorage.setItem('tas_tapo', JSON.stringify(a)); } catch(e){} }
+const tapoOf = m => tapoList().find(x => x.m === m);
+function tapoUpd(m, o){ const a = tapoList(), x = a.find(y => y.m === m); if (!x) return; Object.assign(x, o); tapoSave(a); }
+const tapoCount = () => tapoOk() ? tapoList().length : 0;
+const tapoCall = (x, o) => appCall('tapo', [x.ip, x.p || 'klap', JSON.stringify(o)], 9000);
+const tapoB64 = s => { try { return decodeURIComponent(escape(atob(String(s || '')))); } catch(e){ return String(s || ''); } };
+const tapoToB64 = s => btoa(unescape(encodeURIComponent(s)));
+const tapoMac = s => String(s || '').toLowerCase().replace(/[^0-9a-f]/g, '');
+function tapoKindOf(f, I){   // what the sliders can do
+  I = I || {};
+  if (f === 'kasa'){ const L = I.light_state; if (L) return L.hue != null ? 'rgb' : L.color_temp != null ? 'tw' : 'dim'; return I.brightness != null ? 'dim' : 'plug'; }
+  return I.hue != null ? 'rgb' : I.color_temp != null || I.color_temp_range ? 'tw' : I.brightness != null ? 'dim' : 'plug';
+}
+const tapoBrand = x => x.f === 'kasa' ? 'Kasa' : 'Tapo';
+const tapoName = x => (x && x.n) || (x && (x.k === 'plug' ? tapoBrand(x) + ' plug' : tapoBrand(x) + ' lamp'));
+const tapoI = m => (tapoSt[m] || {}).I || {};
+const tapoUp = m => !!(tapoSt[m] && tapoSt[m].ok);
+function tapoOnOf(x, I){ if (x.f === 'kasa') return I.light_state ? !!I.light_state.on_off : !!I.relay_state; return !!I.device_on; }
+const tapoIsOn = m => { const x = tapoOf(m); return !!x && tapoUp(m) && tapoOnOf(x, tapoI(m)); };
+function tapoBriOf(x, I){ const v = x.f === 'kasa' && I.light_state ? I.light_state.brightness : I.brightness; return Math.max(1, Math.min(100, +v || 100)); }
+function tapoCss(x, I){
+  if (x.f === 'kasa') return '';
+  if (+I.color_temp > 0) return hueCtCss(1e6 / +I.color_temp);
+  if (I.hue != null && x.k === 'rgb') return hsvHex(+I.hue, +I.saturation || 100, 100);
+  return '';
+}
+function tapoMerge(found){   // devices from a search: new ones are added, known ones get their new address
+  const a = tapoList(); let added = 0;
+  (found || []).forEach(f => { if (!f || !f.ip || !f.auth || !f.info) return; const I = f.info, m = tapoMac(I.mac || I.mic_mac); if (m.length !== 12) return;
+    const nick = f.f === 'kasa' ? I.alias : tapoB64(I.nickname);
+    const x = a.find(y => y.m === m), o = {ip: f.ip, p: f.p, f: f.f, k: tapoKindOf(f.f, I), mod: I.model || '', fw: I.fw_ver || I.sw_ver || ''};
+    if (x) Object.assign(x, o); else { a.push(Object.assign({m, n: nick || ''}, o)); added++; }
+    tapoSt[m] = {ok: true, I, at: Date.now()}; });
+  tapoSave(a); return added;
+}
+function tapoAuthNote(found){ const n = (found || []).filter(f => f && f.auth === false).length;
+  return n ? `<br>🔑 ${n} TP-Link ${n === 1 ? 'device answers' : 'devices answer'} but ${n === 1 ? 'does' : 'do'} not accept the email and password: check them below (the same as in the Tapo app).` : ''; }
+async function tapoFind(quiet){
+  if (!tapoOk() || tapoBusy) return; const pre = netPhonePrefix();
+  if (!pre){ tapoMsg = 'No Wi-Fi address: type the device address below.'; return tapoRender(); }
+  tapoBusy = true; tapoFindAt = Date.now(); if (!quiet){ tapoMsg = 'Searching ' + esc(pre) + '1–254 for TP-Link devices… (up to 40 s)'; tapoRender(); }
+  try { const r = await appCall('tapoFind', [pre], 60000), L = (r && r.devs) || [], ok = L.filter(f => f.auth), n = tapoMerge(L);
+    if (!quiet) tapoMsg = ok.length ? `✅ Found ${ok.length} TP-Link ${ok.length === 1 ? 'device' : 'devices'}${n ? ` (${n} new)` : ''}` + tapoAuthNote(L)
+      : L.length ? 'Found TP-Link devices, but none accepts the login.' + tapoAuthNote(L)
+      : 'No TP-Link device found on ' + esc(pre) + '0. Is it on this Wi-Fi (not the guest Wi-Fi)? You can also type its address below (your router\'s device list or the Tapo app › device › ⚙ › Device info shows it).';
+  } catch(e){ if (!quiet) tapoMsg = 'Search failed: ' + esc(String(e && e.message || e)); }
+  tapoBusy = false; tapoRender(); tapoCardsUpdate();
+}
+async function tapoAddIp(){
+  const ip = ((document.getElementById('tapoIp') || {}).value || '').trim(); if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)){ showToast('Type an address like 192.168.1.40', 3000); return; }
+  tapoMsg = 'Asking ' + esc(ip) + '…'; tapoRender();
+  try { const r = await appCall('tapoProbe', [ip], 20000), d = r && r.dev;
+    if (!d) tapoMsg = 'No TP-Link answer from ' + esc(ip) + '.';
+    else if (!d.auth) tapoMsg = '🔑 ' + esc(ip) + ' is a TP-Link device, but it does not accept the email and password. Use the TP-Link account of the Tapo app.';
+    else { tapoMerge([d]); tapoMsg = '✅ Added ' + esc(ip); }
+  } catch(e){ tapoMsg = 'No answer from ' + esc(ip) + ': ' + esc(String(e && e.message || e)); }
+  tapoRender(); tapoCardsUpdate();
+}
+function tapoRemove(m){ const x = tapoOf(m); if (!x) return;
+  askConfirm(`Remove <b>${esc(tapoName(x))}</b> from this app?<br><span class="hint">The device itself stays as it is.</span>`, () => {
+    tapoSave(tapoList().filter(y => y.m !== m)); delete tapoSt[m]; if (tapoLtId === m) closeSheet(); tapoRender(); tapoCardsUpdate(); }, 'Remove', true, 'Cancel'); }
+// reading: every 15 s the state (+ watts for plugs that measure)
+async function tapoLoad(){
+  const L = tapoList(); if (!L.length) return;
+  await Promise.all(L.map(async x => {
+    try {
+      if (tapoPend[x.m] || tapoQ[x.m]) return;
+      let I, W = null, kwh = null;
+      if (x.f === 'kasa'){
+        const r = await tapoCall(x, {system: {get_sysinfo: {}}, emeter: {get_realtime: {}}}); I = ((r || {}).system || {}).get_sysinfo; if (!I) throw new Error('no answer');
+        const E = ((r || {}).emeter || {}).get_realtime; if (E && E.err_code === 0) W = E.power_mw != null ? E.power_mw / 1000 : E.power;
+      } else {
+        const r = await tapoCall(x, {method: 'get_device_info'}); if (!r || r.error_code !== 0) throw new Error('error ' + (r && r.error_code)); I = r.result || {};
+        if (x.k === 'plug' && x.e !== false){
+          try { const e = await tapoCall(x, {method: 'get_energy_usage'});
+            if (e && e.error_code === 0 && e.result){ W = (+e.result.current_power || 0) / 1000; kwh = (+e.result.today_energy || 0) / 1000; if (!x.e) tapoUpd(x.m, {e: true}); }
+            else if (e && e.error_code) tapoUpd(x.m, {e: false}); } catch(_){}
+        }
+      }
+      if (tapoPend[x.m] || tapoQ[x.m]) return;
+      tapoSt[x.m] = {ok: true, I, W, kwh, at: Date.now()};
+    } catch(e){ const s = tapoSt[x.m] || {}; s.miss = (s.miss || 0) + 1; s.err = String(e && e.message || e); if (s.miss >= 2) s.ok = false; tapoSt[x.m] = s; }
+  }));
+  if (L.some(x => !tapoUp(x.m)) && Date.now() - tapoFindAt > 300000) tapoFind(true);   // a device that got a new address from the router
+  const sig = JSON.stringify(tapoSt, (k, v) => k === 'at' || k === 'rssi' || k === 'on_time' || k === 'time_diff' || k === 'local_time' ? undefined : v);
+  if (sig !== tapoSig){ tapoSig = sig; tapoCardsUpdate(); if (document.getElementById('tapoBox')) tapoRender(); if (tapoLtId && document.getElementById('ltBig')) tapoLtBig(); }
+}
+function tapoTick(){ if (!tapoCount()) return; if (Date.now() - tapoAt > 15000){ tapoAt = Date.now(); setTimeout(tapoLoad, 0); } }
+// sending: at most every 250 ms per device, one message with what changed
+const tapoPend = {}, tapoT = {}, tapoSent = {}, tapoQ = {};
+function tapoMsgFor(x, a){
+  if (x.f === 'kasa'){
+    if (x.k === 'plug') return {system: {set_relay_state: {state: a.on ? 1 : 0}}};
+    if (x.mod && /^(HS220|KS230|ES20M|KP405)/i.test(x.mod)) return a.bri != null ? {'smartlife.iot.dimmer': {set_brightness: {brightness: a.bri}}, system: {set_relay_state: {state: 1}}} : {system: {set_relay_state: {state: a.on ? 1 : 0}}};
+    const L = {on_off: a.on ? 1 : 0, transition_period: 0}; if (a.bri != null) L.brightness = a.bri; if (a.ct) L.color_temp = a.ct; if (a.hue != null){ L.hue = a.hue; L.saturation = a.sat; L.color_temp = 0; }
+    return {'smartlife.iot.smartbulb.lightingservice': {transition_light_state: L}};
+  }
+  const p = {device_on: !!a.on}; if (a.on){ if (a.bri != null) p.brightness = a.bri; if (a.ct) p.color_temp = a.ct; if (a.hue != null){ p.hue = a.hue; p.saturation = a.sat; p.color_temp = 0; } }
+  return {method: 'set_device_info', params: p};
+}
+function tapoErr(r){ return r && r.error_code ? 'Tapo error ' + r.error_code : r && r.err_code ? 'Kasa error ' + r.err_code : ''; }
+async function tapoSend(m){
+  const a = tapoPend[m]; delete tapoPend[m]; clearTimeout(tapoT[m]); tapoT[m] = null; if (!a) return;
+  if (tapoQ[m]){ tapoPend[m] = Object.assign(a, tapoPend[m]); return; }
+  const x = tapoOf(m); if (!x) return; tapoSent[m] = Date.now(); tapoQ[m] = true;
+  try { const r = await tapoCall(x, tapoMsgFor(x, a)); const e = tapoErr(r); if (e) showToast(esc(tapoName(x)) + ': ' + e, 6000); }
+  catch(e){ showToast(esc(tapoName(x)) + ': ' + esc(String(e && e.message || e)), 6000); }
+  tapoQ[m] = false; if (tapoPend[m]) tapoSend(m); else tapoAt = Date.now() - 13000;   // read back in about 2 s
+}
+function tapoSet(m, a, now){   // a = {on, bri, ct (Kelvin), hue, sat}
+  const x = tapoOf(m); if (!x) return; const s = tapoSt[m] = tapoSt[m] || {ok: true, I: {}}, I = s.I = s.I || {};
+  if (a.on == null) a = Object.assign({on: true}, a);   // sliding a dark lamp switches it on
+  if (x.f === 'kasa'){ if (I.light_state) Object.assign(I.light_state, {on_off: a.on ? 1 : 0}, a.bri != null ? {brightness: a.bri} : {}); else I.relay_state = a.on ? 1 : 0; if (a.bri != null && !I.light_state) I.brightness = a.bri; }
+  else { I.device_on = !!a.on; if (a.bri != null) I.brightness = a.bri; if (a.ct){ I.color_temp = a.ct; } if (a.hue != null){ I.hue = a.hue; I.saturation = a.sat; I.color_temp = 0; } }
+  const Q = tapoPend[m] || {}; if (a.ct) { delete Q.hue; delete Q.sat; } if (a.hue != null) delete Q.ct;
+  tapoPend[m] = Object.assign(Q, a);
+  const wait = now ? 0 : Math.max(0, 250 - (Date.now() - (tapoSent[m] || 0)));
+  if (!wait) tapoSend(m); else if (!tapoT[m]) tapoT[m] = setTimeout(() => tapoSend(m), wait);
+  if (now) tapoCardsUpdate();
+  if (m === tapoLtId && document.getElementById('ltBig')) tapoLtBig();
+}
+function tapoToggle(m){ if (dpowHeld){ dpowHeld = false; return; } if (!tapoUp(m)){ showToast('This device has not answered yet (☰ › TP-Link Tapo › 🧪 Test)', 4000); return; }
+  tapoSet(m, {on: !tapoIsOn(m)}, true); }
+function tapoBri(m, el){
+  const b = el.parentNode.querySelector('button'); if (b){ const t = [...b.childNodes].find(n => n.nodeType === 3); if (t) t.textContent = el.value + '%'; }
+  tapoSet(m, {on: true, bri: Math.max(1, Math.min(100, +el.value))});
+}
+// cards: like WiZ (group + place kept in tas_tapo)
+function tapoIn(gid){ if (!tapoCount()) return []; const gids = new Set(loadGroups().map(g => g.id));
+  return tapoList().filter(x => gid ? x.g === gid : !x.g || !gids.has(x.g)).map(x => x.m); }
+const tapoAsDevs = () => tapoCount() ? tapoList().map(x => ({ip: 'tapo:' + x.m, group: x.g || ''})) : [];
+function tapoDropSave(list){
+  if (!list.querySelector('.tapo-dev')) return;
+  const a = tapoList(), by = {}, out = []; a.forEach(x => by[x.m] = x);
+  list.querySelectorAll('.zone').forEach(z => { const g = z.dataset.group || '';
+    [...z.querySelectorAll('.dev')].forEach((c, i) => { const x = by[c.dataset.tapo]; if (!x) return; x.pos = i; if (g) x.g = g; else delete x.g; out.push(x); delete by[x.m]; }); });
+  tapoSave(out.concat(Object.values(by)));
+}
+const tapoIconOf = x => x.ic && ICONS[x.ic] ? x.ic : x.k === 'plug' ? 'plug' : 'bulb';
+const tapoOc = x => okColor(x.oc) ? x.oc : x.k === 'plug' ? '' : tapoCss(x, tapoI(x.m));
+const tapoWTxt = w => (w >= 100 ? Math.round(w) : Math.round(w * 10) / 10).toLocaleString('en') + ' W';
+function tapoCard(m, grip){
+  const x = tapoOf(m); if (!x) return '';
+  const I = tapoI(m), S = tapoSt[m] || {}, off = !tapoUp(m), on = !off && tapoOnOf(x, I), sid = esc(m), name = tapoName(x);
+  const dim = x.k !== 'plug' && !off, pct = tapoBriOf(x, I), oc = tapoOc(x);
+  return `<div class="dev tapo-dev${off ? ' gone' : ''}${dim ? ' dimmable' : ''}" data-tapo="${sid}">
+    ${grip ? `<div class="grip" aria-label="Drag to move" onpointerdown="startDrag(event,this)" onclick="event.stopPropagation()">${GRIP_SVG}</div>` : ''}
+    <button class="ed" aria-label="Edit" onclick="event.stopPropagation();tapoLightOpen('${sid}')">${PEN_SVG}</button>
+    <div class="dfn"><b>${esc(name)}</b><span class="kb">${tapoBrand(x)}</span></div>
+    <div class="hint"><span class="dn">${esc(x.ip)}${off ? ' · ' : ''}</span>${off ? (tapoSt[m] ? '<span class="nt">not reachable</span>' : '<span class="nt">…</span>') : ''}</div>
+    ${off ? '' : `<button class="dpow${on ? ' on' : ''}${oc ? ' oc' : ''}" role="switch" aria-checked="${on}"${oc ? ` style="--oc:${oc}"` : ''}
+      aria-label="Toggle ${esc(name)}" onclick="event.stopPropagation();tapoToggle('${sid}')">${iconSvg(tapoIconOf(x), 30)}</button>`}
+    ${dim ? `<div class="brow${on ? '' : ' off'}" onclick="event.stopPropagation()" onpointerdown="event.stopPropagation()">${SUN_SVG}
+      <input type="range" min="1" max="100" value="${pct}" aria-label="Brightness"${on ? '' : ' disabled'} oninput="tapoBri('${sid}', this)">
+      <button type="button" onclick="tapoLightOpen('${sid}')" aria-label="Brightness ${pct}%, open light settings">${oc ? `<i style="background:${oc}"></i>` : ''}${pct}%${TUNE_SVG}</button></div>` : ''}
+    ${!off && S.W != null ? `<div class="hint en-ln">${BOLT} ${tapoWTxt(S.W)}${S.kwh != null ? ' · ' + (Math.round(S.kwh * 100) / 100).toLocaleString('en') + ' kWh today' : ''}</div>` : ''}
+  </div>`;
+}
+let tapoRT = null;
+function tapoCardsUpdate(){ if (dragging || huePtrOn()){ hueUpd = true; return; } clearTimeout(tapoRT); tapoRT = setTimeout(renderDevs, 30); }
+// light / device sheet
+function tapoLightOpen(m){ if (!tapoOf(m)) return; tapoLtId = m; openSheet('tapolight'); }
+function tapoLtHtml(m){
+  const x = tapoOf(m), I = tapoI(m), sid = esc(m), k = x.k, R = I.color_temp_range || [2500, 6500];
+  const ctK = +I.color_temp > 0 ? +I.color_temp : Math.round((R[0] + R[1]) / 2), ct = Math.round(1e6 / ctK);
+  return `<div class="lt">
+    <div class="big" id="ltBig"></div>
+    ${k !== 'plug' ? `<h4>Brightness</h4><input type="range" class="r-b" id="ltDim" min="1" max="100" value="${tapoBriOf(x, I)}" aria-label="Brightness"
+      oninput="document.getElementById('ltPct').textContent=this.value+'%';tapoSet('${sid}',{on:true,bri:+this.value})" onchange="tapoCardsUpdate()">
+    <div class="lbl2"><span>1%</span><span>100%</span></div>` : ''}
+    ${k === 'rgb' || k === 'tw' ? `<h4>White</h4><input type="range" class="r-ct" id="ltCt" min="${Math.round(1e6 / R[1])}" max="${Math.round(1e6 / R[0])}" value="${ct}" aria-label="White, cool to warm"
+      oninput="tapoSet('${sid}',{on:true,ct:Math.round(1e6/this.value/100)*100})" onchange="tapoCardsUpdate()"><div class="lbl2"><span>Cool</span><span>Warm</span></div>` : ''}
+    ${k === 'rgb' ? `<h4 class="lt-ch">Colour <span class="lt-cur" id="ltCur"><i></i><span></span></span></h4><input type="range" class="r-h" id="ltHue" min="0" max="359" value="${+I.hue || 0}" aria-label="Colour"
+      oninput="lightCur(this.value,100);tapoSet('${sid}',{on:true,hue:+this.value,sat:100})" onchange="tapoCardsUpdate()">
+      <div class="csw">${LT_COLORS.map(([h, sat]) => `<button type="button" style="background:${hsvHex(h, sat, 100)}" aria-label="Colour"
+        onclick="lightCur(${h},${sat});tapoSet('${sid}',{on:true,hue:${h},sat:${sat}},true)"></button>`).join('')}</div>` : ''}
+    ${k === 'rgb' || k === 'tw' ? `<h4>Presets</h4><div class="pre">${LT_PRESETS.map(([n, dim, mm, c]) => `<button type="button" onclick="tapoPreset('${sid}',${dim},${mm})"><i style="background:${c}"></i>${n}</button>`).join('')}</div>` : ''}
+    <h4>Name</h4><div class="hs-pin"><input id="tapoName" maxlength="40" style="letter-spacing:normal;text-align:left" value="${esc(tapoName(x))}" aria-label="Name">
+      <button type="button" class="b-tog" onclick="tapoRename('${sid}')">Save name</button></div>
+    <p class="hint">The name is saved on the device too, so the ${tapoBrand(x)} app shows it.</p>
+    <p class="hint">${esc(tapoBrand(x))} ${esc(x.mod || '')}${x.fw ? ' · firmware ' + esc(x.fw) : ''} · ${esc(x.ip)} · MAC ${esc(m)}${I.rssi ? ' · Wi-Fi ' + esc(String(I.rssi)) + ' dBm' : ''} · ${x.p === 'xor' ? 'old Kasa protocol (port 9999)' : 'encrypted (KLAP)'}</p>
+    <button type="button" class="b-tog" style="margin-top:8px" onclick="tapoTest('${sid}')">🧪 Test: show what the device says</button>
+    <pre id="tapoTestOut" class="hd-raw" style="white-space:pre-wrap;word-break:break-all;font-size:11px;max-height:260px;overflow:auto"${tapoTestTxt ? '' : ' hidden'}>${esc(tapoTestTxt)}</pre>${tapoTestTxt ? '<button type="button" class="b-tog" onclick="tapoTestCopy()">📋 Copy test result</button>' : ''}
+    <button type="button" class="b-off" style="margin-top:8px" onclick="tapoRemove('${sid}')">Remove from this app</button>
+  </div>`;
+}
+function tapoLtBig(){
+  const big = document.getElementById('ltBig'), m = tapoLtId, x = tapoOf(m); if (!big || !x || !document.getElementById('tapoName')) return;   // only in the TP-Link sheet
+  const I = tapoI(m), on = tapoIsOn(m), oc = tapoOc(x), S = tapoSt[m] || {};
+  big.innerHTML = `<span class="dpow${on ? ' on' : ''}${oc ? ' oc' : ''}" role="switch" aria-checked="${on}" style="cursor:pointer${oc ? ';--oc:' + oc : ''}"
+      onclick="tapoToggle('${esc(m)}');tapoLtBig()">${iconSvg(tapoIconOf(x), 30)}</span>
+    <div><b id="ltPct">${x.k !== 'plug' ? tapoBriOf(x, I) + '%' : on ? 'On' : 'Off'}</b><small>${!tapoUp(m) ? 'not reachable' : (on ? 'On' : 'Off · tap the icon to switch on') + (S.W != null ? ' · ' + tapoWTxt(S.W) : '')}</small></div>`;
+  if (document.getElementById('ltCur')){ if (x.k === 'rgb' && !(+I.color_temp > 0) && I.hue != null) lightCur(+I.hue, +I.saturation || 100); else lightCur(0, 0); }
+}
+function tapoPreset(m, dim, mm){
+  const x = tapoOf(m); if (!x) return; const R = tapoI(m).color_temp_range || [2500, 6500];
+  const k = Math.min(R[1], Math.max(R[0], Math.round(1e6 / mm / 100) * 100));
+  tapoSet(m, {on: true, bri: Math.max(1, dim), ct: k}, true);
+  const c = document.getElementById('ltCt'); if (c) c.value = Math.round(1e6 / k); const el = document.getElementById('ltDim'); if (el) el.value = Math.max(1, dim); tapoLtBig();
+}
+async function tapoRename(m){
+  const x = tapoOf(m), v = ((document.getElementById('tapoName') || {}).value || '').trim().slice(0, 40); if (!x || !v) return;
+  tapoUpd(m, {n: v}); document.getElementById('sheetTitle').textContent = v; tapoCardsUpdate();
+  try { const r = await tapoCall(x, x.f === 'kasa' ? {system: {set_dev_alias: {alias: v}}} : {method: 'set_device_info', params: {nickname: tapoToB64(v)}});
+    showToast(tapoErr(r) ? 'Name saved here (the device said: ' + tapoErr(r) + ')' : 'Name saved', 3000); }
+  catch(e){ showToast('Name saved here, not on the device: ' + esc(String(e && e.message || e)), 5000); }
+}
+async function tapoTest(m){   // raw answers, to learn the real device (schedules, timers, clock) for the next steps
+  const x = tapoOf(m); if (!x) return; tapoTestTxt = 'Asking ' + x.ip + '…'; const out = document.getElementById('tapoTestOut'); if (out){ out.hidden = false; out.textContent = tapoTestTxt; }
+  const Q = x.f === 'kasa' ? [{system: {get_sysinfo: {}}}, {emeter: {get_realtime: {}}}, {schedule: {get_rules: {}}}, {count_down: {get_rules: {}}}, {time: {get_time: {}}}]
+    : ['get_device_info', 'get_energy_usage', 'get_schedule_rules', 'get_countdown_rules', 'get_device_time', 'component_nego'].map(method => ({method}));
+  const L = [`${tapoBrand(x)} ${x.mod || ''} · ${x.ip} · fw ${x.fw || '?'}`];
+  for (const q of Q){ const t0 = Date.now();
+    try { const r = await tapoCall(x, q); L.push(`> ${JSON.stringify(q)}  (${Date.now() - t0} ms)\n${JSON.stringify(r, (k, v) => k === 'ssid' || k === 'nickname' ? (v ? tapoB64(v) : v) : v)}`); }
+    catch(e){ L.push(`> ${JSON.stringify(q)}\n✗ ${String(e && e.message || e)}`); } }
+  tapoTestTxt = L.join('\n\n'); if (tapoLtId === m && document.getElementById('tapoTestOut')){ const o = document.getElementById('tapoTestOut'); o.hidden = false; o.textContent = tapoTestTxt;
+    if (!o.nextElementSibling || !/Copy test/.test(o.nextElementSibling.textContent)) o.insertAdjacentHTML('afterend', '<button type="button" class="b-tog" onclick="tapoTestCopy()">📋 Copy test result</button>'); }
+}
+function tapoTestCopy(){ try { navigator.clipboard.writeText(tapoTestTxt).then(() => showToast('✓ Copied', 1500), () => {}); } catch(e){} }
+// ☰ › TP-Link Tapo
+const TAPO_WARN = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b><br>TP-Link <span style="font-weight:800">Tapo</span> (and <span style="font-weight:800">Kasa</span>) plugs and lamps are on your Wi-Fi themselves: no hub.
+  Set them up with the Tapo app first. This app then talks to them directly on your home Wi-Fi with the same TP-Link account (email + password): no cloud.<br>
+  Now: on/off, brightness, colour, white, watts. Not yet: schedules, auto-off, Tiles, Scenes, linked cards.</div>`;
+function tapoAcctHtml(){
+  const on = !!(window.Tasmota && Tasmota.tapoAcctSet && Tasmota.tapoAcctSet());
+  return `<div class="hs-pin" style="margin-top:14px;display:block"><label>🔑 TP-Link account ${on ? '<span style="color:#2fd02a">· saved ✓</span>' : ''}</label>
+    <p class="hint" style="margin:4px 0 8px">The email and password of the Tapo app. Kept only inside this app on this phone (never sent to us or anywhere else); the devices check it themselves.</p>
+    <input id="tapoEm" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="${on ? 'email (type both to replace)' : 'email'}" style="letter-spacing:normal;text-align:left;width:100%;margin-bottom:6px;font-size:15px">
+    <input id="tapoPw" type="password" autocomplete="current-password" placeholder="password" style="letter-spacing:normal;text-align:left;width:100%;margin-bottom:6px;font-size:15px">
+    <button type="button" class="b-tog" onclick="tapoAcctSave()">Save</button>${on ? ' <button type="button" class="b-tog" onclick="tapoAcctDel()">Remove</button>' : ''}</div>`;
+}
+function tapoAcctSave(){
+  const e = ((document.getElementById('tapoEm') || {}).value || '').trim(), p = (document.getElementById('tapoPw') || {}).value || '';
+  if (!e || !p){ showToast('Type the email and the password', 3000); return; }
+  const r = Tasmota.tapoAcct(e, p); showToast(r === 'ok' ? '✓ TP-Link account saved' : 'That does not look like an email and password', 3000);
+  if (r === 'ok'){ tapoRender(); if (!tapoList().length) tapoFind(); else { tapoAt = 0; tapoTick(); } }
+}
+function tapoAcctDel(){ askConfirm('Remove the TP-Link account from this app?<br><span class="hint">The devices then stop answering until you save it again.</span>', () => { Tasmota.tapoAcct('', ''); tapoRender(); }, 'Remove', true, 'Cancel'); }
+function tapoRender(){
+  const B = document.getElementById('tapoBox'); if (!B) return;
+  const msg = tapoMsg ? (tapoMsg.startsWith('✅') ? `<p style="color:#2fd02a;font-weight:700">${tapoMsg}</p>` : `<p class="${tapoBusy ? 'hint' : 'adn-err'}">${tapoMsg}</p>`) : '';
+  if (!tapoOk()){ B.innerHTML = `${TAPO_WARN}<p>TP-Link needs the Android app (version 29.08 or newer).</p>`; return; }
+  const L = tapoList();
+  B.innerHTML = `${TAPO_WARN}${tapoAcctHtml()}
+    <button type="button" class="b-on" style="margin-top:12px" onclick="tapoFind()" ${tapoBusy ? 'disabled' : ''}>${tapoBusy ? 'Searching…' : '🔎 Find TP-Link devices'}</button>${msg}
+    ${L.length ? `<h4 style="margin:14px 0 6px">Saved here (${L.length})</h4>` + L.map(x => { const up = tapoUp(x.m), S = tapoSt[x.m] || {};
+      return `<div class="hd-kv" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)">
+        <button type="button" class="iplink" style="flex:1;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit" onclick="tapoLightOpen('${esc(x.m)}')"><b>${esc(tapoName(x))}</b><br>
+        <span class="hint">${esc(x.ip)} · ${esc(tapoBrand(x) + ' ' + (x.mod || ''))}${up ? '' : ` · <span style="color:var(--err)">${S.err ? esc(S.err) : 'no answer'}</span>`}</span></button>
+        <button type="button" class="b-tog" aria-label="Remove ${esc(tapoName(x))}" onclick="tapoRemove('${esc(x.m)}')">✕</button></div>`; }).join('') : ''}
+    <div class="hs-pin" style="margin-top:14px"><label for="tapoIp">Or type the device's address</label><input id="tapoIp" inputmode="decimal" placeholder="192.168.1.40">
+      <button type="button" class="b-tog" onclick="tapoAddIp()">Add</button></div>
+    <p class="hint" style="margin-top:8px">The cards show up in the main list (drag them into a group). Tap the % on a lamp card for colour and white; tap ✎ for the name and a 🧪 Test.</p>`;
+}
 /* ---------- Find new devices (28.09): one Wi-Fi scan for the hotspots of new or reset devices ----------
    Tasmota and Shelly go straight into the normal setup (adnPick); OpenBeken, WLED, ESPHome, Tuya get a short how-to. */
 const FN_KINDS = [
@@ -9577,6 +9847,16 @@ function openSheet(which){
     document.getElementById('sheetTitle').textContent = 'WiZ lamps (test)';
     body.innerHTML = '<div id="wizBox"></div>';
     wizRender(); if (wizOk() && !wizList().length) wizFind();
+  } else if (which === 'tapo'){
+    document.getElementById('sheetTitle').textContent = 'TP-Link Tapo (test)';
+    body.innerHTML = '<div id="tapoBox"></div>';
+    tapoRender(); if (tapoOk() && !tapoList().length && window.Tasmota.tapoAcctSet && Tasmota.tapoAcctSet()) tapoFind();
+  } else if (which === 'tapolight'){
+    const x = tapoOf(tapoLtId);
+    document.getElementById('sheetTitle').textContent = x ? tapoName(x) : 'TP-Link';
+    if (tapoTestTxt && !tapoTestTxt.includes((x || {}).ip || '§')) tapoTestTxt = '';
+    body.innerHTML = x ? tapoLtHtml(tapoLtId) : '';
+    tapoLtBig();
   } else if (which === 'wizlight'){
     const x = wizOf(wizLtId);
     document.getElementById('sheetTitle').textContent = x ? wizName(x) : 'WiZ';

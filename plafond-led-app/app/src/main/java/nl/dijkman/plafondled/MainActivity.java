@@ -1341,6 +1341,42 @@ public class MainActivity extends Activity {
             }).start();
         }
 
+        // ---- 29.08 TP-Link Tapo / Kasa (Tapo.java): local only, the account stays in this app's private storage ----
+        /** Tasmota.tapo(ip, proto, json, id): one message (proto klap | xor); ok = the device's answer */
+        @JavascriptInterface
+        public void tapo(final String ip, final String proto, final String json, final String id) {
+            new Thread(() -> {
+                try { callback(id, true, Tapo.request(MainActivity.this, ip, proto, json)); }
+                catch (Exception e) { callback(id, false, e.getMessage() == null ? e.toString() : e.getMessage()); }
+            }).start();
+        }
+
+        /** Tasmota.tapoAcct(email, password): save the TP-Link account; "" email removes it. ok | removed | bad */
+        @JavascriptInterface
+        public String tapoAcct(String email, String pw) { return Tapo.setCreds(MainActivity.this, email, pw); }
+
+        /** Tasmota.tapoAcctSet(): an account is saved (it never goes back to the page) */
+        @JavascriptInterface
+        public boolean tapoAcctSet() { return Tapo.hasCreds(MainActivity.this); }
+
+        /** Tasmota.tapoFind(prefix, id): {devs:[{ip, p, auth, f, info}]} in prefix like "192.168.1." (up to ~40 s) */
+        @JavascriptInterface
+        public void tapoFind(final String prefix, final String id) {
+            new Thread(() -> {
+                try { callback(id, true, "{\"devs\":" + Tapo.find(MainActivity.this, prefix) + "}"); }
+                catch (Exception e) { callback(id, false, e.toString()); }
+            }).start();
+        }
+
+        /** Tasmota.tapoProbe(ip, id): {dev: {ip, p, auth, f, info} | null} */
+        @JavascriptInterface
+        public void tapoProbe(final String ip, final String id) {
+            new Thread(() -> {
+                org.json.JSONObject o = Tapo.probe(MainActivity.this, ip);
+                callback(id, true, "{\"dev\":" + (o == null ? "null" : o.toString()) + "}");
+            }).start();
+        }
+
         @JavascriptInterface
         public void routerCheck(final String id) {
             new Thread(() -> {
