@@ -737,6 +737,7 @@ T = [
     ('📡 ☰ › Experimental › Request log: see every request this phone or browser sends to your devices, per address, live (too many in red).</li>', '📡 ☰ › Experimentell › Request log: jede Anfrage, die dieses Handy oder dieser Browser an deine Geräte schickt, pro Adresse, live (zu viele in Rot).</li>'),
     ('🔔 Doorbell camera: all options (idea)</a></li>', '🔔 Türklingel-Kamera: alle Möglichkeiten (Idee)</a></li>'),
     ('<li>29.05: 📷 Cameras › Find cameras on the network also finds old phones with our Camera Stream app (2.5 and newer) via SSDP, with the right address (port 8080).</li>', '<li>29.05: 📷 Kameras › Kameras im Netzwerk suchen findet jetzt auch alte Handys mit unserer Camera-Stream-App (2.5 und neuer) per SSDP, mit der richtigen Adresse (Port 8080).</li>'),
+    ('🏃 Motion detection with our cameras (ideas)</a></li>', '🏃 Bewegungserkennung mit unseren Kameras (Ideen)</a></li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

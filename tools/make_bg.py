@@ -1058,6 +1058,7 @@ T = [
     ('📡 ☰ › Experimental › Request log: see every request this phone or browser sends to your devices, per address, live (too many in red).</li>', '📡 ☰ › Експериментално › Request log: всяка заявка, която този телефон или браузър изпраща към устройствата ви, по адрес, на живо (твърде много в червено).</li>'),
     ('🔔 Doorbell camera: all options (idea)</a></li>', '🔔 Камера на звънеца: всички варианти (идея)</a></li>'),
     ('<li>29.05: 📷 Cameras › Find cameras on the network also finds old phones with our Camera Stream app (2.5 and newer) via SSDP, with the right address (port 8080).</li>', '<li>29.05: 📷 Камери › Търсене на камери в мрежата вече намира и стари телефони с нашето приложение Camera Stream (2.5 и по-нови) чрез SSDP, с правилния адрес (порт 8080).</li>'),
+    ('🏃 Motion detection with our cameras (ideas)</a></li>', '🏃 Засичане на движение с нашите камери (идеи)</a></li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

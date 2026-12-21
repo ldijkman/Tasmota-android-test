@@ -872,6 +872,7 @@ T = [
     ('📡 ☰ › Experimental › Request log: see every request this phone or browser sends to your devices, per address, live (too many in red).</li>', '📡 ☰ › Experimental › Request log: cada petición que este móvil o navegador envía a tus aparatos, por dirección, en directo (demasiadas en rojo).</li>'),
     ('🔔 Doorbell camera: all options (idea)</a></li>', '🔔 Cámara de timbre: todas las opciones (idea)</a></li>'),
     ('<li>29.05: 📷 Cameras › Find cameras on the network also finds old phones with our Camera Stream app (2.5 and newer) via SSDP, with the right address (port 8080).</li>', '<li>29.05: 📷 Cámaras › Buscar cámaras en la red ahora también encuentra teléfonos viejos con nuestra app Camera Stream (2.5 o posterior) mediante SSDP, con la dirección correcta (puerto 8080).</li>'),
+    ('🏃 Motion detection with our cameras (ideas)</a></li>', '🏃 Detección de movimiento con nuestras cámaras (ideas)</a></li>'),
 ]
 
 
