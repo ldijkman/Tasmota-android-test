@@ -678,7 +678,7 @@ T = [
     ("💡 Philips Hue: when the saved address isn't a Hue Bridge any more (Bridge off, or another device got its address), the app stops asking it and checks again every 2 minutes, with a Find button.</li>", '💡 Philips Hue: om den sparade adressen inte längre är en Hue Bridge (Bridge avstängd, eller en annan enhet fick adressen) slutar appen fråga den och kollar igen varannan minut, med en Sök-knapp.</li>'),
     ('📡 ☰ › Experimental › Request log: see every request this phone or browser sends to your devices, per address, live (too many in red).</li>', '📡 ☰ › Experimentellt › Request log: varje förfrågan som den här telefonen eller webbläsaren skickar till dina enheter, per adress, live (för många i rött).</li>'),
     ('🔔 Doorbell camera: all options (idea)</a></li>', '🔔 Dörrklockekamera: alla alternativ (idé)</a></li>'),
-    ('<li>29.05: 📷 Cameras › Find cameras on the network also finds old phones with our Camera Stream app (2.5 and newer), with the right address (port 8080).</li>', '<li>29.05: 📷 Kameror › Sök kameror i nätverket hittar nu även gamla telefoner med vår Camera Stream-app (2.5 och nyare), med rätt adress (port 8080).</li>'),
+    ('<li>29.05: 📷 Cameras › Find cameras on the network also finds old phones with our Camera Stream app (2.5 and newer) via SSDP, with the right address (port 8080).</li>', '<li>29.05: 📷 Kameror › Sök kameror i nätverket hittar nu även gamla telefoner med vår Camera Stream-app (2.5 och nyare) via SSDP, med rätt adress (port 8080).</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

@@ -731,7 +731,7 @@ T = [
     ("💡 Philips Hue: when the saved address isn't a Hue Bridge any more (Bridge off, or another device got its address), the app stops asking it and checks again every 2 minutes, with a Find button.</li>", '💡 Philips Hue : si l’adresse enregistrée n’est plus un Hue Bridge (Bridge éteint, ou un autre appareil a eu son adresse), l’appli arrête de l’interroger et revérifie toutes les 2 minutes, avec un bouton Rechercher.</li>'),
     ('📡 ☰ › Experimental › Request log: see every request this phone or browser sends to your devices, per address, live (too many in red).</li>', '📡 ☰ › Expérimental › Request log : chaque requête que ce téléphone ou ce navigateur envoie à vos appareils, par adresse, en direct (trop = en rouge).</li>'),
     ('🔔 Doorbell camera: all options (idea)</a></li>', '🔔 Caméra de sonnette : toutes les options (idée)</a></li>'),
-    ('<li>29.05: 📷 Cameras › Find cameras on the network also finds old phones with our Camera Stream app (2.5 and newer), with the right address (port 8080).</li>', '<li>29.05 : 📷 Caméras › Chercher des caméras sur le réseau trouve aussi les vieux téléphones avec notre appli Camera Stream (2.5 et plus), avec la bonne adresse (port 8080).</li>'),
+    ('<li>29.05: 📷 Cameras › Find cameras on the network also finds old phones with our Camera Stream app (2.5 and newer) via SSDP, with the right address (port 8080).</li>', '<li>29.05 : 📷 Caméras › Chercher des caméras sur le réseau trouve aussi les vieux téléphones avec notre appli Camera Stream (2.5 et plus) via SSDP, avec la bonne adresse (port 8080).</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
