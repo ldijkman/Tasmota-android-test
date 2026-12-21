@@ -12,7 +12,7 @@ try { (function(){ var T = window.Tasmota; if (!T || !T.backupGet) return; var l
 })(); } catch(e){}</script>
 <script>try { var t = localStorage.getItem('tas_theme'); if (/^(light|dark|blue|black|forest|warm)$/.test(t)) document.documentElement.dataset.theme = t; } catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Plafond LED</title>
+<title>Scan &amp; Control</title>
 <script>/* hide the half-built page while the big file loads (no flash of the start screen); shows anyway after 4 s */
 document.documentElement.classList.add('ld'); window.__ldT = Date.now();   // 28.48: the start screen stays 5 s (tap to skip)
 window.ldDone = function(){ var r = 5000 - (Date.now() - window.__ldT); setTimeout(function(){ document.documentElement.classList.remove('ld'); }, Math.max(0, r)); };
@@ -10205,7 +10205,7 @@ function closeSchedView(){
   if (schedFromTh){ schedFromTh = 0; openThermo(); }   // opened from the Heating screen: back to it
 }
 let schedFromTh = 0;
-function setTitle(n){ if (n){ document.querySelector('h1').textContent = n; document.title = n; } showSchedFor(); }
+function setTitle(n){ if (n){ document.querySelector('h1').textContent = n; } showSchedFor(); }
 // Boven de schema's: voor welk apparaat ze gelden
 function showSchedFor(){
   const el = document.getElementById('schedFor'); if (!el) return;
