@@ -36,7 +36,7 @@ T = [
 ('Download for Android <small class="dlv" id="dlv">', 'Télécharger pour Android <small class="dlv" id="dlv">'),
 ('Download for Android <small class="dlv">', 'Télécharger pour Android <small class="dlv">'),
 ('</svg>Open the app</a>', '</svg>Ouvrir l’application</a>'),
-('<a class="btn" href="demo/">Try the live demo</a>', '<a class="btn" href="demo/">Essayer la démo en direct</a>'),
+('<a class="btn demo" href="demo/">Try the live demo</a>', '<a class="btn demo" href="demo/">Essayer la démo en direct</a>'),
 ('<p class="promise">No cloud, no account, no ads, no device limit. Free and open source.<br>Works with <b>Tasmota</b>, <b>Shelly</b>, <b>Philips Hue</b> and <b>IKEA Home smart</b>; OpenBeken partly.</p>', '<p class="promise">Pas de cloud, pas de compte, pas de pub, pas de limite d’appareils. Gratuite et open source.<br>Fonctionne avec <b>Tasmota</b>, <b>Shelly</b>, <b>Philips Hue</b> et <b>IKEA Home smart</b>\xa0; OpenBeken en partie.<br>L’application elle-même est en anglais.</p>'),
 # what is this about
 ('What is this about?', 'De quoi s’agit-il ?'),

@@ -91,6 +91,8 @@ nav ul a:hover{color:#fff}
 .lit .switch .tg::after{transform:translateX(24px);background:#2a1700}
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
 .btn{display:inline-flex;align-items:center;gap:10px;padding:15px 22px;border-radius:14px;text-decoration:none;font:700 1.05rem var(--text);border:1.5px solid var(--line);color:#fff;background:transparent}
+.btn.demo{border-color:#3ddc84;color:#3ddc84;background:rgba(61,220,132,.08)}
+.btn.demo:hover{background:rgba(61,220,132,.18)}
 .btn:hover{border-color:#3a4a70}
 .btn.main{background:var(--amber);border-color:var(--amber);color:#2a1700}
 .btn.main:hover{background:#f6b64d}
@@ -971,7 +973,7 @@ document.addEventListener('click', e => { if (!e.target.closest('#topBar')) tbCl
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 3h2v10.17l3.59-3.58L18 11l-6 6-6-6 1.41-1.41L11 13.17zM5 19h14v2H5z"/></svg>
           <span>Изтегли за Android <small class="dlv" id="dlv"></small></span></a>
         <a class="btn openapp" href="intent://open#Intent;scheme=tasmotascan;package=nl.dijkman.plafondled;S.browser_fallback_url=https%3A%2F%2Fgithub.com%2Fldijkman%2FTasmota-android-test%2Freleases%2Flatest%2Fdownload%2FPlafondLED.apk;end" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14,3V5H17.59L7.76,14.83L9.17,16.24L19,6.41V10H21V3M19,19H5V5H12V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19Z"/></svg>Отвори приложението</a>
-        <a class="btn" href="../demo/">Пробвай демото на живо</a>
+        <a class="btn demo" href="../demo/">Пробвай демото на живо</a>
       </div>
       <p class="promise">Без облак, без акаунт, без реклами, без ограничение на броя устройства. Безплатно и с отворен код.<br>Работи с <b>Tasmota</b>, <b>Shelly</b>, <b>Philips Hue</b> и <b>IKEA Home smart</b>; с OpenBeken частично.</p>
       <p class="promise dlcount" id="dlcount" hidden></p>
@@ -1407,7 +1409,7 @@ document.addEventListener('click', e => { if (!e.target.closest('#topBar')) tbCl
       <a class="btn main" href="https://github.com/ldijkman/Tasmota-android-test/releases/latest/download/PlafondLED.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 3h2v10.17l3.59-3.58L18 11l-6 6-6-6 1.41-1.41L11 13.17zM5 19h14v2H5z"/></svg>
         <span>Изтегли за Android <small class="dlv"></small></span></a>
       <a class="btn openapp" href="intent://open#Intent;scheme=tasmotascan;package=nl.dijkman.plafondled;S.browser_fallback_url=https%3A%2F%2Fgithub.com%2Fldijkman%2FTasmota-android-test%2Freleases%2Flatest%2Fdownload%2FPlafondLED.apk;end" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14,3V5H17.59L7.76,14.83L9.17,16.24L19,6.41V10H21V3M19,19H5V5H12V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19Z"/></svg>Отвори приложението</a>
-      <a class="btn" href="../demo/">Пробвай демото на живо</a>
+      <a class="btn demo" href="../demo/">Пробвай демото на живо</a>
     </div>
     <p class="promise dlcount" hidden></p>
     <div class="star">
@@ -1484,7 +1486,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   <p class="tp"><b>lubèrth@scan-control</b>:<i>~</i>$ cat website-changes.txt</p>
   
   <h4>22 December</h4>
-  <ul><li>📱 <a href="/Tasmota-android-test/nerd.html#old-phone-cam">Old phone camera</a>: point to the shorter address <a href="https://ldijkman.github.io/">ldijkman.github.io</a> (big green download button at the top) in the news terminal, status line and nerd page.</li><li>📱 <a href="/Tasmota-android-test/#camerastream">Camera Stream</a> box on the main page: 3 QR codes (newest APK, Camera Stream website, source code on GitHub).</li><li>👶 New video <a href="/Tasmota-android-test/#video-shelly-tasmota-baby-camera">Old phone as baby camera, picture + sound</a> (5 min): first card in the video list, also in the <a href="/Tasmota-android-test/nerd.html#old-phone-cam">old phone camera</a> nerd item and the news terminal.</li></ul>
+  <ul><li>🟢 <a href="/Tasmota-android-test/demo/">Try the live demo</a> button in Android green.</li><li>📱 <a href="/Tasmota-android-test/nerd.html#old-phone-cam">Old phone camera</a>: point to the shorter address <a href="https://ldijkman.github.io/">ldijkman.github.io</a> (big green download button at the top) in the news terminal, status line and nerd page.</li><li>📱 <a href="/Tasmota-android-test/#camerastream">Camera Stream</a> box on the main page: 3 QR codes (newest APK, Camera Stream website, source code on GitHub).</li><li>👶 New video <a href="/Tasmota-android-test/#video-shelly-tasmota-baby-camera">Old phone as baby camera, picture + sound</a> (5 min): first card in the video list, also in the <a href="/Tasmota-android-test/nerd.html#old-phone-cam">old phone camera</a> nerd item and the news terminal.</li></ul>
   <h4>21 December</h4>
   <ul>
     <li>📱 <a href="/Tasmota-android-test/nerd.html#old-phone-cam">Old phone camera</a>: new simple download page for old phones, <a href="https://ldijkman.github.io/camerastream/">ldijkman.github.io/camerastream</a> (news terminal, status line, nerd page).</li>

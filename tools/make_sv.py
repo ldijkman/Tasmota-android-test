@@ -28,7 +28,7 @@ T = [
     ('Download for Android <small class="dlv" id="dlv">', 'Ladda ner för Android <small class="dlv" id="dlv">'),
     ('Download for Android <small class="dlv">', 'Ladda ner för Android <small class="dlv">'),
     ('</svg>Open the app</a>', '</svg>Öppna appen</a>'),
-    ('<a class="btn" href="demo/">Try the live demo</a>', '<a class="btn" href="demo/">Prova livedemon</a>'),
+    ('<a class="btn demo" href="demo/">Try the live demo</a>', '<a class="btn demo" href="demo/">Prova livedemon</a>'),
     ('<p class="promise">No cloud, no account, no ads, no device limit. Free and open source.<br>Works with <b>Tasmota</b>, <b>Shelly</b>, <b>Philips Hue</b> and <b>IKEA Home smart</b>; OpenBeken partly.</p>', '<p class="promise">Inget moln, inget konto, ingen reklam, ingen gräns för antal enheter. Gratis och öppen källkod.<br>Fungerar med <b>Tasmota</b>, <b>Shelly</b>, <b>Philips Hue</b> och <b>IKEA Home smart</b>; OpenBeken delvis.<br>Själva appen är på engelska.</p>'),
     ('What is this about?', 'Vad handlar det här om?'),
     ('<b>Smart plugs and switches</b>Some lamps and plugs have a tiny computer inside, with Wi-Fi. Many run the free program Tasmota, others are Shellys with their own software. This app works with both.<small class="also">OpenBeken devices partly work too.</small>', '<b>Smarta uttag och brytare</b>Vissa lampor och uttag har en liten dator inuti, med wifi. Många kör det gratis programmet Tasmota, andra är Shellys med egen mjukvara. Den här appen fungerar med båda.<small class="also">OpenBeken-enheter fungerar också delvis.</small>'),
