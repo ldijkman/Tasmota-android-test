@@ -878,6 +878,13 @@ T = [
     ('👶 New video: an old phone as baby camera, with picture and sound', '👶 Nowy film: stary telefon jako niania elektroniczna, z obrazem i dźwiękiem'),
     ('#video-shelly-tasmota-baby-camera" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-baby-camera" style="color:inherit;text-decoration:underline">🎬 Obejrzyj wideo</a>'),
     ('camerastream/" style="color:inherit;text-decoration:underline">📱 Download</a>', 'camerastream/" style="color:inherit;text-decoration:underline">📱 Pobierz</a>'),
+    ('📱 Camera Stream: your old phone as a camera</h2>', '📱 Camera Stream: stary telefon jako kamera</h2>'),
+    ('Free app for old Android phones (2.3 and newer): live picture, sound for a baby camera, no cloud. Scan a code with the old phone, or tap it.</p>', 'Darmowa aplikacja na stare telefony z Androidem (2.3 i nowsze): obraz na żywo, dźwięk jak w elektronicznej niani, bez chmury. Zeskanuj kod starym telefonem albo go dotknij.</p>'),
+    ('#3ddc84">📥 Download</b><br><span style="font-size:.85em;color:var(--muted)">newest CameraStream.apk</span>', '#3ddc84">📥 Pobierz</b><br><span style="font-size:.85em;color:var(--muted)">najnowszy CameraStream.apk</span>'),
+    ('#3ddc84">🌐 Website</b><br><span style="font-size:.85em;color:var(--muted)">simple download page for old phones</span>', '#3ddc84">🌐 Strona</b><br><span style="font-size:.85em;color:var(--muted)">prosta strona pobierania dla starych telefonów</span>'),
+    ('#3ddc84">🔧 Source code</b><br><span style="font-size:.85em;color:var(--muted)">Camera Stream on GitHub</span>', '#3ddc84">🔧 Kod źródłowy</b><br><span style="font-size:.85em;color:var(--muted)">Camera Stream na GitHubie</span>'),
+    ('">🎬 Baby camera video</a>', '">🎬 Film: niania</a>'),
+    ('">🤓 Tips</a></p>', '">🤓 Porady</a></p>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

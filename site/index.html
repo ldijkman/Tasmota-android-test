@@ -1151,6 +1151,19 @@ document.addEventListener('click', e => { if (!e.target.closest('#topBar')) tbCl
   </div>
 </section>
 
+<section id="camerastream" style="max-width:720px;margin:28px auto;padding:0 16px" aria-labelledby="cs-h">
+  <div style="padding:18px 20px;border-radius:14px;background:var(--night2);border:2px solid #3ddc84;line-height:1.55">
+    <h2 id="cs-h" style="margin:0 0 8px;font-size:1.35em;color:#3ddc84">📱 Camera Stream: your old phone as a camera</h2>
+    <p style="margin:0 0 14px">Free app for old Android phones (2.3 and newer): live picture, sound for a baby camera, no cloud. Scan a code with the old phone, or tap it.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center">
+      <a href="https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk" rel="noopener" style="flex:1 1 150px;max-width:190px;text-decoration:none;color:inherit;text-align:center"><img src="img/qr-cs-apk.png" alt="QR code: download the newest CameraStream.apk" width="150" height="150" loading="lazy" style="width:150px;height:150px;image-rendering:pixelated;border-radius:8px;background:#fff;display:block;margin:0 auto 6px"><b style="color:#3ddc84">📥 Download</b><br><span style="font-size:.85em;color:var(--muted)">newest CameraStream.apk</span></a>
+      <a href="https://ldijkman.github.io/camerastream/" rel="noopener" style="flex:1 1 150px;max-width:190px;text-decoration:none;color:inherit;text-align:center"><img src="img/qr-cs-site.png" alt="QR code: the Camera Stream website" width="150" height="150" loading="lazy" style="width:150px;height:150px;image-rendering:pixelated;border-radius:8px;background:#fff;display:block;margin:0 auto 6px"><b style="color:#3ddc84">🌐 Website</b><br><span style="font-size:.85em;color:var(--muted)">simple download page for old phones</span></a>
+      <a href="https://github.com/ldijkman/camerastream" rel="noopener" style="flex:1 1 150px;max-width:190px;text-decoration:none;color:inherit;text-align:center"><img src="img/qr-cs-src.png" alt="QR code: Camera Stream source code on GitHub" width="150" height="150" loading="lazy" style="width:150px;height:150px;image-rendering:pixelated;border-radius:8px;background:#fff;display:block;margin:0 auto 6px"><b style="color:#3ddc84">🔧 Source code</b><br><span style="font-size:.85em;color:var(--muted)">Camera Stream on GitHub</span></a>
+    </div>
+    <p style="margin:14px 0 0;text-align:center;font-size:.9em"><a href="#video-shelly-tasmota-baby-camera" style="color:var(--amber)">🎬 Baby camera video</a> · <a href="/Tasmota-android-test/nerd.html#old-phone-cam" style="color:var(--amber)">🤓 Tips</a></p>
+  </div>
+</section>
+
 <section style="max-width:720px;margin:28px auto;padding:0 16px" aria-label="IKEA">
 <div id="ikea-open-api" class="ikea-ask" lang="sv" style="margin:0 auto;padding:16px 18px;border-radius:14px;background:#0058a3;color:#fff;border:3px solid #ffdb00;line-height:1.55">
         <p style="margin:0 0 8px;font-size:1.15em;font-weight:800;color:#ffdb00">🇸🇪 Hej IKEA! Öppna DIRIGERA-API:t, snälla 💙💛</p>
@@ -1469,7 +1482,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   <p class="tp"><b>lubèrth@scan-control</b>:<i>~</i>$ cat website-changes.txt</p>
   
   <h4>22 December</h4>
-  <ul><li>👶 New video <a href="/Tasmota-android-test/#video-shelly-tasmota-baby-camera">Old phone as baby camera, picture + sound</a> (5 min): first card in the video list, also in the <a href="/Tasmota-android-test/nerd.html#old-phone-cam">old phone camera</a> nerd item and the news terminal.</li></ul>
+  <ul><li>📱 <a href="/Tasmota-android-test/#camerastream">Camera Stream</a> box on the main page: 3 QR codes (newest APK, Camera Stream website, source code on GitHub).</li><li>👶 New video <a href="/Tasmota-android-test/#video-shelly-tasmota-baby-camera">Old phone as baby camera, picture + sound</a> (5 min): first card in the video list, also in the <a href="/Tasmota-android-test/nerd.html#old-phone-cam">old phone camera</a> nerd item and the news terminal.</li></ul>
   <h4>21 December</h4>
   <ul>
     <li>📱 <a href="/Tasmota-android-test/nerd.html#old-phone-cam">Old phone camera</a>: new simple download page for old phones, <a href="https://ldijkman.github.io/camerastream/">ldijkman.github.io/camerastream</a> (news terminal, status line, nerd page).</li>

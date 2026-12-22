@@ -741,6 +741,13 @@ T = [
     ('👶 New video: an old phone as baby camera, with picture and sound', '👶 Nouvelle vidéo : un vieux téléphone comme babyphone, avec image et son'),
     ('#video-shelly-tasmota-baby-camera" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-baby-camera" style="color:inherit;text-decoration:underline">🎬 Voir la vidéo</a>'),
     ('camerastream/" style="color:inherit;text-decoration:underline">📱 Download</a>', 'camerastream/" style="color:inherit;text-decoration:underline">📱 Télécharger</a>'),
+    ('📱 Camera Stream: your old phone as a camera</h2>', '📱 Camera Stream : votre vieux téléphone comme caméra</h2>'),
+    ('Free app for old Android phones (2.3 and newer): live picture, sound for a baby camera, no cloud. Scan a code with the old phone, or tap it.</p>', 'Appli gratuite pour vieux téléphones Android (2.3 et plus) : image en direct, son pour un babyphone, sans cloud. Scannez un code avec le vieux téléphone, ou touchez-le.</p>'),
+    ('#3ddc84">📥 Download</b><br><span style="font-size:.85em;color:var(--muted)">newest CameraStream.apk</span>', '#3ddc84">📥 Télécharger</b><br><span style="font-size:.85em;color:var(--muted)">dernier CameraStream.apk</span>'),
+    ('#3ddc84">🌐 Website</b><br><span style="font-size:.85em;color:var(--muted)">simple download page for old phones</span>', '#3ddc84">🌐 Site web</b><br><span style="font-size:.85em;color:var(--muted)">page de téléchargement simple pour vieux téléphones</span>'),
+    ('#3ddc84">🔧 Source code</b><br><span style="font-size:.85em;color:var(--muted)">Camera Stream on GitHub</span>', '#3ddc84">🔧 Code source</b><br><span style="font-size:.85em;color:var(--muted)">Camera Stream sur GitHub</span>'),
+    ('">🎬 Baby camera video</a>', '">🎬 Vidéo babyphone</a>'),
+    ('">🤓 Tips</a></p>', '">🤓 Astuces</a></p>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

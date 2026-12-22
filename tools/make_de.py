@@ -746,6 +746,13 @@ T = [
     ('👶 New video: an old phone as baby camera, with picture and sound', '👶 Neues Video: ein altes Handy als Babykamera, mit Bild und Ton'),
     ('#video-shelly-tasmota-baby-camera" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-baby-camera" style="color:inherit;text-decoration:underline">🎬 Video ansehen</a>'),
     ('camerastream/" style="color:inherit;text-decoration:underline">📱 Download</a>', 'camerastream/" style="color:inherit;text-decoration:underline">📱 Herunterladen</a>'),
+    ('📱 Camera Stream: your old phone as a camera</h2>', '📱 Camera Stream: dein altes Handy als Kamera</h2>'),
+    ('Free app for old Android phones (2.3 and newer): live picture, sound for a baby camera, no cloud. Scan a code with the old phone, or tap it.</p>', 'Kostenlose App für alte Android-Handys (2.3 und neuer): Livebild, Ton für ein Babyfon, keine Cloud. Scanne einen Code mit dem alten Handy oder tippe darauf.</p>'),
+    ('#3ddc84">📥 Download</b><br><span style="font-size:.85em;color:var(--muted)">newest CameraStream.apk</span>', '#3ddc84">📥 Herunterladen</b><br><span style="font-size:.85em;color:var(--muted)">neueste CameraStream.apk</span>'),
+    ('#3ddc84">🌐 Website</b><br><span style="font-size:.85em;color:var(--muted)">simple download page for old phones</span>', '#3ddc84">🌐 Webseite</b><br><span style="font-size:.85em;color:var(--muted)">einfache Downloadseite für alte Handys</span>'),
+    ('#3ddc84">🔧 Source code</b><br><span style="font-size:.85em;color:var(--muted)">Camera Stream on GitHub</span>', '#3ddc84">🔧 Quellcode</b><br><span style="font-size:.85em;color:var(--muted)">Camera Stream auf GitHub</span>'),
+    ('">🎬 Baby camera video</a>', '">🎬 Babyfon-Video</a>'),
+    ('">🤓 Tips</a></p>', '">🤓 Tipps</a></p>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
