@@ -898,7 +898,7 @@ T = [
     ('🔌 New, testers wanted: TP-Link Tapo &amp; Kasa plugs and bulbs in the app (29.08, test): on/off, dim, colour, watts, local only · ', '🔌 Nieuw, testers gezocht: TP-Link Tapo &amp; Kasa stekkers en lampen in de app (29.08, test): aan/uit, dimmen, kleur, watt, alleen lokaal · '),
     ('>🔌 Testers wanted: TP-Link Tapo &amp; Kasa plugs and bulbs now in the app (29.08, test)</a></li>', '>🔌 Testers gezocht: TP-Link Tapo &amp; Kasa stekkers en lampen nu in de app (29.08, test)</a></li>'),
     (">📰 What's new</a>", '>📰 Wat is nieuw</a>'),
-    ('>📱 Old phone as camera? On that phone open ldijkman.github.io/camerastream: one big download button</a></li>', '>📱 Oude telefoon als camera? Open op die telefoon ldijkman.github.io/camerastream: één grote downloadknop</a></li>'),
+    ('>📱 Old phone as camera? On that phone open ldijkman.github.io: tap the big green download button</a></li>', '>📱 Oude telefoon als camera? Open op die telefoon ldijkman.github.io: tik op de grote groene downloadknop</a></li>'),
     ('<b>New: Old phone as baby camera, picture + sound</b>', '<b>Nieuw: oude telefoon als babycamera, beeld + geluid</b>'),
     ('👶 New video: an old phone as baby camera, with picture and sound', '👶 Nieuwe video: een oude telefoon als babycamera, met beeld en geluid'),
     ('#video-shelly-tasmota-baby-camera" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-baby-camera" style="color:inherit;text-decoration:underline">🎬 Bekijk de video</a>'),

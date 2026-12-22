@@ -1062,7 +1062,7 @@ T = [
     ('🔌 New, testers wanted: TP-Link Tapo &amp; Kasa plugs and bulbs in the app (29.08, test): on/off, dim, colour, watts, local only · ', '🔌 Ново, търсим тестери: контакти и лампи TP-Link Tapo &amp; Kasa в приложението (29.08, тест): вкл./изкл., яркост, цвят, вата, само локално · '),
     ('>🔌 Testers wanted: TP-Link Tapo &amp; Kasa plugs and bulbs now in the app (29.08, test)</a></li>', '>🔌 Търсим тестери: контакти и лампи TP-Link Tapo &amp; Kasa вече в приложението (29.08, тест)</a></li>'),
     (">📰 What's new</a>", '>📰 Какво ново</a>'),
-    ('>📱 Old phone as camera? On that phone open ldijkman.github.io/camerastream: one big download button</a></li>', '>📱 Стар телефон като камера? На него отворете ldijkman.github.io/camerastream: един голям бутон за изтегляне</a></li>'),
+    ('>📱 Old phone as camera? On that phone open ldijkman.github.io: tap the big green download button</a></li>', '>📱 Стар телефон като камера? Отворете на него ldijkman.github.io: докоснете големия зелен бутон за изтегляне</a></li>'),
     ('<b>New: Old phone as baby camera, picture + sound</b>', '<b>Ново: стар телефон като бебефон, картина + звук</b>'),
     ('👶 New video: an old phone as baby camera, with picture and sound', '👶 Ново видео: стар телефон като бебефон, с картина и звук'),
     ('#video-shelly-tasmota-baby-camera" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-baby-camera" style="color:inherit;text-decoration:underline">🎬 Гледайте видеото</a>'),
