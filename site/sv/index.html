@@ -630,6 +630,19 @@ html.nofx #fxBtn::after{content:"";position:absolute;left:8px;right:8px;top:50%;
   box.addEventListener('touchstart', wake, {passive: true});
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
 })();</script>
+<div id="planB" aria-hidden="true"><span class="pb-a">Plan B,</span> Local Control</div>
+<style>/* slogan centred in the free space between the top menu and the page header */
+#planB{position:absolute;left:0;right:0;top:71px;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:1;
+  font:800 clamp(1.5rem,4.2vw,3.4rem)/1.1 var(--display,inherit);letter-spacing:-.01em;color:#e8ecf3;text-align:center;padding:0 170px;box-sizing:border-box}
+#planB .pb-a{color:#f0a630;margin-right:.3em}
+@media (max-width:700px){#planB{padding:0 12px;font-size:clamp(1.3rem,7vw,2rem)}}
+</style>
+<script>(function(){var e=document.getElementById('planB');
+function fit(){var n=document.querySelector('nav'),t=document.getElementById('topBar');if(!n)return;
+  var top=t?t.getBoundingClientRect().bottom+scrollY:71,bot=n.getBoundingClientRect().top+scrollY;
+  e.style.top=top+'px';e.style.height=Math.max(0,bot-top)+'px';e.style.display=bot-top<50?'none':'flex'}
+addEventListener('load',fit);addEventListener('resize',fit);document.addEventListener('click',function(){setTimeout(fit,50)});
+if(document.readyState!=='loading')fit();else document.addEventListener('DOMContentLoaded',fit)})();</script>
 <div id="hardHat" role="note"><span class="hh-t">⛑️ <b>Skyddshjälm krävs</b> · 🚧 Under kraftig ombyggnad 🚧<span class="hh-s"> · saker flyttas varje dag</span></span></div>
 <style>/* yellow and black construction stripes above the top menu */
 #hardHat{position:fixed;top:0;left:0;right:0;height:30px;z-index:72;display:flex;align-items:center;justify-content:center;padding-top:env(safe-area-inset-top);box-sizing:content-box;overflow:hidden}
@@ -1486,7 +1499,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   <p class="tp"><b>lubèrth@scan-control</b>:<i>~</i>$ cat website-changes.txt</p>
   
   <h4>22 December</h4>
-  <ul><li>🟢 <a href="/Tasmota-android-test/demo/">Try the live demo</a> button in Android green.</li><li>📱 <a href="/Tasmota-android-test/nerd.html#old-phone-cam">Old phone camera</a>: point to the shorter address <a href="https://ldijkman.github.io/">ldijkman.github.io</a> (big green download button at the top) in the news terminal, status line and nerd page.</li><li>📱 <a href="/Tasmota-android-test/#camerastream">Camera Stream</a> box on the main page: 3 QR codes (newest APK, Camera Stream website, source code on GitHub).</li><li>👶 New video <a href="/Tasmota-android-test/#video-shelly-tasmota-baby-camera">Old phone as baby camera, picture + sound</a> (5 min): first card in the video list, also in the <a href="/Tasmota-android-test/nerd.html#old-phone-cam">old phone camera</a> nerd item and the news terminal.</li></ul>
+  <ul><li>🅱️ "Plan B, Local Control" in the free space at the top of the <a href="/Tasmota-android-test/#top">main page</a>.</li><li>🟢 <a href="/Tasmota-android-test/demo/">Try the live demo</a> button in Android green.</li><li>📱 <a href="/Tasmota-android-test/nerd.html#old-phone-cam">Old phone camera</a>: point to the shorter address <a href="https://ldijkman.github.io/">ldijkman.github.io</a> (big green download button at the top) in the news terminal, status line and nerd page.</li><li>📱 <a href="/Tasmota-android-test/#camerastream">Camera Stream</a> box on the main page: 3 QR codes (newest APK, Camera Stream website, source code on GitHub).</li><li>👶 New video <a href="/Tasmota-android-test/#video-shelly-tasmota-baby-camera">Old phone as baby camera, picture + sound</a> (5 min): first card in the video list, also in the <a href="/Tasmota-android-test/nerd.html#old-phone-cam">old phone camera</a> nerd item and the news terminal.</li></ul>
   <h4>21 December</h4>
   <ul>
     <li>📱 <a href="/Tasmota-android-test/nerd.html#old-phone-cam">Old phone camera</a>: new simple download page for old phones, <a href="https://ldijkman.github.io/camerastream/">ldijkman.github.io/camerastream</a> (news terminal, status line, nerd page).</li>
