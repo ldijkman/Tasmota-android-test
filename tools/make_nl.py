@@ -917,6 +917,7 @@ T = [
     ('<li>29.12: 🪞 Chrome theme: the cards fade softly, no hard line across the middle.</li>', '<li>29.12: 🪞 Chrome-thema: de kaarten lopen zacht in elkaar over, geen harde lijn meer door het midden.</li>'),
     ('<li>29.13: ✏️ Details on or off: the card you were looking at stays in the middle of the screen.</li>', '<li>29.13: ✏️ Details aan of uit: de kaart waar je naar keek blijft midden in beeld.</li>'),
     ('<li>29.14: 🎨 My colours: the colour editor folds and unfolds.</li>', '<li>29.14: 🎨 Mijn kleuren: de kleureneditor klapt in en uit.</li>'),
+    ("<li>29.15: 🌈 Govee lamps and LED strips (test): ☰ › Govee, on your own Wi-Fi with Govee's LAN API. Switch on LAN Control in the Govee Home app first. Testers wanted!</li>", '<li>29.15: 🌈 Govee-lampen en ledstrips (test): ☰ › Govee, op je eigen wifi met de LAN API van Govee. Zet eerst LAN Control aan in de Govee Home-app. Testers gezocht!</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

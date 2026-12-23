@@ -1021,6 +1021,7 @@ T = [
     ('<li>29.12: 🪞 Chrome theme: the cards fade softly, no hard line across the middle.</li>', '<li>29.12: 🪞 Тема Chrome: картки мають м’який перехід, без різкої лінії посередині.</li>'),
     ('<li>29.13: ✏️ Details on or off: the card you were looking at stays in the middle of the screen.</li>', '<li>29.13: ✏️ Деталі увімк./вимк.: картка, на яку ви дивилися, лишається посередині екрана.</li>'),
     ('<li>29.14: 🎨 My colours: the colour editor folds and unfolds.</li>', '<li>29.14: 🎨 Мої кольори: редактор кольорів згортається й розгортається.</li>'),
+    ("<li>29.15: 🌈 Govee lamps and LED strips (test): ☰ › Govee, on your own Wi-Fi with Govee's LAN API. Switch on LAN Control in the Govee Home app first. Testers wanted!</li>", '<li>29.15: 🌈 Лампи та LED-стрічки Govee (тест): ☰ › Govee, у вашій Wi-Fi через LAN API Govee. Спершу увімкніть LAN Control у застосунку Govee Home. Потрібні тестувальники!</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

@@ -755,6 +755,7 @@ T = [
     ('<li>29.12: 🪞 Chrome theme: the cards fade softly, no hard line across the middle.</li>', '<li>29.12 : 🪞 Thème Chrome : les cartes ont un dégradé doux, plus de ligne nette au milieu.</li>'),
     ('<li>29.13: ✏️ Details on or off: the card you were looking at stays in the middle of the screen.</li>', '<li>29.13 : ✏️ Détails activés ou non : la carte que vous regardiez reste au milieu de l’écran.</li>'),
     ('<li>29.14: 🎨 My colours: the colour editor folds and unfolds.</li>', '<li>29.14 : 🎨 Mes couleurs : l’éditeur de couleurs se plie et se déplie.</li>'),
+    ("<li>29.15: 🌈 Govee lamps and LED strips (test): ☰ › Govee, on your own Wi-Fi with Govee's LAN API. Switch on LAN Control in the Govee Home app first. Testers wanted!</li>", '<li>29.15 : 🌈 Lampes et rubans LED Govee (test) : ☰ › Govee, sur votre propre Wi-Fi avec l’API LAN de Govee. Activez d’abord LAN Control dans l’app Govee Home. Testeurs recherchés !</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
