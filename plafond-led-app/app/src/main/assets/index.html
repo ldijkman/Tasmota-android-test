@@ -201,6 +201,11 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   .thm .sg button.a{outline:2.5px solid var(--on);outline-offset:2px}
   #myEd{margin-top:12px;display:grid;gap:7px;font-weight:400;font-size:.88rem}
   #myEd[hidden]{display:none}
+  #myEd .my-b{display:grid;gap:7px}
+  #myEd.fold .my-b{display:none}
+  #myEd .my-fd{all:unset;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;padding:7px 10px;border:1px solid var(--line);border-radius:10px;color:var(--ink);font-weight:600;font-size:.9rem}
+  #myEd .my-fd b{transition:transform .2s;color:var(--on)}
+  #myEd.fold .my-fd b{transform:rotate(-90deg)}
   #myEd .my-h{color:var(--muted);font-size:.78rem;line-height:1.35}
   #myEd .my-r{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--ink);cursor:pointer}
   #myEd input[type=color]{width:52px;height:32px;padding:0;border:1px solid var(--line);border-radius:9px;background:none;cursor:pointer;flex:none}
@@ -3706,10 +3711,18 @@ function myEdDraw(show){
   const box = document.getElementById('myEd'); if (!box) return;
   box.hidden = !show; if (!show) return;
   const m = myThm() || MY_DEF;
-  box.innerHTML = '<div class="my-h">Tap a colour to change it. Text on the accent turns black or white by itself.</div>'
+  let f = false; try { f = localStorage.getItem('tas_my_fold') === '1'; } catch(e){}
+  box.classList.toggle('fold', f);
+  box.innerHTML = '<button type="button" class="my-fd" onclick="myEdFold()"><span>🎨 Edit my colours</span><b>▾</b></button><div class="my-b">'
+    + '<div class="my-h">Tap a colour to change it. Text on the accent turns black or white by itself.</div>'
     + MY_K.map(([k, n]) => `<label class="my-r"><span>${n}</span><input type="color" data-k="${k}" value="${m[k]}"></label>`).join('')
     + `<label class="my-r"><span>Soft glow behind the page</span><input type="checkbox" data-k="g"${m.g ? ' checked' : ''}></label>`
-    + '<button type="button" class="my-rs" onclick="myThmReset()">↺ Reset colours</button>';
+    + '<button type="button" class="my-rs" onclick="myThmReset()">↺ Reset colours</button></div>';
+}
+function myEdFold(){   // 29.14: fold / unfold the editor (toggles a class: a redraw would remove the tapped button and close the menu)
+  const box = document.getElementById('myEd'); if (!box) return;
+  const f = box.classList.toggle('fold');
+  try { localStorage.setItem('tas_my_fold', f ? '1' : '0'); } catch(e){}
 }
 function myEdInput(e){
   const i = e.target.closest('#myEd input'); if (!i) return;
