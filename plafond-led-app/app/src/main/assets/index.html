@@ -10,7 +10,24 @@ try { (function(){ var T = window.Tasmota; if (!T || !T.backupGet) return; var l
   for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k) && typeof o[k] === 'string'){ ls.setItem(k, o[k]); n++; }
   window.__bakRestored = {n: n, at: b.at || 0};
 })(); } catch(e){}</script>
-<script>try { var t = localStorage.getItem('tas_theme'); if (/^(light|dark|blue|black|forest|warm|neon|sunset|ocean|android|galaxy|candy|silver|gold|chrome|red|electric|yellow)$/.test(t)) document.documentElement.dataset.theme = t; } catch(e){}</script>
+<script>/* 29.10 test: My colours = 6 picked colours (tas_theme_my); muted text, text on the accent, glow and light/dark are worked out here */
+window.myThmApply = function(m){
+  var d = document.documentElement, r = d.style;
+  if (!m){ ['--bg','--card','--ink','--line','--on','--off','--muted','--on-ink','--onrgb','--bgimg','color-scheme'].forEach(function(x){ r.removeProperty(x); }); delete d.dataset.my; return; }
+  function rgb(h){ var n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; }
+  function lum(h){ var c = rgb(h); return .299 * c[0] + .587 * c[1] + .114 * c[2]; }
+  function mix(a, b, p){ var x = rgb(a), y = rgb(b); return '#' + x.map(function(v, i){ return ('0' + Math.round(v * p + y[i] * (1 - p)).toString(16)).slice(-2); }).join(''); }
+  var light = lum(m.bg) > 140, o = rgb(m.on).join(',');
+  ['bg','card','ink','line','on','off'].forEach(function(k){ r.setProperty('--' + k, m[k]); });
+  r.setProperty('--muted', mix(m.ink, m.card, .62));
+  r.setProperty('--on-ink', lum(m.on) > 150 ? '#111111' : '#ffffff');
+  r.setProperty('--onrgb', o);
+  r.setProperty('--bgimg', m.g ? 'radial-gradient(ellipse at top, rgba(' + o + ',.16), transparent 60%)' : 'none');
+  r.setProperty('color-scheme', light ? 'light' : 'dark');
+  d.dataset.my = light ? 'light' : 'dark';
+};
+try { var t = localStorage.getItem('tas_theme'); if (/^(light|dark|blue|black|forest|warm|neon|sunset|ocean|android|galaxy|candy|silver|gold|chrome|red|electric|yellow|my)$/.test(t)) document.documentElement.dataset.theme = t;
+  if (t === 'my'){ var m = JSON.parse(localStorage.getItem('tas_theme_my')); if (m && /^#[0-9a-f]{6}$/i.test(m.bg)) window.myThmApply(m); } } catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scan &amp; Control</title>
 <script>/* hide the half-built page while the big file loads (no flash of the start screen); shows anyway after 4 s */
@@ -163,11 +180,11 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   :root[data-theme="yellow"]{ color-scheme:dark; --bg:#0f0e05; --card:#1b1a08; --ink:#fffbe0; --muted:#bdb27a; --line:#3d3a12; --off:#66612c; --on:#ffe600; --on-ink:#1c1800; --water:#4fc3ff; --onrgb:255,230,0;
     --bgimg:radial-gradient(ellipse at top, rgba(255,230,0,.13), transparent 60%); }
   :root:is([data-theme="silver"],[data-theme="gold"],[data-theme="chrome"]) :is(.tile,.dev,.card,.up-card,.thv){background-image:var(--cardimg)}
-  :root:is([data-theme="neon"],[data-theme="sunset"],[data-theme="ocean"],[data-theme="android"],[data-theme="galaxy"],[data-theme="candy"],[data-theme="silver"],[data-theme="gold"],[data-theme="chrome"],[data-theme="red"],[data-theme="electric"],[data-theme="yellow"]) .gfc.on{background:var(--on);border-color:var(--on);color:var(--on-ink)}   /* group filter chip in the theme colour */
+  :root:is([data-theme="neon"],[data-theme="sunset"],[data-theme="ocean"],[data-theme="android"],[data-theme="galaxy"],[data-theme="candy"],[data-theme="silver"],[data-theme="gold"],[data-theme="chrome"],[data-theme="red"],[data-theme="electric"],[data-theme="yellow"],[data-theme="my"]) .gfc.on{background:var(--on);border-color:var(--on);color:var(--on-ink)}   /* group filter chip in the theme colour */
   /* light themes: a white or pale on-colour was invisible on a white card (icon + "On"): dark outline on the icon, darker text */
-  :root:is([data-theme="light"],[data-theme="candy"],[data-theme="silver"]) .tile.on.oc .t-ico, :root:is([data-theme="light"],[data-theme="candy"],[data-theme="silver"]) .dpow.on.oc svg{filter:drop-shadow(0 0 1px rgba(0,0,0,.7)) drop-shadow(0 0 1px rgba(0,0,0,.35))}
-  :root:is([data-theme="light"],[data-theme="candy"],[data-theme="silver"]) .tile.on.oc .t-st{color:color-mix(in srgb, var(--oc) 58%, #000)}
-  :root:is([data-theme="light"],[data-theme="candy"],[data-theme="silver"]) .tile.on.oc{border-color:color-mix(in srgb, var(--oc) 55%, #888)}
+  :root:is([data-theme="light"],[data-theme="candy"],[data-theme="silver"],[data-my="light"]) .tile.on.oc .t-ico, :root:is([data-theme="light"],[data-theme="candy"],[data-theme="silver"],[data-my="light"]) .dpow.on.oc svg{filter:drop-shadow(0 0 1px rgba(0,0,0,.7)) drop-shadow(0 0 1px rgba(0,0,0,.35))}
+  :root:is([data-theme="light"],[data-theme="candy"],[data-theme="silver"],[data-my="light"]) .tile.on.oc .t-st{color:color-mix(in srgb, var(--oc) 58%, #000)}
+  :root:is([data-theme="light"],[data-theme="candy"],[data-theme="silver"],[data-my="light"]) .tile.on.oc{border-color:color-mix(in srgb, var(--oc) 55%, #888)}
   @media (prefers-color-scheme: light){
     :root:not([data-theme]) .tile.on.oc .t-ico, :root:not([data-theme]) .dpow.on.oc svg{filter:drop-shadow(0 0 1px rgba(0,0,0,.7)) drop-shadow(0 0 1px rgba(0,0,0,.35))}
     :root:not([data-theme]) .tile.on.oc .t-st{color:color-mix(in srgb, var(--oc) 58%, #000)}
@@ -182,6 +199,15 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
     background:linear-gradient(135deg,var(--b) 0 50%,var(--c) 50% 100%)}
   .thm .sg button::after{content:"";position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:var(--o);border:1.5px solid var(--card)}
   .thm .sg button.a{outline:2.5px solid var(--on);outline-offset:2px}
+  #myEd{margin-top:12px;display:grid;gap:7px;font-weight:400;font-size:.88rem}
+  #myEd[hidden]{display:none}
+  #myEd .my-h{color:var(--muted);font-size:.78rem;line-height:1.35}
+  #myEd .my-r{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--ink);cursor:pointer}
+  #myEd input[type=color]{width:52px;height:32px;padding:0;border:1px solid var(--line);border-radius:9px;background:none;cursor:pointer;flex:none}
+  #myEd input[type=color]::-webkit-color-swatch-wrapper{padding:3px}
+  #myEd input[type=color]::-webkit-color-swatch{border:none;border-radius:6px}
+  #myEd input[type=checkbox]{width:22px;height:22px;margin:0 15px;accent-color:var(--on);flex:none}
+  #myEd .my-rs{all:unset;justify-self:start;cursor:pointer;padding:6px 12px;border:1px solid var(--line);border-radius:9px;color:var(--ink);font-size:.85rem;margin-top:2px}
   .kso .tl{align-items:center;white-space:nowrap;gap:14px}
   .menu .kso .tgl{position:relative;right:auto;bottom:auto;flex:none;display:block;width:52px;height:30px;padding:0;margin:0 -8px 0 auto;background:transparent}
   .kso-dim{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:400;font-size:.88rem;color:var(--muted)}
@@ -1086,7 +1112,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   .foot a:active{background:var(--line)}
   #chgLink{color:#f0a630;font-weight:600}   /* amber: latest app changes (website #appchanges) */
   #siteLink{color:#3ddc84;font-weight:600}   /* Android green: the website, videos and live demo */
-  :root:is([data-theme="light"],[data-theme="candy"],[data-theme="silver"]) #siteLink{color:#1e8a4c}
+  :root:is([data-theme="light"],[data-theme="candy"],[data-theme="silver"],[data-my="light"]) #siteLink{color:#1e8a4c}
   @media (prefers-color-scheme: light){ :root:not([data-theme]) #siteLink{color:#1e8a4c} }
   .iplink{color:var(--on);text-decoration:underline;text-underline-offset:3px}
   .iplink:active{opacity:.6}
@@ -1392,7 +1418,8 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
 <div class="menu" id="menu" role="menu" hidden>
   <div class="mn-head"><b>Menu</b><button type="button" class="mn-x" onclick="toggleMenu(false)" aria-label="Close menu">✕</button></div>
   <div class="thm"><div class="tl">Theme <span id="thmName">Auto</span></div><span class="sg" id="thmSeg" role="group" aria-label="Theme">
-    <span class="sgr"><button type="button" data-t="" title="Auto (follows the phone)" aria-label="Auto, follows the phone" style="--b:#f4f2ee;--c:#141414;--o:#e8a317"></button><button type="button" data-t="light" title="Light" aria-label="Light" style="--b:#f4f2ee;--c:#ffffff;--o:#e8a317"></button><button type="button" data-t="dark" title="Dark" aria-label="Dark" style="--b:#141414;--c:#1f1f1f;--o:#e8a317"></button><button type="button" data-t="blue" title="Blue" aria-label="Blue" style="--b:#0d1626;--c:#16233a;--o:#e8a317"></button><button type="button" data-t="black" title="Black (OLED)" aria-label="Black, for OLED screens" style="--b:#000;--c:#0e0e0e;--o:#e8a317"></button><button type="button" data-t="forest" title="Forest" aria-label="Forest" style="--b:#0f1a14;--c:#18281f;--o:#e8b84a"></button><button type="button" data-t="warm" title="Night warm" aria-label="Night warm" style="--b:#1a1410;--c:#261d17;--o:#d9822b"></button></span><span class="sgr"><button type="button" data-t="neon" title="Neon" aria-label="Neon" style="--b:#07070f;--c:#11112a;--o:#00e5ff"></button><button type="button" data-t="sunset" title="Sunset" aria-label="Sunset" style="--b:#1b0e2d;--c:#2a1645;--o:#ff7a3d"></button><button type="button" data-t="ocean" title="Ocean" aria-label="Ocean" style="--b:#031922;--c:#072a38;--o:#2ef2c5"></button><button type="button" data-t="android" title="Android green" aria-label="Android green" style="--b:#07100a;--c:#0f1d14;--o:#3ddc84"></button><button type="button" data-t="galaxy" title="Galaxy" aria-label="Galaxy" style="--b:#110a22;--c:#1c1237;--o:#c77dff"></button><button type="button" data-t="candy" title="Candy (light)" aria-label="Candy, light" style="--b:#fff0f6;--c:#ffffff;--o:#ff2d87"></button></span><span class="sgr"><button type="button" data-t="silver" title="Silver (light)" aria-label="Silver, light" style="--o:#4f6884;background:linear-gradient(135deg,#ffffff,#aeb6bf 48%,#d7dce2 52%,#f4f6f8)"></button><button type="button" data-t="gold" title="Gold" aria-label="Gold" style="--o:#ffc83d;background:linear-gradient(135deg,#fff0a8,#e0aa22 45%,#8a6510 55%,#f2cf5e)"></button><button type="button" data-t="chrome" title="Chrome" aria-label="Chrome" style="--o:#e6edf5;background:linear-gradient(135deg,#fafcff,#8c96a1 47%,#2b3036 53%,#c9d1da)"></button><button type="button" data-t="red" title="Red" aria-label="Red" style="--b:#14040a;--c:#24080f;--o:#ff3b4e"></button><button type="button" data-t="electric" title="Electric blue" aria-label="Electric blue" style="--b:#030c22;--c:#08183d;--o:#2f8cff"></button><button type="button" data-t="yellow" title="Yellow" aria-label="Yellow" style="--b:#0f0e05;--c:#1b1a08;--o:#ffe600"></button></span></span></div>
+    <span class="sgr"><button type="button" data-t="" title="Auto (follows the phone)" aria-label="Auto, follows the phone" style="--b:#f4f2ee;--c:#141414;--o:#e8a317"></button><button type="button" data-t="light" title="Light" aria-label="Light" style="--b:#f4f2ee;--c:#ffffff;--o:#e8a317"></button><button type="button" data-t="dark" title="Dark" aria-label="Dark" style="--b:#141414;--c:#1f1f1f;--o:#e8a317"></button><button type="button" data-t="blue" title="Blue" aria-label="Blue" style="--b:#0d1626;--c:#16233a;--o:#e8a317"></button><button type="button" data-t="black" title="Black (OLED)" aria-label="Black, for OLED screens" style="--b:#000;--c:#0e0e0e;--o:#e8a317"></button><button type="button" data-t="forest" title="Forest" aria-label="Forest" style="--b:#0f1a14;--c:#18281f;--o:#e8b84a"></button><button type="button" data-t="warm" title="Night warm" aria-label="Night warm" style="--b:#1a1410;--c:#261d17;--o:#d9822b"></button></span><span class="sgr"><button type="button" data-t="neon" title="Neon" aria-label="Neon" style="--b:#07070f;--c:#11112a;--o:#00e5ff"></button><button type="button" data-t="sunset" title="Sunset" aria-label="Sunset" style="--b:#1b0e2d;--c:#2a1645;--o:#ff7a3d"></button><button type="button" data-t="ocean" title="Ocean" aria-label="Ocean" style="--b:#031922;--c:#072a38;--o:#2ef2c5"></button><button type="button" data-t="android" title="Android green" aria-label="Android green" style="--b:#07100a;--c:#0f1d14;--o:#3ddc84"></button><button type="button" data-t="galaxy" title="Galaxy" aria-label="Galaxy" style="--b:#110a22;--c:#1c1237;--o:#c77dff"></button><button type="button" data-t="candy" title="Candy (light)" aria-label="Candy, light" style="--b:#fff0f6;--c:#ffffff;--o:#ff2d87"></button></span><span class="sgr"><button type="button" data-t="silver" title="Silver (light)" aria-label="Silver, light" style="--o:#4f6884;background:linear-gradient(135deg,#ffffff,#aeb6bf 48%,#d7dce2 52%,#f4f6f8)"></button><button type="button" data-t="gold" title="Gold" aria-label="Gold" style="--o:#ffc83d;background:linear-gradient(135deg,#fff0a8,#e0aa22 45%,#8a6510 55%,#f2cf5e)"></button><button type="button" data-t="chrome" title="Chrome" aria-label="Chrome" style="--o:#e6edf5;background:linear-gradient(135deg,#fafcff,#8c96a1 47%,#2b3036 53%,#c9d1da)"></button><button type="button" data-t="red" title="Red" aria-label="Red" style="--b:#14040a;--c:#24080f;--o:#ff3b4e"></button><button type="button" data-t="electric" title="Electric blue" aria-label="Electric blue" style="--b:#030c22;--c:#08183d;--o:#2f8cff"></button><button type="button" data-t="yellow" title="Yellow" aria-label="Yellow" style="--b:#0f0e05;--c:#1b1a08;--o:#ffe600"></button><button type="button" data-t="my" id="myThmBtn" title="My colours (pick your own)" aria-label="My colours, pick your own" style="--o:#e8a317;background:conic-gradient(#ff3b4e,#ffe600,#3ddc84,#00e5ff,#2f8cff,#c77dff,#ff3b4e)"></button></span></span>
+    <div id="myEd" hidden></div></div>
   <div class="thm kso"><div class="tl">Keep screen on
     <button type="button" class="tgl" id="ksoT" role="switch" aria-checked="false" aria-label="Keep screen on" onclick="setKeepOn(!keepOn())"><span></span></button></div>
     <label class="kso-dim" id="ksoDim" hidden><span class="kl">Dim after</span><select id="ksoSel" onchange="setDimAfter(this.value)">
@@ -3666,9 +3693,38 @@ const SETUP_APP = 'tasmota-scan-control';
 try { localStorage.setItem('tas_up_fold', '1'); } catch(e){}   // 28.20: Coming up today starts folded at every app start (tap to open)
 const SETUP_OPT_KEYS = ['tas_show_off', 'tas_details', 'tas_kwh_price', 'tas_range', 'tas_up_fold', 'tas_theme'];
 // Thema: '' = automatisch (volgt de telefoon), light, dark, blue, black (OLED), forest, warm (nacht)
-const THEMES = {'': 'Auto', light: 'Light', dark: 'Dark', blue: 'Blue', black: 'Black (OLED)', forest: 'Forest', warm: 'Night warm', neon: 'Neon', sunset: 'Sunset', ocean: 'Ocean', android: 'Android green', galaxy: 'Galaxy', candy: 'Candy', silver: 'Silver', gold: 'Gold', chrome: 'Chrome', red: 'Red', electric: 'Electric blue', yellow: 'Yellow'};
+const THEMES = {'': 'Auto', light: 'Light', dark: 'Dark', blue: 'Blue', black: 'Black (OLED)', forest: 'Forest', warm: 'Night warm', neon: 'Neon', sunset: 'Sunset', ocean: 'Ocean', android: 'Android green', galaxy: 'Galaxy', candy: 'Candy', silver: 'Silver', gold: 'Gold', chrome: 'Chrome', red: 'Red', electric: 'Electric blue', yellow: 'Yellow', my: 'My colours'};
+// 29.10 test: My colours editor (6 colours + soft glow, saved on this phone in tas_theme_my)
+const MY_K = [['bg', 'Background'], ['card', 'Cards'], ['ink', 'Text'], ['on', 'Accent (switched on)'], ['line', 'Lines and borders'], ['off', 'Switched off']];
+const MY_DEF = {bg: '#141414', card: '#1f1f1f', ink: '#eeeae2', on: '#e8a317', line: '#333333', off: '#55626d', g: 1};
+function myThm(){ try { const m = JSON.parse(localStorage.getItem('tas_theme_my')); return m && /^#[0-9a-f]{6}$/i.test(m.bg) ? m : null; } catch(e){ return null; } }
+function myThmSave(m){ try { localStorage.setItem('tas_theme_my', JSON.stringify(m)); } catch(e){} }
+function myHex(v, d){ v = String(v || '').trim(); if (/^#[0-9a-f]{3}$/i.test(v)) v = '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3]; return /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : d; }
+function myThmSeed(){ const cs = getComputedStyle(document.documentElement), m = {g: 1}; MY_K.forEach(([k]) => m[k] = myHex(cs.getPropertyValue('--' + k), MY_DEF[k])); return m; }   // the colours on screen now
+function myDot(){ const b = document.getElementById('myThmBtn'), m = myThm(); if (b && m) b.style.setProperty('--o', m.on); }
+function myEdDraw(show){
+  const box = document.getElementById('myEd'); if (!box) return;
+  box.hidden = !show; if (!show) return;
+  const m = myThm() || MY_DEF;
+  box.innerHTML = '<div class="my-h">Tap a colour to change it. Text on the accent turns black or white by itself.</div>'
+    + MY_K.map(([k, n]) => `<label class="my-r"><span>${n}</span><input type="color" data-k="${k}" value="${m[k]}"></label>`).join('')
+    + `<label class="my-r"><span>Soft glow behind the page</span><input type="checkbox" data-k="g"${m.g ? ' checked' : ''}></label>`
+    + '<button type="button" class="my-rs" onclick="myThmReset()">↺ Reset colours</button>';
+}
+function myEdInput(e){
+  const i = e.target.closest('#myEd input'); if (!i) return;
+  const m = Object.assign({}, MY_DEF, myThm() || {});
+  m[i.dataset.k] = i.type === 'checkbox' ? (i.checked ? 1 : 0) : myHex(i.value, m[i.dataset.k]);
+  myThmSave(m); window.myThmApply(m); myDot(); syncBars();
+}
+function myThmReset(){   // sets the pickers in place: redrawing would remove the tapped button, and the outside-tap check would close the menu
+  myThmSave(Object.assign({}, MY_DEF)); window.myThmApply(myThm()); myDot(); syncBars();
+  document.querySelectorAll('#myEd input').forEach(i => { if (i.type === 'checkbox') i.checked = !!MY_DEF.g; else i.value = MY_DEF[i.dataset.k]; });
+}
 function setTheme(t){
   t = t && THEMES[t] ? t : '';
+  if (t === 'my' && !myThm()) myThmSave(myThmSeed());   // first time: start from the theme you were on
+  window.myThmApply(t === 'my' ? myThm() : null); myDot(); myEdDraw(t === 'my');
   const nm = document.getElementById('thmName'); if (nm) nm.textContent = THEMES[t];
   if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
   try { if (t) localStorage.setItem('tas_theme', t); else localStorage.removeItem('tas_theme'); } catch(e){}
@@ -3685,6 +3741,7 @@ function syncBars(black){
 }
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => syncBars()); } catch(e){}
 document.getElementById('thmSeg').onclick = e => { const b = e.target.closest('button'); if (b) setTheme(b.dataset.t); };
+{ const me = document.getElementById('myEd'); me.addEventListener('input', myEdInput); me.addEventListener('change', myEdInput); }
 setTheme(document.documentElement.dataset.theme || '');
 const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch(e){ return d; } };
 const lsJson = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch(e){ return d; } };
