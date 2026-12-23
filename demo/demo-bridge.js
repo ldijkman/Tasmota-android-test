@@ -65,6 +65,15 @@
       localStorage.setItem('tas_devs', JSON.stringify(devs));
       localStorage.setItem('tas_demo_obk', '1');
     }
+    // 23 Dec 2026: two example scenes, "All on" (every switch, not the thermostats) and "All off"
+    if (!localStorage.getItem('tas_demo_sc')) {
+      const devs = JSON.parse(localStorage.getItem('tas_devs') || '[]'), sc = JSON.parse(localStorage.getItem('tas_scenes') || '[]'), acts = {};
+      devs.filter(d => !d.tth && d.ip !== '10.10.100.153').forEach(d => acts[d.ip] = 'on');
+      if (!sc.some(x => x.id === 'demo-all-on')) sc.push({ id: 'demo-all-on', name: 'All on', icon: 'bulb', acts, others: false, timers: '', icolor: '#f5a623' });
+      if (!sc.some(x => x.id === 'demo-all-off')) sc.push({ id: 'demo-all-off', name: 'All off', icon: 'moon', acts: {}, others: true, timers: '', icolor: '#7aa2ff' });
+      localStorage.setItem('tas_scenes', JSON.stringify(sc));
+      localStorage.setItem('tas_demo_sc', '1');
+    }
   } catch (e) {}
 
   const SUBNET = '10.10.100.';
