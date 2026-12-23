@@ -891,6 +891,7 @@ T = [
     ('<h4>23 December <span>', '<h4>23 de diciembre <span>'),
     ('<li>29.09: 🎨 12 new themes in ☰ › Theme: Neon, Sunset, Ocean, Android green, Galaxy, Candy, Silver, Gold, Chrome, Red, Electric blue and Yellow. Switched-on cards glow in the theme colour. The start screen now shows 1 second instead of 5.</li>', '<li>29.09: 🎨 12 temas nuevos en ☰ › Theme: Neon, Sunset, Ocean, Android green, Galaxy, Candy, Silver, Gold, Chrome, Red, Electric blue y Yellow. Las tarjetas encendidas brillan en el color del tema. La pantalla de inicio ahora se ve 1 segundo en vez de 5.</li>'),
     ('<li>29.10: 🎨 My colours: pick your own theme colours in ☰ › Theme (the rainbow circle): background, cards, text, accent, lines and switched off, plus a soft glow. The app changes while you pick.</li>', '<li>29.10: 🎨 Mis colores: elige tus propios colores de tema en ☰ › Theme (el círculo arcoíris): fondo, tarjetas, texto, acento, líneas y apagado, más un brillo suave. La app cambia mientras eliges.</li>'),
+    ('<li>29.11: 👆 Easier side swipe between screens: a slanted swipe still counts, and a quarter of the screen or a short quick flick is enough.</li>', '<li>29.11: 👆 Deslizar de lado entre pantallas es más fácil: un gesto inclinado también cuenta, y basta un cuarto de la pantalla o un gesto corto y rápido.</li>'),
 ]
 
 
