@@ -752,6 +752,7 @@ T = [
     ('<li>29.09: 🎨 12 new themes in ☰ › Theme: Neon, Sunset, Ocean, Android green, Galaxy, Candy, Silver, Gold, Chrome, Red, Electric blue and Yellow. Switched-on cards glow in the theme colour. The start screen now shows 1 second instead of 5.</li>', '<li>29.09 : 🎨 12 nouveaux thèmes dans ☰ › Theme : Neon, Sunset, Ocean, Android green, Galaxy, Candy, Silver, Gold, Chrome, Red, Electric blue et Yellow. Les cartes allumées brillent dans la couleur du thème. L’écran de démarrage s’affiche maintenant 1 seconde au lieu de 5.</li>'),
     ('<li>29.10: 🎨 My colours: pick your own theme colours in ☰ › Theme (the rainbow circle): background, cards, text, accent, lines and switched off, plus a soft glow. The app changes while you pick.</li>', '<li>29.10 : 🎨 Mes couleurs : choisissez vos propres couleurs de thème dans ☰ › Theme (le rond arc-en-ciel) : fond, cartes, texte, accent, lignes et éteint, plus une lueur douce. L’app change pendant que vous choisissez.</li>'),
     ('<li>29.11: 👆 Easier side swipe between screens: a slanted swipe still counts, and a quarter of the screen or a short quick flick is enough.</li>', '<li>29.11 : 👆 Balayage latéral plus facile entre les écrans : un geste en biais compte aussi, un quart de l’écran ou un petit geste rapide suffit.</li>'),
+    ('<li>29.12: 🪞 Chrome theme: the cards fade softly, no hard line across the middle.</li>', '<li>29.12 : 🪞 Thème Chrome : les cartes ont un dégradé doux, plus de ligne nette au milieu.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

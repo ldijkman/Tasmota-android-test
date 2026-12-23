@@ -1018,6 +1018,7 @@ T = [
     ('<li>29.09: 🎨 12 new themes in ☰ › Theme: Neon, Sunset, Ocean, Android green, Galaxy, Candy, Silver, Gold, Chrome, Red, Electric blue and Yellow. Switched-on cards glow in the theme colour. The start screen now shows 1 second instead of 5.</li>', '<li>29.09: 🎨 12 нових тем у ☰ › Theme: Neon, Sunset, Ocean, Android green, Galaxy, Candy, Silver, Gold, Chrome, Red, Electric blue та Yellow. Увімкнені картки світяться кольором теми. Стартовий екран тепер показується 1 секунду замість 5.</li>'),
     ('<li>29.10: 🎨 My colours: pick your own theme colours in ☰ › Theme (the rainbow circle): background, cards, text, accent, lines and switched off, plus a soft glow. The app changes while you pick.</li>', '<li>29.10: 🎨 Мої кольори: вибирайте власні кольори теми в ☰ › Theme (райдужне коло): фон, картки, текст, акцент, лінії та вимкнене, плюс м’яке світіння. Застосунок змінюється, поки ви вибираєте.</li>'),
     ('<li>29.11: 👆 Easier side swipe between screens: a slanted swipe still counts, and a quarter of the screen or a short quick flick is enough.</li>', '<li>29.11: 👆 Легше гортати вбік між екранами: косий свайп теж рахується, достатньо чверті екрана або короткого швидкого руху.</li>'),
+    ('<li>29.12: 🪞 Chrome theme: the cards fade softly, no hard line across the middle.</li>', '<li>29.12: 🪞 Тема Chrome: картки мають м’який перехід, без різкої лінії посередині.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
