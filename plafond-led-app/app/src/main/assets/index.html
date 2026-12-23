@@ -4526,8 +4526,26 @@ function detFabSet(det){
 }
 function toggleDetails(){
   const on = !showDetails();
+  const keep = devAnchor();   // 29.13: the card in the middle of the screen stays there while the list grows or shrinks
   try { localStorage.setItem('tas_details', on ? '1' : '0'); } catch(e){}
   renderDevs();
+  if (keep){   // keep it there ~1.5 s: cards redraw again when their details arrive; stops when you scroll yourself
+    const end = Date.now() + 1500; let stop = false; const off = () => { stop = true; };
+    ['wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, off, {once: true, passive: true}));
+    const tick = () => { if (stop || Date.now() > end){ ['wheel', 'touchstart', 'keydown'].forEach(t => removeEventListener(t, off)); return; } keep(); requestAnimationFrame(tick); };
+    keep(); requestAnimationFrame(tick);
+  }
+}
+const DEV_KEYS = ['ip', 'hue', 'ikea', 'wiz', 'tapo', 'cam'];
+function devAnchor(){
+  const m = document.querySelector('main'); if (!m) return null;
+  const mid = innerHeight / 2; let best = null, bd = 1e9;
+  m.querySelectorAll('.dev').forEach(e => { const r = e.getBoundingClientRect(); if (!r.height || r.bottom < 0 || r.top > innerHeight) return;
+    const d = r.top <= mid && r.bottom >= mid ? 0 : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid)); if (d < bd){ bd = d; best = e; } });
+  if (!best) return null;
+  const k = DEV_KEYS.find(x => best.dataset[x] != null); if (!k) return null;
+  const sel = '.dev[data-' + k + '="' + CSS.escape(best.dataset[k]) + '"]', top = best.getBoundingClientRect().top;
+  return () => { const e = m.querySelector(sel); if (!e) return; const d = e.getBoundingClientRect().top - top; if (Math.abs(d) > 1) window.scrollBy(0, d); };
 }
 function devMeta(ip){
   const I = devInfo[ip], st = (devLive[ip] || {}).state;
