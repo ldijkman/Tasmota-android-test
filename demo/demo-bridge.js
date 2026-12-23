@@ -9,6 +9,15 @@
   const clearDemo = () => { try { Object.keys(localStorage).filter(k => k.startsWith('tas_')).forEach(k => localStorage.removeItem(k)); } catch (e) {} };
   try { if (sessionStorage.getItem('demo_reset')) { sessionStorage.removeItem('demo_reset'); clearDemo(); } } catch (e) {}
 
+  // 23 Dec 2026: the demo starts in the Blue theme (first visit and after Reset demo); a theme the visitor picks stays.
+  // ?theme=dark (or any theme name) in the address picks one for a link.
+  try {
+    const q = (location.search.match(/[?&]theme=([a-z]+)/) || [])[1];
+    if (q) localStorage.setItem('tas_theme', q === 'auto' ? '' : q);
+    else if (!localStorage.getItem('tas_demo_thm')) { if (!localStorage.getItem('tas_theme')) localStorage.setItem('tas_theme', 'blue'); }
+    localStorage.setItem('tas_demo_thm', '1');
+  } catch (e) {}
+
   // First start of the demo (also after "Reset demo"): example switches with icons and on colours
   try {
     if (!localStorage.getItem('tas_devs')) {
