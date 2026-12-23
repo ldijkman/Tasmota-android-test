@@ -3678,6 +3678,9 @@ const MTIPS = [
   ['.td-sl', 'Slide: see what is on at any time of the day'],
   ['.td-row', 'Open the schedules of this switch'],
   ['.scbtn[data-id]', 'Click: run this scene\nHold the mouse button: edit it'],
+  ['.tile[data-cam]', 'Click: watch this camera'],
+  ['.tile:not(.ikea-stile)', 'Click: switch on or off\nHold the mouse button: edit this device'],
+  ['.tv-gn[data-gid]', 'Hold the mouse button: edit this group'],
 ];
 let mTipEl = null;
 const mTipOn = () => { try { return localStorage.getItem('tas_mtips') !== '0'; } catch(e){ return true; } };
@@ -4439,7 +4442,7 @@ function renderTiles(){
     const mine = devs.filter(d => d.group === g.id), ms = sens.filter(d => d.group === g.id), mc = camsOf(g.id); if ((!mine.length && !ms.length && !mc.length) || (gfSel && !gfSel.has(g.id))) return;
     const nOn = mine.filter(isOn).length;
     html += `<section class="tv-grp"${g.color ? ` style="--gc:${g.color}"` : ''}>
-      <div class="tv-gh"><span class="tv-gn${g.color ? ' tinted' : ''}" data-gid="${g.id}" title="Hold to edit">${esc(g.name)}</span><span class="grp-count">${nOn ? nOn + ' on · ' : ''}${mine.length + ms.length + mc.length}</span>
+      <div class="tv-gh"><span class="tv-gn${g.color ? ' tinted' : ''}" data-gid="${g.id}">${esc(g.name)}</span><span class="grp-count">${nOn ? nOn + ' on · ' : ''}${mine.length + ms.length + mc.length}</span>
         ${mine.length ? `<button class="tgl${nOn ? ' on' : ''}${grpBusy[g.id] ? ' busy' : ''}" role="switch" aria-checked="${!!nOn}"
           aria-label="${nOn ? 'Switch all off' : 'Switch all on'} in ${esc(g.name)}" onclick="groupPower('${g.id}')"><span></span></button>` : ''}</div>
       <div class="tv-grid">${thFirst(mine).map(tileHtml).join('')}${ms.map(ikeaSensorTile).join('')}${mc.map(camTile).join('')}</div></section>`;
