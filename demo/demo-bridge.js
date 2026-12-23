@@ -1017,12 +1017,12 @@
     const B = '<a class="dmApk" href="https://github.com/ldijkman/Tasmota-android-test/releases/latest/download/PlafondLED.apk" rel="noopener">' +
       '<svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l-4.5-4.5M12 14l4.5-4.5M4 17v3h16v-3" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
       '<span>Download the Android app<small>Latest APK · free · 479 KB · no account</small></span></a>';
-    m.insertAdjacentHTML('afterend', B);
     const put = v => { if (v.hidden) return; const last = [...v.children].filter(c => !c.matches('.foot, style, script')).pop();
       if (!last || !last.classList.contains('dmApk')) { const old = v.querySelector(':scope > .dmApk'); if (old) old.remove(); const f = v.querySelector(':scope > .foot');
         if (f) f.insertAdjacentHTML('beforebegin', B); else v.insertAdjacentHTML('beforeend', B); } };
-    const vs = [...document.querySelectorAll('.schedview, #camView')];
+    const vs = [m, ...document.querySelectorAll('.schedview, #camView')];   // inside each screen, so it slides along with a swipe
     const mo = new MutationObserver(() => vs.forEach(put));
     vs.forEach(v => mo.observe(v, {attributes: true, attributeFilter: ['hidden']}));
+    put(m); setInterval(() => put(m), 3000);
   });
 })();
