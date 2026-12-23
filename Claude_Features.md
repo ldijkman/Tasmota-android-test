@@ -9,7 +9,7 @@ This overview describes version 17.3.
 
 - **Fully local.** No cloud, no account, no MQTT and no Home Assistant needed. The app talks directly to the devices on your own Wi-Fi.
 - **No ads, no tracking, no data collection.** Your location is only sent to your own Tasmota devices, so they can calculate sunrise and sunset.
-- **Small.** The APK is about 165 KB.
+- **Small.** The APK is about 480 KB.
 - **Android 7.0 and newer.**
 - **Open source.** The full source is in the `plafond-led-app` folder of this repository, and GitHub Actions builds the APK from it.
 
