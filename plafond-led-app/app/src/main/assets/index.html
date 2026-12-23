@@ -1460,6 +1460,9 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   <button role="menuitem" onclick="openSheet('tapo')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 3v5M16 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3"/></svg>
     TP-Link <span style="opacity:.6;font-weight:400;font-size:.8em">Tapo · Kasa · test</span></button>
+  <button role="menuitem" onclick="openSheet('govee')">
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 17c3-6 6 6 9 0s6 6 9 0M3 9c3-6 6 6 9 0s6 6 9 0"/></svg>
+    Govee <span style="opacity:.6;font-weight:400;font-size:.8em">lamps · LED strips · test</span></button>
   <button role="menuitem" id="mHl" onclick="openHl()">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 15l4-5 3 3 5-7"/></svg>
     House log <span style="opacity:.6;font-weight:400;font-size:.8em">temperature &amp; power</span></button>
@@ -1742,6 +1745,7 @@ function reqName(h){
   try { const c = (JSON.parse(localStorage.getItem('tas_cams') || '[]') || []).find(x => (x.u || '').includes('//' + h)); if (c) return '📷 ' + (c.n || 'camera'); } catch(e){}
   try { const w = (JSON.parse(localStorage.getItem('tas_wiz') || '[]') || []).find(x => x.ip === h); if (w) return 'WiZ ' + (w.n || ''); } catch(e){}
   try { const t = (JSON.parse(localStorage.getItem('tas_tapo') || '[]') || []).find(x => x.ip === h); if (t) return 'TP-Link ' + (t.n || ''); } catch(e){}
+  try { const t = (JSON.parse(localStorage.getItem('tas_govee') || '[]') || []).find(x => x.ip === h); if (t) return 'Govee ' + (t.n || ''); } catch(e){}
   try { if ((JSON.parse(localStorage.getItem('tas_ikea') || '{}') || {}).ip === h) return 'IKEA hub'; } catch(e){}
   return '';
 }
@@ -2095,19 +2099,20 @@ function renderDevs(){
   ikeaTick();   // IKEA hub: lamps and plugs
   wizTick();   // 28.82 WiZ lamps
   tapoTick();   // 29.08 TP-Link Tapo / Kasa
+  goveeTick();   // 29.15 Govee
   { const nb = document.getElementById('scanNoteBox'); if (nb) nb.innerHTML = scanNote ? `<div class="hint" style="margin-top:10px">${scanNote}</div>` : ''; }   /* 28.10: note under Scan network, above the group buttons */
-  if (!devs.length && !hueCount() && !ikeaCount() && !wizCount() && !tapoCount() && !camCustom().length){ gfRender([], []); list.innerHTML = ''; return; }
-  const grip = devs.length + hueCount() + ikeaCount() + wizCount() + tapoCount() + camCustom().length > 1 || groups.length > 0;
+  if (!devs.length && !hueCount() && !ikeaCount() && !wizCount() && !tapoCount() && !goveeCount() && !camCustom().length){ gfRender([], []); list.innerHTML = ''; return; }
+  const grip = devs.length + hueCount() + ikeaCount() + wizCount() + tapoCount() + goveeCount() + camCustom().length > 1 || groups.length > 0;
   let html = '';
   const det = showDetails();
   detFabSet(det);
   // 'Show details & edit buttons' is now a floating button at the bottom centre, only while the pencil is on (detFabSet)
-  gfRender(groups, devs.concat(hueAsDevs(), ikeaAsDevs(), wizAsDevs(), tapoAsDevs(), camAsDevs())); const gfSel = groups.length ? gfShown(groups) : null;
+  gfRender(groups, devs.concat(hueAsDevs(), ikeaAsDevs(), wizAsDevs(), tapoAsDevs(), goveeAsDevs(), camAsDevs())); const gfSel = groups.length ? gfShown(groups) : null;
   const opt = showOpts();
   SHOW_ITEMS.forEach(([k]) => list.classList.toggle('h-' + k, !det && !opt[k]));   // aan = alles, uit = alleen aangevinkt
   groups.forEach(g => {
-    const mine = devs.filter(d => d.group === g.id), hues = hueIn(g.id), iks = ikeaIn(g.id), wzs = wizIn(g.id), tps = tapoIn(g.id), cms = camIn(g.id), nAll = mine.length + hues.length + iks.length + wzs.length + tps.length;
-    const nOn = mine.filter(isOn).length + hues.filter(hueIsOn).length + iks.filter(ikeaIsOn).length + wzs.filter(wizIsOn).length + tps.filter(tapoIsOn).length, was = litBefore[g.id];
+    const mine = devs.filter(d => d.group === g.id), hues = hueIn(g.id), iks = ikeaIn(g.id), wzs = wizIn(g.id), tps = tapoIn(g.id), gvs = goveeIn(g.id), cms = camIn(g.id), nAll = mine.length + hues.length + iks.length + wzs.length + tps.length + gvs.length;
+    const nOn = mine.filter(isOn).length + hues.filter(hueIsOn).length + iks.filter(ikeaIsOn).length + wzs.filter(wizIsOn).length + tps.filter(tapoIsOn).length + gvs.filter(goveeIsOn).length, was = litBefore[g.id];
     // zachte overgang alleen als de stand echt verandert (de lijst wordt vaak opnieuw getekend)
     const litCls = nOn ? (was === false ? ' lit fade-in' : ' lit') : (was === true ? ' fade-out' : '');
     litBefore[g.id] = !!nOn;
@@ -2123,14 +2128,14 @@ function renderDevs(){
         <button class="gbtn" aria-label="Rename group" onclick="renameGroup('${g.id}')">${PEN_SVG}</button>
         <button class="gbtn" aria-label="Delete group" onclick="deleteGroup('${g.id}')">${BIN_SVG}</button>
       </div>
-      <div class="zone${nAll || cms.length ? '' : ' empty'}" data-group="${g.id}">${hueMerge(mine.map(d => devCard(d, cur, grip)), hues, iks, wzs, cms, tps)}
+      <div class="zone${nAll || cms.length ? '' : ' empty'}" data-group="${g.id}">${hueMerge(mine.map(d => devCard(d, cur, grip)), hues, iks, wzs, cms, tps, gvs)}
         <div class="zone-empty">Drag switches here</div></div>
     </div>`;
   });
-  const loose = devs.filter(d => !d.group || !gids.has(d.group)), hueLoose = hueIn(''), ikeaLoose = ikeaIn(''), wizLoose = wizIn(''), tapoLoose = tapoIn(''), camLoose = camIn('');
+  const loose = devs.filter(d => !d.group || !gids.has(d.group)), hueLoose = hueIn(''), ikeaLoose = ikeaIn(''), wizLoose = wizIn(''), tapoLoose = tapoIn(''), goveeLoose = goveeIn(''), camLoose = camIn('');
   const lh = gfSel && !gfSel.has('') ? ' gf-hide' : '';
   if (groups.length) html += `<div class="loose-lbl${lh}">Not in a group</div>`;
-  html += `<div class="zone loose${lh}${loose.length || hueLoose.length || ikeaLoose.length || wizLoose.length || tapoLoose.length || camLoose.length ? '' : ' empty'}" data-group="">${hueMerge(loose.map(d => devCard(d, cur, grip)), hueLoose, ikeaLoose, wizLoose, camLoose, tapoLoose)}
+  html += `<div class="zone loose${lh}${loose.length || hueLoose.length || ikeaLoose.length || wizLoose.length || tapoLoose.length || goveeLoose.length || camLoose.length ? '' : ' empty'}" data-group="">${hueMerge(loose.map(d => devCard(d, cur, grip)), hueLoose, ikeaLoose, wizLoose, camLoose, tapoLoose, goveeLoose)}
     ${groups.length ? '<div class="zone-empty">Drag here to take out of a group</div>' : ''}</div>`;
 
   html += `<button class="b-tog addgrp" onclick="newGroup()">+ New group</button>`;
@@ -2154,9 +2159,10 @@ function askName(title, value, onOk){
 var grpBusy = {};
 async function groupPower(id){
   if (grpBusy[id]) return;
-  const mine = loadDevs().filter(d => d.group === id), hues = hueIn(id), iks = ikeaIn(id), wzs = wizIn(id), tps = tapoIn(id); if (!mine.length && !hues.length && !iks.length && !wzs.length && !tps.length) return;
-  const target = mine.some(isOn) || hues.some(hueIsOn) || iks.some(ikeaIsOn) || wzs.some(wizIsOn) || tps.some(tapoIsOn) ? 'OFF' : 'ON';
+  const mine = loadDevs().filter(d => d.group === id), hues = hueIn(id), iks = ikeaIn(id), wzs = wizIn(id), tps = tapoIn(id), gvs = goveeIn(id); if (!mine.length && !hues.length && !iks.length && !wzs.length && !tps.length && !gvs.length) return;
+  const target = mine.some(isOn) || hues.some(hueIsOn) || iks.some(ikeaIsOn) || wzs.some(wizIsOn) || tps.some(tapoIsOn) || gvs.some(goveeIsOn) ? 'OFF' : 'ON';
   tps.filter(tapoUp).forEach(m => tapoSet(m, {on: target === 'ON'}, true));   // 29.08 TP-Link in this group
+  gvs.filter(goveeUp).forEach(m => goveeSet(m, {on: target === 'ON'}, true));   // 29.15 Govee in this group
   wzs.filter(wizUp).forEach(m => { wizSet(m, {state: target === 'ON'}, true); if (target === 'ON') wizAutoStart(m); else wizAutoStop(m); });   // 28.82 WiZ lamps in this group
   hues.forEach(h => hueSet(h, {on: target === 'ON'}));   // Philips Hue lamps in this group
   iks.filter(k => !ikeaIsSensor((ikeaDevs || {})[k])).forEach(k => ikeaSet(k, {isOn: target === 'ON'}, true));   // IKEA lamps and plugs (not sensors)
@@ -2825,6 +2831,7 @@ function grpClick(id){ if (dpowHeld){ dpowHeld = false; return; } toggleGroup(id
       else if (b.closest('.ikea-dev')) ikeaEdit(b.closest('.ikea-dev').dataset.ikea);
       else if (b.closest('.wiz-dev')) wizEdit(b.closest('.wiz-dev').dataset.wiz);
       else if (b.closest('.tapo-dev')) tapoLightOpen(b.closest('.tapo-dev').dataset.tapo);
+      else if (b.closest('.govee-dev')) goveeLightOpen(b.closest('.govee-dev').dataset.govee);
       else editDev(b.dataset.ip || b.closest('.dev').dataset.ip); }, 2000);
   });
   list.addEventListener('pointermove', e => { if (btn && (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10)) stop(); });
@@ -3655,7 +3662,7 @@ const MTIPS = [
   ['#tsCard', 'Tailscale: reach your switches from outside the house'],
   ['.up-all', 'All of today: a bar per switch, with a time slider'],
   ['.gfc', 'Show only this group\nHold: pick more groups'],
-  ['.dev .grip, .hue-dev .grip, .ikea-dev .grip, .wiz-dev .grip, .tapo-dev .grip', 'Drag to move this card'],
+  ['.dev .grip, .hue-dev .grip, .ikea-dev .grip, .wiz-dev .grip, .tapo-dev .grip, .govee-dev .grip', 'Drag to move this card'],
   ['.ggrip', 'Drag to move this group'],
   ['.grp-toggle', 'Tap: fold or unfold this group\nHold 2 s: edit name and colour'],
   ['.grp-head .tgl', 'Switch the whole group on or off'],
@@ -4549,7 +4556,7 @@ function toggleDetails(){
     keep(); requestAnimationFrame(tick);
   }
 }
-const DEV_KEYS = ['ip', 'hue', 'ikea', 'wiz', 'tapo', 'cam'];
+const DEV_KEYS = ['ip', 'hue', 'ikea', 'wiz', 'tapo', 'govee', 'cam'];
 function devAnchor(){
   const m = document.querySelector('main'); if (!m) return null;
   const mid = innerHeight / 2; let best = null, bd = 1e9;
@@ -4830,6 +4837,7 @@ function startDrag(e, grip){
     ikeaDropSave(list);   // IKEA cards too
     wizDropSave(list);   // 28.82 WiZ cards too
     tapoDropSave(list);   // 29.08 TP-Link cards too
+    goveeDropSave(list);   // 29.15 Govee cards too
     camDropSave(list);   // 28.98 camera cards too
     dragging = false; renderPending = false;
     renderDevs();
@@ -7734,12 +7742,13 @@ function hueIn(gid){   // the Hue lamps in this group ('' = not in a group), in 
 }
 const hueAsDevs = () => hueCount() ? Object.keys(hueLights).map(id => ({ip: 'hue:' + id, group: hueGroupOf(id)})) : [];   // for the group chip counts
 const hueIsOn = id => { const st = ((hueLights || {})[id] || {}).state || {}; return !!st.on && st.reachable !== false; };
-function hueMerge(cards, hues, iks, wzs, cms, tps){   // Hue (and IKEA) cards at their saved place among the switch cards of a group
+function hueMerge(cards, hues, iks, wzs, cms, tps, gvs){   // Hue (and IKEA) cards at their saved place among the switch cards of a group
   const out = cards.slice();
   hues.map((id, k) => [() => hueCard(id, true), +hueMetaOf(id).pos, k]).concat((iks || []).map((id, k) => [() => ikeaCard(id, true), +ikeaMetaOf(id).pos, 1000 + k]))
     .concat((wzs || []).map((m, k) => [() => wizCard(m, true), +((wizOf(m) || {}).pos), 2000 + k]))
     .concat((cms || []).map((i, k) => [() => camCard(i), +((camCustom()[i] || {}).pos), 3000 + k]))
     .concat((tps || []).map((m, k) => [() => tapoCard(m, true), +((tapoOf(m) || {}).pos), 4000 + k]))
+    .concat((gvs || []).map((m, k) => [() => goveeCard(m, true), +((goveeOf(m) || {}).pos), 5000 + k]))
     .sort((x, y) => ((isNaN(x[1]) ? 1e9 : x[1]) - (isNaN(y[1]) ? 1e9 : y[1])) || x[2] - y[2])
     .forEach(([card, p]) => out.splice(isNaN(p) ? out.length : Math.min(p, out.length), 0, card()));
   return out.join('');
@@ -8202,7 +8211,7 @@ async function hueAutoStart(id){
 // a finger (or mouse button) down on a Hue card: redraw after letting go, so a tap is never lost
 let huePtr = 0, hueUpd = false;
 const huePtrOn = () => huePtr && Date.now() - huePtr < 5000;
-document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.hue-dev, .ikea-dev, .wiz-dev, .tapo-dev')) huePtr = Date.now(); }, true);
+document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.hue-dev, .ikea-dev, .wiz-dev, .tapo-dev, .govee-dev')) huePtr = Date.now(); }, true);
 ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { if (!huePtr) return; huePtr = 0;
   setTimeout(() => { if (dragging) return; if (renderPending){ renderPending = false; hueUpd = false; renderDevs(); } else if (hueUpd){ hueUpd = false; hueCardsUpdate(); } }, 80); }, true));
 let hueRT = null;
@@ -9742,6 +9751,190 @@ function tapoRender(){
       <button type="button" class="b-tog" onclick="tapoAddIp()">Add</button></div>
     <p class="hint" style="margin-top:8px">The cards show up in the main list (drag them into a group). Tap the % on a lamp card for colour and white; tap ✎ for the name and a 🧪 Test.</p>`;
 }
+/* ---------- 29.15 Govee lamps and LED strips (test). Java Govee.java: Govee's official LAN API (UDP; needs "LAN Control"
+   on per device in the Govee Home app): scan, devStatus, turn, brightness, colorwc. No account, no cloud.
+   tas_govee = [{m: device id (16 hex), ip, sku, fw, n: name, g: group, pos, ic, oc}].
+   Not yet: schedules, auto-off, links, Tiles, Scenes, house server / PC. ---------- */
+const goveeOk = () => !!(window.Tasmota && window.Tasmota.govee);
+let goveeSt = {}, goveeAt = 0, goveeFindAt = 0, goveeBusy = false, goveeMsg = '', goveeSig = '', goveeLtId = null;
+function goveeList(){ try { const a = JSON.parse(localStorage.getItem('tas_govee') || '[]'); return Array.isArray(a) ? a.filter(x => x && x.m && x.ip) : []; } catch(e){ return []; } }
+function goveeSave(a){ try { localStorage.setItem('tas_govee', JSON.stringify(a)); } catch(e){} }
+const goveeOf = m => goveeList().find(x => x.m === m);
+function goveeUpd(m, o){ const a = goveeList(), x = a.find(y => y.m === m); if (!x) return; Object.assign(x, o); goveeSave(a); }
+const goveeCount = () => goveeOk() ? goveeList().length : 0;
+const goveeId = s => String(s || '').toLowerCase().replace(/[^0-9a-f]/g, '');
+const goveeMsgOf = (cmd, data) => JSON.stringify({msg: {cmd, data: data || {}}});
+const goveeCall = (x, cmd, data) => appCall('govee', [x.ip, goveeMsgOf(cmd, data)], 6000);
+const goveeName = x => (x && x.n) || 'Govee ' + ((x && x.sku) || 'lamp');
+const goveeS = m => (goveeSt[m] || {}).S || {};
+const goveeUp = m => !!(goveeSt[m] && goveeSt[m].ok);
+const goveeIsOn = m => !!goveeOf(m) && goveeUp(m) && +goveeS(m).onOff === 1;
+const goveeBriOf = S => Math.max(1, Math.min(100, +S.brightness || 100));
+function goveeCss(S){
+  if (+S.colorTemInKelvin > 0) return hueCtCss(1e6 / +S.colorTemInKelvin);
+  const c = S.color; if (c && (c.r || c.g || c.b)) return '#' + [c.r, c.g, c.b].map(v => ('0' + Math.max(0, Math.min(255, +v || 0)).toString(16)).slice(-2)).join('');
+  return '';
+}
+function goveeMerge(found){   // devices from a search: new ones are added, known ones get their new address
+  const a = goveeList(); let added = 0;
+  (found || []).forEach(f => { const m = goveeId(f && f.device); if (!f || !f.ip || m.length < 12) return;
+    const x = a.find(y => y.m === m), o = {ip: f.ip, sku: f.sku || '', fw: f.fw || ''};
+    if (x) Object.assign(x, o); else { a.push(Object.assign({m, n: ''}, o)); added++; }
+    if (f.st) goveeSt[m] = {ok: true, S: f.st, at: Date.now()}; });
+  goveeSave(a); return added;
+}
+async function goveeFind(quiet){
+  if (!goveeOk() || goveeBusy) return;
+  goveeBusy = true; goveeFindAt = Date.now(); if (!quiet){ goveeMsg = 'Searching for Govee devices… (about 4 s)'; goveeRender(); }
+  try { const r = await appCall('goveeFind', [], 20000), L = (r && r.devs) || [], n = goveeMerge(L);
+    if (!quiet) goveeMsg = L.length ? `✅ Found ${L.length} Govee ${L.length === 1 ? 'device' : 'devices'}${n ? ` (${n} new)` : ''}`
+      : 'No Govee device answered. Switch on LAN Control for each device in the Govee Home app (device › ⚙ settings), and check it is on this Wi-Fi (not the guest Wi-Fi). Not every Govee model has LAN Control.';
+  } catch(e){ if (!quiet) goveeMsg = 'Search failed: ' + esc(String(e && e.message || e)); }
+  goveeBusy = false; goveeRender(); goveeCardsUpdate();
+}
+function goveeRemove(m){ const x = goveeOf(m); if (!x) return;
+  askConfirm(`Remove <b>${esc(goveeName(x))}</b> from this app?<br><span class="hint">The device itself stays as it is.</span>`, () => {
+    goveeSave(goveeList().filter(y => y.m !== m)); delete goveeSt[m]; if (goveeLtId === m) closeSheet(); goveeRender(); goveeCardsUpdate(); }, 'Remove', true, 'Cancel'); }
+// reading: every 15 s
+async function goveeLoad(){
+  const L = goveeList(); if (!L.length) return;
+  await Promise.all(L.map(async x => {
+    if (goveePend[x.m] || goveeQ[x.m] || Date.now() - (goveeSent[x.m] || 0) < 1500) return;
+    try { const S = await goveeCall(x, 'devStatus'); if (!S || S.onOff == null) throw new Error('no answer');
+      if (goveePend[x.m] || goveeQ[x.m]) return; goveeSt[x.m] = {ok: true, S, at: Date.now()}; }
+    catch(e){ const s = goveeSt[x.m] || {}; s.miss = (s.miss || 0) + 1; s.err = String(e && e.message || e); if (s.miss >= 2) s.ok = false; goveeSt[x.m] = s; }
+  }));
+  if (L.some(x => !goveeUp(x.m)) && Date.now() - goveeFindAt > 120000) goveeFind(true);   // a new address from the router
+  const sig = JSON.stringify(goveeSt, (k, v) => k === 'at' ? undefined : v);
+  if (sig !== goveeSig){ goveeSig = sig; goveeCardsUpdate(); if (document.getElementById('goveeBox')) goveeRender(); if (goveeLtId && document.getElementById('ltBig')) goveeLtBig(); }
+}
+function goveeTick(){ if (!goveeCount()) return; if (Date.now() - goveeAt > 15000){ goveeAt = Date.now(); setTimeout(goveeLoad, 0); } }
+// sending: at most every 200 ms per device; on/off, brightness and colour are separate Govee commands
+const goveePend = {}, goveeT = {}, goveeSent = {}, goveeQ = {};
+async function goveeSend(m){
+  const a = goveePend[m]; delete goveePend[m]; clearTimeout(goveeT[m]); goveeT[m] = null; if (!a) return;
+  if (goveeQ[m]){ goveePend[m] = Object.assign(a, goveePend[m]); return; }
+  const x = goveeOf(m); if (!x) return; goveeSent[m] = Date.now(); goveeQ[m] = true;
+  try {
+    if (a.on === false) await goveeCall(x, 'turn', {value: 0});
+    else {
+      if (a.on) await goveeCall(x, 'turn', {value: 1});
+      if (a.bri != null) await goveeCall(x, 'brightness', {value: a.bri});
+      if (a.k) await goveeCall(x, 'colorwc', {color: {r: 255, g: 255, b: 255}, colorTemInKelvin: a.k});
+      else if (a.rgb) await goveeCall(x, 'colorwc', {color: {r: a.rgb[0], g: a.rgb[1], b: a.rgb[2]}, colorTemInKelvin: 0});
+    }
+  } catch(e){ showToast(esc(goveeName(x)) + ': ' + esc(String(e && e.message || e)), 6000); }
+  goveeQ[m] = false; if (goveePend[m]) goveeSend(m); else goveeAt = Date.now() - 13000;   // read back in about 2 s
+}
+function goveeSet(m, a, now){   // a = {on, bri, k (Kelvin), rgb [r,g,b]}
+  const x = goveeOf(m); if (!x) return; const s = goveeSt[m] = goveeSt[m] || {ok: true, S: {}}, S = s.S = s.S || {};
+  if (a.on == null) a = Object.assign({on: true}, a);   // sliding a dark lamp switches it on
+  const wasOn = +S.onOff === 1; S.onOff = a.on ? 1 : 0;
+  if (a.bri != null) S.brightness = a.bri;
+  if (a.k){ S.colorTemInKelvin = a.k; } if (a.rgb){ S.color = {r: a.rgb[0], g: a.rgb[1], b: a.rgb[2]}; S.colorTemInKelvin = 0; }
+  const Q = goveePend[m] || {}; if (a.k) delete Q.rgb; if (a.rgb) delete Q.k;
+  const b = Object.assign({}, a); if (b.on === true && wasOn && !Q.on) delete b.on;   // no extra "turn on" while sliding
+  goveePend[m] = Object.assign(Q, b);
+  const wait = now ? 0 : Math.max(0, 200 - (Date.now() - (goveeSent[m] || 0)));
+  if (!wait) goveeSend(m); else if (!goveeT[m]) goveeT[m] = setTimeout(() => goveeSend(m), wait);
+  if (now) goveeCardsUpdate();
+  if (m === goveeLtId && document.getElementById('ltBig')) goveeLtBig();
+}
+function goveeToggle(m){ if (dpowHeld){ dpowHeld = false; return; } if (!goveeUp(m)){ showToast('This device has not answered yet (☰ › Govee)', 4000); return; }
+  goveeSet(m, {on: !goveeIsOn(m)}, true); }
+function goveeBri(m, el){
+  const b = el.parentNode.querySelector('button'); if (b){ const t = [...b.childNodes].find(n => n.nodeType === 3); if (t) t.textContent = el.value + '%'; }
+  goveeSet(m, {on: true, bri: Math.max(1, Math.min(100, +el.value))});
+}
+// cards: like TP-Link (group + place kept in tas_govee)
+function goveeIn(gid){ if (!goveeCount()) return []; const gids = new Set(loadGroups().map(g => g.id));
+  return goveeList().filter(x => gid ? x.g === gid : !x.g || !gids.has(x.g)).map(x => x.m); }
+const goveeAsDevs = () => goveeCount() ? goveeList().map(x => ({ip: 'govee:' + x.m, group: x.g || ''})) : [];
+function goveeDropSave(list){
+  if (!list.querySelector('.govee-dev')) return;
+  const a = goveeList(), by = {}, out = []; a.forEach(x => by[x.m] = x);
+  list.querySelectorAll('.zone').forEach(z => { const g = z.dataset.group || '';
+    [...z.querySelectorAll('.dev')].forEach((c, i) => { const x = by[c.dataset.govee]; if (!x) return; x.pos = i; if (g) x.g = g; else delete x.g; out.push(x); delete by[x.m]; }); });
+  goveeSave(out.concat(Object.values(by)));
+}
+const goveeIconOf = x => x.ic && ICONS[x.ic] ? x.ic : 'bulb';
+const goveeOc = x => okColor(x.oc) ? x.oc : goveeCss(goveeS(x.m));
+function goveeCard(m, grip){
+  const x = goveeOf(m); if (!x) return '';
+  const S = goveeS(m), off = !goveeUp(m), on = !off && +S.onOff === 1, sid = esc(m), name = goveeName(x), pct = goveeBriOf(S), oc = goveeOc(x);
+  return `<div class="dev govee-dev${off ? ' gone' : ' dimmable'}" data-govee="${sid}">
+    ${grip ? `<div class="grip" aria-label="Drag to move" onpointerdown="startDrag(event,this)" onclick="event.stopPropagation()">${GRIP_SVG}</div>` : ''}
+    <button class="ed" aria-label="Edit" onclick="event.stopPropagation();goveeLightOpen('${sid}')">${PEN_SVG}</button>
+    <div class="dfn"><b>${esc(name)}</b><span class="kb">Govee</span></div>
+    <div class="hint"><span class="dn">${esc(x.ip)}${off ? ' · ' : ''}</span>${off ? (goveeSt[m] ? '<span class="nt">not reachable</span>' : '<span class="nt">…</span>') : ''}</div>
+    ${off ? '' : `<button class="dpow${on ? ' on' : ''}${oc ? ' oc' : ''}" role="switch" aria-checked="${on}"${oc ? ` style="--oc:${oc}"` : ''}
+      aria-label="Toggle ${esc(name)}" onclick="event.stopPropagation();goveeToggle('${sid}')">${iconSvg(goveeIconOf(x), 30)}</button>
+    <div class="brow${on ? '' : ' off'}" onclick="event.stopPropagation()" onpointerdown="event.stopPropagation()">${SUN_SVG}
+      <input type="range" min="1" max="100" value="${pct}" aria-label="Brightness"${on ? '' : ' disabled'} oninput="goveeBri('${sid}', this)">
+      <button type="button" onclick="goveeLightOpen('${sid}')" aria-label="Brightness ${pct}%, open light settings">${oc ? `<i style="background:${oc}"></i>` : ''}${pct}%${TUNE_SVG}</button></div>`}
+  </div>`;
+}
+let goveeRT = null;
+function goveeCardsUpdate(){ if (dragging || huePtrOn()){ hueUpd = true; return; } clearTimeout(goveeRT); goveeRT = setTimeout(renderDevs, 30); }
+// light sheet
+function goveeLightOpen(m){ if (!goveeOf(m)) return; goveeLtId = m; openSheet('goveelight'); }
+function goveeLtHtml(m){
+  const x = goveeOf(m), S = goveeS(m), sid = esc(m), K = +S.colorTemInKelvin > 0 ? +S.colorTemInKelvin : 4000;
+  const c = S.color || {}, hs = rgbHsv(+c.r || 0, +c.g || 0, +c.b || 0);
+  return `<div class="lt">
+    <div class="big" id="ltBig"></div>
+    <h4>Brightness</h4><input type="range" class="r-b" id="ltDim" min="1" max="100" value="${goveeBriOf(S)}" aria-label="Brightness"
+      oninput="document.getElementById('ltPct').textContent=this.value+'%';goveeSet('${sid}',{on:true,bri:+this.value})" onchange="goveeCardsUpdate()">
+    <div class="lbl2"><span>1%</span><span>100%</span></div>
+    <h4>White</h4><input type="range" class="r-ct" id="ltCt" min="${Math.round(1e6 / 9000)}" max="${Math.round(1e6 / 2000)}" value="${Math.round(1e6 / K)}" aria-label="White, cool to warm"
+      oninput="goveeSet('${sid}',{on:true,k:Math.round(1e6/this.value/100)*100})" onchange="goveeCardsUpdate()"><div class="lbl2"><span>Cool</span><span>Warm</span></div>
+    <h4 class="lt-ch">Colour <span class="lt-cur" id="ltCur"><i></i><span></span></span></h4><input type="range" class="r-h" id="ltHue" min="0" max="359" value="${hs[0]}" aria-label="Colour"
+      oninput="lightCur(this.value,100);goveeSet('${sid}',{on:true,rgb:hexRgb(hsvHex(+this.value,100,100))})" onchange="goveeCardsUpdate()">
+    <div class="csw">${LT_COLORS.map(([h, sat]) => `<button type="button" style="background:${hsvHex(h, sat, 100)}" aria-label="Colour"
+      onclick="lightCur(${h},${sat});goveeSet('${sid}',{on:true,rgb:hexRgb('${hsvHex(h, sat, 100)}')},true)"></button>`).join('')}</div>
+    <h4>Presets</h4><div class="pre">${LT_PRESETS.map(([n, dim, mm, cc]) => `<button type="button" onclick="goveePreset('${sid}',${dim},${mm})"><i style="background:${cc}"></i>${n}</button>`).join('')}</div>
+    <h4>Name</h4><div class="hs-pin"><input id="goveeName" maxlength="40" style="letter-spacing:normal;text-align:left" value="${esc(goveeName(x))}" aria-label="Name">
+      <button type="button" class="b-tog" onclick="goveeRename('${sid}')">Save name</button></div>
+    <p class="hint">The name is kept in this app (Govee's LAN API cannot rename the device).</p>
+    <p class="hint">Govee ${esc(x.sku || '')}${x.fw ? ' · firmware ' + esc(x.fw) : ''} · ${esc(x.ip)} · ID ${esc(m)} · LAN API (UDP)</p>
+    <button type="button" class="b-off" style="margin-top:8px" onclick="goveeRemove('${sid}')">Remove from this app</button>
+  </div>`;
+}
+function goveeLtBig(){
+  const big = document.getElementById('ltBig'), m = goveeLtId, x = goveeOf(m); if (!big || !x || !document.getElementById('goveeName')) return;
+  const S = goveeS(m), on = goveeIsOn(m), oc = goveeOc(x);
+  big.innerHTML = `<span class="dpow${on ? ' on' : ''}${oc ? ' oc' : ''}" role="switch" aria-checked="${on}" style="cursor:pointer${oc ? ';--oc:' + oc : ''}"
+      onclick="goveeToggle('${esc(m)}');goveeLtBig()">${iconSvg(goveeIconOf(x), 30)}</span>
+    <div><b id="ltPct">${goveeBriOf(S)}%</b><small>${!goveeUp(m) ? 'not reachable' : on ? 'On' : 'Off · tap the icon to switch on'}</small></div>`;
+  if (document.getElementById('ltCur')){ const c = S.color || {}; if (!(+S.colorTemInKelvin > 0) && (c.r || c.g || c.b)){ const hs = rgbHsv(+c.r || 0, +c.g || 0, +c.b || 0); lightCur(hs[0], hs[1]); } else lightCur(0, 0); }
+}
+function goveePreset(m, dim, mm){
+  const k = Math.min(9000, Math.max(2000, Math.round(1e6 / mm / 100) * 100));
+  goveeSet(m, {on: true, bri: Math.max(1, dim), k}, true);
+  const c = document.getElementById('ltCt'); if (c) c.value = Math.round(1e6 / k); const el = document.getElementById('ltDim'); if (el) el.value = Math.max(1, dim); goveeLtBig();
+}
+function goveeRename(m){
+  const v = ((document.getElementById('goveeName') || {}).value || '').trim().slice(0, 40); if (!goveeOf(m) || !v) return;
+  goveeUpd(m, {n: v}); document.getElementById('sheetTitle').textContent = v; goveeCardsUpdate(); showToast('Name saved', 2000);
+}
+// ☰ › Govee
+const GOVEE_WARN = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b><br>Govee lamps and LED strips are on your Wi-Fi themselves: no hub, no account.
+  This app uses Govee's own <span style="font-weight:800">LAN API</span>: switch on <span style="font-weight:800">LAN Control</span> for each device in the Govee Home app first (device › ⚙ settings). Not every model has it.<br>
+  Now: on/off, brightness, colour, white. Not yet: schedules, auto-off, Tiles, Scenes, linked cards.</div>`;
+function goveeRender(){
+  const B = document.getElementById('goveeBox'); if (!B) return;
+  const msg = goveeMsg ? (goveeMsg.startsWith('✅') ? `<p style="color:#2fd02a;font-weight:700">${goveeMsg}</p>` : `<p class="${goveeBusy ? 'hint' : 'adn-err'}">${goveeMsg}</p>`) : '';
+  if (!goveeOk()){ B.innerHTML = `${GOVEE_WARN}<p>Govee needs the Android app (version 29.15 or newer).</p>`; return; }
+  const L = goveeList();
+  B.innerHTML = `${GOVEE_WARN}
+    <button type="button" class="b-on" style="margin-top:12px" onclick="goveeFind()" ${goveeBusy ? 'disabled' : ''}>${goveeBusy ? 'Searching…' : '🔎 Find Govee devices'}</button>${msg}
+    ${L.length ? `<h4 style="margin:14px 0 6px">Saved here (${L.length})</h4>` + L.map(x => { const up = goveeUp(x.m), s = goveeSt[x.m] || {};
+      return `<div class="hd-kv" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)">
+        <button type="button" class="iplink" style="flex:1;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit" onclick="goveeLightOpen('${esc(x.m)}')"><b>${esc(goveeName(x))}</b><br>
+        <span class="hint">${esc(x.ip)} · Govee ${esc(x.sku || '')}${up ? '' : ` · <span style="color:var(--err)">${s.err ? esc(s.err) : 'no answer'}</span>`}</span></button>
+        <button type="button" class="b-tog" aria-label="Remove ${esc(goveeName(x))}" onclick="goveeRemove('${esc(x.m)}')">✕</button></div>`; }).join('') : ''}
+    <p class="hint" style="margin-top:8px">The cards show up in the main list (drag them into a group). Tap the % on a card for colour and white; tap ✎ for the name.</p>`;
+}
 /* ---------- Find new devices (28.09): one Wi-Fi scan for the hotspots of new or reset devices ----------
    Tasmota and Shelly go straight into the normal setup (adnPick); OpenBeken, WLED, ESPHome, Tuya get a short how-to. */
 const FN_KINDS = [
@@ -9983,6 +10176,15 @@ function openSheet(which){
     document.getElementById('sheetTitle').textContent = 'TP-Link Tapo (test)';
     body.innerHTML = '<div id="tapoBox"></div>';
     tapoRender(); if (tapoOk() && !tapoList().length && window.Tasmota.tapoAcctSet && Tasmota.tapoAcctSet()) tapoFind();
+  } else if (which === 'govee'){
+    document.getElementById('sheetTitle').textContent = 'Govee (test)';
+    body.innerHTML = '<div id="goveeBox"></div>';
+    goveeRender(); if (goveeOk() && !goveeList().length) goveeFind();
+  } else if (which === 'goveelight'){
+    const x = goveeOf(goveeLtId);
+    document.getElementById('sheetTitle').textContent = x ? goveeName(x) : 'Govee';
+    body.innerHTML = x ? goveeLtHtml(goveeLtId) : '';
+    goveeLtBig();
   } else if (which === 'tapolight'){
     const x = tapoOf(tapoLtId);
     document.getElementById('sheetTitle').textContent = x ? tapoName(x) : 'TP-Link';

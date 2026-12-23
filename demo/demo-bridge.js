@@ -535,6 +535,24 @@
     if (q.method === 'get_device_time') return {error_code: 0, result: {timestamp: Math.floor(Date.now() / 1000), time_diff: 60, region: 'Europe/Amsterdam'}};
     return {error_code: -1002};
   }
+  // 29.15 Govee (LAN API): .98 TV backlight strip H6199, .99 Floor lamp H6076
+  const GOVEE = {
+    [SUBNET + '98']: {device: '1F:80:C5:32:32:36:72:98', sku: 'H6199', fw: '1.02.03', st: {onOff: 1, brightness: 70, color: {r: 120, g: 40, b: 255}, colorTemInKelvin: 0}},
+    [SUBNET + '99']: {device: '1F:80:C5:32:32:36:72:99', sku: 'H6076', fw: '1.04.11', st: {onOff: 0, brightness: 55, color: {r: 255, g: 255, b: 255}, colorTemInKelvin: 2700}}
+  };
+  try { if (!localStorage.getItem('tas_demo_govee')) { localStorage.setItem('tas_govee', JSON.stringify([
+      {m: '1f80c53232367298', ip: SUBNET + '98', sku: 'H6199', fw: '1.02.03', n: 'TV backlight'},
+      {m: '1f80c53232367299', ip: SUBNET + '99', sku: 'H6076', fw: '1.04.11', n: 'Floor lamp'}]));
+    localStorage.setItem('tas_demo_govee', '1'); } } catch (e) {}
+  function goveeApi(ip, json) {
+    const D = GOVEE[ip]; if (!D) return null; let q = {}; try { q = JSON.parse(json).msg; } catch (e) { return null; }
+    const d = q.data || {}, S = D.st;
+    if (q.cmd === 'devStatus') return JSON.parse(JSON.stringify(S));
+    if (q.cmd === 'turn') S.onOff = d.value ? 1 : 0;
+    if (q.cmd === 'brightness') S.brightness = Math.max(1, Math.min(100, +d.value || 1));
+    if (q.cmd === 'colorwc') { if (d.color) S.color = d.color; S.colorTemInKelvin = +d.colorTemInKelvin || 0; }
+    return {ok: true};
+  }
   function tapoFound(ip) { return {ip, p: 'klap', auth: tapoAcct, who: 'account', f: 'tapo', info: tapoAcct ? tapoInfo(ip) : undefined}; }
   let wizK = false;
   function wizApi(ip, json) {
@@ -686,6 +704,8 @@
       reply(id, true, JSON.stringify(tapoApi(ip, json)), 80); },
     tapoAcct(e, p) { if (!e) { tapoAcct = false; return 'removed'; } if (!/@/.test(e) || !p) return 'bad'; tapoAcct = true; return 'ok'; },   // demo: any email + password 'works'
     tapoAcctSet() { return tapoAcct; },
+    govee(ip, json, id) { const a = goveeApi(ip, json); if (!a) return reply(id, false, 'no answer (is LAN Control on in the Govee Home app?)', 2100); reply(id, true, JSON.stringify(a), 60); },
+    goveeFind(id) { reply(id, true, JSON.stringify({devs: Object.keys(GOVEE).map(ip => ({ip, device: GOVEE[ip].device, sku: GOVEE[ip].sku, fw: GOVEE[ip].fw, st: GOVEE[ip].st}))}), 3200); },
     tapoFind(prefix, id) { reply(id, true, JSON.stringify({devs: Object.keys(TAPO).map(tapoFound)}), 3000); },
     tapoProbe(ip, id) { reply(id, true, JSON.stringify({dev: TAPO[ip] ? tapoFound(ip) : null}), 900); },
     wizCfg(json) { window.__wizCfg = json; },   // 28.88: the house server would run these; the demo only keeps them

@@ -1341,6 +1341,25 @@ public class MainActivity extends Activity {
             }).start();
         }
 
+        // ---- 29.15 Govee lamps and LED strips (Govee.java): official LAN API, UDP 4001/4002/4003, no account ----
+        /** Tasmota.govee(ip, json, id): one message ({"msg":{"cmd":"devStatus"|"turn"|"brightness"|"colorwc",…}}); ok = devStatus data or {ok:true} */
+        @JavascriptInterface
+        public void govee(final String ip, final String json, final String id) {
+            new Thread(() -> {
+                try { callback(id, true, Govee.request(ip, json)); }
+                catch (Exception e) { callback(id, false, e.getMessage() == null ? e.toString() : e.getMessage()); }
+            }).start();
+        }
+
+        /** Tasmota.goveeFind(id): {devs:[{ip, device, sku, fw, st}]} = the Govee devices with LAN Control on (about 3 s) */
+        @JavascriptInterface
+        public void goveeFind(final String id) {
+            new Thread(() -> {
+                try { callback(id, true, "{\"devs\":" + Govee.find(3000) + "}"); }
+                catch (Exception e) { callback(id, false, e.getMessage() == null ? e.toString() : e.getMessage()); }
+            }).start();
+        }
+
         // ---- 29.08 TP-Link Tapo / Kasa (Tapo.java): local only, the account stays in this app's private storage ----
         /** Tasmota.tapo(ip, proto, json, id): one message (proto klap | xor); ok = the device's answer */
         @JavascriptInterface
