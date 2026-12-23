@@ -1022,6 +1022,7 @@ T = [
     ('<li>29.13: ✏️ Details on or off: the card you were looking at stays in the middle of the screen.</li>', '<li>29.13: ✏️ Деталі увімк./вимк.: картка, на яку ви дивилися, лишається посередині екрана.</li>'),
     ('<li>29.14: 🎨 My colours: the colour editor folds and unfolds.</li>', '<li>29.14: 🎨 Мої кольори: редактор кольорів згортається й розгортається.</li>'),
     ("<li>29.15: 🌈 Govee lamps and LED strips (test): ☰ › Govee, on your own Wi-Fi with Govee's LAN API. Switch on LAN Control in the Govee Home app first. Testers wanted!</li>", '<li>29.15: 🌈 Лампи та LED-стрічки Govee (тест): ☰ › Govee, у вашій Wi-Fi через LAN API Govee. Спершу увімкніть LAN Control у застосунку Govee Home. Потрібні тестувальники!</li>'),
+    ('<li>29.16: 🖱️ With a mouse: help bubbles on scene tiles and tiles (click = run or switch, hold = edit).</li>', '<li>29.16: 🖱️ З мишею: підказки на плитках сцен і плитках (клік = запустити або перемкнути, утримати = редагувати).</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

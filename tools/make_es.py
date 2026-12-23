@@ -896,6 +896,7 @@ T = [
     ('<li>29.13: ✏️ Details on or off: the card you were looking at stays in the middle of the screen.</li>', '<li>29.13: ✏️ Detalles sí o no: la tarjeta que mirabas se queda en el centro de la pantalla.</li>'),
     ('<li>29.14: 🎨 My colours: the colour editor folds and unfolds.</li>', '<li>29.14: 🎨 Mis colores: el editor de colores se pliega y se despliega.</li>'),
     ("<li>29.15: 🌈 Govee lamps and LED strips (test): ☰ › Govee, on your own Wi-Fi with Govee's LAN API. Switch on LAN Control in the Govee Home app first. Testers wanted!</li>", '<li>29.15: 🌈 Lámparas y tiras LED Govee (prueba): ☰ › Govee, en tu propia Wi-Fi con la API LAN de Govee. Activa antes LAN Control en la app Govee Home. ¡Buscamos testers!</li>'),
+    ('<li>29.16: 🖱️ With a mouse: help bubbles on scene tiles and tiles (click = run or switch, hold = edit).</li>', '<li>29.16: 🖱️ Con ratón: burbujas de ayuda en las fichas de escenas y fichas (clic = ejecutar o conmutar, mantener = editar).</li>'),
 ]
 
 

@@ -1050,6 +1050,7 @@ T = [
     ('<li>29.13: ✏️ Details on or off: the card you were looking at stays in the middle of the screen.</li>', '<li>29.13: ✏️ Детали вкл./выкл.: карточка, на которую вы смотрели, остаётся посередине экрана.</li>'),
     ('<li>29.14: 🎨 My colours: the colour editor folds and unfolds.</li>', '<li>29.14: 🎨 Мои цвета: редактор цветов сворачивается и разворачивается.</li>'),
     ("<li>29.15: 🌈 Govee lamps and LED strips (test): ☰ › Govee, on your own Wi-Fi with Govee's LAN API. Switch on LAN Control in the Govee Home app first. Testers wanted!</li>", '<li>29.15: 🌈 Лампы и LED-ленты Govee (тест): ☰ › Govee, в вашей Wi-Fi через LAN API Govee. Сначала включите LAN Control в приложении Govee Home. Нужны тестировщики!</li>'),
+    ('<li>29.16: 🖱️ With a mouse: help bubbles on scene tiles and tiles (click = run or switch, hold = edit).</li>', '<li>29.16: 🖱️ С мышью: подсказки на плитках сцен и плитках (клик = запустить или переключить, удержать = изменить).</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
