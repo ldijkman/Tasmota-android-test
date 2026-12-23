@@ -893,6 +893,7 @@ T = [
     ('<li>29.10: 🎨 My colours: pick your own theme colours in ☰ › Theme (the rainbow circle): background, cards, text, accent, lines and switched off, plus a soft glow. The app changes while you pick.</li>', '<li>29.10: 🎨 Mis colores: elige tus propios colores de tema en ☰ › Theme (el círculo arcoíris): fondo, tarjetas, texto, acento, líneas y apagado, más un brillo suave. La app cambia mientras eliges.</li>'),
     ('<li>29.11: 👆 Easier side swipe between screens: a slanted swipe still counts, and a quarter of the screen or a short quick flick is enough.</li>', '<li>29.11: 👆 Deslizar de lado entre pantallas es más fácil: un gesto inclinado también cuenta, y basta un cuarto de la pantalla o un gesto corto y rápido.</li>'),
     ('<li>29.12: 🪞 Chrome theme: the cards fade softly, no hard line across the middle.</li>', '<li>29.12: 🪞 Tema Chrome: las tarjetas tienen un degradado suave, sin línea marcada en el medio.</li>'),
+    ('<li>29.13: ✏️ Details on or off: the card you were looking at stays in the middle of the screen.</li>', '<li>29.13: ✏️ Detalles sí o no: la tarjeta que mirabas se queda en el centro de la pantalla.</li>'),
 ]
 
 

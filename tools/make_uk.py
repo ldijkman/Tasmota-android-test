@@ -1019,6 +1019,7 @@ T = [
     ('<li>29.10: 🎨 My colours: pick your own theme colours in ☰ › Theme (the rainbow circle): background, cards, text, accent, lines and switched off, plus a soft glow. The app changes while you pick.</li>', '<li>29.10: 🎨 Мої кольори: вибирайте власні кольори теми в ☰ › Theme (райдужне коло): фон, картки, текст, акцент, лінії та вимкнене, плюс м’яке світіння. Застосунок змінюється, поки ви вибираєте.</li>'),
     ('<li>29.11: 👆 Easier side swipe between screens: a slanted swipe still counts, and a quarter of the screen or a short quick flick is enough.</li>', '<li>29.11: 👆 Легше гортати вбік між екранами: косий свайп теж рахується, достатньо чверті екрана або короткого швидкого руху.</li>'),
     ('<li>29.12: 🪞 Chrome theme: the cards fade softly, no hard line across the middle.</li>', '<li>29.12: 🪞 Тема Chrome: картки мають м’який перехід, без різкої лінії посередині.</li>'),
+    ('<li>29.13: ✏️ Details on or off: the card you were looking at stays in the middle of the screen.</li>', '<li>29.13: ✏️ Деталі увімк./вимк.: картка, на яку ви дивилися, лишається посередині екрана.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
