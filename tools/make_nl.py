@@ -919,6 +919,7 @@ T = [
     ('<li>29.14: 🎨 My colours: the colour editor folds and unfolds.</li>', '<li>29.14: 🎨 Mijn kleuren: de kleureneditor klapt in en uit.</li>'),
     ("<li>29.15: 🌈 Govee lamps and LED strips (test): ☰ › Govee, on your own Wi-Fi with Govee's LAN API. Switch on LAN Control in the Govee Home app first. Testers wanted!</li>", '<li>29.15: 🌈 Govee-lampen en ledstrips (test): ☰ › Govee, op je eigen wifi met de LAN API van Govee. Zet eerst LAN Control aan in de Govee Home-app. Testers gezocht!</li>'),
     ('<li>29.16: 🖱️ With a mouse: help bubbles on scene tiles and tiles (click = run or switch, hold = edit).</li>', '<li>29.16: 🖱️ Met een muis: hulpballonnen op scènetegels en tegels (klik = uitvoeren of schakelen, vasthouden = bewerken).</li>'),
+    ('<li>29.17: 📍 A switch with a new address stays in its own card and group: no more offline card plus a copy at the bottom.</li>', '<li>29.17: 📍 Een schakelaar met een nieuw adres blijft in zijn eigen kaart en groep: geen offline kaart plus een kopie onderaan meer.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

@@ -10642,6 +10642,7 @@ async function unlockFound(found, before, pws){
   }));
 }
 async function fetchMac(ip, pws){
+  if (shellyOf(ip)){ try { const r = await appGet(`http://${hostOf(ip)}/shelly`); return normMac(r && r.mac); } catch(e){ return ''; } }   // 29.17: Shellies too
   try { const m = macOf(await appGet(urlFor(ip, 'Status 5'))); if (m) return m; } catch(e){}
   for (const pw of pws || []){   // verhuisd apparaat met een eigen wachtwoord
     try { const m = macOf(await appGet(`http://${hostOf(ip)}/cm?user=admin&password=${encodeURIComponent(pw)}&cmnd=${encodeURIComponent('Status 5')}`)); if (m) return m; } catch(e){}
@@ -10649,11 +10650,26 @@ async function fetchMac(ip, pws){
   return '';
 }
 // Welke opgeslagen schakelaars zijn verhuisd? Geeft {oudAdres: nieuwAdres}; verdrongen schakelaars krijgen een "onbekend"-sleutel.
+// 29.17: an old card that did not answer at its own address wins over a duplicate card already saved at the new address,
+// and without a MAC a unique same name + same type counts as the same device.
+const MV_GENERIC = /^(tasmota|sonoff|password protected|shelly.*|obk.*|openbeken.*)$/i;
 function planMoves(all, found){
-  const hosts = all.filter(d => relayOf(d.ip) === 1), byMac = {}, fAt = {}, map = {};
-  hosts.forEach(d => { if (d.mac) byMac[d.mac] = d.ip; });
+  const hosts = all.filter(d => relayOf(d.ip) === 1), fAt = {}, map = {}, saved = new Set(hosts.map(d => d.ip));
   found.forEach(f => { fAt[f.ip] = f; });
-  found.forEach(f => { const old = f.mac && byMac[f.mac]; if (old && old !== f.ip) map[old] = f.ip; });
+  const gone = d => isLost(d.ip) || !fAt[d.ip];   // did not answer at its saved address
+  // 1. MAC: a found device whose MAC belongs to a saved card at another address
+  found.forEach(f => { if (!f.mac) return;
+    const c = hosts.filter(d => d.mac === f.mac && d.ip !== f.ip && gone(d));
+    if (c.length === 1 && !Object.values(map).includes(f.ip)) map[c[0].ip] = f.ip; });
+  // 2. Same name + same type, when a MAC is missing on either side (only when it is unique on both sides)
+  const nm = x => String(x.friendly || x.name || '').trim().toLowerCase(), sh = x => x.kind === 'shelly' ? 's' : 't';
+  const olds = hosts.filter(d => gone(d) && !map[d.ip] && nm(d) && !MV_GENERIC.test(nm(d)));
+  olds.forEach(d => {
+    const same = x => nm(x) === nm(d) && sh(x) === sh(d) && !(d.mac && x.mac && d.mac !== x.mac);
+    if (olds.filter(same).length !== 1) return;
+    const c = found.filter(f => same(f) && f.ip !== d.ip && !Object.values(map).includes(f.ip)
+      && (!saved.has(f.ip) || hosts.some(h => h.ip === f.ip && !h.group && !(h.mac && d.mac && h.mac !== d.mac))));
+    if (c.length === 1) map[d.ip] = c[0].ip; });
   const targets = new Set(Object.values(map));
   hosts.forEach(d => {
     const f = fAt[d.ip]; if (!f || map[d.ip] || isLost(d.ip)) return;
@@ -10665,7 +10681,11 @@ function planMoves(all, found){
 // Adressen omzetten in alles wat op adres is opgeslagen: schakelaars (+ relais), scènes, widgets
 function renameHosts(map){
   const tr = k => { const h = hostOf(k); return map[h] ? map[h] + (relayOf(k) > 1 ? '#' + relayOf(k) : '') : k; };
-  const devs = loadDevs().map(d => { const n = tr(d.ip); if (n !== d.ip){ d.ip = n; if (isLost(n)) d.missing = true; } return d; });
+  const tgt = new Set(Object.values(map).filter(v => !isLost(v)));   // 29.17: a duplicate card already at the new address goes away
+  const devs = loadDevs().filter(d => !(tgt.has(hostOf(d.ip)) && !map[hostOf(d.ip)]))
+    .map(d => { const n = tr(d.ip); if (n !== d.ip){ d.ip = n; if (isLost(n)) d.missing = true; } return d; });
+  try { const L = linksLoad(); if (L.length) linksSave(L.map(g => [...new Set(g.map(tr))]));
+    const M = linkModes(), M2 = {}; Object.keys(M).forEach(k => { M2[tr(k)] = M[k]; }); lsSet('tas_link_mode', JSON.stringify(M2)); } catch(e){}
   const scenes = loadScenes().map(sc => { if (sc.acts){ const a = {}; Object.keys(sc.acts).forEach(k => { a[tr(k)] = sc.acts[k]; }); sc.acts = a; } return sc; });
   try { localStorage.setItem('tas_scenes', JSON.stringify(scenes)); } catch(e){}
   const touched = new Set([...Object.keys(map), ...Object.values(map)]);
@@ -10709,7 +10729,7 @@ async function scanNet(){
     // MAC-adres van elk gevonden apparaat; verhuisde schakelaars volgen hun MAC naar het nieuwe adres
     const before = loadDevs(), pws = [...new Set(before.map(d => d.pw).filter(Boolean))];
     await unlockFound(found, before, pws);   // beveiligde Tasmota: standaardwachtwoord en bekende wachtwoorden proberen
-    const macs = await Promise.all(found.map(f => fetchMac(f.ip, f.protected ? pws : null)));
+    const macs = await Promise.all(found.map(f => normMac(f.mac) || (f.kind === 'shelly' ? '' : fetchMac(f.ip, f.pw ? [f.pw, ...pws] : f.protected ? pws : null))));   // 29.17: own password too
     found.forEach((f, i) => { if (macs[i]) f.mac = macs[i]; });
     safeList(found, ['pw']);   // names come from devices on the network: no HTML
     const moves = planMoves(before, found), movedTxt = [];
@@ -11428,7 +11448,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.16';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.17';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();

@@ -894,6 +894,7 @@ T = [
     ('<li>29.14: 🎨 My colours: the colour editor folds and unfolds.</li>', '<li>29.14: 🎨 Moje kolory: edytor kolorów można zwinąć i rozwinąć.</li>'),
     ("<li>29.15: 🌈 Govee lamps and LED strips (test): ☰ › Govee, on your own Wi-Fi with Govee's LAN API. Switch on LAN Control in the Govee Home app first. Testers wanted!</li>", '<li>29.15: 🌈 Lampy i taśmy LED Govee (test): ☰ › Govee, w Twojej sieci Wi-Fi przez LAN API Govee. Najpierw włącz LAN Control w aplikacji Govee Home. Szukamy testerów!</li>'),
     ('<li>29.16: 🖱️ With a mouse: help bubbles on scene tiles and tiles (click = run or switch, hold = edit).</li>', '<li>29.16: 🖱️ Z myszą: dymki pomocy na kafelkach scen i kafelkach (klik = uruchom lub przełącz, przytrzymaj = edytuj).</li>'),
+    ('<li>29.17: 📍 A switch with a new address stays in its own card and group: no more offline card plus a copy at the bottom.</li>', '<li>29.17: 📍 Przełącznik z nowym adresem zostaje na swojej karcie i w swojej grupie: koniec z kartą offline i kopią na dole.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

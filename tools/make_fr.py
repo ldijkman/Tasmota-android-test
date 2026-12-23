@@ -757,6 +757,7 @@ T = [
     ('<li>29.14: 🎨 My colours: the colour editor folds and unfolds.</li>', '<li>29.14 : 🎨 Mes couleurs : l’éditeur de couleurs se plie et se déplie.</li>'),
     ("<li>29.15: 🌈 Govee lamps and LED strips (test): ☰ › Govee, on your own Wi-Fi with Govee's LAN API. Switch on LAN Control in the Govee Home app first. Testers wanted!</li>", '<li>29.15 : 🌈 Lampes et rubans LED Govee (test) : ☰ › Govee, sur votre propre Wi-Fi avec l’API LAN de Govee. Activez d’abord LAN Control dans l’app Govee Home. Testeurs recherchés !</li>'),
     ('<li>29.16: 🖱️ With a mouse: help bubbles on scene tiles and tiles (click = run or switch, hold = edit).</li>', '<li>29.16 : 🖱️ À la souris : bulles d’aide sur les tuiles de scène et les tuiles (clic = lancer ou basculer, maintenir = modifier).</li>'),
+    ('<li>29.17: 📍 A switch with a new address stays in its own card and group: no more offline card plus a copy at the bottom.</li>', '<li>29.17 : 📍 Un interrupteur avec une nouvelle adresse reste dans sa propre carte et son groupe : plus de carte hors ligne avec une copie en bas.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
