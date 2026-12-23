@@ -10,15 +10,15 @@ try { (function(){ var T = window.Tasmota; if (!T || !T.backupGet) return; var l
   for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k) && typeof o[k] === 'string'){ ls.setItem(k, o[k]); n++; }
   window.__bakRestored = {n: n, at: b.at || 0};
 })(); } catch(e){}</script>
-<script>try { var t = localStorage.getItem('tas_theme'); if (/^(light|dark|blue|black|forest|warm|neon|sunset|ocean|android|galaxy|candy)$/.test(t)) document.documentElement.dataset.theme = t; } catch(e){}</script>
+<script>try { var t = localStorage.getItem('tas_theme'); if (/^(light|dark|blue|black|forest|warm|neon|sunset|ocean|android|galaxy|candy|silver|gold|chrome|red|electric|yellow)$/.test(t)) document.documentElement.dataset.theme = t; } catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scan &amp; Control</title>
 <script>/* hide the half-built page while the big file loads (no flash of the start screen); shows anyway after 4 s */
-document.documentElement.classList.add('ld'); window.__ldT = Date.now();   // 28.48: the start screen stays 5 s (tap to skip)
-window.ldDone = function(){ var r = 5000 - (Date.now() - window.__ldT); setTimeout(function(){ document.documentElement.classList.remove('ld'); }, Math.max(0, r)); };
+document.documentElement.classList.add('ld'); window.__ldT = Date.now();   // 29.09: the start screen stays 1 s (was 5 s; tap to skip)
+window.ldDone = function(){ var r = 1000 - (Date.now() - window.__ldT); setTimeout(function(){ document.documentElement.classList.remove('ld'); }, Math.max(0, r)); };
 document.addEventListener('pointerdown', function(e){ var h = document.documentElement; if (!h.classList.contains('ld')) return; h.classList.remove('ld');
   e.preventDefault(); e.stopPropagation(); document.addEventListener('click', function(c){ c.preventDefault(); c.stopPropagation(); }, {once: true, capture: true}); }, {capture: true});   // the skip tap does not switch anything
-setTimeout(function(){ document.documentElement.classList.remove('ld'); }, 5000);</script>
+setTimeout(function(){ document.documentElement.classList.remove('ld'); }, 1000);</script>
 <style>.tt-bd{font-size:.7rem;font-weight:600;border:1px solid #3a5f99;color:#7fb0ff;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
 .tt-bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:10px 4px 4px}.tt-bar>div{height:100%;background:var(--on,#f0a630)}
 .tt-note{font-size:.78rem;color:var(--muted);text-align:center;margin-top:10px}
@@ -146,11 +146,28 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
     --bgimg:radial-gradient(ellipse at top, #2c1758 0%, transparent 65%); }
   :root[data-theme="candy"]{ color-scheme:light; --bg:#fff0f6; --card:#ffffff; --ink:#2b1030; --muted:#8c6a90; --line:#f4d2e5; --off:#7b5d82; --on:#ff2d87; --on-ink:#ffffff; --water:#1e9bff; --onrgb:255,45,135;
     --bgimg:linear-gradient(160deg, #ffe0f0 0%, #fff6fb 50%, #e6f1ff 100%); }
-  :root:is([data-theme="neon"],[data-theme="sunset"],[data-theme="ocean"],[data-theme="android"],[data-theme="galaxy"],[data-theme="candy"]) .gfc.on{background:var(--on);border-color:var(--on);color:var(--on-ink)}   /* group filter chip in the theme colour */
+  /* 29.09 test: metal + bold themes (--cardimg = sheen on cards and tiles) */
+  :root[data-theme="silver"]{ color-scheme:light; --bg:#dfe3e8; --card:#f7f8fa; --ink:#1c2228; --muted:#606a75; --line:#bfc6ce; --off:#3f4a55; --on:#4f6884; --on-ink:#ffffff; --water:#1e88e5; --onrgb:79,104,132;
+    --bgimg:repeating-linear-gradient(90deg, rgba(255,255,255,.22) 0 1px, transparent 1px 3px), linear-gradient(180deg, #f2f4f7 0%, #cdd3da 55%, #e7eaee 100%);
+    --cardimg:linear-gradient(180deg, #ffffff 0%, #eff1f4 55%, #e1e5ea 100%); }
+  :root[data-theme="gold"]{ color-scheme:dark; --bg:#110c03; --card:#1f1706; --ink:#fff4d6; --muted:#c4a964; --line:#54401a; --off:#6e5a28; --on:#ffc83d; --on-ink:#2a1c00; --water:#4fc3ff; --onrgb:255,200,61;
+    --bgimg:radial-gradient(ellipse at top, rgba(255,200,61,.18), transparent 60%), linear-gradient(180deg, #1c1405, #0b0802);
+    --cardimg:linear-gradient(160deg, rgba(255,214,110,.13) 0%, rgba(255,214,110,0) 42%, rgba(255,214,110,.06) 100%); }
+  :root[data-theme="chrome"]{ color-scheme:dark; --bg:#0b0c0e; --card:#1a1c20; --ink:#f2f5f8; --muted:#a3abb5; --line:#41464e; --off:#59616b; --on:#e6edf5; --on-ink:#101318; --water:#5ab8ff; --onrgb:230,237,245;
+    --bgimg:linear-gradient(180deg, #2b2f35 0%, #0b0c0e 42%, #17191d 100%);
+    --cardimg:linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,.03) 48%, rgba(0,0,0,.14) 52%, rgba(255,255,255,.05) 100%); }
+  :root[data-theme="red"]{ color-scheme:dark; --bg:#14040a; --card:#24080f; --ink:#ffe8ea; --muted:#c88a92; --line:#4a1520; --off:#74404a; --on:#ff3b4e; --on-ink:#ffffff; --water:#4fc3ff; --onrgb:255,59,78;
+    --bgimg:radial-gradient(ellipse at top, rgba(255,59,78,.17), transparent 60%); }
+  :root[data-theme="electric"]{ color-scheme:dark; --bg:#030c22; --card:#08183d; --ink:#e6f0ff; --muted:#8aa6d6; --line:#173064; --off:#45608f; --on:#2f8cff; --on-ink:#ffffff; --water:#00e0ff; --onrgb:47,140,255;
+    --bgimg:radial-gradient(circle at 20% 0%, rgba(47,140,255,.22), transparent 50%), radial-gradient(circle at 100% 60%, rgba(0,224,255,.08), transparent 45%); }
+  :root[data-theme="yellow"]{ color-scheme:dark; --bg:#0f0e05; --card:#1b1a08; --ink:#fffbe0; --muted:#bdb27a; --line:#3d3a12; --off:#66612c; --on:#ffe600; --on-ink:#1c1800; --water:#4fc3ff; --onrgb:255,230,0;
+    --bgimg:radial-gradient(ellipse at top, rgba(255,230,0,.13), transparent 60%); }
+  :root:is([data-theme="silver"],[data-theme="gold"],[data-theme="chrome"]) :is(.tile,.dev,.card,.up-card,.thv){background-image:var(--cardimg)}
+  :root:is([data-theme="neon"],[data-theme="sunset"],[data-theme="ocean"],[data-theme="android"],[data-theme="galaxy"],[data-theme="candy"],[data-theme="silver"],[data-theme="gold"],[data-theme="chrome"],[data-theme="red"],[data-theme="electric"],[data-theme="yellow"]) .gfc.on{background:var(--on);border-color:var(--on);color:var(--on-ink)}   /* group filter chip in the theme colour */
   /* light themes: a white or pale on-colour was invisible on a white card (icon + "On"): dark outline on the icon, darker text */
-  :root[data-theme="light"] .tile.on.oc .t-ico, :root[data-theme="candy"] .tile.on.oc .t-ico, :root[data-theme="light"] .dpow.on.oc svg, :root[data-theme="candy"] .dpow.on.oc svg{filter:drop-shadow(0 0 1px rgba(0,0,0,.7)) drop-shadow(0 0 1px rgba(0,0,0,.35))}
-  :root[data-theme="light"] .tile.on.oc .t-st, :root[data-theme="candy"] .tile.on.oc .t-st{color:color-mix(in srgb, var(--oc) 58%, #000)}
-  :root[data-theme="light"] .tile.on.oc, :root[data-theme="candy"] .tile.on.oc{border-color:color-mix(in srgb, var(--oc) 55%, #888)}
+  :root:is([data-theme="light"],[data-theme="candy"],[data-theme="silver"]) .tile.on.oc .t-ico, :root:is([data-theme="light"],[data-theme="candy"],[data-theme="silver"]) .dpow.on.oc svg{filter:drop-shadow(0 0 1px rgba(0,0,0,.7)) drop-shadow(0 0 1px rgba(0,0,0,.35))}
+  :root:is([data-theme="light"],[data-theme="candy"],[data-theme="silver"]) .tile.on.oc .t-st{color:color-mix(in srgb, var(--oc) 58%, #000)}
+  :root:is([data-theme="light"],[data-theme="candy"],[data-theme="silver"]) .tile.on.oc{border-color:color-mix(in srgb, var(--oc) 55%, #888)}
   @media (prefers-color-scheme: light){
     :root:not([data-theme]) .tile.on.oc .t-ico, :root:not([data-theme]) .dpow.on.oc svg{filter:drop-shadow(0 0 1px rgba(0,0,0,.7)) drop-shadow(0 0 1px rgba(0,0,0,.35))}
     :root:not([data-theme]) .tile.on.oc .t-st{color:color-mix(in srgb, var(--oc) 58%, #000)}
@@ -159,7 +176,8 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   .thm{padding:10px 14px 12px;border-bottom:1px solid var(--line);font-weight:600}
   .thm .tl{display:flex;justify-content:space-between;align-items:baseline}
   .thm .tl span{font-size:.78rem;font-weight:600;color:var(--muted)}
-  .thm .sg{display:flex;gap:9px;margin-top:9px;flex-wrap:wrap}
+  .thm .sg{display:flex;flex-direction:column;gap:9px;margin-top:9px}
+  .thm .sgr{display:flex;gap:9px;flex-wrap:wrap}
   .thm .sg button{all:unset;width:28px;height:28px;border-radius:50%;cursor:pointer;box-sizing:border-box;border:1px solid var(--line);position:relative;
     background:linear-gradient(135deg,var(--b) 0 50%,var(--c) 50% 100%)}
   .thm .sg button::after{content:"";position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:var(--o);border:1.5px solid var(--card)}
@@ -1068,7 +1086,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   .foot a:active{background:var(--line)}
   #chgLink{color:#f0a630;font-weight:600}   /* amber: latest app changes (website #appchanges) */
   #siteLink{color:#3ddc84;font-weight:600}   /* Android green: the website, videos and live demo */
-  :root[data-theme="light"] #siteLink, :root[data-theme="candy"] #siteLink{color:#1e8a4c}
+  :root:is([data-theme="light"],[data-theme="candy"],[data-theme="silver"]) #siteLink{color:#1e8a4c}
   @media (prefers-color-scheme: light){ :root:not([data-theme]) #siteLink{color:#1e8a4c} }
   .iplink{color:var(--on);text-decoration:underline;text-underline-offset:3px}
   .iplink:active{opacity:.6}
@@ -1374,7 +1392,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
 <div class="menu" id="menu" role="menu" hidden>
   <div class="mn-head"><b>Menu</b><button type="button" class="mn-x" onclick="toggleMenu(false)" aria-label="Close menu">✕</button></div>
   <div class="thm"><div class="tl">Theme <span id="thmName">Auto</span></div><span class="sg" id="thmSeg" role="group" aria-label="Theme">
-    <button type="button" data-t="" title="Auto (follows the phone)" aria-label="Auto, follows the phone" style="--b:#f4f2ee;--c:#141414;--o:#e8a317"></button><button type="button" data-t="light" title="Light" aria-label="Light" style="--b:#f4f2ee;--c:#ffffff;--o:#e8a317"></button><button type="button" data-t="dark" title="Dark" aria-label="Dark" style="--b:#141414;--c:#1f1f1f;--o:#e8a317"></button><button type="button" data-t="blue" title="Blue" aria-label="Blue" style="--b:#0d1626;--c:#16233a;--o:#e8a317"></button><button type="button" data-t="black" title="Black (OLED)" aria-label="Black, for OLED screens" style="--b:#000;--c:#0e0e0e;--o:#e8a317"></button><button type="button" data-t="forest" title="Forest" aria-label="Forest" style="--b:#0f1a14;--c:#18281f;--o:#e8b84a"></button><button type="button" data-t="warm" title="Night warm" aria-label="Night warm" style="--b:#1a1410;--c:#261d17;--o:#d9822b"></button><button type="button" data-t="neon" title="Neon" aria-label="Neon" style="--b:#07070f;--c:#11112a;--o:#00e5ff"></button><button type="button" data-t="sunset" title="Sunset" aria-label="Sunset" style="--b:#1b0e2d;--c:#2a1645;--o:#ff7a3d"></button><button type="button" data-t="ocean" title="Ocean" aria-label="Ocean" style="--b:#031922;--c:#072a38;--o:#2ef2c5"></button><button type="button" data-t="android" title="Android green" aria-label="Android green" style="--b:#07100a;--c:#0f1d14;--o:#3ddc84"></button><button type="button" data-t="galaxy" title="Galaxy" aria-label="Galaxy" style="--b:#110a22;--c:#1c1237;--o:#c77dff"></button><button type="button" data-t="candy" title="Candy (light)" aria-label="Candy, light" style="--b:#fff0f6;--c:#ffffff;--o:#ff2d87"></button></span></div>
+    <span class="sgr"><button type="button" data-t="" title="Auto (follows the phone)" aria-label="Auto, follows the phone" style="--b:#f4f2ee;--c:#141414;--o:#e8a317"></button><button type="button" data-t="light" title="Light" aria-label="Light" style="--b:#f4f2ee;--c:#ffffff;--o:#e8a317"></button><button type="button" data-t="dark" title="Dark" aria-label="Dark" style="--b:#141414;--c:#1f1f1f;--o:#e8a317"></button><button type="button" data-t="blue" title="Blue" aria-label="Blue" style="--b:#0d1626;--c:#16233a;--o:#e8a317"></button><button type="button" data-t="black" title="Black (OLED)" aria-label="Black, for OLED screens" style="--b:#000;--c:#0e0e0e;--o:#e8a317"></button><button type="button" data-t="forest" title="Forest" aria-label="Forest" style="--b:#0f1a14;--c:#18281f;--o:#e8b84a"></button><button type="button" data-t="warm" title="Night warm" aria-label="Night warm" style="--b:#1a1410;--c:#261d17;--o:#d9822b"></button></span><span class="sgr"><button type="button" data-t="neon" title="Neon" aria-label="Neon" style="--b:#07070f;--c:#11112a;--o:#00e5ff"></button><button type="button" data-t="sunset" title="Sunset" aria-label="Sunset" style="--b:#1b0e2d;--c:#2a1645;--o:#ff7a3d"></button><button type="button" data-t="ocean" title="Ocean" aria-label="Ocean" style="--b:#031922;--c:#072a38;--o:#2ef2c5"></button><button type="button" data-t="android" title="Android green" aria-label="Android green" style="--b:#07100a;--c:#0f1d14;--o:#3ddc84"></button><button type="button" data-t="galaxy" title="Galaxy" aria-label="Galaxy" style="--b:#110a22;--c:#1c1237;--o:#c77dff"></button><button type="button" data-t="candy" title="Candy (light)" aria-label="Candy, light" style="--b:#fff0f6;--c:#ffffff;--o:#ff2d87"></button></span><span class="sgr"><button type="button" data-t="silver" title="Silver (light)" aria-label="Silver, light" style="--o:#4f6884;background:linear-gradient(135deg,#ffffff,#aeb6bf 48%,#d7dce2 52%,#f4f6f8)"></button><button type="button" data-t="gold" title="Gold" aria-label="Gold" style="--o:#ffc83d;background:linear-gradient(135deg,#fff0a8,#e0aa22 45%,#8a6510 55%,#f2cf5e)"></button><button type="button" data-t="chrome" title="Chrome" aria-label="Chrome" style="--o:#e6edf5;background:linear-gradient(135deg,#fafcff,#8c96a1 47%,#2b3036 53%,#c9d1da)"></button><button type="button" data-t="red" title="Red" aria-label="Red" style="--b:#14040a;--c:#24080f;--o:#ff3b4e"></button><button type="button" data-t="electric" title="Electric blue" aria-label="Electric blue" style="--b:#030c22;--c:#08183d;--o:#2f8cff"></button><button type="button" data-t="yellow" title="Yellow" aria-label="Yellow" style="--b:#0f0e05;--c:#1b1a08;--o:#ffe600"></button></span></span></div>
   <div class="thm kso"><div class="tl">Keep screen on
     <button type="button" class="tgl" id="ksoT" role="switch" aria-checked="false" aria-label="Keep screen on" onclick="setKeepOn(!keepOn())"><span></span></button></div>
     <label class="kso-dim" id="ksoDim" hidden><span class="kl">Dim after</span><select id="ksoSel" onchange="setDimAfter(this.value)">
@@ -3648,7 +3666,7 @@ const SETUP_APP = 'tasmota-scan-control';
 try { localStorage.setItem('tas_up_fold', '1'); } catch(e){}   // 28.20: Coming up today starts folded at every app start (tap to open)
 const SETUP_OPT_KEYS = ['tas_show_off', 'tas_details', 'tas_kwh_price', 'tas_range', 'tas_up_fold', 'tas_theme'];
 // Thema: '' = automatisch (volgt de telefoon), light, dark, blue, black (OLED), forest, warm (nacht)
-const THEMES = {'': 'Auto', light: 'Light', dark: 'Dark', blue: 'Blue', black: 'Black (OLED)', forest: 'Forest', warm: 'Night warm', neon: 'Neon', sunset: 'Sunset', ocean: 'Ocean', android: 'Android green', galaxy: 'Galaxy', candy: 'Candy'};
+const THEMES = {'': 'Auto', light: 'Light', dark: 'Dark', blue: 'Blue', black: 'Black (OLED)', forest: 'Forest', warm: 'Night warm', neon: 'Neon', sunset: 'Sunset', ocean: 'Ocean', android: 'Android green', galaxy: 'Galaxy', candy: 'Candy', silver: 'Silver', gold: 'Gold', chrome: 'Chrome', red: 'Red', electric: 'Electric blue', yellow: 'Yellow'};
 function setTheme(t){
   t = t && THEMES[t] ? t : '';
   const nm = document.getElementById('thmName'); if (nm) nm.textContent = THEMES[t];
