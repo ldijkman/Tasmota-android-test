@@ -1080,6 +1080,7 @@ T = [
     ('<li>29.11: 👆 Easier side swipe between screens: a slanted swipe still counts, and a quarter of the screen or a short quick flick is enough.</li>', '<li>29.11: 👆 По-лесно плъзгане встрани между екраните: наклонено плъзгане също се брои, стига четвърт от екрана или кратко бързо движение.</li>'),
     ('<li>29.12: 🪞 Chrome theme: the cards fade softly, no hard line across the middle.</li>', '<li>29.12: 🪞 Тема Chrome: картите преливат меко, без рязка линия по средата.</li>'),
     ('<li>29.13: ✏️ Details on or off: the card you were looking at stays in the middle of the screen.</li>', '<li>29.13: ✏️ Детайли вкл./изкл.: картата, която гледахте, остава в средата на екрана.</li>'),
+    ('<li>29.14: 🎨 My colours: the colour editor folds and unfolds.</li>', '<li>29.14: 🎨 Моите цветове: редакторът на цветове се сгъва и разгъва.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

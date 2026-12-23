@@ -1020,6 +1020,7 @@ T = [
     ('<li>29.11: 👆 Easier side swipe between screens: a slanted swipe still counts, and a quarter of the screen or a short quick flick is enough.</li>', '<li>29.11: 👆 Легше гортати вбік між екранами: косий свайп теж рахується, достатньо чверті екрана або короткого швидкого руху.</li>'),
     ('<li>29.12: 🪞 Chrome theme: the cards fade softly, no hard line across the middle.</li>', '<li>29.12: 🪞 Тема Chrome: картки мають м’який перехід, без різкої лінії посередині.</li>'),
     ('<li>29.13: ✏️ Details on or off: the card you were looking at stays in the middle of the screen.</li>', '<li>29.13: ✏️ Деталі увімк./вимк.: картка, на яку ви дивилися, лишається посередині екрана.</li>'),
+    ('<li>29.14: 🎨 My colours: the colour editor folds and unfolds.</li>', '<li>29.14: 🎨 Мої кольори: редактор кольорів згортається й розгортається.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

@@ -891,6 +891,7 @@ T = [
     ('<li>29.11: 👆 Easier side swipe between screens: a slanted swipe still counts, and a quarter of the screen or a short quick flick is enough.</li>', '<li>29.11: 👆 Łatwiejsze przesuwanie w bok między ekranami: ukośny ruch też się liczy, wystarczy ćwierć ekranu lub krótkie szybkie machnięcie.</li>'),
     ('<li>29.12: 🪞 Chrome theme: the cards fade softly, no hard line across the middle.</li>', '<li>29.12: 🪞 Motyw Chrome: karty mają łagodne przejście, bez ostrej linii pośrodku.</li>'),
     ('<li>29.13: ✏️ Details on or off: the card you were looking at stays in the middle of the screen.</li>', '<li>29.13: ✏️ Szczegóły wł./wył.: karta, na którą patrzyłeś, zostaje na środku ekranu.</li>'),
+    ('<li>29.14: 🎨 My colours: the colour editor folds and unfolds.</li>', '<li>29.14: 🎨 Moje kolory: edytor kolorów można zwinąć i rozwinąć.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

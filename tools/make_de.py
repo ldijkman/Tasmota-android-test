@@ -759,6 +759,7 @@ T = [
     ('<li>29.11: 👆 Easier side swipe between screens: a slanted swipe still counts, and a quarter of the screen or a short quick flick is enough.</li>', '<li>29.11: 👆 Leichteres seitliches Wischen zwischen Bildschirmen: schräges Wischen zählt auch, ein Viertel des Bildschirms oder ein kurzer schneller Wisch reicht.</li>'),
     ('<li>29.12: 🪞 Chrome theme: the cards fade softly, no hard line across the middle.</li>', '<li>29.12: 🪞 Chrome-Theme: die Karten verlaufen weich, keine harte Linie mehr in der Mitte.</li>'),
     ('<li>29.13: ✏️ Details on or off: the card you were looking at stays in the middle of the screen.</li>', '<li>29.13: ✏️ Details an oder aus: die Karte, die du angesehen hast, bleibt in der Bildschirmmitte.</li>'),
+    ('<li>29.14: 🎨 My colours: the colour editor folds and unfolds.</li>', '<li>29.14: 🎨 Meine Farben: der Farbeditor lässt sich ein- und ausklappen.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

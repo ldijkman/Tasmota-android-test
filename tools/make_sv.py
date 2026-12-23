@@ -701,6 +701,7 @@ T = [
     ('<li>29.11: 👆 Easier side swipe between screens: a slanted swipe still counts, and a quarter of the screen or a short quick flick is enough.</li>', '<li>29.11: 👆 Lättare att svepa åt sidan mellan skärmar: ett snett svep räknas också, en fjärdedel av skärmen eller ett kort snabbt svep räcker.</li>'),
     ('<li>29.12: 🪞 Chrome theme: the cards fade softly, no hard line across the middle.</li>', '<li>29.12: 🪞 Chrome-tema: korten tonar mjukt, ingen skarp linje i mitten.</li>'),
     ('<li>29.13: ✏️ Details on or off: the card you were looking at stays in the middle of the screen.</li>', '<li>29.13: ✏️ Detaljer på eller av: kortet du tittade på stannar mitt på skärmen.</li>'),
+    ('<li>29.14: 🎨 My colours: the colour editor folds and unfolds.</li>', '<li>29.14: 🎨 Mina färger: färgredigeraren fälls ihop och ut.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
