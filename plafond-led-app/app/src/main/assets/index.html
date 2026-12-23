@@ -6253,7 +6253,8 @@ function swGo(dir){
   const calm = e => { if (!e || e.hidden) return; e.style.animation = 'none';
     const mo = new MutationObserver(() => { if (e.hidden){ e.style.animation = ''; mo.disconnect(); } }); mo.observe(e, {attributes: true, attributeFilter: ['hidden']}); };
   const clean = e => { if (!e) return; if (e.tagName !== 'MAIN') calm(e); e.classList.remove('sw-drag'); e.style.transition = e.style.transform = ''; };
-  function reset(){ lock = 0; dir = 0; cur = nx = cEl = nEl = null; dx = 0; }
+  let vh = [];
+  function reset(){ lock = 0; dir = 0; cur = nx = cEl = nEl = null; dx = 0; vh = []; }
   document.addEventListener('touchstart', e => {
     ok = false; if (busy || e.touches.length !== 1) return;
     const t = e.touches[0], el2 = e.target;
@@ -6275,8 +6276,8 @@ function swGo(dir){
     if (!ok || busy) return;
     const t = e.touches[0], mx = t.clientX - sx, my = t.clientY - sy;
     if (!lock){
-      if (Math.abs(mx) < 12 && Math.abs(my) < 12) return;
-      if (Math.abs(my) >= Math.abs(mx) || dragging){ ok = false; return; }   // up/down: normal scrolling
+      if (Math.abs(mx) < 10 && Math.abs(my) < 10) return;
+      if (Math.abs(my) > Math.abs(mx) * 1.4 || dragging){ ok = false; return; }   // up/down: normal scrolling (29.11: a slanted swipe up to ~55° still counts as sideways)
       lock = 1; dir = mx < 0 ? 1 : -1;
       const P = swPages(), j = (P.indexOf(cur) + dir + P.length) % P.length;   // 28.35: round and round (last → first, first → last)
       nx = P[j] !== cur ? P[j] : null;
@@ -6286,6 +6287,7 @@ function swGo(dir){
       if (cEl) cEl.classList.add('sw-drag');
     }
     dx = mx; if (dir > 0 ? dx > 0 : dx < 0) dx = 0;   // only the chosen direction
+    const now = Date.now(); vh.push([now, dx]); while (vh.length > 2 && now - vh[0][0] > 120) vh.shift();   // 29.11: speed of the last ~0.1 s
     if (!nx) dx *= .25;                              // first or last screen: a little rubber band
     // view → view: side by side. main → view: the view slides over the list. view → main: the view slides away.
     if (cEl) put(cEl, dx);
@@ -6307,8 +6309,9 @@ function swGo(dir){
   function end(e){
     if (!ok) return; ok = false;
     if (!lock){ reset(); return; }
-    const v = Math.abs(dx) / Math.max(1, Date.now() - st);
-    finish(!!nx && (Math.abs(dx) > W * .33 || (v > .45 && Math.abs(dx) > 40)));
+    // 29.11 easier: a quarter of the screen, or a quick flick (speed at the end of the swipe, not from the start)
+    const a0 = vh[0], v = a0 ? Math.abs(dx - a0[1]) / Math.max(16, Date.now() - a0[0]) : 0;
+    finish(!!nx && (Math.abs(dx) > W * .25 || (v > .3 && Math.abs(dx) > 30)));
   }
   document.addEventListener('touchend', end, {passive: true});
   function cancel(){ if (ok && lock){ ok = false; finish(false); } else ok = false; }
