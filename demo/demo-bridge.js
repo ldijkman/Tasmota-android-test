@@ -1006,4 +1006,16 @@
     try { sessionStorage.clear(); sessionStorage.setItem('demo_reset', '1'); } catch (e) {}
     location.reload();
   };
+
+  // 23 Dec 2026: big "Download the Android app" badge at the bottom of the main page (demo only)
+  document.addEventListener('DOMContentLoaded', () => {
+    const m = document.querySelector('main'); if (!m || document.getElementById('dmApk')) return;
+    m.insertAdjacentHTML('afterend',
+      '<style>#dmApk{display:flex;align-items:center;gap:14px;max-width:440px;margin:26px auto 180px;padding:16px 22px;border-radius:18px;background:#3ddc84;color:#04150b;text-decoration:none;font:800 1.15rem/1.2 system-ui,sans-serif;box-shadow:0 6px 22px rgba(61,220,132,.35)}' +
+      '#dmApk svg{flex:none}#dmApk small{display:block;font-weight:600;font-size:.8rem;opacity:.8;margin-top:3px}#dmApk:active{transform:scale(.98)}' +
+      '@media (max-width:480px){#dmApk{margin-left:14px;margin-right:14px}}</style>' +
+      '<a id="dmApk" href="https://github.com/ldijkman/Tasmota-android-test/releases/latest/download/PlafondLED.apk" rel="noopener">' +
+      '<svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3v11m0 0l-4.5-4.5M12 14l4.5-4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill-opacity="0"/><path d="M4 17v3h16v-3" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '<span>Download the Android app<small>Latest APK · free · 479 KB · no account</small></span></a>');
+  });
 })();
