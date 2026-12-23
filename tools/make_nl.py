@@ -910,6 +910,8 @@ T = [
     ('#3ddc84">🔧 Source code</b><br><span style="font-size:.85em;color:var(--muted)">Camera Stream on GitHub</span>', '#3ddc84">🔧 Broncode</b><br><span style="font-size:.85em;color:var(--muted)">Camera Stream op GitHub</span>'),
     ('">🎬 Baby camera video</a>', '">🎬 Video babycamera</a>'),
     ('">🤓 Tips</a></p>', '">🤓 Tips</a></p>'),
+    ('<h4>23 December <span>', '<h4>23 december <span>'),
+    ('<li>29.09: 🎨 12 new themes in ☰ › Theme: Neon, Sunset, Ocean, Android green, Galaxy, Candy, Silver, Gold, Chrome, Red, Electric blue and Yellow. Switched-on cards glow in the theme colour. The start screen now shows 1 second instead of 5.</li>', "<li>29.09: 🎨 12 nieuwe thema's in ☰ › Theme: Neon, Sunset, Ocean, Android green, Galaxy, Candy, Silver, Gold, Chrome, Red, Electric blue en Yellow. Kaarten die aan staan gloeien in de themakleur. Het startscherm staat nu 1 seconde in beeld in plaats van 5.</li>"),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

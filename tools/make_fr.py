@@ -748,6 +748,8 @@ T = [
     ('#3ddc84">🔧 Source code</b><br><span style="font-size:.85em;color:var(--muted)">Camera Stream on GitHub</span>', '#3ddc84">🔧 Code source</b><br><span style="font-size:.85em;color:var(--muted)">Camera Stream sur GitHub</span>'),
     ('">🎬 Baby camera video</a>', '">🎬 Vidéo babyphone</a>'),
     ('">🤓 Tips</a></p>', '">🤓 Astuces</a></p>'),
+    ('<h4>23 December <span>', '<h4>23 décembre <span>'),
+    ('<li>29.09: 🎨 12 new themes in ☰ › Theme: Neon, Sunset, Ocean, Android green, Galaxy, Candy, Silver, Gold, Chrome, Red, Electric blue and Yellow. Switched-on cards glow in the theme colour. The start screen now shows 1 second instead of 5.</li>', '<li>29.09 : 🎨 12 nouveaux thèmes dans ☰ › Theme : Neon, Sunset, Ocean, Android green, Galaxy, Candy, Silver, Gold, Chrome, Red, Electric blue et Yellow. Les cartes allumées brillent dans la couleur du thème. L’écran de démarrage s’affiche maintenant 1 seconde au lieu de 5.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

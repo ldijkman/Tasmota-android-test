@@ -1014,6 +1014,8 @@ T = [
     ('#3ddc84">🔧 Source code</b><br><span style="font-size:.85em;color:var(--muted)">Camera Stream on GitHub</span>', '#3ddc84">🔧 Вихідний код</b><br><span style="font-size:.85em;color:var(--muted)">Camera Stream на GitHub</span>'),
     ('">🎬 Baby camera video</a>', '">🎬 Відео: радіоняня</a>'),
     ('">🤓 Tips</a></p>', '">🤓 Поради</a></p>'),
+    ('<h4>23 December <span>', '<h4>23 грудня <span>'),
+    ('<li>29.09: 🎨 12 new themes in ☰ › Theme: Neon, Sunset, Ocean, Android green, Galaxy, Candy, Silver, Gold, Chrome, Red, Electric blue and Yellow. Switched-on cards glow in the theme colour. The start screen now shows 1 second instead of 5.</li>', '<li>29.09: 🎨 12 нових тем у ☰ › Theme: Neon, Sunset, Ocean, Android green, Galaxy, Candy, Silver, Gold, Chrome, Red, Electric blue та Yellow. Увімкнені картки світяться кольором теми. Стартовий екран тепер показується 1 секунду замість 5.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
