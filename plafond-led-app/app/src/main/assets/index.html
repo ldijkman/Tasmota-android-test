@@ -1131,6 +1131,10 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   .foot{text-align:center;margin:22px 0 8px;font-size:.85rem}
   .tile.ikea-stile{cursor:default}
   .schedview > .foot{margin:26px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+  /* 29.21: extra scroll space, so the last lines come above the clock and the round buttons */
+  .foot::after{content:"";display:block;height:56px}
+  body:has(#clk.up:not([hidden])) .foot::after{height:92px}
+  body:has(.dm-btn) .foot::after{height:124px}   /* live demo: its own round buttons are higher */
   .foot a{color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border-radius:8px}
   .foot a:active{background:var(--line)}
   #chgLink{color:#f0a630;font-weight:600}   /* amber: latest app changes (website #appchanges) */
