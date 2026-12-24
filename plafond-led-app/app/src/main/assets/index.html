@@ -402,6 +402,14 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
     font:600 .85rem/1 system-ui,-apple-system,sans-serif;white-space:nowrap;box-shadow:0 3px 12px rgba(0,0,0,.3);cursor:pointer;-webkit-tap-highlight-color:transparent}
   #detOpts svg{color:var(--on)}
   #detOpts[hidden]{display:none}
+  /* 29.20: the time now, bottom centre of every page (taps go through it); above "Show details & edit buttons" when that shows */
+  #clk{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom, 0px) + 8px);z-index:8;pointer-events:none;
+    padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);opacity:.97;white-space:nowrap;
+    font:700 1rem/1 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+  #clk small{font-size:.72em;font-weight:600;color:var(--muted);margin-left:1px}
+  #clk[hidden]{display:none}
+  #clk.up{bottom:calc(env(safe-area-inset-bottom, 0px) + 50px)}
+  body:has(#clk:not([hidden])) #swDots{bottom:calc(env(safe-area-inset-bottom, 0px) + 50px)}
   /* wide screens (PC, tablet, live demo): header buttons, title and pencil stay at the edges of the 520 px column */
   @media (min-width:600px){
     .burger{right:calc(50% - 260px)}
@@ -1350,6 +1358,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
         <div id="homeList"></div>
         <button class="b-tog" style="width:100%;margin-top:8px" onclick="homeAddHere()">This is home too</button>
       </div>
+      <label style="display:flex;align-items:center;gap:10px;font-weight:600;color:var(--ink);margin:12px 0"><input type="checkbox" id="clkT" onchange="clkSet(this.checked)" style="width:20px;height:20px"> 🕒 Clock at the bottom</label>
       <label id="mTipRow" hidden style="display:flex;align-items:center;gap:10px;font-weight:600;color:var(--ink);margin:12px 0"><input type="checkbox" id="mTipT" onchange="mTipSet(this.checked)" style="width:20px;height:20px"> 🖱️ Mouse help bubbles</label>
       <p style="margin-top:4px"><label class="t">Scan range (Scan network)</label>
         <select class="sel" id="rangePreset">
@@ -11544,6 +11553,28 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
   document.body.appendChild(b);
   const chk = () => { let on = false; try { on = !document.documentElement.classList.contains('ld') && !!swNow(); } catch(e){} if (b.hidden === on) b.hidden = !on; };
   setInterval(chk, 400); chk();
+})();
+</script>
+<script>/* 29.20: 🕒 the time now, floating at the bottom centre of every page (List, Tiles, Scenes, Heating); Settings can switch it off */
+(function(){
+  const c = document.createElement('div'); c.id = 'clk'; c.hidden = true; c.setAttribute('aria-hidden', 'true');
+  c.innerHTML = '<span></span><small></small>';
+  const hm = c.firstChild, s = c.lastChild, p2 = n => String(n).padStart(2, '0');
+  document.body.appendChild(c);
+  const want = () => { try { return localStorage.getItem('tas_clock') !== '0'; } catch(e){ return true; } };
+  const chk = () => {
+    let on = false; try { on = want() && !document.documentElement.classList.contains('ld') && !!swNow(); } catch(e){}
+    if (c.hidden === on) c.hidden = !on;
+    if (!on) return;
+    const o = document.getElementById('detOpts'); let up = false; try { up = !!o && !o.hidden && (swNow() === 'main' || !!document.querySelector('.sw-drag')); } catch(e){}
+    c.classList.toggle('up', up);
+    const d = new Date(), a = p2(d.getHours()) + ':' + p2(d.getMinutes()), b = ':' + p2(d.getSeconds());
+    if (hm.textContent !== a) hm.textContent = a;
+    if (s.textContent !== b) s.textContent = b;
+  };
+  window.clkSet = on => { try { localStorage.setItem('tas_clock', on ? '1' : '0'); } catch(e){} chk(); };
+  const box = document.getElementById('clkT'); if (box) box.checked = want();
+  setInterval(chk, 250); chk();
 })();
 </script>
 </body>
