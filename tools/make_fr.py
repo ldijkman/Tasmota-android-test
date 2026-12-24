@@ -767,6 +767,7 @@ T = [
 ('Make sure your home also works <b>locally</b>. Away from home? Use your <a href="#video-tasmota-tailscale"><b>own VPN</b></a>.', 'Veillez à ce que votre maison fonctionne aussi <b>en local</b>. En déplacement ? Utilisez votre <a href="#video-tasmota-tailscale"><b>propre VPN</b></a>.'),
     ('<li>29.20: 🕒 The time now floats at the bottom of every page. Switch it off in Settings › Clock at the bottom.</li>', '<li>29.20: 🕒 L’heure actuelle flotte en bas de chaque page. Pour la masquer : Settings › Clock at the bottom.</li>'),
     ('<li>29.21: 📏 You can scroll the last lines above the clock and the round buttons, and temperature and humidity stay inside the sensor tile.</li>', '<li>29.21: 📏 On peut faire défiler les dernières lignes au-dessus de l’horloge et des boutons ronds, et la température et l’humidité restent dans la tuile du capteur.</li>'),
+    ('<li>29.22: 🗓️ Tap the clock at the bottom to see the date, the month and the ISO week for 10 seconds.</li>', '<li>29.22: 🗓️ Touchez l’horloge en bas pour voir la date, le mois et la semaine ISO pendant 10 secondes.</li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

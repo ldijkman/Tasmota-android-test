@@ -1061,6 +1061,7 @@ T = [
 ('Make sure your home also works <b>locally</b>. Away from home? Use your <a href="#video-tasmota-tailscale"><b>own VPN</b></a>.', 'Позаботься, чтобы твой дом работал и <b>локально</b>. Не дома? Используй <a href="#video-tasmota-tailscale"><b>свой VPN</b></a>.'),
     ('<li>29.20: 🕒 The time now floats at the bottom of every page. Switch it off in Settings › Clock at the bottom.</li>', '<li>29.20: 🕒 Текущее время показано внизу каждой страницы. Выключить: Settings › Clock at the bottom.</li>'),
     ('<li>29.21: 📏 You can scroll the last lines above the clock and the round buttons, and temperature and humidity stay inside the sensor tile.</li>', '<li>29.21: 📏 Последние строки теперь можно прокрутить выше часов и круглых кнопок, а температура и влажность не выходят за пределы плитки датчика.</li>'),
+    ('<li>29.22: 🗓️ Tap the clock at the bottom to see the date, the month and the ISO week for 10 seconds.</li>', '<li>29.22: 🗓️ Нажмите на часы внизу, чтобы на 10 секунд увидеть дату, месяц и номер недели ISO.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

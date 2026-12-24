@@ -907,6 +907,7 @@ T = [
 ('Make sure your home also works <b>locally</b>. Away from home? Use your <a href="#video-tasmota-tailscale"><b>own VPN</b></a>.', 'Asegúrate de que tu casa también funcione <b>en local</b>. ¿Fuera de casa? Usa tu <a href="#video-tasmota-tailscale"><b>propia VPN</b></a>.'),
     ('<li>29.20: 🕒 The time now floats at the bottom of every page. Switch it off in Settings › Clock at the bottom.</li>', '<li>29.20: 🕒 La hora actual flota en la parte inferior de cada página. Para quitarla: Settings › Clock at the bottom.</li>'),
     ('<li>29.21: 📏 You can scroll the last lines above the clock and the round buttons, and temperature and humidity stay inside the sensor tile.</li>', '<li>29.21: 📏 Ahora puedes desplazar las últimas líneas por encima del reloj y de los botones redondos, y la temperatura y la humedad caben en el mosaico del sensor.</li>'),
+    ('<li>29.22: 🗓️ Tap the clock at the bottom to see the date, the month and the ISO week for 10 seconds.</li>', '<li>29.22: 🗓️ Toca el reloj de abajo para ver durante 10 segundos la fecha, el mes y la semana ISO.</li>'),
 ]
 
 
