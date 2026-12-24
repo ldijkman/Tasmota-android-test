@@ -13,12 +13,13 @@ try { (function(){ var T = window.Tasmota; if (!T || !T.backupGet) return; var l
 <script>/* 29.10 test: My colours = 6 picked colours (tas_theme_my); muted text, text on the accent, glow and light/dark are worked out here */
 window.myThmApply = function(m){
   var d = document.documentElement, r = d.style;
-  if (!m){ ['--bg','--card','--ink','--line','--on','--off','--muted','--on-ink','--onrgb','--bgimg','color-scheme'].forEach(function(x){ r.removeProperty(x); }); delete d.dataset.my; return; }
+  if (!m){ ['--bg','--card','--grp','--ink','--line','--on','--off','--muted','--on-ink','--onrgb','--bgimg','color-scheme'].forEach(function(x){ r.removeProperty(x); }); delete d.dataset.my; return; }
   function rgb(h){ var n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; }
   function lum(h){ var c = rgb(h); return .299 * c[0] + .587 * c[1] + .114 * c[2]; }
   function mix(a, b, p){ var x = rgb(a), y = rgb(b); return '#' + x.map(function(v, i){ return ('0' + Math.round(v * p + y[i] * (1 - p)).toString(16)).slice(-2); }).join(''); }
   var light = lum(m.bg) > 140, o = rgb(m.on).join(',');
   ['bg','card','ink','line','on','off'].forEach(function(k){ r.setProperty('--' + k, m[k]); });
+  r.setProperty('--grp', /^#[0-9a-f]{6}$/i.test(m.grp || '') ? m.grp : m.bg);   // 29.18: group boxes (same as the page = no box colour)
   r.setProperty('--muted', mix(m.ink, m.card, .62));
   r.setProperty('--on-ink', lum(m.on) > 150 ? '#111111' : '#ffffff');
   r.setProperty('--onrgb', o);
@@ -1056,7 +1057,16 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   .sorting .dev{transition:transform .15s ease}
   .sorting .dev.dragging{transition:none;z-index:3;box-shadow:0 8px 24px rgba(0,0,0,.35);border-color:var(--on)}
   .sorting{-webkit-user-select:none;user-select:none}
-  .grp{border:1.5px solid var(--line);border-radius:12px;padding:6px 8px 10px;margin-top:12px;transition:border-color .15s}
+  .grp{border:1.5px solid var(--line);border-radius:12px;padding:6px 8px 10px;margin-top:12px;transition:border-color .15s;background:var(--grp, transparent)}
+  .grp.boxed{background:var(--gbx)}
+  .grp.boxed .grp-toggle, .grp.boxed .chev, .grp.boxed .gbtn{color:var(--gink)}
+  .grp.boxed.tinted .grp-name{color:var(--gc)}
+  .grp.boxed .loose-lbl{color:var(--gink)}
+  .tv-grp.boxed{background:var(--gbx);border-radius:12px;padding:8px 8px 10px}
+  .tv-grp.boxed .tv-gn:not(.tinted){color:var(--gink)}
+  .gc-seg{display:flex;gap:6px;margin-top:10px}
+  .gc-seg button{flex:1;padding:8px 6px;border-radius:9px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-weight:600}
+  .gc-seg button.on{border-color:var(--on);background:rgba(var(--onrgb),.14)}
   .grp.lit{border-color:rgba(var(--onrgb),.55);box-shadow:0 0 14px rgba(var(--onrgb),.18)}
   .grp.fade-in{animation:litIn .8s ease}
   .grp.fade-out{animation:litOut .8s ease}
@@ -1970,6 +1980,10 @@ document.addEventListener('dragstart', e => { if (dragging || e.target.closest &
 document.addEventListener('selectstart', e => { if (dragging) e.preventDefault(); }, true);
 const dragNoSel = () => { try { const s = window.getSelection && window.getSelection(); if (s && s.removeAllRanges) s.removeAllRanges(); } catch(_){} };
 // Groepen (labels): [{id, name}], apparaat heeft d.group = id
+function gHex(c){ return /^#[0-9a-f]{6}$/i.test(c || '') ? c : ''; }
+function gInk(c){ const n = parseInt(c.slice(1), 16); return (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) > 150 ? '#111111' : '#ffffff'; }
+function gBoxAttr(g){ const b = gHex(g.bg), c = gHex(g.color); return { cls: (c ? ' tinted' : '') + (b ? ' boxed' : ''),   // 29.18: group box colour
+  st: c || b ? ` style="${c ? `--gc:${c};` : ''}${b ? `--gbx:${b};--gink:${gInk(b)}` : ''}"` : '' }; }
 function loadGroups(){ try { return safeList(JSON.parse(localStorage.getItem('tas_groups') || '[]')); } catch(e){ return []; } }
 function saveGroups(g){ try { localStorage.setItem('tas_groups', JSON.stringify(g)); } catch(e){} syncWidgets(); }
 // ---- Homescreen-widgets: lijst (in groepsvolgorde, met pictogram als PNG) naar Android ----
@@ -2116,7 +2130,7 @@ function renderDevs(){
     // zachte overgang alleen als de stand echt verandert (de lijst wordt vaak opnieuw getekend)
     const litCls = nOn ? (was === false ? ' lit fade-in' : ' lit') : (was === true ? ' fade-out' : '');
     litBefore[g.id] = !!nOn;
-    html += `<div class="grp${gfSel && !gfSel.has(g.id) ? ' gf-hide' : ''}${g.collapsed ? ' collapsed' : ''}${litCls}${g.color ? ' tinted' : ''}" data-group="${g.id}"${g.color ? ` style="--gc:${g.color}"` : ''}>
+    html += `<div class="grp${gfSel && !gfSel.has(g.id) ? ' gf-hide' : ''}${g.collapsed ? ' collapsed' : ''}${litCls}${gBoxAttr(g).cls}" data-group="${g.id}"${gBoxAttr(g).st}>
       <div class="grp-head">
         ${groups.length > 1 ? `<div class="ggrip" aria-label="Drag to move the group" onpointerdown="startGrpDrag(event,this)" onclick="event.stopPropagation()">${GRIP_SVG}</div>` : ''}
         <button class="grp-toggle" data-gid="${g.id}" aria-expanded="${!g.collapsed}" onclick="grpClick('${g.id}')">
@@ -2197,14 +2211,18 @@ function hexToHsl(hex){
 // Groep bewerken: naam + tekstkleur (voor de groepsnaam en de namen van de schakelaars erin)
 const ON_COLORS = ['', '#ffffff', '#ffd27a', '#e8a317', '#ff8a3d', '#ff5c5c', '#ff6fb1', '#b48cff', '#5aa9ff', '#38d0e0', '#3ccf6e', '#c6e05a'];
 const GROUP_COLORS = ['', '#ffffff', '#e8a317', '#ff8a3d', '#ff5c5c', '#ff6fb1', '#b48cff', '#5aa9ff', '#38d0e0', '#3ccf6e', '#c6e05a'];
+const BOX_COLORS = ['', '#2a2a2a', '#1f3a5f', '#1e4d3a', '#4a2a5c', '#5c2a2a', '#5c4a1a', '#ffffff', '#ffe9a8', '#cfe8ff', '#d6f5d6', '#ffd6e7'];
 function renameGroup(id){
   const g = loadGroups(), isNew = id == null, grp = isNew ? {id: 'g' + Date.now().toString(36), name: ''} : g.find(x => x.id === id); if (!grp) return;
-  let pick = grp.color || '';
+  let pick = gHex(grp.color), pickB = gHex(grp.bg), mode = 't';   // 29.18: text colour and box colour, one picker for both
+  const cur = () => mode === 't' ? pick : pickB, setCur = c => { if (mode === 't') pick = c; else pickB = c; };
+  const swHtml = () => (mode === 't' ? GROUP_COLORS : BOX_COLORS).map(c => `<button type="button" class="sw${c === cur() ? ' sel' : ''}${c ? '' : ' def'}"
+      data-c="${c}" aria-label="${c || 'Default'}" ${c ? `style="--c:${c}"` : ''}>${c ? '' : 'A'}</button>`).join('');
   askConfirm(`<label class="t" for="askIn">${isNew ? 'Name of the new group' : 'Group name'}</label>
     <input type="text" id="askIn" maxlength="40" autocomplete="off"${isNew ? ' placeholder="For example: Living room"' : ''}>
-    <label class="t">Text colour <span style="opacity:.7">(group name and its switches)</span></label>
-    <div class="swatches" id="swatches">${GROUP_COLORS.map(c => `<button type="button" class="sw${c === pick ? ' sel' : ''}${c ? '' : ' def'}"
-      data-c="${c}" aria-label="${c || 'Default'}" ${c ? `style="--c:${c}"` : ''}>${c ? '' : 'A'}</button>`).join('')}</div>
+    <div class="gc-seg" id="gcSeg"><button type="button" data-m="t" class="on">Text colour</button><button type="button" data-m="b">Box colour</button></div>
+    <div class="t" id="gcHint" style="opacity:.7;margin-top:6px">The group name and its switches</div>
+    <div class="swatches" id="swatches">${swHtml()}</div>
     <div class="cpick">
       <label class="t" for="cpH">Own colour</label>
       <input type="range" id="cpH" class="cp-h" min="0" max="360" step="1" aria-label="Hue">
@@ -2219,39 +2237,50 @@ function renameGroup(id){
       if (isNew && !v) return;            // geen naam: geen nieuwe groep
       if (v) grp.name = v;
       if (pick) grp.color = pick; else delete grp.color;
+      if (pickB) grp.bg = pickB; else delete grp.bg;
       if (isNew) g.push(grp);
       saveGroups(g); renderDevs();
+      if (typeof renderTiles === 'function' && !document.getElementById('tileView').hidden) renderTiles();
     }, isNew ? 'Add group' : 'Save', false, 'Cancel');
   const inp = document.getElementById('askIn'), prev = document.getElementById('swprev');
   inp.value = grp.name;
-  const show = () => { prev.textContent = inp.value || grp.name || 'New group'; prev.style.color = pick || ''; };
+  const show = () => { prev.textContent = inp.value || grp.name || 'New group'; prev.style.color = pick || (pickB ? gInk(pickB) : ''); prev.style.background = pickB || ''; };
   inp.oninput = show; show();
   inp.onkeydown = e => { if (e.key === 'Enter') document.getElementById('confirmYes').click(); };
   const H = document.getElementById('cpH'), S = document.getElementById('cpS'), L = document.getElementById('cpL'), hex = document.getElementById('cpHex'), dot = document.getElementById('cpDot');
   const syncPicker = c => {           // sliders/hex volgen de gekozen kleur
     hex.value = c || ''; dot.style.background = c || 'transparent';
     const hsl = c ? hexToHsl(c) : null;
-    if (hsl){ if (hsl[1]) H.value = hsl[0]; S.value = hsl[1]; L.value = Math.min(95, Math.max(30, hsl[2])); }
+    if (hsl){ if (hsl[1]) H.value = hsl[0]; S.value = hsl[1]; L.value = Math.min(95, Math.max(+L.min, hsl[2])); }
     tint();
   };
   const tint = () => {                // verlopen in de sliders volgen de andere twee
     L.style.setProperty('--h', H.value); L.style.setProperty('--s', S.value + '%');
     S.style.setProperty('--h', H.value); S.style.setProperty('--l', L.value + '%');
   };
-  const mark = () => document.querySelectorAll('#swatches .sw').forEach(x => x.classList.toggle('sel', x.dataset.c === pick));
+  const mark = () => document.querySelectorAll('#swatches .sw').forEach(x => x.classList.toggle('sel', x.dataset.c === cur()));
+  document.getElementById('gcSeg').onclick = e => {   // switch between text colour and box colour
+    const b = e.target.closest('button[data-m]'); if (!b) return;
+    mode = b.dataset.m;
+    document.querySelectorAll('#gcSeg button').forEach(x => x.classList.toggle('on', x === b));
+    document.getElementById('gcHint').textContent = mode === 't' ? 'The group name and its switches' : 'The box around the group (cards keep their own colour)';
+    L.min = mode === 't' ? 30 : 8;
+    document.getElementById('swatches').innerHTML = swHtml();
+    syncPicker(cur());
+  };
   document.getElementById('swatches').onclick = e => {
     const b = e.target.closest('.sw'); if (!b) return;
-    pick = b.dataset.c; mark(); syncPicker(pick); show();
+    setCur(b.dataset.c); mark(); syncPicker(cur()); show();
   };
   const fromSliders = () => {
-    pick = hslToHex(+H.value, +S.value, +L.value);
+    const c = hslToHex(+H.value, +S.value, +L.value); setCur(c);
     tint();
-    hex.value = pick; dot.style.background = pick; mark(); show();
+    hex.value = c; dot.style.background = c; mark(); show();
   };
   H.oninput = fromSliders; S.oninput = fromSliders; L.oninput = fromSliders;
   hex.oninput = () => {
     let v = hex.value.trim(); if (v && v[0] !== '#') v = '#' + v;
-    if (/^#[0-9a-f]{6}$/i.test(v)){ pick = v.toLowerCase(); dot.style.background = pick; const h = hexToHsl(pick); if (h[1]) H.value = h[0]; S.value = h[1]; L.value = Math.min(95, Math.max(30, h[2])); tint(); mark(); show(); }
+    if (/^#[0-9a-f]{6}$/i.test(v)){ const c = v.toLowerCase(); setCur(c); dot.style.background = c; const h = hexToHsl(c); if (h[1]) H.value = h[0]; S.value = h[1]; L.value = Math.min(95, Math.max(+L.min, h[2])); tint(); mark(); show(); }
   };
   H.value = 210; S.value = 90; L.value = 68; syncPicker(pick);
 }
@@ -3711,12 +3740,12 @@ const SETUP_OPT_KEYS = ['tas_show_off', 'tas_details', 'tas_kwh_price', 'tas_ran
 // Thema: '' = automatisch (volgt de telefoon), light, dark, blue, black (OLED), forest, warm (nacht)
 const THEMES = {'': 'Auto', light: 'Light', dark: 'Dark', blue: 'Blue', black: 'Black (OLED)', forest: 'Forest', warm: 'Night warm', neon: 'Neon', sunset: 'Sunset', ocean: 'Ocean', android: 'Android green', galaxy: 'Galaxy', candy: 'Candy', silver: 'Silver', gold: 'Gold', chrome: 'Chrome', red: 'Red', electric: 'Electric blue', yellow: 'Yellow', my: 'My colours'};
 // 29.10 test: My colours editor (6 colours + soft glow, saved on this phone in tas_theme_my)
-const MY_K = [['bg', 'Background'], ['card', 'Cards'], ['ink', 'Text'], ['on', 'Accent (switched on)'], ['line', 'Lines and borders'], ['off', 'Switched off']];
-const MY_DEF = {bg: '#141414', card: '#1f1f1f', ink: '#eeeae2', on: '#e8a317', line: '#333333', off: '#55626d', g: 1};
+const MY_K = [['bg', 'Background'], ['card', 'Cards'], ['grp', 'Group boxes'], ['ink', 'Text'], ['on', 'Accent (switched on)'], ['line', 'Lines and borders'], ['off', 'Switched off']];
+const MY_DEF = {bg: '#141414', card: '#1f1f1f', grp: '#141414', ink: '#eeeae2', on: '#e8a317', line: '#333333', off: '#55626d', g: 1};
 function myThm(){ try { const m = JSON.parse(localStorage.getItem('tas_theme_my')); return m && /^#[0-9a-f]{6}$/i.test(m.bg) ? m : null; } catch(e){ return null; } }
 function myThmSave(m){ try { localStorage.setItem('tas_theme_my', JSON.stringify(m)); } catch(e){} }
 function myHex(v, d){ v = String(v || '').trim(); if (/^#[0-9a-f]{3}$/i.test(v)) v = '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3]; return /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : d; }
-function myThmSeed(){ const cs = getComputedStyle(document.documentElement), m = {g: 1}; MY_K.forEach(([k]) => m[k] = myHex(cs.getPropertyValue('--' + k), MY_DEF[k])); return m; }   // the colours on screen now
+function myThmSeed(){ const cs = getComputedStyle(document.documentElement), m = {g: 1}; MY_K.forEach(([k]) => m[k] = myHex(cs.getPropertyValue('--' + k), k === 'grp' ? '' : MY_DEF[k])); if (!m.grp) m.grp = m.bg; return m; }   // the colours on screen now
 function myDot(){ const b = document.getElementById('myThmBtn'), m = myThm(); if (b && m) b.style.setProperty('--o', m.on); }
 function myEdDraw(show){
   const box = document.getElementById('myEd'); if (!box) return;
@@ -3726,7 +3755,7 @@ function myEdDraw(show){
   box.classList.toggle('fold', f);
   box.innerHTML = '<button type="button" class="my-fd" onclick="myEdFold()"><span>🎨 Edit my colours</span><b>▾</b></button><div class="my-b">'
     + '<div class="my-h">Tap a colour to change it. Text on the accent turns black or white by itself.</div>'
-    + MY_K.map(([k, n]) => `<label class="my-r"><span>${n}</span><input type="color" data-k="${k}" value="${m[k]}"></label>`).join('')
+    + MY_K.map(([k, n]) => `<label class="my-r"><span>${n}</span><input type="color" data-k="${k}" value="${m[k] || (k === 'grp' ? m.bg : MY_DEF[k])}"></label>`).join('')
     + `<label class="my-r"><span>Soft glow behind the page</span><input type="checkbox" data-k="g"${m.g ? ' checked' : ''}></label>`
     + '<button type="button" class="my-rs" onclick="myThmReset()">↺ Reset colours</button></div>';
 }
@@ -4441,7 +4470,7 @@ function renderTiles(){
   groups.forEach(g => {
     const mine = devs.filter(d => d.group === g.id), ms = sens.filter(d => d.group === g.id), mc = camsOf(g.id); if ((!mine.length && !ms.length && !mc.length) || (gfSel && !gfSel.has(g.id))) return;
     const nOn = mine.filter(isOn).length;
-    html += `<section class="tv-grp"${g.color ? ` style="--gc:${g.color}"` : ''}>
+    html += `<section class="tv-grp${gBoxAttr(g).cls.replace(' tinted', '')}"${gBoxAttr(g).st}>
       <div class="tv-gh"><span class="tv-gn${g.color ? ' tinted' : ''}" data-gid="${g.id}">${esc(g.name)}</span><span class="grp-count">${nOn ? nOn + ' on · ' : ''}${mine.length + ms.length + mc.length}</span>
         ${mine.length ? `<button class="tgl${nOn ? ' on' : ''}${grpBusy[g.id] ? ' busy' : ''}" role="switch" aria-checked="${!!nOn}"
           aria-label="${nOn ? 'Switch all off' : 'Switch all on'} in ${esc(g.name)}" onclick="groupPower('${g.id}')"><span></span></button>` : ''}</div>
