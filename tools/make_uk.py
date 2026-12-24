@@ -1031,6 +1031,7 @@ T = [
     ('🎙️ <b>New: talk back.</b> Put Camera Stream on your own phone too and tap <b>Watch</b>: you see the picture, hear the sound and talk through the camera phone’s speaker (tap Talk, or hold it).', '🎙️ <b>Нове: зворотний зв’язок.</b> Встановіть Camera Stream і на свій телефон і торкніться <b>Watch</b>: ви бачите картинку, чуєте звук і говорите через динамік телефона-камери (торкніться Talk або утримуйте).'),
 ('📰 In the <a href="https://eenvandaag.avrotros.nl/artikelen/bewuster-worden-door-vele-hacks-frank-gaat-analoog-door-het-leven-denie-juist-digitaal-165719" target="_blank" rel="noopener">Dutch news</a>, December 2026: hack after hack, and we depend on the cloud.', '📰 У <a href="https://eenvandaag.avrotros.nl/artikelen/bewuster-worden-door-vele-hacks-frank-gaat-analoog-door-het-leven-denie-juist-digitaal-165719" target="_blank" rel="noopener">нідерландських новинах</a>, грудень 2026: злам за зламом, а ми залежимо від хмари.'),
 ('Make sure your home also works <b>locally</b>. Away from home? Use your <a href="#video-tasmota-tailscale"><b>own VPN</b></a>.', 'Подбай, щоб твій дім працював і <b>локально</b>. Не вдома? Користуйся <a href="#video-tasmota-tailscale"><b>власним VPN</b></a>.'),
+    ('<li>29.20: 🕒 The time now floats at the bottom of every page. Switch it off in Settings › Clock at the bottom.</li>', '<li>29.20: 🕒 Поточний час показано внизу кожної сторінки. Вимкнути: Settings › Clock at the bottom.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

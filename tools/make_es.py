@@ -905,6 +905,7 @@ T = [
     ('🎙️ <b>New: talk back.</b> Put Camera Stream on your own phone too and tap <b>Watch</b>: you see the picture, hear the sound and talk through the camera phone’s speaker (tap Talk, or hold it).', '🎙️ <b>Nuevo: hablar de vuelta.</b> Instala Camera Stream también en tu propio teléfono y toca <b>Watch</b>: ves la imagen, oyes el sonido y hablas por el altavoz del teléfono cámara (toca Talk o mantenlo pulsado).'),
 ('📰 In the <a href="https://eenvandaag.avrotros.nl/artikelen/bewuster-worden-door-vele-hacks-frank-gaat-analoog-door-het-leven-denie-juist-digitaal-165719" target="_blank" rel="noopener">Dutch news</a>, December 2026: hack after hack, and we depend on the cloud.', '📰 En las <a href="https://eenvandaag.avrotros.nl/artikelen/bewuster-worden-door-vele-hacks-frank-gaat-analoog-door-het-leven-denie-juist-digitaal-165719" target="_blank" rel="noopener">noticias neerlandesas</a>, diciembre de 2026: un hackeo tras otro, y dependemos de la nube.'),
 ('Make sure your home also works <b>locally</b>. Away from home? Use your <a href="#video-tasmota-tailscale"><b>own VPN</b></a>.', 'Asegúrate de que tu casa también funcione <b>en local</b>. ¿Fuera de casa? Usa tu <a href="#video-tasmota-tailscale"><b>propia VPN</b></a>.'),
+    ('<li>29.20: 🕒 The time now floats at the bottom of every page. Switch it off in Settings › Clock at the bottom.</li>', '<li>29.20: 🕒 La hora actual flota en la parte inferior de cada página. Para quitarla: Settings › Clock at the bottom.</li>'),
 ]
 
 

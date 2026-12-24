@@ -902,6 +902,7 @@ T = [
     ('🎙️ <b>New: talk back.</b> Put Camera Stream on your own phone too and tap <b>Watch</b>: you see the picture, hear the sound and talk through the camera phone’s speaker (tap Talk, or hold it).', '🎙️ <b>Nowość: mówienie zwrotne.</b> Zainstaluj Camera Stream także na swoim telefonie i dotknij <b>Watch</b>: widzisz obraz, słyszysz dźwięk i mówisz przez głośnik telefonu-kamery (dotknij Talk lub przytrzymaj).'),
 ('📰 In the <a href="https://eenvandaag.avrotros.nl/artikelen/bewuster-worden-door-vele-hacks-frank-gaat-analoog-door-het-leven-denie-juist-digitaal-165719" target="_blank" rel="noopener">Dutch news</a>, December 2026: hack after hack, and we depend on the cloud.', '📰 W <a href="https://eenvandaag.avrotros.nl/artikelen/bewuster-worden-door-vele-hacks-frank-gaat-analoog-door-het-leven-denie-juist-digitaal-165719" target="_blank" rel="noopener">holenderskich wiadomościach</a>, grudzień 2026: atak hakerski za atakiem, a my zależymy od chmury.'),
 ('Make sure your home also works <b>locally</b>. Away from home? Use your <a href="#video-tasmota-tailscale"><b>own VPN</b></a>.', 'Zadbaj, by twój dom działał też <b>lokalnie</b>. Poza domem? Użyj <a href="#video-tasmota-tailscale"><b>własnego VPN</b></a>.'),
+    ('<li>29.20: 🕒 The time now floats at the bottom of every page. Switch it off in Settings › Clock at the bottom.</li>', '<li>29.20: 🕒 Aktualna godzina unosi się na dole każdej strony. Wyłączysz ją w Settings › Clock at the bottom.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
