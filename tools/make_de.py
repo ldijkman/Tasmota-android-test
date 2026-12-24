@@ -773,6 +773,8 @@ T = [
     ('<li>29.20: 🕒 The time now floats at the bottom of every page. Switch it off in Settings › Clock at the bottom.</li>', '<li>29.20: 🕒 Die aktuelle Uhrzeit schwebt unten auf jeder Seite. Ausschalten: Settings › Clock at the bottom.</li>'),
     ('<li>29.21: 📏 You can scroll the last lines above the clock and the round buttons, and temperature and humidity stay inside the sensor tile.</li>', '<li>29.21: 📏 Die letzten Zeilen lassen sich jetzt über die Uhr und die runden Knöpfe scrollen, und Temperatur und Luftfeuchte bleiben in der Sensorkachel.</li>'),
     ('<li>29.22: 🗓️ Tap the clock at the bottom to see the date, the month and the ISO week for 10 seconds.</li>', '<li>29.22: 🗓️ Tippe unten auf die Uhr: 10 Sekunden lang siehst du Datum, Monat und ISO-Kalenderwoche.</li>'),
+    ('<h4>25 December <span>', '<h4>25. Dezember <span>'),
+    ('<li>29.23: 🔌 TP-Link Tapo (test): also logs in to older firmware, tells you when new firmware blocks our app and what to do, and dims the Kasa KS220 and KS220M.</li>', '<li>29.23: 🔌 TP-Link Tapo (Test): meldet sich jetzt auch bei älterer Firmware an, sagt dir, wenn neue Firmware unsere App blockiert und was du dann tust, und dimmt die Kasa KS220 und KS220M.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

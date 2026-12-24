@@ -1034,6 +1034,8 @@ T = [
     ('<li>29.20: 🕒 The time now floats at the bottom of every page. Switch it off in Settings › Clock at the bottom.</li>', '<li>29.20: 🕒 Поточний час показано внизу кожної сторінки. Вимкнути: Settings › Clock at the bottom.</li>'),
     ('<li>29.21: 📏 You can scroll the last lines above the clock and the round buttons, and temperature and humidity stay inside the sensor tile.</li>', '<li>29.21: 📏 Останні рядки тепер можна прокрутити вище годинника й круглих кнопок, а температура й вологість не виходять за межі плитки датчика.</li>'),
     ('<li>29.22: 🗓️ Tap the clock at the bottom to see the date, the month and the ISO week for 10 seconds.</li>', '<li>29.22: 🗓️ Торкніться годинника внизу, щоб на 10 секунд побачити дату, місяць і номер тижня ISO.</li>'),
+    ('<h4>25 December <span>', '<h4>25 грудня <span>'),
+    ('<li>29.23: 🔌 TP-Link Tapo (test): also logs in to older firmware, tells you when new firmware blocks our app and what to do, and dims the Kasa KS220 and KS220M.</li>', '<li>29.23: 🔌 TP-Link Tapo (тест): входить і на старішу прошивку, повідомляє, коли нова прошивка блокує наш застосунок і що робити, та регулює яскравість Kasa KS220 і KS220M.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
