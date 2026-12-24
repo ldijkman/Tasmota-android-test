@@ -622,6 +622,16 @@
       attributes: Object.assign(ikA('Sofa remote', 'RODRET Dimmer', {}), {batteryPercentage: 15})},
     {id: 'ik-hub', type: 'gateway', deviceType: 'gateway', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'permittingJoin', 'time', 'timezone']},
       attributes: ikA('DIRIGERA', 'DIRIGERA Hub for smart products', {permittingJoin: false, coordinates: {latitude: 52.37, longitude: 4.89}})}];
+  // 24 Dec 2026 (29.19): "All on" also switches the Hue, IKEA, WiZ, TP-Link and Govee lamps and plugs (scenes know them now)
+  try { if (!localStorage.getItem('tas_demo_sc2')) {
+    const sc = JSON.parse(localStorage.getItem('tas_scenes') || '[]'), on = sc.find(x => x.id === 'demo-all-on');
+    const L = k => { try { const v = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+    if (on){ const a = on.acts || (on.acts = {});
+      Object.keys(hueL).forEach(id => { a['hue:' + id] = 'on'; });
+      ikeaD.filter(d => d.type === 'light' || d.type === 'outlet').forEach(d => { a['ikea:' + d.id] = 'on'; });
+      L('tas_wiz').forEach(x => { a['wiz:' + x.m] = 'on'; }); L('tas_tapo').forEach(x => { a['tapo:' + x.m] = 'on'; }); L('tas_govee').forEach(x => { a['govee:' + x.m] = 'on'; });
+      localStorage.setItem('tas_scenes', JSON.stringify(sc)); }
+    localStorage.setItem('tas_demo_sc2', '1'); } } catch (e) {}
   let ikeaJoinAt = 0, ikeaScN = 1;
   const ikeaSc = [{id: 'sc-1', type: 'userScene', info: {name: 'SC t1 1|2|-00:15|1111111|1', icon: 'scenes_sun_horizon'},
     triggers: [{type: 'sunriseSunset', disabled: false, trigger: {days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], type: 'sunset', offset: -15}}],

@@ -2304,7 +2304,26 @@ function devNote(d){
   return '';
 }
 // Staat dit apparaat aan? (live stand, anders laatst bekende stand uit de scan)
+// 29.19: everything a scene can switch: switches + IKEA + WiZ + Philips Hue + TP-Link + Govee
+function sceneDevs(){
+  const hue = HUE.key && hueLights ? hueOrdered().filter(id => hueLights[id]).map(id => { const M = hueMetaOf(id);
+    return {ip: 'hue:' + id, friendly: hueLights[id].name || 'Lamp ' + id, icon: hueIconOf(id), oncolor: okColor(M.oc) ? M.oc : '', group: hueGroupOf(id) || '', hue: 1}; }) : [];
+  const tps = tapoList().map(x => ({ip: 'tapo:' + x.m, friendly: tapoName(x), icon: tapoIconOf(x), group: x.g || '', tapo: 1}));
+  const gvs = goveeList().map(x => ({ip: 'govee:' + x.m, friendly: goveeName(x), icon: goveeIconOf(x), group: x.g || '', govee: 1}));
+  return loadDevs().concat(ikeaDevList(), wizDevList(), hue, tps, gvs);
+}
+// switch one of the scene's Hue / TP-Link / Govee entries straight away (they have no Tasmota-style command URL)
+function sceneDirect(ip, on){
+  let k;
+  if ((k = /^hue:(.+)$/.exec(ip))){ if (!hueLights || !hueLights[k[1]] || (hueLights[k[1]].state || {}).reachable === false) throw new Error('not reachable'); hueSet(k[1], {on}); return true; }
+  if ((k = /^tapo:(.+)$/.exec(ip))){ if (!tapoUp(k[1])) throw new Error('not reachable'); tapoSet(k[1], {on}, true); return true; }
+  if ((k = /^govee:(.+)$/.exec(ip))){ if (!goveeUp(k[1])) throw new Error('not reachable'); goveeSet(k[1], {on}, true); return true; }
+  return false;
+}
+const SCENE_DIRECT = /^(hue|tapo|govee):/;
 function isOn(d){
+  if (d && SCENE_DIRECT.test(d.ip)){ const k = d.ip.slice(d.ip.indexOf(':') + 1);   // 29.19 (Scenes)
+    return d.ip[0] === 'h' ? hueIsOn(k) : d.ip[0] === 't' ? tapoIsOn(k) : goveeIsOn(k); }
   if (d && ikeaKey(d.ip)) return ikeaIsOn(ikeaKey(d.ip));   // IKEA (Tiles, Scenes)
   if (d && wizKey(d.ip)) return wizIsOn(wizKey(d.ip));   // 28.87 WiZ (Tiles, Scenes)
   const st = (devLive[d.ip] || {}).state;
@@ -3336,9 +3355,9 @@ async function runScene(id){
   const sc = loadScenes().find(x => x.id === id); if (!sc) return;
   const btns = [...document.querySelectorAll(`.scbtn[data-id="${id}"]`)];
   if (btns.some(b => b.classList.contains('run'))) return;
-  const devs = loadDevs().concat(ikeaDevList(), wizDevList());
+  const devs = sceneDevs();
   const jobs = devs.map(d => [d, (sc.acts || {})[d.ip] || (sc.others ? 'off' : null)]).filter(j => j[1]);
-  const timerDevs = sc.timers ? devs.filter(d => !wizKey(d.ip) && ((sc.acts || {})[d.ip] || sc.others)) : [];   // WiZ: no schedules on the lamp
+  const timerDevs = sc.timers ? devs.filter(d => !wizKey(d.ip) && !d.tapo && !d.govee && ((sc.acts || {})[d.ip] || sc.others)) : [];   // WiZ, TP-Link, Govee: no schedules handled here
   btns.forEach(b => { b.classList.remove('done'); b.classList.add('run'); });
   // uitkomst op de scènekaart zelf tonen (onderregel van de tegel), daarna weer de gewone tekst
   const cardSay = (html, cls, ms) => btns.forEach(b => { const sub = b.querySelector('.ss-sub'); if (!sub) return;
@@ -3348,14 +3367,10 @@ async function runScene(id){
   cardSay('switching…', '', 0);
   if (!btns.some(b => b.querySelector('.ss-sub'))) sceneMsg(`${esc(sc.name)}…`);
   jobs.forEach(([d]) => { (devLive[d.ip] = devLive[d.ip] || {}).busy = true; }); renderDevs();
-  const bad = [], more = [];
-  if (sc.others){   // 29.19: "switch off the rest" also reaches Philips Hue, TP-Link and Govee (not in the scene list yet)
-    (HUE.key && hueLights ? hueOrdered() : []).filter(h => !(sc.acts || {})['hue:' + h] && (hueLights[h].state || {}).reachable !== false)
-      .forEach(h => { hueSet(h, {on: false}); more.push('hue:' + h); });
-    tapoList().map(x => x.m).filter(m => tapoUp(m) && !(sc.acts || {})['tapo:' + m]).forEach(m => { tapoSet(m, {on: false}, true); more.push('tapo:' + m); });
-    goveeList().map(x => x.m).filter(m => goveeUp(m) && !(sc.acts || {})['govee:' + m]).forEach(m => { goveeSet(m, {on: false}, true); more.push('govee:' + m); });
-  }
-  await Promise.all(jobs.map(([d, act]) => appGet(urlFor(d.ip, 'Power ' + (act === 'on' ? 'ON' : 'OFF')))
+  const bad = [];
+  await Promise.all(jobs.map(([d, act]) => SCENE_DIRECT.test(d.ip)
+    ? Promise.resolve().then(() => { sceneDirect(d.ip, act === 'on'); }).catch(() => bad.push(d.friendly || d.ip)).finally(() => { devLive[d.ip].busy = false; })
+    : appGet(urlFor(d.ip, 'Power ' + (act === 'on' ? 'ON' : 'OFF')))
     .then(r => setLive(d.ip, r)).catch(e => { liveError(d.ip, e); bad.push(d.friendly || d.name || d.ip); })
     .finally(() => { devLive[d.ip].busy = false; })));
   // schema's in de schakelaar pauzeren of hervatten (Timers 0 / Timers 1; de schema's zelf blijven staan)
@@ -3364,7 +3379,7 @@ async function runScene(id){
       const n = d.friendly || d.name || d.ip; if (!bad.includes(n)) bad.push(n); })));
   btns.forEach(b => { b.classList.remove('run'); b.classList.add('done'); setTimeout(() => b.classList.remove('done'), 2500); });
   renderDevs();
-  const n = new Set(jobs.map(j => j[0].ip).concat(timerDevs.map(d => d.ip), more)).size, ok = n - bad.length;
+  const n = new Set(jobs.map(j => j[0].ip).concat(timerDevs.map(d => d.ip))).size, ok = n - bad.length;
   const extra = sc.timers === 'pause' ? ' · schedules paused' : sc.timers === 'resume' ? ' · schedules resumed' : '';
   const onCard = btns.some(b => b.querySelector('.ss-sub'));
   cardSay(!n ? 'nothing to switch' : bad.length ? `${ok} of ${n} done · not reachable: ${bad.map(esc).join(', ')}` : `✓ ${n} of ${n} done${extra}`,
@@ -3436,7 +3451,7 @@ function closeSceneView(){
   if (document.getElementById('scenesView').hidden && document.getElementById('tileView').hidden) document.body.classList.remove('noscroll');
 }
 function renderSceneDraft(){
-  const D = sceneDraft, devs = loadDevs().concat(ikeaDevList(), wizDevList()), groups = loadGroups(), body = document.getElementById('sceneBody');
+  const D = sceneDraft, devs = sceneDevs(), groups = loadGroups(), body = document.getElementById('sceneBody');
   const row = d => { const v = D.acts[d.ip] || 'keep';
     return `<div class="sc-row"><span class="ic">${iconSvg(d.icon, 22)}</span><span class="n">${esc(d.friendly || d.name || d.ip)}</span>
       <div class="seg3" data-ip="${d.ip}">${[['on','On'],['off','Off'],['keep','–']].map(([k, t]) =>
@@ -3515,6 +3530,7 @@ function renderSceneDraft(){
   H.value = 210; S.value = 90; L.value = 68; syncPick();
   document.getElementById('scCurrent').onclick = () => {
     loadDevs().forEach(d => { const st = (devLive[d.ip] || {}).state; if (st === 'on' || st === 'off') D.acts[d.ip] = st; });
+    sceneDevs().filter(d => d.ikea || d.wiz || d.hue || d.tapo || d.govee).forEach(d => { D.acts[d.ip] = isOn(d) ? 'on' : 'off'; });   // 29.19
     renderSceneDraft();
   };
   body.querySelectorAll('.seg3').forEach(sg => sg.onclick = e => {
@@ -11483,7 +11499,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.18';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.19';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();
