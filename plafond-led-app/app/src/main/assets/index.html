@@ -3348,7 +3348,13 @@ async function runScene(id){
   cardSay('switching…', '', 0);
   if (!btns.some(b => b.querySelector('.ss-sub'))) sceneMsg(`${esc(sc.name)}…`);
   jobs.forEach(([d]) => { (devLive[d.ip] = devLive[d.ip] || {}).busy = true; }); renderDevs();
-  const bad = [];
+  const bad = [], more = [];
+  if (sc.others){   // 29.19: "switch off the rest" also reaches Philips Hue, TP-Link and Govee (not in the scene list yet)
+    (HUE.key && hueLights ? hueOrdered() : []).filter(h => !(sc.acts || {})['hue:' + h] && (hueLights[h].state || {}).reachable !== false)
+      .forEach(h => { hueSet(h, {on: false}); more.push('hue:' + h); });
+    tapoList().map(x => x.m).filter(m => tapoUp(m) && !(sc.acts || {})['tapo:' + m]).forEach(m => { tapoSet(m, {on: false}, true); more.push('tapo:' + m); });
+    goveeList().map(x => x.m).filter(m => goveeUp(m) && !(sc.acts || {})['govee:' + m]).forEach(m => { goveeSet(m, {on: false}, true); more.push('govee:' + m); });
+  }
   await Promise.all(jobs.map(([d, act]) => appGet(urlFor(d.ip, 'Power ' + (act === 'on' ? 'ON' : 'OFF')))
     .then(r => setLive(d.ip, r)).catch(e => { liveError(d.ip, e); bad.push(d.friendly || d.name || d.ip); })
     .finally(() => { devLive[d.ip].busy = false; })));
@@ -3358,7 +3364,7 @@ async function runScene(id){
       const n = d.friendly || d.name || d.ip; if (!bad.includes(n)) bad.push(n); })));
   btns.forEach(b => { b.classList.remove('run'); b.classList.add('done'); setTimeout(() => b.classList.remove('done'), 2500); });
   renderDevs();
-  const n = new Set(jobs.map(j => j[0].ip).concat(timerDevs.map(d => d.ip))).size, ok = n - bad.length;
+  const n = new Set(jobs.map(j => j[0].ip).concat(timerDevs.map(d => d.ip), more)).size, ok = n - bad.length;
   const extra = sc.timers === 'pause' ? ' · schedules paused' : sc.timers === 'resume' ? ' · schedules resumed' : '';
   const onCard = btns.some(b => b.querySelector('.ss-sub'));
   cardSay(!n ? 'nothing to switch' : bad.length ? `${ok} of ${n} done · not reachable: ${bad.map(esc).join(', ')}` : `✓ ${n} of ${n} done${extra}`,
