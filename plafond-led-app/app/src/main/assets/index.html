@@ -402,13 +402,20 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
     font:600 .85rem/1 system-ui,-apple-system,sans-serif;white-space:nowrap;box-shadow:0 3px 12px rgba(0,0,0,.3);cursor:pointer;-webkit-tap-highlight-color:transparent}
   #detOpts svg{color:var(--on)}
   #detOpts[hidden]{display:none}
-  /* 29.20: the time now, bottom centre of every page (taps go through it); above "Show details & edit buttons" when that shows */
-  #clk{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom, 0px) + 8px);z-index:8;pointer-events:none;
+  /* 29.20: the time now, bottom centre of every page (29.22: tap = the date); above "Show details & edit buttons" when that shows */
+  #clk{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom, 0px) + 8px);z-index:8;cursor:pointer;-webkit-tap-highlight-color:transparent;
     padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);opacity:.97;white-space:nowrap;
     font:700 1rem/1 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 2px 8px rgba(0,0,0,.25)}
   #clk small{font-size:.72em;font-weight:600;color:var(--muted);margin-left:1px}
   #clk[hidden]{display:none}
   #clk.up{bottom:calc(env(safe-area-inset-bottom, 0px) + 50px)}
+  #clkD{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom, 0px) + 46px);z-index:9;cursor:pointer;
+    padding:12px 18px;border-radius:16px;border:1px solid var(--on);background:var(--card);color:var(--ink);text-align:center;white-space:nowrap;
+    font:600 .95rem/1.5 system-ui,-apple-system,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.45);animation:svIn .18s ease-out}
+  #clkD b{display:block;font-size:1.08rem}
+  #clkD[hidden]{display:none}
+  body:has(#clkD:not([hidden])) #swDots{visibility:hidden}
+  #clkD.up{bottom:calc(env(safe-area-inset-bottom, 0px) + 88px)}
   body:has(#clk:not([hidden])) #swDots{bottom:calc(env(safe-area-inset-bottom, 0px) + 50px)}
   /* wide screens (PC, tablet, live demo): header buttons, title and pencil stay at the edges of the 520 px column */
   @media (min-width:600px){
@@ -11563,17 +11570,36 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 29.20: 🕒 the time now, floating at the bottom centre of every page (List, Tiles, Scenes, Heating); Settings can switch it off */
 (function(){
-  const c = document.createElement('div'); c.id = 'clk'; c.hidden = true; c.setAttribute('aria-hidden', 'true');
+  const c = document.createElement('div'); c.id = 'clk'; c.hidden = true; c.setAttribute('role', 'button'); c.setAttribute('aria-label', 'Clock: tap for the date');
   c.innerHTML = '<span></span><small></small>';
   const hm = c.firstChild, s = c.lastChild, p2 = n => String(n).padStart(2, '0');
   document.body.appendChild(c);
+  /* 29.22: tap the clock = the date, month and ISO week for 10 seconds; a tap anywhere closes it (that tap does nothing else) */
+  const D = document.createElement('div'); D.id = 'clkD'; D.hidden = true; D.setAttribute('role', 'status'); document.body.appendChild(D);
+  const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+    MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const isoWeek = d => { const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); x.setUTCDate(x.getUTCDate() + 4 - (x.getUTCDay() || 7));   /* the Thursday of this week */
+    return Math.ceil(((x - Date.UTC(x.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7); };
+  const dTxt = d => `<b>${DAY[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}</b>Month ${d.getMonth() + 1}<br>ISO week ${isoWeek(d)}`;
+  let dEnd = 0, dPg = null, dOld = '';
+  const dShut = () => { D.hidden = true; dEnd = 0; };
+  const dDraw = d => { const h = dTxt(d); if (h !== dOld) D.innerHTML = dOld = h; };
+  document.addEventListener('click', e => {
+    if (!D.hidden) { dShut(); e.preventDefault(); e.stopPropagation(); return; }
+    if (!c.contains(e.target)) return;
+    e.preventDefault(); e.stopPropagation();
+    dDraw(new Date()); D.classList.toggle('up', c.classList.contains('up')); try { dPg = swNow(); } catch(x){}
+    dEnd = Date.now() + 10000; D.hidden = false;
+  }, true);
   const want = () => { try { return localStorage.getItem('tas_clock') !== '0'; } catch(e){ return true; } };
   const chk = () => {
     let on = false; try { on = want() && !document.documentElement.classList.contains('ld') && !!swNow(); } catch(e){}
     if (c.hidden === on) c.hidden = !on;
+    if (!D.hidden) { let pg = null; try { pg = swNow(); } catch(e){} if (!on || pg !== dPg || Date.now() >= dEnd) dShut(); }
     if (!on) return;
     const o = document.getElementById('detOpts'); let up = false; try { up = !!o && !o.hidden && (swNow() === 'main' || !!document.querySelector('.sw-drag')); } catch(e){}
     c.classList.toggle('up', up);
+    if (!D.hidden) { dDraw(new Date()); D.classList.toggle('up', up); }
     const d = new Date(), a = p2(d.getHours()) + ':' + p2(d.getMinutes()), b = ':' + p2(d.getSeconds());
     if (hm.textContent !== a) hm.textContent = a;
     if (s.textContent !== b) s.textContent = b;
