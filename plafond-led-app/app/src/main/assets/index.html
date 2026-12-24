@@ -1130,6 +1130,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   @keyframes ptrSpin{to{transform:rotate(360deg)}}
   .foot{text-align:center;margin:22px 0 8px;font-size:.85rem}
   .tile.ikea-stile{cursor:default}
+  .tile .t-clim{display:flex;flex-wrap:wrap;gap:2px 9px;max-width:100%;font-size:.95rem;font-weight:700;color:var(--ink);white-space:normal}.t-clim span{white-space:nowrap}   /* 29.21: stays inside the tile, wraps on a narrow phone */
   .schedview > .foot{margin:26px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
   /* 29.21: extra scroll space, so the last lines come above the clock and the round buttons */
   .foot::after{content:"";display:block;height:56px}
@@ -8647,11 +8648,11 @@ function ikeaSensorList(){
 }
 function ikeaSensorTile(d){
   const x = (ikeaDevs || {})[d.sid] || {}, A = x.attributes || {}, off = x.isReachable === false, C = ikeaClimate(A);
-  const val = (C.t != null ? `🌡️ ${C.t.toFixed(1)} °C` : '') + (C.h != null ? `${C.t != null ? ' · ' : ''}💧 ${Math.round(C.h)} %` : '');
-  return `<div class="tile ikea-stile${off ? ' offline' : ''}" data-ikea-s="${esc(d.sid)}" role="group" aria-label="${esc(d.friendly)} ${esc(val.replace(/[^\d.,°C% ]/g, ''))}">
+  const val = [C.t != null ? `🌡️ ${C.t.toFixed(1)} °C` : '', C.h != null ? `💧 ${Math.round(C.h)} %` : ''].filter(Boolean);
+  return `<div class="tile ikea-stile${off ? ' offline' : ''}" data-ikea-s="${esc(d.sid)}" role="group" aria-label="${esc(d.friendly)} ${esc(val.join(' ').replace(/[^\d.,°C% ]/g, ''))}">
     <span class="t-top"><span class="t-ico">${iconSvg(d.icon)}</span><span class="t-st">${off ? 'not reachable' : C.bat != null ? `🔋 ${Math.round(C.bat)} %` : 'Sensor'}</span></span>
     <span class="t-name">${esc(d.friendly)}</span>
-    ${off ? '' : `<span class="t-sn" style="font-size:1rem;font-weight:700;color:var(--ink)">${val || 'no reading yet'}</span>`}
+    ${off ? '' : `<span class="t-sn t-clim">${val.length ? val.map(v => `<span>${v}</span>`).join('') : 'no reading yet'}</span>`}
   </div>`;
 }
 function ikeaDevList(){
@@ -11512,7 +11513,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.20';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.21';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();
@@ -11526,6 +11527,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
   const st = document.createElement('style');
   st.textContent = '#modeTag{position:fixed;z-index:8;left:max(16px, env(safe-area-inset-left, 0px));top:calc(env(safe-area-inset-top, 0px) + 50px);font:600 10.5px/1.2 system-ui,sans-serif;color:var(--muted);opacity:.85;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}'
     + ''   /* 28.47: all modes in the same grey (was green / blue / amber) */
+    + 'body:has(.schedview:not([hidden])) #modeTag:not(.off){display:none}body:has(.schedview:not([hidden])) #modeTag.off{background:var(--bg);opacity:1}'   /* 29.21: not through the subtitle of Tiles, Scenes, ... */
     + '@media (min-width:600px){#modeTag{left:calc(50% - 260px)}}';
   document.head.appendChild(st);
   const d = document.createElement('div'); d.id = 'modeTag'; d.className = c; d.setAttribute('aria-hidden', 'true');

@@ -928,6 +928,7 @@ T = [
 ('📰 In the <a href="https://eenvandaag.avrotros.nl/artikelen/bewuster-worden-door-vele-hacks-frank-gaat-analoog-door-het-leven-denie-juist-digitaal-165719" target="_blank" rel="noopener">Dutch news</a>, December 2026: hack after hack, and we depend on the cloud.', '📰 In het <a href="https://eenvandaag.avrotros.nl/artikelen/bewuster-worden-door-vele-hacks-frank-gaat-analoog-door-het-leven-denie-juist-digitaal-165719" target="_blank" rel="noopener">nieuws</a>, december 2026: hack na hack, en we zijn afhankelijk van de cloud.'),
 ('Make sure your home also works <b>locally</b>. Away from home? Use your <a href="#video-tasmota-tailscale"><b>own VPN</b></a>.', 'Zorg dat je huis ook <b>lokaal</b> werkt. Niet thuis? Gebruik je <a href="#video-tasmota-tailscale"><b>eigen VPN</b></a>.'),
     ('<li>29.20: 🕒 The time now floats at the bottom of every page. Switch it off in Settings › Clock at the bottom.</li>', '<li>29.20: 🕒 De tijd van nu zweeft onderaan elke pagina. Uitzetten: Settings › Clock at the bottom.</li>'),
+    ('<li>29.21: 📏 You can scroll the last lines above the clock and the round buttons, and temperature and humidity stay inside the sensor tile.</li>', '<li>29.21: 📏 Je kunt de laatste regels nu boven de klok en de ronde knoppen scrollen, en temperatuur en vochtigheid blijven binnen de sensortegel.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

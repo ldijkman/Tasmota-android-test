@@ -906,6 +906,7 @@ T = [
 ('📰 In the <a href="https://eenvandaag.avrotros.nl/artikelen/bewuster-worden-door-vele-hacks-frank-gaat-analoog-door-het-leven-denie-juist-digitaal-165719" target="_blank" rel="noopener">Dutch news</a>, December 2026: hack after hack, and we depend on the cloud.', '📰 En las <a href="https://eenvandaag.avrotros.nl/artikelen/bewuster-worden-door-vele-hacks-frank-gaat-analoog-door-het-leven-denie-juist-digitaal-165719" target="_blank" rel="noopener">noticias neerlandesas</a>, diciembre de 2026: un hackeo tras otro, y dependemos de la nube.'),
 ('Make sure your home also works <b>locally</b>. Away from home? Use your <a href="#video-tasmota-tailscale"><b>own VPN</b></a>.', 'Asegúrate de que tu casa también funcione <b>en local</b>. ¿Fuera de casa? Usa tu <a href="#video-tasmota-tailscale"><b>propia VPN</b></a>.'),
     ('<li>29.20: 🕒 The time now floats at the bottom of every page. Switch it off in Settings › Clock at the bottom.</li>', '<li>29.20: 🕒 La hora actual flota en la parte inferior de cada página. Para quitarla: Settings › Clock at the bottom.</li>'),
+    ('<li>29.21: 📏 You can scroll the last lines above the clock and the round buttons, and temperature and humidity stay inside the sensor tile.</li>', '<li>29.21: 📏 Ahora puedes desplazar las últimas líneas por encima del reloj y de los botones redondos, y la temperatura y la humedad caben en el mosaico del sensor.</li>'),
 ]
 
 

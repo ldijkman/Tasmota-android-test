@@ -1060,6 +1060,7 @@ T = [
 ('📰 In the <a href="https://eenvandaag.avrotros.nl/artikelen/bewuster-worden-door-vele-hacks-frank-gaat-analoog-door-het-leven-denie-juist-digitaal-165719" target="_blank" rel="noopener">Dutch news</a>, December 2026: hack after hack, and we depend on the cloud.', '📰 В <a href="https://eenvandaag.avrotros.nl/artikelen/bewuster-worden-door-vele-hacks-frank-gaat-analoog-door-het-leven-denie-juist-digitaal-165719" target="_blank" rel="noopener">нидерландских новостях</a>, декабрь 2026: взлом за взломом, а мы зависим от облака.'),
 ('Make sure your home also works <b>locally</b>. Away from home? Use your <a href="#video-tasmota-tailscale"><b>own VPN</b></a>.', 'Позаботься, чтобы твой дом работал и <b>локально</b>. Не дома? Используй <a href="#video-tasmota-tailscale"><b>свой VPN</b></a>.'),
     ('<li>29.20: 🕒 The time now floats at the bottom of every page. Switch it off in Settings › Clock at the bottom.</li>', '<li>29.20: 🕒 Текущее время показано внизу каждой страницы. Выключить: Settings › Clock at the bottom.</li>'),
+    ('<li>29.21: 📏 You can scroll the last lines above the clock and the round buttons, and temperature and humidity stay inside the sensor tile.</li>', '<li>29.21: 📏 Последние строки теперь можно прокрутить выше часов и круглых кнопок, а температура и влажность не выходят за пределы плитки датчика.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
