@@ -902,6 +902,7 @@ T = [
     ('<h4>24 December <span>', '<h4>24 de diciembre <span>'),
     ('<li>29.18: 🎨 Group boxes in colour: one colour for all groups in My colours, or a box colour per group (Edit group › Box colour), also in Tiles.</li>', '<li>29.18: 🎨 Cuadros de grupo en color: un color para todos los grupos en Mis colores, o un color de cuadro por grupo (Editar grupo › Color del cuadro), también en Mosaicos.</li>'),
     ('<li>29.19: 🎬 Scenes also switch Philips Hue, TP-Link and Govee lamps and plugs (All off now really turns everything off).</li>', '<li>29.19: 🎬 Las escenas también controlan lámparas y enchufes Philips Hue, TP-Link y Govee (Todo apagado ahora apaga de verdad todo).</li>'),
+    ('🎙️ <b>New: talk back.</b> Put Camera Stream on your own phone too and tap <b>Watch</b>: you see the picture, hear the sound and talk through the camera phone’s speaker (tap Talk, or hold it).', '🎙️ <b>Nuevo: hablar de vuelta.</b> Instala Camera Stream también en tu propio teléfono y toca <b>Watch</b>: ves la imagen, oyes el sonido y hablas por el altavoz del teléfono cámara (toca Talk o mantenlo pulsado).'),
 ]
 
 

@@ -762,6 +762,7 @@ T = [
     ('<h4>24 December <span>', '<h4>24 décembre <span>'),
     ('<li>29.18: 🎨 Group boxes in colour: one colour for all groups in My colours, or a box colour per group (Edit group › Box colour), also in Tiles.</li>', '<li>29.18 : 🎨 Cadres de groupe en couleur : une couleur pour tous les groupes dans Mes couleurs, ou une couleur de cadre par groupe (Modifier le groupe › Couleur du cadre), aussi dans Tuiles.</li>'),
     ('<li>29.19: 🎬 Scenes also switch Philips Hue, TP-Link and Govee lamps and plugs (All off now really turns everything off).</li>', '<li>29.19 : 🎬 Les scènes commandent aussi les lampes et prises Philips Hue, TP-Link et Govee (Tout éteindre éteint maintenant vraiment tout).</li>'),
+    ('🎙️ <b>New: talk back.</b> Put Camera Stream on your own phone too and tap <b>Watch</b>: you see the picture, hear the sound and talk through the camera phone’s speaker (tap Talk, or hold it).', '🎙️ <b>Nouveau : parler en retour.</b> Installez aussi Camera Stream sur votre propre téléphone et touchez <b>Watch</b> : vous voyez l’image, entendez le son et parlez par le haut-parleur du téléphone caméra (touchez Talk ou maintenez-le).'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

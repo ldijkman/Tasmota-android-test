@@ -899,6 +899,7 @@ T = [
     ('<h4>24 December <span>', '<h4>24 grudnia <span>'),
     ('<li>29.18: 🎨 Group boxes in colour: one colour for all groups in My colours, or a box colour per group (Edit group › Box colour), also in Tiles.</li>', '<li>29.18: 🎨 Kolorowe ramki grup: jeden kolor dla wszystkich grup w Moich kolorach albo kolor ramki dla każdej grupy (Edytuj grupę › Kolor ramki), także w Kafelkach.</li>'),
     ('<li>29.19: 🎬 Scenes also switch Philips Hue, TP-Link and Govee lamps and plugs (All off now really turns everything off).</li>', '<li>29.19: 🎬 Sceny przełączają też lampy i wtyczki Philips Hue, TP-Link i Govee (Wszystko wył. naprawdę wyłącza teraz wszystko).</li>'),
+    ('🎙️ <b>New: talk back.</b> Put Camera Stream on your own phone too and tap <b>Watch</b>: you see the picture, hear the sound and talk through the camera phone’s speaker (tap Talk, or hold it).', '🎙️ <b>Nowość: mówienie zwrotne.</b> Zainstaluj Camera Stream także na swoim telefonie i dotknij <b>Watch</b>: widzisz obraz, słyszysz dźwięk i mówisz przez głośnik telefonu-kamery (dotknij Talk lub przytrzymaj).'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

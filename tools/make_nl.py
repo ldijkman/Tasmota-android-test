@@ -924,6 +924,7 @@ T = [
     ('<h4>24 December <span>', '<h4>24 december <span>'),
     ('<li>29.18: 🎨 Group boxes in colour: one colour for all groups in My colours, or a box colour per group (Edit group › Box colour), also in Tiles.</li>', '<li>29.18: 🎨 Groepsvakken in kleur: één kleur voor alle groepen in Mijn kleuren, of een vakkleur per groep (Groep bewerken › Vakkleur), ook in Tegels.</li>'),
     ('<li>29.19: 🎬 Scenes also switch Philips Hue, TP-Link and Govee lamps and plugs (All off now really turns everything off).</li>', '<li>29.19: 🎬 Scènes schakelen ook Philips Hue-, TP-Link- en Govee-lampen en -stekkers (Alles uit zet nu echt alles uit).</li>'),
+    ('🎙️ <b>New: talk back.</b> Put Camera Stream on your own phone too and tap <b>Watch</b>: you see the picture, hear the sound and talk through the camera phone’s speaker (tap Talk, or hold it).', '🎙️ <b>Nieuw: terugpraten.</b> Zet Camera Stream ook op je eigen telefoon en tik op <b>Watch</b>: je ziet het beeld, hoort het geluid en praat via de luidspreker van de cameratelefoon (tik op Talk, of houd hem vast).'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
