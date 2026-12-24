@@ -16,6 +16,8 @@ import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.ArrayList;
@@ -40,6 +42,12 @@ import javax.crypto.spec.SecretKeySpec;
  *    (/app/request?seq=N). Done like python-kasa's KlapTransport (v1: md5, Kasa) and KlapTransportV2 (sha1+sha256, Tapo).
  *    Tapo messages: {"method":"get_device_info"|"set_device_info"|"get_energy_usage", "params":{…}}.
  *    Kasa messages: {"system":{"get_sysinfo":{}}} etc.
+ *  - the older Tapo login "AES" (29.23, e.g. a P110 with firmware 1.2.3 and older), also http port 80, also called "klap" in the
+ *    page (this class finds out itself which one a device talks): /app {"method":"handshake"} with our RSA key, the device sends
+ *    back an AES key, then "securePassthrough" messages: first login_device (gives a token), then the same Tapo messages.
+ *    Done like python-kasa's AesTransport.
+ *  - "TPAP" (new firmware, e.g. P110 1.4): not possible; the device answers but refuses = BlockedException, unless
+ *    "Third-Party Compatibility" is on in the Tapo app.
  *  - "xor" (older Kasa): tcp port 9999, 4-byte length + the JSON "encrypted" with the autokey 171. No password.
  * The email and password stay here (app-private prefs "tapo"), never in the page. Only home network addresses.
  */
@@ -66,11 +74,11 @@ final class Tapo {
     static String setCreds(Context c, String email, String pw) {
         load(c);
         String u = email == null ? "" : email.trim();
-        if (u.isEmpty()) { prefs(c).edit().clear().apply(); USER = null; PASS = null; synchronized (SESS) { SESS.clear(); } return "removed"; }
+        if (u.isEmpty()) { prefs(c).edit().clear().apply(); USER = null; PASS = null; synchronized (SESS) { SESS.clear(); BAD.clear(); } return "removed"; }
         if (!u.contains("@") || u.length() > 120 || pw == null || pw.isEmpty() || pw.length() > 120) return "bad";
         prefs(c).edit().putString("u", u).putString("p", pw).apply();
         USER = u; PASS = pw;
-        synchronized (SESS) { SESS.clear(); }
+        synchronized (SESS) { SESS.clear(); BAD.clear(); }
         return "ok";
     }
 
@@ -94,17 +102,22 @@ final class Tapo {
     // ---------- one KLAP session per address ----------
     private static final class Sess {
         String cookie; byte[] key, iv, sig; int seq; long until; int ver; String who;
+        String token;   // older "AES" login: not null
     }
     private static final Map<String, Sess> SESS = new HashMap<>();
+    private static final Map<String, Long> BAD = new HashMap<>();   // login refused: ask again after 5 minutes, not every 15 s
 
     private static final class Res { int code; byte[] body; String cookie; }
 
-    private static Res post(String ip, String path, byte[] body, String cookie, int timeout) throws Exception {
+    private static Res post(String ip, String path, byte[] body, String cookie, int timeout) throws Exception { return post(ip, path, body, cookie, timeout, false); }
+
+    private static Res post(String ip, String path, byte[] body, String cookie, int timeout, boolean json) throws Exception {
         HttpURLConnection h = (HttpURLConnection) new URL("http://" + ip + ":80" + path).openConnection();
         try {
             h.setConnectTimeout(timeout); h.setReadTimeout(timeout);
             h.setRequestMethod("POST"); h.setDoOutput(true); h.setUseCaches(false);
-            h.setRequestProperty("Content-Type", "application/octet-stream");
+            h.setRequestProperty("Content-Type", json ? "application/json" : "application/octet-stream");
+            if (json) { h.setRequestProperty("requestByApp", "true"); h.setRequestProperty("Accept", "application/json"); }
             if (cookie != null) h.setRequestProperty("Cookie", cookie);
             h.setFixedLengthStreamingMode(body.length);
             try (OutputStream o = h.getOutputStream()) { o.write(body); }
@@ -112,7 +125,7 @@ final class Tapo {
             r.code = h.getResponseCode();
             String sc = h.getHeaderField("Set-Cookie");
             if (sc != null) {
-                for (String part : sc.split(";")) { String t = part.trim(); if (t.startsWith("TP_SESSIONID=")) r.cookie = t; }
+                for (String part : sc.split(";")) { String t = part.trim(); if (t.startsWith("TP_SESSIONID=")) r.cookie = t; else if (t.startsWith("SESSIONID=")) r.cookie = "TP_" + t; }
             }
             InputStream in = r.code >= 400 ? h.getErrorStream() : h.getInputStream();
             ByteArrayOutputStream o = new ByteArrayOutputStream();
@@ -125,7 +138,7 @@ final class Tapo {
     private static Sess handshake(String ip) throws Exception {
         byte[] local = new byte[16]; RND.nextBytes(local);
         Res r1 = post(ip, "/app/handshake1", local, null, 4000);
-        if (r1.code != 200 || r1.body.length < 48) throw new Exception("not a TP-Link device (handshake " + r1.code + ")");
+        if (r1.code != 200 || r1.body.length != 48) return aesLogin(ip);   // older firmware (or a device that refuses us)
         byte[] remote = Arrays.copyOfRange(r1.body, 0, 16), server = Arrays.copyOfRange(r1.body, 16, 48);
         // which account does the device know? the user's, blank, or the factory test account
         List<Object[]> cand = new ArrayList<>();
@@ -158,9 +171,78 @@ final class Tapo {
         AuthException() { super("the TP-Link email or password is wrong (or not saved yet)"); }
     }
 
+    /** The device is a TP-Link device, but its (new) firmware lets no other app in */
+    static final class BlockedException extends Exception {
+        BlockedException() { super("this TP-Link device blocks other apps (new firmware). In the Tapo app: Me > Third-Party Services > Third-Party Compatibility on"); }
+    }
+
+    // ---------- the older "AES" login ----------
+    private static KeyPair rsa;
+    private static synchronized KeyPair rsa() throws Exception {
+        if (rsa == null) { KeyPairGenerator g = KeyPairGenerator.getInstance("RSA"); g.initialize(1024); rsa = g.generateKeyPair(); }   // 1024: what these devices speak
+        return rsa;
+    }
+    private static String b64(byte[] x) { return Base64.encodeToString(x, Base64.NO_WRAP); }
+    private static String hex(byte[] x) { StringBuilder o = new StringBuilder(); for (byte v : x) o.append(String.format("%02x", v & 0xff)); return o.toString(); }
+
+    /** Step 1. Answers the device's JSON, or null when this is not a TP-Link device. The JSON is written by hand: Android's JSONObject writes "/" as "\/" */
+    private static JSONObject aesHello(String ip, Sess s) throws Exception {
+        String pem = "-----BEGIN PUBLIC KEY-----\\n" + b64(rsa().getPublic().getEncoded()) + "\\n-----END PUBLIC KEY-----\\n";
+        Res r = post(ip, "/app", b("{\"method\":\"handshake\",\"params\":{\"key\":\"" + pem + "\"}}"), null, 4000, true);
+        if (r.code != 200) return null;
+        s.cookie = r.cookie;
+        try { JSONObject j = new JSONObject(new String(r.body, StandardCharsets.UTF_8)); return j.has("error_code") ? j : null; }
+        catch (Exception e) { return null; }
+    }
+
+    private static Sess aesLogin(String ip) throws Exception {
+        List<String[]> cand = new ArrayList<>();
+        if (USER != null) { cand.add(new String[]{"2", USER, PASS, "account"}); cand.add(new String[]{"1", USER, PASS, "account"}); }
+        cand.add(new String[]{"2", "test@tp-link.net", "test", "default"});
+        for (String[] c : cand) {   // after a refused login the device wants a new handshake
+            Sess s = new Sess();
+            JSONObject j = aesHello(ip, s);
+            if (j == null) throw new Exception("not a TP-Link device");
+            JSONObject res = j.optJSONObject("result");
+            if (j.optInt("error_code", -1) != 0 || res == null || !res.has("key")) throw new BlockedException();
+            Cipher rc = Cipher.getInstance("RSA/ECB/PKCS1Padding");
+            rc.init(Cipher.DECRYPT_MODE, rsa().getPrivate());
+            byte[] k = rc.doFinal(Base64.decode(res.getString("key"), Base64.DEFAULT));
+            if (k.length < 32) throw new Exception("bad handshake");
+            s.key = Arrays.copyOf(k, 16); s.iv = Arrays.copyOfRange(k, 16, 32); s.token = ""; s.who = c[3];
+            boolean v2 = "2".equals(c[0]);
+            String un = b64(b(hex(dig("SHA-1", b(c[1]))))), pw = v2 ? b64(b(hex(dig("SHA-1", b(c[2]))))) : b64(b(c[2]));
+            JSONObject a = new JSONObject(aesOnce(ip, s, b("{\"method\":\"login_device\",\"params\":{\"" + (v2 ? "password2" : "password") + "\":\"" + pw + "\",\"username\":\"" + un
+                + "\"},\"request_time_milis\":" + System.currentTimeMillis() + "}")));
+            JSONObject ok = a.optJSONObject("result");
+            if (a.optInt("error_code", -1) != 0 || ok == null || ok.optString("token").isEmpty()) continue;
+            s.token = ok.getString("token");
+            s.until = System.currentTimeMillis() + 20 * 3600_000L;
+            return s;
+        }
+        throw new AuthException();
+    }
+
+    private static String aesOnce(String ip, Sess s, byte[] msg) throws Exception {
+        synchronized (s) {
+            Cipher ci = Cipher.getInstance("AES/CBC/PKCS5Padding");
+            ci.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(s.key, "AES"), new IvParameterSpec(s.iv));
+            Res r = post(ip, s.token.isEmpty() ? "/app" : "/app?token=" + s.token, b("{\"method\":\"securePassthrough\",\"params\":{\"request\":\"" + b64(ci.doFinal(msg)) + "\"}}"), s.cookie, 5000, true);
+            if (r.code != 200) throw new IllegalStateException("session " + r.code);
+            JSONObject j = new JSONObject(new String(r.body, StandardCharsets.UTF_8));
+            if (j.optInt("error_code", -1) != 0) throw new IllegalStateException("session " + j.optInt("error_code", -1));   // 9999 = ran out
+            String x = j.getJSONObject("result").getString("response");
+            if (x.startsWith("{")) return x;
+            Cipher de = Cipher.getInstance("AES/CBC/PKCS5Padding");
+            de.init(Cipher.DECRYPT_MODE, new SecretKeySpec(s.key, "AES"), new IvParameterSpec(s.iv));
+            return new String(de.doFinal(Base64.decode(x, Base64.DEFAULT)), StandardCharsets.UTF_8);
+        }
+    }
+
     private static byte[] seqB(int seq) { return new byte[]{(byte) (seq >> 24), (byte) (seq >> 16), (byte) (seq >> 8), (byte) seq}; }
 
     private static String klapOnce(String ip, Sess s, byte[] msg) throws Exception {
+        if (s.token != null) return aesOnce(ip, s, msg);
         synchronized (s) {
             s.seq++;
             byte[] sq = seqB(s.seq), ivs = cat(s.iv, sq);
@@ -178,10 +260,12 @@ final class Tapo {
 
     private static Sess sess(String ip, boolean fresh) throws Exception {
         Sess s;
-        synchronized (SESS) { s = SESS.get(ip); if (fresh || (s != null && System.currentTimeMillis() > s.until)) { SESS.remove(ip); s = null; } }
+        synchronized (SESS) { s = SESS.get(ip); if (fresh || (s != null && System.currentTimeMillis() > s.until)) { SESS.remove(ip); s = null; }
+            Long t = BAD.get(ip); if (s == null && !fresh && t != null && System.currentTimeMillis() - t < 300_000L) throw new AuthException(); }
         if (s != null) return s;
-        s = handshake(ip);
-        synchronized (SESS) { SESS.put(ip, s); }
+        try { s = handshake(ip); }
+        catch (AuthException e) { synchronized (SESS) { BAD.put(ip, System.currentTimeMillis()); } throw e; }
+        synchronized (SESS) { SESS.put(ip, s); BAD.remove(ip); }
         return s;
     }
 
@@ -210,7 +294,7 @@ final class Tapo {
         if ("xor".equals(proto)) return xor(ip, json, 4000);
         byte[] msg = b(stamp(json));
         try { return klapOnce(ip, sess(ip, false), msg); }
-        catch (AuthException e) { throw e; }
+        catch (AuthException | BlockedException e) { throw e; }
         catch (Exception e) { return klapOnce(ip, sess(ip, true), msg); }   // session ran out (403) or the device restarted: once more
     }
 
@@ -248,7 +332,7 @@ final class Tapo {
             if (open(ip, 80, 900)) {
                 try {
                     Sess s = sess(ip, true);
-                    o.put("p", "klap"); o.put("auth", true); o.put("who", s.who);
+                    o.put("p", "klap"); o.put("auth", true); o.put("who", s.who); o.put("enc", s.token != null ? "aes" : "klap");
                     String a = klapOnce(ip, s, b(stamp("{\"method\":\"get_device_info\"}")));
                     JSONObject j = new JSONObject(a);
                     if (j.optInt("error_code", -1) == 0 && j.has("result")) { o.put("f", "tapo"); o.put("info", j.getJSONObject("result")); return o; }
@@ -257,6 +341,7 @@ final class Tapo {
                     o.put("f", "kasa"); o.put("info", j.getJSONObject("system").getJSONObject("get_sysinfo"));
                     return o;
                 } catch (AuthException e) { o.put("p", "klap"); o.put("auth", false); return o; }
+                catch (BlockedException e) { if (!open(ip, 9999, 900)) { o.put("p", "klap"); o.put("auth", false); o.put("blocked", true); return o; } }
                 catch (Exception ignored) { }
             }
             if (open(ip, 9999, 900)) {
@@ -280,8 +365,8 @@ final class Tapo {
             pool.execute(() -> {
                 boolean k = open(ip, 80, 600), x = !k && open(ip, 9999, 600);
                 if (!k && !x) return;
-                if (k) {   // only TP-Link answers handshake1 with 48 bytes
-                    try { byte[] l = new byte[16]; RND.nextBytes(l); Res r = post(ip, "/app/handshake1", l, null, 2500); if (r.code != 200 || r.body.length != 48) return; }
+                if (k) {   // only TP-Link answers handshake1 with 48 bytes; older or blocked ones answer /app with their own JSON
+                    try { byte[] l = new byte[16]; RND.nextBytes(l); Res r = post(ip, "/app/handshake1", l, null, 2500); if ((r.code != 200 || r.body.length != 48) && aesHello(ip, new Sess()) == null) return; }
                     catch (Exception e) { return; }
                 }
                 JSONObject o = probe(c, ip);

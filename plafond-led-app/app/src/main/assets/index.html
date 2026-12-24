@@ -9608,16 +9608,17 @@ function tapoMerge(found){   // devices from a search: new ones are added, known
     tapoSt[m] = {ok: true, I, at: Date.now()}; });
   tapoSave(a); return added;
 }
-function tapoAuthNote(found){ const n = (found || []).filter(f => f && f.auth === false).length;
-  return n ? `<br>🔑 ${n} TP-Link ${n === 1 ? 'device answers' : 'devices answer'} but ${n === 1 ? 'does' : 'do'} not accept the email and password: check them below (the same as in the Tapo app).` : ''; }
+const TAPO_TPC = '<b>Tapo app › Me › Third-Party Services › Third-Party Compatibility</b>: switch it on';   // new firmware (P110 1.4+) blocks other apps
+function tapoAuthNote(found){ const F = (found || []).filter(f => f && f.auth === false), B = F.filter(f => f.blocked), n = F.length - B.length;
+  return (B.length ? `<br>🔒 ${B.map(f => esc(f.ip)).join(', ')}: this TP-Link device blocks other apps (new firmware). ${TAPO_TPC}, then search again.` : '') + (n ? `<br>🔑 ${n} TP-Link ${n === 1 ? 'device answers' : 'devices answer'} but ${n === 1 ? 'does' : 'do'} not accept the email and password: check them above (the same as in the Tapo app). Are they right? Then try ${TAPO_TPC}.` : ''); }
 async function tapoFind(quiet){
   if (!tapoOk() || tapoBusy) return; const pre = netPhonePrefix();
   if (!pre){ tapoMsg = 'No Wi-Fi address: type the device address below.'; return tapoRender(); }
   tapoBusy = true; tapoFindAt = Date.now(); if (!quiet){ tapoMsg = 'Searching ' + esc(pre) + '1–254 for TP-Link devices… (up to 40 s)'; tapoRender(); }
   try { const r = await appCall('tapoFind', [pre], 60000), L = (r && r.devs) || [], ok = L.filter(f => f.auth), n = tapoMerge(L);
     if (!quiet) tapoMsg = ok.length ? `✅ Found ${ok.length} TP-Link ${ok.length === 1 ? 'device' : 'devices'}${n ? ` (${n} new)` : ''}` + tapoAuthNote(L)
-      : L.length ? 'Found TP-Link devices, but none accepts the login.' + tapoAuthNote(L)
-      : 'No TP-Link device found on ' + esc(pre) + '0. Is it on this Wi-Fi (not the guest Wi-Fi)? You can also type its address below (your router\'s device list or the Tapo app › device › ⚙ › Device info shows it).';
+      : L.length ? 'Found TP-Link devices, but could not log in.' + tapoAuthNote(L)
+      : 'No TP-Link device found on ' + esc(pre) + '0. Is it on this Wi-Fi (not the guest Wi-Fi)? You can also type its address below (your router\'s device list or the Tapo app › device › ⚙ › Device info shows it). New firmware can hide the device from other apps: ' + TAPO_TPC + '.';
   } catch(e){ if (!quiet) tapoMsg = 'Search failed: ' + esc(String(e && e.message || e)); }
   tapoBusy = false; tapoRender(); tapoCardsUpdate();
 }
@@ -9626,7 +9627,8 @@ async function tapoAddIp(){
   tapoMsg = 'Asking ' + esc(ip) + '…'; tapoRender();
   try { const r = await appCall('tapoProbe', [ip], 20000), d = r && r.dev;
     if (!d) tapoMsg = 'No TP-Link answer from ' + esc(ip) + '.';
-    else if (!d.auth) tapoMsg = '🔑 ' + esc(ip) + ' is a TP-Link device, but it does not accept the email and password. Use the TP-Link account of the Tapo app.';
+    else if (d.blocked) tapoMsg = '🔒 ' + esc(ip) + ' is a TP-Link device, but it blocks other apps (new firmware). ' + TAPO_TPC + ', then try again.';
+    else if (!d.auth) tapoMsg = '🔑 ' + esc(ip) + ' is a TP-Link device, but it does not accept the email and password. Use the TP-Link account of the Tapo app. Is it right? Then try ' + TAPO_TPC + '.';
     else { tapoMerge([d]); tapoMsg = '✅ Added ' + esc(ip); }
   } catch(e){ tapoMsg = 'No answer from ' + esc(ip) + ': ' + esc(String(e && e.message || e)); }
   tapoRender(); tapoCardsUpdate();
@@ -9666,7 +9668,7 @@ const tapoPend = {}, tapoT = {}, tapoSent = {}, tapoQ = {};
 function tapoMsgFor(x, a){
   if (x.f === 'kasa'){
     if (x.k === 'plug') return {system: {set_relay_state: {state: a.on ? 1 : 0}}};
-    if (x.mod && /^(HS220|KS230|ES20M|KP405)/i.test(x.mod)) return a.bri != null ? {'smartlife.iot.dimmer': {set_brightness: {brightness: a.bri}}, system: {set_relay_state: {state: 1}}} : {system: {set_relay_state: {state: a.on ? 1 : 0}}};
+    if (x.mod && /^(HS220|KS220|KS230|ES20M|KP405)/i.test(x.mod)) return a.bri != null ? {'smartlife.iot.dimmer': {set_brightness: {brightness: a.bri}}, system: {set_relay_state: {state: 1}}} : {system: {set_relay_state: {state: a.on ? 1 : 0}}};
     const L = {on_off: a.on ? 1 : 0, transition_period: 0}; if (a.bri != null) L.brightness = a.bri; if (a.ct) L.color_temp = a.ct; if (a.hue != null){ L.hue = a.hue; L.saturation = a.sat; L.color_temp = 0; }
     return {'smartlife.iot.smartbulb.lightingservice': {transition_light_state: L}};
   }
@@ -9795,6 +9797,7 @@ function tapoTestCopy(){ try { navigator.clipboard.writeText(tapoTestTxt).then((
 // ☰ › TP-Link Tapo
 const TAPO_WARN = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b><br>TP-Link <span style="font-weight:800">Tapo</span> (and <span style="font-weight:800">Kasa</span>) plugs and lamps are on your Wi-Fi themselves: no hub.
   Set them up with the Tapo app first. This app then talks to them directly on your home Wi-Fi with the same TP-Link account (email + password): no cloud.<br>
+  <span style="font-weight:800">First, in the Tapo app:</span> Me › Third-Party Services › <span style="font-weight:800">Third-Party Compatibility</span> on (newer firmware, from about 1.4, blocks other apps without it). And <span style="font-weight:800">do not update the firmware</span> of a plug that works.<br>
   Now: on/off, brightness, colour, white, watts. Not yet: schedules, auto-off, Tiles, Scenes, linked cards.</div>`;
 function tapoAcctHtml(){
   const on = !!(window.Tasmota && Tasmota.tapoAcctSet && Tasmota.tapoAcctSet());

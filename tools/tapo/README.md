@@ -12,3 +12,5 @@ java -cp /tmp/tt/out nl.dijkman.plafondled.T
 ```
 `stubs/` = tiny stand-ins for android.content.Context/SharedPreferences, android.util.Base64, Home, Ikea, plus `T.java` (the test).
 The fake follows python-kasa's KlapTransportV2 (handshake1/2, lsk/iv/ldk, seq, sha256 signature) — the same description the client was written from, so a real device is still the true test.
+
+**Older "AES" login (25 Dec 2026):** `fake_tapo_aes.py [ip] [2|1|blocked]` = old firmware (login version 2 or 1) or new firmware that refuses us. `T2.java` expects the KLAP fake on 127.0.0.1, AES v2 on .2, v1 on .3, blocked on .4, `LIFE=3` v2 on .5 (session ends after 3 messages) and any normal web server on .6 (must give null).
