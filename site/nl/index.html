@@ -630,16 +630,19 @@ html.nofx #fxBtn::after{content:"";position:absolute;left:8px;right:8px;top:50%;
   box.addEventListener('touchstart', wake, {passive: true});
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
 })();</script>
-<div id="planB" aria-hidden="true"><span class="pb-a">Plan B,</span> Local Control</div>
+<div id="planB"><div class="pb-t"><span class="pb-a">Plan B,</span> Local Control</div>
+<p class="pb-n"><span>📰 In het <a href="https://eenvandaag.avrotros.nl/artikelen/bewuster-worden-door-vele-hacks-frank-gaat-analoog-door-het-leven-denie-juist-digitaal-165719" target="_blank" rel="noopener">nieuws</a>, december 2026: hack na hack, en we zijn afhankelijk van de cloud.</span>
+<span>Zorg dat je huis ook <b>lokaal</b> werkt. Niet thuis? Gebruik je <a href="#video-tasmota-tailscale"><b>eigen VPN</b></a>.</span></p></div>
 <style>/* slogan centred in the free space between the top menu and the page header */
-#planB{position:absolute;left:0;right:0;top:71px;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:1;
+#planB{position:absolute;left:0;right:0;top:71px;display:flex;flex-direction:column;gap:.35em;align-items:center;justify-content:center;pointer-events:none;z-index:1;
   font:800 clamp(1.5rem,4.2vw,3.4rem)/1.1 var(--display,inherit);letter-spacing:-.01em;color:#e8ecf3;text-align:center;padding:0 170px;box-sizing:border-box}
 #planB .pb-a{color:#f0a630;margin-right:.3em}
-@media (max-width:700px){#planB{padding:0 12px;font-size:clamp(1.3rem,7vw,2rem)}}
+#planB .pb-n{margin:0;font:500 1rem/1.45 var(--text);letter-spacing:0;color:#aeb9cc;text-wrap:balance}#planB .pb-n span{display:block}#planB .pb-n a{pointer-events:auto;color:#f0a630}#planB .pb-n b{color:#e8ecf3}#planB .pb-n a b{color:inherit}
+@media (max-width:700px){#planB{padding:0 14px;font-size:clamp(1.3rem,7vw,2rem)}#planB .pb-n{font-size:.95rem}#topPad{min-height:405px}}/* phones: under the download counts */
 </style>
 <script>(function(){var e=document.getElementById('planB');
 function fit(){var n=document.querySelector('nav'),t=document.getElementById('topBar');if(!n)return;
-  var top=t?t.getBoundingClientRect().bottom+scrollY:71,bot=n.getBoundingClientRect().top+scrollY;
+  var top=innerWidth<=700?305:t?t.getBoundingClientRect().bottom:71,bot=n.getBoundingClientRect().top+scrollY;
   e.style.top=top+'px';e.style.height=Math.max(0,bot-top)+'px';e.style.display=bot-top<50?'none':'flex'}
 addEventListener('load',fit);addEventListener('resize',fit);document.addEventListener('click',function(){setTimeout(fit,50)});
 if(document.readyState!=='loading')fit();else document.addEventListener('DOMContentLoaded',fit)})();</script>
@@ -1500,7 +1503,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   <p class="tp"><b>lubèrth@scan-control</b>:<i>~</i>$ cat website-changes.txt</p>
   
   <h4>24 December</h4>
-  <ul><li>🎙️ <a href="/Tasmota-android-test/#camerastream">Camera Stream box</a>: note about talk back (Camera Watch on your own phone: watch, listen, talk).</li><li>📏 Camera Stream size on all pages: <a href="/Tasmota-android-test/nerd.html#old-phone-cam">about 100 KB</a>.</li><li>👶 Download counts top left: BabyCam line under Camera Stream, opens the <a href="/Tasmota-android-test/#video-shelly-tasmota-baby-camera">baby camera video</a>.</li><li>📱 <a href="/Tasmota-android-test/nerd.html#old-phone-cam">Old phone as camera</a>: Discoverable is now under Settings › Advanced (Camera Stream 2.31).</li></ul>
+  <ul><li>🎙️ <a href="/Tasmota-android-test/#camerastream">Camera Stream box</a>: note about talk back (Camera Watch on your own phone: watch, listen, talk).</li><li>📏 Camera Stream size on all pages: <a href="/Tasmota-android-test/nerd.html#old-phone-cam">about 100 KB</a>.</li><li>👶 Download counts top left: BabyCam line under Camera Stream, opens the <a href="/Tasmota-android-test/#video-shelly-tasmota-baby-camera">baby camera video</a>.</li><li>📱 <a href="/Tasmota-android-test/nerd.html#old-phone-cam">Old phone as camera</a>: Discoverable is now under Settings › Advanced (Camera Stream 2.31).</li><li>📰 "Plan B, Local Control" at the <a href="/Tasmota-android-test/#top">top of the main page</a>: line about the hacks in the Dutch news, local control and your own VPN. On phones it now sits under the download counts.</li></ul>
   <h4>23 December</h4>
   <ul><li>❄️ <a href="/Tasmota-android-test/#cooper">Bottom of the page</a>: fun fact about Wilson Bentley, who took the first snowflake photo (1885), with a link to his real snow crystal photos.</li><li>🔌 Nerd page: new item <a href="/Tasmota-android-test/nerd.html#tapo">TP-Link Tapo &amp; Kasa (test)</a> with thanks to python-kasa.</li><li>📏 Camera Stream size now 97 KB (2.28 with <a href="/Tasmota-android-test/nerd.html#old-phone-cam">Camera Watch: watch, listen and talk</a>) on all pages.</li><li>📥 Big green "Download the Android app" badge at the bottom of every screen of the <a href="/Tasmota-android-test/demo/">live demo</a>.</li><li>📏 APK sizes updated: Scan &amp; Control <a href="/Tasmota-android-test/#top">479 KB</a> (app 29.09), Camera Stream <a href="/Tasmota-android-test/nerd.html#old-phone-cam">85 KB</a>.</li></ul>
   <h4>22 December</h4>
