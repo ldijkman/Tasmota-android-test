@@ -1071,7 +1071,7 @@ T = [
     ('Free app for old Android phones (2.3 and newer): live picture, sound for a baby camera, no cloud. Scan a code with the old phone, or tap it.</p>', 'Безплатно приложение за стари телефони с Android (2.3 и по-нови): живо изображение, звук за бебефон, без облак. Сканирайте код със стария телефон или го докоснете.</p>'),
     ('#3ddc84">📥 Download</b><br><span style="font-size:.85em;color:var(--muted)">newest CameraStream.apk</span>', '#3ddc84">📥 Изтегляне</b><br><span style="font-size:.85em;color:var(--muted)">най-новият CameraStream.apk</span>'),
     ('#3ddc84">🌐 Website</b><br><span style="font-size:.85em;color:var(--muted)">simple download page for old phones</span>', '#3ddc84">🌐 Сайт</b><br><span style="font-size:.85em;color:var(--muted)">проста страница за изтегляне за стари телефони</span>'),
-    ('#3ddc84">🔧 Source code</b><br><span style="font-size:.85em;color:var(--muted)">Camera Stream on GitHub</span>', '#3ddc84">🔧 Изходен код</b><br><span style="font-size:.85em;color:var(--muted)">Camera Stream в GitHub</span>'),
+    ('var(--amber)">🔧 Source code</a>', 'var(--amber)">🔧 Изходен код</a>'),
     ('">🎬 Baby camera video</a>', '">🎬 Видео: бебефон</a>'),
     ('">🤓 Tips</a></p>', '">🤓 Съвети</a></p>'),
     ('<h4>23 December <span>', '<h4>23 декември <span>'),
