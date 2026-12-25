@@ -32,6 +32,9 @@ try:
             if s and s[0]>1 and s[1]: ok=True; break
             if s and s[4].startswith('Trying the phone'): break
         check(kind+' in the page',ok,(s,round(time.time()-t0),'s')); shot(kind+'_page'); time.sleep(35 if kind=='live' else 3); s2=p.ev(ST); check(kind+' still going',s2 and s2[0]>(30 if kind=='live' else 1) and not s2[4],s2)
+        if kind=='live':
+            Q="JSON.stringify([innerWidth,innerHeight,screen.width,screen.height,(()=>{const r=document.querySelector('.cam-p').getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round)})(),document.querySelectorAll('.big').length,document.getElementById('tuV').currentTime])"
+            log('before',p.ev(Q)); p.ev("[...document.querySelectorAll('figcaption a')].find(a=>/Full screen/.test(a.textContent)).click();1"); time.sleep(5); r=json.loads(p.ev(Q)); check('full screen: sideways, whole window',r[0]>r[1] and r[4]==[0,0,r[0],r[1]] and r[1]>=r[3]-2,r); shot('full'); adb('shell','input','keyevent','4'); time.sleep(4); r=json.loads(p.ev(Q)); check('Back: normal again, still playing',r[0]<r[1] and r[5]==0,r); shot('normal')
         p.ev("camClose(); window.__r=''; appCall('tuyaPlayer',['bf1234567890abcdefgh'],90000).then(r=>__r='ok '+JSON.stringify(r),e=>__r='no '+e.message); 1"); r=''
         for _ in range(25):
             time.sleep(2); r=p.ev('__r')
