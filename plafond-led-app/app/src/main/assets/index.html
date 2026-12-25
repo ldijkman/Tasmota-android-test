@@ -73,7 +73,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   .ib-i{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:6px;padding:0;border:1.5px solid var(--acc,#f0a630);border-radius:50%;background:transparent;color:var(--acc,#f0a630);font:italic 700 13px/1 Georgia,serif;cursor:pointer;vertical-align:middle;flex:none}
   .dpow .ib-bd{position:absolute;top:-7px;right:-7px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--card,#1e1e1e);border:1.5px solid #f0a630;color:#f0a630;font:italic 700 13px/1 Georgia,serif}
   #confirmBox{z-index:95}
-  #camView{position:fixed;inset:0;z-index:90;background:#000;color:#eee;display:flex;flex-direction:column;overflow:auto}
+  #camView{position:fixed;top:0;right:0;bottom:0;left:0;z-index:90;background:#000;color:#eee;display:flex;flex-direction:column;overflow:auto}
   #camView > *{flex-shrink:0}   /* 29.01: long screens scroll instead of squeezing the texts on top of each other */
   #camView .cam-h{display:flex;align-items:center;gap:8px;padding:10px 12px;position:sticky;top:0;z-index:1;background:rgba(0,0,0,.85)}
   #camView .cam-h b{flex:1;font-size:1.05rem}
@@ -10692,7 +10692,7 @@ async function tuyaList(){ tuyaMsg = 'Asking Tuya for your cameras…'; tuyaDraw
 function tuyaLogout(){ askConfirm('Log out of Tuya in this app?<br><span class="hint">Tuya cameras on your list stop working until you log in again.</span>', async () => { tuyaMsg = 'Logging out…'; tuyaDraw(); try { await appCall('tuyaOut', [], 40000); } catch(e){} tuyaDevs = null; tuyaMsg = ''; tuyaDraw(); }, 'Log out', true, 'Cancel'); }
 function tuyaAdd(id){ const d = (tuyaDevs || []).find(x => x.id === id); if (!d || !/^[\w-]+$/.test(id)) return;
   askName('Name for this camera', safeTxt(d.n || 'Camera'), v => { camAddUrl(v, 'tuya:' + id); renderDevs(); camOpen('cam:' + camCustom().findIndex(c => c.u === 'tuya:' + id)); }); }
-function tuyaView(c, one){ return one ? '<video class="cam-img" id="tuV" playsinline autoplay muted></video><span class="tu-say" id="tuSay" role="status"></span>' : '<span class="tu-say">▶ Tap to watch</span>'; }
+function tuyaView(c, one){ return one ? '<video class="cam-img" id="tuV" playsinline autoplay muted poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video><span class="tu-say" id="tuSay" role="status"></span>' : '<span class="tu-say">▶ Tap to watch</span>'; }
 function tuyaSay(t){ const e = document.getElementById('tuSay'); if (e){ e.textContent = t; e.hidden = !t; } }
 function tuyaStop(){ tuyaRun++; const v = document.getElementById('tuV'); if (v) try { v.pause(); v.removeAttribute('src'); v.load(); } catch(e){} }
 function tuyaSound(){ tuyaMute = !tuyaMute; const v = document.getElementById('tuV'), a = document.getElementById('tuSnd'); if (v) v.muted = tuyaMute; if (a) a.textContent = tuyaMute ? '🔇 Sound is off' : '🔊 Sound is on'; }
@@ -10700,7 +10700,7 @@ function tuyaSound(){ tuyaMute = !tuyaMute; const v = document.getElementById('t
 function tuyaTry(v, url, my){ return new Promise(done => { let played = false, at = -1, still = 0, t = setTimeout(() => end('no picture within 30 seconds'), 30000);
   const w = setInterval(() => { if (my !== tuyaRun) return end('closed'); if (played && v.currentTime === at){ if (++still >= 10) end('stuck'); } else { still = 0; at = v.currentTime; } }, 2000);   // 20 s without movement = connect again
   const end = why => { clearTimeout(t); clearInterval(w); v.onplaying = v.onerror = v.onended = v.ontimeupdate = null; done(played ? '' : why); };
-  v.onplaying = v.ontimeupdate = () => { if (my !== tuyaRun) return end('closed'); if (!played && v.videoWidth){ played = true; clearTimeout(t); tuyaSay(''); } };
+  v.onplaying = v.ontimeupdate = () => { if (my !== tuyaRun) return end('closed'); if (!played && v.videoWidth){ played = true; clearTimeout(t); tuyaSay(''); } if (!played && v.currentTime > 6) end('only sound, no picture'); };
   v.onended = () => end('the video ended'); v.onerror = () => end('error ' + (v.error ? v.error.code + ' ' + String(v.error.message || '').replace(/[a-z]+:\/\/\S+/gi, '') : '?'));
   v.muted = tuyaMute; v.src = url; const p = v.play(); if (p && p.catch) p.catch(() => {}); }); }
 async function tuyaPlay(id){
@@ -10712,6 +10712,7 @@ async function tuyaPlay(id){
     let u = ''; try { u = (await appCall('tuyaUrl', [id], 60000)).url; } catch(e){ if (my !== tuyaRun) return; return tuyaSay('⚠ ' + tuyaErr(e)); }
     if (my !== tuyaRun) return;
     why = await tuyaTry(v, u, my); if (my !== tuyaRun) return;
+    if (/^only sound/.test(why)) break;   // H.265 that the page can't show: straight to the phone's own player
     if (why){ bad++; await new Promise(r => setTimeout(r, 2500)); } else { good++; bad = 0; }
     if (my !== tuyaRun) return;
   }
