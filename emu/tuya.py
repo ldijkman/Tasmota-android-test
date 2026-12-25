@@ -33,7 +33,7 @@ try:
             if s and s[4].startswith('Trying the phone'): break
         check(kind+' in the page',ok,(s,round(time.time()-t0),'s')); shot(kind+'_page'); time.sleep(3); s2=p.ev(ST); log('later',s2)
         p.ev("camClose(); window.__r=''; appCall('tuyaPlayer',['bf1234567890abcdefgh'],90000).then(r=>__r='ok '+JSON.stringify(r),e=>__r='no '+e.message); 1"); r=''
-        for _ in range(20):
+        for _ in range(25):
             time.sleep(2); r=p.ev('__r')
             if r: break
         time.sleep(3); shot(kind+'_player'); check(kind+" in Android's own player",r.startswith('ok'),r); adb('shell','input','keyevent','4'); time.sleep(2)
@@ -42,4 +42,5 @@ try:
     p.ev("window.__o=0; appCall('tuyaOut',[],30000).then(()=>__o=1);1"); time.sleep(3); check('logged out',p.ev('Tasmota.tuyaReady()') is False)
 except Exception:
     import traceback; log(traceback.format_exc())
+if srv: srv.kill()
 c=adb('logcat','-d','-b','crash'); log('crashes:',c.count('FATAL')); open(OUT+'/crash.txt','w').write(c[-6000:]); open(OUT+'/media.txt','w').write('\n'.join(l for l in adb('logcat','-d').split('\n') if any(k in l for k in ('MediaPlayer','GenericSource','HTTPLive','ExtMediaPlayer','cr_Media','VideoView','chromium')))[-9000:])
