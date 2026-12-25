@@ -76,6 +76,7 @@ final class WizSched {
                 setAuto(c, m, "", 0);
             }
         }
+        try { lsc(c); } catch (Throwable ignored) { }
         // schedules
         JSONObject cfg;
         try { cfg = new JSONObject(prefs(c).getString("sched", "{}")); } catch (Exception e) { return; }
@@ -86,7 +87,7 @@ final class WizSched {
         int[] sun = null;
         JSONArray loc = cfg.optJSONArray("loc");
         if (loc != null && loc.length() == 2) sun = sun(k, loc.optDouble(0), loc.optDouble(1));
-        synchronized (fired) { fired.removeIf(x -> !x.endsWith("|" + day)); }
+        clean(day);
         for (int i = 0; i < lamps.length(); i++) {
             JSONObject l = lamps.optJSONObject(i); if (l == null || !l.optBoolean("on", true)) continue;
             JSONArray ts = l.optJSONArray("t"); if (ts == null) continue;
@@ -108,6 +109,53 @@ final class WizSched {
                 send(c, m, ip, "{\"method\":\"setPilot\",\"params\":" + p + "}");
             }
         }
+    }
+
+    private static void clean(String day) { synchronized (fired) { for (Iterator<String> i = fired.iterator(); i.hasNext(); ) if (!i.next().endsWith("|" + day)) i.remove(); } }
+
+    /** 29.31 LSC / Tuya plugs and lamps: only the times that the device itself can't keep (or the user wants them here).
+     *  {"loc":[lat,lon]|null,"devs":[{"m","ip","v","t":[{"n","M","T","D","A","S":{…},"X":"20"}]}]}: S = the values to set, X = the value to look at for a toggle */
+    static void setLsc(Context c, String json) {
+        try { new JSONObject(json); } catch (Exception e) { return; }
+        if (json.length() <= 100_000) prefs(c).edit().putString("lsc", json).apply();
+    }
+    private static void lsc(final Context c) throws Exception {
+        JSONObject cfg = new JSONObject(prefs(c).getString("lsc", "{}"));
+        JSONArray devs = cfg.optJSONArray("devs"); if (devs == null) return;
+        Calendar k = Calendar.getInstance();
+        int nowMin = k.get(Calendar.HOUR_OF_DAY) * 60 + k.get(Calendar.MINUTE), dow = k.get(Calendar.DAY_OF_WEEK) - 1;
+        final String day = k.get(Calendar.YEAR) + "-" + (k.get(Calendar.MONTH) + 1) + "-" + k.get(Calendar.DAY_OF_MONTH);
+        JSONArray loc = cfg.optJSONArray("loc");
+        int[] sun = loc != null && loc.length() == 2 ? sun(k, loc.optDouble(0), loc.optDouble(1)) : null;
+        clean(day);
+        for (int i = 0; i < devs.length(); i++) {
+            final JSONObject d = devs.optJSONObject(i); JSONArray ts = d == null ? null : d.optJSONArray("t"); if (ts == null) continue;
+            for (int j = 0; j < ts.length(); j++) {
+                final JSONObject t = ts.optJSONObject(j); if (t == null) continue;
+                String w = t.optString("D", ""); if (w.length() < 7 || w.charAt(dow) != '1') continue;
+                int at = minute(t, sun); if (at < 0 || nowMin < at || nowMin >= at + 3) continue;
+                final String key = "lsc|" + d.optString("m") + "|" + t.optInt("n") + "|" + day;
+                synchronized (fired) { if (!fired.add(key)) continue; }
+                Thread s = new Thread(() -> { if (!lscSend(c, d, t)) synchronized (fired) { fired.remove(key); } }, "lsc-send");   // no answer: again in the next round, up to 2 minutes
+                s.setDaemon(true); s.start();
+            }
+        }
+    }
+    private static boolean lscSend(Context c, JSONObject d, JSONObject t) {
+        String m = d.optString("m"), ip = d.optString("ip"), v = d.optString("v");
+        for (int n = 0; n < 2; n++) try {
+            String key = TuyaLan.key(c, m);
+            JSONObject set = t.optJSONObject("S"); if (set == null) return true;
+            if (t.optInt("A") == 2) {
+                String x = t.optString("X"); boolean on = TuyaLan.talk(ip, m, key, v, null, null, x).getJSONObject("dps").optBoolean(x);
+                JSONObject q = new JSONObject(); for (Iterator<String> i = set.keys(); i.hasNext(); ) q.put(i.next(), !on); set = q;
+            }
+            TuyaLan.talk(ip, m, key, v, set, null, null);
+            return true;
+        } catch (Exception e) {
+            if (n == 0) try { JSONObject f = TuyaLan.locate(m, TuyaLan.key(c, m), ""); ip = f.getString("ip"); if (!f.optString("v").isEmpty()) v = f.optString("v"); } catch (Exception x) { }   // a new address?
+        }
+        return false;
     }
 
     /** minute of the day for this slot, -1 = no sun time (no location / polar day) */

@@ -1500,6 +1500,9 @@ public class MainActivity extends Activity {
                 catch (Exception e) { callback(id, false, Tuya.clean(e)); }
             }).start();
         }
+        /** 29.31 Tasmota.lscCfg(json): the times that the house server on this phone switches (WizSched.lsc) */
+        @JavascriptInterface
+        public void lscCfg(String json) { if (json != null) WizSched.setLsc(MainActivity.this, json); }
         @JavascriptInterface
         public void lscForget(final String dev) { TuyaLan.forget(MainActivity.this, dev); }
         /** Tasmota.tuyaPlayer(camera, id): Android's own video player, full screen, when the page's player can't; answers when it plays or fails */

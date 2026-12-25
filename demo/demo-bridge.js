@@ -558,18 +558,26 @@
   // 29.30 LSC / Tuya plugs (local): .92 Christmas tree (measures power), .93 Workbench power strip
   const LSC = {
     demoxmastree0000lsc1: {ip: SUBNET + '92', d: {'1': true, '9': 0, '18': 190, '19': 421, '20': 2312}},
-    demoworkbench000lsc2: {ip: SUBNET + '93', d: {'1': true, '2': false, '3': false, '7': false}}
+    demoworkbench000lsc2: {ip: SUBNET + '93', d: {'1': true, '2': false, '3': false, '7': false}},
+    demospotlight000lsc3: {ip: SUBNET + '94', d: {'20': true, '21': 'colour', '22': 800, '23': 300, '24': '011803e803e8', '26': 0}}
   };
   try { if (!localStorage.getItem('tas_demo_lsc')) { localStorage.setItem('tas_lsc', JSON.stringify([
-      {m: 'demoxmastree0000lsc1', ip: SUBNET + '92', v: '3.4', cat: 'cz', mod: 'LSC Power Plug', n: 'Christmas tree', sw: ['1'],
+      {m: 'demoxmastree0000lsc1', ip: SUBNET + '92', v: '3.4', cat: 'cz', mod: 'LSC Power Plug', n: 'Fairy lights', sw: ['1'],
         c: {'1': {c: 'switch_1', s: 0}, '9': {c: 'countdown_1', s: 0}, '18': {c: 'cur_current', s: 0}, '19': {c: 'cur_power', s: 1}, '20': {c: 'cur_voltage', s: 1}}},
       {m: 'demoworkbench000lsc2', ip: SUBNET + '93', v: '3.3', cat: 'pc', mod: 'LSC Power Strip', n: 'Workbench', sw: ['1', '2', '3', '7'],
         c: {'1': {c: 'switch_1', s: 0}, '2': {c: 'switch_2', s: 0}, '3': {c: 'switch_3', s: 0}, '7': {c: 'switch_usb1', s: 0}}}]));
-    localStorage.setItem('tas_demo_lsc', '1'); } } catch (e) {}
+    localStorage.setItem('tas_demo_lsc', '1'); }
+    if (!localStorage.getItem('tas_demo_lsc2')) { const a = JSON.parse(localStorage.getItem('tas_lsc') || '[]'); const X = a.find(y => y.m === 'demoxmastree0000lsc1');   // 29.31: a colour lamp; the plug keeps its times itself
+      if (X) { Object.assign(X.c, {'42': {c: 'cycle_time', s: 0}, '44': {c: 'switch_inching', s: 0}}); X.t = {1: {E: 1, M: 2, T: '-00:15', D: '1111111', A: 1, B: 0}, 2: {E: 1, M: 0, T: '23:00', D: '1111111', A: 0, B: 0}}; X.dw = 1; }
+      a.push({m: 'demospotlight000lsc3', ip: SUBNET + '94', v: '3.5', cat: 'dj', mod: 'LSC smart GU10', n: 'Spotlight', sw: ['20'], c: {'20': {c: 'switch_led', s: 0}, '21': {c: 'work_mode', s: 0}, '22': {c: 'bright_value_v2', s: 0},
+        '23': {c: 'temp_value_v2', s: 0}, '24': {c: 'colour_data_v2', s: 0}, '26': {c: 'countdown_1', s: 0}, '31': {c: 'sleep_mode', s: 0}, '32': {c: 'wakeup_mode', s: 0}}});
+      localStorage.setItem('tas_lsc', JSON.stringify(a)); localStorage.setItem('tas_demo_lsc2', '1'); } } catch (e) {}
   function lscApi(m, set) {
     const D = LSC[m]; if (!D) return null; let q = {}; try { q = JSON.parse(set || '{}'); } catch (e) {}
     Object.assign(D.d, q); if ('19' in D.d) { D.d['19'] = D.d['1'] ? 415 + Math.round(Math.random() * 14) : 0; D.d['18'] = D.d['1'] ? 190 : 0; }
-    return {dps: Object.keys(q).length ? q : Object.assign({}, D.d), v: '3.4'};
+    if (D.d['26'] > 0 && !Object.keys(q).length) D.d['26'] = Math.max(0, D.d['26'] - 15);
+    const o = Object.assign({}, D.d); if (!Object.keys(q).length) ['31', '32', '42', '44'].forEach(k => delete o[k]);
+    return {dps: Object.keys(q).length ? q : o, v: '3.4'};
   }
   // 29.15 Govee (LAN API): .98 TV backlight strip H6199, .99 Floor lamp H6076
   const GOVEE = {
