@@ -358,7 +358,13 @@ public class MainActivity extends Activity {
         d.setContentView(f);
         d.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         final Runnable late = () -> { if (!said[0]) d.dismiss(); };
-        v.setOnPreparedListener(m -> { if (!said[0]) { said[0] = true; callback(id, true, "{\"w\":" + m.getVideoWidth() + ",\"h\":" + m.getVideoHeight() + "}"); } v.start(); });
+        final Runnable seen = () -> { if (!said[0]) { said[0] = true; f.removeCallbacks(late); callback(id, true, "{}"); } };
+        v.setOnInfoListener((m, a, b) -> { if (a == android.media.MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START) seen.run(); return false; });
+        v.setOnPreparedListener(m -> {
+            if (m.getVideoWidth() > 0) seen.run();
+            else f.postDelayed(() -> { if (!said[0]) { said[0] = true; callback(id, false, "only sound, no picture"); d.dismiss(); } }, 10000);
+            v.start();
+        });
         v.setOnErrorListener((m, a, b) -> { if (!said[0]) { said[0] = true; callback(id, false, "this phone's video player gives error " + a + "/" + b); } d.dismiss(); return true; });
         d.setOnDismissListener(x -> {
             f.removeCallbacks(late);
