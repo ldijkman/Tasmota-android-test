@@ -3519,15 +3519,16 @@ const _play = playAt; playAt = i => { _play(i); dlg.classList.toggle('wide', !!v
 dlg.addEventListener('close', () => { if (location.hash.startsWith('#video-')) history.replaceState(null, '', location.pathname); });
 // "Open the app" alleen op Android (opent de app als die er is, anders de download)
 if (/Android/i.test(navigator.userAgent)) document.querySelectorAll('.openapp').forEach(a => a.hidden = false);
-// GitHub-vragen onthouden (15 min), en bij een weigering (limiet 60 per uur) het laatst bekende antwoord tonen
+// 25 Dec 2026: answers are kept 30 minutes and only the few fields we use; when GitHub says no (max 60 questions an hour per internet address) the last saved numbers stay
+const ghSlim = o => ({name: o.name, stargazers_count: o.stargazers_count, body: o.body, assets: (o.assets || []).map(a => ({name: a.name, size: a.size, download_count: a.download_count}))});
 async function ghJson(url){
-  const key = 'gh:' + url; let c = null;
-  try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch(e){}
-  if (c && Date.now() - c.t < 15 * 60e3) return c.d;
+  const key = 'gh2:' + url, old = 'gh:' + url; let c = null;
+  try { c = JSON.parse(localStorage.getItem(key) || localStorage.getItem(old) || 'null'); } catch(e){}
+  if (c && Date.now() - c.t < 30 * 60e3) return c.d;
   try {
     const r = await fetch(url); if (!r.ok) throw new Error(r.status);
-    const d = await r.json();
-    try { localStorage.setItem(key, JSON.stringify({t: Date.now(), d})); } catch(e){}
+    const j = await r.json(), d = Array.isArray(j) ? j.map(o => { const s = ghSlim(o); delete s.body; return s; }) : ghSlim(j);
+    try { localStorage.removeItem(old); localStorage.setItem(key, JSON.stringify({t: Date.now(), d})); } catch(e){}
     return d;
   } catch(e){ return c ? c.d : null; }
 }
@@ -3535,7 +3536,7 @@ async function ghJson(url){
 (async () => {
   try {
     let total = 0;
-    for (let page = 1; page <= 5; page++){
+    for (let page = 1; page <= 20; page++){
       const list = await ghJson(`https://api.github.com/repos/ldijkman/Tasmota-android-test/releases?per_page=100&page=${page}`);
       if (!Array.isArray(list)) return;
       list.forEach(rel => (rel.assets || []).forEach(a => { if (/\.apk$/i.test(a.name)) total += a.download_count || 0; }));
@@ -3594,7 +3595,7 @@ ghJson('https://api.github.com/repos/ldijkman/Tasmota-android-test/releases/late
 document.querySelectorAll('.pcv-zoom').forEach(f => { const t = () => f.classList.toggle('big'); f.addEventListener('click', t); f.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } }); });
 
 // PC version download count: the running total kept in the release notes + the current files
-fetch('https://api.github.com/repos/ldijkman/Tasmota-android-test/releases/tags/pc').then(r => r.ok ? r.json() : null).then(rel => {
+ghJson('https://api.github.com/repos/ldijkman/Tasmota-android-test/releases/tags/pc').then(rel => {
   if (!rel) return;
   const m = /Earlier downloads: (\d+)/.exec(rel.body || ''); let n = m ? +m[1] : 0;
   (rel.assets || []).forEach(a => n += a.download_count || 0);

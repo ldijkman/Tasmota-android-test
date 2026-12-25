@@ -1523,6 +1523,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   
   <h4>25 December</h4>
   <ul>
+    <li>🔢 <a href="/Tasmota-android-test/#planB">Download counts</a>: the PC numbers no longer disappear after many reloads, and releases older than the last 500 count too.</li>
     <li>🎬 <a href="/Tasmota-android-test/demo/">Live demo</a>: the card "New here? Watch how to start" at the top, on your first 5 visits, like in the app.</li>
     <li>📱 <a href="/Tasmota-android-test/demo/">Live demo</a>: a small QR code in the green download button at the bottom, tap it to enlarge.</li>
     <li><a href="/Tasmota-android-test/#planB">Plan B</a>: "Away from home?" starts on its own line.</li><li>🅱️ <a href="/Tasmota-android-test/#top">Plan B, Local Control</a>: the line about the hacks starts on its own line. 📷 The <a href="https://ldijkman.github.io/camerastream/">Camera Stream website</a> has its own icon in the browser tab.</li><li>🎬 New video <a href="/Tasmota-android-test/#video-shelly-tasmota-first-start">First start, step by step</a> (3 min): Wi-Fi, scan, names, groups, swipe, schedules, a new switch, Philips Hue and IKEA.</li><li>📷 <a href="/Tasmota-android-test/#dl">Download button</a>: a small QR code under it, to put the newest app on another phone. Tap it to enlarge.</li><li>👆 <a href="/Tasmota-android-test/#h1">Top of the page</a>: new line “An easy, light app: fast start, just a few pages, swipe left or right.”</li><li>⛔ <a href="/Tasmota-android-test/#h1">Top of the page</a>: WiZ in red next to Philips Hue. Tap it for a note: do not buy, we cannot save schedules in the bulb.</li><li>🔌 <a href="/Tasmota-android-test/#h1">Top of the page</a>: TP-Link Tapo and Kasa (test) added next to Tasmota, Shelly, Philips Hue and IKEA.</li><li><a href="/Tasmota-android-test/#camerastream">Camera Stream box</a>: the source code QR is gone (small link at the bottom), 2 QR codes left.</li><li>🎮 <a href="/Tasmota-android-test/demo/">Live demo</a>: ☰ › TP-Link › Find lists every device with the login it uses.</li><li>🕒 <a href="/Tasmota-android-test/demo/">Live demo</a>: tap the clock at the bottom: the time is now in the pop-up too, and the pop-up is bigger.</li><li><a href="/Tasmota-android-test/#camerastream">Camera Stream box: 2 Android phones as a babycam / babyfoon</a>, view, listen and talk back.</li><li><a href="/Tasmota-android-test/nerd.html#tapo-products">TP-Link Tapo &amp; Kasa list: tap a model name to see photos of it</a>.</li><li><a href="/Tasmota-android-test/nerd.html#tapo-products">TP-Link Tapo: first switch on “Third-Party Compatibility” in the Tapo app</a>, step 1 in the red box.</li><li>🔌 Nerd page: new item <a href="/Tasmota-android-test/nerd.html#tapo-products">All TP-Link Tapo &amp; Kasa devices</a>: which work in our App, which can come later, and why you should not update the firmware.</li></ul>
@@ -2759,15 +2760,16 @@ const _play = playAt; playAt = i => { _play(i); dlg.classList.toggle('wide', !!v
 dlg.addEventListener('close', () => { if (location.hash.startsWith('#video-')) history.replaceState(null, '', location.pathname); });
 // "Open the app" alleen op Android (opent de app als die er is, anders de download)
 if (/Android/i.test(navigator.userAgent)) document.querySelectorAll('.openapp').forEach(a => a.hidden = false);
-// GitHub-vragen onthouden (15 min), en bij een weigering (limiet 60 per uur) het laatst bekende antwoord tonen
+// 25 Dec 2026: answers are kept 30 minutes and only the few fields we use; when GitHub says no (max 60 questions an hour per internet address) the last saved numbers stay
+const ghSlim = o => ({name: o.name, stargazers_count: o.stargazers_count, body: o.body, assets: (o.assets || []).map(a => ({name: a.name, size: a.size, download_count: a.download_count}))});
 async function ghJson(url){
-  const key = 'gh:' + url; let c = null;
-  try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch(e){}
-  if (c && Date.now() - c.t < 15 * 60e3) return c.d;
+  const key = 'gh2:' + url, old = 'gh:' + url; let c = null;
+  try { c = JSON.parse(localStorage.getItem(key) || localStorage.getItem(old) || 'null'); } catch(e){}
+  if (c && Date.now() - c.t < 30 * 60e3) return c.d;
   try {
     const r = await fetch(url); if (!r.ok) throw new Error(r.status);
-    const d = await r.json();
-    try { localStorage.setItem(key, JSON.stringify({t: Date.now(), d})); } catch(e){}
+    const j = await r.json(), d = Array.isArray(j) ? j.map(o => { const s = ghSlim(o); delete s.body; return s; }) : ghSlim(j);
+    try { localStorage.removeItem(old); localStorage.setItem(key, JSON.stringify({t: Date.now(), d})); } catch(e){}
     return d;
   } catch(e){ return c ? c.d : null; }
 }
@@ -2775,7 +2777,7 @@ async function ghJson(url){
 (async () => {
   try {
     let total = 0;
-    for (let page = 1; page <= 5; page++){
+    for (let page = 1; page <= 20; page++){
       const list = await ghJson(`https://api.github.com/repos/ldijkman/Tasmota-android-test/releases?per_page=100&page=${page}`);
       if (!Array.isArray(list)) return;
       list.forEach(rel => (rel.assets || []).forEach(a => { if (/\.apk$/i.test(a.name)) total += a.download_count || 0; }));
@@ -2839,7 +2841,7 @@ ghJson('https://api.github.com/repos/ldijkman/Tasmota-android-test/releases/late
 document.querySelectorAll('.pcv-zoom').forEach(f => { const t = () => f.classList.toggle('big'); f.addEventListener('click', t); f.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } }); });
 
 // PC version download count: the running total kept in the release notes + the current files
-fetch('https://api.github.com/repos/ldijkman/Tasmota-android-test/releases/tags/pc').then(r => r.ok ? r.json() : null).then(rel => {
+ghJson('https://api.github.com/repos/ldijkman/Tasmota-android-test/releases/tags/pc').then(rel => {
   if (!rel) return;
   const m = /Earlier downloads: (\d+)/.exec(rel.body || ''); let n = m ? +m[1] : 0;
   (rel.assets || []).forEach(a => n += a.download_count || 0);
