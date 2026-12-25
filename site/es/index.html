@@ -430,6 +430,13 @@ footer .foot-pc{width:100%;flex-basis:100%;text-align:center;color:#ff8a8a;font-
 .fun a{color:var(--muted)}
 #ytd{padding:0;border:0;background:#000;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0}
 #ytd::backdrop{background:#000}
+#wizd{padding:20px 20px 16px;border:3px solid #e5484d;border-radius:16px;background:#0e1525;color:var(--ink);width:min(92vw,440px);position:fixed;overflow:visible;text-align:center}
+#wizd::backdrop{background:rgba(0,0,0,.75)}
+#wizd h3{margin:0 0 10px;color:#ff6b6b;font-size:1.25rem;line-height:1.3}
+#wizd p{margin:10px 0}
+#wizd .wz-a{color:#f0a630}
+#wizd a{color:var(--ink);text-decoration:underline}
+.wizw{color:#ff4d4d;text-decoration:underline dotted;text-decoration-thickness:.06em;text-underline-offset:.14em;cursor:pointer}
 #gdc{padding:12px;border:1.5px solid var(--line);border-radius:16px;background:#0e1525;color:var(--ink);width:min(96vw,900px);max-width:96vw;position:fixed}
 #gdc::backdrop{background:rgba(0,0,0,.75)}
 #why{padding:18px 20px 14px;border:1.5px solid var(--amber);border-radius:16px;background:#0e1525;color:var(--ink);width:min(92vw,460px);max-width:92vw;position:fixed;overflow:visible;line-height:1.45}
@@ -973,7 +980,7 @@ document.addEventListener('click', e => { if (!e.target.closest('#topBar')) tbCl
 <section class="hero" aria-labelledby="h1">
   <div class="wrap">
     <div>
-      <h1 id="h1">Tus luces Tasmota, Shelly, Philips Hue, IKEA y TP-Link Tapo, a un toque.</h1>
+      <h1 id="h1">Tus luces Tasmota, Shelly, Philips Hue / <a class="wizw" href="/Tasmota-android-test/nerd.html#wiz" onclick="var d=document.getElementById('wizd');if(d&&d.showModal){event.preventDefault();d.showModal()}">WiZ</a>, IKEA y TP-Link Tapo, a un toque.</h1>
       <p class="lead">Una app gratuita para Android que encuentra en segundos cada interruptor, enchufe y lámpara Tasmota y Shelly en tu Wi-Fi, y también funciona con tu Philips Hue Bridge y tu hub IKEA DIRIGERA. Enciéndelos, agrúpalos y dales horarios que siguen el amanecer y el atardecer. Nuevo, en pruebas: también enchufes y lámparas <a href="/Tasmota-android-test/nerd.html#tapo">TP-Link Tapo y Kasa</a> (encender, apagar y atenuar, todavía sin horarios).</p>
       <div class="hero-x"><p class="ez">¡Disfruta de una domótica sencilla!</p><p>Esta app <b>NO</b> sustituye a Home Assistant,<br>ni a la app Philips Hue / IKEA Home smart,<br>es para quien quiere una domótica sencilla y barata.</p></div>
 
@@ -1502,7 +1509,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   <p class="tp"><b>lubèrth@scan-control</b>:<i>~</i>$ cat website-changes.txt</p>
   
   <h4>25 December</h4>
-  <ul><li>🔌 <a href="/Tasmota-android-test/#h1">Top of the page</a>: TP-Link Tapo and Kasa (test) added next to Tasmota, Shelly, Philips Hue and IKEA.</li><li><a href="/Tasmota-android-test/#camerastream">Camera Stream box</a>: the source code QR is gone (small link at the bottom), 2 QR codes left.</li><li>🎮 <a href="/Tasmota-android-test/demo/">Live demo</a>: ☰ › TP-Link › Find lists every device with the login it uses.</li><li>🕒 <a href="/Tasmota-android-test/demo/">Live demo</a>: tap the clock at the bottom: the time is now in the pop-up too, and the pop-up is bigger.</li><li><a href="/Tasmota-android-test/#camerastream">Camera Stream box: 2 Android phones as a babycam / babyfoon</a>, view, listen and talk back.</li><li><a href="/Tasmota-android-test/nerd.html#tapo-products">TP-Link Tapo &amp; Kasa list: tap a model name to see photos of it</a>.</li><li><a href="/Tasmota-android-test/nerd.html#tapo-products">TP-Link Tapo: first switch on “Third-Party Compatibility” in the Tapo app</a>, step 1 in the red box.</li><li>🔌 Nerd page: new item <a href="/Tasmota-android-test/nerd.html#tapo-products">All TP-Link Tapo &amp; Kasa devices</a>: which work in our App, which can come later, and why you should not update the firmware.</li></ul>
+  <ul><li>⛔ <a href="/Tasmota-android-test/#h1">Top of the page</a>: WiZ in red next to Philips Hue. Tap it for a note: do not buy, we cannot save schedules in the bulb.</li><li>🔌 <a href="/Tasmota-android-test/#h1">Top of the page</a>: TP-Link Tapo and Kasa (test) added next to Tasmota, Shelly, Philips Hue and IKEA.</li><li><a href="/Tasmota-android-test/#camerastream">Camera Stream box</a>: the source code QR is gone (small link at the bottom), 2 QR codes left.</li><li>🎮 <a href="/Tasmota-android-test/demo/">Live demo</a>: ☰ › TP-Link › Find lists every device with the login it uses.</li><li>🕒 <a href="/Tasmota-android-test/demo/">Live demo</a>: tap the clock at the bottom: the time is now in the pop-up too, and the pop-up is bigger.</li><li><a href="/Tasmota-android-test/#camerastream">Camera Stream box: 2 Android phones as a babycam / babyfoon</a>, view, listen and talk back.</li><li><a href="/Tasmota-android-test/nerd.html#tapo-products">TP-Link Tapo &amp; Kasa list: tap a model name to see photos of it</a>.</li><li><a href="/Tasmota-android-test/nerd.html#tapo-products">TP-Link Tapo: first switch on “Third-Party Compatibility” in the Tapo app</a>, step 1 in the red box.</li><li>🔌 Nerd page: new item <a href="/Tasmota-android-test/nerd.html#tapo-products">All TP-Link Tapo &amp; Kasa devices</a>: which work in our App, which can come later, and why you should not update the firmware.</li></ul>
   <h4>24 December</h4>
   <ul><li>🗓️ <a href="/Tasmota-android-test/demo/">Live demo</a>: tap the clock at the bottom for the date, month and ISO week.</li><li>🎮 <a href="/Tasmota-android-test/demo/">Live demo</a>: more space at the bottom, so the last lines come above the clock and the round buttons.</li><li>🎙️ <a href="/Tasmota-android-test/#camerastream">Camera Stream box</a>: note about talk back (Camera Watch on your own phone: watch, listen, talk).</li><li>📏 Camera Stream size on all pages: <a href="/Tasmota-android-test/nerd.html#old-phone-cam">about 100 KB</a>.</li><li>👶 Download counts top left: BabyCam line under Camera Stream, opens the <a href="/Tasmota-android-test/#video-shelly-tasmota-baby-camera">baby camera video</a>.</li><li>📱 <a href="/Tasmota-android-test/nerd.html#old-phone-cam">Old phone as camera</a>: Discoverable is now under Settings › Advanced (Camera Stream 2.31).</li><li>📰 "Plan B, Local Control" at the <a href="/Tasmota-android-test/#top">top of the main page</a>: line about the hacks in the Dutch news, local control and your own VPN. On phones it now sits under the download counts.</li></ul>
   <h4>23 December</h4>
@@ -2258,6 +2265,13 @@ document.addEventListener('click', function(){ document.querySelectorAll('.tmf.o
   var up = function(){ if (dg && !dg.m) { keep(); n.classList.toggle('fold'); } dg = null; rs = null; n.style.cursor = ''; };
   n.addEventListener('pointerup', up); n.addEventListener('pointercancel', function(){ dg = null; rs = null; n.style.cursor = ''; });
 });</script>
+<dialog id="wizd" aria-label="WiZ" onclick="if(event.target===this)this.close()">
+  <button type="button" class="gdc-x" aria-label="Close" onclick="this.closest('dialog').close()">✕</button>
+  <h3>⛔ WiZ (Philips Smart LED): no comprar</h3>
+  <p>Funcionan en nuestra app: encender, apagar, atenuar y color. Pero <b>no podemos guardar horarios en la bombilla</b>. Solo puede la app WiZ, a través de su nube.</p>
+  <p class="wz-a">🙏 <b>Philips, ¡liberad la información!</b> Publicad cómo guardar horarios en la lámpara.</p>
+  <p><a href="/Tasmota-android-test/nerd.html#wiz">🤓 Leer más sobre WiZ</a></p>
+</dialog>
 <dialog id="gdc" aria-label="Google Android Developer Console" onclick="if(event.target===this)this.close()">
   <button type="button" class="gdc-x" aria-label="Close" onclick="this.closest('dialog').close()">✕</button>
   <div class="gdc-sc">
