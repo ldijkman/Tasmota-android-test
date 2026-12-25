@@ -1064,6 +1064,7 @@ T = [
     ('<li>29.22: 🗓️ Tap the clock at the bottom to see the date, the month and the ISO week for 10 seconds.</li>', '<li>29.22: 🗓️ Нажмите на часы внизу, чтобы на 10 секунд увидеть дату, месяц и номер недели ISO.</li>'),
     ('<h4>25 December <span>', '<h4>25 декабря <span>'),
     ('<li>29.23: 🔌 TP-Link Tapo (test): also logs in to older firmware, tells you when new firmware blocks our app and what to do, and dims the Kasa KS220 and KS220M.</li>', '<li>29.23: 🔌 TP-Link Tapo (тест): входит и на старую прошивку, сообщает, когда новая прошивка блокирует наше приложение и что делать, и регулирует яркость Kasa KS220 и KS220M.</li>'),
+    ('👶 2 Android phones as a babycam / babyfoon: view, listen and talk back</p>', '👶 2 телефона Android как видеоняня / радионяня: смотрите, слушайте и отвечайте голосом</p>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

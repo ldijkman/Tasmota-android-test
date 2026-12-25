@@ -910,6 +910,7 @@ T = [
     ('<li>29.22: 🗓️ Tap the clock at the bottom to see the date, the month and the ISO week for 10 seconds.</li>', '<li>29.22: 🗓️ Toca el reloj de abajo para ver durante 10 segundos la fecha, el mes y la semana ISO.</li>'),
     ('<h4>25 December <span>', '<h4>25 de diciembre <span>'),
     ('<li>29.23: 🔌 TP-Link Tapo (test): also logs in to older firmware, tells you when new firmware blocks our app and what to do, and dims the Kasa KS220 and KS220M.</li>', '<li>29.23: 🔌 TP-Link Tapo (prueba): también entra en firmware antiguo, te avisa cuando un firmware nuevo bloquea nuestra app y qué hacer, y regula los Kasa KS220 y KS220M.</li>'),
+    ('👶 2 Android phones as a babycam / babyfoon: view, listen and talk back</p>', '👶 2 móviles Android como cámara / intercomunicador para bebés: ver, escuchar y hablar</p>'),
 ]
 
 

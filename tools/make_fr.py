@@ -770,6 +770,7 @@ T = [
     ('<li>29.22: 🗓️ Tap the clock at the bottom to see the date, the month and the ISO week for 10 seconds.</li>', '<li>29.22: 🗓️ Touchez l’horloge en bas pour voir la date, le mois et la semaine ISO pendant 10 secondes.</li>'),
     ('<h4>25 December <span>', '<h4>25 décembre <span>'),
     ('<li>29.23: 🔌 TP-Link Tapo (test): also logs in to older firmware, tells you when new firmware blocks our app and what to do, and dims the Kasa KS220 and KS220M.</li>', '<li>29.23: 🔌 TP-Link Tapo (test) : se connecte aussi aux anciens firmwares, vous dit quand un nouveau firmware bloque notre appli et quoi faire, et règle la luminosité des Kasa KS220 et KS220M.</li>'),
+    ('👶 2 Android phones as a babycam / babyfoon: view, listen and talk back</p>', '👶 2 téléphones Android comme babycam / babyphone : voir, écouter et répondre</p>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
