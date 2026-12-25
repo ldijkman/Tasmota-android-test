@@ -5,3 +5,10 @@
 3 questions, the login runs out at once (tests the renewal), camera 1 gives HLS, camera 2 does not. It checks signature and encryption
 with Tuya's own Python library. `TuyaT.java` runs Tuya.java against it on a PC (stubs + org.json as in ../tapo/README.md).
 Branch `emu-test`: the same on GitHub's Android emulators, with the app itself. Never tested with a real camera by Claude: Lubèrth does that.
+
+## LSC / Tuya plugs, local (29.30)
+
+- `fake_plug.py`: pretend plugs that speak Tuya's local protocol 3.1, 3.3, 3.4 and 3.5 (tcp 6668), packed by tinytuya itself (`pip install tinytuya`).
+  `PLUG_VER=3.4 python3 fake_plug.py` = one plug on all addresses (used by the emulator test).
+- `LanT.java`: runs `TuyaLan.java` on a PC against them (with the Android stubs of `tools/tapo/stubs` and org.json's source).
+- `fake_tuya.py` also has the plug with its local key, so the whole way "Add" → card works on the emulator.

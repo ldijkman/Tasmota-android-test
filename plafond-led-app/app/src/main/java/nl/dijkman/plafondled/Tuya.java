@@ -97,11 +97,33 @@ final class Tuya {
             for (int j = 0; j < l.length(); j++) {
                 JSONObject d = l.getJSONObject(j);
                 String k = d.optString("category");
-                out.put(new JSONObject().put("id", d.optString("id")).put("n", d.optString("name")).put("on", d.optBoolean("online"))
+                out.put(new JSONObject().put("sub", d.optBoolean("sub")).put("id", d.optString("id")).put("n", d.optString("name")).put("on", d.optBoolean("online"))
                         .put("cam", k.equals("sp") || k.equals("dghsxj")).put("cat", k));
             }
         }
         return out;
+    }
+    /** One device as Tuya knows it, with its local_key (29.30, only for TuyaLan.java; never to the page) */
+    static JSONObject device(Context c, String id) throws Exception {
+        JSONArray homes = arr(call(c, "GET", "/v1.0/m/life/users/homes", null, null));
+        for (int i = 0; i < homes.length(); i++) {
+            JSONArray l = arr(call(c, "GET", "/v1.0/m/life/ha/home/devices", new JSONObject().put("homeId", homes.getJSONObject(i).get("ownerId").toString()), null));
+            for (int j = 0; j < l.length(); j++) if (id.equals(l.getJSONObject(j).optString("id"))) return l.getJSONObject(j);
+        }
+        throw new Exception("this device is not in your Tuya account (any more)");
+    }
+    /** What the numbered values of a device mean: {"19":{c:"cur_power", s:1}} (s = digits behind the point) */
+    static JSONObject codes(Context c, String id) throws Exception {
+        if (!id.matches("[\\w-]+")) throw new Exception("bad id");
+        JSONArray l = ((JSONObject) call(c, "GET", "/v1.0/m/life/devices/" + id + "/status", null, null)).getJSONArray("dpStatusRelationDTOS");
+        JSONObject o = new JSONObject();
+        for (int i = 0; i < l.length(); i++) {
+            JSONObject d = l.getJSONObject(i);
+            int s = 0;
+            try { s = new JSONObject(d.optString("valueDesc")).optInt("scale"); } catch (Exception e) { }
+            o.put(d.get("dpId").toString(), new JSONObject().put("c", d.optString("statusCode")).put("s", s));
+        }
+        return o;
     }
     private static JSONArray arr(Object o) { return o instanceof JSONArray ? (JSONArray) o : new JSONArray(); }
 
