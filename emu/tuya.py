@@ -24,19 +24,19 @@ ST="(()=>{const v=document.getElementById('tuV'),s=document.getElementById('tuSa
 try:
     cloud('h264'); log(adb('install','-r','app.apk')); adb('shell','pm','grant',PK,'android.permission.ACCESS_FINE_LOCATION'); adb('shell','pm','grant',PK,'android.permission.POST_NOTIFICATIONS'); adb('logcat','-c'); adb('shell','am','start','-W','-n',PK+'/.MainActivity'); time.sleep(12); p=Page(); log(p.ev('navigator.userAgent'))
     p.ev("try{closeSheet()}catch(e){}; camOpen()"); time.sleep(2); p.ev("document.querySelector('#camTuya').open=true"); time.sleep(1); p.ev("document.getElementById('tuCode').value='AbC123'; tuyaLogin(); 1"); time.sleep(2); p.ev("document.querySelector('.tu-qr').scrollIntoView(); 1"); shot('qr'); time.sleep(8); t=p.ev("document.getElementById('tuyaBox').innerText"); check('logged in, camera listed','LSC Indoor Mini' in t,t[-120:]); p.ev("document.getElementById('tuyaBox').scrollIntoView(); 1"); shot('cams')
-    for kind in ('h264','h265'):
+    for kind in ('live','h264'):
         cloud(kind); log('---',kind)
         p.ev("document.querySelectorAll('#confirmBox').length; if(!camCustom().length) camAddUrl('LSC','tuya:bf1234567890abcdefgh'); camOpen('cam:0'); 1"); t0=time.time(); ok=False
         while time.time()-t0<70:
             time.sleep(2); s=p.ev(ST)
             if s and s[0]>1 and s[1]: ok=True; break
             if s and s[4].startswith('Trying the phone'): break
-        check(kind+' in the page',ok,(s,round(time.time()-t0),'s')); shot(kind+'_page'); time.sleep(3); s2=p.ev(ST); log('later',s2)
+        check(kind+' in the page',ok,(s,round(time.time()-t0),'s')); shot(kind+'_page'); time.sleep(35 if kind=='live' else 3); s2=p.ev(ST); check(kind+' still going',s2 and s2[0]>(30 if kind=='live' else 1) and not s2[4],s2)
         p.ev("camClose(); window.__r=''; appCall('tuyaPlayer',['bf1234567890abcdefgh'],90000).then(r=>__r='ok '+JSON.stringify(r),e=>__r='no '+e.message); 1"); r=''
         for _ in range(25):
             time.sleep(2); r=p.ev('__r')
             if r: break
-        time.sleep(3); shot(kind+'_player'); check(kind+" in Android's own player",r.startswith('ok'),r); adb('shell','input','keyevent','4'); time.sleep(2)
+        time.sleep(20 if kind=='live' else 3); shot(kind+'_player'); check(kind+" in Android's own player",r.startswith('ok'),r); adb('shell','input','keyevent','4'); time.sleep(2)
     log(p.ev("appCall('tuyaTest',['bf1234567890abcdefgh'],120000).then(r=>r.txt,e=>e.message)")); 
     p.ev("camOpen('cam:0');1"); time.sleep(8); adb('shell','input','keyevent','3'); time.sleep(3); n=json.load(urllib.request.urlopen('http://127.0.0.1:8099/state'))['hls']; time.sleep(8); n2=json.load(urllib.request.urlopen('http://127.0.0.1:8099/state'))['hls']; check('quiet in the background',n2-n<=1,(n,n2)); adb('shell','am','start','-n',PK+'/.MainActivity'); time.sleep(12); log('back',p.ev(ST)); shot('back')
     p.ev("window.__o=0; appCall('tuyaOut',[],30000).then(()=>__o=1);1"); time.sleep(3); check('logged out',p.ev('Tasmota.tuyaReady()') is False)
