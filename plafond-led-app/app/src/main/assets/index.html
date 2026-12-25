@@ -10709,7 +10709,9 @@ async function tuyaPlay(id){
   if (!Tasmota.tuyaReady()) return tuyaSay('Log in to Tuya first: ☰ › Cameras › ☁️ Add an LSC / Tuya camera.');
   while (bad < 3 && good < 20){   // Tuya's address ends after a while: ask for a new one
     tuyaSay(good ? 'Connecting again…' : bad ? 'Trying again… (' + (bad + 1) + ' of 3)' : 'Asking the camera for its picture… (can take 10 seconds)');
-    let u = ''; try { u = (await appCall('tuyaUrl', [id], 60000)).url; } catch(e){ if (my !== tuyaRun) return; return tuyaSay('⚠ ' + tuyaErr(e)); }
+    let u = ''; try { u = (await appCall('tuyaUrl', [id], 60000)).url; } catch(e){ if (my !== tuyaRun) return; why = tuyaErr(e);
+      if (/^No connection/.test(why) && ++bad < 3){ await new Promise(r => setTimeout(r, 2500)); if (my !== tuyaRun) return; continue; }   // Wi-Fi just waking up
+      return tuyaSay('⚠ ' + why); }
     if (my !== tuyaRun) return;
     why = await tuyaTry(v, u, my); if (my !== tuyaRun) return;
     if (/^only sound/.test(why)) break;   // H.265 that the page can't show: straight to the phone's own player
