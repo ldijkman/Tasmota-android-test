@@ -10138,7 +10138,8 @@ async function lscLoad(){
   const L = lscList(); if (!L.length) return;
   await Promise.all(L.map(async x => {
     if (lscQ[x.m] || lscPend[x.m] || Date.now() - (lscSent[x.m] || 0) < 1500) return; const t0 = Date.now();
-    try { const r = await lscCall(x); if (lscQ[x.m] || lscPend[x.m] || (lscSent[x.m] || 0) > t0) return; lscSt[x.m] = {ok: true, D: Object.assign({}, lscD(x.m), r.dps), at: Date.now()}; if (x.dw) lscPush(x.m).catch(() => {}); }
+    try { const r = await lscCall(x); if (lscQ[x.m] || lscPend[x.m] || (lscSent[x.m] || 0) > t0) return; lscSt[x.m] = {ok: true, D: Object.assign({}, lscD(x.m), r.dps), at: Date.now()}; if (x.dw) lscPush(x.m).catch(() => {});
+      else if (/did not confirm/.test(x.dc || '') && Object.keys(x.dv || {}).every(k => r.dps[k] === x.dv[k])) lscUpd(x.m, {dc: 'confirmed by the device'}); }
     catch(e){ const s = lscSt[x.m] = lscSt[x.m] || {}; s.miss = (s.miss || 0) + 1; s.err = lscErr(e); if (s.miss >= 2) s.ok = false; }
   }));
   const gone = L.find(x => (lscSt[x.m] || {}).ok === false);
@@ -10406,6 +10407,8 @@ async function lscPush(m){   // write the times into the device; what it can't k
         if (k === P.sl && !x.s12){ lscUpd(m, {s12: 1}); P = lscPlan(lscOf(m), 12); try { said[k] = await go(P.vals[k]); continue; } catch(_){ lscUpd(m, {s12: 0}); } }
         lscUpd(m, {no: 1}); dc = 'the device refused our times'; }
     }
+    const quiet = Object.keys(P.vals).filter(k => said[k] == null);   // some plugs store it but don't repeat it: read it back
+    if (!dc && P.any && quiet.length) for (let i = 0; i < 2 && quiet.some(k => said[k] !== P.vals[k]); i++) try { await new Promise(r => setTimeout(r, 1200)); const r = await lscCall(lscOf(m), null, quiet); quiet.forEach(k => { if (r.dps && r.dps[k] != null) said[k] = r.dps[k]; }); } catch(e){}
     if (!dc && P.any) dc = Object.keys(P.vals).every(k => said[k] === P.vals[k]) ? 'confirmed by the device' : Object.values(said).some(v => v != null) ? 'the device answered something else' : 'sent, the device did not confirm';
     lscUpd(m, {dw: 0, dv: P.vals, dc, sd: P.sun ? lscDay() : ''}); lscCfgPush();
   })().finally(() => { delete lscPB[m]; });
