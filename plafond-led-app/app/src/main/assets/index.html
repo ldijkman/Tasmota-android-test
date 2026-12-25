@@ -10664,7 +10664,7 @@ function tuyaHtml(){
     if (tuyaQr){ let q = ''; try { q = qrSvg(tuyaQr); } catch(e){}
       return h + `<p style="margin:8px 0"><b>Scan this code with the Tuya Smart / Smart Life app</b> (+ › Scan) and confirm.</p><div class="tu-qr">${q}</div>
         <p class="hint" style="margin:6px 0">The app is on this same phone? Make a picture of this screen with another phone or tablet and scan that.</p><button type="button" onclick="tuyaPoll++;tuyaQr='';tuyaMsg='';tuyaDraw()">Cancel</button>`; }
-    return h + `<ol class="tu-ol"><li>Put the camera in the Tuya Smart or Smart Life app first.</li><li>In that app: <b>Me</b> › gear icon › <b>Account and Security</b> › copy the <b>User Code</b> (at the bottom).</li><li>Fill it in here. Then scan the QR code with that app.</li></ol>
+    return h + `<ol class="tu-ol"><li>Put the camera in the Tuya Smart or Smart Life app first.</li><li>In that app: <b>Me</b> › gear icon › <b>Account and Security</b> › <b>User Code</b> (at the bottom). <b>Hold your finger on the code</b> to copy it.</li><li>Paste it here (hold the box, then Paste). Then scan the QR code with that app.</li></ol>
       <input id="tuCode" placeholder="User Code" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(tuyaCode)}"><button type="button" onclick="tuyaLogin()">Show QR code</button>` + thx; }
   const have = new Set(camCustom().map(camTuyaId));
   if (tuyaDevs){ const l = tuyaDevs.filter(d => d.cam);
