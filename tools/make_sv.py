@@ -719,6 +719,7 @@ T = [
     ('<li>29.23: 🔌 TP-Link Tapo (test): also logs in to older firmware, tells you when new firmware blocks our app and what to do, and dims the Kasa KS220 and KS220M.</li>', '<li>29.23: 🔌 TP-Link Tapo (test): loggar även in på äldre firmware, säger till när ny firmware blockerar vår app och vad du då gör, och dimrar Kasa KS220 och KS220M.</li>'),
     ('👶 2 Android phones as a babycam / babyfoon: view, listen and talk back</p>', '👶 2 Android-telefoner som babykamera / babyvakt: se, lyssna och prata tillbaka</p>'),
     ('<li>29.24: 🕒 Tap the clock: the pop-up is bigger and shows the time on top.</li>', '<li>29.24: 🕒 Tryck på klockan: rutan är större och visar tiden överst.</li>'),
+    ('<li>29.25: 🔎 TP-Link Tapo (test): Find lists every device with the login it uses (KLAP, AES or TPAP), before you type a password.</li>', '<li>29.25: 🔎 TP-Link Tapo (test): Sökningen visar varje enhet med inloggningen den använder (KLAP, AES eller TPAP), innan du skriver ett lösenord.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

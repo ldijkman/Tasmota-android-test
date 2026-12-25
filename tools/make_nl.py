@@ -934,6 +934,7 @@ T = [
     ('<li>29.23: 🔌 TP-Link Tapo (test): also logs in to older firmware, tells you when new firmware blocks our app and what to do, and dims the Kasa KS220 and KS220M.</li>', '<li>29.23: 🔌 TP-Link Tapo (test): logt nu ook in op oudere firmware, zegt het als nieuwe firmware onze app blokkeert en wat je dan doet, en dimt de Kasa KS220 en KS220M.</li>'),
     ('👶 2 Android phones as a babycam / babyfoon: view, listen and talk back</p>', '👶 2 Android-telefoons als babycam / babyfoon: kijken, luisteren en terugpraten</p>'),
     ('<li>29.24: 🕒 Tap the clock: the pop-up is bigger and shows the time on top.</li>', '<li>29.24: 🕒 Tik op de klok: het venster is groter en toont bovenaan de tijd.</li>'),
+    ('<li>29.25: 🔎 TP-Link Tapo (test): Find lists every device with the login it uses (KLAP, AES or TPAP), before you type a password.</li>', '<li>29.25: 🔎 TP-Link Tapo (test): Zoeken toont elk apparaat met de login die het gebruikt (KLAP, AES of TPAP), nog voor je een wachtwoord typt.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
