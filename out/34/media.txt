@@ -1,0 +1,81 @@
+CKAGE_CHANGED
+12-25 20:57:09.823  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:09.823  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:09.823  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:16.954  4404  5092 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@63841e8
+12-25 20:57:21.242  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:21.248  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:21.256  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:21.257  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:21.257  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:21.257  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:21.257  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:21.257  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:21.257  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:21.257  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:21.257  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:21.257  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:21.257  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:21.257  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:21.257  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:21.257  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:21.895   471  2940 D MediaPlayerService: OMX service is not available
+12-25 20:57:21.942   471  5285 D GenericSource: FileSource remote
+12-25 20:57:21.978   471  2940 D MediaPlayerService: OMX service is not available
+12-25 20:57:23.102  3555  3555 D MediaPlayerNative: getMetadata
+12-25 20:57:23.610  3555  3788 W MediaPlayerNative: info/warning (3, 0)
+12-25 20:57:28.838  3555  3555 V MediaPlayer: resetDrmState:  mDrmInfo=null mDrmProvisioningThread=null mPrepareDrmInProgress=false mActiveDrmScheme=false
+12-25 20:57:28.838  3555  3555 V MediaPlayer: cleanDrmObj: mDrmObj=null mDrmSessionId=null
+12-25 20:57:28.852  3555  3555 W MediaPlayer: mediaplayer went away with unhandled events
+12-25 20:57:28.852  3555  3555 W MediaPlayer: mediaplayer went away with unhandled events
+12-25 20:57:28.915   471   471 D MediaPlayerService: OMX service is not available
+12-25 20:57:29.978  3555  3555 D MediaPlayerNative: getMetadata
+12-25 20:57:30.140  3555  5447 W MediaPlayerNative: info/warning (3, 0)
+12-25 20:57:34.232  3555  3555 V MediaPlayer: resetDrmState:  mDrmInfo=null mDrmProvisioningThread=null mPrepareDrmInProgress=false mActiveDrmScheme=false
+12-25 20:57:34.232  3555  3555 V MediaPlayer: cleanDrmObj: mDrmObj=null mDrmSessionId=null
+12-25 20:57:34.232  3555  3555 V MediaPlayer: resetDrmState:  mDrmInfo=null mDrmProvisioningThread=null mPrepareDrmInProgress=false mActiveDrmScheme=false
+12-25 20:57:34.232  3555  3555 V MediaPlayer: cleanDrmObj: mDrmObj=null mDrmSessionId=null
+12-25 20:57:34.324  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:34.324  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:34.366  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:34.370  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:39.181  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:39.181  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:42.598   471  4575 D MediaPlayerService: OMX service is not available
+12-25 20:57:43.828  3555  3555 D MediaPlayerNative: getMetadata
+12-25 20:57:45.908  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:45.908  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:45.908  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:45.908  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:47.346  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:47.355  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:47.355  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:47.355  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:49.765  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:49.771  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:57:50.425   471  2940 D MediaPlayerService: OMX service is not available
+12-25 20:57:51.959  3555  3555 D MediaPlayerNative: getMetadata
+12-25 20:57:53.548  3555  3555 V MediaPlayer: resetDrmState:  mDrmInfo=null mDrmProvisioningThread=null mPrepareDrmInProgress=false mActiveDrmScheme=false
+12-25 20:57:53.548  3555  3555 V MediaPlayer: cleanDrmObj: mDrmObj=null mDrmSessionId=null
+12-25 20:57:53.581  3555  3555 V MediaPlayer: resetDrmState:  mDrmInfo=null mDrmProvisioningThread=null mPrepareDrmInProgress=false mActiveDrmScheme=false
+12-25 20:57:53.581  3555  3555 V MediaPlayer: cleanDrmObj: mDrmObj=null mDrmSessionId=null
+12-25 20:57:53.581  3555  3555 V MediaPlayer: resetDrmState:  mDrmInfo=null mDrmProvisioningThread=null mPrepareDrmInProgress=false mActiveDrmScheme=false
+12-25 20:57:53.581  3555  3555 V MediaPlayer: cleanDrmObj: mDrmObj=null mDrmSessionId=null
+12-25 20:57:53.598   471  2771 D MediaPlayerService: OMX service is not available
+12-25 20:57:55.611  3555  3555 D MediaPlayerNative: getMetadata
+12-25 20:58:01.983  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:58:01.983  1016  1016 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-25 20:58:05.626  3555  3555 V MediaPlayer: resetDrmState:  mDrmInfo=null mDrmProvisioningThread=null mPrepareDrmInProgress=false mActiveDrmScheme=false
+12-25 20:58:05.626  3555  3555 V MediaPlayer: cleanDrmObj: mDrmObj=null mDrmSessionId=null
+12-25 20:58:05.626  3555  3555 V MediaPlayer: resetDrmState:  mDrmInfo=null mDrmProvisioningThread=null mPrepareDrmInProgress=false mActiveDrmScheme=false
+12-25 20:58:05.626  3555  3555 V MediaPlayer: cleanDrmObj: mDrmObj=null mDrmSessionId=null
+12-25 20:58:16.794   471  3710 D MediaPlayerService: OMX service is not available
+12-25 20:58:19.302  3555  3555 D MediaPlayerNative: getMetadata
+12-25 20:58:24.650  3555  3555 V MediaPlayer: resetDrmState:  mDrmInfo=null mDrmProvisioningThread=null mPrepareDrmInProgress=false mActiveDrmScheme=false
+12-25 20:58:24.650  3555  3555 V MediaPlayer: cleanDrmObj: mDrmObj=null mDrmSessionId=null
+12-25 20:58:24.688  3555  3555 W MediaPlayer: mediaplayer went away with unhandled events
+12-25 20:58:24.694  3555  3555 W MediaPlayer: mediaplayer went away with unhandled events
+12-25 20:58:35.194   471   500 D MediaPlayerService: OMX service is not available
+12-25 20:58:37.702  3555  3555 D MediaPlayerNative: getMetadata
+12-25 20:58:43.970   471  2771 D MediaPlayerService: OMX service is not available
+12-25 20:58:45.161  3555  3555 D MediaPlayerNative: getMetadata

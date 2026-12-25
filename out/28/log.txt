@@ -1,0 +1,35 @@
+20:56:00 Performing Streamed Install
+Success
+
+20:56:14 Mozilla/5.0 (Linux; Android 9; AOSP on IA Emulator Build/PSR1.180720.122; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/69.0.3497.100 Mobile Safari/537.36
+20:56:27 OK   logged in, camera listed  as Home Assistant; Tuya can close it.
+
+LSC Indoor Mini
+online
+📷 Add
+Old ‹b›cam‹/b›
+offline
+📷 Add
+🔄 My cameras Log out
+
+
+20:56:27 --- h264
+20:56:35 OK   h264 in the page ([1.051656, 1280, 720, None, ''], 8, 's')
+20:56:38 later [4.264242, 1280, 720, None, '']
+20:56:43 OK   h264 in Android's own player ok {}
+20:56:46 --- h265
+20:57:00 FAIL h265 in the page ([7.774865, 0, 0, None, "Trying the phone's own video player…"], 14, 's')
+20:57:03 later [10.840866, 0, 0, None, "Trying the phone's own video player…"]
+20:57:18 FAIL h265 in Android's own player no only sound, no picture
+20:57:20 hls: yes (http)
+rtsp: yes (rtsps)
+flv: no, Tuya: command or value not support (2008)
+rtmp: no, Tuya: command or value not support (2008)
+playlist: HTTP 200, application/vnd.apple.mpegurl
+version 3, pieces of 2 s
+video: HTTP 200, video/mp2t, MPEG-TS [H.265, AAC sound]
+
+20:57:39 OK   quiet in the background (107, 107)
+20:57:51 back [0, 0, 0, None, '⚠ No connection with Tuya. Is there internet? (Unexpected status line: <!DOCTYPE HTML>)']
+20:57:54 OK   logged out 
+20:57:54 crashes: 0
