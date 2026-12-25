@@ -18,7 +18,7 @@ def check(n,ok,x=''): log('OK  ' if ok else 'FAIL',n,x)
 srv=None
 def cloud(kind):
     global srv
-    if srv: srv.kill(); srv.wait()
+    if srv: urllib.request.urlopen('http://127.0.0.1:8099/use?d=/tmp/hls_'+kind); return
     srv=subprocess.Popen(['python3','tools/tuya/fake_tuya.py','/tmp/hls_'+kind],env=dict(os.environ,FAKE_HOST='10.0.2.2')); time.sleep(2)
 ST="(()=>{const v=document.getElementById('tuV'),s=document.getElementById('tuSay');return v?[v.currentTime,v.videoWidth,v.videoHeight,v.error&&v.error.code+' '+v.error.message,s.hidden?'':s.textContent]:null})()"
 try:

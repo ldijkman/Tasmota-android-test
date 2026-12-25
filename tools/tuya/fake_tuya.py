@@ -18,6 +18,7 @@ class H(BaseHTTPRequestHandler):
     def go(self, raw):
         u = urllib.parse.urlparse(self.path); q = dict(urllib.parse.parse_qsl(u.query)); p = urllib.parse.unquote(u.path); now = int(time.time() * 1000)
         if p == '/state': return self.send(S)
+        if p == '/use': global DIR; DIR = q['d']; S['hls'] = 0; return self.send(S)      # another video, same login
         if p.startswith('/v/'):
             f = os.path.join(DIR, os.path.basename(p)); S['hls'] += 1
             if S['hls'] < 3: return self.send(b'wait', 'text/plain', 404)          # the camera needs a moment
