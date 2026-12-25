@@ -752,7 +752,7 @@ T = [
     ('#3ddc84">🌐 Website</b><br><span style="font-size:.85em;color:var(--muted)">simple download page for old phones</span>', '#3ddc84">🌐 Webseite</b><br><span style="font-size:.85em;color:var(--muted)">einfache Downloadseite für alte Handys</span>'),
     ('var(--amber)">🔧 Source code</a>', 'var(--amber)">🔧 Quellcode</a>'),
     ('">🎬 Baby camera video</a>', '">🎬 Babyfon-Video</a>'),
-    ('">🤓 Tips</a></p>', '">🤓 Tipps</a></p>'),
+    ('">🤓 Tips</a>', '">🤓 Tipps</a>'),
     ('<h4>23 December <span>', '<h4>23. Dezember <span>'),
     ('<li>29.09: 🎨 12 new themes in ☰ › Theme: Neon, Sunset, Ocean, Android green, Galaxy, Candy, Silver, Gold, Chrome, Red, Electric blue and Yellow. Switched-on cards glow in the theme colour. The start screen now shows 1 second instead of 5.</li>', '<li>29.09: 🎨 12 neue Themes unter ☰ › Theme: Neon, Sunset, Ocean, Android green, Galaxy, Candy, Silver, Gold, Chrome, Red, Electric blue und Yellow. Eingeschaltete Karten leuchten in der Theme-Farbe. Der Startbildschirm ist jetzt 1 Sekunde statt 5 zu sehen.</li>'),
     ('<li>29.10: 🎨 My colours: pick your own theme colours in ☰ › Theme (the rainbow circle): background, cards, text, accent, lines and switched off, plus a soft glow. The app changes while you pick.</li>', '<li>29.10: 🎨 Meine Farben: wähle deine eigenen Theme-Farben unter ☰ › Theme (der Regenbogenkreis): Hintergrund, Karten, Text, Akzent, Linien und Aus, dazu ein sanftes Leuchten. Die App ändert sich, während du wählst.</li>'),

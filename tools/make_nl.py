@@ -909,7 +909,7 @@ T = [
     ('#3ddc84">🌐 Website</b><br><span style="font-size:.85em;color:var(--muted)">simple download page for old phones</span>', '#3ddc84">🌐 Website</b><br><span style="font-size:.85em;color:var(--muted)">eenvoudige downloadpagina voor oude telefoons</span>'),
     ('var(--amber)">🔧 Source code</a>', 'var(--amber)">🔧 Broncode</a>'),
     ('">🎬 Baby camera video</a>', '">🎬 Video babycamera</a>'),
-    ('">🤓 Tips</a></p>', '">🤓 Tips</a></p>'),
+    ('">🤓 Tips</a>', '">🤓 Tips</a>'),
     ('<h4>23 December <span>', '<h4>23 december <span>'),
     ('<li>29.09: 🎨 12 new themes in ☰ › Theme: Neon, Sunset, Ocean, Android green, Galaxy, Candy, Silver, Gold, Chrome, Red, Electric blue and Yellow. Switched-on cards glow in the theme colour. The start screen now shows 1 second instead of 5.</li>', "<li>29.09: 🎨 12 nieuwe thema's in ☰ › Theme: Neon, Sunset, Ocean, Android green, Galaxy, Candy, Silver, Gold, Chrome, Red, Electric blue en Yellow. Kaarten die aan staan gloeien in de themakleur. Het startscherm staat nu 1 seconde in beeld in plaats van 5.</li>"),
     ('<li>29.10: 🎨 My colours: pick your own theme colours in ☰ › Theme (the rainbow circle): background, cards, text, accent, lines and switched off, plus a soft glow. The app changes while you pick.</li>', '<li>29.10: 🎨 Mijn kleuren: kies je eigen themakleuren in ☰ › Theme (het regenboogrondje): achtergrond, kaarten, tekst, accent, lijnen en uit, plus een zachte gloed. De app verandert mee terwijl je kiest.</li>'),

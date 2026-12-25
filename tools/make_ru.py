@@ -1041,7 +1041,7 @@ T = [
     ('#3ddc84">🌐 Website</b><br><span style="font-size:.85em;color:var(--muted)">simple download page for old phones</span>', '#3ddc84">🌐 Сайт</b><br><span style="font-size:.85em;color:var(--muted)">простая страница загрузки для старых телефонов</span>'),
     ('var(--amber)">🔧 Source code</a>', 'var(--amber)">🔧 Исходный код</a>'),
     ('">🎬 Baby camera video</a>', '">🎬 Видео: радионяня</a>'),
-    ('">🤓 Tips</a></p>', '">🤓 Советы</a></p>'),
+    ('">🤓 Tips</a>', '">🤓 Советы</a>'),
     ('<h4>23 December <span>', '<h4>23 декабря <span>'),
     ('<li>29.09: 🎨 12 new themes in ☰ › Theme: Neon, Sunset, Ocean, Android green, Galaxy, Candy, Silver, Gold, Chrome, Red, Electric blue and Yellow. Switched-on cards glow in the theme colour. The start screen now shows 1 second instead of 5.</li>', '<li>29.09: 🎨 12 новых тем в ☰ › Theme: Neon, Sunset, Ocean, Android green, Galaxy, Candy, Silver, Gold, Chrome, Red, Electric blue и Yellow. Включённые карточки светятся цветом темы. Стартовый экран теперь показывается 1 секунду вместо 5.</li>'),
     ('<li>29.10: 🎨 My colours: pick your own theme colours in ☰ › Theme (the rainbow circle): background, cards, text, accent, lines and switched off, plus a soft glow. The app changes while you pick.</li>', '<li>29.10: 🎨 Мои цвета: выбирайте свои цвета темы в ☰ › Theme (радужный кружок): фон, карточки, текст, акцент, линии и выключенное, плюс мягкое свечение. Приложение меняется, пока вы выбираете.</li>'),

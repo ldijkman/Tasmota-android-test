@@ -1073,7 +1073,7 @@ T = [
     ('#3ddc84">🌐 Website</b><br><span style="font-size:.85em;color:var(--muted)">simple download page for old phones</span>', '#3ddc84">🌐 Сайт</b><br><span style="font-size:.85em;color:var(--muted)">проста страница за изтегляне за стари телефони</span>'),
     ('var(--amber)">🔧 Source code</a>', 'var(--amber)">🔧 Изходен код</a>'),
     ('">🎬 Baby camera video</a>', '">🎬 Видео: бебефон</a>'),
-    ('">🤓 Tips</a></p>', '">🤓 Съвети</a></p>'),
+    ('">🤓 Tips</a>', '">🤓 Съвети</a>'),
     ('<h4>23 December <span>', '<h4>23 декември <span>'),
     ('<li>29.09: 🎨 12 new themes in ☰ › Theme: Neon, Sunset, Ocean, Android green, Galaxy, Candy, Silver, Gold, Chrome, Red, Electric blue and Yellow. Switched-on cards glow in the theme colour. The start screen now shows 1 second instead of 5.</li>', '<li>29.09: 🎨 12 нови теми в ☰ › Theme: Neon, Sunset, Ocean, Android green, Galaxy, Candy, Silver, Gold, Chrome, Red, Electric blue и Yellow. Включените карти светят в цвета на темата. Началният екран вече се показва 1 секунда вместо 5.</li>'),
     ('<li>29.10: 🎨 My colours: pick your own theme colours in ☰ › Theme (the rainbow circle): background, cards, text, accent, lines and switched off, plus a soft glow. The app changes while you pick.</li>', '<li>29.10: 🎨 Моите цветове: избери свои цветове на темата в ☰ › Theme (дъговото кръгче): фон, карти, текст, акцент, линии и изключено, плюс мек блясък. Приложението се променя, докато избираш.</li>'),

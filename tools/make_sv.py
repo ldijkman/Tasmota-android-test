@@ -694,7 +694,7 @@ T = [
     ('#3ddc84">🌐 Website</b><br><span style="font-size:.85em;color:var(--muted)">simple download page for old phones</span>', '#3ddc84">🌐 Webbplats</b><br><span style="font-size:.85em;color:var(--muted)">enkel nedladdningssida för gamla telefoner</span>'),
     ('var(--amber)">🔧 Source code</a>', 'var(--amber)">🔧 Källkod</a>'),
     ('">🎬 Baby camera video</a>', '">🎬 Babyvakt-video</a>'),
-    ('">🤓 Tips</a></p>', '">🤓 Tips</a></p>'),
+    ('">🤓 Tips</a>', '">🤓 Tips</a>'),
     ('<h4>23 December <span>', '<h4>23 december <span>'),
     ('<li>29.09: 🎨 12 new themes in ☰ › Theme: Neon, Sunset, Ocean, Android green, Galaxy, Candy, Silver, Gold, Chrome, Red, Electric blue and Yellow. Switched-on cards glow in the theme colour. The start screen now shows 1 second instead of 5.</li>', '<li>29.09: 🎨 12 nya teman i ☰ › Theme: Neon, Sunset, Ocean, Android green, Galaxy, Candy, Silver, Gold, Chrome, Red, Electric blue och Yellow. Påslagna kort lyser i temats färg. Startskärmen visas nu 1 sekund i stället för 5.</li>'),
     ('<li>29.10: 🎨 My colours: pick your own theme colours in ☰ › Theme (the rainbow circle): background, cards, text, accent, lines and switched off, plus a soft glow. The app changes while you pick.</li>', '<li>29.10: 🎨 Mina färger: välj egna temafärger i ☰ › Theme (regnbågscirkeln): bakgrund, kort, text, accent, linjer och avstängt, plus ett mjukt sken. Appen ändras medan du väljer.</li>'),

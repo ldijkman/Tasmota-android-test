@@ -884,7 +884,7 @@ T = [
     ('#3ddc84">🌐 Website</b><br><span style="font-size:.85em;color:var(--muted)">simple download page for old phones</span>', '#3ddc84">🌐 Strona</b><br><span style="font-size:.85em;color:var(--muted)">prosta strona pobierania dla starych telefonów</span>'),
     ('var(--amber)">🔧 Source code</a>', 'var(--amber)">🔧 Kod źródłowy</a>'),
     ('">🎬 Baby camera video</a>', '">🎬 Film: niania</a>'),
-    ('">🤓 Tips</a></p>', '">🤓 Porady</a></p>'),
+    ('">🤓 Tips</a>', '">🤓 Porady</a>'),
     ('<h4>23 December <span>', '<h4>23 grudnia <span>'),
     ('<li>29.09: 🎨 12 new themes in ☰ › Theme: Neon, Sunset, Ocean, Android green, Galaxy, Candy, Silver, Gold, Chrome, Red, Electric blue and Yellow. Switched-on cards glow in the theme colour. The start screen now shows 1 second instead of 5.</li>', '<li>29.09: 🎨 12 nowych motywów w ☰ › Theme: Neon, Sunset, Ocean, Android green, Galaxy, Candy, Silver, Gold, Chrome, Red, Electric blue i Yellow. Włączone karty świecą w kolorze motywu. Ekran startowy pokazuje się teraz 1 sekundę zamiast 5.</li>'),
     ('<li>29.10: 🎨 My colours: pick your own theme colours in ☰ › Theme (the rainbow circle): background, cards, text, accent, lines and switched off, plus a soft glow. The app changes while you pick.</li>', '<li>29.10: 🎨 Moje kolory: wybierz własne kolory motywu w ☰ › Theme (tęczowe kółko): tło, karty, tekst, akcent, linie i wyłączone, plus delikatna poświata. Aplikacja zmienia się, gdy wybierasz.</li>'),
