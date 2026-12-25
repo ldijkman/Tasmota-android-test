@@ -723,6 +723,21 @@ public class MainActivity extends Activity {
                 } catch (Exception ignored) { }
             });
         }
+        /** Tasmota.camBig(on, wide): a camera picture fills the screen: turn sideways for a wide picture, screen stays on, picture beside the camera hole */
+        @JavascriptInterface
+        public void camBig(final boolean on, final boolean wide) {
+            runOnUiThread(() -> {
+                try {
+                    setRequestedOrientation(on && wide ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                    web.setKeepScreenOn(on);
+                    if (android.os.Build.VERSION.SDK_INT >= 28) {
+                        android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
+                        lp.layoutInDisplayCutoutMode = on ? android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES : android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT;
+                        getWindow().setAttributes(lp);
+                    }
+                } catch (Exception ignored) { }
+            });
+        }
         /** Tasmota.setBars("#rrggbb", light): statusbalk en navigatiebalk (3 knoppen) in de kleur van het thema */
         @JavascriptInterface
         public void setBars(final String color, final boolean light) {
