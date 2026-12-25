@@ -1068,6 +1068,7 @@ T = [
     ('👶 2 Android phones as a babycam / babyfoon: view, listen and talk back</p>', '👶 2 телефона Android как видеоняня / радионяня: смотрите, слушайте и отвечайте голосом</p>'),
     ('<li>29.24: 🕒 Tap the clock: the pop-up is bigger and shows the time on top.</li>', '<li>29.24: 🕒 Нажмите на часы: окно больше и показывает время вверху.</li>'),
     ('<li>29.25: 🔎 TP-Link Tapo (test): Find lists every device with the login it uses (KLAP, AES or TPAP), before you type a password.</li>', '<li>29.25: 🔎 TP-Link Tapo (тест): Поиск показывает каждое устройство и его способ входа (KLAP, AES или TPAP) ещё до ввода пароля.</li>'),
+('<span><b>📷 Scan to download the app</b><small>Point the camera of another phone at this code: it gets the newest APK.</small></span></a>', '<span><b>📷 Сканируйте, чтобы скачать приложение</b><small>Наведите камеру другого телефона на этот код: он получит самый новый APK.</small></span></a>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

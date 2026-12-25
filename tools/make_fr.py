@@ -774,6 +774,7 @@ T = [
     ('👶 2 Android phones as a babycam / babyfoon: view, listen and talk back</p>', '👶 2 téléphones Android comme babycam / babyphone : voir, écouter et répondre</p>'),
     ('<li>29.24: 🕒 Tap the clock: the pop-up is bigger and shows the time on top.</li>', "<li>29.24: 🕒 Touchez l'horloge : la fenêtre est plus grande et affiche l'heure en haut.</li>"),
     ('<li>29.25: 🔎 TP-Link Tapo (test): Find lists every device with the login it uses (KLAP, AES or TPAP), before you type a password.</li>', "<li>29.25: 🔎 TP-Link Tapo (test): La recherche montre chaque appareil avec la connexion qu'il utilise (KLAP, AES ou TPAP), avant même de taper un mot de passe.</li>"),
+('<span><b>📷 Scan to download the app</b><small>Point the camera of another phone at this code: it gets the newest APK.</small></span></a>', '<span><b>📷 Scannez pour télécharger l’app</b><small>Pointez l’appareil photo d’un autre téléphone vers ce code : il reçoit l’APK le plus récent.</small></span></a>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
