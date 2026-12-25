@@ -1,0 +1,28 @@
+21:50:43 Performing Streamed Install
+Success
+
+21:51:00 Mozilla/5.0 (Linux; Android 14; sdk_gphone64_x86_64 Build/UE1A.230829.050; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/113.0.5672.136 Mobile Safari/537.36
+21:51:13 OK   logged in, camera listed ion and Tuya's open Python library (MIT): we learned from them how this works. This part is not made or checked by them.
+21:51:14 --- live
+21:51:30 OK   live in the page ([1.117238, 1280, 720, None, ''], 16, 's')
+21:52:05 OK   live still going [36.527103, 1280, 720, None, '']
+21:52:05 before [320,616,320,640,[12,60,296,486],0,36.529689]
+21:52:10 OK   full screen: sideways, whole window [640, 320, 640, 320, [0, 0, 640, 320], 1, 41.547918]
+21:52:14 OK   Back: normal again, still playing [320, 616, 320, 640, [12, 60, 296, 486], 0, 45.791292]
+21:52:49 OK   live in Android's own player ok {}
+21:52:51 --- h264
+21:52:59 OK   h264 in the page ([2.5353, 1280, 720, None, ''], 8, 's')
+21:53:02 OK   h264 still going [5.652331, 1280, 720, None, '']
+21:53:07 OK   h264 in Android's own player ok {}
+21:53:12 hls: yes (http)
+rtsp: yes (rtsps)
+flv: no, Tuya: command or value not support (2008)
+rtmp: no, Tuya: command or value not support (2008)
+playlist: HTTP 200, application/vnd.apple.mpegurl
+version 3, pieces of 2 s, 30 in the list
+video: HTTP 200, video/mp2t, MPEG-TS [H.264, AAC sound]
+
+21:53:31 OK   quiet in the background (64, 64)
+21:53:43 back [7.789739, 1280, 720, None, '']
+21:53:46 OK   logged out 
+21:53:47 crashes: 0
