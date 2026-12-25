@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LSC camera test</title>
+<style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box}
+body{font:16px/1.5 system-ui,sans-serif;max-width:820px;margin:0 auto;padding:20px}
+h1{font-size:1.5rem;margin:0 0 4px}
+h2{font-size:1.1rem;margin:28px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+label{display:block;font-size:.9rem}
+input{width:100%;font:inherit;padding:8px;margin-top:4px}
+button{font:inherit;padding:7px 14px;cursor:pointer}
+.row{border-top:1px solid #8886;padding:12px 0}
+.row.on{border-left:4px solid #2a7de1;padding-left:10px}
+code{display:block;overflow-wrap:anywhere;margin-bottom:8px;font-size:.9rem}
+iframe{width:100%;aspect-ratio:16/9;border:1px solid #8886;background:#000}
+#status{min-height:1.5em;margin:10px 0}
+</style>
+</head>
+<body>
+<h1>LSC camera test</h1>
+<p>Browsers can't play rtsp:// themselves. <b>Play here</b> needs go2rtc running on this computer. <b>Open in VLC</b> needs only VLC, set to open rtsp:// links.</p>
+
+<div class="grid">
+  <label>Camera IP<input id="ip" value="10.10.100.123"></label>
+  <label>Username<input id="user" value="admin" autocomplete="off"></label>
+  <label>Password<input id="pass" type="password" value="admin" autocomplete="off"></label>
+  <label>go2rtc address<input id="g2r" value="http://localhost:1984"></label>
+</div>
+<p><button id="check">Check go2rtc</button></p>
+<div id="status" role="status"></div>
+
+<h2>Picture</h2>
+<iframe id="view" title="Camera picture" allow="autoplay; fullscreen"></iframe>
+<p><button id="stop">Stop</button></p>
+
+<h2>Addresses to try</h2>
+<div id="list"></div>
+
+<h2>Other address</h2>
+<label>Paste any rtsp:// or tuya:// link<input id="custom" autocomplete="off"></label>
+<p><button id="playCustom">Play</button></p>
+
+<script>
+const $ = id => document.getElementById(id);
+const paths = [
+  [8554, '/main', false],
+  [8554, '/main', true],
+  [8554, '/', true],
+  [8554, '/Streaming/Channels/101', true],
+  [8554, '/Streaming/Channels/102', true],
+  [554, '/Streaming/Channels/101', true],
+  [554, '/', true],
+  [554, '/ch0_0.h264', false],
+  [8554, '/ch0_0.h264', false]
+];
+const base = () => $('g2r').value.trim().replace(/\/+$/, '');
+const say = t => { $('status').textContent = t; };
+
+function address(port, path, auth, hide) {
+  const pw = hide ? '****' : encodeURIComponent($('pass').value);
+  const login = auth && $('user').value
+    ? encodeURIComponent($('user').value) + ':' + pw + '@' : '';
+  return 'rtsp://' + login + $('ip').value.trim() + ':' + port + path;
+}
+
+async function check() {
+  say('Checking go2rtc...');
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 4000);
+  try {
+    await fetch(base() + '/api', { mode: 'no-cors', signal: ctl.signal });
+    say('Something is answering at the go2rtc address. Press Play here on an address below.');
+    return true;
+  } catch (e) {
+    say('No answer from go2rtc at ' + base() + '. Start it, check the address, and allow local network access if the browser asks.');
+    return false;
+  } finally { clearTimeout(timer); }
+}
+
+async function play(src, row) {
+  document.querySelectorAll('.row').forEach(r => r.classList.remove('on'));
+  if (row) row.classList.add('on');
+  if (!await check()) return;
+  $('view').src = base() + '/stream.html?src=' + encodeURIComponent(src);
+  say('Trying it now. Wait about 15 seconds. Any error appears in the picture area.');
+}
+
+function draw() {
+  $('list').textContent = '';
+  for (const [port, path, auth] of paths) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const code = document.createElement('code');
+    code.textContent = address(port, path, auth, true);
+    const btn = document.createElement('button');
+    btn.textContent = 'Play here';
+    btn.onclick = () => play(address(port, path, auth, false), row);
+    const vlc = document.createElement('a');
+    vlc.textContent = 'Open in VLC';
+    vlc.href = address(port, path, auth, false);
+    vlc.style.marginLeft = '14px';
+    row.append(code, btn, vlc);
+    $('list').append(row);
+  }
+}
+
+['ip', 'user', 'pass'].forEach(id => $(id).addEventListener('input', draw));
+$('check').onclick = check;
+$('stop').onclick = () => { $('view').src = 'about:blank'; say('Stopped.'); };
+$('playCustom').onclick = () => {
+  const src = $('custom').value.trim();
+  if (/^(rtsp|rtsps|tuya):\/\//i.test(src)) play(src);
+  else say('Paste a link that starts with rtsp:// or tuya://');
+};
+draw();
+</script>
+</body>
+</html>
