@@ -1,0 +1,34 @@
+22:48:00 Performing Streamed Install
+Success
+
+22:48:25 list ('bfplug00000000000001,bflamp00000000000001', 6.7)
+22:48:41 OK   plug added ('✅ LSC Power Plug works here now, straight over your Wi-Fi (10.0.2.2). Its card is in the main list.', 15.3)
+22:48:42 {"Timers":"ON"}
+22:48:42 OK   times in the plug [{"42":"AT4BpAWEA94AAg=="},"confirmed by the device","🔌 Schedule 1: in the plug itself (confirmed by the device)."]
+22:48:48 OK   auto-off in the plug 1
+22:48:57 LSC / Tuya test
+Smart Plug · kind cz · local 3.5
+means: 1=switch_1, 9=countdown_1, 18=cur_current, 19=cur_power/10, 20=cur_voltage/10, 42=cycle_time, 44=switch_inching
+switches: 1
+read 1 (195 ms): {"1":false,"9":0,"18":230,"19":435,"20":2312,"44":"AQJY"}
+read 2 (69 ms): {"1":false,"9":0,"18":230,"19":442,"20":2312,"44":"AQJY"}
+read 3 (84 ms): {"1":false,"9":0,"18":230,"19":449,"20":2312,"44":"AQJY"}
+timers inside: 9=0, 42=undefined, 44="AQJY"
+our schedules: {"1":{"E":1,"M":0,"T":"07:00","D":"0111110","A":1,"B":0},"2":{"E":1,"M":0,"T":"23:30","D":"0111110","A":0,"B":0}}
+written: {"42":"AT4BpAWEA94AAg=="} · confirmed by the device
+🔌 Schedule 1: in the plug itself (confirmed by the device).
+22:48:57 house on undefined 97 ['houseSet']
+22:49:01 house {"on":true,"running":true,"pin":true,"urls":["http://10.0.2.15:8800","http://10.0.2.16:8800"],"port":8800} None
+22:49:04 {"Timers":"ON"} 🏠 Schedule 1: the house server on this phone.
+22:49:07 OK   taken out of the plug 
+22:53:13 OK   house server, app in the background: on and off (126, 246)
+22:53:41 OK   lamp added ('✅ LSC smart GU10 works here now, straight over your Wi-Fi (10.0.2.2). Its card is in the main list.', 17.6)
+22:53:41 [{"20":true,"21":"colour","22":425,"23":0,"24":"000703e803e8","26":0},["20"]]
+22:53:47 OK   sliding brightness, colour kept {"20":true,"21":"colour","22":425,"23":0,"24":"000703e80258","26":0}
+22:53:47 messages while sliding 4
+22:53:51 OK   white, blue 
+22:53:57 OK   auto-off in the lamp 
+22:54:00 {"Timers":"ON"}
+22:54:00 OK   times in the lamp (second form after a refusal) [{"31":"AAEBfwEWLQAAAAABAAA=","32":"AAEBfwEHDwIoZCgAAAA="},"confirmed by the device",1,"🔌 Schedule 1: in the lamp itself (confirmed by the device). The lamp fades in and out in about 5 minutes."]
+22:54:08 key in the page? False
+22:54:08 crashes: 0
