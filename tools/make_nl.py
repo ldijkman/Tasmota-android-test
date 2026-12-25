@@ -937,6 +937,8 @@ T = [
     ('<li>29.24: 🕒 Tap the clock: the pop-up is bigger and shows the time on top.</li>', '<li>29.24: 🕒 Tik op de klok: het venster is groter en toont bovenaan de tijd.</li>'),
     ('<li>29.25: 🔎 TP-Link Tapo (test): Find lists every device with the login it uses (KLAP, AES or TPAP), before you type a password.</li>', '<li>29.25: 🔎 TP-Link Tapo (test): Zoeken toont elk apparaat met de login die het gebruikt (KLAP, AES of TPAP), nog voor je een wachtwoord typt.</li>'),
 ('<span><b>📷 Scan to download the app</b><small>Tap to enlarge</small></span><i hidden>Point the camera of another phone at this code: it gets the newest APK.</i></button>', '<span><b>📷 Scan om de app te downloaden</b><small>Tik om te vergroten</small></span><i hidden>Richt de camera van een andere telefoon op deze code: die krijgt de nieuwste APK.</i></button>'),
+('<b>Start here: first start, step by step</b>', '<b>Begin hier: eerste start, stap voor stap</b>'),
+('data-gt="🎮 Try it in the live demo"', 'data-gt="🎮 Probeer het in de live demo"'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

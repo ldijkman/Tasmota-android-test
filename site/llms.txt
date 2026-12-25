@@ -322,3 +322,4 @@ Features:
 - Website (15 Dec 2026): nerd page item "House log: graphs without Google (how to)" (nerd.html#house-log), written so a child gets it, with a 3-step picture and a demo screenshot; linked from all menus, the terminal Search menus and the news terminal.
 - Website (15 Dec 2026): new video "House log, explained so a child gets it" (shelly-tasmota-house-log.mp4, 2:50), first in the video list and in the nerd page's House log item; the news terminal links it.
 - Website (15 Dec 2026): the top news terminal opens scrolled to its last (newest) lines, also after fold / unfold or ./news; the "switched to another Pro account" line is gone.
+- Website (25 Dec 2026): new video "First start, step by step" (shelly-tasmota-first-start.mp4, 3:04), first in the video list, for people who just installed the app: Wi-Fi, scan network, details pencil, names, groups, swipe, schedules, Find new devices, Philips Hue and IKEA pairing, tips.

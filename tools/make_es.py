@@ -915,6 +915,8 @@ T = [
     ('<li>29.24: 🕒 Tap the clock: the pop-up is bigger and shows the time on top.</li>', '<li>29.24: 🕒 Toca el reloj: la ventana es más grande y muestra la hora arriba.</li>'),
     ('<li>29.25: 🔎 TP-Link Tapo (test): Find lists every device with the login it uses (KLAP, AES or TPAP), before you type a password.</li>', '<li>29.25: 🔎 TP-Link Tapo (prueba): La búsqueda muestra cada aparato con el inicio de sesión que usa (KLAP, AES o TPAP), antes de escribir una contraseña.</li>'),
 ('<span><b>📷 Scan to download the app</b><small>Tap to enlarge</small></span><i hidden>Point the camera of another phone at this code: it gets the newest APK.</i></button>', '<span><b>📷 Escanea para descargar la app</b><small>Toca para ampliar</small></span><i hidden>Apunta la cámara de otro teléfono a este código: recibe el APK más reciente.</i></button>'),
+('<b>Start here: first start, step by step</b>', '<b>Empieza aquí: primer inicio, paso a paso</b>'),
+('data-gt="🎮 Try it in the live demo"', 'data-gt="🎮 Pruébalo en la demo en vivo"'),
 ]
 
 

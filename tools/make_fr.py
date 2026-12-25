@@ -775,6 +775,8 @@ T = [
     ('<li>29.24: 🕒 Tap the clock: the pop-up is bigger and shows the time on top.</li>', "<li>29.24: 🕒 Touchez l'horloge : la fenêtre est plus grande et affiche l'heure en haut.</li>"),
     ('<li>29.25: 🔎 TP-Link Tapo (test): Find lists every device with the login it uses (KLAP, AES or TPAP), before you type a password.</li>', "<li>29.25: 🔎 TP-Link Tapo (test): La recherche montre chaque appareil avec la connexion qu'il utilise (KLAP, AES ou TPAP), avant même de taper un mot de passe.</li>"),
 ('<span><b>📷 Scan to download the app</b><small>Tap to enlarge</small></span><i hidden>Point the camera of another phone at this code: it gets the newest APK.</i></button>', '<span><b>📷 Scannez pour télécharger l’app</b><small>Touchez pour agrandir</small></span><i hidden>Pointez l’appareil photo d’un autre téléphone vers ce code : il reçoit l’APK le plus récent.</i></button>'),
+('<b>Start here: first start, step by step</b>', '<b>Commencez ici : premier démarrage, pas à pas</b>'),
+('data-gt="🎮 Try it in the live demo"', 'data-gt="🎮 Essayez dans la démo en direct"'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

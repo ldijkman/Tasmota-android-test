@@ -912,6 +912,8 @@ T = [
     ('<li>29.24: 🕒 Tap the clock: the pop-up is bigger and shows the time on top.</li>', '<li>29.24: 🕒 Dotknij zegara: okienko jest większe i pokazuje na górze godzinę.</li>'),
     ('<li>29.25: 🔎 TP-Link Tapo (test): Find lists every device with the login it uses (KLAP, AES or TPAP), before you type a password.</li>', '<li>29.25: 🔎 TP-Link Tapo (test): Wyszukiwanie pokazuje każde urządzenie i jego sposób logowania (KLAP, AES lub TPAP), zanim wpiszesz hasło.</li>'),
 ('<span><b>📷 Scan to download the app</b><small>Tap to enlarge</small></span><i hidden>Point the camera of another phone at this code: it gets the newest APK.</i></button>', '<span><b>📷 Zeskanuj, aby pobrać aplikację</b><small>Dotknij, aby powiększyć</small></span><i hidden>Skieruj aparat innego telefonu na ten kod: pobierze najnowszy plik APK.</i></button>'),
+('<b>Start here: first start, step by step</b>', '<b>Zacznij tutaj: pierwsze uruchomienie, krok po kroku</b>'),
+('data-gt="🎮 Try it in the live demo"', 'data-gt="🎮 Wypróbuj w demo na żywo"'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
