@@ -107,6 +107,16 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   #camView .cam-fr > div{flex:1;min-width:0}
   #camView .cam-fr button{padding:7px 14px;border-radius:9px;border:0;background:#f0a630;color:#111;font-weight:700;cursor:pointer}
   #camView .cam-fr .ok{color:#4ade80;font-size:.85rem}
+  /* 29.27: LSC / Tuya camera */
+  #camView .tu-say{position:absolute;padding:14px;text-align:center;font-size:.95rem;color:#eee;overflow-wrap:anywhere;max-width:94%}
+  #camView .tu-say[hidden]{display:none}
+  #camView .tu-msg{margin:8px 0;color:#f0a630}
+  #camView .tu-ol{margin:6px 0;padding-left:1.3em;line-height:1.5}
+  #camView .tu-qr{width:min(260px,80vw);margin:8px 0;background:#fff;border-radius:8px;overflow:hidden} #camView .tu-qr svg{display:block;width:100%}
+  #camView .cam-add button.tu-out{background:transparent;color:#ccc;border:1px solid #555;font-weight:400}
+  #tuyaOut{margin:8px 12px;padding:10px 12px;border:1px solid #444;border-radius:9px;background:#111;color:#cfc;font:12.5px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+  #tuyaOut[hidden]{display:none} #tuyaOut button{margin-top:8px;padding:7px 14px;border-radius:9px;border:0;background:#f0a630;color:#111;font:700 14px system-ui,sans-serif}
+  .cam-cl{display:flex!important;align-items:center;justify-content:center;background:#1b2733;color:#f0a630;font-size:1.5rem}
   /* 28.93: camera cards on the main list and camera tiles (snapshot every 15 s, tap = live) */
   #scanList .dev.cam-dev{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 40px;position:relative}
   .cam-dev .cam-pv{cursor:pointer;flex:none;display:block;-webkit-tap-highlight-color:transparent}
@@ -10571,7 +10581,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape'){ toggleMenu(
 // ---- 28.92: cameras. An ESP32-CAM with Tasmota's webcam build (Status 2 version has "webcam") shows up by itself;
 // any other MJPEG stream can be added by URL (tas_cams = [{n, u}]). The picture is a plain <img>: no player, no cloud. ----
 function camIsTas(ip){ const f = devInfo[ip] && devInfo[ip].fw; return !!(f && /webcam/i.test(f.full || '')); }
-function camCustom(){ try { const a = JSON.parse(localStorage.getItem('tas_cams') || '[]'); return Array.isArray(a) ? a.filter(x => x && /^https?:\/\//i.test(x.u || '')) : []; } catch(e){ return []; } }
+function camCustom(){ try { const a = JSON.parse(localStorage.getItem('tas_cams') || '[]'); return Array.isArray(a) ? a.filter(x => x && /^(https?:\/\/|tuya:[\w-]+$)/i.test(x.u || '')) : []; } catch(e){ return []; } }
 function camList(){
   const out = [];
   loadDevs().forEach(d => { if (d.kind === 'shelly' || !camIsTas(d.ip)) return; const h = hostOf(d.ip);
@@ -10584,7 +10594,8 @@ function camSnapOf(u){ u = String(u || ''); let m;   // 28.93: still picture nex
   if ((m = /^(https?:\/\/[^\/]+)\/stream(\?.*)?$/i.exec(u))) return m[1] + '/snapshot';   // esp32cam-rtsp
   return ''; }
 var camTs = Date.now();
-function camThumb(c){ return c.s ? `<img class="cam-th" alt="" src="${esc(c.s + (c.s.includes('?') ? '&' : '?') + 't=' + camTs)}" onerror="this.classList.add('bad')" onload="this.classList.remove('bad')">` : '<span class="cam-th bad"></span>'; }
+const camTuyaId = c => { const m = /^tuya:([\w-]+)$/.exec(c && c.u || ''); return m ? m[1] : ''; };   // 29.27 LSC / Tuya camera
+function camThumb(c){ return camTuyaId(c) ? '<span class="cam-th cam-cl" aria-hidden="true">▶</span>' : c.s ? `<img class="cam-th" alt="" src="${esc(c.s + (c.s.includes('?') ? '&' : '?') + 't=' + camTs)}" onerror="this.classList.add('bad')" onload="this.classList.remove('bad')">` : '<span class="cam-th bad"></span>'; }
 function camIn(gid){ const gids = new Set(loadGroups().map(g => g.id)), out = [];   // 28.98: custom cameras in a group (like WiZ: group + place kept in tas_cams)
   camCustom().forEach((c, i) => { if (gid ? c.g === gid : !c.g || !gids.has(c.g)) out.push(i); }); return out; }
 const camAsDevs = () => camCustom().map((c, i) => ({ip: 'cam:' + i, group: c.g || ''}));
@@ -10598,8 +10609,8 @@ function camDropSave(list){
   try { localStorage.setItem('tas_cams', JSON.stringify(out)); } catch(_){}
 }
 function camCard(i){ const c = camList().find(x => x.i === i); if (!c) return '';   // 28.97/98: only the picture opens the live view; drag with the grip like any card
-  return `<div class="dev cam-dev" data-cam="${esc(c.k)}"><div class="grip" aria-label="Drag to move" onpointerdown="startDrag(event,this)" onclick="event.stopPropagation()">${GRIP_SVG}</div><span class="cam-pv" role="button" tabindex="0" aria-label="${esc(c.n)}, watch live" onclick="camOpen('${esc(c.k)}')">${camThumb(c)}</span><div><div class="cam-nm">${esc(c.n)}</div><div class="hint">📷 Live camera · tap the picture to watch</div>
-  <div class="cam-bt">${c.s ? `<button type="button" onclick="event.stopPropagation();camSnap('${esc(c.k)}')">📸 Snapshot</button>` : ''}<button type="button" onclick="event.stopPropagation();camSetup('${esc(c.k)}')">⚙️ Setup</button></div></div></div>`; }
+  return `<div class="dev cam-dev" data-cam="${esc(c.k)}"><div class="grip" aria-label="Drag to move" onpointerdown="startDrag(event,this)" onclick="event.stopPropagation()">${GRIP_SVG}</div><span class="cam-pv" role="button" tabindex="0" aria-label="${esc(c.n)}, watch live" onclick="camOpen('${esc(c.k)}')">${camThumb(c)}</span><div><div class="cam-nm">${esc(c.n)}</div><div class="hint">${camTuyaId(c) ? '☁️ LSC / Tuya camera, through the internet · tap ▶ to watch' : '📷 Live camera · tap the picture to watch'}</div>
+  <div class="cam-bt">${c.s ? `<button type="button" onclick="event.stopPropagation();camSnap('${esc(c.k)}')">📸 Snapshot</button>` : ''}${camTuyaId(c) ? '' : `<button type="button" onclick="event.stopPropagation();camSetup('${esc(c.k)}')">⚙️ Setup</button>`}</div></div></div>`; }
 function camSetupUrl(c){ const m = /^(https?:\/\/[^\/]+)/i.exec(c && c.u || ''); return m ? m[1].replace(/:81$/, '') + '/' : ''; }   // 28.95: the camera's own settings page
 function camSetup(k){ const c = camList().find(x => x.k === k), u = camSetupUrl(c); if (!u) return;
   showToast('⚙️ Camera page: login admin + your camera setup password');
@@ -10638,8 +10649,89 @@ async function camFind(){   // the same scan as ☰ › Network scan, then only 
 }
 function camFoundAdd(ip){ const d = (camFindRes || []).find(x => x.ip === ip);
   askName('Name for this camera', d && d.stream ? 'Old phone camera' : 'Camera', v => { camAddUrl(v, netCamUrl(d || {ip})); renderDevs(); camOpen(); }); }
+/* ---------- 29.27: LSC Smart Connect / Tuya cameras (test). Through Tuya's cloud, like Home Assistant's Tuya integration (Tuya.java):
+   log in once with a User Code + QR code, then a camera is saved as {n, u: 'tuya:<id>'} in tas_cams. Live = a temporary HLS address
+   in a <video>; if this phone's WebView can't play it, Android's own player opens. The address is never saved. */
+var tuyaOpenBox = false, tuyaMsg = '', tuyaQr = '', tuyaDevs = null, tuyaPoll = 0, tuyaRun = 0, tuyaCode = '', tuyaMute = true;
+function tuyaOk(){ return !!(window.Tasmota && window.Tasmota.tuyaStart); }
+const tuyaErr = e => String(e && e.message || e) === 'timeout' ? 'Tuya gives no answer. Is there internet?' : String(e && e.message || e);
+function tuyaHtml(){
+  let h = '<p class="hint" style="margin:6px 0">For LSC Smart Connect (Action) and other cameras of the <b>Tuya Smart</b> or <b>Smart Life</b> app. <b>Not local:</b> the picture comes through Tuya\'s cloud. We use the same way in as Home Assistant; Tuya can close it.</p>';
+  if (tuyaMsg) h += `<p class="tu-msg" role="status">${esc(tuyaMsg)}</p>`;
+  if (!Tasmota.tuyaReady()){
+    if (tuyaQr){ let q = ''; try { q = qrSvg(tuyaQr); } catch(e){}
+      return h + `<p style="margin:8px 0"><b>Scan this code with the Tuya Smart / Smart Life app</b> (+ › Scan) and confirm.</p><div class="tu-qr">${q}</div>
+        <p class="hint" style="margin:6px 0">The app is on this same phone? Make a picture of this screen with another phone or tablet and scan that.</p><button type="button" onclick="tuyaPoll++;tuyaQr='';tuyaMsg='';tuyaDraw()">Cancel</button>`; }
+    return h + `<ol class="tu-ol"><li>Put the camera in the Tuya Smart or Smart Life app first.</li><li>In that app: <b>Me</b> › gear icon › <b>Account and Security</b> › copy the <b>User Code</b> (at the bottom).</li><li>Fill it in here. Then scan the QR code with that app.</li></ol>
+      <input id="tuCode" placeholder="User Code" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(tuyaCode)}"><button type="button" onclick="tuyaLogin()">Show QR code</button>`; }
+  const have = new Set(camCustom().map(camTuyaId));
+  if (tuyaDevs){ const l = tuyaDevs.filter(d => d.cam);
+    h += l.length ? l.map(d => `<div class="cam-fr"><div><b>${esc(safeTxt(d.n || 'Camera'))}</b><span>${d.on ? 'online' : 'offline'}</span></div>${have.has(d.id) ? '<span class="ok">✓ added</span>' : `<button type="button" data-id="${esc(d.id)}" onclick="tuyaAdd(this.dataset.id)">📷 Add</button>`}</div>`).join('')
+      : `<p class="hint" style="margin:8px 0">No camera in this Tuya account (${tuyaDevs.length} other devices). Is it in the same app and account?</p>`; }
+  return h + '<p style="margin:10px 0 4px"><button type="button" onclick="tuyaList()">🔄 My cameras</button> <button type="button" class="tu-out" onclick="tuyaLogout()">Log out</button></p>';
+}
+function tuyaDraw(){ const b = document.getElementById('tuyaBox'), d = document.getElementById('camTuya'); if (!b || !d || !d.open) return;
+  b.innerHTML = tuyaHtml(); if (Tasmota.tuyaReady() && !tuyaDevs && !tuyaMsg) tuyaList(); }
+async function tuyaLogin(){
+  tuyaCode = (document.getElementById('tuCode').value || '').trim(); const my = ++tuyaPoll;
+  tuyaMsg = 'Asking Tuya for a QR code…'; tuyaDraw();
+  try { tuyaQr = (await appCall('tuyaStart', [tuyaCode], 40000)).qr; } catch(e){ tuyaQr = ''; tuyaMsg = '⚠ ' + tuyaErr(e); return tuyaDraw(); }
+  if (my !== tuyaPoll) return;
+  tuyaMsg = ''; tuyaDraw();
+  for (const end = Date.now() + 180000; Date.now() < end; ){
+    await new Promise(r => setTimeout(r, 2000)); if (my !== tuyaPoll) return;
+    let ok = false; try { ok = (await appCall('tuyaCheck', [], 40000)).ok; } catch(e){}   // no internet for a moment: try again
+    if (my !== tuyaPoll) return;
+    if (ok){ tuyaQr = tuyaMsg = ''; tuyaDevs = null; showToast('✓ Logged in to Tuya'); return tuyaDraw(); }
+  }
+  tuyaQr = ''; tuyaMsg = 'The QR code is too old now. Ask for a new one.'; tuyaDraw();
+}
+async function tuyaList(){ tuyaMsg = 'Asking Tuya for your cameras…'; tuyaDraw();
+  try { tuyaDevs = (await appCall('tuyaCams', [], 60000)).devs || []; tuyaMsg = ''; } catch(e){ tuyaMsg = '⚠ ' + tuyaErr(e); }
+  tuyaDraw(); }
+function tuyaLogout(){ askConfirm('Log out of Tuya in this app?<br><span class="hint">Tuya cameras on your list stop working until you log in again.</span>', async () => { tuyaMsg = 'Logging out…'; tuyaDraw(); try { await appCall('tuyaOut', [], 40000); } catch(e){} tuyaDevs = null; tuyaMsg = ''; tuyaDraw(); }, 'Log out', true, 'Cancel'); }
+function tuyaAdd(id){ const d = (tuyaDevs || []).find(x => x.id === id); if (!d || !/^[\w-]+$/.test(id)) return;
+  askName('Name for this camera', safeTxt(d.n || 'Camera'), v => { camAddUrl(v, 'tuya:' + id); renderDevs(); camOpen('cam:' + camCustom().findIndex(c => c.u === 'tuya:' + id)); }); }
+function tuyaView(c, one){ return one ? '<video class="cam-img" id="tuV" playsinline autoplay muted></video><span class="tu-say" id="tuSay" role="status"></span>' : '<span class="tu-say">▶ Tap to watch</span>'; }
+function tuyaSay(t){ const e = document.getElementById('tuSay'); if (e){ e.textContent = t; e.hidden = !t; } }
+function tuyaStop(){ tuyaRun++; const v = document.getElementById('tuV'); if (v) try { v.pause(); v.removeAttribute('src'); v.load(); } catch(e){} }
+function tuyaSound(){ tuyaMute = !tuyaMute; const v = document.getElementById('tuV'), a = document.getElementById('tuSnd'); if (v) v.muted = tuyaMute; if (a) a.textContent = tuyaMute ? '🔇 Sound is off' : '🔊 Sound is on'; }
+/** One try in the page's own player: '' = it played and stopped later, else why it did not start */
+function tuyaTry(v, url, my){ return new Promise(done => { let played = false, at = -1, still = 0, t = setTimeout(() => end('no picture within 30 seconds'), 30000);
+  const w = setInterval(() => { if (my !== tuyaRun) return end('closed'); if (played && v.currentTime === at){ if (++still >= 10) end('stuck'); } else { still = 0; at = v.currentTime; } }, 2000);   // 20 s without movement = connect again
+  const end = why => { clearTimeout(t); clearInterval(w); v.onplaying = v.onerror = v.onended = v.ontimeupdate = null; done(played ? '' : why); };
+  v.onplaying = v.ontimeupdate = () => { if (my !== tuyaRun) return end('closed'); if (!played && v.videoWidth){ played = true; clearTimeout(t); tuyaSay(''); } };
+  v.onended = () => end('the video ended'); v.onerror = () => end('error ' + (v.error ? v.error.code + ' ' + String(v.error.message || '').replace(/[a-z]+:\/\/\S+/gi, '') : '?'));
+  v.muted = tuyaMute; v.src = url; const p = v.play(); if (p && p.catch) p.catch(() => {}); }); }
+async function tuyaPlay(id){
+  const my = ++tuyaRun, v = document.getElementById('tuV'); if (!v) return; let why = '', bad = 0, good = 0;
+  if (!tuyaOk()) return tuyaSay('LSC / Tuya cameras only work in the Android app.');
+  if (!Tasmota.tuyaReady()) return tuyaSay('Log in to Tuya first: ☰ › Cameras › ☁️ Add an LSC / Tuya camera.');
+  while (bad < 3 && good < 20){   // Tuya's address ends after a while: ask for a new one
+    tuyaSay(good ? 'Connecting again…' : bad ? 'Trying again… (' + (bad + 1) + ' of 3)' : 'Asking the camera for its picture… (can take 10 seconds)');
+    let u = ''; try { u = (await appCall('tuyaUrl', [id], 60000)).url; } catch(e){ if (my !== tuyaRun) return; return tuyaSay('⚠ ' + tuyaErr(e)); }
+    if (my !== tuyaRun) return;
+    why = await tuyaTry(v, u, my); if (my !== tuyaRun) return;
+    if (why){ bad++; await new Promise(r => setTimeout(r, 2500)); } else { good++; bad = 0; }
+    if (my !== tuyaRun) return;
+  }
+  if (!why) return tuyaSay('Stopped. Open the camera again to go on.');
+  tuyaSay('Trying the phone\'s own video player…');
+  try { await appCall('tuyaPlayer', [id], 100000); if (my === tuyaRun) tuyaSay('Played in the phone\'s own video player. Open the camera again to watch.'); }
+  catch(e){ if (my === tuyaRun) tuyaSay('⚠ No picture (page: ' + why + '; phone: ' + tuyaErr(e) + '). Tap 🧪 Test under the picture and send me the text.'); }
+}
+async function tuyaTest(id){ tuyaStop(); const o = document.getElementById('tuyaOut'); if (!o) return; tuyaSay('Testing…');
+  o.hidden = false; o.textContent = '🧪 Testing, up to a minute…'; o.scrollIntoView({block: 'nearest'});
+  let t; try { t = (await appCall('tuyaTest', [id], 150000)).txt; } catch(e){ t = '⚠ ' + tuyaErr(e); }
+  let who = ''; try { const a = JSON.parse(Tasmota.appInfo()); who = `app ${a.version}, ${a.maker || ''} ${a.model || ''}, `; } catch(e){}
+  if (!o.isConnected) return; tuyaSay('');
+  o.textContent = 'LSC / Tuya camera test\n' + who + 'WebView ' + ((/Chrome\/(\d+)/.exec(navigator.userAgent) || [])[1] || '?') + '\n' + t; const b = document.createElement('button'); b.type = 'button'; b.textContent = '📋 Copy';
+  const txt = o.textContent; b.onclick = () => { try { navigator.clipboard.writeText(txt).then(() => showToast('📋 Copied'), () => showToast('Copy did not work')); } catch(e){} }; o.append('\n', b); o.scrollIntoView({block: 'nearest'}); }
+document.addEventListener('visibilitychange', () => { const o = document.getElementById('camView'), v = document.getElementById('tuV'); if (!o || !v) return;   // no video (and no data use) in the background
+  if (document.hidden) tuyaStop(); else { const c = camList().find(x => x.n && o.dataset.k === x.k); if (c && camTuyaId(c)) tuyaPlay(camTuyaId(c)); } });
 function camLine(ip){ return camIsTas(ip) ? `<button class="sch cam-b" onclick="event.stopPropagation();camOpen('${esc(ip)}')" aria-label="Live camera"><span>📷 Live camera</span></button>` : ''; }
 function camClose(){ const o = document.getElementById('camView'); if (!o) return;
+  tuyaStop(); tuyaOpenBox = !!(document.getElementById('camTuya') || {}).open;
   o.querySelectorAll('img').forEach(i => i.removeAttribute('src'));   // stop the stream: an ESP32-CAM serves only a few viewers
   try { if (document.fullscreenElement) document.exitFullscreen(); } catch(e){}
   if (o.dataset.ns) document.body.classList.remove('noscroll');   // 29.02
@@ -10649,11 +10741,11 @@ function camOpen(k){
   camClose();
   const all = camList(), one = k != null ? all.find(c => c.k === k) : null, show = one ? [one] : all;
   show.forEach(c => { if (c.t && APP) appGet(urlFor(c.t, 'WcStream 1')).catch(() => {}); });   // make sure the Tasmota stream server runs
-  const o = document.createElement('div'); o.id = 'camView'; if (one) o.className = 'one';
+  const o = document.createElement('div'); o.id = 'camView'; if (one){ o.className = 'one'; o.dataset.k = one.k; }
   if (!document.body.classList.contains('noscroll')){ document.body.classList.add('noscroll'); o.dataset.ns = '1'; }   // 29.02: one scroll bar (the page behind stops scrolling)
   o.innerHTML = `<div class="cam-h"><b>📷 ${one ? esc(one.n) : 'Cameras'}</b>${one && all.length > 1 ? '<button type="button" onclick="camOpen()">All cameras</button>' : ''}<button type="button" class="cam-x" aria-label="Close" onclick="camClose()">✕</button></div>
-    <div class="cam-g">${show.map(c => `<figure class="cam-f"><div class="cam-p" onclick="${one ? 'camFull(this)' : `camOpen('${esc(c.k)}')`}"><img class="cam-img" alt="${esc(c.n)}, live" src="${esc(c.u)}" onerror="this.closest('.cam-f').classList.add('err')"><span class="cam-err">No picture. Is the camera on, and can this device reach ${esc(c.u.replace(/^https?:\/\//i, '').split('/')[0])}?</span></div>
-      <figcaption>${esc(c.n)}${c.s ? ` · <a href="#" onclick="event.preventDefault();camSnap('${esc(c.k)}')">📸 Snapshot</a>` : ''} · <a href="#" onclick="event.preventDefault();camSetup('${esc(c.k)}')">⚙️ Setup</a>${one ? ' · <a href="#" onclick="event.preventDefault();camFull(this.closest(\'.cam-f\').firstElementChild)">⛶ Full screen</a>' : ''}${c.i != null ? ` · <a href="#" onclick="event.preventDefault();camRen(${c.i})">✏️ Rename</a> · <a href="#" onclick="event.preventDefault();camDel(${c.i})">🗑 Remove</a>` : ''}</figcaption></figure>`).join('')}</div>
+    <div class="cam-g">${show.map(c => `<figure class="cam-f"><div class="cam-p" onclick="${one ? 'camFull(this)' : `camOpen('${esc(c.k)}')`}">${camTuyaId(c) ? tuyaView(c, one) : `<img class="cam-img" alt="${esc(c.n)}, live" src="${esc(c.u)}" onerror="this.closest('.cam-f').classList.add('err')">`}<span class="cam-err">No picture. Is the camera on, and can this device reach ${esc(c.u.replace(/^https?:\/\//i, '').split('/')[0])}?</span></div>
+      <figcaption>${esc(c.n)}${c.s ? ` · <a href="#" onclick="event.preventDefault();camSnap('${esc(c.k)}')">📸 Snapshot</a>` : ''}${camTuyaId(c) ? `${one ? ' · <a href="#" id="tuSnd" onclick="event.preventDefault();tuyaSound()">🔇 Sound is off</a>' : ''} · <a href="#" onclick="event.preventDefault();tuyaTest('${camTuyaId(c)}')">🧪 Test</a>` : ` · <a href="#" onclick="event.preventDefault();camSetup('${esc(c.k)}')">⚙️ Setup</a>`}${one ? ' · <a href="#" onclick="event.preventDefault();camFull(this.closest(\'.cam-f\').firstElementChild)">⛶ Full screen</a>' : ''}${c.i != null ? ` · <a href="#" onclick="event.preventDefault();camRen(${c.i})">✏️ Rename</a> · <a href="#" onclick="event.preventDefault();camDel(${c.i})">🗑 Remove</a>` : ''}</figcaption></figure>`).join('')}</div>
     ${show.length ? '' : '<p class="hint" style="font-size:.9rem;opacity:.9">No cameras yet. An ESP32-CAM with Tasmota\'s <b>webcam</b> firmware shows up here by itself after a scan, with a 📷 line on its card.</p>'}
     ${one ? '' : `<div class="cam-find"><button type="button" id="camFindB" onclick="camFind()">🔎 Find cameras on the network</button><div id="camFound">${camFoundHtml()}</div></div>`}
     ${one ? '' : `<details class="cam-add"><summary>➕ Add a camera by its address</summary>
@@ -10661,10 +10753,12 @@ function camOpen(k){
       <input id="camN" placeholder="Name, e.g. Front door" autocomplete="off"><input id="camU" placeholder="http://…/stream" inputmode="url" autocomplete="off">
       <button type="button" onclick="camAdd()">Add</button></details>
     <p class="hint cam-other">📱 The live picture can also come from <b>other devices</b>: an old phone with our free <b>Camera Stream</b> app (<code>http://&lt;phone&gt;:8080/stream</code>), or another camera with an MJPEG stream. 🔎 Find cameras finds Camera Stream 2.5 and newer by itself (Settings › Discoverable). Others: type the stream address under <a href="#" onclick="event.preventDefault();const d=document.querySelector('#camView .cam-add');if(d){d.open=true;d.scrollIntoView({block:'center'});const u=document.getElementById('camN');if(u)u.focus();}">➕ Add a camera by its address</a>.</p>`}
-    <p class="hint">The picture comes straight from the camera to this screen: no cloud. At home it works on the Wi-Fi; away from home with Tailscale. Tap a picture to make it big${one ? ', tap again for full screen' : ''}.</p>
+    ${tuyaOk() && !one ? '<details class="cam-add" id="camTuya" ontoggle="tuyaDraw()"' + (tuyaOpenBox ? ' open' : '') + '><summary>☁️ Add an LSC / Tuya camera (test)</summary><div id="tuyaBox"></div></details>' : ''}
+    <pre id="tuyaOut" hidden></pre>
+    <p class="hint">${one && camTuyaId(one) ? '☁️ This picture comes through Tuya\'s cloud: it needs internet and runs some seconds behind. Not for watching a baby.' : `The picture comes straight from the camera to this screen: no cloud${show.some(camTuyaId) ? ' (LSC / Tuya cameras: through Tuya\'s cloud)' : ''}. At home it works on the Wi-Fi; away from home with Tailscale.`} Tap a picture to make it big${one ? ', tap again for full screen' : ''}.</p>
     ${one ? '' : `<p class="cam-links"><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-esp32-camera" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🎬 Video: ESP32-S3 camera, no cloud (6 min)</a><br><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/cam-flash.html" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🔧 Flash page: make your own camera (about €10)</a><br><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/nerd.html#old-phone-cam" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🦴 Old phone as camera: how to</a><br><a class="iplink" href="https://github.com/ldijkman/camerastream" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">📱 Camera Stream app (GitHub)</a><span class="hint" style="display:block;line-height:1.4;margin:0 0 4px 1.6em;font-size:.8rem">Our free app for an old phone (Android 2.3 and newer): no ads, no cloud, about 100 KB. Live picture at <code>:8080/stream</code>.</span></p>`}`;
   document.body.appendChild(o);
-  camFoundDraw();
+  camFoundDraw(); tuyaDraw(); if (one && camTuyaId(one)) tuyaPlay(camTuyaId(one));
   if (!one && !show.length && !camFindRes && !camFindBusy && window.Tasmota && window.Tasmota.netScan) camFind();   // no cameras yet: look for them at once
 }
 function camFull(el){ try { if (document.fullscreenElement) document.exitFullscreen(); else (el.requestFullscreen || el.webkitRequestFullscreen).call(el); } catch(e){} }

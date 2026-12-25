@@ -198,6 +198,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        if (tuyaDlg != null) tuyaDlg.dismiss();   // 29.27: no video in the background
         ikeaFront = false;   // 28.55: the IKEA event stream sleeps while the app is in the background
     }
 
@@ -341,6 +342,33 @@ public class MainActivity extends Activity {
                 try { Thread.sleep(ikeaFront ? wait : 1000); } catch (InterruptedException e) { return; }
             }
         }).start();
+    }
+
+    private android.app.Dialog tuyaDlg;
+    /** 29.27: a video address in Android's own player, black full screen, Back or a tap closes it */
+    private void tuyaDialog(final String url, final String id) {
+        if (isFinishing()) return;
+        if (tuyaDlg != null) tuyaDlg.dismiss();
+        final boolean[] said = {false};
+        final android.app.Dialog d = tuyaDlg = new android.app.Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        final android.widget.VideoView v = new android.widget.VideoView(this);
+        final android.widget.FrameLayout f = new android.widget.FrameLayout(this);
+        f.addView(v, new android.widget.FrameLayout.LayoutParams(-1, -2, android.view.Gravity.CENTER));
+        f.setOnClickListener(x -> d.dismiss());
+        d.setContentView(f);
+        d.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        final Runnable late = () -> { if (!said[0]) d.dismiss(); };
+        v.setOnPreparedListener(m -> { if (!said[0]) { said[0] = true; callback(id, true, "{\"w\":" + m.getVideoWidth() + ",\"h\":" + m.getVideoHeight() + "}"); } v.start(); });
+        v.setOnErrorListener((m, a, b) -> { if (!said[0]) { said[0] = true; callback(id, false, "this phone's video player gives error " + a + "/" + b); } d.dismiss(); return true; });
+        d.setOnDismissListener(x -> {
+            f.removeCallbacks(late);
+            try { v.stopPlayback(); } catch (Exception ignored) { }
+            if (!said[0]) { said[0] = true; callback(id, false, "no picture within 30 seconds, or closed"); }
+            if (tuyaDlg == d) tuyaDlg = null;
+        });
+        v.setVideoURI(android.net.Uri.parse(url));
+        d.show();
+        f.postDelayed(late, 30000);
     }
 
     private void callback(String id, boolean ok, String body) {
@@ -1393,6 +1421,42 @@ public class MainActivity extends Activity {
             new Thread(() -> {
                 org.json.JSONObject o = Tapo.one(MainActivity.this, ip);
                 callback(id, true, "{\"dev\":" + (o == null ? "null" : o.toString()) + "}");
+            }).start();
+        }
+
+        // ---- 29.27 LSC / Tuya camera (Tuya.java, test): through Tuya's cloud; the login stays in this app's private storage ----
+        private void tuya(final String id, final java.util.concurrent.Callable<String> job) {
+            new Thread(() -> {
+                try { callback(id, true, job.call()); }
+                catch (Exception e) { callback(id, false, e instanceof java.io.IOException ? "No connection with Tuya. Is there internet? (" + Tuya.clean(e) + ")" : Tuya.clean(e)); }
+            }).start();
+        }
+        /** Tasmota.tuyaReady(): logged in */
+        @JavascriptInterface
+        public boolean tuyaReady() { return Tuya.ready(MainActivity.this); }
+        /** Tasmota.tuyaStart(userCode, id): {qr} = the text for the QR code */
+        @JavascriptInterface
+        public void tuyaStart(final String code, final String id) { tuya(id, () -> new org.json.JSONObject().put("qr", Tuya.start(code)).toString()); }
+        /** Tasmota.tuyaCheck(id): {ok}: is the QR code scanned? */
+        @JavascriptInterface
+        public void tuyaCheck(final String id) { tuya(id, () -> "{\"ok\":" + Tuya.check(MainActivity.this) + "}"); }
+        @JavascriptInterface
+        public void tuyaOut(final String id) { tuya(id, () -> { Tuya.logout(MainActivity.this); return "{}"; }); }
+        /** Tasmota.tuyaCams(id): {devs:[{id, n, on, cam, cat}]} */
+        @JavascriptInterface
+        public void tuyaCams(final String id) { tuya(id, () -> "{\"devs\":" + Tuya.devices(MainActivity.this) + "}"); }
+        /** Tasmota.tuyaUrl(camera, id): {url} = a temporary HLS address */
+        @JavascriptInterface
+        public void tuyaUrl(final String cam, final String id) { tuya(id, () -> new org.json.JSONObject().put("url", Tuya.stream(MainActivity.this, cam, "hls")).toString()); }
+        /** Tasmota.tuyaTest(camera, id): {txt}: what this camera gives, without addresses */
+        @JavascriptInterface
+        public void tuyaTest(final String cam, final String id) { tuya(id, () -> new org.json.JSONObject().put("txt", Tuya.test(MainActivity.this, cam)).toString()); }
+        /** Tasmota.tuyaPlayer(camera, id): Android's own video player, full screen, when the page's player can't; answers when it plays or fails */
+        @JavascriptInterface
+        public void tuyaPlayer(final String cam, final String id) {
+            new Thread(() -> {
+                try { final String u = Tuya.stream(MainActivity.this, cam, "hls"); runOnUiThread(() -> tuyaDialog(u, id)); }
+                catch (Exception e) { callback(id, false, Tuya.clean(e)); }
             }).start();
         }
 
