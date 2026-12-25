@@ -985,8 +985,9 @@ document.addEventListener('click', e => { if (!e.target.closest('#topBar')) tbCl
 <section class="hero" aria-labelledby="h1">
   <div class="wrap">
     <div>
-      <h1 id="h1">Deine Tasmota-, Shelly-, Philips-Hue- / <a class="wizw" href="/Tasmota-android-test/nerd.html#wiz" onclick="var d=document.getElementById('wizd');if(d&&d.showModal){event.preventDefault();d.showModal()}">WiZ</a>-, IKEA- und TP-Link-Tapo- / Kasa-Lichter, nur einen Tipp entfernt.</h1>
+      <h1 id="h1">Deine Tasmota-, Shelly-, Philips-Hue- / <a class="wizw" href="/Tasmota-android-test/nerd.html#wiz" onclick="var d=document.getElementById('wizd');if(d&&d.showModal){event.preventDefault();d.showModal()}">WiZ</a>-, IKEA-, TP-Link-Tapo- / Kasa- und LSC- / Tuya-Lichter, nur einen Tipp entfernt.</h1>
       <p class="lead">Eine kostenlose Android-App, die jeden Tasmota- und Shelly-Schalter, jede Steckdose und jede Lampe in deinem WLAN in Sekunden findet und auch mit deiner Philips Hue Bridge und deinem IKEA DIRIGERA-Hub funktioniert. Schalte sie, gruppiere sie und gib ihnen Zeitpläne, die Sonnenauf- und -untergang folgen. Neu, als Test: auch Steckdosen und Lampen von <a href="/Tasmota-android-test/nerd.html#tapo">TP-Link Tapo und Kasa</a> (ein, aus und dimmen, noch keine Zeitpläne).</p>
+      <p class="lead">Auch neu, als Test: Steckdosen und Lampen von <a href="/Tasmota-android-test/#appchanges">LSC Smart Connect (Action) und Tuya</a>, direkt über dein eigenes WLAN. Du meldest dich einmal bei Tuya an, um den Schlüssel zu holen. Kameras laufen weiterhin über die Cloud von Tuya.</p>
       <div class="hero-x"><p class="ez">Genieße einfache Hausautomation!</p><p>Diese App ersetzt Home Assistant <b>NICHT</b>,<br>auch nicht die Philips Hue / IKEA Home smart App,<br>sondern ist für alle, die einfache, günstige Hausautomation wollen.<br><span style="color:#3ddc84;font-weight:600">Eine einfache, leichte App: startet schnell, nur ein paar Seiten, nach links oder rechts wischen.</span></p></div>
 
       <button type="button" class="switch" id="lamp" aria-pressed="false">
@@ -1519,6 +1520,10 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   <div class="chg-body">
   <p class="tp"><b>lubèrth@scan-control</b>:<i>~</i>$ cat website-changes.txt</p>
   
+  <h4>26 December</h4>
+  <ul>
+    <li>🔌 <a href="/Tasmota-android-test/#h1">Top of the page</a>: LSC / Tuya added to “one tap away”, with a line about LSC Smart Connect (Action) and Tuya plugs, lamps and cameras.</li>
+  </ul>
   <h4>25 December</h4>
   <ul>
     <li>🔢 <a href="/Tasmota-android-test/#planB">Download counts</a>: the PC numbers no longer disappear after many reloads, and releases older than the last 500 count too.</li>
