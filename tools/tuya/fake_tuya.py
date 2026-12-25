@@ -7,7 +7,6 @@ DIR = sys.argv[1] if len(sys.argv) > 1 else '.'
 S = {'acc': 'ACC1', 'ref': 'REF1/x+', 'polls': 0, 'renewed': 0, 'gone': 0, 'hls': 0}
 PLUG = {'id': 'bfplug00000000000001', 'name': 'LSC Power Plug', 'online': True, 'category': 'cz', 'product_name': 'Smart Plug', 'sub': False, 'local_key': 'k3y#0123456789ab', 'ip': '1.2.3.4', 'status': []}   # the plug itself: fake_plug.py
 CAMS = [{'id': 'bf1234567890abcdefgh', 'name': 'LSC Indoor Mini', 'category': 'sp', 'online': True},
-        {'id': 'bfplug00000000000001', 'name': 'Plug', 'category': 'cz', 'online': True},
         {'id': 'bfnohls0000000000002', 'name': 'Old <b>cam</b>', 'category': 'sp', 'online': False}]
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
