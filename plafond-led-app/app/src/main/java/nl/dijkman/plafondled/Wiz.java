@@ -189,7 +189,7 @@ final class Wiz {
     }
 
     /** 255.255.255.255 plus the broadcast address of each home network the phone is on (Wi-Fi, hotspot) */
-    private static java.util.List<InetAddress> broadcasts() {
+    static java.util.List<InetAddress> broadcasts() {
         java.util.List<InetAddress> l = new java.util.ArrayList<>();
         try { l.add(InetAddress.getByName("255.255.255.255")); } catch (Exception ignored) { }
         try {

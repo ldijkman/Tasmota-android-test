@@ -1391,7 +1391,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void tapoProbe(final String ip, final String id) {
             new Thread(() -> {
-                org.json.JSONObject o = Tapo.probe(MainActivity.this, ip);
+                org.json.JSONObject o = Tapo.one(MainActivity.this, ip);
                 callback(id, true, "{\"dev\":" + (o == null ? "null" : o.toString()) + "}");
             }).start();
         }

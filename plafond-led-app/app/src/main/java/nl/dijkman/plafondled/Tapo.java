@@ -11,9 +11,13 @@ import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
 import java.net.HttpURLConnection;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.net.SocketTimeoutException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
@@ -29,7 +33,9 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.zip.CRC32;
 
 import javax.crypto.Cipher;
 import javax.crypto.spec.IvParameterSpec;
@@ -49,6 +55,8 @@ import javax.crypto.spec.SecretKeySpec;
  *  - "TPAP" (new firmware, e.g. P110 1.4): not possible; the device answers but refuses = BlockedException, unless
  *    "Third-Party Compatibility" is on in the Tapo app.
  *  - "xor" (older Kasa): tcp port 9999, 4-byte length + the JSON "encrypted" with the autokey 171. No password.
+ * Search (after 29.24): besides the port sweep also TP-Link's own UDP question (ports 20002 + 20004, like python-kasa's
+ *    _AesDiscoveryQuery). Every device answers with its model and the login it wants (AES, KLAP, TPAP), without a password.
  * The email and password stay here (app-private prefs "tapo"), never in the page. Only home network addresses.
  */
 final class Tapo {
@@ -354,12 +362,82 @@ final class Tapo {
         return null;
     }
 
+    // ---------- TP-Link's own search question (UDP) ----------
+    private static byte[] ask;
+    /** 16-byte header (version 2, probe, length, flags 17, a random number, CRC32) + {"params":{"rsa_key": a public key}} */
+    private static synchronized byte[] ask() throws Exception {
+        if (ask != null) return ask;
+        KeyPairGenerator g = KeyPairGenerator.getInstance("RSA"); g.initialize(2048);
+        String k = b64(g.generateKeyPair().getPublic().getEncoded());
+        StringBuilder pem = new StringBuilder("-----BEGIN PUBLIC KEY-----\\n");
+        for (int i = 0; i < k.length(); i += 64) pem.append(k, i, Math.min(k.length(), i + 64)).append("\\n");
+        byte[] body = b("{\"params\":{\"rsa_key\":\"" + pem + "-----END PUBLIC KEY-----\\n\"}}");
+        byte[] ser = new byte[4]; RND.nextBytes(ser);
+        byte[] q = cat(new byte[]{2, 0, 0, 1, (byte) (body.length >> 8), (byte) body.length, 17, 0}, ser, seqB(0x5A6B7C8D), body);
+        CRC32 c = new CRC32(); c.update(q);
+        System.arraycopy(seqB((int) c.getValue()), 0, q, 12, 4);
+        return ask = q;
+    }
+
+    /** Asks these addresses (broadcast or one device) for ms: ip -> {adv: AES|KLAP|TPAP, mod, typ}. Plugs, lamps, hubs, cameras; no routers */
+    static Map<String, JSONObject> udp(List<InetAddress> to, int ms) {
+        Map<String, JSONObject> out = new HashMap<>();
+        try (DatagramSocket s = new DatagramSocket()) {
+            s.setBroadcast(true); s.setSoTimeout(200);
+            byte[] q = ask(), buf = new byte[8192];
+            long t0 = System.currentTimeMillis(), next = t0;
+            int round = 0;
+            while (System.currentTimeMillis() - t0 < ms) {
+                if (round < 3 && System.currentTimeMillis() >= next) {
+                    round++; next += ms / 4;
+                    for (InetAddress a : to) for (int port : new int[]{20002, 20004}) {
+                        try { s.send(new DatagramPacket(q, q.length, a, port)); } catch (Exception ignored) { }
+                    }
+                }
+                DatagramPacket p = new DatagramPacket(buf, buf.length);
+                try { s.receive(p); } catch (SocketTimeoutException e) { continue; } catch (Exception e) { continue; }   // "port unreachable" comes here too
+                String ip = p.getAddress().getHostAddress();
+                if (p.getLength() < 18 || !Ikea.isPrivate(ip) || out.containsKey(ip)) continue;
+                try {
+                    JSONObject r = new JSONObject(new String(buf, 16, p.getLength() - 16, StandardCharsets.UTF_8)).getJSONObject("result");
+                    String typ = r.optString("device_type");
+                    if (!typ.startsWith("SMART.") && !typ.startsWith("IOT.")) continue;
+                    JSONObject m = r.optJSONObject("mgt_encrypt_schm"), e = r.optJSONObject("encrypt_info");
+                    String adv = m == null ? "" : m.optString("encrypt_type");
+                    if (adv.isEmpty() && e != null) adv = e.optString("sym_schm");
+                    out.put(ip, new JSONObject().put("adv", adv).put("mod", r.optString("device_model")).put("typ", typ));
+                } catch (Exception ignored) { }
+            }
+        } catch (Exception ignored) { }
+        return out;
+    }
+
+    /** The probe answer + what the device said itself; a device that only answered the UDP question counts too */
+    private static JSONObject both(String ip, JSONObject o, JSONObject u) {
+        if (u == null) return o;
+        try {
+            if (o == null) { o = new JSONObject().put("ip", ip).put("p", "klap").put("auth", false).put("quiet", true); if ("TPAP".equals(u.optString("adv"))) o.put("blocked", true); }
+            for (String k : new String[]{"adv", "mod", "typ"}) o.put(k, u.optString(k));
+        } catch (Exception ignored) { }
+        return o;
+    }
+
+    /** One address, for "Add" and the Test button */
+    static JSONObject one(Context c, String ip) {
+        Map<String, JSONObject> u = new HashMap<>();
+        try { check(ip); u = udp(Collections.singletonList(InetAddress.getByName(ip)), 1200); } catch (Exception ignored) { }
+        return both(ip, probe(c, ip), u.get(ip));
+    }
+
     /** All TP-Link devices in prefix (e.g. "192.168.1."): a quick port check, then probe */
     static JSONArray find(Context c, String prefix) throws Exception {
         if (prefix == null || !prefix.matches("\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.") || !Ikea.isPrivate(prefix + "1")) throw new Exception("bad range");
         load(c);
         final List<JSONObject> out = Collections.synchronizedList(new ArrayList<>());
+        final List<InetAddress> bc = new ArrayList<>(Wiz.broadcasts());
+        bc.add(InetAddress.getByName(prefix + "255"));
         ExecutorService pool = Executors.newFixedThreadPool(48);
+        Future<Map<String, JSONObject>> ud = pool.submit(() -> udp(bc, 4000));
         for (int i = 1; i < 255; i++) {
             final String ip = prefix + i;
             pool.execute(() -> {
@@ -375,8 +453,13 @@ final class Tapo {
         }
         pool.shutdown();
         pool.awaitTermination(40, TimeUnit.SECONDS);
+        Map<String, JSONObject> u = ud.isDone() ? ud.get() : new HashMap<>();
         JSONArray a = new JSONArray();
-        for (JSONObject o : out) a.put(o);
+        synchronized (out) { for (JSONObject o : out) { String ip = o.optString("ip"); a.put(both(ip, o, u.remove(ip))); } }
+        for (Map.Entry<String, JSONObject> e : u.entrySet()) {   // answered the question, but the port sweep missed it
+            try { check(e.getKey()); } catch (Exception x) { continue; }
+            a.put(both(e.getKey(), probe(c, e.getKey()), e.getValue()));
+        }
         return a;
     }
 }

@@ -571,7 +571,7 @@
     if (q.cmd === 'colorwc') { if (d.color) S.color = d.color; S.colorTemInKelvin = +d.colorTemInKelvin || 0; }
     return {ok: true};
   }
-  function tapoFound(ip) { return {ip, p: 'klap', auth: tapoAcct, who: 'account', f: 'tapo', info: tapoAcct ? tapoInfo(ip) : undefined}; }
+  function tapoFound(ip) { return {ip, p: 'klap', adv: 'KLAP', enc: 'klap', mod: TAPO[ip].model + '(EU)', typ: TAPO[ip].type, auth: tapoAcct, who: 'account', f: 'tapo', info: tapoAcct ? tapoInfo(ip) : undefined}; }
   let wizK = false;
   function wizApi(ip, json) {
     const L = WIZ[ip]; if (!L) return null; let q = {}; try { q = JSON.parse(json); } catch (e) { return null; }
