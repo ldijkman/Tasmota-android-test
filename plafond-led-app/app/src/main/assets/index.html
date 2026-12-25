@@ -11681,6 +11681,8 @@ if (APP) {
   document.getElementById('fNav').hidden = false; document.getElementById('topBar').hidden = false; thNavShow();
   renderScenes();
   renderDevs(); refreshAllDevs(); setInterval(refreshAllDevs, 30000); syncWidgets();
+  // 29.30: a phone with only Hue, IKEA, WiZ, TP-Link, Govee or LSC cards: nothing redraws the list there, so ask them here (each one at most every 15 s)
+  setInterval(() => { if (!document.hidden && !dragging) [hueTick, ikeaTick, wizTick, tapoTick, goveeTick, lscTick].forEach(f => { try { f(); } catch(e){} }); }, 5000);
   if (window.Tasmota.wifiInfo){ document.getElementById('wifiCard').style.display = ''; showWifi(); setInterval(showWifi, 5000); }
   if (window.Tasmota.homeInfo){ syncHome(); showHomeWifi(); setInterval(showHomeWifi, 4000); }
   if (window.Tasmota.tailscaleInfo){ showTs(); setInterval(showTs, 4000); }
