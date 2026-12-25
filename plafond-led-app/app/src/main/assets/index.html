@@ -75,7 +75,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   #confirmBox{z-index:95}
   #camView{position:fixed;top:0;right:0;bottom:0;left:0;z-index:90;background:#000;color:#eee;display:flex;flex-direction:column;overflow:auto}
   #camView > *{flex-shrink:0}   /* 29.01: long screens scroll instead of squeezing the texts on top of each other */
-  #camView .cam-h{display:flex;align-items:center;gap:8px;padding:10px 12px;position:sticky;top:0;z-index:1;background:rgba(0,0,0,.85)}
+  #camView .cam-h{display:flex;align-items:center;gap:8px;padding:10px 12px;position:sticky;top:0;z-index:1;background:#000}
   #camView .cam-h b{flex:1;font-size:1.05rem}
   #camView .cam-h button{background:transparent;color:inherit;border:1px solid #555;border-radius:14px;padding:5px 11px;cursor:pointer;font:inherit;font-size:.85rem}
   #camView .cam-h .cam-x{border:0;font-size:20px;padding:2px 8px}
@@ -85,6 +85,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   #camView .cam-p{position:relative;background:#111;border-radius:10px;overflow:hidden;aspect-ratio:4/3;cursor:pointer;display:flex;align-items:center;justify-content:center}
   #camView.one .cam-p{aspect-ratio:auto;height:calc(100dvh - 130px);cursor:zoom-in}
   #camView .cam-p:fullscreen{height:100%;border-radius:0}
+  #camView.one .cam-p.big{position:fixed;top:0;right:0;bottom:0;left:0;z-index:5;height:auto;border-radius:0;background:#000;cursor:zoom-out}   /* 29.29: full screen in the app */
   #camView .cam-img{width:100%;height:100%;object-fit:contain;display:block}
   #camView .cam-err{display:none;position:absolute;padding:14px;text-align:center;font-size:.9rem;color:#f99}
   #camView .cam-f.err .cam-err{display:block}
@@ -10738,6 +10739,7 @@ function camLine(ip){ return camIsTas(ip) ? `<button class="sch cam-b" onclick="
 function camClose(){ const o = document.getElementById('camView'); if (!o) return;
   tuyaStop(); tuyaOpenBox = !!(document.getElementById('camTuya') || {}).open;
   o.querySelectorAll('img').forEach(i => i.removeAttribute('src'));   // stop the stream: an ESP32-CAM serves only a few viewers
+  { const b = o.querySelector('.cam-p.big'); if (b) camBig(b, false); }
   try { if (document.fullscreenElement) document.exitFullscreen(); } catch(e){}
   if (o.dataset.ns) document.body.classList.remove('noscroll');   // 29.02
   o.remove(); }
@@ -10766,7 +10768,12 @@ function camOpen(k){
   camFoundDraw(); tuyaDraw(); if (one && camTuyaId(one)) tuyaPlay(camTuyaId(one));
   if (!one && !show.length && !camFindRes && !camFindBusy && window.Tasmota && window.Tasmota.netScan) camFind();   // no cameras yet: look for them at once
 }
-function camFull(el){ try { if (document.fullscreenElement) document.exitFullscreen(); else (el.requestFullscreen || el.webkitRequestFullscreen).call(el); } catch(e){} }
+/* 29.29: Android's WebView has no full screen of its own (requestFullscreen fails), so in the app the picture fills the page, the bars go away
+   and a wide picture turns the phone sideways. Tap or Back = normal again. In a browser: the browser's own full screen. */
+function camBig(el, on){ el.classList.toggle('big', on); const v = el.querySelector('.cam-img'), w = v && (v.videoWidth || v.naturalWidth) || 0, h = v && (v.videoHeight || v.naturalHeight) || 0;
+  try { Tasmota.fullscreen(on || isFullscreen()); } catch(e){} try { Tasmota.camBig(on, w > h); } catch(e){} }
+function camFull(el){ if (APP && window.Tasmota && Tasmota.camBig) return camBig(el, !el.classList.contains('big'));
+  try { if (document.fullscreenElement) document.exitFullscreen(); else (el.requestFullscreen || el.webkitRequestFullscreen).call(el); } catch(e){} }
 function camSnap(k){ const c = camList().find(x => x.k === k); if (!c || !c.s) return; const u = c.s + '?t=' + Date.now();
   if (APP && window.Tasmota && window.Tasmota.openUrl) window.Tasmota.openUrl(u); else window.open(u, '_blank', 'noopener'); }
 function camAdd(){
@@ -10779,6 +10786,7 @@ function camDel(i){ askConfirm('Remove this camera from the list?', () => { cons
 window.__back = () => {
   const c = document.getElementById('confirmBox'), sh = document.getElementById('sheetBox'), m = document.getElementById('menu');
   if (!c.hidden){ document.getElementById('confirmNo').click(); return true; }
+  { const b = document.querySelector('#camView .cam-p.big'); if (b){ camBig(b, false); return true; } }   // full screen first
   if (document.getElementById('camView')){ camClose(); return true; }
   if (window.__whClose){ window.__whClose(); return true; }
   const pk = document.getElementById('pickBox'); if (!pk.hidden){ pk.hidden = true; return true; }
