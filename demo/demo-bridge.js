@@ -1059,12 +1059,22 @@
   document.addEventListener('DOMContentLoaded', () => {
     const m = document.querySelector('main'); if (!m) return;
     document.head.insertAdjacentHTML('beforeend',
-      '<style>.dmApk{display:flex;align-items:center;gap:14px;max-width:440px;margin:26px auto 180px;padding:16px 22px;border-radius:18px;background:#3ddc84;color:#04150b!important;text-decoration:none;font:800 1.15rem/1.2 system-ui,sans-serif;box-shadow:0 6px 22px rgba(61,220,132,.35);flex-shrink:0;box-sizing:border-box}' +
-      '.dmApk:has(+ .foot){margin-bottom:26px}.dmApk svg{flex:none}.dmApk small{display:block;font-weight:600;font-size:.8rem;opacity:.8;margin-top:3px}.dmApk:active{transform:scale(.98)}' +
+      '<style>.dmApk{display:flex;align-items:center;gap:10px;max-width:440px;margin:26px auto 180px;padding:12px 12px 12px 20px;border-radius:18px;background:#3ddc84;color:#04150b!important;text-decoration:none;font:800 1.15rem/1.2 system-ui,sans-serif;box-shadow:0 6px 22px rgba(61,220,132,.35);flex-shrink:0;box-sizing:border-box}' +
+      '.dmApk:has(+ .foot){margin-bottom:26px}.dmApk svg{flex:none}.dmApk small{display:block;font-weight:600;font-size:.8rem;opacity:.8;margin-top:3px}.dmApk a{flex:1;min-width:0;display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none}.dmApk a:active,.dmQ:active{transform:scale(.97)}' +
+      '.dmQ{flex:none;width:64px;height:64px;padding:0;border:0;border-radius:9px;background:#fff;overflow:hidden;cursor:zoom-in}.dmQ img{display:block;width:100%;height:100%;image-rendering:pixelated}' +
+      '#dmQb{position:fixed;inset:0;z-index:9001;background:rgba(5,10,20,.8);display:flex;align-items:center;justify-content:center;padding:14px;cursor:zoom-out}' +
+      '#dmQb>div{background:#fff;color:#111;border-radius:18px;padding:18px;max-width:340px;width:100%;box-sizing:border-box;text-align:center;font:15px/1.45 system-ui,sans-serif}#dmQb b{font-size:18px}#dmQb img{display:block;width:100%;max-width:280px;margin:4px auto;image-rendering:pixelated}' +
+      '#dmQb button{border:0;border-radius:18px;padding:10px 24px;background:#3ddc84;color:#04150b;font:800 15px system-ui,sans-serif;cursor:pointer}' +
       '@media (max-width:480px){.dmApk{margin-left:14px;margin-right:14px}}</style>');
-    const B = '<a class="dmApk" href="https://github.com/ldijkman/Tasmota-android-test/releases/latest/download/PlafondLED.apk" rel="noopener">' +
+    const B = '<div class="dmApk"><a href="https://github.com/ldijkman/Tasmota-android-test/releases/latest/download/PlafondLED.apk" rel="noopener">' +
       '<svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l-4.5-4.5M12 14l4.5-4.5M4 17v3h16v-3" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-      '<span>Download the Android app<small>Latest APK · free · 479 KB · no account</small></span></a>';
+      '<span>Download the Android app<small>Latest APK · free · 500 KB · no account</small></span></a>' +
+      '<button type="button" class="dmQ" aria-label="QR code of the app download: tap to enlarge" title="Tap to enlarge" onclick="dmQr()"><img src="../img/qr-sc-apk.png" alt=""></button></div>';
+    // 25 Dec 2026: small QR code of the latest APK in the badge, tap = big (for scanning with another phone)
+    window.dmQr = () => { if (document.getElementById('dmQb')) return; const d = document.createElement('div'); d.id = 'dmQb'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'QR code of the app download');
+      d.innerHTML = '<div><b>Scan &amp; Control for Android</b><img src="../img/qr-sc-apk.png" alt="QR code: download the latest Scan and Control app"><p style="margin:0 0 12px">Scan with your Android phone to download the latest app.</p><button type="button">Close</button></div>';
+      const from = document.activeElement, key = e => { if (e.key === 'Escape') { e.stopPropagation(); shut(); } }, shut = () => { d.remove(); document.removeEventListener('keydown', key, true); if (from && from.focus) from.focus({preventScroll: true}); };
+      d.onclick = shut; document.addEventListener('keydown', key, true); document.body.appendChild(d); d.querySelector('button').focus({preventScroll: true}); };
     const put = v => { if (v.hidden) return; const last = [...v.children].filter(c => !c.matches('.foot, style, script')).pop();
       if (!last || !last.classList.contains('dmApk')) { const old = v.querySelector(':scope > .dmApk'); if (old) old.remove(); const f = v.querySelector(':scope > .foot');
         if (f) f.insertAdjacentHTML('beforebegin', B); else v.insertAdjacentHTML('beforeend', B); } };
