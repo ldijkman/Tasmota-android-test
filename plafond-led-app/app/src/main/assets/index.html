@@ -990,6 +990,11 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   .ts-help:active{background:var(--line)}
   #tsIcon{color:var(--muted)} #tsCard.on #tsIcon{color:var(--on)}
   /* Wifi en Tailscale naast elkaar in één kaart (alleen als de Tailscale-app er is) */
+  .first-c{display:flex;align-items:center;gap:6px;margin:0 0 12px;border:1.5px solid var(--on);border-radius:14px;background:var(--card)}
+  .first-c[hidden],#scanCard.none{display:none!important}
+  .first-c a{flex:1;min-width:0;padding:12px 0 12px 14px;color:var(--ink);text-decoration:none}
+  .first-c b,.first-c span{display:block}.first-c span{margin-top:3px;font-size:.85rem;color:var(--muted)}
+  .first-c button{flex:none;width:46px;height:46px;padding:0;border:0;background:none;color:var(--muted);font-size:1.05rem;cursor:pointer}
   .netrow.split{display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden}
   .netrow.split::before{content:'';grid-column:2;grid-row:1;background:var(--line);margin:14px 0}
   .netrow.split > .card{margin:0;border:0;border-radius:0;background:transparent;padding:14px 8px 14px 12px;display:flex;flex-direction:column;justify-content:center}
@@ -1262,6 +1267,11 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
 
     </div>
 
+  <!-- 29.26: new user: the First start video, on the first 5 starts (firstHide) -->
+  <div class="first-c" id="firstCard" hidden>
+    <a href="https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-first-start" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }"><b>🎬 New here? Watch how to start</b><span>Wi-Fi, scan, groups, Philips Hue and IKEA</span></a>
+    <button type="button" aria-label="Hide this" onclick="firstHide()">✕</button>
+  </div>
   <div class="netrow" id="netRow">
   <div class="card tap" id="wifiCard" style="display:none" role="button" tabindex="0" onclick="window.Tasmota.openWifi()">
     <div style="display:flex;align-items:center;gap:12px">
@@ -2138,7 +2148,8 @@ function renderDevs(){
   tapoTick();   // 29.08 TP-Link Tapo / Kasa
   goveeTick();   // 29.15 Govee
   { const nb = document.getElementById('scanNoteBox'); if (nb) nb.innerHTML = scanNote ? `<div class="hint" style="margin-top:10px">${scanNote}</div>` : ''; }   /* 28.10: note under Scan network, above the group buttons */
-  if (!devs.length && !hueCount() && !ikeaCount() && !wizCount() && !tapoCount() && !goveeCount() && !camCustom().length){ gfRender([], []); list.innerHTML = ''; return; }
+  if (!devs.length && !hueCount() && !ikeaCount() && !wizCount() && !tapoCount() && !goveeCount() && !camCustom().length){ gfRender([], []); list.innerHTML = ''; document.getElementById('scanCard').classList.add('none'); return; }
+  document.getElementById('scanCard').classList.remove('none');   // 29.26: no empty box on a new phone
   const grip = devs.length + hueCount() + ikeaCount() + wizCount() + tapoCount() + goveeCount() + camCustom().length > 1 || groups.length > 0;
   let html = '';
   const det = showDetails();
@@ -4043,11 +4054,21 @@ const tlinks = h => String(h)
   .replace(/(<a class="iplink tlink"[^>]*>(?:(?!<\/a>)[\s\S])*)<\/a>/g, '$1</span></a>')
   .replace(/<br>(?=<a class="iplink tlink")/g, '');
 function tipsHtml(){
-  return `<div class="tips"><p class="tips-in">Most things are one tap. These are the ones you do not find by yourself.</p>
+  return `<div class="tips"><p class="tips-in"><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-first-start" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🎬 Video: how to start (3 min)</a></p>
+    <p class="tips-in">Most things are one tap. These are the ones you do not find by yourself.</p>
     ${TIPS.map(([h, rows]) => `<h3>${h}</h3>${rows.map(([g, t]) => `<div class="tip"><b>${g}</b><span>${tlinks(t)}</span></div>`).join('')}`).join('')}
     <button type="button" class="b-on" onclick="closeSheet()">Got it</button>
     <p class="tips-in" style="text-align:center;margin-top:10px">You can read this again under Menu → Tips.</p></div>`;
 }
+// 29.26: the First start card: only for somebody who starts with nothing saved, on the first 5 starts, until ✕. tas_first = {n: starts, off}
+function firstHide(){ document.getElementById('firstCard').hidden = true; try { localStorage.setItem('tas_first', '{"off":1}'); } catch(e){} }
+setTimeout(() => { try {
+  let f = null; try { f = JSON.parse(localStorage.getItem('tas_first')); } catch(e){}
+  if (!f) f = loadDevs().length || hueCount() || ikeaCount() || wizCount() || tapoCount() || goveeCount() || camCustom().length ? {off: 1} : {n: 0};
+  if (!f.off && ++f.n > 5) f = {off: 1};
+  localStorage.setItem('tas_first', JSON.stringify(f));
+  document.getElementById('firstCard').hidden = !!f.off;
+} catch(e){} }, 0);
 // eerste keer: tips één keer vanzelf tonen (als er schakelaars zijn en er niets anders open staat)
 setTimeout(() => { try {
   if (localStorage.getItem('tas_tips_seen') || !loadDevs().length) return;
@@ -11528,7 +11549,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 <script>/* 28.44: backup of the setup in Android's own storage (Tasmota.backupSet), saved when it changes */
 (function(){
   const T = window.Tasmota; if (!T || !T.backupSet) return;
-  const SKIP = /^(tas_(hue_timers|hue_tend|ikea_timers|tips_seen|up_fold)|hs_rl)$/;
+  const SKIP = /^(tas_(hue_timers|hue_tend|ikea_timers|tips_seen|up_fold|first)|hs_rl)$/;
   const keep = k => /^(tas_|hv_)/.test(k) && !SKIP.test(k);
   let last = '';
   function save(){
