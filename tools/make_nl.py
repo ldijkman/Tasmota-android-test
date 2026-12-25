@@ -933,6 +933,7 @@ T = [
     ('<h4>25 December <span>', '<h4>25 december <span>'),
     ('<li>29.23: 🔌 TP-Link Tapo (test): also logs in to older firmware, tells you when new firmware blocks our app and what to do, and dims the Kasa KS220 and KS220M.</li>', '<li>29.23: 🔌 TP-Link Tapo (test): logt nu ook in op oudere firmware, zegt het als nieuwe firmware onze app blokkeert en wat je dan doet, en dimt de Kasa KS220 en KS220M.</li>'),
     ('👶 2 Android phones as a babycam / babyfoon: view, listen and talk back</p>', '👶 2 Android-telefoons als babycam / babyfoon: kijken, luisteren en terugpraten</p>'),
+    ('<li>29.24: 🕒 Tap the clock: the pop-up is bigger and shows the time on top.</li>', '<li>29.24: 🕒 Tik op de klok: het venster is groter en toont bovenaan de tijd.</li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

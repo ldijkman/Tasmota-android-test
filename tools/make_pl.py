@@ -908,6 +908,7 @@ T = [
     ('<h4>25 December <span>', '<h4>25 grudnia <span>'),
     ('<li>29.23: 🔌 TP-Link Tapo (test): also logs in to older firmware, tells you when new firmware blocks our app and what to do, and dims the Kasa KS220 and KS220M.</li>', '<li>29.23: 🔌 TP-Link Tapo (test): loguje się też do starszego oprogramowania, mówi, gdy nowe oprogramowanie blokuje naszą aplikację i co wtedy zrobić, oraz ściemnia Kasa KS220 i KS220M.</li>'),
     ('👶 2 Android phones as a babycam / babyfoon: view, listen and talk back</p>', '👶 2 telefony z Androidem jako kamera dla dziecka / elektroniczna niania: patrz, słuchaj i mów</p>'),
+    ('<li>29.24: 🕒 Tap the clock: the pop-up is bigger and shows the time on top.</li>', '<li>29.24: 🕒 Dotknij zegara: okienko jest większe i pokazuje na górze godzinę.</li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
