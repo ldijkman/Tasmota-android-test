@@ -410,9 +410,11 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   #clk[hidden]{display:none}
   #clk.up{bottom:calc(env(safe-area-inset-bottom, 0px) + 50px)}
   #clkD{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom, 0px) + 46px);z-index:9;cursor:pointer;
-    padding:12px 18px;border-radius:16px;border:1px solid var(--on);background:var(--card);color:var(--ink);text-align:center;white-space:nowrap;
-    font:600 .95rem/1.5 system-ui,-apple-system,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.45);animation:svIn .18s ease-out}
-  #clkD b{display:block;font-size:1.08rem}
+    padding:16px 24px;border-radius:16px;border:1px solid var(--on);background:var(--card);color:var(--ink);text-align:center;white-space:nowrap;
+    font:600 1.15rem/1.5 system-ui,-apple-system,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.45);animation:svIn .18s ease-out}
+  #clkD b{display:block;font-size:min(1.35rem, 5vw)}
+  #clkD .t{display:block;font-size:3rem;font-weight:800;line-height:1.1;margin-bottom:6px;font-variant-numeric:tabular-nums;color:var(--on)}
+  #clkD .t small{font-size:.55em;font-weight:700;margin-left:2px}
   #clkD[hidden]{display:none}
   body:has(#clkD:not([hidden])) #swDots{visibility:hidden}
   #clkD.up{bottom:calc(env(safe-area-inset-bottom, 0px) + 88px)}
@@ -11578,7 +11580,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
   const hm = c.firstChild, s = c.lastChild, p2 = n => String(n).padStart(2, '0');
   document.body.appendChild(c);
   /* 29.22: tap the clock = the date, month and ISO week for 10 seconds; a tap anywhere closes it (that tap does nothing else) */
-  const D = document.createElement('div'); D.id = 'clkD'; D.hidden = true; D.setAttribute('role', 'status'); document.body.appendChild(D);
+  const D = document.createElement('div'); D.id = 'clkD'; D.hidden = true; D.innerHTML = '<span class="t" aria-hidden="true"></span><div role="status"></div>'; document.body.appendChild(D);
   const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
     MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const isoWeek = d => { const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); x.setUTCDate(x.getUTCDate() + 4 - (x.getUTCDay() || 7));   /* the Thursday of this week */
@@ -11586,7 +11588,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
   const dTxt = d => `<b>${DAY[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}</b>Month ${d.getMonth() + 1}<br>ISO week ${isoWeek(d)}`;
   let dEnd = 0, dPg = null, dOld = '';
   const dShut = () => { D.hidden = true; dEnd = 0; };
-  const dDraw = d => { const h = dTxt(d); if (h !== dOld) D.innerHTML = dOld = h; };
+  const dDraw = d => { const h = dTxt(d); if (h !== dOld) D.lastChild.innerHTML = dOld = h; D.firstChild.innerHTML = `${p2(d.getHours())}:${p2(d.getMinutes())}<small>:${p2(d.getSeconds())}</small>`; };   /* 29.24: the time on top, bigger */
   document.addEventListener('click', e => {
     if (!D.hidden) { dShut(); e.preventDefault(); e.stopPropagation(); return; }
     if (!c.contains(e.target)) return;
