@@ -1,6 +1,6 @@
 # 🔒 App safety: Shelly & Tasmota Scan & Control
 
-Short version: **no malware, no trackers, no cloud, no account, no ads.** The app only talks to the switches in your own home network, plus GitHub (update check) and Google (only if you set up the temperature log yourself). The code is open: anyone can check it. **Source code:** https://github.com/ldijkman/Tasmota-android-test/tree/main/plafond-led-app
+Short version: **no malware, no trackers, no cloud, no account, no ads.** The app only talks to the switches in your own home network, plus GitHub (update check) and Google (only if you set up the temperature log yourself). One exception, also only if you add it yourself: an LSC / Tuya camera (test, since 29.27) comes through Tuya's cloud, with your Tuya login kept in the app. The code is open: anyone can check it. **Source code:** https://github.com/ldijkman/Tasmota-android-test/tree/main/plafond-led-app
 
 ## Checked by others
 

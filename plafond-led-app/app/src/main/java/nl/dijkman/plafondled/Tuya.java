@@ -29,7 +29,9 @@ import javax.crypto.spec.SecretKeySpec;
 
 /**
  * LSC Smart Connect / Tuya cameras (test, 29.27). NOT local: the picture comes through Tuya's cloud.
- * The same way in as Home Assistant's Tuya integration (written after tuya-device-sharing-sdk 0.2.15, MIT, by Tuya):
+ * The same way in as Home Assistant's Tuya integration (https://www.home-assistant.io/integrations/tuya/, maintained by
+ * @Tuya and @zlinoliver), written after Tuya's Python library tuya-device-sharing-sdk 0.2.15 (MIT License, Copyright (c) 2023 Tuya).
+ * CLIENT is Home Assistant's public id: Tuya may close it for us. How it works:
  *  1. the User Code from the Tuya Smart / Smart Life app gives a QR code, which the user scans with that app = login;
  *  2. every question to Tuya is AES-GCM encrypted and HMAC signed with a key made from the request id + refresh token;
  *  3. /stream/actions/allocate gives a temporary video address; "hls" is a kind that Android plays by itself.

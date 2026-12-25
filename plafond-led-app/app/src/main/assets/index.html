@@ -10657,18 +10657,19 @@ function tuyaOk(){ return !!(window.Tasmota && window.Tasmota.tuyaStart); }
 const tuyaErr = e => String(e && e.message || e) === 'timeout' ? 'Tuya gives no answer. Is there internet?' : String(e && e.message || e);
 function tuyaHtml(){
   let h = '<p class="hint" style="margin:6px 0">For LSC Smart Connect (Action) and other cameras of the <b>Tuya Smart</b> or <b>Smart Life</b> app. <b>Not local:</b> the picture comes through Tuya\'s cloud. We use the same way in as Home Assistant; Tuya can close it.</p>';
+  const thx = `<p class="hint" style="margin:10px 0 4px">Thanks to <a class="iplink" href="https://www.home-assistant.io/integrations/tuya/" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">Home Assistant's Tuya integration</a> and <a class="iplink" href="https://github.com/tuya/tuya-device-sharing-sdk" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">Tuya's open Python library</a> (MIT): we learned from them how this works. This part is not made or checked by them.</p>`;
   if (tuyaMsg) h += `<p class="tu-msg" role="status">${esc(tuyaMsg)}</p>`;
   if (!Tasmota.tuyaReady()){
     if (tuyaQr){ let q = ''; try { q = qrSvg(tuyaQr); } catch(e){}
       return h + `<p style="margin:8px 0"><b>Scan this code with the Tuya Smart / Smart Life app</b> (+ › Scan) and confirm.</p><div class="tu-qr">${q}</div>
         <p class="hint" style="margin:6px 0">The app is on this same phone? Make a picture of this screen with another phone or tablet and scan that.</p><button type="button" onclick="tuyaPoll++;tuyaQr='';tuyaMsg='';tuyaDraw()">Cancel</button>`; }
     return h + `<ol class="tu-ol"><li>Put the camera in the Tuya Smart or Smart Life app first.</li><li>In that app: <b>Me</b> › gear icon › <b>Account and Security</b> › copy the <b>User Code</b> (at the bottom).</li><li>Fill it in here. Then scan the QR code with that app.</li></ol>
-      <input id="tuCode" placeholder="User Code" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(tuyaCode)}"><button type="button" onclick="tuyaLogin()">Show QR code</button>`; }
+      <input id="tuCode" placeholder="User Code" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(tuyaCode)}"><button type="button" onclick="tuyaLogin()">Show QR code</button>` + thx; }
   const have = new Set(camCustom().map(camTuyaId));
   if (tuyaDevs){ const l = tuyaDevs.filter(d => d.cam);
     h += l.length ? l.map(d => `<div class="cam-fr"><div><b>${esc(safeTxt(d.n || 'Camera'))}</b><span>${d.on ? 'online' : 'offline'}</span></div>${have.has(d.id) ? '<span class="ok">✓ added</span>' : `<button type="button" data-id="${esc(d.id)}" onclick="tuyaAdd(this.dataset.id)">📷 Add</button>`}</div>`).join('')
       : `<p class="hint" style="margin:8px 0">No camera in this Tuya account (${tuyaDevs.length} other devices). Is it in the same app and account?</p>`; }
-  return h + '<p style="margin:10px 0 4px"><button type="button" onclick="tuyaList()">🔄 My cameras</button> <button type="button" class="tu-out" onclick="tuyaLogout()">Log out</button></p>';
+  return h + '<p style="margin:10px 0 4px"><button type="button" onclick="tuyaList()">🔄 My cameras</button> <button type="button" class="tu-out" onclick="tuyaLogout()">Log out</button></p>' + thx;
 }
 function tuyaDraw(){ const b = document.getElementById('tuyaBox'), d = document.getElementById('camTuya'); if (!b || !d || !d.open) return;
   b.innerHTML = tuyaHtml(); if (Tasmota.tuyaReady() && !tuyaDevs && !tuyaMsg) tuyaList(); }
@@ -11663,7 +11664,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.26';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.27';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();

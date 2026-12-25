@@ -55,7 +55,7 @@ website
 
 ---
 
-## What it can do (version 29.26)
+## What it can do (version 29.27)
 
 **Find and control**
 - Scans your network and finds Tasmota switches and sockets in about 10 seconds
@@ -638,6 +638,8 @@ Made with [claude.ai](https://claude.ai) (Grok can also build the APK from the z
 Tasmota is a project by [Theo Arends](https://github.com/arendst/Tasmota).
 
 Animal icons: some come from [Game-icons.net](https://game-icons.net) by Lorc and Delapouite (CC BY 3.0) and [Healthicons](https://healthicons.org) (MIT); the rest are [Material Design Icons](https://pictogrammers.com) (Apache 2.0).
+
+LSC / Tuya cameras (test): learned from [Home Assistant's Tuya integration](https://www.home-assistant.io/integrations/tuya/) (maintained by Tuya and zlinoliver) and Tuya's own [tuya-device-sharing-sdk](https://github.com/tuya/tuya-device-sharing-sdk) (MIT License, Copyright (c) 2023 Tuya). This part is not made or checked by them.
 
 ## License
 
