@@ -16,6 +16,8 @@
     if (q) localStorage.setItem('tas_theme', q === 'auto' ? '' : q);
     else if (!localStorage.getItem('tas_demo_thm')) { if (!localStorage.getItem('tas_theme')) localStorage.setItem('tas_theme', 'blue'); }
     localStorage.setItem('tas_demo_thm', '1');
+    // 25 Dec 2026: the app's "New here? Watch how to start" card also in the demo (first 5 visits, or until ✕), although the demo starts with switches
+    if (!localStorage.getItem('tas_demo_first')) { localStorage.setItem('tas_first', '{"n":0}'); localStorage.setItem('tas_demo_first', '1'); }
   } catch (e) {}
 
   // First start of the demo (also after "Reset demo"): example switches with icons and on colours
