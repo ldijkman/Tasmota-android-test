@@ -5,6 +5,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from tuya_sharing import customerapi as T
 DIR = sys.argv[1] if len(sys.argv) > 1 else '.'
 S = {'acc': 'ACC1', 'ref': 'REF1/x+', 'polls': 0, 'renewed': 0, 'gone': 0, 'hls': 0}
+LAMP = {'id': 'bflamp00000000000001', 'name': 'LSC smart GU10', 'online': True, 'category': 'dj', 'product_name': 'LSC smart GU10', 'sub': False, 'local_key': 'k3y#0123456789ab', 'status': []}
 PLUG = {'id': 'bfplug00000000000001', 'name': 'LSC Power Plug', 'online': True, 'category': 'cz', 'product_name': 'Smart Plug', 'sub': False, 'local_key': 'k3y#0123456789ab', 'ip': '1.2.3.4', 'status': []}   # the plug itself: fake_plug.py
 CAMS = [{'id': 'bf1234567890abcdefgh', 'name': 'LSC Indoor Mini', 'category': 'sp', 'online': True},
         {'id': 'bfnohls0000000000002', 'name': 'Old <b>cam</b>', 'category': 'sp', 'online': False}]
@@ -47,8 +48,9 @@ class H(BaseHTTPRequestHandler):
             S.update(acc='ACC2', ref='REF2', renewed=S['renewed'] + 1); r = {'expireTime': 7200, 'uid': 'u1', 'accessToken': 'ACC2', 'refreshToken': 'REF2'}
             S_old = sec; return ok(r)
         if p == '/v1.0/m/life/users/homes': return ok([{'ownerId': 77, 'name': 'Home'}])
-        if p == '/v1.0/m/life/ha/home/devices' and a.get('homeId') == '77': return ok(CAMS + [PLUG])
-        if p == '/v1.0/m/life/devices/' + PLUG['id'] + '/status': return ok({'productKey': 'x', 'dpStatusRelationDTOS': [dict(dpId=i, statusCode=c, supportLocal=True, valueConvert='default', valueDesc=json.dumps(v), valueType='x', statusFormat='{}', enumMappingMap={}) for i, c, v in ((1, 'switch_1', {}), (9, 'countdown_1', {'unit': 's', 'scale': 0}), (18, 'cur_current', {'unit': 'mA', 'scale': 0}), (19, 'cur_power', {'unit': 'W', 'scale': 1}), (20, 'cur_voltage', {'unit': 'V', 'scale': 1}))]})
+        if p == '/v1.0/m/life/ha/home/devices' and a.get('homeId') == '77': return ok(CAMS + [PLUG, LAMP])
+        if p == '/v1.0/m/life/devices/' + LAMP['id'] + '/status': return ok({'productKey': 'y', 'dpStatusRelationDTOS': [dict(dpId=i, statusCode=c, supportLocal=True, valueConvert='default', valueDesc='{}', valueType='x', statusFormat='{}', enumMappingMap={}) for i, c in ((20, 'switch_led'), (21, 'work_mode'), (22, 'bright_value_v2'), (23, 'temp_value_v2'), (24, 'colour_data_v2'), (26, 'countdown_1'), (31, 'sleep_mode'), (32, 'wakeup_mode'))]})
+        if p == '/v1.0/m/life/devices/' + PLUG['id'] + '/status': return ok({'productKey': 'x', 'dpStatusRelationDTOS': [dict(dpId=i, statusCode=c, supportLocal=True, valueConvert='default', valueDesc=json.dumps(v), valueType='x', statusFormat='{}', enumMappingMap={}) for i, c, v in ((1, 'switch_1', {}), (9, 'countdown_1', {'unit': 's', 'scale': 0}), (18, 'cur_current', {'unit': 'mA', 'scale': 0}), (19, 'cur_power', {'unit': 'W', 'scale': 1}), (20, 'cur_voltage', {'unit': 'V', 'scale': 1}), (42, 'cycle_time', {'maxlen': 255}), (44, 'switch_inching', {'maxlen': 255}))]})
         if p.endswith('/stream/actions/allocate'):
             if a.get('type') == 'hls': S.pop('t0', None); S['asked'] = S.get('asked', 0) + 1
             if a.get('type') == 'hls' and 'nohls' not in p: return ok({'url': 'http://127.0.0.1:8099/v/live.m3u8?secret=abc'})

@@ -9,6 +9,6 @@ Branch `emu-test`: the same on GitHub's Android emulators, with the app itself. 
 ## LSC / Tuya plugs, local (29.30)
 
 - `fake_plug.py`: pretend plugs that speak Tuya's local protocol 3.1, 3.3, 3.4 and 3.5 (tcp 6668), packed by tinytuya itself (`pip install tinytuya`).
-  `PLUG_VER=3.4 python3 fake_plug.py` = one plug on all addresses (used by the emulator test).
+  `PLUG_VER=3.4 python3 fake_plug.py` = one plug on all addresses, `PLUG_VER=3.5L` = a colour lamp (used by the emulator test).
 - `LanT.java`: runs `TuyaLan.java` on a PC against them (with the Android stubs of `tools/tapo/stubs` and org.json's source).
 - `fake_tuya.py` also has the plug with its local key, so the whole way "Add" → card works on the emulator.

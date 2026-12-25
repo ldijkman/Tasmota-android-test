@@ -41,17 +41,20 @@ def serve(c, ver, dev, st):
                 q = json.loads(p) if p else {}; LOG.append((ver, m.cmd, q)); print(ver, m.cmd, q, flush=True)
                 if m.cmd in (CT.DP_QUERY, CT.DP_QUERY_NEW):
                     if ver == '22': out(m.seqno, m.cmd, b'json obj data unvalid'); continue
-                    out(m.seqno, m.cmd, {'dps': dict(st)} if v < 3.4 else {'dps': dict(st)}); continue
+                    out(m.seqno, m.cmd, {'dps': {k: x for k, x in st.items() if k not in ('31', '32', '42')}}); continue      # like the real ones: these are not in the list
+                if m.cmd == CT.UPDATEDPS and '19' not in st: out(m.seqno, m.cmd, b''); out(0, CT.STATUS, {'dps': {str(i): st[str(i)] for i in q.get('dpId', []) if str(i) in st}}, head=True, ret=False); continue
                 if m.cmd == CT.UPDATEDPS: st['19'] += 7; out(m.seqno, m.cmd, b''); out(0, CT.STATUS, {'dps': {'19': st['19']}}, head=v >= 3.2, ret=False); continue
                 w = q.get('dps') or q.get('data', {}).get('dps', {})
                 if ver == '22' and m.cmd == CT.CONTROL_NEW and all(x is None for x in w.values()): out(m.seqno, m.cmd, b''); out(0, CT.STATUS, {'dps': {k: st[k] for k in w if k in st}}, head=True, ret=False); continue
+                if '31' in w and len(w['31']) and (len(__import__('base64').b64decode(w['31'])) - 2) % 12: out(m.seqno, m.cmd, b'', code=1); continue
                 st.update(w); out(m.seqno, m.cmd, b''); s = {'dps': w} if v < 3.4 else {'protocol': 4, 't': 1, 'data': {'dps': w}}
                 if v == 3.1: out(0, CT.STATUS, b'3.1' + b'0' * 16 + AESCipher(key).encrypt(json.dumps(s).encode()), ret=False)
                 else: out(0, CT.STATUS, s, head=True, ret=False)
     except (socket.timeout, OSError): pass
     finally: c.close()
 def plug(ip, ver):
-    st = {'1': False, '9': 0, '18': 230, '19': 421, '20': 2312}; s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); s.bind((ip, PORT)); s.listen(4)
+    lamp = ver.endswith('L'); ver = ver.rstrip('L')      # 3.5L = a colour lamp; it refuses sleep_mode in the short form
+    st = {'20': True, '21': 'colour', '22': 425, '23': 0, '24': '000703e803e8', '26': 0} if lamp else {'1': False, '9': 0, '18': 230, '19': 421, '20': 2312}; s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); s.bind((ip, PORT)); s.listen(4)
     while True: c, _ = s.accept(); threading.Thread(target=serve, args=(c, ver, 'dev' + ver, st), daemon=True).start()
 if __name__ == '__main__':
     one = os.environ.get('PLUG_VER')
