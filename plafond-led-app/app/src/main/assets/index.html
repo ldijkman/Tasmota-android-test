@@ -111,9 +111,9 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   /* 29.27: LSC / Tuya camera */
   #camView .tu-say{position:absolute;padding:14px;text-align:center;font-size:.95rem;color:#eee;overflow-wrap:anywhere;max-width:94%}
   #camView .tu-say[hidden]{display:none}
-  #camView .tu-msg{margin:8px 0;color:#f0a630}
-  #camView .tu-ol{margin:6px 0;padding-left:1.3em;line-height:1.5}
-  #camView .tu-qr{width:min(260px,80vw);margin:8px 0;background:#fff;border-radius:8px;overflow:hidden} #camView .tu-qr svg{display:block;width:100%}
+  #camView .tu-msg,#lscBox .tu-msg{margin:8px 0;color:#f0a630}
+  #camView .tu-ol,#lscBox .tu-ol{margin:6px 0;padding-left:1.3em;line-height:1.5}
+  #camView .tu-qr,#lscBox .tu-qr{width:min(260px,80vw);margin:8px 0;background:#fff;border-radius:8px;overflow:hidden} #camView .tu-qr svg,#lscBox .tu-qr svg{display:block;width:100%}
   #camView .cam-add button.tu-out{background:transparent;color:#ccc;border:1px solid #555;font-weight:400}
   #tuyaOut{margin:8px 12px;padding:10px 12px;border:1px solid #444;border-radius:9px;background:#111;color:#cfc;font:12.5px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
   #tuyaOut[hidden]{display:none} #tuyaOut button{margin-top:8px;padding:7px 14px;border-radius:9px;border:0;background:#f0a630;color:#111;font:700 14px system-ui,sans-serif}
@@ -1517,6 +1517,9 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   <button role="menuitem" onclick="openSheet('govee')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 17c3-6 6 6 9 0s6 6 9 0M3 9c3-6 6 6 9 0s6 6 9 0"/></svg>
     Govee <span style="opacity:.6;font-weight:400;font-size:.8em">lamps · LED strips · test</span></button>
+  <button role="menuitem" id="mLsc" onclick="openSheet('lsc')">
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 3v5M16 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3"/></svg>
+    LSC / Tuya <span style="opacity:.6;font-weight:400;font-size:.8em">plugs · test</span></button>
   <button role="menuitem" id="mHl" onclick="openHl()">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 15l4-5 3 3 5-7"/></svg>
     House log <span style="opacity:.6;font-weight:400;font-size:.8em">temperature &amp; power</span></button>
@@ -1799,6 +1802,7 @@ function reqName(h){
   try { const c = (JSON.parse(localStorage.getItem('tas_cams') || '[]') || []).find(x => (x.u || '').includes('//' + h)); if (c) return '📷 ' + (c.n || 'camera'); } catch(e){}
   try { const w = (JSON.parse(localStorage.getItem('tas_wiz') || '[]') || []).find(x => x.ip === h); if (w) return 'WiZ ' + (w.n || ''); } catch(e){}
   try { const t = (JSON.parse(localStorage.getItem('tas_tapo') || '[]') || []).find(x => x.ip === h); if (t) return 'TP-Link ' + (t.n || ''); } catch(e){}
+  try { const t = (JSON.parse(localStorage.getItem('tas_lsc') || '[]') || []).find(x => x.ip === h); if (t) return 'LSC / Tuya ' + (t.n || ''); } catch(e){}
   try { const t = (JSON.parse(localStorage.getItem('tas_govee') || '[]') || []).find(x => x.ip === h); if (t) return 'Govee ' + (t.n || ''); } catch(e){}
   try { if ((JSON.parse(localStorage.getItem('tas_ikea') || '{}') || {}).ip === h) return 'IKEA hub'; } catch(e){}
   return '';
@@ -2158,20 +2162,21 @@ function renderDevs(){
   wizTick();   // 28.82 WiZ lamps
   tapoTick();   // 29.08 TP-Link Tapo / Kasa
   goveeTick();   // 29.15 Govee
+  lscTick();   // 29.30 LSC / Tuya plugs
   { const nb = document.getElementById('scanNoteBox'); if (nb) nb.innerHTML = scanNote ? `<div class="hint" style="margin-top:10px">${scanNote}</div>` : ''; }   /* 28.10: note under Scan network, above the group buttons */
-  if (!devs.length && !hueCount() && !ikeaCount() && !wizCount() && !tapoCount() && !goveeCount() && !camCustom().length){ gfRender([], []); list.innerHTML = ''; document.getElementById('scanCard').classList.add('none'); return; }
+  if (!devs.length && !hueCount() && !ikeaCount() && !wizCount() && !tapoCount() && !goveeCount() && !lscCount() && !camCustom().length){ gfRender([], []); list.innerHTML = ''; document.getElementById('scanCard').classList.add('none'); return; }
   document.getElementById('scanCard').classList.remove('none');   // 29.26: no empty box on a new phone
-  const grip = devs.length + hueCount() + ikeaCount() + wizCount() + tapoCount() + goveeCount() + camCustom().length > 1 || groups.length > 0;
+  const grip = devs.length + hueCount() + ikeaCount() + wizCount() + tapoCount() + goveeCount() + lscCount() + camCustom().length > 1 || groups.length > 0;
   let html = '';
   const det = showDetails();
   detFabSet(det);
   // 'Show details & edit buttons' is now a floating button at the bottom centre, only while the pencil is on (detFabSet)
-  gfRender(groups, devs.concat(hueAsDevs(), ikeaAsDevs(), wizAsDevs(), tapoAsDevs(), goveeAsDevs(), camAsDevs())); const gfSel = groups.length ? gfShown(groups) : null;
+  gfRender(groups, devs.concat(hueAsDevs(), ikeaAsDevs(), wizAsDevs(), tapoAsDevs(), goveeAsDevs(), lscAsDevs(), camAsDevs())); const gfSel = groups.length ? gfShown(groups) : null;
   const opt = showOpts();
   SHOW_ITEMS.forEach(([k]) => list.classList.toggle('h-' + k, !det && !opt[k]));   // aan = alles, uit = alleen aangevinkt
   groups.forEach(g => {
-    const mine = devs.filter(d => d.group === g.id), hues = hueIn(g.id), iks = ikeaIn(g.id), wzs = wizIn(g.id), tps = tapoIn(g.id), gvs = goveeIn(g.id), cms = camIn(g.id), nAll = mine.length + hues.length + iks.length + wzs.length + tps.length + gvs.length;
-    const nOn = mine.filter(isOn).length + hues.filter(hueIsOn).length + iks.filter(ikeaIsOn).length + wzs.filter(wizIsOn).length + tps.filter(tapoIsOn).length + gvs.filter(goveeIsOn).length, was = litBefore[g.id];
+    const mine = devs.filter(d => d.group === g.id), hues = hueIn(g.id), iks = ikeaIn(g.id), wzs = wizIn(g.id), tps = tapoIn(g.id), gvs = goveeIn(g.id), lss = lscIn(g.id), cms = camIn(g.id), nAll = mine.length + hues.length + iks.length + wzs.length + tps.length + gvs.length + lss.length;
+    const nOn = mine.filter(isOn).length + hues.filter(hueIsOn).length + iks.filter(ikeaIsOn).length + wzs.filter(wizIsOn).length + tps.filter(tapoIsOn).length + gvs.filter(goveeIsOn).length + lss.filter(lscIsOn).length, was = litBefore[g.id];
     // zachte overgang alleen als de stand echt verandert (de lijst wordt vaak opnieuw getekend)
     const litCls = nOn ? (was === false ? ' lit fade-in' : ' lit') : (was === true ? ' fade-out' : '');
     litBefore[g.id] = !!nOn;
@@ -2187,14 +2192,14 @@ function renderDevs(){
         <button class="gbtn" aria-label="Rename group" onclick="renameGroup('${g.id}')">${PEN_SVG}</button>
         <button class="gbtn" aria-label="Delete group" onclick="deleteGroup('${g.id}')">${BIN_SVG}</button>
       </div>
-      <div class="zone${nAll || cms.length ? '' : ' empty'}" data-group="${g.id}">${hueMerge(mine.map(d => devCard(d, cur, grip)), hues, iks, wzs, cms, tps, gvs)}
+      <div class="zone${nAll || cms.length ? '' : ' empty'}" data-group="${g.id}">${hueMerge(mine.map(d => devCard(d, cur, grip)), hues, iks, wzs, cms, tps, gvs, lss)}
         <div class="zone-empty">Drag switches here</div></div>
     </div>`;
   });
-  const loose = devs.filter(d => !d.group || !gids.has(d.group)), hueLoose = hueIn(''), ikeaLoose = ikeaIn(''), wizLoose = wizIn(''), tapoLoose = tapoIn(''), goveeLoose = goveeIn(''), camLoose = camIn('');
+  const loose = devs.filter(d => !d.group || !gids.has(d.group)), hueLoose = hueIn(''), ikeaLoose = ikeaIn(''), wizLoose = wizIn(''), tapoLoose = tapoIn(''), goveeLoose = goveeIn(''), lscLoose = lscIn(''), camLoose = camIn('');
   const lh = gfSel && !gfSel.has('') ? ' gf-hide' : '';
   if (groups.length) html += `<div class="loose-lbl${lh}">Not in a group</div>`;
-  html += `<div class="zone loose${lh}${loose.length || hueLoose.length || ikeaLoose.length || wizLoose.length || tapoLoose.length || goveeLoose.length || camLoose.length ? '' : ' empty'}" data-group="">${hueMerge(loose.map(d => devCard(d, cur, grip)), hueLoose, ikeaLoose, wizLoose, camLoose, tapoLoose, goveeLoose)}
+  html += `<div class="zone loose${lh}${loose.length || hueLoose.length || ikeaLoose.length || wizLoose.length || tapoLoose.length || goveeLoose.length || lscLoose.length || camLoose.length ? '' : ' empty'}" data-group="">${hueMerge(loose.map(d => devCard(d, cur, grip)), hueLoose, ikeaLoose, wizLoose, camLoose, tapoLoose, goveeLoose, lscLoose)}
     ${groups.length ? '<div class="zone-empty">Drag here to take out of a group</div>' : ''}</div>`;
 
   html += `<button class="b-tog addgrp" onclick="newGroup()">+ New group</button>`;
@@ -2218,10 +2223,11 @@ function askName(title, value, onOk){
 var grpBusy = {};
 async function groupPower(id){
   if (grpBusy[id]) return;
-  const mine = loadDevs().filter(d => d.group === id), hues = hueIn(id), iks = ikeaIn(id), wzs = wizIn(id), tps = tapoIn(id), gvs = goveeIn(id); if (!mine.length && !hues.length && !iks.length && !wzs.length && !tps.length && !gvs.length) return;
-  const target = mine.some(isOn) || hues.some(hueIsOn) || iks.some(ikeaIsOn) || wzs.some(wizIsOn) || tps.some(tapoIsOn) || gvs.some(goveeIsOn) ? 'OFF' : 'ON';
+  const mine = loadDevs().filter(d => d.group === id), hues = hueIn(id), iks = ikeaIn(id), wzs = wizIn(id), tps = tapoIn(id), gvs = goveeIn(id), lss = lscIn(id); if (!mine.length && !hues.length && !iks.length && !wzs.length && !tps.length && !gvs.length && !lss.length) return;
+  const target = mine.some(isOn) || hues.some(hueIsOn) || iks.some(ikeaIsOn) || wzs.some(wizIsOn) || tps.some(tapoIsOn) || gvs.some(goveeIsOn) || lss.some(lscIsOn) ? 'OFF' : 'ON';
   tps.filter(tapoUp).forEach(m => tapoSet(m, {on: target === 'ON'}, true));   // 29.08 TP-Link in this group
   gvs.filter(goveeUp).forEach(m => goveeSet(m, {on: target === 'ON'}, true));   // 29.15 Govee in this group
+  lss.filter(lscUp).forEach(m => lscSet(m, target === 'ON'));   // 29.30 LSC / Tuya plugs in this group
   wzs.filter(wizUp).forEach(m => { wizSet(m, {state: target === 'ON'}, true); if (target === 'ON') wizAutoStart(m); else wizAutoStop(m); });   // 28.82 WiZ lamps in this group
   hues.forEach(h => hueSet(h, {on: target === 'ON'}));   // Philips Hue lamps in this group
   iks.filter(k => !ikeaIsSensor((ikeaDevs || {})[k])).forEach(k => ikeaSet(k, {isOn: target === 'ON'}, true));   // IKEA lamps and plugs (not sensors)
@@ -2355,7 +2361,8 @@ function sceneDevs(){
     return {ip: 'hue:' + id, friendly: hueLights[id].name || 'Lamp ' + id, icon: hueIconOf(id), oncolor: okColor(M.oc) ? M.oc : '', group: hueGroupOf(id) || '', hue: 1}; }) : [];
   const tps = tapoList().map(x => ({ip: 'tapo:' + x.m, friendly: tapoName(x), icon: tapoIconOf(x), group: x.g || '', tapo: 1}));
   const gvs = goveeList().map(x => ({ip: 'govee:' + x.m, friendly: goveeName(x), icon: goveeIconOf(x), group: x.g || '', govee: 1}));
-  return loadDevs().concat(ikeaDevList(), wizDevList(), hue, tps, gvs);
+  const lss = lscCount() ? lscList().map(x => ({ip: 'lsc:' + x.m, friendly: lscName(x), icon: lscIconOf(x), group: x.g || '', lsc: 1})) : [];
+  return loadDevs().concat(ikeaDevList(), wizDevList(), hue, tps, gvs, lss);
 }
 // switch one of the scene's Hue / TP-Link / Govee entries straight away (they have no Tasmota-style command URL)
 function sceneDirect(ip, on){
@@ -2363,12 +2370,13 @@ function sceneDirect(ip, on){
   if ((k = /^hue:(.+)$/.exec(ip))){ if (!hueLights || !hueLights[k[1]] || (hueLights[k[1]].state || {}).reachable === false) throw new Error('not reachable'); hueSet(k[1], {on}); return true; }
   if ((k = /^tapo:(.+)$/.exec(ip))){ if (!tapoUp(k[1])) throw new Error('not reachable'); tapoSet(k[1], {on}, true); return true; }
   if ((k = /^govee:(.+)$/.exec(ip))){ if (!goveeUp(k[1])) throw new Error('not reachable'); goveeSet(k[1], {on}, true); return true; }
+  if ((k = /^lsc:(.+)$/.exec(ip))){ if (!lscUp(k[1])) throw new Error('not reachable'); lscSet(k[1], on); return true; }
   return false;
 }
-const SCENE_DIRECT = /^(hue|tapo|govee):/;
+const SCENE_DIRECT = /^(hue|tapo|govee|lsc):/;
 function isOn(d){
   if (d && SCENE_DIRECT.test(d.ip)){ const k = d.ip.slice(d.ip.indexOf(':') + 1);   // 29.19 (Scenes)
-    return d.ip[0] === 'h' ? hueIsOn(k) : d.ip[0] === 't' ? tapoIsOn(k) : goveeIsOn(k); }
+    return d.ip[0] === 'h' ? hueIsOn(k) : d.ip[0] === 't' ? tapoIsOn(k) : d.ip[0] === 'l' ? lscIsOn(k) : goveeIsOn(k); }
   if (d && ikeaKey(d.ip)) return ikeaIsOn(ikeaKey(d.ip));   // IKEA (Tiles, Scenes)
   if (d && wizKey(d.ip)) return wizIsOn(wizKey(d.ip));   // 28.87 WiZ (Tiles, Scenes)
   const st = (devLive[d.ip] || {}).state;
@@ -2925,6 +2933,7 @@ function grpClick(id){ if (dpowHeld){ dpowHeld = false; return; } toggleGroup(id
       else if (b.closest('.wiz-dev')) wizEdit(b.closest('.wiz-dev').dataset.wiz);
       else if (b.closest('.tapo-dev')) tapoLightOpen(b.closest('.tapo-dev').dataset.tapo);
       else if (b.closest('.govee-dev')) goveeLightOpen(b.closest('.govee-dev').dataset.govee);
+      else if (b.closest('.lsc-dev')) lscOpen(b.closest('.lsc-dev').dataset.lsc);
       else editDev(b.dataset.ip || b.closest('.dev').dataset.ip); }, 2000);
   });
   list.addEventListener('pointermove', e => { if (btn && (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10)) stop(); });
@@ -3402,7 +3411,7 @@ async function runScene(id){
   if (btns.some(b => b.classList.contains('run'))) return;
   const devs = sceneDevs();
   const jobs = devs.map(d => [d, (sc.acts || {})[d.ip] || (sc.others ? 'off' : null)]).filter(j => j[1]);
-  const timerDevs = sc.timers ? devs.filter(d => !wizKey(d.ip) && !d.tapo && !d.govee && ((sc.acts || {})[d.ip] || sc.others)) : [];   // WiZ, TP-Link, Govee: no schedules handled here
+  const timerDevs = sc.timers ? devs.filter(d => !wizKey(d.ip) && !d.tapo && !d.govee && !d.lsc && ((sc.acts || {})[d.ip] || sc.others)) : [];   // WiZ, TP-Link, Govee: no schedules handled here
   btns.forEach(b => { b.classList.remove('done'); b.classList.add('run'); });
   // uitkomst op de scènekaart zelf tonen (onderregel van de tegel), daarna weer de gewone tekst
   const cardSay = (html, cls, ms) => btns.forEach(b => { const sub = b.querySelector('.ss-sub'); if (!sub) return;
@@ -3575,7 +3584,7 @@ function renderSceneDraft(){
   H.value = 210; S.value = 90; L.value = 68; syncPick();
   document.getElementById('scCurrent').onclick = () => {
     loadDevs().forEach(d => { const st = (devLive[d.ip] || {}).state; if (st === 'on' || st === 'off') D.acts[d.ip] = st; });
-    sceneDevs().filter(d => d.ikea || d.wiz || d.hue || d.tapo || d.govee).forEach(d => { D.acts[d.ip] = isOn(d) ? 'on' : 'off'; });   // 29.19
+    sceneDevs().filter(d => d.ikea || d.wiz || d.hue || d.tapo || d.govee || d.lsc).forEach(d => { D.acts[d.ip] = isOn(d) ? 'on' : 'off'; });   // 29.19
     renderSceneDraft();
   };
   body.querySelectorAll('.seg3').forEach(sg => sg.onclick = e => {
@@ -3758,7 +3767,7 @@ const MTIPS = [
   ['#tsCard', 'Tailscale: reach your switches from outside the house'],
   ['.up-all', 'All of today: a bar per switch, with a time slider'],
   ['.gfc', 'Show only this group\nHold: pick more groups'],
-  ['.dev .grip, .hue-dev .grip, .ikea-dev .grip, .wiz-dev .grip, .tapo-dev .grip, .govee-dev .grip', 'Drag to move this card'],
+  ['.dev .grip, .hue-dev .grip, .ikea-dev .grip, .wiz-dev .grip, .tapo-dev .grip, .govee-dev .grip, .lsc-dev .grip', 'Drag to move this card'],
   ['.ggrip', 'Drag to move this group'],
   ['.grp-toggle', 'Tap: fold or unfold this group\nHold 2 s: edit name and colour'],
   ['.grp-head .tgl', 'Switch the whole group on or off'],
@@ -4075,7 +4084,7 @@ function tipsHtml(){
 function firstHide(){ document.getElementById('firstCard').hidden = true; try { localStorage.setItem('tas_first', '{"off":1}'); } catch(e){} }
 setTimeout(() => { try {
   let f = null; try { f = JSON.parse(localStorage.getItem('tas_first')); } catch(e){}
-  if (!f) f = loadDevs().length || hueCount() || ikeaCount() || wizCount() || tapoCount() || goveeCount() || camCustom().length ? {off: 1} : {n: 0};
+  if (!f) f = loadDevs().length || hueCount() || ikeaCount() || wizCount() || tapoCount() || goveeCount() || lscCount() || camCustom().length ? {off: 1} : {n: 0};
   if (!f.off && ++f.n > 5) f = {off: 1};
   localStorage.setItem('tas_first', JSON.stringify(f));
   document.getElementById('firstCard').hidden = !!f.off;
@@ -4666,7 +4675,7 @@ function toggleDetails(){
     keep(); requestAnimationFrame(tick);
   }
 }
-const DEV_KEYS = ['ip', 'hue', 'ikea', 'wiz', 'tapo', 'govee', 'cam'];
+const DEV_KEYS = ['ip', 'hue', 'ikea', 'wiz', 'tapo', 'govee', 'lsc', 'cam'];
 function devAnchor(){
   const m = document.querySelector('main'); if (!m) return null;
   const mid = innerHeight / 2; let best = null, bd = 1e9;
@@ -4948,6 +4957,7 @@ function startDrag(e, grip){
     wizDropSave(list);   // 28.82 WiZ cards too
     tapoDropSave(list);   // 29.08 TP-Link cards too
     goveeDropSave(list);   // 29.15 Govee cards too
+    lscDropSave(list);   // 29.30 LSC / Tuya cards too
     camDropSave(list);   // 28.98 camera cards too
     dragging = false; renderPending = false;
     renderDevs();
@@ -7852,13 +7862,14 @@ function hueIn(gid){   // the Hue lamps in this group ('' = not in a group), in 
 }
 const hueAsDevs = () => hueCount() ? Object.keys(hueLights).map(id => ({ip: 'hue:' + id, group: hueGroupOf(id)})) : [];   // for the group chip counts
 const hueIsOn = id => { const st = ((hueLights || {})[id] || {}).state || {}; return !!st.on && st.reachable !== false; };
-function hueMerge(cards, hues, iks, wzs, cms, tps, gvs){   // Hue (and IKEA) cards at their saved place among the switch cards of a group
+function hueMerge(cards, hues, iks, wzs, cms, tps, gvs, lss){   // Hue (and IKEA) cards at their saved place among the switch cards of a group
   const out = cards.slice();
   hues.map((id, k) => [() => hueCard(id, true), +hueMetaOf(id).pos, k]).concat((iks || []).map((id, k) => [() => ikeaCard(id, true), +ikeaMetaOf(id).pos, 1000 + k]))
     .concat((wzs || []).map((m, k) => [() => wizCard(m, true), +((wizOf(m) || {}).pos), 2000 + k]))
     .concat((cms || []).map((i, k) => [() => camCard(i), +((camCustom()[i] || {}).pos), 3000 + k]))
     .concat((tps || []).map((m, k) => [() => tapoCard(m, true), +((tapoOf(m) || {}).pos), 4000 + k]))
     .concat((gvs || []).map((m, k) => [() => goveeCard(m, true), +((goveeOf(m) || {}).pos), 5000 + k]))
+    .concat((lss || []).map((m, k) => [() => lscCard(m, true), +((lscOf(m) || {}).pos), 6000 + k]))
     .sort((x, y) => ((isNaN(x[1]) ? 1e9 : x[1]) - (isNaN(y[1]) ? 1e9 : y[1])) || x[2] - y[2])
     .forEach(([card, p]) => out.splice(isNaN(p) ? out.length : Math.min(p, out.length), 0, card()));
   return out.join('');
@@ -8321,7 +8332,7 @@ async function hueAutoStart(id){
 // a finger (or mouse button) down on a Hue card: redraw after letting go, so a tap is never lost
 let huePtr = 0, hueUpd = false;
 const huePtrOn = () => huePtr && Date.now() - huePtr < 5000;
-document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.hue-dev, .ikea-dev, .wiz-dev, .tapo-dev, .govee-dev')) huePtr = Date.now(); }, true);
+document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.hue-dev, .ikea-dev, .wiz-dev, .tapo-dev, .govee-dev, .lsc-dev')) huePtr = Date.now(); }, true);
 ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { if (!huePtr) return; huePtr = 0;
   setTimeout(() => { if (dragging) return; if (renderPending){ renderPending = false; hueUpd = false; renderDevs(); } else if (hueUpd){ hueUpd = false; hueCardsUpdate(); } }, 80); }, true));
 let hueRT = null;
@@ -10068,6 +10079,157 @@ function goveeRender(){
         <button type="button" class="b-tog" aria-label="Remove ${esc(goveeName(x))}" onclick="goveeRemove('${esc(x.m)}')">✕</button></div>`; }).join('') : ''}
     <p class="hint" style="margin-top:8px">The cards show up in the main list (drag them into a group). Tap the % on a card for colour and white; tap ✎ for the name.</p>`;
 }
+/* ---------- 29.30 LSC Smart Connect / Tuya plugs (test), LOCAL: Java TuyaLan.java talks to the plug itself (tcp 6668).
+   Tuya's cloud is only asked once, when adding: for the plug's local key (stays in Java, never here) and what its values mean.
+   tas_lsc = [{m: device id, ip, v: protocol, cat, mod, c: {"19": {c: "cur_power", s: 1}}, sw: ["1"], n, g, pos, ic}]; lscSt[m] = {ok, D: values, miss, err} */
+const lscOk = () => !!(window.Tasmota && window.Tasmota.lsc);
+let lscSt = {}, lscAt = 0, lscFindAt = 0, lscMsg = '', lscBusy = '', lscSig = '', lscId = null, lscTestTxt = '', lscDrawn = '';
+function lscList(){ try { const a = JSON.parse(localStorage.getItem('tas_lsc') || '[]'); return Array.isArray(a) ? a.filter(x => x && /^[\w-]+$/.test(x.m || '') && x.ip) : []; } catch(e){ return []; } }
+function lscSave(a){ try { localStorage.setItem('tas_lsc', JSON.stringify(a)); } catch(e){} }
+const lscOf = m => lscList().find(x => x.m === m);
+function lscUpd(m, o){ const a = lscList(), x = a.find(y => y.m === m); if (!x) return; Object.assign(x, o); lscSave(a); }
+const lscCount = () => lscOk() ? lscList().length : 0;
+const lscName = x => (x && x.n) || 'LSC / Tuya plug';
+const lscD = m => (lscSt[m] || {}).D || {};
+const lscUp = m => !!(lscSt[m] && lscSt[m].ok);
+const lscIsOn = m => { const x = lscOf(m); return !!x && lscUp(m) && (x.sw || []).some(k => lscD(m)[k] === true); };
+const lscDp = (x, re) => Object.keys(x.c || {}).find(k => re.test(x.c[k].c));
+function lscVal(x, re){ const k = lscDp(x, re), v = k && lscD(x.m)[k]; return typeof v === 'number' ? v / Math.pow(10, +x.c[k].s || 0) : null; }
+const lscW = x => lscVal(x, /^cur_power$/);
+const lscFresh = x => Object.keys(x.c || {}).filter(k => /^cur_/.test(x.c[k].c)).map(Number);
+const lscIconOf = x => x.ic && ICONS[x.ic] ? x.ic : x.cat === 'dj' ? 'bulb' : 'plug';
+const lscErr = e => String(e && e.message || e) === 'timeout' ? 'no answer from the device' : String(e && e.message || e);
+// set = {} or null: only read
+const lscCall = (x, set) => appCall('lsc', [x.m, x.ip, x.v || '', set ? JSON.stringify(set) : '', set ? '' : JSON.stringify(lscFresh(x)), Object.keys(x.c || {}).join(',') || '1'], 25000);
+// what the values mean, when Tuya did not say: the usual numbers of plugs
+function lscGuess(codes, D){
+  const c = codes && Object.keys(codes).length ? codes : {}, n = k => typeof D[k] === 'number';
+  if (!Object.keys(c).length){
+    ['1', '2', '3', '4', '5', '6', '7', '8', '20'].forEach(k => { if (typeof D[k] === 'boolean') c[k] = {c: k === '20' ? 'switch_led' : 'switch_' + k, s: 0}; });
+    if (n('18') && n('19') && n('20')){ c[18] = {c: 'cur_current', s: 0}; c[19] = {c: 'cur_power', s: 1}; c[20] = {c: 'cur_voltage', s: 1}; }
+    else if (n('4') && n('5') && n('6')){ c[4] = {c: 'cur_current', s: 0}; c[5] = {c: 'cur_power', s: 1}; c[6] = {c: 'cur_voltage', s: 1}; } }
+  return {c, sw: Object.keys(c).filter(k => /^switch(_led|_usb)?_?\d*$/.test(c[k].c) && typeof D[k] !== 'number' && typeof D[k] !== 'string').sort((a, b) => a - b)};
+}
+async function lscAdd(id){
+  const d = (tuyaDevs || []).find(x => x.id === id); if (!d || lscBusy) return;
+  const pre = netPhonePrefix() || ''; lscBusy = id; lscMsg = `Getting the key of “${safeTxt(d.n || 'plug')}” from Tuya, then looking for it on your Wi-Fi… (up to 1 minute). Close the Tuya app on your phones: some plugs talk to one phone at a time.`; lscRender();
+  try { const r = await appCall('lscAdd', [id, pre], 120000), g = lscGuess(r.codes, r.dps || {});
+    if (!g.sw.length) throw new Error('found it at ' + r.ip + ', but it has no on/off switch that this app knows');
+    const a = lscList().filter(x => x.m !== id), old = lscOf(id) || {};
+    a.push(Object.assign({}, old, {m: id, ip: r.ip, v: r.v, cat: r.cat || '', mod: safeTxt(r.mod || ''), c: g.c, sw: g.sw, n: old.n || safeTxt(r.n || '') })); lscSave(a);
+    lscSt[id] = {ok: true, D: r.dps || {}, at: Date.now()}; lscMsg = `✅ ${safeTxt(r.n || 'The plug')} works here now, straight over your Wi-Fi (${r.ip}). Its card is in the main list.`; }
+  catch(e){ lscMsg = '⚠ ' + lscErr(e); }
+  lscBusy = ''; lscRender(); lscCardsUpdate();
+}
+function lscRemove(m){ const x = lscOf(m); if (!x) return;
+  askConfirm(`Remove <b>${esc(lscName(x))}</b> from this app?<br><span class="hint">The plug itself and the Tuya app stay as they are.</span>`, () => {
+    lscSave(lscList().filter(y => y.m !== m)); delete lscSt[m]; try { Tasmota.lscForget(m); } catch(e){} if (lscId === m) closeSheet(); lscRender(); lscCardsUpdate(); }, 'Remove', true, 'Cancel'); }
+// reading: every 15 s
+const lscSent = {}, lscQ = {};
+async function lscLoad(){
+  const L = lscList(); if (!L.length) return;
+  await Promise.all(L.map(async x => {
+    if (lscQ[x.m] || Date.now() - (lscSent[x.m] || 0) < 1500) return; const t0 = Date.now();
+    try { const r = await lscCall(x); if (lscQ[x.m] || (lscSent[x.m] || 0) > t0) return; lscSt[x.m] = {ok: true, D: Object.assign({}, lscD(x.m), r.dps), at: Date.now()}; }
+    catch(e){ const s = lscSt[x.m] = lscSt[x.m] || {}; s.miss = (s.miss || 0) + 1; s.err = lscErr(e); if (s.miss >= 2) s.ok = false; }
+  }));
+  const gone = L.find(x => (lscSt[x.m] || {}).ok === false);
+  if (gone && Date.now() - lscFindAt > 180000){ lscFindAt = Date.now();   // a new address from the router? The plugs call out every few seconds
+    appCall('lscFind', [gone.m, ''], 30000).then(r => { if (r && r.ip && (r.ip !== gone.ip || (r.v && r.v !== gone.v))){ lscUpd(gone.m, {ip: r.ip, v: r.v || gone.v}); lscAt = 0; } }, () => {}); }
+  lscChanged();
+}
+function lscChanged(){ const sig = JSON.stringify(lscSt, (k, v) => k === 'at' ? undefined : v); if (sig === lscSig) return; lscSig = sig; lscCardsUpdate(); lscRender(); lscDevDraw(); }
+function lscTick(){ if (!lscCount()) return; if (Date.now() - lscAt > 15000){ lscAt = Date.now(); setTimeout(lscLoad, 0); } }
+async function lscSet(m, on, k){   // k = one outlet of a power strip, else all
+  const x = lscOf(m); if (!x) return; const s = lscSt[m] = lscSt[m] || {}, set = {}, was = Object.assign({}, s.D);
+  (k ? [k] : x.sw || []).forEach(i => set[i] = !!on); s.D = Object.assign({}, s.D, set); if (!on && !(x.sw || []).some(i => s.D[i] === true)) lscFresh(x).forEach(i => { if (/power|current/.test(x.c[i].c)) s.D[i] = 0; }); lscSent[m] = Date.now(); lscQ[m] = (lscQ[m] || 0) + 1; lscChanged();
+  try { const r = await lscCall(x, set); Object.assign(s.D, r.dps); s.ok = true; s.miss = 0; }
+  catch(e){ s.D = was; showToast(esc(lscName(x)) + ': ' + esc(lscErr(e)), 6000); }
+  lscQ[m]--; lscSent[m] = Date.now(); lscAt = Date.now() - 12500; lscChanged();   // the watts follow in about 3 s
+}
+function lscToggle(m){ if (dpowHeld){ dpowHeld = false; return; } if (!lscUp(m)){ showToast('This plug has not answered yet (☰ › LSC / Tuya)', 4000); return; } lscSet(m, !lscIsOn(m)); }
+// cards: like TP-Link (group + place kept in tas_lsc)
+function lscIn(gid){ if (!lscCount()) return []; const gids = new Set(loadGroups().map(g => g.id));
+  return lscList().filter(x => gid ? x.g === gid : !x.g || !gids.has(x.g)).map(x => x.m); }
+const lscAsDevs = () => lscCount() ? lscList().map(x => ({ip: 'lsc:' + x.m, group: x.g || ''})) : [];
+function lscDropSave(list){
+  if (!list.querySelector('.lsc-dev')) return;
+  const a = lscList(), by = {}, out = []; a.forEach(x => by[x.m] = x);
+  list.querySelectorAll('.zone').forEach(z => { const g = z.dataset.group || '';
+    [...z.querySelectorAll('.dev')].forEach((c, i) => { const x = by[c.dataset.lsc]; if (!x) return; x.pos = i; if (g) x.g = g; else delete x.g; out.push(x); delete by[x.m]; }); });
+  lscSave(out.concat(Object.values(by)));
+}
+function lscCard(m, grip){
+  const x = lscOf(m); if (!x) return '';
+  const off = !lscUp(m), on = lscIsOn(m), sid = esc(m), name = lscName(x), W = off ? null : lscW(x), n = (x.sw || []).filter(k => lscD(m)[k] === true).length;
+  return `<div class="dev lsc-dev${off ? ' gone' : ''}" data-lsc="${sid}">
+    ${grip ? `<div class="grip" aria-label="Drag to move" onpointerdown="startDrag(event,this)" onclick="event.stopPropagation()">${GRIP_SVG}</div>` : ''}
+    <button class="ed" aria-label="Edit" onclick="event.stopPropagation();lscOpen('${sid}')">${PEN_SVG}</button>
+    <div class="dfn"><b>${esc(name)}</b><span class="kb">LSC / Tuya</span></div>
+    <div class="hint"><span class="dn">${esc(x.ip)}${off ? ' · ' : ''}</span>${off ? (lscSt[m] ? '<span class="nt">not reachable</span>' : '<span class="nt">…</span>') : ''}</div>
+    ${off ? '' : `<button class="dpow${on ? ' on' : ''}" role="switch" aria-checked="${on}" aria-label="Toggle ${esc(name)}" onclick="event.stopPropagation();lscToggle('${sid}')">${iconSvg(lscIconOf(x), 30)}</button>`}
+    ${!off && (x.sw || []).length > 1 ? `<div class="hint">${n} of ${x.sw.length} outlets on</div>` : ''}
+    ${W != null ? `<div class="hint en-ln">${BOLT} ${tapoWTxt(W)}</div>` : ''}
+  </div>`;
+}
+let lscRT = null;
+function lscCardsUpdate(){ if (dragging || huePtrOn()){ hueUpd = true; return; } clearTimeout(lscRT); lscRT = setTimeout(renderDevs, 30); }
+// one device
+function lscOpen(m){ if (!lscOf(m)) return; if (lscId !== m) lscTestTxt = ''; lscId = m; openSheet('lscdev'); }
+function lscOutName(x, k){ const c = (x.c[k] || {}).c || ''; return /usb/.test(c) ? 'USB' + c.replace(/\D/g, '') : 'Outlet ' + (c.replace(/\D/g, '') || k); }
+function lscDevDraw(all){
+  const B = document.getElementById('lscDev'), x = lscOf(lscId); if (!B || !x) return; const m = x.m, sid = esc(m), D = lscD(m), on = lscIsOn(m);
+  if (all) B.innerHTML = `<div class="lt"><div class="big" id="lscBig"></div><div id="lscOuts"></div>
+    <h4>Name</h4><div class="hs-pin"><input id="lscNm" maxlength="40" style="letter-spacing:normal;text-align:left" value="${esc(lscName(x))}" aria-label="Name"><button type="button" class="b-tog" onclick="lscRename()">Save name</button></div>
+    <h4>Icon</h4><button type="button" class="b-tog" onclick="openIconPicker(lscIconOf(lscOf('${sid}')), k => { lscUpd('${sid}', {ic: k}); lscDevDraw(); lscCardsUpdate(); })">Choose another icon</button>
+    <p class="hint">Name and icon are kept in this app. Hold and drag the card in the list to put it in a group.</p>
+    <p class="hint">${esc(x.mod || 'Tuya device')} · ${esc(x.ip)} · Tuya local ${esc(x.v || '?')} · no cloud</p>
+    <button type="button" class="b-tog" style="margin-top:8px" onclick="lscTest()">🧪 Test: show what the plug says</button>
+    <pre id="lscOut" class="hd-raw" style="white-space:pre-wrap;word-break:break-word;font-size:11px;max-height:260px;overflow:auto" hidden></pre><button type="button" class="b-tog" id="lscCp" onclick="lscCopy()" hidden>📋 Copy test result</button>
+    <button type="button" class="b-off" style="margin-top:8px" onclick="lscRemove('${sid}')">Remove from this app</button></div>`;
+  const W = lscW(x), V = lscVal(x, /^cur_voltage$/), A = lscVal(x, /^cur_current$/), aS = (x.c[lscDp(x, /^cur_current$/)] || {}).s;
+  document.getElementById('lscBig').innerHTML = `<span class="dpow${on ? ' on' : ''}" role="switch" aria-checked="${on}" tabindex="0" aria-label="Toggle" style="cursor:pointer" onclick="lscToggle('${sid}')">${iconSvg(lscIconOf(x), 30)}</span>
+    <div><b>${on ? 'On' : 'Off'}</b><small>${!lscUp(m) ? 'not reachable' + ((lscSt[m] || {}).err ? ': ' + esc(lscSt[m].err) : '') : [W != null ? tapoWTxt(W) : '', V ? Math.round(V) + ' V' : '', A != null ? (+aS >= 1 ? A.toFixed(2) + ' A' : A + ' mA') : ''].filter(Boolean).join(' · ') || (on ? 'Tap the icon to switch off' : 'Tap the icon to switch on')}</small></div>`;
+  document.getElementById('lscOuts').innerHTML = (x.sw || []).length > 1 ? '<h4>Outlets</h4>' + x.sw.map(k => `<div class="hd-kv" style="display:flex;align-items:center;gap:8px;padding:6px 0"><span style="flex:1">${esc(lscOutName(x, k))}</span><button type="button" class="${D[k] ? 'b-on' : 'b-tog'}" style="width:auto;min-width:76px" role="switch" aria-checked="${!!D[k]}" aria-label="${esc(lscOutName(x, k))}" onclick="lscSet('${sid}', ${!D[k]}, '${esc(k)}')">${D[k] ? 'On' : 'Off'}</button></div>`).join('') : '';
+  const o = document.getElementById('lscOut'); if (o){ o.hidden = document.getElementById('lscCp').hidden = !lscTestTxt; if (o.textContent !== lscTestTxt) o.textContent = lscTestTxt; }
+}
+function lscRename(){ const v = ((document.getElementById('lscNm') || {}).value || '').trim().slice(0, 40); if (!v || !lscOf(lscId)) return; lscUpd(lscId, {n: v}); document.getElementById('sheetTitle').textContent = v; lscCardsUpdate(); showToast('Name saved', 2000); }
+async function lscTest(){
+  const x = lscOf(lscId); if (!x) return; const L = ['LSC / Tuya plug test', `${x.mod || '?'} · kind ${x.cat || '?'} · local ${x.v || '?'}`, 'means: ' + Object.keys(x.c || {}).map(k => `${k}=${x.c[k].c}${+x.c[k].s ? '/' + Math.pow(10, x.c[k].s) : ''}`).join(', '), 'switches: ' + (x.sw || []).join(', ')];
+  lscTestTxt = 'Asking ' + x.ip + '…'; lscDevDraw();
+  for (let i = 0; i < 3; i++){ const t0 = Date.now(); try { const r = await lscCall(x); L.push(`read ${i + 1} (${Date.now() - t0} ms): ${JSON.stringify(r.dps)}`); } catch(e){ L.push(`read ${i + 1} (${Date.now() - t0} ms): ✗ ${lscErr(e)}`); } await new Promise(r => setTimeout(r, 1200)); }
+  lscTestTxt = L.join('\n'); lscDevDraw();
+}
+function lscCopy(){ try { navigator.clipboard.writeText(lscTestTxt).then(() => showToast('✓ Copied', 1500), () => {}); } catch(e){} }
+// ☰ › LSC / Tuya
+const lscLink = (u, t) => `<a class="iplink" href="${u}" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">${t}</a>`;
+function lscRender(){
+  const B = document.getElementById('lscBox'); if (!B) return;
+  if (!lscOk()){ B.innerHTML = '<p>LSC / Tuya plugs need the Android app (version 29.30 or newer).</p>'; return; }
+  const L = lscList(), have = new Set(L.map(x => x.m)), login = tuyaOk();
+  let h = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b><br>For plugs and power strips of <span style="font-weight:800">LSC Smart Connect</span> (Action) and others that work with the Tuya Smart or Smart Life app.
+    This app switches them <span style="font-weight:800">straight over your Wi-Fi, without the cloud</span>. Only once, when you add a plug, it asks Tuya for the plug's key.<br>
+    Paired again in the Tuya app? Then the key is new: add it here again.<br>Now: on/off and watts. Not yet: schedules, auto-off, Tiles, linked cards.</div>`;
+  if (lscMsg) h += lscMsg[0] === '✅' ? `<p style="color:#2fd02a;font-weight:700" role="status">${esc(lscMsg)}</p>` : `<p class="tu-msg" role="status">${esc(lscMsg)}</p>`;
+  if (L.length) h += `<h4 style="margin:14px 0 6px">Saved here (${L.length})</h4>` + L.map(x => `<div class="hd-kv" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)">
+      <button type="button" class="iplink" style="flex:1;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit" onclick="lscOpen('${esc(x.m)}')"><b>${esc(lscName(x))}</b><br>
+      <span class="hint">${esc(x.ip)}${lscUp(x.m) ? '' : ` · <span style="color:var(--err)">${esc((lscSt[x.m] || {}).err || 'no answer yet')}</span>`}</span></button>
+      <button type="button" class="b-tog" aria-label="Remove ${esc(lscName(x))}" onclick="lscRemove('${esc(x.m)}')">✕</button></div>`).join('');
+  if (login){
+    h += '<h4 style="margin:16px 0 6px">Add a plug</h4>' + (tuyaMsg ? `<p class="tu-msg" role="status">${esc(tuyaMsg)}</p>` : '');
+    if (!Tasmota.tuyaReady()) h += tuyaLoginHtml('plug').replace('id="tuCode"', 'id="tuCodeP" style="width:100%;box-sizing:border-box;margin:8px 0;padding:11px 12px;font-size:17px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"').replace(/<button type="button"/g, '<button type="button" class="b-on"');
+    else {
+      const K = {cz: 'plug', pc: 'power strip', kg: 'switch', tdq: 'switch', dj: 'lamp, on/off only', dlq: 'breaker'}, can = d => !d.cam && !d.sub && K[d.cat], l = (tuyaDevs || []).filter(can), rest = (tuyaDevs || []).filter(d => !can(d) && !d.cam);
+      h += l.map(d => `<div class="hd-kv" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><span style="flex:1"><b>${esc(safeTxt(d.n || 'Plug'))}</b><br><span class="hint">${K[d.cat]} · ${d.on ? 'online' : 'offline'}</span></span>
+        ${have.has(d.id) ? '<span style="color:#2fd02a">✓ added</span>' : ''}<button type="button" class="b-tog" data-id="${esc(d.id)}" onclick="lscAdd(this.dataset.id)"${lscBusy ? ' disabled' : ''}>${lscBusy === d.id ? 'Busy…' : have.has(d.id) ? 'New key' : '➕ Add'}</button></div>`).join('');
+      if (tuyaDevs && !l.length) h += '<p class="hint">No plug in this Tuya account. Put it in the Tuya Smart or Smart Life app first.</p>';
+      if (rest.length) h += `<p class="hint">Not possible here yet: ${rest.map(d => esc(safeTxt(d.n || '?')) + (d.sub ? ' (behind a hub)' : ` (kind ${esc(safeTxt(d.cat || '?'))})`)).join(', ')}</p>`;
+      h += '<p style="margin:10px 0 4px;display:flex;gap:8px"><button type="button" class="b-tog" onclick="tuyaList()">🔄 My devices</button><button type="button" class="b-tog" onclick="tuyaLogout()">Log out of Tuya</button></p>'; }
+  }
+  h += `<p class="hint" style="margin-top:12px">Thanks to ${lscLink('https://github.com/jasonacox/tinytuya', 'TinyTuya')} (MIT, Jason Cox) and ${lscLink('https://github.com/make-all/tuya-local', 'tuya-local')}: we learned from them how these plugs talk. Not made or checked by them.</p>`;
+  if (h !== lscDrawn && !(document.activeElement && document.activeElement.id === 'tuCodeP' && !tuyaMsg && !tuyaQr)){ lscDrawn = h; B.innerHTML = h; }
+  if (login && Tasmota.tuyaReady() && !tuyaDevs && !tuyaMsg) setTimeout(() => { if (!tuyaDevs && !tuyaMsg) tuyaList(); }, 0);
+}
 /* ---------- Find new devices (28.09): one Wi-Fi scan for the hotspots of new or reset devices ----------
    Tasmota and Shelly go straight into the normal setup (adnPick); OpenBeken, WLED, ESPHome, Tuya get a short how-to. */
 const FN_KINDS = [
@@ -10309,6 +10471,12 @@ function openSheet(which){
     document.getElementById('sheetTitle').textContent = 'TP-Link Tapo (test)';
     body.innerHTML = '<div id="tapoBox"></div>';
     tapoRender(); if (tapoOk() && !tapoList().length && window.Tasmota.tapoAcctSet && Tasmota.tapoAcctSet()) tapoFind();
+  } else if (which === 'lsc'){
+    document.getElementById('sheetTitle').textContent = 'LSC / Tuya plugs (test)';
+    body.innerHTML = '<div id="lscBox"></div>'; lscDrawn = ''; lscRender();
+  } else if (which === 'lscdev'){
+    const x = lscOf(lscId); document.getElementById('sheetTitle').textContent = x ? lscName(x) : 'LSC / Tuya';
+    body.innerHTML = '<div id="lscDev"></div>'; lscDevDraw(true);
   } else if (which === 'govee'){
     document.getElementById('sheetTitle').textContent = 'Govee (test)';
     body.innerHTML = '<div id="goveeBox"></div>';
@@ -10660,22 +10828,25 @@ function tuyaHtml(){
   let h = '<p class="hint" style="margin:6px 0">For LSC Smart Connect (Action) and other cameras of the <b>Tuya Smart</b> or <b>Smart Life</b> app. <b>Not local:</b> the picture comes through Tuya\'s cloud. We use the same way in as Home Assistant; Tuya can close it.</p>';
   const thx = `<p class="hint" style="margin:10px 0 4px">Thanks to <a class="iplink" href="https://www.home-assistant.io/integrations/tuya/" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">Home Assistant's Tuya integration</a> and <a class="iplink" href="https://github.com/tuya/tuya-device-sharing-sdk" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">Tuya's open Python library</a> (MIT): we learned from them how this works. This part is not made or checked by them.</p>`;
   if (tuyaMsg) h += `<p class="tu-msg" role="status">${esc(tuyaMsg)}</p>`;
-  if (!Tasmota.tuyaReady()){
-    if (tuyaQr){ let q = ''; try { q = qrSvg(tuyaQr); } catch(e){}
-      return h + `<p style="margin:8px 0"><b>Scan this code with the Tuya Smart / Smart Life app</b> (+ › Scan) and confirm.</p><div class="tu-qr">${q}</div>
-        <p class="hint" style="margin:6px 0">The app is on this same phone? Make a picture of this screen with another phone or tablet and scan that.</p><button type="button" onclick="tuyaPoll++;tuyaQr='';tuyaMsg='';tuyaDraw()">Cancel</button>`; }
-    return h + `<ol class="tu-ol"><li>Put the camera in the Tuya Smart or Smart Life app first.</li><li>In that app: <b>Me</b> › gear icon › <b>Account and Security</b> › copy the <b>User Code</b> (at the bottom).</li><li>Fill it in here. Then scan the QR code with that app.</li></ol>
-      <input id="tuCode" placeholder="User Code" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(tuyaCode)}"><button type="button" onclick="tuyaLogin()">Show QR code</button>` + thx; }
+  if (!Tasmota.tuyaReady()) return h + tuyaLoginHtml('camera') + (tuyaQr ? '' : thx);
   const have = new Set(camCustom().map(camTuyaId));
   if (tuyaDevs){ const l = tuyaDevs.filter(d => d.cam);
     h += l.length ? l.map(d => `<div class="cam-fr"><div><b>${esc(safeTxt(d.n || 'Camera'))}</b><span>${d.on ? 'online' : 'offline'}</span></div>${have.has(d.id) ? '<span class="ok">✓ added</span>' : `<button type="button" data-id="${esc(d.id)}" onclick="tuyaAdd(this.dataset.id)">📷 Add</button>`}</div>`).join('')
       : `<p class="hint" style="margin:8px 0">No camera in this Tuya account (${tuyaDevs.length} other devices). Is it in the same app and account?</p>`; }
   return h + '<p style="margin:10px 0 4px"><button type="button" onclick="tuyaList()">🔄 My cameras</button> <button type="button" class="tu-out" onclick="tuyaLogout()">Log out</button></p>' + thx;
 }
-function tuyaDraw(){ const b = document.getElementById('tuyaBox'), d = document.getElementById('camTuya'); if (!b || !d || !d.open) return;
+function tuyaLoginHtml(what){   // step 1: User Code, step 2: QR code (Cameras and ☰ › LSC / Tuya)
+  {
+    if (tuyaQr){ let q = ''; try { q = qrSvg(tuyaQr); } catch(e){}
+      return `<p style="margin:8px 0"><b>Scan this code with the Tuya Smart / Smart Life app</b> (+ › Scan) and confirm.</p><div class="tu-qr">${q}</div>
+        <p class="hint" style="margin:6px 0">The app is on this same phone? Make a picture of this screen with another phone or tablet and scan that.</p><button type="button" onclick="tuyaPoll++;tuyaQr='';tuyaMsg='';tuyaDraw()">Cancel</button>`; }
+    return `<ol class="tu-ol"><li>Put the ${what} in the Tuya Smart or Smart Life app first.</li><li>In that app: <b>Me</b> › gear icon › <b>Account and Security</b> › <b>User Code</b> (at the bottom). <b>Hold your finger on the code</b> to copy it.</li><li>Paste it here (hold the box, then Paste). Then scan the QR code with that app.</li></ol>
+      <input id="tuCode" placeholder="User Code" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(tuyaCode)}" oninput="tuyaCode=this.value"><button type="button" onclick="tuyaLogin()">Show QR code</button>`; }
+}
+function tuyaDraw(){ lscRender(); const b = document.getElementById('tuyaBox'), d = document.getElementById('camTuya'); if (!b || !d || !d.open) return;
   b.innerHTML = tuyaHtml(); if (Tasmota.tuyaReady() && !tuyaDevs && !tuyaMsg) tuyaList(); }
 async function tuyaLogin(){
-  tuyaCode = (document.getElementById('tuCode').value || '').trim(); const my = ++tuyaPoll;
+  tuyaCode = tuyaCode.trim(); const my = ++tuyaPoll;
   tuyaMsg = 'Asking Tuya for a QR code…'; tuyaDraw();
   try { tuyaQr = (await appCall('tuyaStart', [tuyaCode], 40000)).qr; } catch(e){ tuyaQr = ''; tuyaMsg = '⚠ ' + tuyaErr(e); return tuyaDraw(); }
   if (my !== tuyaPoll) return;
@@ -10688,10 +10859,10 @@ async function tuyaLogin(){
   }
   tuyaQr = ''; tuyaMsg = 'The QR code is too old now. Ask for a new one.'; tuyaDraw();
 }
-async function tuyaList(){ tuyaMsg = 'Asking Tuya for your cameras…'; tuyaDraw();
+async function tuyaList(){ tuyaMsg = 'Asking Tuya for your devices…'; tuyaDraw();
   try { tuyaDevs = (await appCall('tuyaCams', [], 60000)).devs || []; tuyaMsg = ''; } catch(e){ tuyaMsg = '⚠ ' + tuyaErr(e); }
   tuyaDraw(); }
-function tuyaLogout(){ askConfirm('Log out of Tuya in this app?<br><span class="hint">Tuya cameras on your list stop working until you log in again.</span>', async () => { tuyaMsg = 'Logging out…'; tuyaDraw(); try { await appCall('tuyaOut', [], 40000); } catch(e){} tuyaDevs = null; tuyaMsg = ''; tuyaDraw(); }, 'Log out', true, 'Cancel'); }
+function tuyaLogout(){ askConfirm('Log out of Tuya in this app?<br><span class="hint">Tuya cameras on your list stop working until you log in again. LSC / Tuya plugs that you already added keep working: they are local.</span>', async () => { tuyaMsg = 'Logging out…'; tuyaDraw(); try { await appCall('tuyaOut', [], 40000); } catch(e){} tuyaDevs = null; tuyaMsg = ''; tuyaDraw(); }, 'Log out', true, 'Cancel'); }
 function tuyaAdd(id){ const d = (tuyaDevs || []).find(x => x.id === id); if (!d || !/^[\w-]+$/.test(id)) return;
   askName('Name for this camera', safeTxt(d.n || 'Camera'), v => { camAddUrl(v, 'tuya:' + id); renderDevs(); camOpen('cam:' + camCustom().findIndex(c => c.u === 'tuya:' + id)); }); }
 function tuyaView(c, one){ return one ? '<video class="cam-img" id="tuV" playsinline autoplay muted poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video><span class="tu-say" id="tuSay" role="status"></span>' : '<span class="tu-say">▶ Tap to watch</span>'; }
@@ -11673,7 +11844,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.28';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.29';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();

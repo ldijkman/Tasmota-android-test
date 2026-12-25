@@ -1472,6 +1472,36 @@ public class MainActivity extends Activity {
         /** Tasmota.tuyaTest(camera, id): {txt}: what this camera gives, without addresses */
         @JavascriptInterface
         public void tuyaTest(final String cam, final String id) { tuya(id, () -> new org.json.JSONObject().put("txt", Tuya.test(MainActivity.this, cam)).toString()); }
+        // ---- 29.30 LSC / Tuya plugs, local (TuyaLan.java). The page never gets a key.
+        private void lsc(final String id, final java.util.concurrent.Callable<String> job) {
+            new Thread(() -> {
+                android.net.wifi.WifiManager.MulticastLock l = null;
+                try {   // some phones drop the devices' calls on the Wi-Fi without this
+                    l = ((android.net.wifi.WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE)).createMulticastLock("lsc");
+                    l.acquire();
+                } catch (Exception e) { l = null; }
+                try { callback(id, true, job.call()); }
+                catch (Exception e) { callback(id, false, Tuya.clean(e)); }
+                finally { try { if (l != null) l.release(); } catch (Exception e) { } }
+            }).start();
+        }
+        /** Tasmota.lscAdd(device, "192.168.1.", id): key from Tuya (once), then find it here → {id, n, cat, mod, ip, v, codes, dps} */
+        @JavascriptInterface
+        public void lscAdd(final String dev, final String prefix, final String id) { lsc(id, () -> TuyaLan.add(MainActivity.this, dev, prefix).toString()); }
+        /** Tasmota.lscFind(device, prefix or "", id): {id, ip, v}: a new address from the router */
+        @JavascriptInterface
+        public void lscFind(final String dev, final String prefix, final String id) { lsc(id, () -> TuyaLan.locate(dev, TuyaLan.key(MainActivity.this, dev), prefix).toString()); }
+        /** Tasmota.lsc(device, ip, version, set as JSON or "", fresh [ids], "1,19", id): {dps, v} */
+        @JavascriptInterface
+        public void lsc(final String dev, final String ip, final String ver, final String set, final String fresh, final String want, final String id) {
+            new Thread(() -> {
+                try { callback(id, true, TuyaLan.talk(ip, dev, TuyaLan.key(MainActivity.this, dev), ver, set == null || set.isEmpty() ? null : new org.json.JSONObject(set),
+                        fresh == null || fresh.isEmpty() ? null : new org.json.JSONArray(fresh), want).toString()); }
+                catch (Exception e) { callback(id, false, Tuya.clean(e)); }
+            }).start();
+        }
+        @JavascriptInterface
+        public void lscForget(final String dev) { TuyaLan.forget(MainActivity.this, dev); }
         /** Tasmota.tuyaPlayer(camera, id): Android's own video player, full screen, when the page's player can't; answers when it plays or fails */
         @JavascriptInterface
         public void tuyaPlayer(final String cam, final String id) {

@@ -555,6 +555,22 @@
     if (q.method === 'get_device_time') return {error_code: 0, result: {timestamp: Math.floor(Date.now() / 1000), time_diff: 60, region: 'Europe/Amsterdam'}};
     return {error_code: -1002};
   }
+  // 29.30 LSC / Tuya plugs (local): .92 Christmas tree (measures power), .93 Workbench power strip
+  const LSC = {
+    demoxmastree0000lsc1: {ip: SUBNET + '92', d: {'1': true, '9': 0, '18': 190, '19': 421, '20': 2312}},
+    demoworkbench000lsc2: {ip: SUBNET + '93', d: {'1': true, '2': false, '3': false, '7': false}}
+  };
+  try { if (!localStorage.getItem('tas_demo_lsc')) { localStorage.setItem('tas_lsc', JSON.stringify([
+      {m: 'demoxmastree0000lsc1', ip: SUBNET + '92', v: '3.4', cat: 'cz', mod: 'LSC Power Plug', n: 'Christmas tree', sw: ['1'],
+        c: {'1': {c: 'switch_1', s: 0}, '9': {c: 'countdown_1', s: 0}, '18': {c: 'cur_current', s: 0}, '19': {c: 'cur_power', s: 1}, '20': {c: 'cur_voltage', s: 1}}},
+      {m: 'demoworkbench000lsc2', ip: SUBNET + '93', v: '3.3', cat: 'pc', mod: 'LSC Power Strip', n: 'Workbench', sw: ['1', '2', '3', '7'],
+        c: {'1': {c: 'switch_1', s: 0}, '2': {c: 'switch_2', s: 0}, '3': {c: 'switch_3', s: 0}, '7': {c: 'switch_usb1', s: 0}}}]));
+    localStorage.setItem('tas_demo_lsc', '1'); } } catch (e) {}
+  function lscApi(m, set) {
+    const D = LSC[m]; if (!D) return null; let q = {}; try { q = JSON.parse(set || '{}'); } catch (e) {}
+    Object.assign(D.d, q); if ('19' in D.d) { D.d['19'] = D.d['1'] ? 415 + Math.round(Math.random() * 14) : 0; D.d['18'] = D.d['1'] ? 190 : 0; }
+    return {dps: Object.keys(q).length ? q : Object.assign({}, D.d), v: '3.4'};
+  }
   // 29.15 Govee (LAN API): .98 TV backlight strip H6199, .99 Floor lamp H6076
   const GOVEE = {
     [SUBNET + '98']: {device: '1F:80:C5:32:32:36:72:98', sku: 'H6199', fw: '1.02.03', st: {onOff: 1, brightness: 70, color: {r: 120, g: 40, b: 255}, colorTemInKelvin: 0}},
@@ -631,7 +647,7 @@
     if (on){ const a = on.acts || (on.acts = {});
       Object.keys(hueL).forEach(id => { a['hue:' + id] = 'on'; });
       ikeaD.filter(d => d.type === 'light' || d.type === 'outlet').forEach(d => { a['ikea:' + d.id] = 'on'; });
-      L('tas_wiz').forEach(x => { a['wiz:' + x.m] = 'on'; }); L('tas_tapo').forEach(x => { a['tapo:' + x.m] = 'on'; }); L('tas_govee').forEach(x => { a['govee:' + x.m] = 'on'; });
+      L('tas_wiz').forEach(x => { a['wiz:' + x.m] = 'on'; }); L('tas_tapo').forEach(x => { a['tapo:' + x.m] = 'on'; }); L('tas_govee').forEach(x => { a['govee:' + x.m] = 'on'; }); L('tas_lsc').forEach(x => { a['lsc:' + x.m] = 'on'; });
       localStorage.setItem('tas_scenes', JSON.stringify(sc)); }
     localStorage.setItem('tas_demo_sc2', '1'); } } catch (e) {}
   let ikeaJoinAt = 0, ikeaScN = 1;
@@ -734,6 +750,9 @@
       reply(id, true, JSON.stringify(tapoApi(ip, json)), 80); },
     tapoAcct(e, p) { if (!e) { tapoAcct = false; return 'removed'; } if (!/@/.test(e) || !p) return 'bad'; tapoAcct = true; return 'ok'; },   // demo: any email + password 'works'
     tapoAcctSet() { return tapoAcct; },
+    lsc(m, ip, v, set, fresh, want, id) { const a = lscApi(m, set); if (!a) return reply(id, false, 'no answer from the device', 2100); reply(id, true, JSON.stringify(a), 70); },
+    lscFind(m, pre, id) { LSC[m] ? reply(id, true, JSON.stringify({id: m, ip: LSC[m].ip, v: '3.4'}), 2000) : reply(id, false, 'not found on this Wi-Fi', 3000); },
+    lscForget() {},
     govee(ip, json, id) { const a = goveeApi(ip, json); if (!a) return reply(id, false, 'no answer (is LAN Control on in the Govee Home app?)', 2100); reply(id, true, JSON.stringify(a), 60); },
     goveeFind(id) { reply(id, true, JSON.stringify({devs: Object.keys(GOVEE).map(ip => ({ip, device: GOVEE[ip].device, sku: GOVEE[ip].sku, fw: GOVEE[ip].fw, st: GOVEE[ip].st}))}), 3200); },
     tapoFind(prefix, id) { reply(id, true, JSON.stringify({devs: Object.keys(TAPO).map(tapoFound)}), 3000); },
