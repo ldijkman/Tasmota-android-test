@@ -1453,7 +1453,7 @@ public class MainActivity extends Activity {
         public void tuyaCams(final String id) { tuya(id, () -> "{\"devs\":" + Tuya.devices(MainActivity.this) + "}"); }
         /** Tasmota.tuyaUrl(camera, id): {url} = a temporary HLS address */
         @JavascriptInterface
-        public void tuyaUrl(final String cam, final String id) { tuya(id, () -> new org.json.JSONObject().put("url", Tuya.stream(MainActivity.this, cam, "hls")).toString()); }
+        public void tuyaUrl(final String cam, final String id) { tuya(id, () -> new org.json.JSONObject().put("url", Tuya.live(MainActivity.this, cam)).toString()); }
         /** Tasmota.tuyaTest(camera, id): {txt}: what this camera gives, without addresses */
         @JavascriptInterface
         public void tuyaTest(final String cam, final String id) { tuya(id, () -> new org.json.JSONObject().put("txt", Tuya.test(MainActivity.this, cam)).toString()); }
@@ -1461,7 +1461,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void tuyaPlayer(final String cam, final String id) {
             new Thread(() -> {
-                try { final String u = Tuya.stream(MainActivity.this, cam, "hls"); runOnUiThread(() -> tuyaDialog(u, id)); }
+                try { final String u = Tuya.live(MainActivity.this, cam); runOnUiThread(() -> tuyaDialog(u, id)); }
                 catch (Exception e) { callback(id, false, Tuya.clean(e)); }
             }).start();
         }

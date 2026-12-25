@@ -29,7 +29,9 @@ import javax.crypto.spec.SecretKeySpec;
 
 /**
  * LSC Smart Connect / Tuya cameras (test, 29.27). NOT local: the picture comes through Tuya's cloud.
- * The same way in as Home Assistant's Tuya integration (written after tuya-device-sharing-sdk 0.2.15, MIT, by Tuya):
+ * The same way in as Home Assistant's Tuya integration (https://www.home-assistant.io/integrations/tuya/, maintained by
+ * @Tuya and @zlinoliver), written after Tuya's Python library tuya-device-sharing-sdk 0.2.15 (MIT License, Copyright (c) 2023 Tuya).
+ * CLIENT is Home Assistant's public id: Tuya may close it for us. How it works:
  *  1. the User Code from the Tuya Smart / Smart Life app gives a QR code, which the user scans with that app = login;
  *  2. every question to Tuya is AES-GCM encrypted and HMAC signed with a key made from the request id + refresh token;
  *  3. /stream/actions/allocate gives a temporary video address; "hls" is a kind that Android plays by itself.
@@ -111,6 +113,25 @@ final class Tuya {
         if (u.isEmpty()) throw new Exception("Tuya gave no " + kind.toUpperCase(java.util.Locale.ROOT) + " address for this camera");
         return u;
     }
+
+    /** 29.28: the live picture, when it can really start. The camera only begins to send when we ask, so the list of pieces (3 s each) is still
+     *  short; the player in newer WebViews (Chrome 158 measured) stops with "could not parse" when it gets a live list of fewer than 3 pieces. */
+    static String live(Context c, String id) throws Exception {
+        String u = stream(c, id, "hls"), at = u;
+        for (long t0 = System.currentTimeMillis(); System.currentTimeMillis() - t0 < 30000; ) {
+            try {
+                String t = new String(http("GET", at, null, null, 300_000).data, StandardCharsets.UTF_8);
+                Matcher m = INNER.matcher(t);
+                if (m.find()) { at = new URL(new URL(at), m.group(2).trim()).toString(); continue; }
+                int n = pieces(t);
+                if (t.contains("#EXT-X-ENDLIST") || n >= 4 || n == 3 && System.currentTimeMillis() - t0 > 12000) break;
+            } catch (java.io.IOException e) { }   // not there yet
+            Thread.sleep(1000);
+        }
+        return u;
+    }
+    private static final Pattern INNER = Pattern.compile("#EXT-X-STREAM-INF:([^\\r\\n]*)[\\r\\n]+([^#\\r\\n]+)");
+    private static int pieces(String t) { return t.split("#EXTINF", -1).length - 1; }
 
     private static synchronized Object call(Context c, String method, String path, JSONObject query, JSONObject body) throws Exception {
         JSONObject s = login(c);
@@ -227,17 +248,32 @@ final class Tuya {
             }
             o.append("playlist: HTTP ").append(h.code).append(", ").append(h.type).append(t.startsWith("#EXTM3U") ? "" : ", not a playlist").append('\n');
             if (!t.startsWith("#EXTM3U")) return o.toString();
-            Matcher m = Pattern.compile("#EXT-X-STREAM-INF:([^\\r\\n]*)[\\r\\n]+([^#\\r\\n]+)").matcher(t);
+            Matcher m = INNER.matcher(t);
             if (!m.find()) break;
             o.append("stream: ").append(m.group(1)).append('\n');
             base = new URL(new URL(base), m.group(2).trim()).toString();
         }
         Matcher v = Pattern.compile("#EXT-X-VERSION:(\\d+)").matcher(t), d = Pattern.compile("#EXT-X-TARGETDURATION:(\\d+)").matcher(t);
-        o.append("version ").append(v.find() ? v.group(1) : "?").append(", pieces of ").append(d.find() ? d.group(1) : "?").append(" s").append(t.contains("#EXT-X-KEY") ? ", encrypted" : "").append('\n');
+        o.append("version ").append(v.find() ? v.group(1) : "?").append(", pieces of ").append(d.find() ? d.group(1) : "?").append(" s").append(t.contains("#EXT-X-KEY") ? ", encrypted" : "").append(t.contains("#EXT-X-ENDLIST") ? "" : ", live").append(", ").append(pieces(t)).append(" in the list\n");
+        for (int i = 0; i < 3 && !t.contains("#EXT-X-ENDLIST"); i++) {   // how fast does the list grow?
+            Thread.sleep(4000);
+            t = new String(http("GET", base, null, null, 300_000).data, StandardCharsets.UTF_8);
+            o.append(i == 0 ? "then " : ", ").append(pieces(t)).append(i == 2 ? "\n" : "");
+        }
+        Matcher key = Pattern.compile("#EXT-X-KEY:METHOD=([A-Z0-9-]+)(?:.*?URI=\"([^\"]+)\")?(?:.*?IV=0x([0-9A-Fa-f]{32}))?").matcher(t), sq = Pattern.compile("#EXT-X-MEDIA-SEQUENCE:(\\d+)").matcher(t);
         Matcher map = Pattern.compile("#EXT-X-MAP:URI=\"([^\"]+)\"").matcher(t), seg = Pattern.compile("#EXTINF[^\\r\\n]*[\\r\\n]+(?:#[^\\r\\n]*[\\r\\n]+)*([^#\\r\\n]+)").matcher(t);
         String p = map.find() ? map.group(1) : seg.find() ? seg.group(1).trim() : null;
         if (p == null) { o.append("no video pieces yet\n"); return o.toString(); }
         Http h = http("GET", new URL(new URL(base), p).toString(), null, null, 400_000);
+        if (key.find() && key.group(1).equals("AES-128") && key.group(2) != null) try {   // look inside: the codec is only visible after decryption
+            byte[] k = http("GET", new URL(new URL(base), key.group(2)).toString(), null, null).data, iv = new byte[16];
+            if (key.group(3) != null) for (int i = 0; i < 16; i++) iv[i] = (byte) Integer.parseInt(key.group(3).substring(2 * i, 2 * i + 2), 16);
+            else { long q = sq.find() ? Long.parseLong(sq.group(1)) : 0; for (int i = 15; q > 0; i--, q >>= 8) iv[i] = (byte) q; }
+            Cipher a = Cipher.getInstance("AES/CBC/NoPadding");
+            a.init(Cipher.DECRYPT_MODE, new SecretKeySpec(k, "AES"), new javax.crypto.spec.IvParameterSpec(iv));
+            h.data = a.doFinal(h.data, 0, h.data.length / 16 * 16);
+        } catch (Exception e) { o.append("key: ").append(clean(e)).append('\n'); }
+        else if (t.contains("#EXT-X-KEY")) o.append("key: ").append(key.reset().find() ? key.group(1) : "?").append('\n');
         o.append("video: HTTP ").append(h.code).append(", ").append(h.type).append(", ").append(codecs(h.data)).append('\n');
         return o.toString();
     }

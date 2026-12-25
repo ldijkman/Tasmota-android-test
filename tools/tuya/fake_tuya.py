@@ -18,7 +18,13 @@ class H(BaseHTTPRequestHandler):
     def go(self, raw):
         u = urllib.parse.urlparse(self.path); q = dict(urllib.parse.parse_qsl(u.query)); p = urllib.parse.unquote(u.path); now = int(time.time() * 1000)
         if p == '/state': return self.send(S)
-        if p == '/use': global DIR; DIR = q['d']; S['hls'] = 0; return self.send(S)      # another video, same login
+        if p == '/use': global DIR; DIR = q['d']; S['hls'] = 0; S.pop('t0', None); return self.send(S)      # another video, same login
+        if p.startswith('/v/') and p.endswith('live.m3u8') and os.path.exists(os.path.join(DIR, 'LIVE')):   # like the real LSC camera: a live list, 3 s pieces, AES-128
+            n = int(open(os.path.join(DIR, 'LIVE')).read()); S['hls'] += 1; S.setdefault('t0', time.time()); t = open(os.path.join(DIR, 'live.m3u8')).read()
+            seg = [x for x in t.split('\n') if x.endswith('.ts')]; key = [x for x in t.split('\n') if x.startswith('#EXT-X-KEY')]; now = int((time.time() - S['t0']) / 3)
+            if now < 1: return self.send(b'wait', 'text/plain', 404)
+            a, b = max(0, now - n), min(now, len(seg)); return self.send(('#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:3\n#EXT-X-MEDIA-SEQUENCE:%d\n' % a + (key[0] + '\n' if key else '') + ''.join('#EXTINF:3.000,\n' + x + '\n' for x in seg[a:b])).encode(), 'application/x-mpegURL')
+        if p.startswith('/v/') and os.path.exists(os.path.join(DIR, 'LIVE')): return self.send(open(os.path.join(DIR, os.path.basename(p)), 'rb').read(), 'video/mp2ts')
         if p.startswith('/v/'):
             f = os.path.join(DIR, os.path.basename(p)); S['hls'] += 1
             if S['hls'] < 3: return self.send(b'wait', 'text/plain', 404)          # the camera needs a moment
@@ -43,6 +49,7 @@ class H(BaseHTTPRequestHandler):
         if p == '/v1.0/m/life/users/homes': return ok([{'ownerId': 77, 'name': 'Home'}])
         if p == '/v1.0/m/life/ha/home/devices' and a.get('homeId') == '77': return ok(CAMS)
         if p.endswith('/stream/actions/allocate'):
+            if a.get('type') == 'hls': S.pop('t0', None); S['asked'] = S.get('asked', 0) + 1
             if a.get('type') == 'hls' and 'nohls' not in p: return ok({'url': 'http://127.0.0.1:8099/v/live.m3u8?secret=abc'})
             if a.get('type') == 'rtsp': return ok({'url': 'rtsps://127.0.0.1:443/v1/secret'})
             return self.send({'success': False, 'code': 2008, 'msg': 'command or value not support', 't': now})
