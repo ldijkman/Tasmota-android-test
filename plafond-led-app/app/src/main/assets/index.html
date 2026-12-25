@@ -10652,7 +10652,7 @@ function camFoundAdd(ip){ const d = (camFindRes || []).find(x => x.ip === ip);
 /* ---------- 29.27: LSC Smart Connect / Tuya cameras (test). Through Tuya's cloud, like Home Assistant's Tuya integration (Tuya.java):
    log in once with a User Code + QR code, then a camera is saved as {n, u: 'tuya:<id>'} in tas_cams. Live = a temporary HLS address
    in a <video>; if this phone's WebView can't play it, Android's own player opens. The address is never saved. */
-var tuyaOpenBox = false, tuyaMsg = '', tuyaQr = '', tuyaDevs = null, tuyaPoll = 0, tuyaRun = 0, tuyaCode = '', tuyaMute = true;
+var tuyaOpenBox = false, tuyaMsg = '', tuyaQr = '', tuyaDevs = null, tuyaPoll = 0, tuyaRun = 0, tuyaCode = '', tuyaMute = true, tuyaLog = [];
 function tuyaOk(){ return !!(window.Tasmota && window.Tasmota.tuyaStart); }
 const tuyaErr = e => String(e && e.message || e) === 'timeout' ? 'Tuya gives no answer. Is there internet?' : String(e && e.message || e);
 function tuyaHtml(){
@@ -10697,19 +10697,20 @@ function tuyaView(c, one){ return one ? '<video class="cam-img" id="tuV" playsin
 function tuyaSay(t){ const e = document.getElementById('tuSay'); if (e){ e.textContent = t; e.hidden = !t; } }
 function tuyaStop(){ tuyaRun++; const v = document.getElementById('tuV'); if (v) try { v.pause(); v.removeAttribute('src'); v.load(); } catch(e){} }
 function tuyaSound(){ tuyaMute = !tuyaMute; const v = document.getElementById('tuV'), a = document.getElementById('tuSnd'); if (v) v.muted = tuyaMute; if (a) a.textContent = tuyaMute ? '🔇 Sound is off' : '🔊 Sound is on'; }
-/** One try in the page's own player: '' = it played and stopped later, else why it did not start */
-function tuyaTry(v, url, my){ return new Promise(done => { let played = false, at = -1, still = 0, t = setTimeout(() => end('no picture within 30 seconds'), 30000);
+/** One try in the page's own player: '' = it played for a while and stopped, else why it did not. 29.28: a picture that stops within 5 s is not "played" */
+function tuyaTry(v, url, my){ return new Promise(done => { let played = false, from = 0, at = -1, still = 0, t = setTimeout(() => end('no picture within 30 seconds'), 30000);
   const w = setInterval(() => { if (my !== tuyaRun) return end('closed'); if (played && v.currentTime === at){ if (++still >= 10) end('stuck'); } else { still = 0; at = v.currentTime; } }, 2000);   // 20 s without movement = connect again
-  const end = why => { clearTimeout(t); clearInterval(w); v.onplaying = v.onerror = v.onended = v.ontimeupdate = null; done(played ? '' : why); };
-  v.onplaying = v.ontimeupdate = () => { if (my !== tuyaRun) return end('closed'); if (!played && v.videoWidth){ played = true; clearTimeout(t); tuyaSay(''); } if (!played && v.currentTime > 6) end('only sound, no picture'); };
+  const end = why => { clearTimeout(t); clearInterval(w); v.onplaying = v.onerror = v.onended = v.ontimeupdate = null; const s = played ? Math.round((Date.now() - from) / 1000) : 0;
+    if (why !== 'closed') tuyaLog.push((played ? 'picture for ' + s + ' s, then ' : '') + why); done(played && s >= 5 ? '' : why); };
+  v.onplaying = v.ontimeupdate = () => { if (my !== tuyaRun) return end('closed'); if (!played && v.videoWidth){ played = true; from = Date.now(); clearTimeout(t); tuyaSay(''); } if (!played && v.currentTime > 6) end('only sound, no picture'); };
   v.onended = () => end('the video ended'); v.onerror = () => end('error ' + (v.error ? v.error.code + ' ' + String(v.error.message || '').replace(/[a-z]+:\/\/\S+/gi, '') : '?'));
   v.muted = tuyaMute; v.src = url; const p = v.play(); if (p && p.catch) p.catch(() => {}); }); }
 async function tuyaPlay(id){
-  const my = ++tuyaRun, v = document.getElementById('tuV'); if (!v) return; let why = '', bad = 0, good = 0;
+  const my = ++tuyaRun, v = document.getElementById('tuV'); if (!v) return; let why = '', bad = 0, good = 0; tuyaLog = [];
   if (!tuyaOk()) return tuyaSay('LSC / Tuya cameras only work in the Android app.');
   if (!Tasmota.tuyaReady()) return tuyaSay('Log in to Tuya first: ☰ › Cameras › ☁️ Add an LSC / Tuya camera.');
   while (bad < 3 && good < 20){   // Tuya's address ends after a while: ask for a new one
-    tuyaSay(good ? 'Connecting again…' : bad ? 'Trying again… (' + (bad + 1) + ' of 3)' : 'Asking the camera for its picture… (can take 10 seconds)');
+    tuyaSay(good ? 'Connecting again… (' + tuyaLog[tuyaLog.length - 1] + ')' : bad ? 'Trying again… (' + (bad + 1) + ' of 3)' : 'Asking the camera for its picture… (takes about 15 seconds)');
     let u = ''; try { u = (await appCall('tuyaUrl', [id], 60000)).url; } catch(e){ if (my !== tuyaRun) return; why = tuyaErr(e);
       if (/^No connection/.test(why) && ++bad < 3){ await new Promise(r => setTimeout(r, 2500)); if (my !== tuyaRun) return; continue; }   // Wi-Fi just waking up
       return tuyaSay('⚠ ' + why); }
@@ -10729,7 +10730,7 @@ async function tuyaTest(id){ tuyaStop(); const o = document.getElementById('tuya
   let t; try { t = (await appCall('tuyaTest', [id], 150000)).txt; } catch(e){ t = '⚠ ' + tuyaErr(e); }
   let who = ''; try { const a = JSON.parse(Tasmota.appInfo()); who = `app ${a.version}, ${a.maker || ''} ${a.model || ''}, `; } catch(e){}
   if (!o.isConnected) return; tuyaSay('');
-  o.textContent = 'LSC / Tuya camera test\n' + who + 'WebView ' + ((/Chrome\/(\d+)/.exec(navigator.userAgent) || [])[1] || '?') + '\n' + t; const b = document.createElement('button'); b.type = 'button'; b.textContent = '📋 Copy';
+  o.textContent = 'LSC / Tuya camera test\n' + who + 'WebView ' + ((/Chrome\/(\d+)/.exec(navigator.userAgent) || [])[1] || '?') + '\n' + t + (tuyaLog.length ? 'page player: ' + tuyaLog.slice(-5).join(' | ') : ''); const b = document.createElement('button'); b.type = 'button'; b.textContent = '📋 Copy';
   const txt = o.textContent; b.onclick = () => { try { navigator.clipboard.writeText(txt).then(() => showToast('📋 Copied'), () => showToast('Copy did not work')); } catch(e){} }; o.append('\n', b); o.scrollIntoView({block: 'nearest'}); }
 document.addEventListener('visibilitychange', () => { const o = document.getElementById('camView'), v = document.getElementById('tuV'); if (!o || !v) return;   // no video (and no data use) in the background
   if (document.hidden) tuyaStop(); else { const c = camList().find(x => x.n && o.dataset.k === x.k); if (c && camTuyaId(c)) tuyaPlay(camTuyaId(c)); } });
