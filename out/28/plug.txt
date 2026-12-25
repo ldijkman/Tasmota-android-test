@@ -1,0 +1,27 @@
+22:11:27 Performing Streamed Install
+Success
+
+22:11:41 prefix 192.168.232.
+22:11:49 list ('the Tuya app? Then the key is new: add it here again.\nNow: on/off and watts. Not yet: schedules, auto-off, Tiles, linked cards.\nAdd a plug\nLSC Power Plug\nplug · online\n➕ Add\n🔄 My devices\nLog out of Tuya\n\nThanks to TinyTuya (MIT, Jason Cox) and tuya-local: we learned from them how these plugs talk. Not made or checked by them.\n\n', 4.6)
+22:12:06 FAIL 3.3 added ('⚠ not found on this Wi-Fi: is it on, and on the same network as this phone (not the guest Wi-Fi)?', 14.1)
+22:12:06 3.3 TypeError: Cannot read property 'ip' of undefined
+    at <anonymous>:1:46
+22:12:10 FAIL 3.3 on, watts, off (False, "TypeError: Cannot read property 'innerText' of null |     at <anonymous>:1:35", False, None)
+22:12:28 FAIL 3.4 added ('⚠ not found on this Wi-Fi: is it on, and on the same network as this phone (not the guest Wi-Fi)?', 14.1)
+22:12:28 3.4 TypeError: Cannot read property 'ip' of undefined
+    at <anonymous>:1:46
+22:12:32 FAIL 3.4 on, watts, off (False, "TypeError: Cannot read property 'innerText' of null |     at <anonymous>:1:35", False, None)
+22:12:39 
+22:12:59 FAIL 3.5 added ('⚠ not found on this Wi-Fi: is it on, and on the same network as this phone (not the guest Wi-Fi)?', 14.1)
+22:12:59 3.5 TypeError: Cannot read property 'ip' of undefined
+    at <anonymous>:1:46
+22:13:03 FAIL 3.5 on, watts, off (False, "TypeError: Cannot read property 'innerText' of null |     at <anonymous>:1:35", False, None)
+22:13:20 FAIL 3.1 added ('⚠ not found on this Wi-Fi: is it on, and on the same network as this phone (not the guest Wi-Fi)?', 14.1)
+22:13:20 3.1 TypeError: Cannot read property 'ip' of undefined
+    at <anonymous>:1:46
+22:13:24 FAIL 3.1 on, watts, off (False, "TypeError: Cannot read property 'innerText' of null |     at <anonymous>:1:35", False, None)
+22:13:24 key in the page? False False
+22:13:58 OK   plug gone = not reachable None
+22:14:23 FAIL works without a Tuya login 
+22:14:37 FAIL after a restart 
+22:14:37 crashes: 0
