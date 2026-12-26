@@ -3,18 +3,18 @@
    Yes / No = only counted, with GoatCounter (no cookies, no personal data). */
 {
 const GH = 'https://github.com/ldijkman/Tasmota-android-test/discussions', B = '/Tasmota-android-test/';
-/* title, question, yes, no, thanks, sorry, text, give, see, no account?, share, group */
+/* title, question, yes, no, thanks, sorry, text, give, see, no account?, share, group, copied */
 const T = {
- en:['Help us improve this page','Was this page helpful?','Yes','No','Thank you!','Sorry! Tell us what is missing.','Something wrong, unclear or missing? The page is already filled in for you.','Give feedback','See feedback','No GitHub account?','Share via Telegram','with our group'],
- nl:['Help ons deze pagina beter te maken','Had je iets aan deze pagina?','Ja','Nee','Dank je wel!','Sorry! Vertel ons wat er mist.','Iets fout, onduidelijk of vergeten? De pagina is al voor je ingevuld.','Geef feedback','Bekijk feedback','Geen GitHub-account?','Deel via Telegram','met onze groep'],
- de:['Hilf uns, diese Seite zu verbessern','War diese Seite hilfreich?','Ja','Nein','Danke!','Schade! Sag uns, was fehlt.','Etwas falsch, unklar oder vergessen? Die Seite ist schon für dich eingetragen.','Feedback geben','Feedback ansehen','Kein GitHub-Konto?','Über Telegram teilen','mit unserer Gruppe'],
- fr:['Aidez-nous à améliorer cette page','Cette page vous a-t-elle été utile\u00a0?','Oui','Non','Merci\u00a0!','Désolé\u00a0! Dites-nous ce qui manque.','Une erreur, un oubli, pas clair\u00a0? La page est déjà indiquée pour vous.','Donner un avis','Voir les avis','Pas de compte GitHub\u00a0?','Partager via Telegram','avec notre groupe'],
- pl:['Pomóż nam ulepszyć tę stronę','Czy ta strona była pomocna?','Tak','Nie','Dziękujemy!','Przykro nam! Napisz, czego brakuje.','Coś jest błędne, niejasne albo brakuje? Strona jest już wpisana.','Napisz opinię','Zobacz opinie','Nie masz konta GitHub?','Udostępnij przez Telegram','z naszą grupą'],
- es:['Ayúdanos a mejorar esta página','¿Te ha sido útil esta página?','Sí','No','¡Gracias!','¡Lo sentimos! Dinos qué falta.','¿Algo mal, poco claro o que falta? La página ya está indicada.','Dar tu opinión','Ver opiniones','¿Sin cuenta de GitHub?','Compartir por Telegram','con nuestro grupo'],
- uk:['Допоможіть нам покращити цю сторінку','Чи була ця сторінка корисною?','Так','Ні','Дякуємо!','Шкода! Напишіть, чого бракує.','Щось неправильно, незрозуміло чи бракує? Сторінку вже вказано.','Залишити відгук','Переглянути відгуки','Немає акаунта GitHub?','Поділитися через Telegram','з нашою групою'],
- ru:['Помогите нам улучшить эту страницу','Была ли эта страница полезной?','Да','Нет','Спасибо!','Жаль! Напишите, чего не хватает.','Что-то неверно, непонятно или не хватает? Страница уже указана.','Оставить отзыв','Посмотреть отзывы','Нет аккаунта GitHub?','Поделиться через Telegram','с нашей группой'],
- bg:['Помогнете ни да подобрим тази страница','Беше ли полезна тази страница?','Да','Не','Благодарим!','Съжаляваме! Кажете ни какво липсва.','Нещо грешно, неясно или липсващо? Страницата вече е попълнена.','Дайте мнение','Вижте мненията','Нямате акаунт в GitHub?','Сподели през Telegram','с нашата група'],
- sv:['Hjälp oss att förbättra den här sidan','Var sidan till hjälp?','Ja','Nej','Tack!','Tråkigt! Berätta vad som saknas.','Något som är fel, oklart eller saknas? Sidan är redan ifylld.','Ge feedback','Se feedback','Inget GitHub-konto?','Dela via Telegram','med vår grupp']};
+ en:['Help us improve this page','Was this page helpful?','Yes','No','Thank you!','Sorry! Tell us what is missing.','Something wrong, unclear or missing? The page is already filled in for you.','Give feedback','See feedback','No GitHub account?','Share via Telegram','with our group','Text copied. Paste it in the group.'],
+ nl:['Help ons deze pagina beter te maken','Had je iets aan deze pagina?','Ja','Nee','Dank je wel!','Sorry! Vertel ons wat er mist.','Iets fout, onduidelijk of vergeten? De pagina is al voor je ingevuld.','Geef feedback','Bekijk feedback','Geen GitHub-account?','Deel via Telegram','met onze groep','Tekst gekopieerd. Plak hem in de groep.'],
+ de:['Hilf uns, diese Seite zu verbessern','War diese Seite hilfreich?','Ja','Nein','Danke!','Schade! Sag uns, was fehlt.','Etwas falsch, unklar oder vergessen? Die Seite ist schon für dich eingetragen.','Feedback geben','Feedback ansehen','Kein GitHub-Konto?','Über Telegram teilen','mit unserer Gruppe','Text kopiert. Füge ihn in der Gruppe ein.'],
+ fr:['Aidez-nous à améliorer cette page','Cette page vous a-t-elle été utile\u00a0?','Oui','Non','Merci\u00a0!','Désolé\u00a0! Dites-nous ce qui manque.','Une erreur, un oubli, pas clair\u00a0? La page est déjà indiquée pour vous.','Donner un avis','Voir les avis','Pas de compte GitHub\u00a0?','Partager via Telegram','avec notre groupe','Texte copié. Collez-le dans le groupe.'],
+ pl:['Pomóż nam ulepszyć tę stronę','Czy ta strona była pomocna?','Tak','Nie','Dziękujemy!','Przykro nam! Napisz, czego brakuje.','Coś jest błędne, niejasne albo brakuje? Strona jest już wpisana.','Napisz opinię','Zobacz opinie','Nie masz konta GitHub?','Udostępnij przez Telegram','z naszą grupą','Tekst skopiowany. Wklej go w grupie.'],
+ es:['Ayúdanos a mejorar esta página','¿Te ha sido útil esta página?','Sí','No','¡Gracias!','¡Lo sentimos! Dinos qué falta.','¿Algo mal, poco claro o que falta? La página ya está indicada.','Dar tu opinión','Ver opiniones','¿Sin cuenta de GitHub?','Compartir por Telegram','con nuestro grupo','Texto copiado. Pégalo en el grupo.'],
+ uk:['Допоможіть нам покращити цю сторінку','Чи була ця сторінка корисною?','Так','Ні','Дякуємо!','Шкода! Напишіть, чого бракує.','Щось неправильно, незрозуміло чи бракує? Сторінку вже вказано.','Залишити відгук','Переглянути відгуки','Немає акаунта GitHub?','Поділитися через Telegram','з нашою групою','Текст скопійовано. Вставте його в групі.'],
+ ru:['Помогите нам улучшить эту страницу','Была ли эта страница полезной?','Да','Нет','Спасибо!','Жаль! Напишите, чего не хватает.','Что-то неверно, непонятно или не хватает? Страница уже указана.','Оставить отзыв','Посмотреть отзывы','Нет аккаунта GitHub?','Поделиться через Telegram','с нашей группой','Текст скопирован. Вставьте его в группе.'],
+ bg:['Помогнете ни да подобрим тази страница','Беше ли полезна тази страница?','Да','Не','Благодарим!','Съжаляваме! Кажете ни какво липсва.','Нещо грешно, неясно или липсващо? Страницата вече е попълнена.','Дайте мнение','Вижте мненията','Нямате акаунт в GitHub?','Сподели през Telegram','с нашата група','Текстът е копиран. Поставете го в групата.'],
+ sv:['Hjälp oss att förbättra den här sidan','Var sidan till hjälp?','Ja','Nej','Tack!','Tråkigt! Berätta vad som saknas.','Något som är fel, oklart eller saknas? Sidan är redan ifylld.','Ge feedback','Se feedback','Inget GitHub-konto?','Dela via Telegram','med vår grupp','Texten är kopierad. Klistra in den i gruppen.']};
 const NAME = {'':'Main page','nerd.html':'Nerd page','works.html':'What works','cam-flash.html':'ESP32 camera installer','chart-setup.html':'Chart setup on a PC','safety.html':'App safety','nl-alert.html':'Turn off NL-Alert','factory-reset.html':'Factory reset an old phone'};
 const lang = (document.documentElement.lang || 'en').slice(0, 2), t = T[lang] || T.en;
 const file = () => location.pathname.replace(B, '').replace(/^\//, '').replace(/^[a-z]{2}\/(?=$|index)/, '').replace(/index\.html$/, '');
@@ -44,9 +44,10 @@ box.innerHTML = `<style>
 #fbBox #fbQ span{margin-right:4px}
 @media (max-width:480px){#fbBox #fbQ span,#fbBox .r.e small{flex:0 0 100%}}
 #fbBox .r.e{margin:14px 0 0}
+#fbBox #fbCp:not(:empty){margin:12px 0 0;font-weight:700;color:#3ddc84}
 #fbBox small{font-size:14.5px;color:#a9b2c5}#fbBox small a{color:#ffd48a}
 </style><div class="fb"><h2 id="fbT">${t[0]}</h2><div class="r" id="fbQ" aria-live="polite"></div><p>${t[6]}</p>
-<div class="r e"><a class="b m" id="fbGo" target="_blank" rel="noopener">💬 ${t[7]}</a><a class="b" id="fbSee" target="_blank" rel="noopener">👀 ${t[8]}</a><small>${t[9]} <a id="fbTg" target="_blank" rel="noopener">${t[10]}</a> ${t[11]}: <a href="https://t.me/Tasmota_Shelly" target="_blank" rel="noopener">Tasmota &amp; Shelly</a></small></div></div>`;
+<div class="r e"><a class="b m" id="fbGo" target="_blank" rel="noopener">💬 ${t[7]}</a><a class="b" id="fbSee" target="_blank" rel="noopener">👀 ${t[8]}</a><small>${t[9]} <a id="fbTg" target="_blank" rel="noopener">${t[10]}</a> ${t[11]}: <a id="fbGr" href="https://t.me/Tasmota_Shelly" target="_blank" rel="noopener">Tasmota &amp; Shelly</a></small></div><p id="fbCp" role="status"></p></div>`;
 const foot = document.querySelector('body > footer'), main = document.querySelector('main');
 if (foot) foot.before(box); else (main || document.body).append(box);
 const el = i => box.querySelector('#' + i);
@@ -58,13 +59,27 @@ function count(v, n){
   window.goatcounter = {no_onload: true}; /* a page without the counter: only this one tap is counted */
   const s = document.createElement('script'); s.dataset.goatcounter = 'https://tasmota-scan-control.goatcounter.com/count'; s.src = 'https://gc.zgo.at/count.js'; s.onload = go; document.head.append(s);
 }
+/* Telegram drops the text of a link to a group (its apps only fill in text for one person), and the share link
+   can't choose the group: so our group's link copies the text first, then opens the group */
+let tg = '';
+async function copy(x){
+  try { await navigator.clipboard.writeText(x); return true; } catch(e){}
+  const a = document.createElement('textarea'); a.value = x; a.style.cssText = 'position:fixed;top:0;opacity:0'; box.append(a); a.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch(e){} a.remove(); return ok;
+}
+el('fbGr').addEventListener('click', async e => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault(); const g = el('fbGr').href;
+  if (await copy(tg)){ el('fbCp').textContent = '📋 ' + t[12]; await new Promise(f => setTimeout(f, 900)); }
+  const w = open(g, '_blank'); if (w) w.opener = null; else location.href = g;
+});
 const done = {};
 function fill(){
   const [n, u, one] = page();
   const body = '**Page:** ' + u + '\n\n' + (one ? '**My device (exact model):** \n**App version:** \n**Works / does not work:** \n\n' : '') + '**My feedback:** \n\n';
   el('fbGo').href = GH + '/new?' + new URLSearchParams({category: 'general', title: 'Feedback: ' + n, body});
-  /* a link to the group can't carry text (t.me drops it): the share link can, people pick the group themselves */
-  el('fbTg').href = 'https://t.me/share/url?url=' + encodeURIComponent(u) + '&text=' + encodeURIComponent('Feedback: ' + n + '\n\n' + (one ? 'My device (exact model): \nApp version: \nWorks / does not work: \n\n' : '') + 'My feedback: ');
+  tg = 'Feedback: ' + n + '\n' + u + '\n\n' + (one ? 'My device (exact model): \nApp version: \nWorks / does not work: \n\n' : '') + 'My feedback: ';
+  el('fbTg').href = 'https://t.me/share/url?url=' + encodeURIComponent(u) + '&text=' + encodeURIComponent(tg.replace(u + '\n', ''));
   el('fbSee').href = GH + '?' + new URLSearchParams({discussions_q: 'in:title "Feedback: ' + n + '"'});
   const q = el('fbQ'), qs = document.createElement('span'); qs.textContent = done[n] || t[1]; q.replaceChildren(qs);
   if (!done[n]) for (const [v, e, w] of [['yes', '👍', t[2]], ['no', '👎', t[3]]]){
@@ -73,5 +88,5 @@ function fill(){
     q.append(b);
   }
 }
-fill(); addEventListener('hashchange', () => setTimeout(fill));
+fill(); addEventListener('hashchange', () => { el('fbCp').textContent = ''; setTimeout(fill); });
 }
