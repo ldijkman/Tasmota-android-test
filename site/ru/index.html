@@ -54,6 +54,13 @@ h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.02em;color:
 h2{font-size:clamp(2rem,4vw,2.9rem);line-height:1.05;max-width:20ch}
 h3{font-size:1.2rem;letter-spacing:-.01em;line-height:1.25}
 p{margin:0}
+.calm{display:inline-flex;align-items:center;gap:14px;max-width:100%;margin:20px 0 14px;padding:12px 18px;border:2px solid var(--amber);border-radius:14px;color:#fff;text-decoration:none;background:rgba(240,166,48,.08)}
+.calm:hover{background:rgba(240,166,48,.18)}
+.calm svg{width:28px;height:28px;flex:none;color:var(--amber)}
+.calm b,.calm small{display:block;line-height:1.3}
+.calm b{font-size:1.1rem}
+.calm small{color:var(--muted);font-size:.95rem;margin-top:2px}
+.calm i{font-style:normal;font-size:1.7rem;line-height:1;color:var(--amber)}
 .lead{color:var(--muted);font-size:1.2rem;max-width:58ch}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
@@ -986,6 +993,7 @@ document.addEventListener('click', e => { if (!e.target.closest('#topBar')) tbCl
   <div class="wrap">
     <div>
       <h1 id="h1">Ваши светильники Tasmota, Shelly, OpenBeken, Philips Hue / <a class="wizw" href="/Tasmota-android-test/nerd.html#wiz" onclick="var d=document.getElementById('wizd');if(d&&d.showModal){event.preventDefault();d.showModal()}">WiZ</a>, IKEA, TP-Link Tapo / Kasa и LSC / Tuya в одно касание.</h1>
+      <a class="calm" href="/Tasmota-android-test/works.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span><b>Более спокойная страница, лучший обзор</b><small>Все бренды, модели и версии приложения: что работает?</small></span><i aria-hidden="true">›</i></a>
       <p class="lead">Бесплатное приложение для Android, которое за секунды находит все выключатели, розетки и лампы Tasmota и Shelly в вашей Wi-Fi сети, а также работает с Philips Hue Bridge и хабом IKEA DIRIGERA. Включайте их, объединяйте в группы и задавайте расписания по восходу и закату солнца. Новое, в виде теста: также розетки и лампы <a href="/Tasmota-android-test/nerd.html#tapo">TP-Link Tapo и Kasa</a> (включение, выключение и яркость, пока без расписаний).</p>
       <p class="lead">Тоже новое: розетки и лампы <a href="/Tasmota-android-test/nerd.html#lsc-tuya">LSC Smart Connect (Action) и Tuya</a> — напрямую через ваш собственный Wi-Fi, с расписаниями, которые хранятся в самом устройстве. Проверено на моей розетке и цветной лампе LSC. Вы входите в Tuya один раз, чтобы получить ключ. Камеры пока работают через облако Tuya.</p>
       <div class="hero-x"><p class="ez">Наслаждайтесь простой домашней автоматизацией!</p><p>Это приложение <b>НЕ</b> замена Home Assistant,<br>и не замена приложению Philips Hue / IKEA Home smart,<br>а для тех, кто хочет простую и дешёвую домашнюю автоматизацию.<br><span style="color:#3ddc84;font-weight:600">Простое и лёгкое приложение: быстрый запуск, всего несколько страниц, листайте влево или вправо.</span></p></div>
@@ -1525,6 +1533,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   
   <h4>26 December</h4>
   <ul>
+    <li>🧘 New page <a href="/Tasmota-android-test/works.html">What works?</a>: a calm overview of all brands and models, with search, and <a href="/Tasmota-android-test/works.html#versions">all app versions</a>. Button under the title of the main page.</li>
     <li>🧩 <a href="/Tasmota-android-test/#simple-h">О чём это?</a>: OpenBeken devices work too, with schedules (testers wanted).</li>
     <li>✅ <a href="/Tasmota-android-test/#h1">Top of the page</a>: the “Works with” line now names OpenBeken (schedules work too) and LSC / Tuya.</li>
     <li>🧩 <a href="/Tasmota-android-test/#h1">Top of the page</a>: OpenBeken added to “one tap away”.</li>

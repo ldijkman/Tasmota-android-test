@@ -923,6 +923,7 @@ T = [
     ('<p style="margin:0 0 10px">💡 Don\'t want to flash? LSC plugs and lamps also work in our App as they are: one login at Tuya, then over your own Wi-Fi. <a href="/Tasmota-android-test/nerd.html#lsc-tuya">How it works</a></p>', '<p style="margin:0 0 10px">💡 ¿No quieres flashear? Los enchufes y lámparas LSC también funcionan en nuestra app tal como vienen: inicias sesión una vez en Tuya y después todo va por tu propia Wi-Fi. <a href="/Tasmota-android-test/nerd.html#lsc-tuya">Cómo funciona</a></p>'),
 ('<b>LSC Smart Connect (Action) in our App: how to</b>', '<b>LSC Smart Connect (Action) en nuestra app: cómo se hace</b>'),
 ('data-gt="🔌 LSC / Tuya section: all steps and info"', 'data-gt="🔌 LSC / Tuya: todos los pasos e información"'),
+('<b>A calmer page, a better overview</b><small>All brands, models and app versions: what works?</small>', '<b>Una página más tranquila, una vista más clara</b><small>Todas las marcas, modelos y versiones de la app: ¿qué funciona?</small>'),
 ]
 
 

@@ -783,6 +783,7 @@ T = [
     ('<p style="margin:0 0 10px">💡 Don\'t want to flash? LSC plugs and lamps also work in our App as they are: one login at Tuya, then over your own Wi-Fi. <a href="/Tasmota-android-test/nerd.html#lsc-tuya">How it works</a></p>', '<p style="margin:0 0 10px">💡 Pas envie de flasher ? Les prises et lampes LSC fonctionnent aussi telles quelles dans notre application : une seule connexion à Tuya, puis tout passe par votre propre Wi-Fi. <a href="/Tasmota-android-test/nerd.html#lsc-tuya">Comment ça marche</a></p>'),
 ('<b>LSC Smart Connect (Action) in our App: how to</b>', '<b>LSC Smart Connect (Action) dans notre appli : mode d’emploi</b>'),
 ('data-gt="🔌 LSC / Tuya section: all steps and info"', 'data-gt="🔌 LSC / Tuya : toutes les étapes et infos"'),
+('<b>A calmer page, a better overview</b><small>All brands, models and app versions: what works?</small>', '<b>Une page plus calme, une meilleure vue d’ensemble</b><small>Toutes les marques, modèles et versions de l’app\xa0: qu’est-ce qui marche\xa0?</small>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

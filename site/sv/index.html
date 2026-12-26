@@ -54,6 +54,13 @@ h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.02em;color:
 h2{font-size:clamp(2rem,4vw,2.9rem);line-height:1.05;max-width:20ch}
 h3{font-size:1.2rem;letter-spacing:-.01em;line-height:1.25}
 p{margin:0}
+.calm{display:inline-flex;align-items:center;gap:14px;max-width:100%;margin:20px 0 14px;padding:12px 18px;border:2px solid var(--amber);border-radius:14px;color:#fff;text-decoration:none;background:rgba(240,166,48,.08)}
+.calm:hover{background:rgba(240,166,48,.18)}
+.calm svg{width:28px;height:28px;flex:none;color:var(--amber)}
+.calm b,.calm small{display:block;line-height:1.3}
+.calm b{font-size:1.1rem}
+.calm small{color:var(--muted);font-size:.95rem;margin-top:2px}
+.calm i{font-style:normal;font-size:1.7rem;line-height:1;color:var(--amber)}
 .lead{color:var(--muted);font-size:1.2rem;max-width:58ch}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
@@ -987,6 +994,7 @@ document.addEventListener('click', e => { if (!e.target.closest('#topBar')) tbCl
   <div class="wrap">
     <div>
       <h1 id="h1">Dina Tasmota-, Shelly-, OpenBeken-, Philips Hue- / <a class="wizw" href="/Tasmota-android-test/nerd.html#wiz" onclick="var d=document.getElementById('wizd');if(d&&d.showModal){event.preventDefault();d.showModal()}">WiZ</a>-, IKEA-, TP-Link Tapo / Kasa- och LSC / Tuya-lampor, ett tryck bort.</h1>
+      <a class="calm" href="/Tasmota-android-test/works.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span><b>En lugnare sida, en bättre överblick</b><small>Alla märken, modeller och appversioner: vad fungerar?</small></span><i aria-hidden="true">›</i></a>
       <p class="lead">En gratis Android-app som hittar varje Tasmota- och Shelly-brytare, uttag och lampa i ditt wifi på några sekunder, och som också fungerar med din Philips Hue Bridge och IKEA DIRIGERA-hubb. Tänd och släck, gruppera och ge dem timers som följer soluppgång och solnedgång. Nytt, som test: även uttag och lampor från <a href="/Tasmota-android-test/nerd.html#tapo">TP-Link Tapo och Kasa</a> (på, av och dimma, inga timers än).</p>
       <p class="lead">Också nytt: uttag och lampor från <a href="/Tasmota-android-test/nerd.html#lsc-tuya">LSC Smart Connect (Action) och Tuya</a>, direkt via ditt eget wifi, med scheman som sparas i själva enheten. Testat på mitt eget LSC-uttag och min LSC-färglampa. Du loggar in hos Tuya en gång för att hämta nyckeln. Kameror går fortfarande via Tuyas moln.</p>
       <div class="hero-x"><p class="ez">Njut av enkel hemautomation!</p><p>Den här appen är <b>INTE</b> en ersättning för Home Assistant,<br>inte heller för Philips Hue- / IKEA Home smart-appen,<br>utan för dig som vill ha lite enkel och billig hemautomation.<br><span style="color:#3ddc84;font-weight:600">En enkel, lätt app: startar snabbt, bara några få sidor, svep åt vänster eller höger.</span></p></div>
@@ -1526,6 +1534,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   
   <h4>26 December</h4>
   <ul>
+    <li>🧘 New page <a href="/Tasmota-android-test/works.html">What works?</a>: a calm overview of all brands and models, with search, and <a href="/Tasmota-android-test/works.html#versions">all app versions</a>. Button under the title of the main page.</li>
     <li>🧩 <a href="/Tasmota-android-test/#simple-h">Vad handlar det här om?</a>: OpenBeken devices work too, with schedules (testers wanted).</li>
     <li>✅ <a href="/Tasmota-android-test/#h1">Top of the page</a>: the “Works with” line now names OpenBeken (schedules work too) and LSC / Tuya.</li>
     <li>🧩 <a href="/Tasmota-android-test/#h1">Top of the page</a>: OpenBeken added to “one tap away”.</li>

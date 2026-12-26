@@ -945,6 +945,7 @@ T = [
     ('<p style="margin:0 0 10px">💡 Don\'t want to flash? LSC plugs and lamps also work in our App as they are: one login at Tuya, then over your own Wi-Fi. <a href="/Tasmota-android-test/nerd.html#lsc-tuya">How it works</a></p>', '<p style="margin:0 0 10px">💡 Liever niet flashen? LSC-stekkers en -lampen werken ook zoals ze zijn in onze app: één keer inloggen bij Tuya, daarna via je eigen wifi. <a href="/Tasmota-android-test/nerd.html#lsc-tuya">Zo werkt het</a></p>'),
 ('<b>LSC Smart Connect (Action) in our App: how to</b>', '<b>LSC Smart Connect (Action) in onze app: zo werkt het</b>'),
 ('data-gt="🔌 LSC / Tuya section: all steps and info"', 'data-gt="🔌 LSC / Tuya: alle stappen en info"'),
+('<b>A calmer page, a better overview</b><small>All brands, models and app versions: what works?</small>', '<b>Een rustigere pagina, een beter overzicht</b><small>Alle merken, modellen en app-versies: wat werkt?</small>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

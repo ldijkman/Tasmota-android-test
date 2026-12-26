@@ -1109,6 +1109,7 @@ T = [
     ('<p style="margin:0 0 10px">💡 Don\'t want to flash? LSC plugs and lamps also work in our App as they are: one login at Tuya, then over your own Wi-Fi. <a href="/Tasmota-android-test/nerd.html#lsc-tuya">How it works</a></p>', '<p style="margin:0 0 10px">💡 Не искате да сменяте фърмуера? Контактите и лампите LSC работят в нашето приложение и такива, каквито са: едно влизане в Tuya, а после през вашата собствена Wi-Fi мрежа. <a href="/Tasmota-android-test/nerd.html#lsc-tuya">Как работи</a></p>'),
 ('<b>LSC Smart Connect (Action) in our App: how to</b>', '<b>LSC Smart Connect (Action) в нашето приложение: как се прави</b>'),
 ('data-gt="🔌 LSC / Tuya section: all steps and info"', 'data-gt="🔌 LSC / Tuya: всички стъпки и информация"'),
+('<b>A calmer page, a better overview</b><small>All brands, models and app versions: what works?</small>', '<b>По-спокойна страница, по-добър преглед</b><small>Всички марки, модели и версии на приложението: какво работи?</small>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
