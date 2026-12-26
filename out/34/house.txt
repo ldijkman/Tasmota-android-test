@@ -1,0 +1,20 @@
+09:26:59 Performing Streamed Install
+Success
+
+09:27:15 house {"on":true,"running":true,"pin":true,"urls":["http://10.0.2.15:8800","http://10.0.2.16:8800"],"port":8800}
+09:27:15 8800
+
+09:27:29 ["Phone 29.35",true,false]
+09:27:39 OK   browser: login + list 
+09:27:58 OK   browser: plug added [[{'m': 'bfplug00000000000001', 'ip': '10.0.2.2', 'v': '3.5', 'cat': 'cz', 'mod': 'Smart Plug', 'c': {'1': {'c': 'switch_1', 's': 0}, '9': {'c': 'countdown_1', 's': 0}, '18': {'c': 'cur_current', 's': 0}, '19': {'c': 'cur_power', 's': 1}, '20': {'c': 'cur_voltage', 's': 1}, '42': {'c': 'cycle_time', 's': 0}, '44': {'c': 'switch_inching', 's': 0}}, 'sw': ['1'], 'n': 'LSC Power Plug'}], '✅ LSC Power Plug works here now, straight over your Wi-Fi (10.0.2.2). Its card is in the main list.']
+09:28:02 OK   browser: on, watts {"bfplug00000000000001":{"ok":true,"D":{"1":true,"9":0,"18":230,"19":428,"20":2312},"at":1798277279196,"miss":0}}
+09:28:02 OK   no key in the page 
+09:28:03 OK   browser: times in the plug {"m":"bfplug00000000000001","ip":"10.0.2.2","v":"3.5","cat":"cz","mod":"Smart Plug","c":{"1":{"c":"switch_1","s":0},"9":{"c":"countdown_1","s":0},"18":{"c":"cur_current","s":0},"19":{"c":"cur_power","s":1},"20":{"c":"cur_voltage","s":1},"42":{"c":"cycle_time","s":0},"44":{"c":"switch_inching","s":0}},"sw":["1"],"n":"LSC Power Plug","t":{"1":{"E":1,"M":0,"T":"05:00","D":"1111111","A":1,"B":0},"2":{"E":1,"M":0,"T":"06:30","D":"1111111","A":0,"B":0}},"dw":0,"dv":{"42":"AX8BLAGIAFoAAg=="},"dm":{"1":300,"2":390},"dc":"confirmed by the device","sd":""}
+09:28:11 FAIL the phone itself has it too []
+09:28:19 FAIL a change on the phone shows in the browser 
+09:28:20 🏠 Schedule 1: the house server phone.
+09:28:21 OK   not before its time 
+09:29:05 OK   house server phone: on within 4 s of the minute ('09:28:19', 569)
+09:29:07 OK   log out from another device: refused 
+09:29:07 page errors []
+09:29:07 crashes: 0
