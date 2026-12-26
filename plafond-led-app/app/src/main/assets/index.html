@@ -10829,7 +10829,7 @@ async function snfSend(m, cmd, p){ const x = snfOf(m); snfQ[m] = (snfQ[m] || 0) 
   finally { snfQ[m]--; snfSent[m] = Date.now(); } }
 function snfSet(m, on, k){   // k = one outlet, else all
   const x = snfOf(m); if (!x) return; const s = snfSt[m] = snfSt[m] || {}, old = JSON.stringify(s.S || {}), S = JSON.parse(old), v = on ? 'on' : 'off', O = k != null ? [k] : x.o, was = snfOnIn(x, S); let cmd, p;
-  if (x.o){ S.switches = S.switches || x.o.map(i => ({outlet: i, switch: 'off'})); O.forEach(i => { const y = S.switches.find((z, n) => (z.outlet == null ? n : z.outlet) === i); if (y) y.switch = v; }); cmd = 'switches'; p = {switches: O.map(i => ({switch: v, outlet: i}))}; }
+  if (x.o){ S.switches = S.switches || x.o.map(i => ({outlet: i, switch: 'off'})); O.forEach(i => { const y = S.switches.find((z, n) => (z.outlet == null ? n : z.outlet) === i); if (y) y.switch = v; }); cmd = 'switches'; p = {switches: O.map(i => ({outlet: i, switch: v}))}; }
   else { S.switch = v; cmd = 'switch'; p = {switch: v}; }
   s.S = S; s.ok = true; s.want = 1; if (on && !was) s.on0 = Date.now(); if (!snfOnIn(x, S)) s.on0 = 0; snfChanged();
   snfSend(m, cmd, p).catch(e => { s.S = JSON.parse(old); s.want = 0; if (!was) s.on0 = 0; showToast(esc(snfName(x)) + ': ' + esc(snfErr(e)), 6000); snfChanged(); }).then(() => { setTimeout(snfLoad, 1500); }); }
@@ -10963,7 +10963,7 @@ function snfRender(){
   if (!snfOk()){ B.innerHTML = '<p>Sonoffs with their eWeLink firmware need the Android app, version 29.42 or newer.</p><p class="hint">A Sonoff with Tasmota on it works everywhere: use Scan network.</p>'; return; }
   const L = snfList(), K = snfNames(), have = new Set(L.map(x => x.m)), kh = new Set(K.map(k => k.id)), F = snfSeen || [], keep = {}; ['snfCode', 'snfPc', 'snfTxt', 'snfIp'].forEach(i => { const e = document.getElementById(i); if (e) keep[i] = e.value; });
   const act = document.activeElement && document.activeElement.id, open = !!(document.getElementById('snfMore') || {}).open, inp = 'style="width:100%;box-sizing:border-box;margin:6px 0;padding:11px 12px;font-size:17px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"', dis = snfBusy ? ' disabled' : '';
-  let h = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b><br>For Sonoffs that still have their <span style="font-weight:800">original eWeLink firmware</span>: no flashing, and the eWeLink app keeps working. This app switches them <span style="font-weight:800">straight over your Wi-Fi, without the cloud</span>.<br>Tested on a real BASIC R4 from a PC, this app not yet on a real one: please tell me if it works. Now: on/off, auto-off (kept in the Sonoff), schedules (house server on this phone), Tiles, scenes, linked cards.<br>Has it Tasmota? Then you don't need this: use Scan network.</div>`;
+  let h = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b><br>For Sonoffs that still have their <span style="font-weight:800">original eWeLink firmware</span>: no flashing, and the eWeLink app keeps working. This app switches them <span style="font-weight:800">straight over your Wi-Fi, without the cloud</span>.<br>Tested on a real BASIC R4. Now: on/off, auto-off (kept in the Sonoff), schedules (house server on this phone), Tiles, scenes, linked cards.<br>Has it Tasmota? Then you don't need this: use Scan network.</div>`;
   if (snfMsg) h += snfMsg[0] === '✅' ? `<p style="color:#2fd02a;font-weight:700" role="status">${esc(snfMsg)}</p>` : `<p class="tu-msg" role="status">${esc(snfMsg)}</p>`;
   const row = (a, b, c) => `<div class="hd-kv" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)">${a}${b || ''}${c || ''}</div>`;
   if (L.length) h += `<h4 style="margin:14px 0 6px">Saved here (${L.length})</h4>` + L.map(x => row(`<button type="button" class="iplink" style="flex:1;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit" onclick="snfOpen('${esc(x.m)}')"><b>${esc(snfName(x))}</b><br><span class="hint">${esc(x.ip)}${snfUp(x.m) ? '' : ` · <span style="color:var(--err)">${esc((snfSt[x.m] || {}).err || 'no answer yet')}</span>`}</span></button>`,
@@ -12634,7 +12634,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.42';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.43';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();
