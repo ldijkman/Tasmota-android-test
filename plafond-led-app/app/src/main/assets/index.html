@@ -1753,7 +1753,7 @@ function relayCmd(key, cmd){
 function devPw(ip){ const all = loadDevs(), d = all.find(x => x.ip === ip) || all.find(x => x.ip === hostOf(ip)); return (d && d.pw) || pwEl.value; }
 function url(cmd){
   const key = ipEl.value.trim(), p = devPw(key);
-  if (shellyOf(key) || hueKey(key) || ikeaKey(key) || wizKey(key) || lscKey(key) || (obkOf(key) && obkCmdUrl(key, cmd))) return urlFor(key, cmd);   // Shelly / Hue: vertaald (schema's, tijd, locatie, aan/uit)
+  if (shellyOf(key) || hueKey(key) || ikeaKey(key) || wizKey(key) || lscKey(key) || tapoKey(key) || (obkOf(key) && obkCmdUrl(key, cmd))) return urlFor(key, cmd);   // Shelly / Hue: vertaald (schema's, tijd, locatie, aan/uit)
   const pw = p ? `user=admin&password=${encodeURIComponent(p)}&` : '';
   // Via de Termux mini-server (http://localhost:8080): zelfde adres, dus geen CORS
   if (location.protocol === 'http:') return `/cm?${pw}cmnd=${encodeURIComponent(relayCmd(key, cmd))}`;
@@ -1846,6 +1846,8 @@ const appGet = u => {
   if (u.startsWith('ikeax:')) return Promise.reject(new Error('not supported on IKEA'));
   if (u.startsWith('wizsched:')) return wizSched(JSON.parse(decodeURIComponent(u.slice(9))));
   if (u.startsWith('lscsched:')) return lscSched(JSON.parse(decodeURIComponent(u.slice(9))));
+  if (u.startsWith('taposched:')) return tapoSched(JSON.parse(decodeURIComponent(u.slice(10))));
+  if (u.startsWith('tapox:')) return Promise.reject(new Error('not supported on TP-Link yet'));
   if (u.startsWith('lscx:')) return Promise.reject(new Error('not supported on LSC / Tuya yet'));
   if (u.startsWith('wizx:')) return Promise.reject(new Error('not supported on WiZ yet'));
   if (u.startsWith('obksched:')) return obkSched(JSON.parse(decodeURIComponent(u.slice(9))));
@@ -2717,6 +2719,7 @@ function urlFor(ip, cmd){
   const hl = hueKey(ip); if (hl) return hueCmdUrl(hl, cmd);   // Philips Hue lamp: translated in hueSched()
   const ik = ikeaKey(ip); if (ik) return ikeaCmdUrl(ik, cmd);   // IKEA lamp/plug: translated in ikeaSched()
   const ls = lscKey(ip); if (ls) return lscCmdUrl(ls, cmd);   // 29.31 LSC / Tuya: translated in lscSched()
+  const tp = tapoKey(ip); if (tp) return tapoCmdUrl(tp, cmd);   // 29.40 Tapo plugs: translated in tapoSched()
   const wz = wizKey(ip); if (wz) return wizCmdUrl(wz, cmd);   // 28.87 WiZ: translated in wizSched()
   if (obkOf(ip)){ const o = obkCmdUrl(ip, cmd); if (o) return o; }   // OpenBeken: schedules in autoexec.bat (obkSched)
   const sh = shellyOf(ip);
@@ -2767,7 +2770,7 @@ function obkMark(ip, ver){
 }
 // one Status 2 per switch per session, before its schedules are read (OpenBeken looks like Tasmota otherwise)
 async function obkProbe(ip){
-  const h = hostOf(ip); if (!APP || obkSeen[h] || isLost(h) || shellyOf(h) || hueKey(h) || ikeaKey(h) || wizKey(h) || lscKey(h) || (devInfo[h] && devInfo[h].fw)) return;
+  const h = hostOf(ip); if (!APP || obkSeen[h] || isLost(h) || shellyOf(h) || hueKey(h) || ikeaKey(h) || wizKey(h) || lscKey(h) || tapoKey(h) || (devInfo[h] && devInfo[h].fw)) return;
   obkSeen[h] = 1;   // once per session, also when it fails (a Tasmota with a password, or offline)
   try { const f = await appGet(urlFor(h, 'Status 2')); const fw = f && f.StatusFWR; if (fw && fw.Version) obkMark(h, fw.Version); } catch(e){}
 }
@@ -3622,7 +3625,7 @@ function deleteSceneDraft(){
 function schedDevs(){
   const hue = HUE.key && hueLights ? hueOrdered().filter(id => hueLights[id]).map(id => { const M = hueMetaOf(id);
     return {ip: 'hue:' + id, friendly: hueLights[id].name || 'Lamp ' + id, icon: hueIconOf(id), oncolor: okColor(M.oc) ? M.oc : '', hue: 1}; }) : [];
-  return loadDevs().concat(hue, ikeaDevList(), wizDevList(), lscDevList());
+  return loadDevs().concat(hue, ikeaDevList(), wizDevList(), lscDevList(), tapoDevList());
 }
 function dayEvents(k){
   const out = [], base = new Date(); base.setHours(0, 0, 0, 0); base.setDate(base.getDate() + k);
@@ -9622,7 +9625,7 @@ function wizRender(){
 /* ---------- 29.08 TP-Link Tapo / Kasa (test). Java Tapo.java: "klap" = http port 80, encrypted, login with the TP-Link account
    (the one from the Tapo/Kasa app; stays in the app, never in this page); "xor" = older Kasa on tcp 9999, no login.
    tas_tapo = [{m: mac, ip, p: klap|xor, f: tapo|kasa, k: plug|dim|tw|rgb, mod, fw, n: name, g: group, pos, ic, oc}].
-   Not yet: schedules, auto-off, links, Tiles, Scenes, house server / PC. ---------- */
+   29.40: schedules + auto-off of Tapo plugs (tapoSched). Not yet: schedules of lamps and Kasa, links, Tiles, house server / PC. ---------- */
 const tapoOk = () => !!(window.Tasmota && window.Tasmota.tapo);
 let tapoSt = {}, tapoAt = 0, tapoFindAt = 0, tapoBusy = false, tapoMsg = '', tapoSig = '', tapoLtId = null, tapoTestTxt = '', tapoSeen = [];
 function tapoList(){ try { const a = JSON.parse(localStorage.getItem('tas_tapo') || '[]'); return Array.isArray(a) ? a.filter(x => x && x.m && x.ip) : []; } catch(e){ return []; } }
@@ -9760,10 +9763,128 @@ async function tapoLoad(){
     } catch(e){ const s = tapoSt[x.m] || {}; s.miss = (s.miss || 0) + 1; s.no = Date.now(); s.err = String(e && e.message || e); if (s.miss >= 2) s.ok = false; tapoSt[x.m] = s; }
   }));
   if (L.some(x => !tapoUp(x.m)) && Date.now() - tapoFindAt > 300000) tapoFind(true);   // a device that got a new address from the router
-  const sig = JSON.stringify(tapoSt, (k, v) => k === 'at' || k === 'no' || k === 'rssi' || k === 'on_time' || k === 'time_diff' || k === 'local_time' ? undefined : v);
+  const sig = JSON.stringify(tapoSt, (k, v) => k === 'at' || k === 'no' || k === 'rssi' || k === 'on_time' || k === 'time_diff' || k === 'auto_off_remain_time' || k === 'local_time' ? undefined : v);
   if (sig !== tapoSig){ tapoSig = sig; tapoCardsUpdate(); if (document.getElementById('tapoBox')) tapoRender(); if (tapoLtId && document.getElementById('ltBig')) tapoLtBig(); }
 }
-function tapoTick(){ if (!tapoCount()) return; if (Date.now() - tapoAt > 15000){ tapoAt = Date.now(); setTimeout(tapoLoad, 0); } }
+function tapoTick(){ if (!tapoCount()) return; if (Date.now() - tapoAt > 15000){ tapoAt = Date.now(); setTimeout(tapoLoad, 0); setTimeout(tapoSchedTick, 1500); } }
+/* ---- 29.40 Tapo plugs: schedules + auto-off, kept IN the plug. Key in shared code: tapo:<mac> (urlFor → tapoCmdUrl → 'taposched:' → tapoSched).
+   The plug has up to 32 rules, each one moment: get / add / edit_schedule_rule, remove_schedule_rules (format as in the Rust library "tapo" by
+   Mihai Dinculescu, MIT, checked there on a real P110, and python-kasa's recordings): week_day bit 0 = Sunday, s_type normal | sunrise | sunset,
+   s_min = minute of the day, time_offset = minutes from the sun (at most 360). One schedule in this app = an On rule + an Off rule with the same
+   days and "active"; x.sp = {schedule: [on id, off id]} keeps their place. Anything else (once, a lone On or Off, more than 8) stays untouched. ---- */
+function tapoKey(ip){ const m = /^tapo:([0-9a-f]{12})$/.exec(String(ip || '')); return m ? m[1] : null; }
+const tapoPlug = x => !!x && x.f === 'tapo' && x.k === 'plug';
+const tapoDevList = () => tapoCount() ? tapoList().filter(tapoPlug).map(x => ({ip: 'tapo:' + x.m, friendly: tapoName(x), icon: tapoIconOf(x), oncolor: okColor(x.oc) ? x.oc : '', group: x.g || '', tapo: 1})) : [];
+const TAPO_EC = {'-1802': 'the plug is full (32 times)', '-1803': 'the plug refuses two times at the same moment', '-1002': 'this plug does not know schedules'};
+async function tapoAsk(x, method, params){
+  const r = await tapoCall(x, params ? {method, params} : {method}), c = r ? +r.error_code || 0 : 1;
+  if (c){ const e = new Error(!r ? 'no answer' : TAPO_EC[c] || 'the plug says error ' + c); e.code = c; throw e; } return r.result || {};
+}
+async function tapoRules(x){ const out = []; let sum = 0;
+  for (let i = 0; i < 8; i++){ const r = await tapoAsk(x, 'get_schedule_rules', {start_index: out.length}), l = r.rule_list || []; out.push(...l); sum = +r.sum || 0; if (!l.length || out.length >= sum) break; }
+  return out; }
+const tapoOnR = r => { const d = r.desired_states; return d && typeof d.on === 'boolean' ? d.on : null; };
+// one rule as {E, M, o: minute or offset, D: days (bits), A}; null = not one of ours
+function tapoNm(r){ const M = {normal: 0, sunrise: 1, sunset: 2}[r.s_type], on = tapoOnR(r), D = r.week_day & 127;
+  return M == null || on == null || r.mode !== 'repeat' || !D || (r.e_action && r.e_action !== 'none') ? null : {E: r.enable ? 1 : 0, M, o: M ? +r.time_offset || 0 : +r.s_min || 0, D, A: on ? 1 : 0}; }
+function tapoPairs(x, rules){   // {P: {schedule: {on, off}}, X: rules that are no on/off pair}
+  const N = new Map(); rules.forEach(r => { const n = tapoNm(r); if (n) N.set(r, n); });
+  const fit = (a, b) => a && b && N.has(a) && N.has(b) && N.get(a).A === 1 && N.get(b).A === 0 && N.get(a).D === N.get(b).D && N.get(a).E === N.get(b).E;
+  const by = id => rules.find(r => r.id === id), used = new Set(), P = {}, put = (k, a, b) => { P[k] = {on: a, off: b}; used.add(a); used.add(b); };
+  Object.entries(x.sp || {}).forEach(([k, i]) => { const a = by(i[0]), b = by(i[1]); if (k >= 1 && k <= 8 && fit(a, b) && !used.has(a) && !used.has(b)) put(k, a, b); });
+  rules.forEach(a => { if (used.has(a) || !N.has(a) || N.get(a).A !== 1) return; const b = rules.find(q => !used.has(q) && fit(a, q)); if (!b) return;
+    for (let k = 1; k <= 8; k++) if (!P[k]){ put(k, a, b); break; } });
+  return {P, X: rules.filter(q => !used.has(q))}; }
+const tapoHm = v => String(Math.floor(v / 60)).padStart(2, '0') + ':' + String(v % 60).padStart(2, '0');
+const tapoRd = {}, tapoWant = {}, tapoWT = {};   // what was read; times to write; the wait before writing
+async function tapoRead(m){
+  let x = tapoOf(m); if (!x) throw new Error('TP-Link device not found');
+  const rules = await tapoRules(x); x = tapoOf(m) || x; const R = tapoPairs(x, rules), sp = {}; Object.keys(R.P).forEach(k => { sp[k] = [R.P[k].on.id, R.P[k].off.id]; });
+  if (JSON.stringify(sp) !== JSON.stringify(x.sp || {})) tapoUpd(m, {sp}); R.rules = rules; R.at = Date.now(); return tapoRd[m] = R; }
+function tapoTas(r, n){ const v = r && tapoNm(r);   // like a Tasmota timer
+  return v ? {Enable: v.E, Mode: v.M, Time: v.M ? (v.o < 0 ? '-' : '') + tapoHm(Math.abs(v.o)) : tapoHm(v.o), Window: 0, Days: [0, 1, 2, 3, 4, 5, 6].map(i => v.D >> i & 1).join(''), Repeat: 1, Output: 1, Action: v.A}
+    : {Enable: 0, Mode: 0, Time: '00:00', Window: 0, Days: '0000000', Repeat: 1, Output: 1, Action: n % 2 ? 1 : 0}; }
+function tapoRaw(v, old){   // a rule for the plug; old = change this one
+  const d = new Date(), sun = !!v.M, o = Object.assign({day: d.getDate(), month: d.getMonth() + 1, year: d.getFullYear()}, old || {}, {enable: !!v.E, mode: 'repeat', week_day: v.D, s_type: ['normal', 'sunrise', 'sunset'][v.M],
+    s_min: sun ? (old && old.s_type !== 'normal' && +old.s_min) || 0 : v.o, time_offset: sun ? v.o : 0, e_type: 'normal', e_min: 0, e_action: 'none', desired_states: {on: !!v.A}});
+  if (!old) delete o.id; return o; }
+const tapoSame = (a, b) => !!a && !!b && ['E', 'M', 'o', 'D', 'A'].every(k => a[k] === b[k]);
+async function tapoFlush(m){   // write all changed times in one go
+  clearTimeout(tapoWT[m]); const W = tapoWant[m]; delete tapoWant[m]; let x = tapoOf(m); if (!W || !x) return;
+  const {P, rules} = await tapoRead(m), del = [], edit = [], add = [], want = {};
+  for (let k = 1; k <= 8; k++){ const a = W[2 * k - 1], b = W[2 * k], c = P[k]; if (!a || !b) continue;
+    if (!a.D){ if (c) del.push(c.on.id, c.off.id); continue; }   // no days = never: out of the plug
+    b.D = a.D; b.E = a.E; if (!c && !a.E) continue;              // not active and not in the plug: nothing to keep
+    want[k] = [a, b]; if (a.E && [a, b].some(v => v.M && Math.abs(v.o) > 360)) throw new Error('schedule ' + k + ': at most 6 hours before or after sunrise or sunset');
+    [[a, c && c.on], [b, c && c.off]].forEach(([v, old]) => { if (!old) add.push({k, v}); else if (!tapoSame(tapoNm(old), v)) edit.push({k, v, old}); }); }
+  const ids = {}, drop = l => l.length ? tapoAsk(x, 'remove_schedule_rules', {remove_all: false, rule_list: l.map(id => ({id}))}) : 0;
+  const run = async (l, f) => { for (let n = -1; l.length && l.length !== n;){ n = l.length; const later = []; for (const q of l){ try { await f(q); } catch(e){ if (e.code !== -1803) throw e; q.e = e; later.push(q); } } l = later; } return l; };   // -1803: another time is still in the way, try again after it
+  const addOne = async q => { const r = await tapoAsk(x, 'add_schedule_rule', tapoRaw(q.v)); (ids[q.k] = ids[q.k] || {})[q.v.A] = r.id; };
+  const no = l => { const q = l[0], e = new Error('schedule ' + q.k + ': ' + q.e.message); e.code = q.e.code; return e; };
+  await drop(del);
+  const stuck = await run(edit, q => tapoAsk(x, 'edit_schedule_rule', tapoRaw(q.v, q.old)));
+  if (stuck.length){   // two times that change places: take them out, then put them back
+    await drop(stuck.map(q => q.old.id)); const bad = await run(stuck, addOne);
+    if (bad.length){ for (const q of bad) try { await tapoAsk(x, 'add_schedule_rule', tapoRaw(tapoNm(q.old))); } catch(e){} throw no(bad); } }
+  try { const bad = await run(add, addOne); if (bad.length) throw no(bad); }
+  catch(e){   // never leave an On without its Off
+    const half = add.filter(q => { const i = ids[q.k] || {}; return i[1] == null || i[0] == null; }).map(q => (ids[q.k] || {})[q.v.A]).filter(Boolean); try { await drop(half); } catch(_){} throw e; }
+  // read back: is it really in the plug?
+  let now = await tapoRules(x); const old = new Set(rules.map(q => q.id)), sp = {}, taken = new Set(), dbl = [];
+  for (const k of Object.keys(P)) if (!del.includes(P[k].on.id)) sp[k] = [P[k].on.id, P[k].off.id];
+  for (const k of Object.keys(want)) sp[k] = want[k].map((v, j) => { const i = (ids[k] || {})[v.A], c = P[k] && (j ? P[k].off : P[k].on), id = i || (c && !stuck.some(q => q.old === c) ? c.id : null);
+    const f = now.find(q => q.id === id && tapoSame(tapoNm(q), v)) || now.find(q => !old.has(q.id) && !taken.has(q.id) && tapoSame(tapoNm(q), v)); if (!f) throw new Error('schedule ' + k + ': the plug did not keep it'); taken.add(f.id); return f.id; });
+  now.forEach(q => { const v = tapoNm(q); if (!old.has(q.id) && !taken.has(q.id) && v && Object.values(want).some(p => p.some(w => tapoSame(w, v)))) dbl.push(q.id); });   // a repeated message can add the same time twice
+  if (dbl.length) try { await drop(dbl); } catch(e){}
+  tapoUpd(m, {sp}); await tapoRead(m);
+}
+function tapoCmdUrl(m, cmd){
+  const t = String(cmd).trim(); let r; const S = a => 'taposched:' + encodeURIComponent(JSON.stringify({m, a}));
+  if ((r = t.match(/^Power1?(?:\s+(on|off|toggle|1|0|2))?$/i))) return S({pw: ({'1': 'on', '0': 'off', '2': 'toggle'})[r[1]] || (r[1] || '').toLowerCase()});
+  if (/^Timers$/i.test(t)) return S({list: 1});
+  if (/^Timers\s+(1|on)$/i.test(t)) return S({all: true});
+  if ((r = t.match(/^Timer(\d{1,2})\s+(\{.*\})$/i))) return S({n: +r[1], t: JSON.parse(r[2])});
+  if (/^(Status\s+7|Time)$/i.test(t)) return S({tim: 1});
+  return 'tapox:' + t;
+}
+async function tapoSched({m, a}){
+  const x = tapoOf(m); if (!x) throw new Error('TP-Link device not found');
+  if (a.pw != null){ if (a.pw){ const on = a.pw === 'toggle' ? !tapoIsOn(m) : a.pw === 'on'; tapoSet(m, {on}, true); return {POWER: on ? 'ON' : 'OFF'}; } if (!tapoUp(m)) await tapoLoad(); return {POWER: tapoIsOn(m) ? 'ON' : 'OFF'}; }
+  if (!tapoPlug(x)) throw new Error('not supported on this TP-Link device yet');
+  if (a.list){ const {P} = await tapoRead(m), out = {Timers: 'ON'}; for (let k = 1; k <= 8; k++){ out['Timer' + (2 * k - 1)] = tapoTas(P[k] && P[k].on, 1); out['Timer' + 2 * k] = tapoTas(P[k] && P[k].off, 0); }
+    if (devNow() === 'tapo:' + m && !document.getElementById('schedView').hidden) showSchedFor(); return out; }
+  if (a.n){ const t = a.t || {}, M = [1, 2].includes(+t.Mode) ? +t.Mode : 0, h = /^([+-]?)(\d{1,2}):(\d\d)$/.exec(String(t.Time || '').trim()) || [0, '', 0, 0];
+    const o = +h[2] * 60 + +h[3], D = [...String(t.Days || '')].slice(0, 7).reduce((b, c, i) => b | (c !== '0' && c !== '-' ? 1 << i : 0), 0);
+    (tapoWant[m] = tapoWant[m] || {})[a.n] = {E: +t.Enable ? 1 : 0, M, o: M && h[1] === '-' && o ? -o : o, D, A: a.n % 2};
+    clearTimeout(tapoWT[m]); tapoWT[m] = setTimeout(() => tapoFlush(m).catch(e => showToast(esc(tapoName(x)) + ': ' + esc(e.message), 6000)), 4000); return {['Timer' + a.n]: t}; }
+  if (a.all){ await tapoFlush(m); return {Timers: 'ON'}; }
+  if (a.tim){   // the plug's own clock
+    const r = await tapoAsk(x, 'get_device_time'), d = new Date(+r.timestamp * 1000); let L = '';
+    try { L = new Intl.DateTimeFormat('sv-SE', {timeZone: r.region, dateStyle: 'short', timeStyle: 'medium'}).format(d).replace(' ', 'T'); } catch(e){}
+    if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/.test(L)) L = new Date(+d + (+r.time_diff || 0) * 60000).toISOString().slice(0, 19);
+    const tim = {Local: L, Timezone: r.region || ''}, I = tapoI(m), q = v => v == null || v === '' ? null : Math.abs(+v) > 180 ? +v / 10000 : +v, ll = q(I.latitude) != null && q(I.longitude) != null && (+I.latitude || +I.longitude) ? [q(I.latitude), q(I.longitude)] : wizLL();
+    const s = ll && sunRiseSet(L.slice(0, 10), ll[0], ll[1]), f = ms => { const z = new Date(ms); return tapoHm(z.getHours() * 60 + z.getMinutes()); }; if (s){ tim.Sunrise = f(s[0]); tim.Sunset = f(s[1]); }
+    return {StatusTIM: tim}; }
+  throw new Error('not supported on TP-Link');
+}
+function tapoRuleTxt(r){ const on = tapoOnR(r), o = +r.time_offset || 0; return `${on == null ? 'something' : on ? 'on' : 'off'} ${r.s_type === 'normal' ? 'at ' + tapoHm(+r.s_min || 0) : `at ${r.s_type}${o ? ` ${o < 0 ? '−' : '+'}${Math.abs(o)} min` : ''}`}${r.mode === 'once' ? ' (once)' : ''}${r.enable ? '' : ' (not active)'}`; }
+function tapoWhere(x){   // the line under Schedules
+  const R = tapoRd[(x || {}).m], X = R ? R.X : [], n = R ? Object.values(R.P).flatMap(p => [p.on, p.off]).some(q => q.s_type !== 'normal') : false;
+  return `🔌 Kept in the plug itself: they also run with your phone off and without internet.${n && tapoI(x.m).has_set_location_info === false ? ' ⚠ Sunrise and sunset need your home location: set it in the Tapo app.' : ''}`
+    + (X.length ? ` Also in this plug, from the Tapo app: ${X.slice(0, 6).map(tapoRuleTxt).join(', ')}${X.length > 6 ? ' …' : ''}. This app leaves ${X.length === 1 ? 'it' : 'them'} alone (no on/off pair on the same days).` : ''); }
+const tapoSF = {};
+function tapoSchedTick(){ tapoList().filter(tapoPlug).forEach(x => { const k = 'tapo:' + x.m, S = devSched[k]; if (!tapoUp(x.m) || tapoSF[k] || (S && Date.now() - S.fetched < 5 * 60e3)) return; tapoSF[k] = 1;
+  Promise.all([fetchSched(k), tapoAoRead(x.m).catch(() => {})]).finally(() => { delete tapoSF[k]; if (!devSched[k]) devSched[k] = {timers: [], glob: true, t0: Date.now(), at: Date.now(), fetched: Date.now()}; tapoCardsUpdate(); }); }); }
+// auto-off = the plug's own setting; it counts itself (auto_off_remain_time in get_device_info)
+async function tapoAoRead(m){ const x = tapoOf(m), r = await tapoAsk(x, 'get_auto_off_config', {start_index: 0}), ao = r.enable ? +r.delay_min || 0 : 0; if ((x.ao || 0) !== ao) tapoUpd(m, {ao}); return ao; }
+const tapoLeft = m => { const I = tapoI(m), v = I.auto_off_status === 'on' && tapoIsOn(m) ? +I.auto_off_remain_time || 0 : 0; return v > 0 ? Math.max(1, v - (Date.now() - ((tapoSt[m] || {}).at || Date.now())) / 1000) : 0; };
+setInterval(() => document.querySelectorAll('.tcd').forEach(el => { const l = tapoLeft(el.dataset.m); if (l) el.textContent = mmss(l); if (l === 1 && Date.now() - tapoAt > 4000) tapoAt = 0; }), 1000);
+function tapoAoShow(m){ const B = document.getElementById('tapoAo'); if (!B || tapoLtId !== m) return;
+  tapoAoRead(m).then(ao => { if (tapoLtId !== m || !document.getElementById('tapoAo')) return; document.getElementById('tapoAo').innerHTML = aoSelHtml(ao, 'ltAo', `tapoAoSet('${esc(m)}',aoSelMin('ltAo'))`) + '<div class="hint" style="margin-top:6px">🔌 The plug counts itself, also with this app closed.</div>'; },
+    e => { const b = document.getElementById('tapoAo'); if (b && tapoLtId === m) b.innerHTML = `<div class="hint">Could not read it: ${esc(e.message)}</div>`; }); }
+async function tapoAoSet(m, min){ const x = tapoOf(m); if (!x) return;
+  try { await tapoAsk(x, 'set_auto_off_config', min ? {enable: true, delay_min: min} : {enable: false, delay_min: x.ao || 120}); const ao = await tapoAoRead(m); showToast(ao === (min || 0) ? (ao ? '✓ Auto-off after ' + ikeaMin(ao) : '✓ Auto-off is off') : 'The plug did not take it', 3000); tapoAt = 0; tapoTick(); }
+  catch(e){ showToast(esc(tapoName(x)) + ': ' + esc(e.message), 5000); } tapoCardsUpdate(); }
 // sending: at most every 250 ms per device, one message with what changed
 const tapoPend = {}, tapoT = {}, tapoSent = {}, tapoQ = {};
 function tapoMsgFor(x, a){
@@ -9820,17 +9941,19 @@ const tapoWTxt = w => (w >= 100 ? Math.round(w) : Math.round(w * 10) / 10).toLoc
 function tapoCard(m, grip){
   const x = tapoOf(m); if (!x) return '';
   const I = tapoI(m), S = tapoSt[m] || {}, off = !tapoUp(m), on = !off && tapoOnOf(x, I), sid = esc(m), name = tapoName(x);
-  const dim = x.k !== 'plug' && !off, pct = tapoBriOf(x, I), oc = tapoOc(x);
+  const dim = x.k !== 'plug' && !off, pct = tapoBriOf(x, I), oc = tapoOc(x), au = tapoPlug(x) ? +x.ao || 0 : 0, left = au ? tapoLeft(m) : 0;
   return `<div class="dev tapo-dev${off ? ' gone' : ''}${dim ? ' dimmable' : ''}" data-tapo="${sid}">
     ${grip ? `<div class="grip" aria-label="Drag to move" onpointerdown="startDrag(event,this)" onclick="event.stopPropagation()">${GRIP_SVG}</div>` : ''}
     <button class="ed" aria-label="Edit" onclick="event.stopPropagation();tapoLightOpen('${sid}')">${PEN_SVG}</button>
     <div class="dfn"><b>${esc(name)}</b><span class="kb">${tapoBrand(x)}</span></div>
     <div class="hint"><span class="dn">${esc(x.ip)}${off ? ' · ' : ''}</span>${off ? (tapoSt[m] ? '<span class="nt">not reachable</span>' : '<span class="nt">…</span>') : ''}</div>
     ${off ? '' : `<button class="dpow${on ? ' on' : ''}${oc ? ' oc' : ''}" role="switch" aria-checked="${on}"${oc ? ` style="--oc:${oc}"` : ''}
-      aria-label="Toggle ${esc(name)}" onclick="event.stopPropagation();tapoToggle('${sid}')">${iconSvg(tapoIconOf(x), 30)}</button>`}
+      aria-label="Toggle ${esc(name)}" onclick="event.stopPropagation();tapoToggle('${sid}')">${iconSvg(tapoIconOf(x), 30)}${au ? `<span class="pbadge" title="Auto-off after ${ikeaMin(au)}"><svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${HOURGLASS}"/></svg></span>` : ''}</button>`}
     ${dim ? `<div class="brow${on ? '' : ' off'}" onclick="event.stopPropagation()" onpointerdown="event.stopPropagation()">${SUN_SVG}
       <input type="range" min="1" max="100" value="${pct}" aria-label="Brightness"${on ? '' : ' disabled'} oninput="tapoBri('${sid}', this)">
       <button type="button" onclick="tapoLightOpen('${sid}')" aria-label="Brightness ${pct}%, open light settings">${oc ? `<i style="background:${oc}"></i>` : ''}${pct}%${TUNE_SVG}</button></div>` : ''}
+    ${tapoPlug(x) ? `<button class="sch" onclick="event.stopPropagation();openSchedView('tapo:${sid}')" aria-label="Schedules for ${esc(name)}">${HUE_CLOCK}<span>${esc(nextLabel('tapo:' + m)) || 'Schedules'}</span></button>` : ''}
+    ${au && !off ? `<div class="pls${left ? '' : ' pset'}" role="button" tabindex="0" onclick="event.stopPropagation();tapoLightOpen('${sid}')"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${HOURGLASS}"/></svg>${left ? `off in <span class="tcd" data-m="${sid}">${mmss(left)}</span>` : 'auto-off ' + ikeaMin(au)}</div>` : ''}
     ${!off && S.W != null ? `<div class="hint en-ln">${BOLT} ${tapoWTxt(S.W)}${S.kwh != null ? ' · ' + (Math.round(S.kwh * 100) / 100).toLocaleString('en') + ' kWh today' : ''}</div>` : ''}
   </div>`;
 }
@@ -9853,6 +9976,7 @@ function tapoLtHtml(m){
       <div class="csw">${LT_COLORS.map(([h, sat]) => `<button type="button" style="background:${hsvHex(h, sat, 100)}" aria-label="Colour"
         onclick="lightCur(${h},${sat});tapoSet('${sid}',{on:true,hue:${h},sat:${sat}},true)"></button>`).join('')}</div>` : ''}
     ${k === 'rgb' || k === 'tw' ? `<h4>Presets</h4><div class="pre">${LT_PRESETS.map(([n, dim, mm, c]) => `<button type="button" onclick="tapoPreset('${sid}',${dim},${mm})"><i style="background:${c}"></i>${n}</button>`).join('')}</div>` : ''}
+    ${tapoPlug(x) ? `<button type="button" class="b-tog" onclick="closeSheet();openSchedView('tapo:${sid}')">🕒 Schedules</button><h4>Auto-off</h4><div id="tapoAo"><div class="hint">Reading the plug…</div></div>` : ''}
     <h4>Name</h4><div class="hs-pin"><input id="tapoName" maxlength="40" style="letter-spacing:normal;text-align:left" value="${esc(tapoName(x))}" aria-label="Name">
       <button type="button" class="b-tog" onclick="tapoRename('${sid}')">Save name</button></div>
     <p class="hint">The name is saved on the device too, so the ${tapoBrand(x)} app shows it.</p>
@@ -9901,7 +10025,7 @@ function tapoTestCopy(){ try { navigator.clipboard.writeText(tapoTestTxt).then((
 const TAPO_WARN = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b><br>TP-Link <span style="font-weight:800">Tapo</span> (and <span style="font-weight:800">Kasa</span>) plugs and lamps are on your Wi-Fi themselves: no hub.
   Set them up with the Tapo app first. This app then talks to them directly on your home Wi-Fi with the same TP-Link account (email + password): no cloud.<br>
   <span style="font-weight:800">First, in the Tapo app:</span> Me › Third-Party Services › <span style="font-weight:800">Third-Party Compatibility</span> on (newer firmware, from about 1.4, blocks other apps without it). And <span style="font-weight:800">do not update the firmware</span> of a plug that works.<br>
-  Now: on/off, brightness, colour, white, watts. Not yet: schedules, auto-off, Tiles, Scenes, linked cards.</div>`;
+  Now: on/off, brightness, colour, white, watts, Scenes. Tapo plugs also schedules and auto-off, kept in the plug itself. Not yet: Tiles, linked cards, schedules for lamps and for Kasa.</div>`;
 function tapoAcctHtml(){
   const on = !!(window.Tasmota && Tasmota.tapoAcctSet && Tasmota.tapoAcctSet());
   return `<div class="hs-pin" style="margin-top:14px;display:block"><label>🔑 TP-Link account ${on ? '<span style="color:#2fd02a">· saved ✓</span>' : ''}</label>
@@ -10870,7 +10994,7 @@ function openSheet(which){
     const x = tapoOf(tapoLtId);
     document.getElementById('sheetTitle').textContent = x ? tapoName(x) : 'TP-Link';
     if (tapoTestTxt && !tapoTestTxt.includes((x || {}).ip || '§')) tapoTestTxt = '';
-    body.innerHTML = x ? tapoLtHtml(tapoLtId) : '';
+    body.innerHTML = x ? tapoLtHtml(tapoLtId) : ''; if (x && tapoPlug(x)) tapoAoShow(tapoLtId);
     tapoLtBig();
   } else if (which === 'wizlight'){
     const x = wizOf(wizLtId);
@@ -11548,7 +11672,7 @@ function pickDev(ip, fn, noScroll){
   clearReachMsg();   // melding hoorde bij het vorige apparaat
   ipEl.value = ip;
   schedLoaded(null);
-  if (!hueKey(ip) && !ikeaKey(ip) && !wizKey(ip) && !lscKey(ip)) try { localStorage.setItem('tas_ip', ip); localStorage.setItem('tas_name', fn); } catch(e){}
+  if (!hueKey(ip) && !ikeaKey(ip) && !wizKey(ip) && !lscKey(ip) && !tapoKey(ip)) try { localStorage.setItem('tas_ip', ip); localStorage.setItem('tas_name', fn); } catch(e){}
   setTitle(fn);
   renderDevs();
   const p = refresh().then(syncTime);
@@ -11563,6 +11687,7 @@ function openSchedView(ip){
     : ikeaKey(ip) ? ikeaDevList().find(x => x.ip === ip) || null
     : wizKey(ip) ? wizDevList().find(x => x.ip === ip) || null
     : lscKey(ip) ? lscDevList().find(x => x.ip === ip) || null
+    : tapoKey(ip) ? tapoDevList().find(x => x.ip === ip) || null
     : loadDevs().find(x => x.ip === ip) || (ip === ipEl.value.trim() ? {ip, friendly: document.querySelector('h1').textContent} : null);
   if (!d) return;
   const name = d.friendly || d.name || ip, cur = ipEl.value.trim();
@@ -11596,7 +11721,7 @@ function fillCopyFrom(ip){
   document.getElementById('copyPick').disabled = !n;
 }
 // Hue lamps (other than the one being edited) as sources for "Copy schedules from"
-function hueCopyDevs(){ return (HUE.key && hueLights ? hueOrdered().map(id => ({ip: 'hue:' + id, friendly: hueLights[id].name || 'Lamp ' + id, hue: 1})) : []).concat(ikeaDevList(), wizDevList(), lscDevList()).filter(d => d.ip !== copyIp); }
+function hueCopyDevs(){ return (HUE.key && hueLights ? hueOrdered().map(id => ({ip: 'hue:' + id, friendly: hueLights[id].name || 'Lamp ' + id, hue: 1})) : []).concat(ikeaDevList(), wizDevList(), lscDevList(), tapoDevList()).filter(d => d.ip !== copyIp); }
 function openPicker(){
   const groups = loadGroups(), hd = hueCopyDevs(), devs = loadDevs().filter(d => d.ip !== copyIp).concat(hd), cur = document.getElementById('copyFrom').value;
   const item = d => `<button type="button" class="pick-item${d.ip === cur ? ' sel' : ''}" data-ip="${esc(d.ip)}">
@@ -11656,8 +11781,8 @@ function showSchedFor(){
   const name = document.querySelector('h1').textContent;
   const ip = ipEl.value.trim();
   // IP is een link naar de Timers-pagina van Tasmota (http://ip/tm); bij een Shelly naar zijn eigen webpagina
-  const hl = hueKey(ip) || ikeaKey(ip) || wizKey(ip) || lscKey(ip);
-  el.innerHTML = hl ? `Schedules for <b>${esc(name)}</b><span class="ip">${ikeaKey(ip) ? 'IKEA · hub ' + esc(IKEA.ip || '') : lscKey(ip) ? 'LSC / Tuya · ' + esc((lscOf(lscKey(ip)) || {}).ip || '') : wizKey(ip) ? 'WiZ · ' + esc((wizOf(wizKey(ip)) || {}).ip || '') : 'Philips Hue · Bridge ' + esc(HUE.ip || '')}</span>` : `Schedules for <b>${esc(name)}</b><a class="ip iplink" href="http://${esc(hostOf(ip))}/${shellyOf(ip) || obkOf(ip) ? '' : 'tm'}" target="_blank" rel="noopener"
+  const hl = hueKey(ip) || ikeaKey(ip) || wizKey(ip) || lscKey(ip) || tapoKey(ip);
+  el.innerHTML = hl ? `Schedules for <b>${esc(name)}</b><span class="ip">${ikeaKey(ip) ? 'IKEA · hub ' + esc(IKEA.ip || '') : tapoKey(ip) ? 'Tapo · ' + esc((tapoOf(tapoKey(ip)) || {}).ip || '') : lscKey(ip) ? 'LSC / Tuya · ' + esc((lscOf(lscKey(ip)) || {}).ip || '') : wizKey(ip) ? 'WiZ · ' + esc((wizOf(wizKey(ip)) || {}).ip || '') : 'Philips Hue · Bridge ' + esc(HUE.ip || '')}</span>` : `Schedules for <b>${esc(name)}</b><a class="ip iplink" href="http://${esc(hostOf(ip))}/${shellyOf(ip) || obkOf(ip) ? '' : 'tm'}" target="_blank" rel="noopener"
     onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">${esc(hostOf(ip))}${relayOf(ip) > 1 ? ' · relay ' + relayOf(ip) : ''}</a>`;
   const btn = document.getElementById('saveSchedBtn');
   if (btn) btn.innerHTML = `Save schedules to <span class="nm">${esc(name)}</span>`;
@@ -11668,7 +11793,7 @@ function showSchedFor(){
     || !!(shd && shd.kind === 'shelly' && (shd.gen || 1) >= 2 && SHELLY_LAMP(shd.comp) && shd.comp !== 'g1light');   // 28.69: IKEA lamps (28.72: and Shelly Gen2+ lamps) get a brightness per On time
   SCHEDS.forEach(i => { const r = document.getElementById('brirow' + i); if (r) r.hidden = !ikl; });
   const note = document.getElementById('schedRelayNote');
-  if (hl && note){ note.hidden = false; note.textContent = lscKey(ip) ? lscWhere(lscOf(lscKey(ip))) : wizKey(ip) ? wizRunNote() : ikeaKey(ip) ? 'Stored on the IKEA hub as scenes ("SC t1 …"): they also run with the phone off. Sunrise and sunset use the hub\'s location.'
+  if (hl && note){ note.hidden = false; note.textContent = tapoKey(ip) ? tapoWhere(tapoOf(tapoKey(ip))) : lscKey(ip) ? lscWhere(lscOf(lscKey(ip))) : wizKey(ip) ? wizRunNote() : ikeaKey(ip) ? 'Stored on the IKEA hub as scenes ("SC t1 …"): they also run with the phone off. Sunrise and sunset use the hub\'s location.'
     : 'Stored on the Philips Hue Bridge: they also run with the phone off. Sunrise and sunset use the Bridge\'s daylight sensor (location from this phone).'; }
 }
 // Apparaat met meer relais: per schema kiezen welk relais het schakelt (de 16 timers zijn gedeeld)
@@ -11938,13 +12063,14 @@ async function doSaveTimers(){
     const hk = ipEl.value.trim();
     if (APP && ikeaKey(hk)){ fetchSched(hk).then(() => ikeaCardsUpdate()); syncTime(); }
     else if (APP && lscKey(hk)){ fetchSched(hk).then(() => lscCardsUpdate()); syncTime(); showSchedFor(); const w = lscProblem(lscOf(lscKey(hk))); if (w) msg('Saved. ⚠ ' + w, 'err'); }
+    else if (APP && tapoKey(hk)){ fetchSched(hk).then(() => tapoCardsUpdate()); syncTime(); showSchedFor(); }
     else if (APP && wizKey(hk)){ fetchSched(hk).then(() => wizCardsUpdate()); syncTime(); if (!wizRunner()) msg('Saved. ⚠ ' + wizRunNote(), 'err'); }
     else if (APP && hueKey(hk)){ fetchSched(hk).then(() => hueCardsUpdate(true)); syncTime();
       const sun = SCHEDS.some(n => document.getElementById('en' + n).checked && (+document.getElementById('on' + n + '_m').value || +document.getElementById('off' + n + '_m').value));
       if (sun && HUE.lat == null) msg('Saved. ⚠ Sunrise/sunset needs a location: allow Location for this app, then tap Save again.', 'err'); }
     else if (APP){ const h = hostOf(hk);
       Promise.all(loadDevs().filter(d => hostOf(d.ip) === h).map(d => fetchSched(d.ip))).then(renderDevs); }
-  } catch(e){ msg('Save failed: switch not reachable.', 'err'); }
+  } catch(e){ const t = String(e && e.message || ''); msg(tapoKey(devNow()) && t && !/connect|timed? ?out|unreach|no answer|no route|closed|reset/i.test(t) ? 'Not saved: ' + t + '.' : 'Save failed: switch not reachable.', 'err'); }
   finally { schedSavingSet(false); }
 }
 
@@ -12035,7 +12161,7 @@ async function syncTime(){
       document.getElementById('sunSet').textContent = tim.Sunset;
       document.getElementById('sunRow').style.display = '';
       SCHEDS.forEach(drawTimeline);
-      if (APP && window.Tasmota.location) document.getElementById('locBtn').style.display = '';
+      if (APP && window.Tasmota.location) document.getElementById('locBtn').style.display = tapoKey(ip) ? 'none' : '';   // a Tapo plug has its own location (Tapo app)
     } else document.getElementById('sunRow').style.display = 'none';
     if (tim && tim.NoClock) msg('⚠ This OpenBeken switch has no time yet: it gets it from the internet (NTP). Schedules start once it has the time.', 'err');
     const t = r && (r.Time || (tim && tim.Local));

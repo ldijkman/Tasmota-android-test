@@ -541,16 +541,29 @@
   try { if (!localStorage.getItem('tas_demo_tapo')) { localStorage.setItem('tas_tapo', JSON.stringify(Object.keys(TAPO).map(ip => { const D = TAPO[ip];
     return {m: D.mac.toLowerCase().replace(/[^0-9a-f]/g, ''), ip, p: 'klap', f: 'tapo', k: D.type === 'SMART.TAPOBULB' ? 'rgb' : 'plug', mod: D.model, fw: D.fw_ver, n: atob(D.nickname)}; })));
     localStorage.setItem('tas_demo_tapo', '1'); } } catch (e) {}
+  const tapoRule = (id, on, type, v, days) => ({id, enable: true, mode: 'repeat', week_day: days, s_type: type, s_min: type === 'normal' ? v : 1000, time_offset: type === 'normal' ? 0 : v, e_type: 'normal', e_min: 0, e_action: 'none', day: 1, month: 12, year: 2026, desired_states: {on}});
+  TAPO[SUBNET + '95'].rules = [tapoRule('S1', true, 'normal', 405, 62), tapoRule('S2', false, 'normal', 450, 62)];   // weekdays 06:45–07:30
+  TAPO[SUBNET + '96'].rules = [tapoRule('S1', true, 'sunset', -15, 127), tapoRule('S2', false, 'normal', 1380, 127)];
   let tapoAcct = true, tapoKwh = {};
-  function tapoInfo(ip) { const D = Object.assign({}, TAPO[ip]); delete D.w; D.ip = ip; D.device_id = 'demo' + ip.split('.').pop(); return D; }
+  function tapoInfo(ip) { const T = TAPO[ip]; if (T.aoT && Date.now() >= T.aoT) { T.device_on = false; T.aoT = 0; } const D = Object.assign({}, T); ['w', 'rules', 'rid', 'ao', 'aoL', 'aoT'].forEach(k => delete D[k]);
+    if (D.type === 'SMART.TAPOPLUG') { D.auto_off_status = T.aoT ? 'on' : 'off'; D.auto_off_remain_time = T.aoT ? Math.round((T.aoT - Date.now()) / 1000) : 0; D.latitude = 523676; D.longitude = 49041; D.has_set_location_info = true; } D.ip = ip; D.device_id = 'demo' + ip.split('.').pop(); return D; }
   function tapoApi(ip, json) {
     const D = TAPO[ip]; if (!D) return null; let q = {}; try { q = JSON.parse(json); } catch (e) { return {error_code: -1003}; }
     const pr = q.params || {};
     if (q.method === 'get_device_info') return {error_code: 0, result: tapoInfo(ip)};
-    if (q.method === 'set_device_info') { ['device_on', 'brightness', 'hue', 'saturation', 'color_temp', 'nickname'].forEach(k => { if (pr[k] != null) D[k] = pr[k]; }); return {error_code: 0}; }
+    if (q.method === 'set_device_info') { ['device_on', 'brightness', 'hue', 'saturation', 'color_temp', 'nickname'].forEach(k => { if (pr[k] != null) D[k] = pr[k]; }); if (pr.device_on != null) D.aoT = pr.device_on && D.ao ? D.aoT || Date.now() + D.ao * 60000 : 0; return {error_code: 0}; }
     if (q.method === 'get_energy_usage' && D.type === 'SMART.TAPOPLUG') { const w = D.device_on ? D.w * (0.92 + Math.random() * 0.16) : 0; tapoKwh[ip] = (tapoKwh[ip] || D.w * 1.7) + w / 240;
       return {error_code: 0, result: {current_power: Math.round(w * 1000), today_energy: Math.round(tapoKwh[ip]), month_energy: Math.round(tapoKwh[ip] * 21), today_runtime: 95, month_runtime: 2210}}; }
-    if (q.method === 'get_schedule_rules') return {error_code: 0, result: {rule_list: [], schedule_rule_max_count: 32, start_index: 0, sum: 0, enable: false}};
+    // 29.40 schedules + auto-off, kept in the (demo) plug
+    const RL = D.rules = D.rules || [], hit = (n, id) => RL.some(o => o.id !== id && o.s_type === 'normal' && n.s_type === 'normal' && o.s_min === n.s_min && (o.week_day & n.week_day));
+    if (D.type === 'SMART.TAPOPLUG') {
+      if (q.method === 'get_schedule_rules') { const i = pr.start_index || 0; return {error_code: 0, result: {rule_list: RL.slice(i, i + 10), schedule_rule_max_count: 32, start_index: i, sum: RL.length, enable: RL.length > 0}}; }
+      if (q.method === 'add_schedule_rule') { if (RL.length >= 32) return {error_code: -1802}; if (hit(pr)) return {error_code: -1803}; const id = 'S' + (D.rid = (D.rid || RL.length) + 1); RL.push(Object.assign({}, pr, {id})); return {error_code: 0, result: {id}}; }
+      if (q.method === 'edit_schedule_rule') { const o = RL.find(z => z.id === pr.id); if (!o) return {error_code: -1805}; if (hit(pr, pr.id)) return {error_code: -1803}; Object.assign(o, pr); return {error_code: 0, result: {id: o.id}}; }
+      if (q.method === 'remove_schedule_rules') { D.rules = pr.remove_all ? [] : RL.filter(z => !(pr.rule_list || []).some(y => y.id === z.id)); return {error_code: 0}; }
+      if (q.method === 'get_auto_off_config') return {error_code: 0, result: {enable: !!D.ao, delay_min: D.ao || D.aoL || 120}};
+      if (q.method === 'set_auto_off_config') { D.ao = pr.enable ? pr.delay_min : 0; D.aoL = pr.delay_min; D.aoT = D.ao && D.device_on ? Date.now() + D.ao * 60000 : 0; return {error_code: 0}; }
+    }
     if (q.method === 'get_countdown_rules') return {error_code: 0, result: {rule_list: [], countdown_rule_max_count: 1, enable: false}};
     if (q.method === 'get_device_time') return {error_code: 0, result: {timestamp: Math.floor(Date.now() / 1000), time_diff: 60, region: 'Europe/Amsterdam'}};
     return {error_code: -1002};
