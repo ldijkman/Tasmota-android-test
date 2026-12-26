@@ -10789,7 +10789,7 @@ function snfMerge(found){   // from a search: new ones with a readable state are
 async function snfFind(addr){
   if (!snfOk() || snfBusy) return; const pre = netPhonePrefix() || ''; snfBusy = 'find'; snfMsg = 'Looking for Sonoffs on your Wi-Fi… (about 7 seconds)'; snfRender();
   try { const r = await appCall('eweFind', [pre, addr || ''], 45000); snfSeen = r.devs || []; const add = snfMerge(snfSeen), rd = snfSeen.filter(f => f.S).length, nk = snfSeen.filter(f => f.err === 'key').length;
-    snfMsg = !snfSeen.length ? `⚠ No Sonoff with eWeLink firmware found ${addr ? 'at ' + safeTxt(addr) : 'on this Wi-Fi'}. Is LAN Control on in the eWeLink app, and is this phone on the same Wi-Fi as the Sonoff? With Tasmota on it, use Scan network.`
+    snfMsg = !snfSeen.length ? `⚠ No Sonoff with eWeLink firmware found ${addr ? 'at ' + safeTxt(addr) : 'on this Wi-Fi'}. Is it online in the eWeLink app, and is this phone on the same Wi-Fi as the Sonoff? With Tasmota on it, use Scan network.`
       : (rd ? `✅ ${add ? add + (add === 1 ? ' Sonoff' : ' Sonoffs') + ' added: ' + (add === 1 ? 'its card is' : 'the cards are') + ' in the main list.' : 'Your Sonoffs are all here already.'}` : '') + (nk ? ` ${rd ? '' : '⚠ '}${nk} ${nk === 1 ? 'needs its' : 'need their'} key first (step 1).` : ''); }
   catch(e){ snfMsg = '⚠ ' + snfErr(e); }
   snfBusy = ''; snfRender(); snfCardsUpdate(); }
