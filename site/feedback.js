@@ -46,7 +46,7 @@ box.innerHTML = `<style>
 #fbBox .r.e{margin:14px 0 0}
 #fbBox small{font-size:14.5px;color:#a9b2c5}#fbBox small a{color:#ffd48a}
 </style><div class="fb"><h2 id="fbT">${t[0]}</h2><div class="r" id="fbQ" aria-live="polite"></div><p>${t[6]}</p>
-<div class="r e"><a class="b m" id="fbGo" target="_blank" rel="noopener">💬 ${t[7]}</a><a class="b" id="fbSee" target="_blank" rel="noopener">👀 ${t[8]}</a><small>${t[9]} <a href="https://t.me/Tasmota_Shelly" target="_blank" rel="noopener">Telegram</a></small></div></div>`;
+<div class="r e"><a class="b m" id="fbGo" target="_blank" rel="noopener">💬 ${t[7]}</a><a class="b" id="fbSee" target="_blank" rel="noopener">👀 ${t[8]}</a><small>${t[9]} <a id="fbTg" target="_blank" rel="noopener">Telegram</a></small></div></div>`;
 const foot = document.querySelector('body > footer'), main = document.querySelector('main');
 if (foot) foot.before(box); else (main || document.body).append(box);
 const el = i => box.querySelector('#' + i);
@@ -63,6 +63,8 @@ function fill(){
   const [n, u, one] = page();
   const body = '**Page:** ' + u + '\n\n' + (one ? '**My device (exact model):** \n**App version:** \n**Works / does not work:** \n\n' : '') + '**My feedback:** \n\n';
   el('fbGo').href = GH + '/new?' + new URLSearchParams({category: 'general', title: 'Feedback: ' + n, body});
+  /* Telegram fills in the text for members of the group (%20, not +) */
+  el('fbTg').href = 'https://t.me/Tasmota_Shelly?text=' + encodeURIComponent('Feedback: ' + n + '\n' + u + '\n\n' + (one ? 'My device (exact model): \nApp version: \nWorks / does not work: \n\n' : '') + 'My feedback: ');
   el('fbSee').href = GH + '?' + new URLSearchParams({discussions_q: 'in:title "Feedback: ' + n + '"'});
   const q = el('fbQ'), qs = document.createElement('span'); qs.textContent = done[n] || t[1]; q.replaceChildren(qs);
   if (!done[n]) for (const [v, e, w] of [['yes', '👍', t[2]], ['no', '👎', t[3]]]){

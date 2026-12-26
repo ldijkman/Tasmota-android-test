@@ -78,7 +78,7 @@ h1{font-size:clamp(32px,5vw,48px);font-weight:750}
 .pic.logo{padding:12px}
 .logo img{display:block;max-width:56%;max-height:34px;width:auto;height:auto;object-fit:contain;flex:0 1 auto}
 .logo img:nth-last-child(2),.logo img:nth-child(2){max-width:36%;max-height:38px}
-.big.logo img{max-height:62px}
+.big.logo img{max-height:62px}.big.full img{max-width:92%;max-height:210px}
 .vers .hd img{width:58px;height:58px;object-fit:contain;flex:none;background:#fff;border-radius:12px;padding:6px}
 .tx{padding:12px 14px 14px;display:flex;flex-direction:column;gap:7px;flex:1}
 .tx h3{font-size:20px}
@@ -109,7 +109,7 @@ h2.sub{font-size:24px;margin:30px 0 12px}
 .hero p{margin:12px 0 0;max-width:60ch}
 .hero .st{font-size:17px;margin-top:14px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 40px}
-@media (max-width:760px){.hero,.two{grid-template-columns:minmax(0,1fr)}.hero .big{order:-1;height:150px;padding:18px 12px}.hero .big.logo{height:110px}.hero .big svg{width:84px;height:108px}.hero .big svg:nth-child(n+2){width:62px;height:78px}}
+@media (max-width:760px){.hero,.two{grid-template-columns:minmax(0,1fr)}.hero .big{order:-1;height:150px;padding:18px 12px}.hero .big.logo{height:110px}.hero .big.full{height:210px}.hero .big.full img{max-height:180px}.hero .big svg{width:84px;height:108px}.hero .big svg:nth-child(n+2){width:62px;height:78px}}
 .can{list-style:none;margin:0;padding:0}
 .can li{display:grid;grid-template-columns:26px minmax(0,1fr);padding:8px 0;border-bottom:1px solid var(--line)}
 .can li>b{font-weight:700}.can .y>b{color:var(--ok)}.can .m>b{color:var(--warn);font-size:21px;line-height:1.1}.can .no>b{color:var(--no)}
@@ -210,7 +210,7 @@ footer p{margin:0 0 8px}
 
 <footer><div class="w">
   <p>“Should work” means that the App knows how to talk to it, but we have not tried this model yet. Got one? Tell in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions">GitHub Discussions</a> if it works.</p>
-  <p>Logos and brand names belong to their owners. They only show which devices work: we are not part of these companies, and they do not support our App. Logo pictures from the <a href="https://github.com/home-assistant/brands" target="_blank" rel="noopener">Home Assistant brands collection</a>, the other drawings are our own. By Lubèrth Dijkman, built together with Claude. <a href="./">Back to the website</a></p>
+  <p>Logos and brand names belong to their owners. They only show which devices work: we are not part of these companies, and they do not support our App. Logo pictures from the <a href="https://github.com/home-assistant/brands" target="_blank" rel="noopener">Home Assistant brands collection</a>, the other drawings are our own. The OpenBeken logo is a design by Lubèrth, not an official one. By Lubèrth Dijkman, built together with Claude. <a href="./">Back to the website</a></p>
 </div></footer>
 
 <script>
@@ -309,10 +309,11 @@ const VER = [
  ['pad','iPhone and iPad','t','Tested on an iPad 5th generation','In the browser, through a house server at home. Then Add to Home Screen. An iPad 2 is too old.',[['How to','nerd.html#pc-house-server'],['Video','./#video-shelly-tasmota-iphone-ipad-explained']]],
  ['house','House server on a phone','t','Tested','An old Android phone runs the App for the whole house. Others open it in their browser, with a PIN.',[['Video','./#video-shelly-tasmota-house-server-on-phone'],['How it works','nerd.html#house-server-flow']]],
  ['pc','Live demo','t','Works in every browser','Try the App now, with pretend devices. Nothing to install.',[['Open the demo','demo/']]],
- ['phone','Camera Stream','t','Tested on old phones','Our second app: an old phone from Android 2.3 becomes a camera or baby camera.',[['Download page','https://ldijkman.github.io/camerastream/']],['img/qr-cs-apk.png','https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk',86]]
+ ['phone','Camera Stream','t','Tested on old phones','Our second app: an old phone from Android 2.3 becomes a camera and, as a by-product, a baby camera with talk back and lullabies.',[['Download page','https://ldijkman.github.io/camerastream/']],['img/qr-cs-apk.png','https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk',86]]
 ];
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const LOGO = {tasmota:['tasmota'],shelly:['shelly'],hue:['hue'],ikea:['ikea'],lsc:['lsc','tuya'],tplink:['tapo','tplink'],wiz:['wiz'],govee:['govee']};
+const LOGO = {tasmota:['tasmota'],shelly:['shelly'],hue:['hue'],ikea:['ikea'],lsc:['lsc','tuya'],tplink:['tapo','tplink'],wiz:['wiz'],govee:['govee'],openbeken:['openbeken','openbeken-name']};
+const FULL = {openbeken:'openbeken-full'};   // the whole logo, on the brand's own page
 const face = b => LOGO[b.id] ? LOGO[b.id].map(f => `<img src="img/brand/${f}.png" alt="">`).join('') : b.d.map(pic).join('');
 const pic = d => `<svg aria-hidden="true"><use href="#d-${d}"/></svg>`;
 const ST = {t:['t','✓ Tested on a real device'],p:['p','🧪 Testers wanted'],x:['x','✕ Does not work']}, MS = {t:'✓ tested',s:'should work',n:'not tested',l:'can come later',x:'✕ no'};
@@ -340,7 +341,7 @@ function draw(){
 function one(b){
   const M = mods(b), n = M.filter(m => m[2] === 't').length;
   $('p-one').innerHTML = `<a class="back" href="#brands">← All devices</a>
-  <div class="hero"><div><h1 tabindex="-1">${esc(b.n)}</h1><p>${esc(b.about)}</p><div class="st ${ST[b.st][0]}">${ST[b.st][1]}</div>${b.v ? `<div class="on" style="margin-top:12px">${VN.map(([k, t]) => `<span${b.v.includes(k) ? '' : ' class="no"'}>${t}</span>`).join('')}</div>` : ''}${b.note ? `<p class="say note">${esc(b.note)}</p>` : ''}${b.say ? `<p class="say">${esc(b.say)}</p>` : ''}</div><div class="big${LOGO[b.id] ? ' logo' : ''}">${face(b)}</div></div>
+  <div class="hero"><div><h1 tabindex="-1">${esc(b.n)}</h1><p>${esc(b.about)}</p><div class="st ${ST[b.st][0]}">${ST[b.st][1]}</div>${b.v ? `<div class="on" style="margin-top:12px">${VN.map(([k, t]) => `<span${b.v.includes(k) ? '' : ' class="no"'}>${t}</span>`).join('')}</div>` : ''}${b.note ? `<p class="say note">${esc(b.note)}</p>` : ''}${b.say ? `<p class="say">${esc(b.say)}</p>` : ''}</div><div class="big${LOGO[b.id] ? ' logo' : ''}${FULL[b.id] ? ' full' : ''}">${FULL[b.id] ? `<img src="img/brand/${FULL[b.id]}.png" alt="">` : face(b)}</div></div>
   <div class="two"><div><h2 class="sub">${b.st === 'x' ? 'What and why' : 'What it can do'}</h2><ul class="can">${b.can.map(([c, t, s]) => `<li class="${c}"><b>${{y:'✓', m:'~', no:'✕'}[c]}</b><span>${esc(t)}${s ? `<small>${esc(s)}</small>` : ''}</span></li>`).join('')}</ul></div>
   <div>${b.go ? `<h2 class="sub">How to start</h2><ol class="do">${b.go.map(g => `<li>${esc(g)}</li>`).join('')}</ol>` : ''}<div class="btns">${b.l.map(([t, u], i) => link(u, t, i ? 'btn b2' : 'btn')).join('')}</div>${b.img ? `<figure class="shot" style="margin-top:22px"><img src="img/${b.img[0]}" alt="${esc(b.img[1])}" loading="lazy"><figcaption>${esc(b.img[1])}</figcaption></figure>` : ''}</div></div>
   ${b.also ? `<h2 class="sub">${b.alsoH || 'Brands with WiZ inside'}</h2><p>${b.alsoP || `WiZ is sold, or was sold, under at least these ${b.also.length} names. Not every lamp of these brands has WiZ: look for the WiZ logo or “WiZ Connected” on the box.`}</p><ul class="also">${b.also.map(([n, u]) => `<li>${u ? link(u, n) : `<span>${esc(n)}</span>`}</li>`).join('')}</ul>` : ''}
