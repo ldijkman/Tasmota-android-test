@@ -1224,6 +1224,9 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
 .gfc{border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:.85em;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .gfc.on{background:#f5a524;border-color:#f5a524;color:#111;font-weight:600}.gfc .n{opacity:.65;margin-left:4px;font-size:.9em}
 .gfhint{font-size:.75em;opacity:.6}.gf-hide{display:none!important}
+.wf-now{border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;margin:16px 0 0;font-size:.9rem;line-height:1.4}
+.wf-now.bad{border-color:var(--err,#e5484d);background:color-mix(in srgb,var(--err,#e5484d) 12%,transparent)}
+.wf-now .wf-r{display:flex;align-items:center;gap:10px}.wf-now .wf-r>span{flex:1;min-width:0;overflow-wrap:anywhere}.wf-now .wf-r button{flex:none}.wf-now p{margin:6px 0 0}
 .hue-warn{border:1.5px solid var(--err,#e5484d);background:color-mix(in srgb,var(--err,#e5484d) 12%,transparent);border-radius:10px;padding:8px 12px;margin:6px 0 4px;font-size:.84rem;line-height:1.4}
 .hue-warn b{display:block;color:var(--err,#e5484d);font-size:.95rem;margin-bottom:2px}
 .net-row{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding:9px 0}
@@ -9678,14 +9681,38 @@ const TAPO_AGAIN = 'Is it on already? Switch it off and on again, wait a minute,
 function tapoAuthNote(found){ const F = (found || []).filter(f => f && f.auth === false && !TAPO_NOT.test(f.typ || '')), B = F.filter(f => f.blocked), n = F.filter(f => !f.blocked && !f.quiet).length;
   const s = (B.length ? `<br>🔒 ${B.map(f => esc(f.ip)).join(', ')}: this TP-Link device blocks other apps (new firmware). ${TAPO_TPC}. ${TAPO_AGAIN}` : '') + (n ? `<br>🔑 ${n} TP-Link ${n === 1 ? 'device answers' : 'devices answer'} but ${n === 1 ? 'does' : 'do'} not accept the email and password: check them above (the same as in the Tapo app). Are they right? Then try ${TAPO_TPC}.` : '');
   return s && `<span style="color:var(--ink);font-weight:400">${s}</span>`; }
+/* 29.39: which Wi-Fi is this phone on, and where are the TP-Link devices? (a phone can jump to another Wi-Fi by itself) */
+function wifiNow(){ try { return JSON.parse(window.Tasmota.wifiInfo()) || {}; } catch(e){ return {}; } }
+function tapoNets(){   // networks of the saved TP-Link devices; none saved: those of your other switches
+  const c = {}, add = ip => { const p = netPrefixOf(ip); if (p) c[p] = (c[p] || 0) + 1; };
+  tapoList().forEach(x => add(x.ip)); if (!Object.keys(c).length) loadDevs().forEach(d => { if (!(relayOf(d.ip) > 1)) add(d.ip); });
+  return Object.keys(c).sort((a, b) => c[b] - c[a]); }
+function tapoWifi(){   // {w: this phone, nets, bad: another Wi-Fi and nothing answers (away with Tailscale the devices do answer)}
+  const w = wifiNow(), p = netPrefixOf(w.ip || ''), nets = tapoNets(); return {w, p, nets, bad: !!nets.length && !nets.includes(p) && !tapoList().some(x => tapoUp(x.m))}; }
+const tapoNetName = n => { const x = tapoList().find(y => y.w && netPrefixOf(y.ip) === n); return (x ? `<b>${esc(x.w)}</b> (${esc(n)}x)` : `<b>${esc(n)}x</b>`); };
+function tapoWifiHtml(){
+  const {w, p, nets, bad} = tapoWifi(), L = tapoList().length;
+  const now = p ? `<b>${esc(w.ssid || 'Wi-Fi')}</b><br><span class="hint">${esc(w.ip)}</span>` : '<b>not on Wi-Fi</b>';
+  return `<div class="wf-r"><span>📶 This phone: ${now}</span><button type="button" class="b-tog" onclick="window.Tasmota.openWifi()">Switch Wi-Fi</button></div>`
+    + (bad ? `<p>⚠️ Your ${L ? 'TP-Link devices are' : 'other switches are'} on ${nets.slice(0, 2).map(tapoNetName).join(' and ')}. Switch this phone to that Wi-Fi${L ? '' : ' if your TP-Link devices are there too'}, then tap Find.</p>` : ''); }
+let tapoWfT = 0, tapoWfBad = null;
+function tapoWifiSet(){   // redraws only this box, so typed text stays
+  const o = document.getElementById('tapoWifi'); if (!o){ clearInterval(tapoWfT); tapoWfT = 0; tapoWfBad = null; return; }
+  const h = tapoWifiHtml(), {bad, p, nets} = tapoWifi(); if (o.__h !== h){ o.__h = h; o.innerHTML = h; } o.classList.toggle('bad', bad);
+  const here = nets.includes(p); if (tapoWfBad && here){ tapoWfBad = false; tapoAt = 0; tapoTick(); showToast('✓ Now on the same Wi-Fi as your devices', 3000); if (!tapoBusy && tapoMsg && !tapoMsg.startsWith('✅')){ tapoMsg = ''; const t = ['tapoEm', 'tapoPw', 'tapoIp'].some(i => (document.getElementById(i) || {}).value); if (!t) tapoRender(); } }
+  else if (!here) tapoWfBad = bad;
+}
+const tapoErrTxt = (e, bad) => /connect|timed? ?out|unreach|no answer|no route/i.test(e || '') || !e ? (bad ? 'not on this Wi-Fi' : 'no answer') : e;
 async function tapoFind(quiet){
-  if (!tapoOk() || tapoBusy) return; const pre = netPhonePrefix();
-  if (!pre){ tapoMsg = 'No Wi-Fi address: type the device address below.'; return tapoRender(); }
-  tapoBusy = true; tapoFindAt = Date.now(); if (!quiet){ tapoMsg = 'Searching ' + esc(pre) + '1–254 for TP-Link devices… (up to 40 s)'; tapoRender(); }
-  try { const r = await appCall('tapoFind', [pre], 60000), L = (r && r.devs) || [], ok = L.filter(f => f.auth && !TAPO_NOT.test(f.typ || (f.info || {}).type || '')), n = tapoMerge(L); if (!quiet) tapoSeen = L;
+  if (!tapoOk() || tapoBusy) return; const W0 = tapoWifi(), pre = W0.p, P = quiet ? (pre ? [pre] : []) : [...new Set([pre, ...W0.nets.slice(0, 1)])].filter(Boolean);   // also where your devices are (works through Tailscale or a second router)
+  if (!P.length){ tapoMsg = 'No Wi-Fi address: type the device address below.'; return tapoRender(); }
+  tapoBusy = true; tapoFindAt = Date.now(); if (!quiet){ tapoMsg = 'Searching ' + P.map(q => esc(q) + '1–254').join(' and ') + ' for TP-Link devices… (up to 40 s)'; tapoRender(); }
+  try { const L = []; for (const q of P){ const r = await appCall('tapoFind', [q], 60000); ((r && r.devs) || []).forEach(f => { if (f && !L.some(g => g.ip === f.ip)) L.push(f); }); }
+    const ok = L.filter(f => f.auth && !TAPO_NOT.test(f.typ || (f.info || {}).type || '')), n = tapoMerge(L); if (!quiet) tapoSeen = L;
     if (!quiet) tapoMsg = ok.length ? `✅ Found ${ok.length} TP-Link ${ok.length === 1 ? 'device' : 'devices'}${n ? ` (${n} new)` : ''}` + tapoAuthNote(L)
       : L.length ? 'Found TP-Link devices, but none that our app can use now.' + tapoAuthNote(L)
-      : 'No TP-Link device found on ' + esc(pre) + '0. Is it on this Wi-Fi (not the guest Wi-Fi)? You can also type its address below (your router\'s device list or the Tapo app › device › ⚙ › Device info shows it). New firmware can hide the device from other apps: ' + TAPO_TPC + '.';
+      : tapoWifi().bad ? 'No TP-Link device found: this phone is on another Wi-Fi than your devices. Tap <b>Switch Wi-Fi</b> above.'
+      : 'No TP-Link device found on ' + P.map(q => esc(q) + 'x').join(' and ') + '. Is it on this Wi-Fi (not the guest Wi-Fi)? You can also type its address below (your router\'s device list or the Tapo app › device › ⚙ › Device info shows it). New firmware can hide the device from other apps: ' + TAPO_TPC + '.';
   } catch(e){ if (!quiet) tapoMsg = 'Search failed: ' + esc(String(e && e.message || e)); }
   tapoBusy = false; tapoRender(); tapoCardsUpdate();
 }
@@ -9725,6 +9752,7 @@ async function tapoLoad(){
       }
       if (tapoPend[x.m] || tapoQ[x.m]) return;
       tapoSt[x.m] = {ok: true, I, W, kwh, at: Date.now()};
+      const w = wifiNow(); if (w.ssid && w.ssid !== x.w && netPrefixOf(w.ip) === netPrefixOf(x.ip)) tapoUpd(x.m, {w: w.ssid});   // the name of their Wi-Fi, for "Switch Wi-Fi"
     } catch(e){ const s = tapoSt[x.m] || {}; s.miss = (s.miss || 0) + 1; s.err = String(e && e.message || e); if (s.miss >= 2) s.ok = false; tapoSt[x.m] = s; }
   }));
   if (L.some(x => !tapoUp(x.m)) && Date.now() - tapoFindAt > 300000) tapoFind(true);   // a device that got a new address from the router
@@ -9854,11 +9882,12 @@ async function tapoRename(m){
 async function tapoTest(m){   // raw answers, to learn the real device (schedules, timers, clock) for the next steps
   const x = tapoOf(m); if (!x) return; tapoTestTxt = 'Asking ' + x.ip + '…'; const out = document.getElementById('tapoTestOut'); if (out){ out.hidden = false; out.textContent = tapoTestTxt; }
   const Q = x.f === 'kasa' ? [{system: {get_sysinfo: {}}}, {emeter: {get_realtime: {}}}, {schedule: {get_rules: {}}}, {count_down: {get_rules: {}}}, {time: {get_time: {}}}]
-    : ['get_device_info', 'get_energy_usage', 'get_schedule_rules', 'get_countdown_rules', 'get_device_time', 'component_nego'].map(method => ({method}));
+    : ['get_device_info', 'get_energy_usage', 'get_schedule_rules', 'get_next_event', 'get_countdown_rules', 'get_auto_off_config', 'get_device_time', 'component_nego'].map(method => /_rules$|next_event|auto_off/.test(method) ? {method, params: {start_index: 0}} : {method});
+  const hide = /^(latitude|longitude)(_i)?$|^(device_?id|ssid|owner|avatar)$/i;   // your home and account stay out of the text that you send
   const L = [`${tapoBrand(x)} ${x.mod || ''} · ${x.ip} · fw ${x.fw || '?'}`];
   try { const r = await appCall('tapoProbe', [x.ip], 20000), d = (r && r.dev) || {}; L.push('login: device asks for ' + (d.adv || '?') + ', app used ' + (d.enc || x.p || '?') + (d.blocked ? ', blocked' : '')); } catch(e){}
   for (const q of Q){ const t0 = Date.now();
-    try { const r = await tapoCall(x, q); L.push(`> ${JSON.stringify(q)}  (${Date.now() - t0} ms)\n${JSON.stringify(r, (k, v) => k === 'ssid' || k === 'nickname' ? (v ? tapoB64(v) : v) : v)}`); }
+    try { const r = await tapoCall(x, q); L.push(`> ${JSON.stringify(q)}  (${Date.now() - t0} ms)\n${JSON.stringify(r, (k, v) => hide.test(k) ? '(hidden)' : k === 'nickname' ? (v ? tapoB64(v) : v) : v)}`); }
     catch(e){ L.push(`> ${JSON.stringify(q)}\n✗ ${String(e && e.message || e)}`); } }
   tapoTestTxt = L.join('\n\n'); if (tapoLtId === m && document.getElementById('tapoTestOut')){ const o = document.getElementById('tapoTestOut'); o.hidden = false; o.textContent = tapoTestTxt;
     if (!o.nextElementSibling || !/Copy test/.test(o.nextElementSibling.textContent)) o.insertAdjacentHTML('afterend', '<button type="button" class="b-tog" onclick="tapoTestCopy()">📋 Copy test result</button>'); }
@@ -9888,17 +9917,19 @@ function tapoRender(){
   const B = document.getElementById('tapoBox'); if (!B) return;
   const msg = tapoMsg ? (tapoMsg.startsWith('✅') ? `<p style="color:#2fd02a;font-weight:700">${tapoMsg}</p>` : `<p class="${tapoBusy ? 'hint' : 'adn-err'}">${tapoMsg}</p>`) : '';
   if (!tapoOk()){ B.innerHTML = `${TAPO_WARN}<p>TP-Link needs the Android app (version 29.08 or newer).</p>`; return; }
-  const L = tapoList();
+  const L = tapoList(), bad = tapoWifi().bad;
   B.innerHTML = `${TAPO_WARN}${tapoAcctHtml()}
+    <div id="tapoWifi" class="wf-now" role="status"></div>
     <button type="button" class="b-on" style="margin-top:12px" onclick="tapoFind()" ${tapoBusy ? 'disabled' : ''}>${tapoBusy ? 'Searching…' : '🔎 Find TP-Link devices'}</button>${msg}${tapoSeenHtml()}
     ${L.length ? `<h4 style="margin:14px 0 6px">Saved here (${L.length})</h4>` + L.map(x => { const up = tapoUp(x.m), S = tapoSt[x.m] || {};
       return `<div class="hd-kv" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)">
         <button type="button" class="iplink" style="flex:1;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit" onclick="tapoLightOpen('${esc(x.m)}')"><b>${esc(tapoName(x))}</b><br>
-        <span class="hint">${esc(x.ip)} · ${esc(tapoBrand(x) + ' ' + (x.mod || ''))}${up ? '' : ` · <span style="color:var(--err)">${S.err ? esc(S.err) : 'no answer'}</span>`}</span></button>
+        <span class="hint">${esc(x.ip)} · ${esc(tapoBrand(x) + ' ' + (x.mod || ''))}${up ? '' : ` · <span style="color:var(--err)">${esc(tapoErrTxt(S.err, bad))}</span>`}</span></button>
         <button type="button" class="b-tog" aria-label="Remove ${esc(tapoName(x))}" onclick="tapoRemove('${esc(x.m)}')">✕</button></div>`; }).join('') : ''}
     <div class="hs-pin" style="margin-top:14px"><label for="tapoIp">Or type the device's address</label><input id="tapoIp" inputmode="decimal" placeholder="192.168.1.40">
       <button type="button" class="b-tog" onclick="tapoAddIp()">Add</button></div>
     <p class="hint" style="margin-top:8px">The cards show up in the main list (drag them into a group). Tap the % on a lamp card for colour and white; tap ✎ for the name and a 🧪 Test.</p>`;
+  tapoWifiSet(); if (!tapoWfT) tapoWfT = setInterval(tapoWifiSet, 2000);
 }
 /* ---------- 29.15 Govee lamps and LED strips (test). Java Govee.java: Govee's official LAN API (UDP; needs "LAN Control"
    on per device in the Govee Home app): scan, devStatus, turn, brightness, colorwc. No account, no cloud.
