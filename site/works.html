@@ -47,20 +47,22 @@ h1{font-size:clamp(32px,5vw,48px);font-weight:750}
 
 .grid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:26px;align-items:start;padding-bottom:50px}
 .kinds{display:flex;flex-direction:column;gap:2px;position:sticky;top:78px}
-.kinds button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;text-align:left;cursor:pointer}
-.kinds button svg{width:26px;height:26px;flex:none}
-.kinds button i{margin-left:auto;font-style:normal;color:var(--mut);font-size:15px}
-.kinds button:hover{background:var(--card)}
-.kinds button[aria-pressed=true]{background:var(--amber);color:#1b1304;font-weight:700}
-.kinds button[aria-pressed=true] i{color:#1b1304}
+.kinds button,.kinds a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;text-align:left;cursor:pointer}
+.kinds button svg,.kinds a svg{width:26px;height:26px;flex:none}
+.kinds i{margin-left:auto;font-style:normal;color:var(--mut);font-size:15px}
+.kinds a{border-bottom:1px solid var(--line);border-radius:10px 10px 0 0;margin-bottom:6px;padding-bottom:4px;min-height:50px}
+.kinds button:hover,.kinds a:hover{background:var(--card)}
+.kinds a[aria-current]{border-radius:10px;border-color:transparent;padding-bottom:0}
+.kinds button[aria-pressed=true],.kinds a[aria-current]{background:var(--amber);color:#1b1304;font-weight:700}
+.kinds button[aria-pressed=true] i,.kinds a[aria-current] i{color:#1b1304}
 .sel{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .sel select{height:46px;border-radius:11px;border:1px solid var(--line);background:var(--card);padding:0 12px;flex:1 1 190px;max-width:290px}
 .sel output{margin-left:auto;color:var(--mut);font-size:15px}
 @media (max-width:860px){
   .grid{grid-template-columns:minmax(0,1fr);gap:14px}
   .kinds{position:static;flex-direction:row;overflow-x:auto;margin:0 calc(-1*max(16px,3vw));padding:0 max(16px,3vw) 6px;scrollbar-width:none}
-  .kinds button{flex:none;background:var(--card);padding:0 14px}
-  .kinds button i{margin-left:2px}
+  .kinds button,.kinds a{flex:none;background:var(--card);padding:0 14px;min-height:44px;margin:0;border:0;border-radius:10px;white-space:nowrap}
+  .kinds i{margin-left:2px}
   .sel select{max-width:none;flex-basis:150px}
   .sel output{margin:0;flex-basis:100%}
 }
@@ -116,7 +118,7 @@ ol.do{margin:0;padding-left:1.3em}ol.do li{margin:0 0 9px;padding-left:4px}
 .shot img{display:block;width:100%;height:auto;max-height:560px;object-fit:cover;object-position:top;border-radius:14px;border:1px solid var(--line)}
 .shot figcaption{color:var(--mut);font-size:15px;margin-top:7px}
 .say{background:var(--card2);border-radius:14px;padding:14px 18px;margin:18px 0 0}
-.vers{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px;list-style:none;margin:0;padding:0 0 10px}
+.vers{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px;list-style:none;margin:0;padding:0 0 10px}
 .vers>li{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px}
 .vers h3{font-size:23px}
 .vers p{margin:0;color:var(--mut)}
@@ -170,7 +172,7 @@ footer p{margin:0 0 8px}
     </div>
   </div>
   <div class="grid">
-    <div class="kinds" id="kinds" role="group" aria-label="Kind of device"></div>
+    <div class="kinds" id="kinds" role="group" aria-label="App versions and kind of device"></div>
     <div>
       <div class="sel">
         <select id="fv" aria-label="App version"><option value="">All app versions</option><option value="a">Android app</option><option value="p">PC and Raspberry Pi</option><option value="h">iPhone, iPad (house server)</option></select>
@@ -188,9 +190,11 @@ footer p{margin:0 0 8px}
 
 <section id="p-ver" class="w" hidden>
   <div class="top"><h1>All versions of the App</h1><p>The same screens everywhere. The Android app can do the most. All free, no account, no ads.</p></div>
+  <div class="grid"><div class="kinds" id="kinds2" role="group" aria-label="App versions and kind of device"></div><div>
   <ul class="vers" id="vers"></ul>
   <h2 class="sub">Which brand works in which version</h2>
   <div class="tbl"><table><thead><tr><th scope="col">Brand</th><th scope="col">Android</th><th scope="col">PC, Pi</th><th scope="col">iPhone, iPad</th></tr></thead><tbody id="mx"></tbody></table></div>
+  </div></div>
 </section>
 </main>
 
@@ -308,7 +312,7 @@ const pass = b => (!S.k || b.k.includes(S.k)) && (!S.v || b.v.includes(S.v)) && 
 
 function draw(){
   const q = norm(S.q), base = B.filter(b => (!S.v || b.v.includes(S.v)) && (!S.t || b.st === S.t));
-  $('kinds').innerHTML = [['','All','all'], ...KIND].map(([k, n, d]) => `<button type="button" data-k="${k}" aria-pressed="${S.k === k}">${pic(d)}${n}<i>${k ? base.filter(b => b.k.includes(k)).length : base.length}</i></button>`).join('');
+  for (const v of [0, 1]) $(v ? 'kinds2' : 'kinds').innerHTML = `<a href="#versions"${v ? ' aria-current="page"' : ''}>${pic('phone')}App versions<i>${VER.length}</i></a>` + [['','All','all'], ...KIND].map(([k, n, d]) => `<button type="button" data-k="${k}" aria-pressed="${!v && S.k === k}">${pic(d)}${n}<i>${k ? base.filter(b => b.k.includes(k)).length : base.length}</i></button>`).join('');
   const list = B.filter(pass).filter(b => !q || hit(b.n + ' ' + b.s, q));
   const found = q ? B.filter(pass).flatMap(b => mods(b).filter(m => hit(m[0], q) || hit(b.n + ' ' + m[0], q) && !hit(b.n, q)).map(m => [m, b])) : [];
   $('cards').innerHTML = list.map(b => `<li><a href="#${b.id}"><span class="pic${LOGO[b.id] ? ' logo' : ''}">${face(b)}</span><span class="tx"><h3>${esc(b.n)}</h3><p>${esc(b.s)}</p><span class="st ${ST[b.st][0]}">${ST[b.st][1]}</span>${b.v ? `<span class="on">${VN.map(([k, n]) => `<span${b.v.includes(k) ? '' : ' class="no"'}>${n}</span>`).join('')}</span>` : ''}</span></a></li>`).join('');
@@ -340,7 +344,7 @@ function route(){
 }
 addEventListener('click', e => { if (!$('p-list').hidden && e.target.closest('#cards a, #found a')) pos = scrollY; }, true);
 addEventListener('hashchange', route);
-$('kinds').addEventListener('click', e => { const x = e.target.closest('button'); if (!x) return; S.k = x.dataset.k; draw(); $('kinds').querySelector('[aria-pressed=true]').focus(); });
+for (const i of ['kinds', 'kinds2']) $(i).addEventListener('click', e => { const x = e.target.closest('button'); if (!x) return; S.k = x.dataset.k; draw(); if (i === 'kinds2') location.hash = 'brands'; else $('kinds').querySelector('[aria-pressed=true]').focus({preventScroll:true}); });
 $('fv').addEventListener('change', e => { S.v = e.target.value; draw(); });
 $('ft').addEventListener('change', e => { S.t = e.target.value; draw(); });
 $('q').addEventListener('input', e => { S.q = e.target.value; draw(); });
