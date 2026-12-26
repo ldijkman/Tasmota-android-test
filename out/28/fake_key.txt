@@ -1,0 +1,25 @@
+Sonoff key for Scan & Control
+
+Log in with your eWeLink account (the one of the eWeLink app).
+Your password goes only to eWeLink and is not saved. You do not see it while you type.
+
+  Email (or phone number with +): 
+  Country code, for example 31 or 1: 
+
+✓ Keys of 2 Sonoffs:
+  1000000001  Kamer R4 b (BASICR4)
+  1000000002  Tuin (BASIC)
+
+On your phone, on the same network: open Scan & Control > Menu > Sonoff, and type this number:
+
+        914 742
+
+  The app cannot find this PC? Its address is 10.1.0.187
+  Does Windows ask about the firewall? Allow it on private networks.
+  Stops by itself after 10 minutes. Press Enter to stop now, or type  text  to show the keys here.
+
+
+  A wrong number came in from 127.0.0.1 (1 of 5).
+  A wrong number came in from 127.0.0.1 (2 of 5).
+  ✓ The app at 127.0.0.1 has the keys now. In the app: find your Sonoffs.
+    Another phone? The same number works there too. Ready: press Enter here.
