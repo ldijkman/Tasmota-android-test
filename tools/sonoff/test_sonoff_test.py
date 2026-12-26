@@ -69,7 +69,8 @@ async def cl_login(req):
 
 async def cl_things(req):
     return web.json_response({'error': 0, 'data': {'thingList': [
-        {'itemType': 1, 'itemData': {'deviceid': ID, 'name': 'BASICR4', 'productModel': 'BASICR4', 'devicekey': KEY}},
+        {'itemType': 1, 'itemData': {'deviceid': ID, 'name': 'BASICR4', 'productModel': 'BASICR4', 'devicekey': KEY,
+         'params': {'timers': [{'at': '0 22 * * *', 'do': {'switch': 'on'}}], 'timeZone': 1, 'ssid': 'HomeNet'}}},
         {'itemType': 3, 'itemData': {'id': 'group'}}]}})
 
 
@@ -133,6 +134,10 @@ async def main():
     dev['takes'] = False
     o, e = await run(['p', 'q'])
     t('auto-off refused: said so, not switched on', 'did not take' in o and not dev['on'])
+    o, e = await run(['t', 'me@example.com', '', 'q'])
+    t('schedules of the eWeLink app shown, nothing private', '0 22 * * *' in o and 'timeZone' in o and 'HomeNet' not in o and KEY not in o)
+    o, e = await run(['t', 'me@example.com', '', 'on', 'q'], pw='wrong')
+    t('schedules: wrong password does not stop the program', 'wrong password' in o and '✓ ON' in o)
     k = json.load(open(S.KEYS)); k[ID]['key'] = 'x' * 36; S.save(k)
     o, e = await run(['1'])
     t('wrong key: clear message', e and 'does not fit' in e)

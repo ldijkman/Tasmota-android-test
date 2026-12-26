@@ -110,8 +110,8 @@ def save(k):
     os.replace(KEYS + '.new', KEYS)
 
 
-async def login(cloud, session):
-    print('\nLog in with your eWeLink account. This is only needed once.')
+async def login(cloud, session, seen=None):
+    print('\nLog in with your eWeLink account.' + (' This is only needed once.' if seen is None else ' Only to read, nothing is changed.'))
     print('Your password goes only to eWeLink and is not saved. You do not see it while you type.\n')
     user = input('  eWeLink email: ').strip()
     pw = getpass.getpass('  Password:      ')
@@ -130,6 +130,8 @@ async def login(cloud, session):
     devs = await c.get_devices()
     got = {d['deviceid']: {'name': d.get('name', ''), 'model': d.get('productModel', ''), 'key': d['devicekey']}
            for d in devs if d.get('devicekey')}
+    if seen is not None:
+        seen.update({d['deviceid']: d.get('params') or {} for d in devs})
     print('\n✓ Logged in. Sonoffs in your account: %d, with a key: %d' % (len(devs), len(got)))
     return got
 
@@ -208,6 +210,18 @@ async def pulse_test(local, session, did, key):
         print('  old setting put back: %s' % ('✓' if back else 'not confirmed (' + r + '), look in the eWeLink app: Inching must be off'))
 
 
+async def cloud_times(cloud, session, did):
+    """Read only: what a schedule of the eWeLink app looks like, and does the Sonoff's own list have a place for it."""
+    seen = {}
+    await login(cloud, session, seen)
+    p = seen.get(did)
+    if not p:
+        print('  This Sonoff is not in the list.')
+        return
+    print(json.dumps(hide({k: v for k, v in p.items() if 'time' in k.lower()}), indent=1, sort_keys=True))
+    print('all names: ' + ', '.join(sorted(p)))
+
+
 async def main():
     import aiohttp
     cloud, local = parts()
@@ -237,7 +251,7 @@ async def main():
         except Exception as e:
             sys.exit('\nThe key does not fit (%r). Try again with:  python3 sonoff_test.py --login' % e)
         print('\n✓ The key works. %s is %s now.' % (keys[did]['name'], 'ON' if is_on(st) else 'OFF'))
-        print('\n  1 = on    0 = off    i = info to send to Claude\n  p = test auto-off (switches on for 10 seconds)    q = stop')
+        print('\n  1 = on    0 = off    i = info to send to Claude\n  p = test auto-off (switches on for 10 seconds)\n  t = show the schedules of the eWeLink app (asks your login)    q = stop')
         while True:
             try:
                 c = input('> ').strip().lower()
@@ -252,6 +266,11 @@ async def main():
                 print(json.dumps(hide(await ask(local, session, did, f, key)), indent=1, sort_keys=True))
             elif c == 'p':
                 await pulse_test(local, session, did, key)
+            elif c == 't':
+                try:
+                    await cloud_times(cloud, session, did)
+                except SystemExit as e:
+                    print(e)
             elif c in ('1', '0', 'on', 'off'):
                 on = c in ('1', 'on')
                 r, ms = await switch(local, session, did, f, key, on)
