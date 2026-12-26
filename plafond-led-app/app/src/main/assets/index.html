@@ -4174,10 +4174,7 @@ function updChecking(show){
   const draw = () => { const sec = Math.round((Date.now() - t0) / 1000);
     o.innerHTML = `<div class="upd-chk-c"><span class="upd-spin" aria-hidden="true"></span>
       <b>Checking the update… ${sec} s</b>
-      <p>Google Play Protect checks apps that don't come from the Play Store. This can take 10–30 seconds.</p>
-      <p>Then Android may ask once more. Both choices are fine:</p>
-      <p><b>Scan app</b>: Play Protect scans it first (a bit slower), then installs.<br>
-      <b>Install without scanning</b> (or <b>Install anyway</b>): installs straight away.</p>
+      <p>If Android asks, tap <b>Scan app</b>. That is the fastest way.</p>
       <button type="button" class="b-tog" onclick="updChecking(false)">Hide</button></div>`;
     if (sec >= 90) updChecking(false); };
   draw(); updCheckT = setInterval(draw, 1000);
