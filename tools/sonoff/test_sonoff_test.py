@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Checks sonoff_test.py against a made-up eWeLink cloud and a made-up BASIC R4 (no real account or device).
-import asyncio, base64, contextlib, hashlib, io, json, os, stat, sys, tempfile, time
+import asyncio, base64, contextlib, datetime, hashlib, io, json, os, stat, sys, tempfile, time
 from aiohttp import web, ClientSession
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
@@ -10,7 +10,8 @@ import sonoff_test as S
 
 KEY, ID, PW = '01234567-89ab-cdef-0123-456789abcdef', '1000000001', 'not-a-real-password'
 OLD = [{'outlet': 0, 'pulse': 'off', 'switch': 'off', 'width': 500}]
-dev = {'on': False, 'seq': 1, 'hits': 0, 'pulses': OLD, 'since': 0, 'takes': True}
+CL = [{'at': '0 22 * * *', 'do': {'switch': 'on'}}]
+dev = {'timers': None, 'fires': True, 'takesT': True, 'tw': 0, 'on': False, 'seq': 1, 'hits': 0, 'pulses': OLD, 'since': 0, 'takes': True}
 logins = []
 ok = bad = 0
 
@@ -28,6 +29,9 @@ def aes(data, iv, enc):
 
 
 def avahi():
+    for q in (dev['timers'] or []) if dev['fires'] else []:
+        if q.get('type') == 'once' and not q.get('done') and datetime.datetime.strptime(q['at'], '%Y-%m-%dT%H:%M:%S.%fZ').replace(tzinfo=datetime.timezone.utc).timestamp() <= time.time():
+            q['done'] = dev['on'] = True
     x = dev['pulses'][0]
     if dev.get('timer', True) and dev['on'] and x['pulse'] == 'on' and time.time() - dev['since'] > x['width'] / 1000:
         dev['on'] = False
@@ -47,6 +51,9 @@ async def r4(req):
     d = aes(base64.b64decode(b['data']), base64.b64decode(b['iv']), False)
     p = json.loads(d[:-d[-1]])
     if req.match_info['cmd'] == 'getState':
+        return web.json_response({'error': 0, 'seq': dev['seq']})
+    if req.match_info['cmd'] == 'timers' and dev['takesT']:
+        dev['timers'], dev['tw'] = p['timers'], dev['tw'] + 1
         return web.json_response({'error': 0, 'seq': dev['seq']})
     if req.match_info['cmd'] == 'pulses' and dev['takes']:
         dev['pulses'] = p['pulses']
@@ -70,7 +77,7 @@ async def cl_login(req):
 async def cl_things(req):
     return web.json_response({'error': 0, 'data': {'thingList': [
         {'itemType': 1, 'itemData': {'deviceid': ID, 'name': 'BASICR4', 'productModel': 'BASICR4', 'devicekey': KEY,
-         'params': {'timers': [{'at': '0 22 * * *', 'do': {'switch': 'on'}}], 'timeZone': 1, 'ssid': 'HomeNet'}}},
+         'params': {'timers': CL, 'timeZone': 1, 'ssid': 'HomeNet'}}},
         {'itemType': 3, 'itemData': {'id': 'group'}}]}})
 
 
@@ -138,6 +145,21 @@ async def main():
     t('schedules of the eWeLink app shown, nothing private', '0 22 * * *' in o and 'timeZone' in o and 'HomeNet' not in o and KEY not in o)
     o, e = await run(['t', 'me@example.com', '', 'on', 'q'], pw='wrong')
     t('schedules: wrong password does not stop the program', 'wrong password' in o and '✓ ON' in o)
+    S.soon = lambda: datetime.datetime.now().astimezone() + datetime.timedelta(seconds=5)
+    S.WAIT = 3
+    dev['on'] = True
+    o, e = await run(['w', 'me@example.com', '', 'q'])
+    t('schedule written: Sonoff goes on by itself', '(accepted)' in o and 'switched itself ON' in o)
+    t('schedule: old list back, switch off again', dev['timers'] == CL and dev['tw'] == 2 and not dev['on'])
+    dev['fires'] = False
+    o, e = await run(['w', 'me@example.com', '', 'q'])
+    t('accepted but nothing happens: said so, old list back', 'Still off' in o and dev['timers'] == CL)
+    dev['takesT'] = False
+    o, e = await run(['w', 'me@example.com', '', 'q'])
+    t('schedule refused: answer number shown', 'answer: 400' in o and 'does not take' in o)
+    m = datetime.datetime(2026, 12, 26, 18, 41, tzinfo=datetime.timezone(datetime.timedelta(hours=1)))
+    x = S.once_on(m)
+    t('same shape as the real one', x['at'] == '2026-12-26T17:41:00.000Z' and x['atLocal'] == '2026-12-26T18:41:00')
     k = json.load(open(S.KEYS)); k[ID]['key'] = 'x' * 36; S.save(k)
     o, e = await run(['1'])
     t('wrong key: clear message', e and 'does not fit' in e)
