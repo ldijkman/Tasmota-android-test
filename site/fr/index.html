@@ -54,13 +54,14 @@ h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.02em;color:
 h2{font-size:clamp(2rem,4vw,2.9rem);line-height:1.05;max-width:20ch}
 h3{font-size:1.2rem;letter-spacing:-.01em;line-height:1.25}
 p{margin:0}
-.calm{display:inline-flex;align-items:center;gap:14px;max-width:100%;margin:20px 0 14px;padding:12px 18px;border:2px solid var(--amber);border-radius:14px;color:#fff;text-decoration:none;background:rgba(240,166,48,.08)}
-.calm:hover{background:rgba(240,166,48,.18)}
-.calm svg{width:28px;height:28px;flex:none;color:var(--amber)}
+.calm{display:inline-flex;align-items:center;gap:18px;max-width:100%;margin:22px 0 16px;padding:17px 24px;border:2.5px solid #3ddc84;border-radius:14px;color:#fff;text-decoration:none;background:rgba(61,220,132,.12)}
+.calm:hover{background:rgba(61,220,132,.24)}
+.calm svg{width:38px;height:38px;flex:none;color:#3ddc84}
 .calm b,.calm small{display:block;line-height:1.3}
-.calm b{font-size:1.1rem}
-.calm small{color:var(--muted);font-size:.95rem;margin-top:2px}
-.calm i{font-style:normal;font-size:1.7rem;line-height:1;color:var(--amber)}
+.calm b{font-size:1.35rem;color:#3ddc84}
+.calm small{color:var(--ink);font-size:1.08rem;margin-top:4px}
+.calm i{font-style:normal;font-size:2.1rem;line-height:1;color:#3ddc84}
+@media (max-width:480px){.calm{gap:13px;padding:15px 16px}.calm svg{width:32px;height:32px}.calm b{font-size:1.22rem}.calm small{font-size:1rem}}
 .lead{color:var(--muted);font-size:1.2rem;max-width:58ch}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
@@ -993,7 +994,7 @@ document.addEventListener('click', e => { if (!e.target.closest('#topBar')) tbCl
   <div class="wrap">
     <div>
       <h1 id="h1">Vos lumières Tasmota, Shelly, OpenBeken, Philips Hue / <a class="wizw" href="/Tasmota-android-test/nerd.html#wiz" onclick="var d=document.getElementById('wizd');if(d&&d.showModal){event.preventDefault();d.showModal()}">WiZ</a>, IKEA, TP-Link Tapo / Kasa et LSC / Tuya, à portée de doigt.</h1>
-      <a class="calm" href="/Tasmota-android-test/works.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span><b>Une page plus calme, une meilleure vue d’ensemble</b><small>Toutes les marques, modèles et versions de l’app : qu’est-ce qui marche ?</small></span><i aria-hidden="true">›</i></a>
+      <a class="calm" href="/Tasmota-android-test/works.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span><b>Une page plus calme, une meilleure vue d’ensemble</b><small>Toutes les marques, modèles et versions de l’app : qu’est-ce qui marche ?</small></span><i aria-hidden="true">›</i></a>
       <p class="lead">Une application Android gratuite qui trouve en quelques secondes chaque interrupteur, prise et lampe Tasmota et Shelly sur votre Wi-Fi, et fonctionne aussi avec votre pont Philips Hue et votre hub IKEA DIRIGERA. Allumez-les, regroupez-les et donnez-leur des horaires qui suivent le lever et le coucher du soleil. Nouveau, en test : aussi les prises et lampes <a href="/Tasmota-android-test/nerd.html#tapo">TP-Link Tapo et Kasa</a> (allumer, éteindre et varier, pas encore d'horaires).</p>
       <p class="lead">Nouveau aussi : les prises et lampes <a href="/Tasmota-android-test/nerd.html#lsc-tuya">LSC Smart Connect (Action) et Tuya</a>, directement sur votre propre Wi-Fi, avec des programmations gardées dans l’appareil même. Testé sur ma propre prise LSC et ma lampe de couleur LSC. Vous vous connectez une seule fois à Tuya pour obtenir la clé. Les caméras passent encore par le cloud de Tuya.</p>
       <div class="hero-x"><p class="ez">Profitez d’une domotique facile !</p><p>Cette application <b>NE</b> remplace <b>PAS</b> Home Assistant,<br>ni l’app Philips Hue / IKEA Home smart,<br>mais pour ceux qui veulent une domotique simple et pas chère.<br><span style="color:#3ddc84;font-weight:600">Une app simple et légère : démarrage rapide, quelques pages seulement, glissez à gauche ou à droite.</span></p></div>
