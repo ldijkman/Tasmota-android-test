@@ -38,6 +38,17 @@ with sync_playwright() as p:
     pg.evaluate("tapoRemove(tapoList()[1].m)"); pg.wait_for_timeout(300); pg.locator('button:visible',has_text='Remove').last.click(); pg.wait_for_timeout(400)
     n=pg.evaluate("tapoList().length"); pg.evaluate("finds.length=0;tapoFind()"); pg.wait_for_timeout(4500)
     T('removed plug found again',n==2 and pg.evaluate("tapoList().length")==3,n); T('one search on the same Wi-Fi',pg.evaluate("finds.join()")=='10.10.100.',pg.evaluate("finds.join()"))
+    # 29.40: jump to another Wi-Fi and tap Find at once
+    pg.evaluate("tapoAt=0;tapoLoad()"); pg.wait_for_timeout(1500)
+    pg.evaluate("away=true; W.ssid='Ziggo'; W.ip='192.168.178.234'; tapoFind()"); pg.wait_for_timeout(1300)
+    t=pg.evaluate(vis); T('Find at once: red box','⚠' in t and 'Linksys (10.10.100.x)' in t,t); T('Find at once: right message','another Wi-Fi than your devices' in pg.inner_text('#tapoBox') and 'New firmware can hide the device from other apps' not in pg.inner_text('#tapoBox'))
+    pg.evaluate("away=false; W.ssid='Linksys'; W.ip='10.10.100.23'"); pg.wait_for_timeout(4500); T('back again','⚠' not in pg.evaluate(vis) and pg.evaluate("tapoList().every(x=>tapoUp(x.m))"))
+    pg.evaluate("away=true; W.ssid='Ziggo'; W.ip='192.168.178.234'"); pg.wait_for_timeout(200); q0=pg.evaluate("performance.now()")
+    pg.wait_for_function("document.getElementById('tapoWifi').innerText.includes('⚠')",timeout=20000); T('no Find: red by itself soon',pg.evaluate("performance.now()")-q0<9000,pg.evaluate("performance.now()")-q0)
+    pg.evaluate("away=false; W.ssid='Linksys'; W.ip='10.10.100.23'"); pg.wait_for_timeout(4500)
+    # Tailscale: another network, but the devices do answer
+    pg.evaluate("W.ssid='Hotel'; W.ip='192.168.5.9'"); pg.wait_for_timeout(6000); T('away with Tailscale: no warning','⚠' not in pg.evaluate(vis),pg.evaluate(vis))
+    pg.evaluate("W.ssid='Linksys'; W.ip='10.10.100.23'"); pg.wait_for_timeout(2500)
     pg.evaluate("tapoSave([]);W.ip='192.168.178.234';W.ssid='Ziggo';tapoRender()"); pg.wait_for_timeout(300); t=pg.evaluate(vis); T('none saved: other switches','other switches' in t and '10.10.100.x' in t,t)
     pg.evaluate("W.ip='';W.ssid='';W.status='none'"); pg.wait_for_timeout(2300); t=pg.evaluate(vis); T('no Wi-Fi','not on Wi-Fi' in t,t)
     pg.evaluate("W.ip='10.10.100.23';W.ssid='';W.status='noname';tapoFind()"); pg.wait_for_timeout(4500)

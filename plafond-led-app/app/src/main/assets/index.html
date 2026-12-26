@@ -9687,8 +9687,12 @@ function tapoNets(){   // networks of the saved TP-Link devices; none saved: tho
   const c = {}, add = ip => { const p = netPrefixOf(ip); if (p) c[p] = (c[p] || 0) + 1; };
   tapoList().forEach(x => add(x.ip)); if (!Object.keys(c).length) loadDevs().forEach(d => { if (!(relayOf(d.ip) > 1)) add(d.ip); });
   return Object.keys(c).sort((a, b) => c[b] - c[a]); }
-function tapoWifi(){   // {w: this phone, nets, bad: another Wi-Fi and nothing answers (away with Tailscale the devices do answer)}
-  const w = wifiNow(), p = netPrefixOf(w.ip || ''), nets = tapoNets(); return {w, p, nets, bad: !!nets.length && !nets.includes(p) && !tapoList().some(x => tapoUp(x.m))}; }
+let wfP = null, wfAt = 0, tapoNoAt = 0;   // the network of this phone, since when, and when Find last found nothing
+function tapoWifi(){   // {w: this phone, nets, bad: another Wi-Fi and nothing answers there (away with Tailscale the devices do answer)}
+  const w = wifiNow(), p = netPrefixOf(w.ip || ''), nets = tapoNets(), L = tapoList(), S = x => tapoSt[x.m] || {};
+  if (p !== wfP){ if (wfP !== null){ tapoAt = 0; setTimeout(tapoTick, 0); } wfP = p; wfAt = Date.now(); }   // 29.40: another Wi-Fi = ask the devices at once
+  const none = !L.some(x => tapoUp(x.m)) || (!L.some(x => tapoUp(x.m) && S(x).at > wfAt) && (tapoNoAt > wfAt || L.every(x => S(x).no > wfAt)));   // one "no" since the change is enough
+  return {w, p, nets, bad: !!nets.length && !nets.includes(p) && none}; }
 const tapoNetName = n => { const x = tapoList().find(y => y.w && netPrefixOf(y.ip) === n); return (x ? `<b>${esc(x.w)}</b> (${esc(n)}x)` : `<b>${esc(n)}x</b>`); };
 function tapoWifiHtml(){
   const {w, p, nets, bad} = tapoWifi(), L = tapoList().length;
@@ -9708,7 +9712,7 @@ async function tapoFind(quiet){
   if (!P.length){ tapoMsg = 'No Wi-Fi address: type the device address below.'; return tapoRender(); }
   tapoBusy = true; tapoFindAt = Date.now(); if (!quiet){ tapoMsg = 'Searching ' + P.map(q => esc(q) + '1–254').join(' and ') + ' for TP-Link devices… (up to 40 s)'; tapoRender(); }
   try { const L = []; for (const q of P){ const r = await appCall('tapoFind', [q], 60000); ((r && r.devs) || []).forEach(f => { if (f && !L.some(g => g.ip === f.ip)) L.push(f); }); }
-    const ok = L.filter(f => f.auth && !TAPO_NOT.test(f.typ || (f.info || {}).type || '')), n = tapoMerge(L); if (!quiet) tapoSeen = L;
+    const ok = L.filter(f => f.auth && !TAPO_NOT.test(f.typ || (f.info || {}).type || '')), n = tapoMerge(L); if (!quiet){ tapoSeen = L; if (!L.length) tapoNoAt = Date.now(); }
     if (!quiet) tapoMsg = ok.length ? `✅ Found ${ok.length} TP-Link ${ok.length === 1 ? 'device' : 'devices'}${n ? ` (${n} new)` : ''}` + tapoAuthNote(L)
       : L.length ? 'Found TP-Link devices, but none that our app can use now.' + tapoAuthNote(L)
       : tapoWifi().bad ? 'No TP-Link device found: this phone is on another Wi-Fi than your devices. Tap <b>Switch Wi-Fi</b> above.'
@@ -9753,10 +9757,10 @@ async function tapoLoad(){
       if (tapoPend[x.m] || tapoQ[x.m]) return;
       tapoSt[x.m] = {ok: true, I, W, kwh, at: Date.now()};
       const w = wifiNow(); if (w.ssid && w.ssid !== x.w && netPrefixOf(w.ip) === netPrefixOf(x.ip)) tapoUpd(x.m, {w: w.ssid});   // the name of their Wi-Fi, for "Switch Wi-Fi"
-    } catch(e){ const s = tapoSt[x.m] || {}; s.miss = (s.miss || 0) + 1; s.err = String(e && e.message || e); if (s.miss >= 2) s.ok = false; tapoSt[x.m] = s; }
+    } catch(e){ const s = tapoSt[x.m] || {}; s.miss = (s.miss || 0) + 1; s.no = Date.now(); s.err = String(e && e.message || e); if (s.miss >= 2) s.ok = false; tapoSt[x.m] = s; }
   }));
   if (L.some(x => !tapoUp(x.m)) && Date.now() - tapoFindAt > 300000) tapoFind(true);   // a device that got a new address from the router
-  const sig = JSON.stringify(tapoSt, (k, v) => k === 'at' || k === 'rssi' || k === 'on_time' || k === 'time_diff' || k === 'local_time' ? undefined : v);
+  const sig = JSON.stringify(tapoSt, (k, v) => k === 'at' || k === 'no' || k === 'rssi' || k === 'on_time' || k === 'time_diff' || k === 'local_time' ? undefined : v);
   if (sig !== tapoSig){ tapoSig = sig; tapoCardsUpdate(); if (document.getElementById('tapoBox')) tapoRender(); if (tapoLtId && document.getElementById('ltBig')) tapoLtBig(); }
 }
 function tapoTick(){ if (!tapoCount()) return; if (Date.now() - tapoAt > 15000){ tapoAt = Date.now(); setTimeout(tapoLoad, 0); } }
