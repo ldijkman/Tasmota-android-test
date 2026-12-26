@@ -479,7 +479,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   .dev .sch{display:inline-flex;align-items:center;gap:5px;margin:4px 0 0 -6px;padding:4px 8px;border-radius:8px;background:transparent;
     color:var(--muted);font-size:.72rem;font-weight:500;font-variant-numeric:tabular-nums;max-width:100%}
   .dev .sch svg{flex:none;color:var(--on)}
-  .dev .sch span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dev .sch span{overflow:hidden;text-align:left}
   .dev .sch:active{background:var(--line);color:var(--ink)}
   .dev .en{display:inline-flex;align-items:center;gap:5px;margin:2px 0 0 -6px;padding:3px 8px;border-radius:8px;background:transparent;
     color:var(--muted);font-size:.72rem;font-weight:500;font-variant-numeric:tabular-nums;max-width:100%}
@@ -10138,7 +10138,7 @@ async function lscLoad(){
   const L = lscList(); if (!L.length) return;
   await Promise.all(L.map(async x => {
     if (lscQ[x.m] || lscPend[x.m] || Date.now() - (lscSent[x.m] || 0) < 1500) return; const t0 = Date.now();
-    try { const r = await lscCall(x); if (lscQ[x.m] || lscPend[x.m] || (lscSent[x.m] || 0) > t0) return; lscSt[x.m] = {ok: true, D: Object.assign({}, lscD(x.m), r.dps), at: Date.now()}; if (x.dw) lscPush(x.m).catch(() => {});
+    try { const r = await lscCall(x); if (lscQ[x.m] || lscPend[x.m] || (lscSent[x.m] || 0) > t0) return; lscSt[x.m] = {ok: true, D: Object.assign({}, lscD(x.m), r.dps), at: Date.now()}; if (lscLamp(x).b || lscLamp(x).c) lscLookKeep(x.m); if (x.dw) lscPush(x.m).catch(() => {});
       else if (/did not confirm/.test(x.dc || '') && Object.keys(x.dv || {}).every(k => r.dps[k] === x.dv[k])) lscUpd(x.m, {dc: 'confirmed by the device'}); }
     catch(e){ const s = lscSt[x.m] = lscSt[x.m] || {}; s.miss = (s.miss || 0) + 1; s.err = lscErr(e); if (s.miss >= 2) s.ok = false; }
   }));
@@ -10161,6 +10161,14 @@ function lscHsv(x){   // [hue 0-359, saturation 0-100, value 0-100]
 const lscIsCol = x => { const L = lscLamp(x); return !!L.c && lscD(x.m)[L.w] === 'colour'; };
 function lscBriOf(x){ const L = lscLamp(x); return Math.max(1, Math.min(100, lscIsCol(x) ? lscHsv(x)[2] : Math.round((+lscD(x.m)[L.b] || L.max) / L.max * 100))); }
 const lscCtOf = x => { const L = lscLamp(x); return Math.max(0, Math.min(100, Math.round((+lscD(x.m)[L.t] || 0) / L.max * 100))); };   // 0 warm - 100 cool
+// 29.32: colour + brightness to go back to. The lamp's own Off time dims it to 1 %, so what we read then is not what you want at On
+function lscNowLook(x){ const L = lscLamp(x), D = lscD(x.m); if (!(L.b || L.c) || (D[L.w] == null && D[L.b] == null && D[L.c] == null)) return null; const c = lscIsCol(x), h = c ? lscHsv(x) : [0, 0, 0]; return {c: c ? 1 : 0, h: h[0], s: h[1], b: lscBriOf(x), t: lscCtOf(x)}; }
+const lscLook = x => { const n = lscNowLook(x); return n && (n.b > 1 || !x.lk) ? n : x.lk || n || {c: 0, h: 0, s: 0, b: 100, t: 0}; };
+function lscLookKeep(m, mine){   // mine = set in this app: also 1 %, and the times in the lamp follow
+  const x = lscOf(m), n = x && lscNowLook(x); if (!n || !lscIsOn(m) || (!mine && n.b <= 1)) return; if (JSON.stringify(n) !== JSON.stringify(x.lk)) lscUpd(m, {lk: n});
+  if (mine && x.t){ const y = lscOf(m), P = lscPlan(y, y.s12 ? 12 : 11); if (P.any && JSON.stringify(P.vals) !== JSON.stringify(y.dv || {})){ lscUpd(m, {dw: 1}); lscPushSoon(m); } }
+}
+const lscFade = x => x.fd == null ? 1 : Math.max(0, Math.min(24, +x.fd || 0));   // steps of 5 minutes; 0 = no fade (Tuya's papers start at 1: a try)
 const lscMired = ct => Math.round(1e6 / (2700 + ct * 38));
 function lscCss(x){ const L = lscLamp(x); if (!L.b && !L.c) return ''; if (lscIsCol(x)){ const v = lscHsv(x); return hsvHex(v[0], v[1], 100); } return L.t ? hueCtCss(lscMired(lscCtOf(x))) : ''; }
 const lscOc = x => okColor(x.oc) ? x.oc : lscCss(x);
@@ -10190,10 +10198,11 @@ function lscPut(m, set, now){   // show it at once, send at most every 250 ms
   if (!wait) lscSend(m); else if (!lscT[m]) lscT[m] = setTimeout(() => lscSend(m), wait);
   if (now) lscChanged(); else if (m === lscId) lscDevDraw();
 }
-function lscDo(m, a, now){ const x = lscOf(m); if (!x) return; if (a.on == null && !lscIsOn(m)) a = Object.assign({on: true}, a); lscPut(m, Object.assign(lscVals(x, a), a.on ? lscAoVals(x) : {}), now); }
+function lscDo(m, a, now){ const x = lscOf(m); if (!x) return; if (a.on == null && !lscIsOn(m)) a = Object.assign({on: true}, a); lscPut(m, Object.assign(lscVals(x, a), a.on ? lscAoVals(x) : {}), now); if (a.bri != null || a.hue != null || a.ct != null) lscLookKeep(m, true); }
 function lscSet(m, on, k){   // k = one outlet of a power strip, else all
   const x = lscOf(m); if (!x) return; const set = {}; (k ? [k] : x.sw || []).forEach(i => set[i] = !!on);
   if (on && !k) Object.assign(set, lscAoVals(x));
+  if (on && !k && x.lk && x.lk.b > 1 && !lscIsOn(m) && x.t && (lscNowLook(x) || {}).b <= 1) Object.assign(set, lscVals(x, x.lk.c ? {hue: x.lk.h, sat: x.lk.s, bri: x.lk.b} : Object.assign({bri: x.lk.b}, lscLamp(x).t ? {ct: x.lk.t} : {ct: 0})));   // after its Off time: not back at 1 %
   const D = (lscSt[m] = lscSt[m] || {ok: true}); D.D = D.D || {};
   if (!on && !(x.sw || []).some(i => !(i in set) && D.D[i] === true)) lscFresh(x).forEach(i => { if (/power|current/.test(x.c[i].c)) D.D[i] = 0; });
   lscPut(m, set, true);
@@ -10384,9 +10393,9 @@ function lscPlan(x, sleepLen){
       put(n, 'dev'); put(n + 1, 'dev'); if (a.M || b.M) R.sun = true; if (t < f && a.D !== '1111111') R.night = true;
     } else if (wk && sl) [[n, a], [n + 1, b]].forEach(([i, v]) => {
       if (!v || v.A > 1 || !/1/.test(v.D)) return; const q = lscMinOf(v), l = v.A ? wake : sleep; if (q == null || l.length >= 4) return;
-      const c = v.A && lscIsCol(x), h = c ? lscHsv(x) : [0, 0, 0], B = v.B || (v.A ? lscBriOf(x) : 1), head = [1, lscBits(v.D), 1, Math.floor(q / 60), q % 60, Math.floor(h[0] / 100), h[0] % 100];
-      l.push(v.A ? head.concat(c ? [h[1], B, 0, 0] : [0, 0, B, lscCtOf(x)], [0]) : head.concat([0, 0, B, 0], sleepLen === 12 ? [0] : []));
-      R.where[i] = 'dev'; R.fade = true; if (v.M) R.sun = true; });
+      const K = lscLook(x), B = v.A ? v.B || K.b : 1, H = K.c ? K.h : 0, look = [Math.floor(H / 100), H % 100].concat(K.c ? [K.s, B, 0, 0] : [0, 0, B, K.t]);   // Off: same colour at 1 %, so a lamp that is already off only glows softly
+      l.push([1, lscBits(v.D), lscFade(x), Math.floor(q / 60), q % 60].concat(look, v.A || sleepLen === 12 ? [0] : []));
+      R.where[i] = 'dev'; R.fade = lscFade(x) > 0; R.nof = !R.fade; if (v.M) R.sun = true; });
   }
   const dv = x.dv || {}, list = l => lscB64([0, l.length].concat(...l));   // only touch the device's timers when we have (or had) something there
   if (cy && (cells.length || dv[cy])) R.vals[cy] = !cells.length ? (/timing/.test(x.c[cy].c) ? lscB64([0, 10]) : '') : lscB64((/timing/.test(x.c[cy].c) ? [0, 10] : []).concat(...cells));
@@ -10399,13 +10408,16 @@ async function lscPush(m){   // write the times into the device; what it can't k
   if (lscPB[m]) return lscPB[m];
   return lscPB[m] = (async () => {
     const x = lscOf(m); if (!x) return; if (Object.values(x.t || {}).some(v => v.M) && !wizLL()) await wizLocate();
-    let P = lscPlan(x, x.s12 ? 12 : 11), dc = ''; const said = {};
-    for (const k of Object.keys(P.vals)){
-      const go = async v => { const r = await lscCall(lscOf(m), {[k]: v}); return r.dps && r.dps[k]; };
-      try { said[k] = await go(P.vals[k]); }
-      catch(e){ if (!/refuses/.test(lscErr(e))) throw e;   // not reachable: tried again later (x.dw stays)
-        if (k === P.sl && !x.s12){ lscUpd(m, {s12: 1}); P = lscPlan(lscOf(m), 12); try { said[k] = await go(P.vals[k]); continue; } catch(_){ lscUpd(m, {s12: 0}); } }
-        lscUpd(m, {no: 1}); dc = 'the device refused our times'; }
+    let P, dc = '', t12 = 0; const said = {}, go = async (k, v) => { const r = await lscCall(lscOf(m), {[k]: v}); return r.dps && r.dps[k]; };
+    for (;;){
+      const y = lscOf(m); if (!y) return; P = lscPlan(y, y.s12 ? 12 : 11); let bad = '';
+      for (const k of Object.keys(P.vals)) try { said[k] = await go(k, P.vals[k]); } catch(e){ if (!/refuses/.test(lscErr(e))) throw e; bad = k; break; }   // not reachable: tried again later (x.dw stays)
+      if (!bad) break;
+      if (bad === P.sl && !y.s12){ t12 = 1; lscUpd(m, {s12: 1}); continue; }
+      if (P.nof){ lscUpd(m, Object.assign({fd: 1}, t12 ? {s12: 0} : {})); showToast(esc(lscName(y)) + ' refuses "No fade": it fades in 5 minutes again.', 8000); continue; }
+      if (t12) lscUpd(m, {s12: 0});
+      if (P.sl) for (const k of Object.keys(said)) try { await go(k, lscB64([0, 0])); } catch(_){}   // nothing half: the house server does it all
+      lscUpd(m, {no: 1}); dc = 'the device refused our times'; break;
     }
     const quiet = Object.keys(P.vals).filter(k => said[k] == null);   // some plugs store it but don't repeat it: read it back
     if (!dc && P.any && quiet.length) for (let i = 0; i < 2 && quiet.some(k => said[k] !== P.vals[k]); i++) try { await new Promise(r => setTimeout(r, 1200)); const r = await lscCall(lscOf(m), null, quiet); quiet.forEach(k => { if (r.dps && r.dps[k] != null) said[k] = r.dps[k]; }); } catch(e){}
@@ -10429,13 +10441,19 @@ function lscSchedTick(){
       fetchSched(k).finally(() => { delete lscSF[k]; if (!devSched[k]) devSched[k] = {timers: [], glob: true, t0: Date.now(), at: Date.now(), fetched: Date.now()}; lscCardsUpdate(); }); } });
 }
 const lscNos = l => [...new Set(l.map(n => Math.ceil(n / 2)))].join(', ');
+function lscSoon(x){   // an On time in the lamp that is too close: the fade should already have started
+  const f = lscFade(x) * 5; if (!f || x.ton === false || !(lscLamp(x).b || lscLamp(x).c)) return ''; const W = lscPlan(x).where, d = new Date(), now = d.getHours() * 60 + d.getMinutes();
+  for (const n of Object.keys(W)){ const v = x.t[n], q = lscMinOf(v); if (W[n] !== 'dev' || !v.A || q == null) continue; const w = (q - now + 1440) % 1440, day = (d.getDay() + (q < now ? 1 : 0)) % 7;
+    if (w <= f && v.D[day] === '1') return `On at ${String(Math.floor(q / 60)).padStart(2, '0')}:${String(q % 60).padStart(2, '0')} is too soon: the lamp starts ${f} minutes before. It can miss it this time.`; }
+  return ''; }
+const lscFadeTxt = x => { const f = lscFade(x) * 5; return f ? `On: starts ${f} minutes before, fully on at the set time. Off: almost off at the set time, fully off ${f} minutes later.` : 'No fade (a try: check that your lamp really switches).'; };
 function lscProblem(x){ if (!x) return ''; const W = lscPlan(x).where, h = Object.keys(W).filter(n => W[n] === 'house');
-  return h.length && !lscRunner() ? `Schedule ${lscNos(h)} does not fit in the device and needs the house server: turn on ☰ › House server on this phone.` : x.dw ? 'Not in the device yet: it is written when the device answers.' : ''; }
+  return h.length && !lscRunner() ? `Schedule ${lscNos(h)} does not fit in the device and needs the house server: turn on ☰ › House server on this phone.` : x.dw ? 'Not in the device yet: it is written when the device answers.' : lscSoon(x); }
 function lscWhere(x){   // the line under Schedules
   if (!x) return ''; const P = lscPlan(x), n = Object.keys(P.where), d = n.filter(i => P.where[i] === 'dev'), h = n.filter(i => P.where[i] === 'house'), w = lscLamp(x).b || lscLamp(x).c ? 'lamp' : 'plug';
   if (!n.length) return !P.can ? `This ${w} can't keep times itself: the house server switches it (☰ › House server on this phone).` : x.keep === 'house' ? 'The house server on this phone switches it (✎ Edit to change that).'
-    : `Kept in the ${w} itself (test): it switches with your phone off.${w === 'lamp' ? ' It fades in and out in about 5 minutes.' : ''} Replaces ${w === 'lamp' ? 'wake-up and sleep' : 'cycle'} timers that you made in the Tuya app.`;
-  return [d.length ? `🔌 Schedule ${lscNos(d)}: in the ${w} itself${x.dw ? ' (not written yet)' : x.dc ? ` (${x.dc})` : ''}.${P.fade ? ' The lamp fades in and out in about 5 minutes.' : ''}${P.night ? ' Past midnight: it goes off the next day.' : ''}${P.sun ? ' Sunrise / sunset: the app writes the new time each day that you open it.' : ''}` : '',
+    : `Kept in the ${w} itself (test): it switches with your phone off.${w === 'lamp' ? ' ' + lscFadeTxt(x) : ''} Replaces ${w === 'lamp' ? 'wake-up and sleep' : 'cycle'} timers that you made in the Tuya app.`;
+  return [d.length ? `🔌 Schedule ${lscNos(d)}: in the ${w} itself${x.dw ? ' (not written yet)' : x.dc ? ` (${x.dc})` : ''}.${P.fade || P.nof ? ' ' + lscFadeTxt(x) : ''}${P.night ? ' Past midnight: it goes off the next day.' : ''}${P.sun ? ' Sunrise / sunset: the app writes the new time each day that you open it.' : ''}` : '',
     h.length ? `🏠 Schedule ${lscNos(h)}: the house server on this phone${lscRunner() ? '' : ' (OFF now: turn on ☰ › House server on this phone, else it does not run)'}.` : ''].filter(Boolean).join(' ');
 }
 // ---- Edit
@@ -10451,7 +10469,8 @@ function lscEdit(m){
     <div class="oc-prev"><span>Preview when on</span><span id="ocPrev" style="flex:none"></span></div>
     <label class="t" for="edPulse" style="margin-top:14px">Auto-off</label>${aoSelHtml(lscAoMin(x))}<div class="hint" style="margin-top:6px">${lscAoNote(x)}</div>
     ${can ? `<label class="t" for="lscKeep" style="margin-top:14px">Schedules are kept in</label><select id="lscKeep" style="width:100%;padding:11px 12px;font-size:1rem;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option value="dev">the ${lamp ? 'lamp' : 'plug'} itself (test)</option><option value="house"${x.keep === 'house' ? ' selected' : ''}>the house server on this phone</option></select>
-    <div class="hint" style="margin-top:6px">${lamp ? 'The lamp itself fades in and out in about 5 minutes; if it is already off, it may go on very softly for those last minutes. The house server switches at once, but must stay on.' : 'In the plug they run with your phone off. The house server must stay on.'}</div>` : ''}
+    <div class="hint" style="margin-top:6px">${lamp ? 'In the lamp they run with your phone off. The house server switches at once, but must stay on.' : 'In the plug they run with your phone off. The house server must stay on.'}</div>${lamp ? `<label class="t" for="lscFd" style="margin-top:14px">Fade of the times in the lamp</label><select id="lscFd" style="width:100%;padding:11px 12px;font-size:1rem;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">${[[0, 'No fade (try)'], [1, '5 minutes'], [2, '10 minutes'], [3, '15 minutes'], [6, '30 minutes'], [12, '60 minutes']].map(o => `<option value="${o[0]}"${o[0] === lscFade(x) ? ' selected' : ''}>${o[1]}</option>`).join('')}</select>
+    <div class="hint" style="margin-top:6px">With a fade the lamp starts before the On time and is fully on at the On time. At the Off time it drops to 1 % and goes fully off after the fade; if it is already off, it can glow very softly until then. "No fade" is not in Tuya’s papers: test it with your lamp.</div>` : ''}` : ''}
     <button type="button" class="b-tog" style="margin-top:12px" onclick="closeEditView();lscOpen('${esc(m)}')">${lamp ? '💡 Brightness, white, colour, 🧪 Test…' : '🔌 Details and 🧪 Test…'}</button></div>`;
   document.getElementById('edF').value = lscName(x);
   const show = () => {
@@ -10462,10 +10481,10 @@ function lscEdit(m){
   document.getElementById('edIcon').onclick = () => openIconPicker(icon, k => { icon = k; show(); });
   document.getElementById('ocSw').onclick = e => { const b = e.target.closest('.sw'); if (!b) return; oc = b.dataset.c; show(); };
   document.getElementById('evSave').onclick = () => {
-    const nm = document.getElementById('edF').value.replace(/[<>"\\]/g, '').trim().slice(0, 40), mins = aoSelMin(), K = document.getElementById('lscKeep'), keep = K && K.value === 'house' ? 'house' : '', was = lscAoMin(x), wasK = x.keep || '';
-    const o = {ic: ICONS[icon] ? icon : '', oc: okColor(oc) ? oc : '', ao: mins || 0, keep}; if (nm) o.n = nm; if (keep !== wasK) Object.assign(o, {dw: 1, no: 0}); lscUpd(m, o);
+    const nm = document.getElementById('edF').value.replace(/[<>"\\]/g, '').trim().slice(0, 40), mins = aoSelMin(), K = document.getElementById('lscKeep'), keep = K && K.value === 'house' ? 'house' : '', was = lscAoMin(x), wasK = x.keep || '', FD = document.getElementById('lscFd'), fd = FD ? +FD.value : lscFade(x), chg = keep !== wasK || fd !== lscFade(x);
+    const o = {ic: ICONS[icon] ? icon : '', oc: okColor(oc) ? oc : '', ao: mins || 0, keep}; if (nm) o.n = nm; if (chg) Object.assign(o, {dw: 1, no: 0}, FD ? {fd} : {}); lscUpd(m, o);
     const bad = e => showToast(esc(lscName(lscOf(m))) + ': ' + esc(lscErr(e)), 6000);
-    if (mins !== was && (mins || was)) lscAoSave(m).catch(bad); if (keep !== wasK) lscPush(m).catch(bad);
+    if (mins !== was && (mins || was)) lscAoSave(m).catch(bad); if (chg) lscPush(m).then(() => { const w = lscSoon(lscOf(m)); if (w) showToast('⚠ ' + w, 7000); }, bad);
     closeEditView(); lscCardsUpdate(); };
   const v = document.getElementById('editView'); v.hidden = false; v.scrollTop = 0; document.body.classList.add('noscroll'); linkBoxAdd('lsc:' + m);
 }
@@ -12087,7 +12106,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.31';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.32';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();
