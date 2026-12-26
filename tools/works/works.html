@@ -118,6 +118,9 @@ ol.do{margin:0;padding-left:1.3em}ol.do li{margin:0 0 9px;padding-left:4px}
 .shot{display:block;margin:0;max-width:420px}
 .shot img{display:block;width:100%;height:auto;max-height:560px;object-fit:cover;object-position:top;border-radius:14px;border:1px solid var(--line)}
 .shot figcaption{color:var(--mut);font-size:15px;margin-top:7px}
+#vd{border:0;padding:0;margin:auto;background:var(--card);color:var(--ink);border-radius:16px;overflow:hidden;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}#vd::backdrop{background:rgba(4,8,16,.85)}
+.vdh{display:flex;align-items:center;gap:12px;padding:6px 6px 6px 16px;contain:inline-size}.vdh b{flex:1;font-size:.95rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vdh button{width:44px;height:44px;flex:none;border:0;border-radius:10px;background:var(--card2);color:var(--ink);font-size:1.6rem;line-height:1;cursor:pointer}
+#vd video{display:block;background:#000;min-width:min(300px,calc(100vw - 16px));max-width:100%;max-height:calc(100vh - 76px);max-height:calc(100dvh - 76px);margin:0 auto}#vd p{margin:0;padding:10px 16px}
 .say.note{background:var(--amber);color:#1a1405}
 .say{background:#c62828;color:#fff;font-weight:600;border-radius:14px;padding:14px 18px;margin:18px 0 0}
 .vers{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px;list-style:none;margin:0;padding:0 0 10px}
@@ -199,6 +202,7 @@ footer p{margin:0 0 8px}
   </div></div>
 </section>
 </main>
+<dialog id="vd" aria-labelledby="vdT"><div class="vdh"><b id="vdT"></b><button type="button" id="vdX" aria-label="Close the video">×</button></div><video id="vdV" controls playsinline></video><p id="vdE" hidden>The video does not play here. <a id="vdL" href="./#videos">Open it on the main page</a></p></dialog>
 
 <footer><div class="w">
   <p>“Should work” means that the App knows how to talk to it, but we have not tried this model yet. Got one? Tell in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions">GitHub Discussions</a> if it works.</p>
@@ -351,6 +355,19 @@ function route(){
   scrollTo(0, p === 'p-list' && was === 'p-one' ? pos : 0); was = p;
 }
 addEventListener('click', e => { if (!$('p-list').hidden && e.target.closest('#cards a, #found a')) pos = scrollY; }, true);
+// videos play here, on top of the page. Ctrl / middle click still opens the main page
+const vd = $('vd'), vv = $('vdV');
+addEventListener('click', e => {
+  const a = e.target.closest('a[href*="#video-"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button || !vd.showModal) return;
+  e.preventDefault(); const h = a.getAttribute('href'), b = B.find(x => '#' + x.id === location.hash), t = a.textContent.trim().replace(/^Video: /, '');
+  $('vdT').textContent = b && !t.includes(b.n) ? b.n + ' · ' + t : t; $('vdL').href = h; $('vdE').hidden = true;
+  vv.src = h.split('#video-')[1] + '.mp4'; vd.showModal(); history.pushState({vd: 1}, ''); vv.play().catch(() => {});
+});
+vv.addEventListener('error', () => { if (vv.getAttribute('src')) $('vdE').hidden = false; });
+$('vdX').addEventListener('click', () => vd.close());
+vd.addEventListener('click', e => { if (e.target === vd) vd.close(); });
+vd.addEventListener('close', () => { vv.pause(); vv.removeAttribute('src'); vv.load(); if ((history.state || {}).vd) history.back(); });
+addEventListener('popstate', () => { if (vd.open) vd.close(); });
 addEventListener('hashchange', route);
 for (const i of ['kinds', 'kinds2']) $(i).addEventListener('click', e => { const x = e.target.closest('button'); if (!x) return; S.k = x.dataset.k; draw(); if (i === 'kinds2') location.hash = 'brands'; else $('kinds').querySelector('[aria-pressed=true]').focus({preventScroll:true}); });
 $('fv').addEventListener('change', e => { S.v = e.target.value; draw(); });
