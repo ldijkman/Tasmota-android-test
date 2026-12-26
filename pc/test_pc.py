@@ -82,6 +82,14 @@ try:
                         headers={'X-PC-Token': tok, 'Content-Type': 'application/json'})
     r = json.loads(body) if code == 200 else {}
     check('http outside the home network blocked', code == 200 and not r.get('ok') and 'Blocked' in r.get('body', ''), body)
+    H = {'X-PC-Token': tok, 'Content-Type': 'application/json'}   # 1.35: LSC / Tuya
+    code, body, _ = req(base + '/api/tuyahas', data=b'{}', headers=H)
+    check('LSC / Tuya: not logged in', code == 200 and json.loads(json.loads(body)['body']) == {'ok': False}, body)
+    code, body, _ = req(base + '/api/lsc', data=json.dumps({'dev': 'x', 'ip': '127.0.0.1', 'ver': '3.3'}).encode(), headers=H)
+    check('LSC / Tuya: no key, no question', 'add the device again' in body or 'add it again' in body, body)
+    code, _, _ = req(base + '/api/lsc', data=b'{}')
+    check('LSC / Tuya: token needed', code == 403, code)
+
     code, body, _ = req(base + '/api/get', data=json.dumps({'url': 'http://127.0.0.1:%d/pc-bridge.js' % P}).encode(),
                         headers={'X-PC-Token': tok, 'Content-Type': 'application/json'})
     r = json.loads(body) if code == 200 else {}

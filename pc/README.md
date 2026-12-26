@@ -24,6 +24,9 @@ python3 scan-control.py
 Mac without wget: `curl -L -o scan-control.py https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py`
 Options: `--browser` (normal browser tab), `--no-open`, `--port 8801`.
 
+## LSC Smart Connect (Action) and Tuya plugs and lamps (PC 1.35, new)
+☰ › LSC / Tuya: paste your User Code, scan the QR code with the LSC Smart Connect, Tuya Smart or Smart Life app, then Add. After that it works over your own Wi-Fi, without the cloud. Your login and the keys stay on this PC (`~/.scan-control/tuya.json`). Cameras: Android app only. Tested with pretend devices so far: please tell us how it goes with real ones.
+
 ## House server: every device at home, iPhone and iPad too (PC 1.4, new)
 ```
 python3 scan-control.py --lan

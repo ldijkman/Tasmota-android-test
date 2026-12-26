@@ -12,3 +12,5 @@ Branch `emu-test`: the same on GitHub's Android emulators, with the app itself. 
   `PLUG_VER=3.4 python3 fake_plug.py` = one plug on all addresses, `PLUG_VER=3.5L` = a colour lamp (used by the emulator test).
 - `LanT.java`: runs `TuyaLan.java` on a PC against them (with the Android stubs of `tools/tapo/stubs` and org.json's source).
 - `fake_tuya.py` also has the plug with its local key, so the whole way "Add" → card works on the emulator.
+
+PC version (PC 1.35): `python3 tools/tuya/test_pc_lsc.py` = the Python code against the fake plugs and the fake cloud (50 checks); `python3 tools/tuya/test_pc_page.py` = the whole PC version in a browser, with a second device and the schedules (24 checks, about 3 minutes). `SC_TUYA_LOGIN` = address of the fake cloud. The Android house server: `emu/house.py` on branch `emu-test`.

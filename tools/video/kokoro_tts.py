@@ -9,7 +9,7 @@ VOCAB = json.load(open(K + 'src/src/kokoro_onnx/config.json'))['vocab']
 GOLD = json.load(open(K + 'misaki/misaki/data/us_gold.json'))
 SILVER = json.load(open(K + 'misaki/misaki/data/us_silver.json'))
 OWN = {  # words not in the dictionaries (or said our way)
-    'ikea': 'Ikˈiə', 'tasmota': 'tæzmˈOtə', 'shelly': 'ʃˈɛli', 'hue': 'hjˈu',
+    'tapo': 'tˈɑpO', 'kasa': 'kˈɑsə', 'ikea': 'Ikˈiə', 'tasmota': 'tæzmˈOtə', 'shelly': 'ʃˈɛli', 'hue': 'hjˈu',
     'bilresa': 'bɪlɹˈɛsə', 'dirigera': 'dˌɪɹɪɡˈɛɹə', 'innr': 'ˈɪnəɹ',
     'loo-bairt': 'lˈubɛɹt', 'dike-mun': 'dˈIkmən', 'claude': 'klˈɔd',
     'anthropic': 'ænθɹˈɑpɪk', 'lubèrth': 'lˈubɛɹt', 'app': 'ˈæp',

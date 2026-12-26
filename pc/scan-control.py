@@ -30,7 +30,7 @@ import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowse
 import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.34'
+VERSION = '1.35'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -116,7 +116,7 @@ def prep_index(raw, first=False):
     # served over http://, the app would think it runs on the Termux mini-server: use the bridge instead
     html = html.replace("if (location.protocol === 'http:') return `/cm?", "if (!APP && location.protocol === 'http:') return `/cm?")
     boot = ('<script>window.__PC=%s</script><script src="/pc-bridge.js"></script>\n<script>'
-            % json.dumps({'token': TOKEN, 'version': 'PC ' + VERSION, 'date': APP_DATE or '?', 'lan': LAN, 'netscan': True, 'ikea': True, 'ikeaev': True, 'hist': True, 'wiz': True}))
+            % json.dumps({'token': TOKEN, 'version': 'PC ' + VERSION, 'date': APP_DATE or '?', 'lan': LAN, 'netscan': True, 'ikea': True, 'ikeaev': True, 'hist': True, 'wiz': True, 'lsc': True}))
     html = html.replace('<script>', boot, 1)
     html = html.replace('<title>', '<title>PC %s · ' % VERSION, 1)
     # 1.18: the window title always starts with the version (the app sets the title to the device name later)
@@ -154,11 +154,12 @@ BRIDGE_JS = r"""
   if (PC.lan) {
     // House server: switches, groups, scenes and icons are shared by every device; view settings stay per device
     // 1.14: Philips Hue + IKEA settings shared too; tas_share_v marks a store that already knows them. 1.29: WiZ lamps (tas_wiz) too
-    const SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto|wiz|wiz_loc)|hv_devs_(?!open$).+)$/.test(k);
+    const SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto|wiz|wiz_loc|lsc)|hv_devs_(?!open$).+)$/.test(k);
     const NEW2 = k => /^tas_(links|link_mode|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto)$/.test(k);
     const ls = window.localStorage, P = Storage.prototype, oSet = P.setItem, oRem = P.removeItem;
-    let pend = {}, tmr = 0;
-    const push = (o, all) => fetch('/api/store', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ set: o, all: !!all }) }).catch(() => {});
+    let pend = {}, tmr = 0, wr = 0, busy = 0;
+    const push = (o, all) => { busy++; return push0(o, all).finally(() => busy--); };
+    const push0 = (o, all) => fetch('/api/store', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ set: o, all: !!all }) }).catch(() => {});
     const getStore = () => { try { const x = new XMLHttpRequest(); x.open('GET', '/api/store', false); x.setRequestHeader('X-PC-Token', T); x.send(); return x.status === 200 ? JSON.parse(x.responseText || '{}') : null; } catch (e) { return null; } };
     const mine = () => { const o = {}; for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (SHARE(k)) o[k] = ls.getItem(k); } return o; };
     const st = getStore();
@@ -167,21 +168,32 @@ BRIDGE_JS = r"""
       else {
         const m0 = mine(), add = {};
         if (!('tas_share_v' in st)) { Object.keys(m0).forEach(k => { if (NEW2(k) && !(k in st)) add[k] = m0[k]; }); add.tas_share_v = '2'; }
+        if (PC.lsc && 'tas_lsc' in m0 && !('tas_lsc' in st)) add.tas_lsc = m0.tas_lsc;   // 1.35: LSC / Tuya
         if ('tas_wiz' in m0 && !('tas_wiz' in st)) add.tas_wiz = m0.tas_wiz;   // 1.29: WiZ lamps, shared from the first device that has them
         if (Object.keys(add).length) { push(add); Object.assign(st, add); }
         Object.keys(m0).forEach(k => { if (!(k in st)) oRem.call(ls, k); });
         Object.keys(st).forEach(k => { if (SHARE(k)) oSet.call(ls, k, st[k]); });
       }
     }
-    const q = (k, v) => { pend[k] = v; clearTimeout(tmr); tmr = setTimeout(() => { const o = pend; pend = {}; push(o); }, 400); };
+    const q = (k, v) => { wr++; pend[k] = v; clearTimeout(tmr); tmr = setTimeout(() => { const o = pend; pend = {}; push(o); }, 400); };
     P.setItem = function (k, v) { oSet.call(this, k, v); if (this === ls && SHARE(k)) q(k, String(v)); };
     P.removeItem = function (k) { oRem.call(this, k); if (this === ls && SHARE(k)) q(k, null); };
+    // 1.35: LSC / Tuya devices change by themselves (last colour, times read from the device): take over what another device saved, without a reload
+    const lscSync = async () => {
+      if (!PC.lsc || document.visibilityState !== 'visible' || busy || Object.keys(pend).length) return;
+      const w = wr; let v;
+      try { const r = await fetch('/api/store?k=tas_lsc', { headers: { 'X-PC-Token': T } }); if (!r.ok) return; v = (await r.json()).tas_lsc; } catch (e) { return; }
+      if (w !== wr || busy || Object.keys(pend).length || (v || '') === (ls.getItem('tas_lsc') || '')) return;
+      if (v == null) oRem.call(ls, 'tas_lsc'); else oSet.call(ls, 'tas_lsc', v);
+      try { window.lscCardsUpdate(); } catch (e) {}
+    };
+    setInterval(lscSync, 5000);
     // back to this tab: changed on another device? then reload
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState !== 'visible' || Object.keys(pend).length) return;
-      const s2 = getStore(), m = mine(); if (!s2) return;
+      lscSync(); const s2 = getStore(), m = mine(); if (!s2) return;
       const ks = new Set([...Object.keys(s2), ...Object.keys(m)]);
-      for (const k of ks) if (SHARE(k) && s2[k] !== m[k]) { location.reload(); return; }
+      for (const k of ks) if (SHARE(k) && k !== 'tas_lsc' && s2[k] !== m[k]) { location.reload(); return; }
     });
   }
   if (PC.lan && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) {
@@ -288,6 +300,26 @@ BRIDGE_JS = r"""
       wizAuto(m, ip, end) { fetch('/api/wizauto', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ m, ip, end: +end || 0 }) }).catch(() => {}); },
       wizKeyUrl(url, id) { fetch('/api/wizkeyurl', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ url }) })
         .then(r => r.json()).then(j => { try { if (JSON.parse(j.body).r === 'ok') wk = true; } catch (e) {} reply(id, !!j.ok, j.body); }).catch(e => reply(id, false, 'PC program not reachable: ' + e)); }
+    });
+  }
+  // PC 1.35 / app 29.36: LSC Smart Connect / Tuya plugs and lamps, local (tcp 6668). The login and the device keys stay in the program, never in the page
+  if (PC.lsc) {
+    let tr = false;   // logged in to Tuya? (only needed to add a device)
+    const ask = p => fetch(p, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: '{}' }).then(r => r.json());
+    const has = () => ask('/api/tuyahas').then(j => { const o = tr; tr = !!(j.ok && JSON.parse(j.body).ok); if (o !== tr && window.lscRender) window.lscRender(); }).catch(() => {});
+    has(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') has(); });
+    const go = (p, id, ok) => ask(p).then(j => { if (ok) ok(j); reply(id, !!j.ok, j.body); }).catch(e => reply(id, false, 'house server not reachable: ' + e));
+    Object.assign(window.Tasmota, {
+      lsc(dev, ip, ver, set, fresh, want, id) { api('/api/lsc', { dev, ip, ver, set, fresh, want }, id); },
+      lscAdd(dev, prefix, id) { api('/api/lscadd', { dev, prefix }, id); },
+      lscFind(dev, prefix, id) { api('/api/lscfind', { dev, prefix }, id); },
+      lscForget(dev) { fetch('/api/lscforget', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ dev }) }).catch(() => {}); },
+      lscCfg(json) { fetch('/api/lsccfg', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: String(json) }).catch(() => {}); },
+      tuyaReady() { return tr; },
+      tuyaStart(code, id) { api('/api/tuyastart', { code }, id); },
+      tuyaCheck(id) { go('/api/tuyacheck', id, j => { if (j.ok && JSON.parse(j.body).ok) tr = true; }); },
+      tuyaCams(id) { go('/api/tuyacams', id, j => { if (/Log in to Tuya first/.test(j.body)) tr = false; }); },
+      tuyaOut(id) { go('/api/tuyaout', id, j => { if (j.ok) tr = false; else if (window.showToast) window.showToast(j.body, 8000); }); }
     });
   }
   // PC 1.15: the hub's event stream. Listen to the hub, and BILRESA "Button actions via this app" (only on this PC's own page)
@@ -589,7 +621,7 @@ def wiz_find(ms=2500):
 # WiZ keeps the WiZ app's schedules in its cloud (encrypted), so ours can't go into the lamp: this thread switches the lamps
 # at the set times while the program runs. Config from the app: {"loc":[lat,lon]|null,"lamps":[{"m","ip","on","t":[{"n","E","M","T","D","A","B"}]}]}
 WIZSF = os.path.join(CACHE, 'wiz-sched.json')
-WIZS = {'cfg': {}, 'auto': {}}
+WIZS = {'cfg': {}, 'auto': {}, 'lsc': {}}
 _WIZ_FIRED = set()
 _wizl = threading.Lock()
 
@@ -597,7 +629,7 @@ _wizl = threading.Lock()
 def wiz_sched_load():
     try:
         with open(WIZSF, encoding='utf-8') as f: d = json.load(f)
-        WIZS['cfg'] = d.get('cfg') or {}; WIZS['auto'] = d.get('auto') or {}
+        WIZS['cfg'] = d.get('cfg') or {}; WIZS['auto'] = d.get('auto') or {}; WIZS['lsc'] = d.get('lsc') or {}
     except Exception: pass
 
 
@@ -704,7 +736,541 @@ def wiz_loop():
     while True:
         try: wiz_cycle()
         except Exception: pass
-        time.sleep(15)
+        try: lsc_cycle()   # 1.35: LSC / Tuya
+        except Exception: pass
+        time.sleep(15 - time.time() % 15 + .05)   # 1.35: at :00, :15, :30, :45, so a time runs at the start of its minute
+
+
+# ---------- LSC Smart Connect / Tuya plugs and lamps (PC 1.35; same as TuyaLan.java + Tuya.java in the Android app) ----------
+# LOCAL: straight to the device on tcp port 6668. Only when you add one, Tuya's cloud gives its "local key" (login with a QR code).
+# Written after tinytuya (MIT License, Copyright (c) Jason Cox, https://github.com/jasonacox/tinytuya) and Tuya's own
+# tuya-device-sharing-sdk (MIT License, Copyright (c) 2023 Tuya); the same way in as Home Assistant's Tuya integration, with
+# Home Assistant's public id: Tuya may close that for us. Keys and login stay in ~/.scan-control/tuya.json (0600), never in the page.
+# Plain Python has no AES, so here is a small one (FIPS 197, and GCM from NIST SP 800-38D; checked against their test values).
+def _aes_tables():
+    p = q = 1; sb = [0] * 256
+    while True:
+        p = p ^ (p << 1) & 255 ^ (0x1B if p & 128 else 0)                       # p * 3
+        q ^= q << 1; q ^= q << 2; q ^= q << 4; q &= 255
+        if q & 128: q ^= 9                                                      # q / 3
+        x = q ^ (q << 1 | q >> 7) & 255 ^ (q << 2 | q >> 6) & 255 ^ (q << 3 | q >> 5) & 255 ^ (q << 4 | q >> 4) & 255
+        sb[p] = x ^ 0x63
+        if p == 1: break
+    sb[0] = 0x63; inv = [0] * 256
+    for i, v in enumerate(sb): inv[v] = i
+    def m(a, b):
+        r = 0
+        while b:
+            if b & 1: r ^= a
+            a = a << 1 ^ (0x11B if a & 128 else 0); b >>= 1
+        return r
+    e = [m(s, 2) << 24 | s << 16 | s << 8 | m(s, 3) for s in sb]
+    d = [m(s, 14) << 24 | m(s, 9) << 16 | m(s, 13) << 8 | m(s, 11) for s in inv]
+    ror = lambda t, n: [(x >> n | x << 32 - n) & 0xFFFFFFFF for x in t]
+    return sb, inv, [ror(e, 8 * i) for i in range(4)], [ror(d, 8 * i) for i in range(4)]
+
+
+_SB, _IS, _TE, _TD = _aes_tables()
+
+
+class Aes:
+    """AES-128: ecb / unecb (16-byte blocks) and gcm / ungcm (data + 16-byte tag)"""
+    def __init__(self, key):
+        if len(key) != 16: raise ValueError('bad key')
+        w = list(struct.unpack('>4I', key)); rc = 1
+        for i in range(4, 44):
+            t = w[i - 1]
+            if i % 4 == 0:
+                t = (t << 8 | t >> 24) & 0xFFFFFFFF
+                t = _SB[t >> 24] << 24 | _SB[t >> 16 & 255] << 16 | _SB[t >> 8 & 255] << 8 | _SB[t & 255]
+                t ^= rc << 24; rc = rc << 1 ^ (0x11B if rc & 128 else 0)
+            w.append(w[i - 4] ^ t)
+        self.w = w; self.d = None
+
+    def block(self, b):
+        w = self.w; T0, T1, T2, T3 = _TE; S = _SB
+        a, b_, c, d = struct.unpack('>4I', b); a ^= w[0]; b_ ^= w[1]; c ^= w[2]; d ^= w[3]
+        for i in range(4, 40, 4):
+            a, b_, c, d = (T0[a >> 24] ^ T1[b_ >> 16 & 255] ^ T2[c >> 8 & 255] ^ T3[d & 255] ^ w[i], T0[b_ >> 24] ^ T1[c >> 16 & 255] ^ T2[d >> 8 & 255] ^ T3[a & 255] ^ w[i + 1],
+                           T0[c >> 24] ^ T1[d >> 16 & 255] ^ T2[a >> 8 & 255] ^ T3[b_ & 255] ^ w[i + 2], T0[d >> 24] ^ T1[a >> 16 & 255] ^ T2[b_ >> 8 & 255] ^ T3[c & 255] ^ w[i + 3])
+        f = lambda p, q, r, s, k: (S[p >> 24] << 24 | S[q >> 16 & 255] << 16 | S[r >> 8 & 255] << 8 | S[s & 255]) ^ k
+        return struct.pack('>4I', f(a, b_, c, d, w[40]), f(b_, c, d, a, w[41]), f(c, d, a, b_, w[42]), f(d, a, b_, c, w[43]))
+
+    def unblock(self, b):
+        T0, T1, T2, T3 = _TD; S = _IS
+        if self.d is None:   # the round keys for the way back
+            self.d = [x if i < 4 or i >= 40 else T0[_SB[x >> 24]] ^ T1[_SB[x >> 16 & 255]] ^ T2[_SB[x >> 8 & 255]] ^ T3[_SB[x & 255]] for i, x in enumerate(self.w)]
+        w = self.d; a, b_, c, d = struct.unpack('>4I', b); a ^= w[40]; b_ ^= w[41]; c ^= w[42]; d ^= w[43]
+        for i in range(36, 0, -4):
+            a, b_, c, d = (T0[a >> 24] ^ T1[d >> 16 & 255] ^ T2[c >> 8 & 255] ^ T3[b_ & 255] ^ w[i], T0[b_ >> 24] ^ T1[a >> 16 & 255] ^ T2[d >> 8 & 255] ^ T3[c & 255] ^ w[i + 1],
+                           T0[c >> 24] ^ T1[b_ >> 16 & 255] ^ T2[a >> 8 & 255] ^ T3[d & 255] ^ w[i + 2], T0[d >> 24] ^ T1[c >> 16 & 255] ^ T2[b_ >> 8 & 255] ^ T3[a & 255] ^ w[i + 3])
+        f = lambda p, q, r, s, k: (S[p >> 24] << 24 | S[q >> 16 & 255] << 16 | S[r >> 8 & 255] << 8 | S[s & 255]) ^ k
+        return struct.pack('>4I', f(a, d, c, b_, w[0]), f(b_, a, d, c, w[1]), f(c, b_, a, d, w[2]), f(d, c, b_, a, w[3]))
+
+    def ecb(self, x, pad=True):
+        if pad: n = 16 - len(x) % 16; x += bytes([n]) * n
+        return b''.join(self.block(x[i:i + 16]) for i in range(0, len(x), 16))
+
+    def unecb(self, x, pad=True):
+        if len(x) % 16: raise BadKey()
+        x = b''.join(self.unblock(x[i:i + 16]) for i in range(0, len(x), 16))
+        if not pad: return x
+        n = x[-1] if x else 0
+        if not 1 <= n <= 16 or x[-n:] != bytes([n]) * n: raise BadKey()
+        return x[:-n]
+
+    def _ctr(self, iv, x):
+        n = (len(x) + 15) // 16; s = b''.join(self.block(iv + struct.pack('>I', i + 2)) for i in range(n))[:len(x)]
+        return (int.from_bytes(x, 'big') ^ int.from_bytes(s, 'big')).to_bytes(len(x), 'big') if x else b''
+
+    def _tag(self, iv, aad, c):
+        h = int.from_bytes(self.block(bytes(16)), 'big'); R = 0xE1 << 120; t = [0] * 16; v = h
+        for i in (8, 4, 2, 1): t[i] = v; v = v >> 1 ^ (R if v & 1 else 0)       # 4 bits at a time
+        for i in (2, 4, 8):
+            for j in range(1, i): t[i + j] = t[i] ^ t[j]
+        red = []
+        for i in range(16):
+            v = i
+            for _ in range(4): v = v >> 1 ^ (R if v & 1 else 0)
+            red.append(v)
+        pad = lambda z: z + bytes(-len(z) % 16)
+        y = 0; m = pad(aad) + pad(c) + struct.pack('>QQ', len(aad) * 8, len(c) * 8)
+        for i in range(0, len(m), 16):
+            y ^= int.from_bytes(m[i:i + 16], 'big'); z = 0
+            for _ in range(32): z = z >> 4 ^ red[z & 15] ^ t[y & 15]; y >>= 4
+            y = z
+        return (y ^ int.from_bytes(self.block(iv + b'\0\0\0\1'), 'big')).to_bytes(16, 'big')
+
+    def gcm(self, iv, x, aad=b''): c = self._ctr(iv, x); return c + self._tag(iv, aad, c)
+
+    def ungcm(self, iv, x, aad=b''):
+        if len(x) < 16 or not hmac.compare_digest(self._tag(iv, aad, x[:-16]), x[-16:]): raise BadKey()
+        return self._ctr(iv, x[:-16])
+
+
+class BadKey(Exception):
+    def __init__(self): super().__init__('the device does not accept this key (paired again? Then add it again)')
+
+
+TUYAF = os.path.join(CACHE, 'tuya.json')
+TUYA = {'login': {}, 'keys': {}}          # keys: device id -> local key
+_TUYAL = threading.RLock()
+_tuya_wait = [None, None]                 # User Code, QR token: a code that is not scanned yet
+TUYA_LOGIN = os.environ.get('SC_TUYA_LOGIN') or 'https://apigw.iotbing.com'      # the test uses a pretend cloud on this PC
+TUYA_CLIENT, TUYA_SCHEMA = 'HA_3y9q4ak7g4ephrvke', 'haauthorize'
+
+
+def tuya_load():
+    try:
+        with open(TUYAF, encoding='utf-8') as f: d = json.load(f)
+        TUYA['login'] = d.get('login') or {}; TUYA['keys'] = {str(k): str(v) for k, v in (d.get('keys') or {}).items()}
+    except Exception: pass
+
+
+def tuya_save():
+    try:   # never readable by others, also not for a moment
+        os.makedirs(CACHE, exist_ok=True); tmp = TUYAF + '.tmp'
+        with os.fdopen(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), 'w', encoding='utf-8') as f: json.dump(TUYA, f)
+        os.replace(tmp, TUYAF)
+    except Exception as e: print('Could not save', TUYAF, e)
+
+
+def _tuya_http(method, url, head=None, body=None):
+    rq = urllib.request.Request(url, data=body if body is not None else (b'' if method == 'POST' else None), method=method, headers=dict({'User-Agent': UA}, **(head or {})))
+    if body is not None: rq.add_header('Content-Type', 'application/json')
+    try:
+        with urllib.request.urlopen(rq, timeout=20) as r: t = r.read(4000000)
+    except urllib.error.HTTPError as e: t = e.read(200000); code = e.code
+    except (urllib.error.URLError, OSError) as e: raise RuntimeError('No connection with Tuya. Is there internet? (%s)' % type(getattr(e, 'reason', e)).__name__)
+    else: code = 200
+    try: return json.loads(t.decode('utf-8'))
+    except Exception: raise RuntimeError('Tuya answers with HTTP %s' % code)
+
+
+def _tuya_why(r): return str(r.get('msg') or 'unknown error') + (' (%s)' % r['code'] if 'code' in r else '')
+
+
+def tuya_start(code):
+    """User Code from the LSC Smart Connect / Tuya Smart / Smart Life app -> the text for the QR code"""
+    u = str(code or '').strip()
+    if not re.fullmatch(r'[A-Za-z0-9]{3,40}', u): raise RuntimeError('Fill in the User Code from the app (letters and numbers)')
+    r = _tuya_http('POST', TUYA_LOGIN + '/v1.0/m/life/home-assistant/qrcode/tokens?clientid=%s&usercode=%s&schema=%s' % (TUYA_CLIENT, u, TUYA_SCHEMA))
+    if not r.get('success'): raise RuntimeError('Tuya refused the User Code: ' + _tuya_why(r))
+    with _TUYAL: _tuya_wait[:] = [u, r['result']['qrcode']]
+    return 'tuyaSmart--qrLogin?token=' + r['result']['qrcode']
+
+
+def tuya_check():
+    """Scanned already? Then keep the login"""
+    u, t = _tuya_wait
+    if not t: raise RuntimeError('Get a QR code first')
+    r = _tuya_http('GET', TUYA_LOGIN + '/v1.0/m/life/home-assistant/qrcode/tokens/%s?clientid=%s&usercode=%s' % (urllib.parse.quote(t, safe=''), TUYA_CLIENT, u))
+    if not r.get('success'): return False
+    a = r['result']; end = str(a['endpoint'])
+    if not end.startswith('https://') and not end.startswith('http://127.0.0.1:'): raise RuntimeError('Unknown Tuya address')
+    with _TUYAL:
+        TUYA['login'] = {'end': end, 'term': a.get('terminal_id', ''), 't': int(r.get('t') or 0), 'exp': int(a.get('expire_time') or 0), 'uid': a.get('uid', ''), 'acc': a['access_token'], 'ref': a['refresh_token']}
+        tuya_save(); _tuya_wait[:] = [None, None]
+    return True
+
+
+def _tuya_ask(s, method, path, query=None, body=None):
+    rid = secrets.token_hex(16); rid = '-'.join((rid[:8], rid[8:12], rid[12:16], rid[16:20], rid[20:]))
+    key = hashlib.md5((rid + s['ref']).encode()).hexdigest().encode()
+    aes = Aes(hmac.new(rid.encode(), key, hashlib.sha256).hexdigest()[:16].encode())
+    def seal(o):
+        iv = ''.join(secrets.choice('ABCDEFGHJKMNPQRSTWXYZabcdefhijkmnprstwxyz2345678') for _ in range(12)).encode()
+        return (base64.b64encode(iv) + base64.b64encode(aes.gcm(iv, json.dumps(o, separators=(',', ':')).encode()))).decode()
+    q = seal(query) if query else ''; d = seal(body) if body else ''; now = str(int(time.time() * 1000)); acc = s.get('acc') or ''
+    sign = hmac.new(key, ('X-appKey=' + TUYA_CLIENT + '||X-requestId=' + rid + '||X-time=' + now + ('||X-token=' + acc if acc else '') + q + d).encode(), hashlib.sha256).hexdigest()
+    r = _tuya_http(method, s['end'] + path + ('?encdata=' + urllib.parse.quote(q, safe='') if q else ''), {'X-appKey': TUYA_CLIENT, 'X-requestId': rid, 'X-sid': '', 'X-time': now, 'X-token': acc, 'X-sign': sign},
+                   json.dumps({'encdata': d}).encode() if d else None)
+    if not r.get('success'): raise RuntimeError('Tuya: ' + _tuya_why(r))
+    x = r.get('result')
+    if isinstance(x, str) and x:
+        x = base64.b64decode(x); t = aes.ungcm(x[:12], x[12:]).decode('utf-8').strip()
+        x = json.loads(t) if t[:1] in '{[' else t
+    return x, int(r.get('t') or now)
+
+
+def tuya_call(method, path, query=None, body=None):
+    with _TUYAL:
+        s = TUYA['login']
+        if not s: raise RuntimeError('Log in to Tuya first')
+        if s['t'] + s['exp'] * 1000 - 60000 < time.time() * 1000 and not path.startswith('/v1.0/m/token/'):   # renew the login
+            n, t = _tuya_ask(s, 'GET', '/v1.0/m/token/' + urllib.parse.quote(s['ref'], safe=''))
+            s.update(t=t, exp=int(n['expireTime']), uid=n.get('uid', ''), acc=n['accessToken'], ref=n['refreshToken']); tuya_save()
+        return _tuya_ask(s, method, path, query, body)[0]
+
+
+def tuya_logout():
+    with _TUYAL:
+        try: tuya_call('POST', '/v1.0/m/token/terminal/expire', None, {'accessToken': TUYA['login'].get('acc', ''), 'terminalId': TUYA['login'].get('term', '')})
+        except Exception: pass   # no internet: forget it here anyway
+        TUYA['login'] = {}; _tuya_wait[:] = [None, None]; tuya_save()
+
+
+def tuya_all():
+    """every device of all homes in the Tuya account, as Tuya knows it (with local_key: only for use here, never to the page)"""
+    out = []
+    for h in tuya_call('GET', '/v1.0/m/life/users/homes') or []:
+        l = tuya_call('GET', '/v1.0/m/life/ha/home/devices', {'homeId': str(h['ownerId'])})
+        out += l if isinstance(l, list) else []
+    return out
+
+
+def tuya_devices():
+    return [{'sub': bool(d.get('sub')), 'id': d.get('id', ''), 'n': d.get('name', ''), 'on': bool(d.get('online')), 'cam': d.get('category') in ('sp', 'dghsxj'), 'cat': d.get('category', '')} for d in tuya_all()]
+
+
+def tuya_codes(i):
+    """what the numbered values of a device mean: {"19": {"c": "cur_power", "s": 1}} (s = digits behind the point)"""
+    o = {}
+    for d in tuya_call('GET', '/v1.0/m/life/devices/%s/status' % i)['dpStatusRelationDTOS']:
+        try: s = int(json.loads(d.get('valueDesc') or '{}').get('scale') or 0)
+        except Exception: s = 0
+        o[str(d['dpId'])] = {'c': d.get('statusCode', ''), 's': s}
+    return o
+
+
+# ---------- the local language of the devices. 3.1 plain questions; 3.2/3.3 AES-ECB; 3.4 session key + HMAC; 3.5 session key + AES-GCM (frames 6699)
+LSC_PORT = 6668
+_L55, _L66 = 0x55AA, 0x6699
+_CONTROL, _STATUS, _QUERY, _CONTROL_N, _QUERY_N, _UPDATE = 7, 8, 10, 13, 16, 18
+_LSC_UDP = hashlib.md5(b'yGAdlopoPVldABfn').digest()
+_LSC_LOCKS, _LSC_LL = {}, threading.Lock()
+
+
+def _lsc_pack(p, seq, cmd, data, key):
+    if p == _L66:
+        iv = secrets.token_bytes(12); h = struct.pack('>IHIII', _L66, 0, seq, cmd, len(data) + 28)
+        return h + iv + Aes(key).gcm(iv, data, h[4:]) + b'\0\0\x99\x66'
+    x = struct.pack('>4I', _L55, seq, cmd, len(data) + (36 if key else 8)) + data
+    return x + (hmac.new(key, x, hashlib.sha256).digest() if key else struct.pack('>I', zlib.crc32(x) & 0xffffffff)) + b'\0\0\xaa\x55'
+
+
+class LscTalk:
+    """One short conversation: a device takes only one connection at a time"""
+    def __init__(self, ip, i, key, ver):
+        self.id, self.ver, self.seq = i, ver, 1
+        self.real = self.key = key.encode('latin-1'); self.v34, self.v35 = ver == '3.4', ver == '3.5'
+        self.s = socket.create_connection((ip, LSC_PORT), 2.5)
+        try:
+            self.s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1); self.s.settimeout(3)
+            if self.v34 or self.v35: self.session()
+        except Exception: self.close(); raise
+
+    def close(self):
+        try: self.s.close()
+        except Exception: pass
+
+    def session(self):
+        mine = secrets.token_bytes(16); self.send(3, mine); cmd, _, d = self.read()
+        if cmd != 4 or len(d) < 48 or not hmac.compare_digest(hmac.new(self.real, mine, hashlib.sha256).digest(), d[16:48]): raise BadKey()
+        self.send(5, hmac.new(self.real, d[:16], hashlib.sha256).digest())
+        x = bytes(a ^ b for a, b in zip(mine, d[:16])); a = Aes(self.real)
+        self.key = a.ecb(x, False) if self.v34 else a.gcm(mine[:12], x)[:16]
+
+    def send(self, cmd, x):
+        if isinstance(x, (dict, list)): x = json.dumps(x, separators=(',', ':')).encode()
+        h = b'' if cmd in (_QUERY, _QUERY_N, _UPDATE, 3, 5) else self.ver.encode() + bytes(12); s = self.seq; self.seq += 1
+        if self.v35: f = _lsc_pack(_L66, s, cmd, h + x, self.key)
+        elif self.v34: f = _lsc_pack(_L55, s, cmd, Aes(self.key).ecb(h + x), self.key)
+        elif self.ver != '3.1': f = _lsc_pack(_L55, s, cmd, h + Aes(self.key).ecb(x), None)
+        elif cmd == _CONTROL:
+            e = base64.b64encode(Aes(self.key).ecb(x)); f = _lsc_pack(_L55, s, cmd, b'3.1' + hashlib.md5(b'data=' + e + b'||lpv=3.1||' + self.key).hexdigest()[8:24].encode() + e, None)
+        else: f = _lsc_pack(_L55, s, cmd, x, None)
+        self.s.sendall(f)
+
+    def exact(self, n):
+        b = b''
+        while len(b) < n:
+            c = self.s.recv(n - len(b))
+            if not c: raise ConnectionError('closed')
+            b += c
+        return b
+
+    def read(self):
+        """-> command, result code, data"""
+        p = struct.unpack('>I', self.exact(4))[0]
+        for i in range(4001):
+            if p in (_L55, _L66): break
+            p = (p << 8 | self.exact(1)[0]) & 0xffffffff
+        else: raise RuntimeError('strange answer')
+        h = struct.pack('>I', p) + self.exact(14 if p == _L66 else 12); n = struct.unpack('>I', h[-4:])[0]
+        if n > 20000: raise RuntimeError('strange answer')
+        b = self.exact(n); code = 0
+        if p == _L66:
+            self.exact(4)
+            if not self.v35 or n < 28: raise BadKey()
+            cmd = struct.unpack('>I', h[10:14])[0]; d = Aes(self.key).ungcm(b[:12], b[12:], h[4:])
+            if len(d) >= 4 and d[:3] == b'\0\0\0' and cmd != _STATUS: code = d[3]; d = d[4:]
+            return cmd, code, d
+        if self.v35: raise BadKey()
+        m = n - (36 if self.v34 else 8); cmd = struct.unpack('>I', h[8:12])[0]
+        if m < 0: raise RuntimeError('short answer')
+        if self.v34 and not hmac.compare_digest(hmac.new(self.key, h + b[:m], hashlib.sha256).digest(), b[m:m + 32]): raise BadKey()
+        d = b[:m]
+        if m >= 4 and d[:3] == b'\0\0\0': code = d[3]; d = d[4:]   # a result code is in front of most answers
+        if not d: return cmd, code, d
+        if self.v34: d = Aes(self.key).unecb(d, cmd != 4 or len(d) % 48 != 0)
+        elif d[:3] == b'3.1' and len(d) > 19: d = Aes(self.key).unecb(base64.b64decode(d[19:]))
+        else:
+            if d[:3] in (b'3.2', b'3.3') and len(d) > 15: d = d[15:]
+            if d and len(d) % 16 == 0: d = Aes(self.key).unecb(d)
+        return cmd, code, d
+
+    @staticmethod
+    def dps(d):
+        t = d.decode('utf-8', 'replace'); i = t.find('{')
+        if i < 0 or i > 24: return None
+        try: o = json.loads(t[i:t.rindex('}') + 1])
+        except Exception: return None
+        x = o.get('dps') if isinstance(o.get('dps'), dict) else (o.get('data') or {}).get('dps') if isinstance(o.get('data'), dict) else None
+        return x if isinstance(x, dict) else None
+
+    def query(self, fresh, want):
+        """All values: {"1": true, "19": 421}. fresh = numbers that must be measured now"""
+        got, again, n = {}, False, self.v34 or self.v35; now = str(int(time.time())); end = time.time() + 5
+        self.send(_QUERY_N if n else _QUERY, b'{}' if n else {'gwId': self.id, 'devId': self.id, 'uid': self.id, 't': now})
+        while time.time() < end:
+            try: cmd, code, d = self.read()
+            except socket.timeout:
+                if got: break
+                raise
+            x = self.dps(d)
+            if x is not None:
+                got.update(x)
+                if cmd != _STATUS or again: break
+                self.s.settimeout(.9); continue
+            if not again and b'unvalid' in d:   # some devices want to hear which values ("device22")
+                again = True; self.send(_CONTROL_N, {'devId': self.id, 'uid': self.id, 't': now, 'dps': {k: None for k in (want or '1').split(',')}})
+            elif cmd in (_QUERY, _QUERY_N):
+                if d and b'{' not in d: raise BadKey()
+                if code: raise RuntimeError('the device refuses (code %d)' % code)
+        if not got: raise RuntimeError('no values from the device')
+        if fresh:
+            try:
+                self.send(_UPDATE, {'dpId': fresh}); self.s.settimeout(.7)
+                for _ in range(4):
+                    x = self.dps(self.read()[2])
+                    if x is not None: got.update(x); break
+            except Exception: pass   # not every plug knows this question
+        return got
+
+    def set(self, want):
+        got, ack = {}, False
+        if self.v34 or self.v35: self.send(_CONTROL_N, {'protocol': 5, 't': int(time.time()), 'data': {'dps': want}})
+        else: self.send(_CONTROL, {'devId': self.id, 'uid': self.id, 't': str(int(time.time())), 'dps': want})
+        self.s.settimeout(2.5)
+        try:
+            for _ in range(6):
+                _c, code, d = self.read()
+                if code: raise RuntimeError('the device refuses (code %d)' % code)
+                x = self.dps(d)
+                if x is not None:
+                    got.update(x)
+                    if next(iter(want)) in got: break
+                elif not ack: ack = True; self.s.settimeout(.9)
+        except (socket.timeout, ConnectionError):
+            if not ack and not got: raise
+        return got
+
+
+def lsc_talk(ip, i, key, ver='', want_set=None, fresh=None, want=''):
+    """set = None / {}: only read. ver '' = find out. -> {"dps": {...}, "v": "3.3"}"""
+    if not ikea_ip_ok(ip): raise RuntimeError('not a home network address')
+    if len(key or '') != 16: raise RuntimeError('no local key: add the device again')
+    vs = [ver] if re.fullmatch(r'3\.[1-5]', ver or '') else ['3.3', '3.4', '3.5', '3.1']; last = None
+    with _LSC_LL: lock = _LSC_LOCKS.setdefault(ip, threading.Lock())
+    with lock:
+        for v in vs:
+            t = None
+            try:
+                t = LscTalk(ip, i, key, v); return {'dps': t.set(want_set) if want_set else t.query(fresh, want), 'v': v}
+            except socket.timeout: last = RuntimeError('no answer from the device')
+            except (ConnectionRefusedError, socket.gaierror): raise RuntimeError('not reachable at %s (off, or the Tuya app is using it?)' % ip)
+            except ConnectionError: last = RuntimeError('the device closed the connection (Tuya app open? Or paired again: then add it again)')
+            except OSError: raise RuntimeError('not reachable at %s (off, or the Tuya app is using it?)' % ip)
+            except Exception as e: last = e
+            finally:
+                if t: t.close()
+            if len(vs) > 1: time.sleep(.25)
+    raise last
+
+
+def _lsc_heard(x):
+    try:
+        if len(x) > 28 and x[:4] == b'\0\0\x55\xaa':
+            d = x[16:-8]; d = d[4:] if d[:3] == b'\0\0\0' else d
+            if d[:1] != b'{': d = Aes(_LSC_UDP).unecb(d)
+        elif len(x) > 50 and x[:4] == b'\0\0\x66\x99': d = Aes(_LSC_UDP).ungcm(x[18:30], x[30:-4], x[4:18])
+        else: d = x if x[:1] == b'{' else Aes(_LSC_UDP).unecb(x)
+        t = d.decode('utf-8', 'replace'); return json.loads(t[t.index('{'):t.rindex('}') + 1])
+    except Exception: return None
+
+
+def lsc_find(sec, only=None):
+    """[{id, ip, v}]: the devices call out every few seconds on udp 6666 (plain), 6667 (encrypted) and, when asked, 7000 (3.5)"""
+    got, end = {}, time.time() + sec
+    def run(port):
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+                s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+                if hasattr(socket, 'SO_REUSEPORT') and sys.platform == 'darwin': s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+                s.bind(('', port)); asked = 0
+                while time.time() < end and not (only and only in got):
+                    if port == 7000 and time.time() - asked > 2.5:
+                        asked = time.time(); me = local_ip(); q = _lsc_pack(_L66, 0, 0x25, json.dumps({'from': 'app', 'ip': me}).encode(), _LSC_UDP)
+                        for to in ('255.255.255.255', me.rsplit('.', 1)[0] + '.255'):
+                            try: s.sendto(q, (to, 7000))
+                            except Exception: pass
+                    s.settimeout(max(.01, min(1, end - time.time())))
+                    try: x, a = s.recvfrom(2048)
+                    except socket.timeout: continue
+                    o = _lsc_heard(x)
+                    if o and o.get('gwId') and ikea_ip_ok(a[0]): got[str(o['gwId'])] = {'id': str(o['gwId']), 'ip': a[0], 'v': str(o.get('version') or '')}
+        except Exception: pass   # this port is in use: the others still listen
+    th = [threading.Thread(target=run, args=(p,), daemon=True) for p in (6666, 6667, 7000)]
+    for t in th: t.start()
+    for t in th: t.join(sec + 1.5)
+    return list(got.values())
+
+
+def lsc_locate(i, key, prefix, sec=9):
+    """Where is this device? First listen, then knock on port 6668 of the whole network and try the key. {id, ip, v}"""
+    for d in lsc_find(sec, i):
+        if d['id'] == i: return d
+    if not re.fullmatch(r'\d+\.\d+\.\d+\.', prefix or '') or not ikea_ip_ok(prefix + '1'): raise RuntimeError('not found on this network')   # no prefix = only listen
+    def knock(ip):
+        try: socket.create_connection((ip, LSC_PORT), .9).close(); return ip
+        except Exception: return None
+    with cf.ThreadPoolExecutor(48) as ex: hit = [x for x in ex.map(knock, [prefix + str(n) for n in range(1, 255)]) if x]
+    time.sleep(.4); end = time.time() + 45
+    for ip in hit:
+        if time.time() > end: break
+        try: return {'id': i, 'ip': ip, 'v': lsc_talk(ip, i, key)['v']}
+        except Exception: pass
+    raise RuntimeError('not found on this network: is it on, and on the same network as this PC (not the guest Wi-Fi)?')
+
+
+def lsc_key(i):
+    k = TUYA['keys'].get(str(i))
+    if not k: raise RuntimeError('no key saved for this device: add it again (☰ › LSC / Tuya)')
+    return k
+
+
+def lsc_add(i, prefix):
+    """The key and the meaning of the values from Tuya (once), then find the device at home and try it"""
+    if not re.fullmatch(r'[\w-]{6,64}', i): raise RuntimeError('bad id')
+    d = next((x for x in tuya_all() if x.get('id') == i), None)
+    if not d: raise RuntimeError('this device is not in your Tuya account (any more)')
+    key = str(d.get('local_key') or '')
+    if len(key) != 16: raise RuntimeError('Tuya gives no local key for this device')
+    try: codes = tuya_codes(i)
+    except Exception: codes = {}   # then the page guesses from the values
+    at = lsc_locate(i, key, prefix); a = lsc_talk(at['ip'], i, key, at.get('v', ''), None, None, ','.join(codes))
+    with _TUYAL: TUYA['keys'][i] = key; tuya_save()
+    return {'id': i, 'n': d.get('name', ''), 'cat': d.get('category', ''), 'mod': d.get('product_name', ''), 'ip': at['ip'], 'v': a['v'], 'codes': codes, 'dps': a['dps']}
+
+
+def lsc_api(path, q):
+    """The page's questions. Answers never hold a key or an address of Tuya."""
+    s = lambda k: str(q.get(k) or '')
+    try:
+        if path == '/api/tuyahas': b = {'ok': bool(TUYA['login'])}
+        elif path == '/api/tuyastart': b = {'qr': tuya_start(s('code'))}
+        elif path == '/api/tuyacheck': b = {'ok': tuya_check()}
+        elif path == '/api/tuyacams': b = {'devs': tuya_devices()}
+        elif path == '/api/tuyaout': tuya_logout(); b = {}
+        elif path == '/api/lscadd': b = lsc_add(s('dev'), s('prefix'))
+        elif path == '/api/lscfind': b = lsc_locate(s('dev'), lsc_key(s('dev')), s('prefix'))
+        elif path == '/api/lscforget':
+            with _TUYAL: TUYA['keys'].pop(s('dev'), None); tuya_save()
+            b = {}
+        elif path == '/api/lsccfg': lsc_cfg_set(q); b = {}
+        elif path == '/api/lsc':
+            st = json.loads(s('set') or 'null'); fr = json.loads(s('fresh') or 'null')
+            b = lsc_talk(s('ip'), s('dev'), lsc_key(s('dev')), s('ver'), st if isinstance(st, dict) else None, fr if isinstance(fr, list) else None, s('want'))
+        else: return None
+        return {'ok': True, 'body': json.dumps(b)}
+    except Exception as e: return {'ok': False, 'body': re.sub(r'(?i)[a-z]+://\S+', '(address)', str(e) or type(e).__name__)}
+
+
+def lsc_cfg_set(q):
+    """the times that this program switches: only what the device can't keep itself, or what the user wants here"""
+    if isinstance(q, dict) and isinstance(q.get('devs', []), list):
+        with _wizl: WIZS['lsc'] = q; wiz_sched_save()
+
+
+def _lsc_switch(d, t, key):
+    m, ip, v = str(d.get('m')), str(d.get('ip')), str(d.get('v') or '')
+    for n in range(2):
+        try:
+            k = lsc_key(m); st = t.get('S')
+            if not isinstance(st, dict) or not st: return
+            if int(t.get('A') or 0) == 2: x = str(t.get('X')); on = lsc_talk(ip, m, k, v, None, None, x)['dps'].get(x) is True; st = {y: not on for y in st}
+            lsc_talk(ip, m, k, v, st); print('LSC / Tuya schedule: %s at %s' % (ip, time.strftime('%H:%M'))); return
+        except Exception:
+            if n == 0:
+                try: f = lsc_locate(m, lsc_key(m), ''); ip = f['ip']; v = f.get('v') or v   # a new address?
+                except Exception: pass
+    _WIZ_FIRED.discard(key)   # no answer: again in the next round, up to 2 minutes
+
+
+def lsc_cycle(now=None):
+    now = now or datetime.datetime.now(); cfg = WIZS.get('lsc') or {}; day = now.strftime('%Y-%m-%d'); nm = now.hour * 60 + now.minute; dow = (now.weekday() + 1) % 7
+    loc = cfg.get('loc'); sun = None
+    if isinstance(loc, list) and len(loc) == 2:
+        try: sun = sun_minutes(now.date(), float(loc[0]), float(loc[1]))
+        except Exception: sun = None
+    for d in cfg.get('devs') or []:
+        for t in (d.get('t') or []) if isinstance(d, dict) else []:
+            w = str(t.get('D') or '')
+            if len(w) < 7 or w[dow] != '1': continue
+            at = wiz_slot_min(t, sun); key = 'lsc|%s|%s|%s' % (d.get('m'), t.get('n'), day)
+            if at < 0 or not at <= nm < at + 3 or key in _WIZ_FIRED: continue
+            _WIZ_FIRED.add(key); threading.Thread(target=_lsc_switch, args=(d, t, key), daemon=True).start()
 
 
 # ---------- IKEA hub event stream (PC 1.15; same as Ikea.ws / ikeaStreamSet in the Android app) ----------
@@ -2123,7 +2689,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, json.dumps(lan_addresses(self.server.server_address[1])))
         if path == '/api/store':
             if not LAN or self.headers.get('X-PC-Token') != TOKEN: return self.send(403, '{}')
-            with _slock: return self.send(200, json.dumps(_store))
+            k = urllib.parse.parse_qs(self.path.split('?', 1)[1] if '?' in self.path else '').get('k')   # 1.35: only one part (tas_lsc, asked every 5 s)
+            with _slock: return self.send(200, json.dumps({x: _store[x] for x in k if x in _store} if k else _store))
         if path in ('/', '/index.html'): return self.send(200, FILES['index.html'], 'text/html; charset=utf-8')
         if path == '/pc-bridge.js': return self.send(200, BRIDGE_JS, 'text/javascript; charset=utf-8')
         if path == '/thermostat-script.js' and 'thermostat-script.js' in FILES:
@@ -2192,6 +2759,7 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == '/api/wizhas': r = {'ok': True, 'body': 'yes' if wiz_has_key() else 'no'}
         elif self.path == '/api/wizkey': r = {'ok': True, 'body': wiz_key_set(str(q.get('text') or ''))}
         elif self.path == '/api/wizkeyurl': r = {'ok': True, 'body': json.dumps({'r': wiz_key_url(str(q.get('url') or ''))})}
+        elif self.path.startswith(('/api/lsc', '/api/tuya')): r = lsc_api(self.path, q) or {'ok': False, 'body': 'unknown'}   # 1.35: LSC / Tuya
         elif self.path == '/api/ikeapaired':
             h = IKEA.get(str(q.get('ip', ''))) or {}; r = {'ok': True, 'body': 'yes' if h.get('tok') and h.get('pin') else 'no'}
         elif self.path == '/api/ikeaforget':
@@ -2267,6 +2835,7 @@ def main():
     a = ap.parse_args()
     ikea_load()   # IKEA hub pairing (token + certificate fingerprint)
     wiz_load()    # 1.29: WiZ signing key
+    tuya_load()   # 1.35: LSC / Tuya login and device keys
     wiz_sched_load()   # 1.30: WiZ schedules + auto-off
     auth_load()   # device passwords from last time (Shelly login), so the page needs no reload after a restart
     hist_load()   # 1.17: house log settings and the devices to read
