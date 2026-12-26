@@ -105,7 +105,9 @@ h2.sub{font-size:24px;margin:30px 0 12px}
 .back.end{margin:0 0 40px}
 .nlf{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;line-height:1.3}
 .nlf i{flex:none;width:24px;height:16px;border-radius:2px;background:linear-gradient(#ae1c28 33.3%,#fff 33.3% 66.6%,#21468b 66.6%);box-shadow:0 0 0 1px rgba(255,255,255,.25)}
-.hero .nlf{font-size:18px;margin-top:12px}.hero .nlf i{width:36px;height:24px;border-radius:3px}
+.logo .nlf{align-self:center;flex-direction:column;gap:5px;color:#1b2233;font-size:12px;line-height:1.15;text-align:center;width:min-content;margin-left:6px}
+.logo .nlf i{width:33px;height:22px;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.hero .nlf{font-size:18px;margin-top:12px}.hero .nlf i{width:36px;height:24px;border-radius:3px}.hero .logo .nlf{margin:0 0 0 10px}.hero .logo .nlf i{width:54px;height:36px}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:30px;align-items:center;padding-bottom:26px}
 .hero .big{background:var(--card2);border-radius:20px;display:flex;justify-content:center;align-items:flex-end;gap:14px;padding:26px 16px;height:220px}
 .hero .big svg{width:110px;height:150px}.hero .big svg:nth-child(n+2){width:80px;height:105px}
@@ -339,7 +341,7 @@ function draw(){
   for (const v of [0, 1]) $(v ? 'kinds2' : 'kinds').innerHTML = [['','All','all'], ...KIND].map(([k, n, d]) => `<button type="button" data-k="${k}" aria-pressed="${!v && S.k === k}">${pic(d)}${n}<i>${k ? base.filter(b => b.k.includes(k)).length : base.length}</i></button>` + (k ? '' : `<a href="#versions"${v ? ' aria-current="page"' : ''}>${pic('phone')}App versions<i>${VER.length}</i></a>`)).join('');
   const list = B.filter(pass).filter(b => !q || hit(b.n + ' ' + b.s, q));
   const found = q ? B.filter(pass).flatMap(b => mods(b).filter(m => hit(m[0], q) || hit(b.n + ' ' + m[0], q) && !hit(b.n, q)).map(m => [m, b]).concat((b.also || []).filter(x => hit(x[0], q)).map(x => [[x[0], b.alsoW || 'lamps with WiZ inside', 's', x[1]], b]))) : [];
-  $('cards').innerHTML = list.map(b => `<li><a href="#${b.id}"><span class="pic${LOGO[b.id] ? ' logo' : ''}">${face(b)}</span><span class="tx"><h3>${esc(b.n)}</h3><p>${esc(b.s)}</p>${dutch(b)}<span class="st ${ST[b.st][0]}">${ST[b.st][1]}</span>${b.v ? `<span class="on">${VN.map(([k, n]) => `<span${b.v.includes(k) ? '' : ' class="no"'}>${n}</span>`).join('')}</span>` : ''}</span></a></li>`).join('');
+  $('cards').innerHTML = list.map(b => `<li><a href="#${b.id}"><span class="pic${LOGO[b.id] ? ' logo' : ''}">${face(b)}${dutch(b)}</span><span class="tx"><h3>${esc(b.n)}</h3><p>${esc(b.s)}</p>${dutch(b)}<span class="st ${ST[b.st][0]}">${ST[b.st][1]}</span>${b.v ? `<span class="on">${VN.map(([k, n]) => `<span${b.v.includes(k) ? '' : ' class="no"'}>${n}</span>`).join('')}</span>` : ''}</span></a></li>`).join('');
   $('found').innerHTML = found.length ? `<h2 class="sub">${found.length} ${found.length === 1 ? 'model' : 'models'} with “${esc(S.q.trim())}”</h2><ul class="mods">${found.slice(0, 60).map(([m, b]) => row(m, b)).join('')}</ul>${found.length > 60 ? '<p>Showing the first 60. Type more letters.</p>' : ''}` : '';
   $('none').hidden = !!(list.length || found.length);
   const total = B.reduce((n, b) => n + mods(b).length, 0);
@@ -349,7 +351,7 @@ function draw(){
 function one(b){
   const M = mods(b), n = M.filter(m => m[2] === 't').length;
   $('p-one').innerHTML = `<a class="back" href="#brands">← All devices</a>
-  <div class="hero"><div><h1 tabindex="-1">${esc(b.n)}</h1>${dutch(b)}<p>${esc(b.about)}</p>${b.story ? `<p>${esc(b.story)}</p>` : ''}<div class="st ${ST[b.st][0]}">${ST[b.st][1]}</div>${b.v ? `<div class="on" style="margin-top:12px">${VN.map(([k, t]) => `<span${b.v.includes(k) ? '' : ' class="no"'}>${t}</span>`).join('')}</div>` : ''}${b.note ? `<p class="say note">${esc(b.note)}</p>` : ''}${b.say ? `<p class="say">${esc(b.say)}</p>` : ''}</div><div class="big${LOGO[b.id] ? ' logo' : ''}${FULL[b.id] ? ' full' : ''}">${FULL[b.id] ? `<img src="img/brand/${FULL[b.id]}.png" alt="">` : face(b)}</div></div>
+  <div class="hero"><div><h1 tabindex="-1">${esc(b.n)}</h1>${dutch(b)}<p>${esc(b.about)}</p>${b.story ? `<p>${esc(b.story)}</p>` : ''}<div class="st ${ST[b.st][0]}">${ST[b.st][1]}</div>${b.v ? `<div class="on" style="margin-top:12px">${VN.map(([k, t]) => `<span${b.v.includes(k) ? '' : ' class="no"'}>${t}</span>`).join('')}</div>` : ''}${b.note ? `<p class="say note">${esc(b.note)}</p>` : ''}${b.say ? `<p class="say">${esc(b.say)}</p>` : ''}</div><div class="big${LOGO[b.id] ? ' logo' : ''}${FULL[b.id] ? ' full' : ''}">${FULL[b.id] ? `<img src="img/brand/${FULL[b.id]}.png" alt="">` : face(b)}${dutch(b)}</div></div>
   <div class="two"><div><h2 class="sub">${b.st === 'x' ? 'What and why' : 'What it can do'}</h2><ul class="can">${b.can.map(([c, t, s]) => `<li class="${c}"><b>${{y:'✓', m:'~', no:'✕'}[c]}</b><span>${esc(t)}${s ? `<small>${esc(s)}</small>` : ''}</span></li>`).join('')}</ul></div>
   <div>${b.go ? `<h2 class="sub">How to start</h2><ol class="do">${b.go.map(g => `<li>${esc(g)}</li>`).join('')}</ol>` : ''}<div class="btns">${b.l.map(([t, u], i) => link(u, t, i ? 'btn b2' : 'btn')).join('')}</div>${b.img ? `<figure class="shot" style="margin-top:22px"><img src="img/${b.img[0]}" alt="${esc(b.img[1])}" loading="lazy"><figcaption>${esc(b.img[1])}</figcaption></figure>` : ''}</div></div>
   ${b.also ? `<h2 class="sub">${b.alsoH || 'Brands with WiZ inside'}</h2><p>${b.alsoP || `WiZ is sold, or was sold, under at least these ${b.also.length} names. Not every lamp of these brands has WiZ: look for the WiZ logo or “WiZ Connected” on the box.`}</p><ul class="also">${b.also.map(([n, u]) => `<li>${u ? link(u, n) : `<span>${esc(n)}</span>`}</li>`).join('')}</ul>` : ''}
