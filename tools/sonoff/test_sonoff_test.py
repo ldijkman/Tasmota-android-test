@@ -11,7 +11,7 @@ import sonoff_test as S
 KEY, ID, PW = '01234567-89ab-cdef-0123-456789abcdef', '1000000001', 'not-a-real-password'
 OLD = [{'outlet': 0, 'pulse': 'off', 'switch': 'off', 'width': 500}]
 CL = [{'at': '0 22 * * *', 'do': {'switch': 'on'}}]
-dev = {'timers': None, 'fires': True, 'takesT': 'timers', 'way': [], 'reset': 0, 'tw': 0, 'on': False, 'seq': 1, 'hits': 0, 'pulses': OLD, 'since': 0, 'takes': True}
+dev = {'timers': None, 'fires': True, 'takesT': 'timers', 'way': [], 'clBad': 0, 'cw': 0, 'reset': 0, 'tw': 0, 'on': False, 'seq': 1, 'hits': 0, 'pulses': OLD, 'since': 0, 'takes': True}
 logins = []
 ok = bad = 0
 
@@ -31,7 +31,7 @@ def aes(data, iv, enc):
 def avahi():
     for q in (dev['timers'] or []) if dev['fires'] else []:
         if q.get('type') == 'once' and not q.get('done') and datetime.datetime.strptime(q['at'], '%Y-%m-%dT%H:%M:%S.%fZ').replace(tzinfo=datetime.timezone.utc).timestamp() <= time.time():
-            q['done'] = dev['on'] = True
+            q['done'], dev['on'] = True, q['do']['switches'][0]['switch'] == 'on'
     x = dev['pulses'][0]
     if dev.get('timer', True) and dev['on'] and x['pulse'] == 'on' and time.time() - dev['since'] > x['width'] / 1000:
         dev['on'] = False
@@ -89,6 +89,15 @@ async def cl_things(req):
         {'itemType': 3, 'itemData': {'id': 'group'}}]}})
 
 
+async def cl_status(req):
+    b = await req.json()
+    if dev['clBad']:
+        dev['clBad'] -= 1
+        return web.json_response({'error': 500, 'msg': 'busy'})
+    dev['timers'], dev['cw'] = b['params']['timers'], dev['cw'] + (b['id'] == ID and b['type'] == 1)
+    return web.json_response({'error': 0, 'data': {}})
+
+
 async def run(typed, pw=PW, argv=()):
     it = iter(typed)
     def inp(p=''):
@@ -117,6 +126,7 @@ async def main():
     a.router.add_post('/zeroconf/{cmd}', r4)
     a.router.add_post('/v2/user/login', cl_login)
     a.router.add_get('/v2/device/thing', cl_things)
+    a.router.add_post('/v2/device/thing/status', cl_status)
     run_ = web.AppRunner(a)
     await run_.setup()
     await web.TCPSite(run_, '127.0.0.1', 8081).start()
@@ -166,6 +176,26 @@ async def main():
     dev['takesT'] = None
     o, e = await run(['w', 'me@example.com', '', 'q'])
     t('refused both ways: said so', 'Still off' in o and not dev['on'])
+    real, S.GAP, S.TRIES = S.daily, 4, 3
+    def quick(t, on):  # the fake runs one-time schedules, to the second
+        x = S.once_on(t); x['do']['switches'][0]['switch'] = 'on' if on else 'off'
+        return x
+    S.daily, dev['fires'] = quick, True
+    async def later():  # the server is away when the old list goes back
+        await asyncio.sleep(7); dev['clBad'] = 2
+    S.asyncio.create_task(later()); nap, S.asyncio.sleep = S.asyncio.sleep, lambda x: nap(min(x, 1))
+    o, e = await run(['c', 'me@example.com', '', 'q'])
+    t('through eWeLink: on and off by itself', '✓ The Sonoff switched itself ON' in o and '✓ The Sonoff switched itself OFF' in o)
+    t('through eWeLink: keeps trying, old list back', 'not back yet' in o and 'put back: ✓' in o and dev['timers'] == CL and dev['cw'] == 2)
+    dev['fires'] = False
+    o, e = await run(['c', 'me@example.com', '', 'q'])
+    t('through eWeLink, nothing happens: said so, old list back', 'Still off' in o and dev['timers'] == CL and not dev['on'])
+    dev['clBad'] = 1
+    o, e = await run(['c', 'me@example.com', '', 'q'])
+    t('eWeLink refuses: said so', 'error 500 busy' in o)
+    S.asyncio.sleep, S.daily = nap, real
+    x = S.daily(datetime.datetime(2026, 12, 26, 0, 30, tzinfo=datetime.timezone(datetime.timedelta(hours=1))), True)
+    t('daily shape like the documentation, in UTC', x['at'] == '30 23 * * 0,1,2,3,4,5,6' and x['atLocal'] == '30 0 * * 0,1,2,3,4,5,6' and x['type'] == 'repeat')
     m = datetime.datetime(2026, 12, 26, 18, 41, tzinfo=datetime.timezone(datetime.timedelta(hours=1)))
     x = S.once_on(m)
     t('same shape as the real one', x['at'] == '2026-12-26T17:41:00.000Z' and x['atLocal'] == '2026-12-26T18:41:00')

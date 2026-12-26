@@ -24,6 +24,8 @@ SHA = {
 HOME = os.path.join(os.path.expanduser('~'), '.scan-control')
 KEYS = os.path.join(HOME, 'sonoff.json')
 WAIT = 45  # seconds after the time of the test schedule
+GAP = 60  # seconds between the on and the off time
+TRIES = 120  # to put the old list back, every 5 seconds
 PRIVATE = ('bssid', 'ssid', 'mac', 'staMac', 'p2pinfo', 'bindInfos', 'devicekey', 'apikey', 'selfApikey')
 
 
@@ -296,6 +298,75 @@ async def timer_test(cloud, local, session, did, key):
         print('  old list back + off, way 2: ' + (await write(local, session, dev, 'switches', {'switches': off, 'timers': old}))[1])
 
 
+def daily(t, on):
+    """Every day, in the shape of eWeLink's own documentation: a cron line in UTC (minute hour * * weekdays, 0 = Sunday)."""
+    u = t.astimezone(datetime.timezone.utc)
+    line = '%d %d * * 0,1,2,3,4,5,6'
+    return {'at': line % (u.minute, u.hour), 'atLocal': line % (t.minute, t.hour), 'coolkit_timer_type': 'repeat',
+            'do': {'switches': [{'outlet': 0, 'switch': 'on' if on else 'off'}]}, 'enabled': 1, 'mId': str(uuid.uuid4()), 'type': 'repeat'}
+
+
+async def cloud_write(c, did, timers):
+    """eWeLink's official way (POST /v2/device/thing/status): the server hands the list to the Sonoff."""
+    try:
+        async with c.session.post(c.host + '/v2/device/thing/status', headers=c.headers, timeout=10,
+                                  json={'type': 1, 'id': did, 'params': {'timers': timers}}) as r:
+            a = await r.json()
+            return a.get('error') == 0, 'accepted' if a.get('error') == 0 else 'error %s %s' % (a.get('error'), a.get('msg', ''))
+    except Exception as x:
+        return False, 'no answer (%s)' % type(x).__name__
+
+
+async def wait_for(local, did, key, f, on, t):
+    """Only listen until the Sonoff itself is on / off. True = it did, at its time."""
+    while time.time() < t.timestamp() + WAIT:
+        await asyncio.sleep(1)
+        f = find().get(did) or f
+        if is_on(state(local, f, key)) == on:
+            early = time.time() < t.timestamp() - 3
+            print('  %s The Sonoff switched itself %s at %s%s' % ('?' if early else '✓', 'ON' if on else 'OFF', time.strftime('%H:%M:%S'),
+                                                                 ', too early: not by our schedule' if early else ''))
+            return not early
+    print('  ✗ Still %s, %d seconds after the time.' % ('off' if on else 'on', WAIT))
+    return False
+
+
+async def cloud_timer_test(cloud, local, session, did, key):
+    """Give the Sonoff an on and an off time through eWeLink's server, then only listen. The old list is put back."""
+    seen = {}
+    await login(cloud, session, seen, ' It reads your list of schedules, to put it back after the test.')
+    old = (seen.get(did) or {}).get('timers', [])
+    f = find().get(did)
+    if did not in seen or not f:
+        print('  The Sonoff is not in your account or not on the network. Nothing changed.')
+        return
+    c = seen['cloud']
+    if is_on(state(local, f, key)):
+        await switch(local, session, did, f, key, False)
+    t = soon()
+    t2 = t + datetime.timedelta(seconds=GAP)
+    ok, txt = await cloud_write(c, did, [daily(t, True), daily(t2, False)])
+    print('  every day "on at %s, off at %s", given to eWeLink: %s' % (t.strftime('%H:%M:%S'), t2.strftime('%H:%M:%S'), txt))
+    if not ok:
+        return
+    try:
+        print('  Now wait, this program sends nothing. Watch the bulb …')
+        if await wait_for(local, did, key, f, True, t):
+            await wait_for(local, did, key, f, False, t2)
+    finally:
+        for n in range(TRIES):
+            ok, txt = await cloud_write(c, did, old)
+            if ok:
+                break
+            if not n:
+                print('  Old list not back yet: %s. Internet off? Switch it on again, I keep trying …' % txt)
+            await asyncio.sleep(5)
+        print('  old list (%d) put back: %s' % (len(old), '✓' if ok else '✗ ' + txt + '. Delete the test times in the eWeLink app.'))
+        f = find().get(did) or f
+        if is_on(state(local, f, key)):
+            await switch(local, session, did, f, key, False)
+
+
 async def main():
     import aiohttp
     cloud, local = parts()
@@ -325,7 +396,7 @@ async def main():
         except Exception as e:
             sys.exit('\nThe key does not fit (%r). Try again with:  python3 sonoff_test.py --login' % e)
         print('\n✓ The key works. %s is %s now.' % (keys[did]['name'], 'ON' if is_on(st) else 'OFF'))
-        print('\n  1 = on    0 = off    i = info to send to Claude\n  p = test auto-off (switches on for 10 seconds)\n  t = show the schedules of the eWeLink app (asks your login)\n  w = write a schedule straight into the Sonoff (asks your login, 3 minutes)    q = stop')
+        print('\n  1 = on    0 = off    i = info to send to Claude\n  p = test auto-off (switches on for 10 seconds)\n  t = show the schedules of the eWeLink app (asks your login)\n  w = write a schedule straight into the Sonoff (asks your login, 3 minutes): does not work\n  c = give the Sonoff an on and off time through eWeLink (asks your login, 4 minutes)    q = stop')
         while True:
             try:
                 c = input('> ').strip().lower()
@@ -340,10 +411,12 @@ async def main():
                 print(json.dumps(hide(await ask(local, session, did, f, key)), indent=1, sort_keys=True))
             elif c == 'p':
                 await pulse_test(local, session, did, key)
-            elif c in ('t', 'w'):
+            elif c in ('t', 'w', 'c'):
                 try:
                     if c == 't':
                         await cloud_times(cloud, session, did)
+                    elif c == 'c':
+                        await cloud_timer_test(cloud, local, session, did, key)
                     else:
                         await timer_test(cloud, local, session, did, key)
                 except SystemExit as e:
