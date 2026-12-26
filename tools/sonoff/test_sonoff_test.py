@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Checks sonoff_test.py against a made-up eWeLink cloud and a made-up BASIC R4 (no real account or device).
-import asyncio, base64, contextlib, hashlib, io, json, os, stat, sys, tempfile
+import asyncio, base64, contextlib, hashlib, io, json, os, stat, sys, tempfile, time
 from aiohttp import web, ClientSession
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
@@ -9,7 +9,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sonoff_test as S
 
 KEY, ID, PW = '01234567-89ab-cdef-0123-456789abcdef', '1000000001', 'not-a-real-password'
-dev = {'on': False, 'seq': 1, 'hits': 0}
+OLD = [{'outlet': 0, 'pulse': 'off', 'switch': 'off', 'width': 500}]
+dev = {'on': False, 'seq': 1, 'hits': 0, 'pulses': OLD, 'since': 0, 'takes': True}
 logins = []
 ok = bad = 0
 
@@ -27,7 +28,10 @@ def aes(data, iv, enc):
 
 
 def avahi():
-    st = json.dumps({'switches': [{'outlet': 0, 'switch': 'on' if dev['on'] else 'off'}], 'ssid': 'HomeNet', 'fwVersion': '1.1.0', 'rssi': -50}).encode()
+    x = dev['pulses'][0]
+    if dev.get('timer', True) and dev['on'] and x['pulse'] == 'on' and time.time() - dev['since'] > x['width'] / 1000:
+        dev['on'] = False
+    st = json.dumps({'switches': [{'outlet': 0, 'switch': 'on' if dev['on'] else 'off'}], 'pulses': dev['pulses'], 'ssid': 'HomeNet', 'fwVersion': '1.1.0', 'rssi': -50}).encode()
     n = 16 - len(st) % 16
     iv = b'0123456789abcdef'
     d = base64.b64encode(aes(st + bytes([n]) * n, iv, True)).decode()
@@ -42,9 +46,15 @@ async def r4(req):
     dev['hits'] += 1
     d = aes(base64.b64decode(b['data']), base64.b64decode(b['iv']), False)
     p = json.loads(d[:-d[-1]])
+    if req.match_info['cmd'] == 'getState':
+        return web.json_response({'error': 0, 'seq': dev['seq']})
+    if req.match_info['cmd'] == 'pulses' and dev['takes']:
+        dev['pulses'] = p['pulses']
+        return web.json_response({'error': 0, 'seq': dev['seq']})
     if req.match_info['cmd'] != 'switches' or b['deviceid'] != ID or not b['encrypt']:
         return web.json_response({'error': 400})
     dev['on'] = p['switches'][0]['switch'] == 'on'
+    dev['since'] = time.time()
     dev['seq'] += 1
     return web.json_response({'error': 0, 'seq': dev['seq'], 'sequence': b['sequence']})
 
@@ -112,6 +122,17 @@ async def main():
     n = len(logins)
     o, e = await run(['on', 'q'])
     t('second run: no login, still switches', len(logins) == n and dev['on'])
+    t('info: asked directly, no state = said so', 'no state in the answer' in (await run(['i', 'q']))[0])
+    dev['on'] = False
+    o, e = await run(['p', 'q'])
+    t('auto-off test: goes off by itself', 'switched itself OFF' in o and not dev['on'])
+    t('auto-off test: old setting back', dev['pulses'] == OLD and 'put back: ✓' in o)
+    dev['timer'] = False
+    o, e = await run(['p', 'q'])
+    t('auto-off taken but not done: switched off by us, old setting back', 'Still on' in o and not dev['on'] and dev['pulses'] == OLD)
+    dev['takes'] = False
+    o, e = await run(['p', 'q'])
+    t('auto-off refused: said so, not switched on', 'did not take' in o and not dev['on'])
     k = json.load(open(S.KEYS)); k[ID]['key'] = 'x' * 36; S.save(k)
     o, e = await run(['1'])
     t('wrong key: clear message', e and 'does not fit' in e)

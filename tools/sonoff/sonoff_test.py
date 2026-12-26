@@ -154,6 +154,60 @@ async def check(local, did, key, on):
     return False
 
 
+async def ask(local, session, did, f, key):
+    """Ask the Sonoff directly for its state: maybe it tells more than it shouts on the network."""
+    reg, got = local.XRegistryLocal(session), []
+    reg.dispatcher_connect(local.SIGNAL_UPDATE, got.append)
+    r = await reg.send({'deviceid': did, 'host': '%s:%d' % (f['ip'], f['port']), 'devicekey': key}, None, 'getState')
+    for m in got:
+        try:
+            return local.XRegistryLocal.decrypt_msg(m, key)
+        except Exception as e:
+            return 'answer not readable: %r' % e
+    return 'no state in the answer (' + r + ')'
+
+
+async def pulse_test(local, session, did, key):
+    """Auto-off kept in the Sonoff itself: set 10 seconds, switch on, only listen, put the old setting back."""
+    f = find().get(did)
+    if not f or 'pulses' not in state(local, f, key):
+        print('  This Sonoff shows no auto-off setting.')
+        return
+    old = state(local, f, key)['pulses']
+    dev = {'deviceid': did, 'host': '%s:%d' % (f['ip'], f['port']), 'devicekey': key}
+    reg = local.XRegistryLocal(session)
+    new = [dict(x, pulse='on', switch='off', width=10000) if x.get('outlet') == 0 else x for x in old]
+    try:
+        r = await reg.send(dev, {'pulses': new})
+        await asyncio.sleep(1.5)
+        f = find().get(did) or f
+        now = state(local, f, key).get('pulses')
+        print('  auto-off 10 s: answer %s, the Sonoff now says %s' % (r, json.dumps(now)))
+        if now != new:
+            print('  ✗ It did not take the setting.')
+            return
+        r, _ = await switch(local, session, did, f, key, True)
+        t = time.time()
+        if r != 'online' or not await check(local, did, key, True):
+            print('  ✗ It did not switch on: ' + r)
+            return
+        print('  ON. Now wait, this program sends nothing …')
+        while time.time() - t < 25:
+            await asyncio.sleep(1)
+            f = find().get(did) or f
+            if not is_on(state(local, f, key)):
+                print('  ✓ The Sonoff switched itself OFF after about %d s' % (time.time() - t))
+                return
+        print('  ✗ Still on after 25 s. Switching it off now.')
+        await switch(local, session, did, f, key, False)
+    finally:
+        r = await reg.send(dev, {'pulses': old})
+        await asyncio.sleep(1.5)
+        f = find().get(did)
+        back = bool(f) and state(local, f, key).get('pulses') == old
+        print('  old setting put back: %s' % ('✓' if back else 'not confirmed (' + r + '), look in the eWeLink app: Inching must be off'))
+
+
 async def main():
     import aiohttp
     cloud, local = parts()
@@ -183,7 +237,7 @@ async def main():
         except Exception as e:
             sys.exit('\nThe key does not fit (%r). Try again with:  python3 sonoff_test.py --login' % e)
         print('\n✓ The key works. %s is %s now.' % (keys[did]['name'], 'ON' if is_on(st) else 'OFF'))
-        print('\n  1 = on    0 = off    i = info to send to Claude    q = stop')
+        print('\n  1 = on    0 = off    i = info to send to Claude\n  p = test auto-off (switches on for 10 seconds)    q = stop')
         while True:
             try:
                 c = input('> ').strip().lower()
@@ -194,6 +248,10 @@ async def main():
             f = find().get(did) or seen[did]
             if c == 'i':
                 print(json.dumps(hide(state(local, f, key)), indent=1, sort_keys=True))
+                print('asked directly:')
+                print(json.dumps(hide(await ask(local, session, did, f, key)), indent=1, sort_keys=True))
+            elif c == 'p':
+                await pulse_test(local, session, did, key)
             elif c in ('1', '0', 'on', 'off'):
                 on = c in ('1', 'on')
                 r, ms = await switch(local, session, did, f, key, on)
