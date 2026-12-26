@@ -210,7 +210,7 @@ footer p{margin:0 0 8px}
 
 <footer><div class="w">
   <p>“Should work” means that the App knows how to talk to it, but we have not tried this model yet. Got one? Tell in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions">GitHub Discussions</a> if it works.</p>
-  <p>Logos and brand names belong to their owners. They only show which devices work: we are not part of these companies, and they do not support our App. Logo pictures from the <a href="https://github.com/home-assistant/brands" target="_blank" rel="noopener">Home Assistant brands collection</a>, the other drawings are our own. The OpenBeken logo is a design by Lubèrth, not an official one. By Lubèrth Dijkman, built together with Claude. <a href="./">Back to the website</a></p>
+  <p>Logos and brand names belong to their owners. They only show which devices work: we are not part of these companies, and they do not support our App. Logo pictures from the <a href="https://github.com/home-assistant/brands" target="_blank" rel="noopener">Home Assistant brands collection</a> (Innr: from the <a href="https://github.com/kasteleman/com.innr" target="_blank" rel="noopener">Homey app</a>), the other drawings are our own. The OpenBeken logo is a design by Lubèrth, not an official one. By Lubèrth Dijkman, built together with Claude. <a href="./">Back to the website</a></p>
 </div></footer>
 
 <script>
@@ -315,7 +315,7 @@ const VER = [
  ['phone','Camera Stream','t','Tested on old phones','Our second app: an old phone from Android 2.3 becomes a camera and, as a by-product, a baby camera with talk back and lullabies.',[['Download page','https://ldijkman.github.io/camerastream/']],['img/qr-cs-apk.png','https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk',86]]
 ];
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const LOGO = {tasmota:['tasmota'],shelly:['shelly'],hue:['hue'],ikea:['ikea'],lsc:['lsc','tuya'],tplink:['tapo','tplink'],wiz:['wiz'],govee:['govee'],openbeken:['openbeken','openbeken-name']};
+const LOGO = {tasmota:['tasmota'],shelly:['shelly'],hue:['hue'],ikea:['ikea'],lsc:['lsc','tuya'],tplink:['tapo','tplink'],wiz:['wiz'],govee:['govee'],openbeken:['openbeken','openbeken-name'],innr:['innr']};
 const FULL = {openbeken:'openbeken-full'};   // the whole logo, on the brand's own page
 const face = b => LOGO[b.id] ? LOGO[b.id].map(f => `<img src="img/brand/${f}.png" alt="">`).join('') : b.d.map(pic).join('');
 const pic = d => `<svg aria-hidden="true"><use href="#d-${d}"/></svg>`;
