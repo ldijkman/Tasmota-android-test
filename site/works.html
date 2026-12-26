@@ -33,6 +33,15 @@ nav.tabs{display:flex;gap:4px}
 nav.tabs a{color:var(--mut);text-decoration:none;padding:0 14px;min-height:44px;display:flex;align-items:center;border-radius:10px;font-weight:700}
 @media (max-width:480px){header .home img{display:none}nav.tabs a{padding:0 10px;font-size:16px}header .w{gap:4px}}
 nav.tabs a[aria-current]{color:var(--ink);background:var(--card2)}
+/* App changes, Website changes, Why free?: terminals of the main page, open on top of this page */
+nav.terms{display:flex;gap:4px;padding-left:12px;border-left:1px solid var(--line)}
+nav.terms a{color:var(--mut);text-decoration:none;white-space:nowrap;padding:0 11px;min-height:44px;display:flex;align-items:center;border-radius:10px;font-size:16px}
+nav.tabs a:hover,nav.terms a:hover{color:var(--ink);background:var(--card)}
+nav.terms a[aria-busy]{color:var(--amber)}
+@media (max-width:900px){html{scroll-padding-top:106px}.kinds{top:104px!important}header .w{row-gap:0}nav.terms{flex:1 0 100%;justify-content:space-between;padding:0;border:0;border-top:1px solid var(--line);margin:0 -8px}nav.terms a{padding:0 8px;min-height:44px}}
+@media (max-width:360px){nav.terms a{font-size:14px;padding:0 5px}}
+#chg,#wchg{--muted:var(--mut)}
+#chg ul,#wchg ul{margin:0;padding-left:18px}#chg li,#wchg li{margin:3px 0;font-size:.9rem}#chg h3,#wchg h3{margin:0 0 6px;font-size:1.25rem}#chg h4,#wchg h4{margin:14px 0 4px;font-size:.98rem}#chg .chg-more,#wchg .chg-more{margin:14px 0 2px;font-size:.88rem}
 
 .top{padding:34px 0 22px}
 h1{font-size:clamp(32px,5vw,48px);font-weight:750}
@@ -187,6 +196,7 @@ footer p{margin:0 0 8px}
 <header><div class="w">
   <a class="home" href="./"><img src="favicon.svg" alt="">Scan &amp; Control</a>
   <nav class="tabs" aria-label="Pages"><a href="#brands" id="tab-b">Devices</a><a href="#versions" id="tab-v">App versions</a></nav>
+  <nav class="terms" id="terms" aria-label="News"><a href="./#appchanges" data-t="chg">App changes</a><a href="./#webchanges" data-t="wchg">Website changes</a><a href="./#why" data-t="why">Why free?</a></nav>
 </div></header>
 
 <main>
@@ -276,7 +286,7 @@ const B = [
   img:['lsc-cards.jpg','My LSC plug and lamp'], l:[['LSC and Tuya, step by step','nerd.html#lsc-tuya'],['Video: LSC plugs and lamps, step by step','./#video-shelly-tasmota-lsc-action']]},
  {id:'sonoff', n:'Sonoff', k:['relay','plug','sens'], d:['relay'], v:'aph', st:'t', s:'With Tasmota on it, and since app 29.42 also with the original eWeLink firmware',
   about:'Small switches, plugs and wall switches. Put the free Tasmota firmware on one and it works in our App with everything, without a cloud and without an account. Since app 29.42 a Sonoff can also keep its original eWeLink firmware. Tasmota was made for Sonoff: it started on one in 2016.',
-  note:'🔘 Is your Sonoff still original (eWeLink)?\nNew in app 29.42 (Android, test): our App switches it over your own Wi-Fi, no flashing. You need a PC once, to get its key. See “Without flashing: step by step” at the bottom.\n💡 Want to flash it? The newer BASIC R4 is easier to flash than the R2. It has holes on the side of the board where a pogo pin clamp fits: see the photo below.',
+  note:'🔘 Is your Sonoff still original (eWeLink)?\nNew in app 29.42 (Android, test; use 29.43 or newer): our App switches it over your own Wi-Fi, no flashing. You need a PC once, to get its key. See “Without flashing: step by step” at the bottom.\n💡 Want to flash it? The newer BASIC R4 is easier to flash than the R2. It has holes on the side of the board where a pogo pin clamp fits: see the photo below.',
   can:[['y','On and off, groups, scenes, tiles','with Tasmota, tested on my own BASIC R2 and BASIC R4'],['y','Schedules','with Tasmota: 8 on and off pairs, with sunrise and sunset, kept in the Sonoff'],['y','Auto-off','with Tasmota'],['m','Watts and kWh','with Tasmota, on models with a power meter'],['m','Temperature','with Tasmota, on a TH model with its sensor'],['no','Thermostat for a boiler','not a good idea: the output of a Sonoff normally carries 230 V, and a boiler needs a potential-free contact. Use a Shelly 1 Gen3'],['m','Original eWeLink firmware','test, Android app: on/off and auto-off over your own Wi-Fi, tested on my BASIC R4. Schedules by the house server on an Android phone']],
   m:[["Sonoff BASIC R4", "small switch, my own one: easier to flash", "t", "https://templates.blakadder.com/sonoff_BASICR4.html"], ["Sonoff BASIC R3", "small switch", "s", "https://templates.blakadder.com/sonoff_basic_R3.html"], ["Sonoff BASIC R2", "small switch, my own one", "t", "https://templates.blakadder.com/sonoff_BASICR2.html"], ["Sonoff Basic", "the first one", "s", "https://templates.blakadder.com/sonoff_basic.html"], ["Sonoff MINI R4 (Mini Extreme)", "behind a wall switch", "s", "https://templates.blakadder.com/sonoff_MINIR4.html"], ["Sonoff MINI R2", "behind a wall switch", "s", "https://templates.blakadder.com/sonoff_MINIR2.html"], ["Sonoff MINI", "behind a wall switch", "s", "https://templates.blakadder.com/sonoff_mini.html"], ["Sonoff DUAL R3", "2 switches, power meter", "s", "https://templates.blakadder.com/sonoff_DUALR3.html"], ["Sonoff DUAL R3 Lite", "2 switches", "s", "https://templates.blakadder.com/sonoff_DUALR3L.html"], ["Sonoff DUAL R2", "2 switches", "s", "https://templates.blakadder.com/sonoff_dual_R2.html"], ["Sonoff 4CH PRO R3", "4 switches", "s", "https://templates.blakadder.com/sonoff_4CHPROR3.html"], ["Sonoff 4CH R3", "4 switches", "s", "https://templates.blakadder.com/sonoff_4CHR3.html"], ["Sonoff POW Origin 16A (POWR316)", "power meter", "s", "https://templates.blakadder.com/sonoff_POWR316.html"], ["Sonoff POW Elite 16A (POWR316D)", "power meter", "s", "https://templates.blakadder.com/sonoff_POWR316D.html"], ["Sonoff POW Elite 20A (POWR320D)", "power meter", "s", "https://templates.blakadder.com/sonoff_POWR320D.html"], ["Sonoff POW R3", "power meter", "s", "https://templates.blakadder.com/sonoff_POWR3.html"], ["Sonoff POW R2", "power meter", "s", "https://templates.blakadder.com/sonoff_Pow_R2.html"], ["Sonoff TH Origin 16A (THR316)", "for a temperature sensor", "s", "https://templates.blakadder.com/sonoff_THR316.html"], ["Sonoff TH Origin 20A (THR320)", "for a temperature sensor", "s", "https://templates.blakadder.com/sonoff_THR320.html"], ["Sonoff TH Elite 16A (THR316D)", "for a temperature sensor", "s", "https://templates.blakadder.com/sonoff_THR316D.html"], ["Sonoff TH Elite 20A (THR320D)", "for a temperature sensor", "s", "https://templates.blakadder.com/sonoff_THR320D.html"], ["Sonoff TH10 and TH16", "for a temperature sensor", "s", "https://templates.blakadder.com/sonoff_TH.html"], ["Sonoff S26 R2", "plug", "s", "https://templates.blakadder.com/sonoff_S26R2.html"], ["Sonoff S26", "plug", "s", "https://templates.blakadder.com/sonoff_S26.html"], ["Sonoff S20", "plug", "s", "https://templates.blakadder.com/sonoff_S20.html"], ["Sonoff S31", "plug, power meter", "s", "https://templates.blakadder.com/sonoff_S31.html"], ["Sonoff S55", "outdoor plug", "s", "https://templates.blakadder.com/sonoff_S55.html"], ["Sonoff SwitchMan M5", "wall switch, 1 to 3 buttons", "s", "https://templates.blakadder.com/sonoff_SwitchMan_M5-1C.html"], ["Sonoff TX Ultimate (T5)", "wall switch, 1 to 4 buttons", "s", "https://templates.blakadder.com/sonoff_T5-1C-86.html"], ["Sonoff TX T3 EU", "wall switch, 1 to 3 buttons", "s", "https://templates.blakadder.com/sonoff_TX-T3EU1C.html"], ["Any Sonoff with eWeLink", "original firmware, not yet", "x", ""]],
   mT:'With Tasmota on it. The names go to the Tasmota device list.', go:['Open the Sonoff and connect a 3.3 V USB-to-serial adapter. Never with 230 V connected!','Put Tasmota on it with the web installer (Chrome or Edge on a PC).','Give it your Wi-Fi, close it, and only then connect 230 V.','Tap Scan network in our App.'],
@@ -432,6 +442,26 @@ $('q').addEventListener('input', e => { S.q = e.target.value; draw(); });
 const clear = () => { S.k = S.v = S.t = S.q = $('q').value = $('fv').value = $('ft').value = ''; draw(); };
 $('qx').addEventListener('click', () => { S.q = $('q').value = ''; draw(); $('q').focus(); });
 $('reset').addEventListener('click', clear);
+// App changes, Website changes, Why free?: the terminals of the main page, on top of this page. They come from the main page itself, so the lists are never old.
+// No answer in 8 seconds, or Ctrl / middle click: the link opens the main page
+let tw = null;
+const terms = () => tw || (tw = fetch('./', {cache: 'no-cache'}).then(r => { if (!r.ok) throw 0; return r.text(); }).then(t => {
+  const d = new DOMParser().parseFromString(t, 'text/html'), I = ['why', 'chg', 'wchg'], D = I.map(i => d.getElementById(i));
+  const css = [...d.querySelectorAll('style')].filter(s => /(Why free\?|Latest (app|website) changes) as a Linux Mint terminal/.test(s.textContent));
+  const js = [...d.querySelectorAll('script')].filter(s => /^\/\* 13 Dec 2026: (terminal menus|Why free\? terminal)/.test(s.textContent));
+  if (D.includes(null) || css.length !== 3 || js.length !== 2) throw 0;
+  for (const s of css) document.head.append(document.importNode(s, true));
+  for (const x of D) { x.querySelectorAll('a[href^="#"]').forEach(a => { if (a.getAttribute('href').length > 1) a.setAttribute('href', './' + a.getAttribute('href')); }); document.body.append(document.importNode(x, true)); }
+  try { const f = localStorage.getItem('fx'); if (f ? f === 'off' : navigator.deviceMemory <= 2) window.__fx = false; } catch (e) {}   // the ✨ switch of the main page
+  for (const s of js) { const e = document.createElement('script'); e.textContent = s.textContent; document.body.append(e); }
+}).catch(e => { tw = null; throw e; }));
+for (const v of ['pointerenter', 'touchstart', 'focusin']) $('terms').addEventListener(v, () => terms().catch(() => {}), {passive: true});   // a head start
+$('terms').addEventListener('click', e => {
+  const a = e.target.closest('a'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button || !vd.showModal) return;
+  e.preventDefault(); if (a.hasAttribute('aria-busy')) return; a.setAttribute('aria-busy', 'true');
+  Promise.race([terms(), new Promise((_, no) => setTimeout(no, 8000))]).then(() => { const d = $(a.dataset.t); if (!d.open) d.showModal(); }, () => { location.href = a.href; }).finally(() => a.removeAttribute('aria-busy'));
+});
+addEventListener('click', e => { const a = e.target.closest('#chg li a[href], #wchg li a[href]'), d = a && a.closest('dialog'); if (d && d.open && a.target !== '_blank') setTimeout(() => d.close(), 0); });   // so the place it links to shows
 draw(); route();
 }
 </script>
