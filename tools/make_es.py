@@ -927,6 +927,8 @@ T = [
 ('🧘 New: a calmer page with a better overview, all brands, models and app versions', '🧘 Nuevo: una página más tranquila con una vista más clara, todas las marcas, modelos y versiones de la app'),
 ('>🧩 What works?</a>', '>🧩 ¿Qué funciona?</a>'),
 ('>🧘 A calmer page, a better overview: which brands, models and app versions work?</a></li>', '>🧘 Una página más tranquila, una vista más clara: ¿qué marcas, modelos y versiones de la app funcionan?</a></li>'),
+('<b>TP-Link Tapo plugs in our App: how to</b>', '<b>Enchufes TP-Link Tapo en nuestra app: cómo se hace</b>'),
+('data-gt="🔌 TP-Link Tapo section: all steps and info"', 'data-gt="🔌 TP-Link Tapo: todos los pasos e información"'),
 ]
 
 

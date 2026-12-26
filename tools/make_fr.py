@@ -787,6 +787,8 @@ T = [
 ('🧘 New: a calmer page with a better overview, all brands, models and app versions', '🧘 Nouveau\xa0: une page plus calme avec une meilleure vue d’ensemble, toutes les marques, modèles et versions de l’app'),
 ('>🧩 What works?</a>', '>🧩 Qu’est-ce qui marche\xa0?</a>'),
 ('>🧘 A calmer page, a better overview: which brands, models and app versions work?</a></li>', '>🧘 Une page plus calme, une meilleure vue d’ensemble\xa0: quelles marques, quels modèles et versions de l’app marchent\xa0?</a></li>'),
+('<b>TP-Link Tapo plugs in our App: how to</b>', '<b>Prises TP-Link Tapo dans notre appli : mode d’emploi</b>'),
+('data-gt="🔌 TP-Link Tapo section: all steps and info"', 'data-gt="🔌 TP-Link Tapo : toutes les étapes et infos"'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

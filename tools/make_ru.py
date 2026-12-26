@@ -1081,6 +1081,8 @@ T = [
 ('🧘 New: a calmer page with a better overview, all brands, models and app versions', '🧘 Новое: более спокойная страница с лучшим обзором, все бренды, модели и версии приложения'),
 ('>🧩 What works?</a>', '>🧩 Что работает?</a>'),
 ('>🧘 A calmer page, a better overview: which brands, models and app versions work?</a></li>', '>🧘 Более спокойная страница, лучший обзор: какие бренды, модели и версии приложения работают?</a></li>'),
+('<b>TP-Link Tapo plugs in our App: how to</b>', '<b>Розетки TP-Link Tapo в нашем приложении: как это сделать</b>'),
+('data-gt="🔌 TP-Link Tapo section: all steps and info"', 'data-gt="🔌 TP-Link Tapo: все шаги и информация"'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
