@@ -1,0 +1,14 @@
+name: Sonoff key program
+on:
+  push:
+    branches: [emu-test]
+    paths: ['site/sonoff-key.py', 'tools/sonoff/test_key.py', 'tools/sonoff/fake_key.py', '.github/workflows/key.yml']
+jobs:
+  test:
+    strategy: {fail-fast: false, matrix: {os: [windows-latest, macos-latest, ubuntu-latest], python: ['3.13'], include: [{os: ubuntu-22.04, python: '3.8'}, {os: windows-latest, python: '3.9'}]}}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '${{ matrix.python }}'}
+      - run: python tools/sonoff/test_key.py
