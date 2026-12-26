@@ -72,6 +72,12 @@ h1{font-size:clamp(32px,5vw,48px);font-weight:750}
 .pic{display:flex;justify-content:center;align-items:flex-end;gap:6px;height:112px;padding:14px 10px;background:var(--card2)}
 .pic svg{width:72px;height:84px}
 .pic svg:nth-child(n+2){width:50px;height:60px}
+.logo{background:#fff!important;align-items:center!important;gap:16px}
+.pic.logo{padding:16px}
+.logo img{display:block;max-width:74%;max-height:52px;width:auto;height:auto;object-fit:contain;flex:0 1 auto}
+.logo img:nth-last-child(2),.logo img:nth-child(2){max-width:46%;max-height:62px}
+.big.logo img{max-height:104px}
+.vers .hd img{width:58px;height:58px;object-fit:contain;flex:none;background:#fff;border-radius:12px;padding:6px}
 .tx{padding:12px 14px 14px;display:flex;flex-direction:column;gap:7px;flex:1}
 .tx h3{font-size:20px}
 .tx p{margin:0;color:var(--mut);font-size:15px;line-height:1.4}
@@ -190,7 +196,7 @@ footer p{margin:0 0 8px}
 
 <footer><div class="w">
   <p>“Should work” means that the App knows how to talk to it, but we have not tried this model yet. Got one? Tell in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions">GitHub Discussions</a> if it works.</p>
-  <p>Brand names belong to their owners. The drawings are our own. By Lubèrth Dijkman, built together with Claude. <a href="./">Back to the website</a></p>
+  <p>Logos and brand names belong to their owners. They only show which devices work: we are not part of these companies, and they do not support our App. Logo pictures from the <a href="https://github.com/home-assistant/brands" target="_blank" rel="noopener">Home Assistant brands collection</a>, the other drawings are our own. By Lubèrth Dijkman, built together with Claude. <a href="./">Back to the website</a></p>
 </div></footer>
 
 <script>
@@ -287,6 +293,8 @@ const VER = [
  ['phone','Camera Stream','t','Tested on old phones','Our second app: an old phone from Android 2.3 becomes a camera or baby camera.',[['Download page','https://ldijkman.github.io/camerastream/']]]
 ];
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const LOGO = {tasmota:['tasmota'],shelly:['shelly'],hue:['hue'],ikea:['ikea'],lsc:['lsc','tuya'],tplink:['tapo','tplink'],wiz:['wiz'],govee:['govee']};
+const face = b => LOGO[b.id] ? LOGO[b.id].map(f => `<img src="img/brand/${f}.png" alt="">`).join('') : b.d.map(pic).join('');
 const pic = d => `<svg aria-hidden="true"><use href="#d-${d}"/></svg>`;
 const ST = {t:['t','✓ Tested on a real device'],p:['p','🧪 Testers wanted'],x:['x','✕ Does not work']}, MS = {t:'✓ tested',s:'should work',n:'not tested',l:'can come later',x:'✕ no'};
 const VN = [['a','Android'],['p','PC, Pi'],['h','iPhone, iPad']];
@@ -303,7 +311,7 @@ function draw(){
   $('kinds').innerHTML = [['','All','all'], ...KIND].map(([k, n, d]) => `<button type="button" data-k="${k}" aria-pressed="${S.k === k}">${pic(d)}${n}<i>${k ? base.filter(b => b.k.includes(k)).length : base.length}</i></button>`).join('');
   const list = B.filter(pass).filter(b => !q || hit(b.n + ' ' + b.s, q));
   const found = q ? B.filter(pass).flatMap(b => mods(b).filter(m => hit(m[0], q) || hit(b.n + ' ' + m[0], q) && !hit(b.n, q)).map(m => [m, b])) : [];
-  $('cards').innerHTML = list.map(b => `<li><a href="#${b.id}"><span class="pic">${b.d.map(pic).join('')}</span><span class="tx"><h3>${esc(b.n)}</h3><p>${esc(b.s)}</p><span class="st ${ST[b.st][0]}">${ST[b.st][1]}</span>${b.v ? `<span class="on">${VN.map(([k, n]) => `<span${b.v.includes(k) ? '' : ' class="no"'}>${n}</span>`).join('')}</span>` : ''}</span></a></li>`).join('');
+  $('cards').innerHTML = list.map(b => `<li><a href="#${b.id}"><span class="pic${LOGO[b.id] ? ' logo' : ''}">${face(b)}</span><span class="tx"><h3>${esc(b.n)}</h3><p>${esc(b.s)}</p><span class="st ${ST[b.st][0]}">${ST[b.st][1]}</span>${b.v ? `<span class="on">${VN.map(([k, n]) => `<span${b.v.includes(k) ? '' : ' class="no"'}>${n}</span>`).join('')}</span>` : ''}</span></a></li>`).join('');
   $('found').innerHTML = found.length ? `<h2 class="sub">${found.length} ${found.length === 1 ? 'model' : 'models'} with “${esc(S.q.trim())}”</h2><ul class="mods">${found.slice(0, 60).map(([m, b]) => row(m, b)).join('')}</ul>${found.length > 60 ? '<p>Showing the first 60. Type more letters.</p>' : ''}` : '';
   $('none').hidden = !!(list.length || found.length);
   const total = B.reduce((n, b) => n + mods(b).length, 0);
@@ -313,12 +321,12 @@ function draw(){
 function one(b){
   const M = mods(b), n = M.filter(m => m[2] === 't').length;
   $('p-one').innerHTML = `<a class="back" href="#brands">← All devices</a>
-  <div class="hero"><div><h1 tabindex="-1">${esc(b.n)}</h1><p>${esc(b.about)}</p><div class="st ${ST[b.st][0]}">${ST[b.st][1]}</div>${b.v ? `<div class="on" style="margin-top:12px">${VN.map(([k, t]) => `<span${b.v.includes(k) ? '' : ' class="no"'}>${t}</span>`).join('')}</div>` : ''}${b.say ? `<p class="say">${esc(b.say)}</p>` : ''}</div><div class="big">${b.d.map(pic).join('')}</div></div>
+  <div class="hero"><div><h1 tabindex="-1">${esc(b.n)}</h1><p>${esc(b.about)}</p><div class="st ${ST[b.st][0]}">${ST[b.st][1]}</div>${b.v ? `<div class="on" style="margin-top:12px">${VN.map(([k, t]) => `<span${b.v.includes(k) ? '' : ' class="no"'}>${t}</span>`).join('')}</div>` : ''}${b.say ? `<p class="say">${esc(b.say)}</p>` : ''}</div><div class="big${LOGO[b.id] ? ' logo' : ''}">${face(b)}</div></div>
   <div class="two"><div><h2 class="sub">${b.st === 'x' ? 'What and why' : 'What it can do'}</h2><ul class="can">${b.can.map(([c, t, s]) => `<li class="${c}"><b>${{y:'✓', m:'~', no:'✕'}[c]}</b><span>${esc(t)}${s ? `<small>${esc(s)}</small>` : ''}</span></li>`).join('')}</ul></div>
   <div>${b.go ? `<h2 class="sub">How to start</h2><ol class="do">${b.go.map(g => `<li>${esc(g)}</li>`).join('')}</ol>` : ''}<div class="btns">${b.l.map(([t, u], i) => link(u, t, i ? 'btn b2' : 'btn')).join('')}</div>${b.img ? `<figure class="shot" style="margin-top:22px"><img src="img/${b.img[0]}" alt="${esc(b.img[1])}" loading="lazy"><figcaption>${esc(b.img[1])}</figcaption></figure>` : ''}</div></div>
   <h2 class="sub">${M.length} ${M.length === 1 ? 'model' : 'models'}${n ? `, ${n} tested` : ''}</h2><ul class="mods" style="margin-bottom:46px">${M.map(m => row(m)).join('')}</ul>`;
 }
-$('vers').innerHTML = VER.map(([d, n, st, t, p, L]) => `<li><div class="hd">${pic(d)}<div><h3>${n}</h3><span class="st ${st}">${st === 't' ? '✓' : '🧪'} ${t}</span></div></div><p>${p}</p><div class="btns">${L.map(([a, u], i) => link(u, a, i ? 'btn b2' : 'btn')).join('')}</div></li>`).join('');
+$('vers').innerHTML = VER.map(([d, n, st, t, p, L]) => `<li><div class="hd">${d === 'pi' ? '<img src="img/brand/raspberrypi.png" alt="">' : pic(d)}<div><h3>${n}</h3><span class="st ${st}">${st === 't' ? '✓' : '🧪'} ${t}</span></div></div><p>${p}</p><div class="btns">${L.map(([a, u], i) => link(u, a, i ? 'btn b2' : 'btn')).join('')}</div></li>`).join('');
 $('mx').innerHTML = B.filter(b => b.v).map(b => `<tr><td><a href="#${b.id}">${esc(b.n)}</a></td>${VN.map(([k, t]) => b.v.includes(k) ? '<td class="y">✓</td>' : `<td class="no" aria-label="not yet">✕</td>`).join('')}</tr>`).join('');
 
 let pos = 0, was = 'p-list';
