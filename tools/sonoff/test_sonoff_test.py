@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+# Checks sonoff_test.py against a made-up eWeLink cloud and a made-up BASIC R4 (no real account or device).
+import asyncio, base64, contextlib, hashlib, io, json, os, stat, sys, tempfile
+from aiohttp import web, ClientSession
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+
+os.environ['HOME'] = tempfile.mkdtemp()
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sonoff_test as S
+
+KEY, ID, PW = '01234567-89ab-cdef-0123-456789abcdef', '1000000001', 'not-a-real-password'
+dev = {'on': False, 'seq': 1, 'hits': 0}
+logins = []
+ok = bad = 0
+
+
+def t(name, c):
+    global ok, bad
+    ok, bad = ok + bool(c), bad + (not c)
+    print(('OK   ' if c else 'BAD  ') + name)
+
+
+def aes(data, iv, enc):
+    c = Cipher(algorithms.AES(hashlib.md5(KEY.encode()).digest()), modes.CBC(iv))
+    c = c.encryptor() if enc else c.decryptor()
+    return c.update(data) + c.finalize()
+
+
+def avahi():
+    st = json.dumps({'switches': [{'outlet': 0, 'switch': 'on' if dev['on'] else 'off'}], 'ssid': 'HomeNet', 'fwVersion': '1.1.0', 'rssi': -50}).encode()
+    n = 16 - len(st) % 16
+    iv = b'0123456789abcdef'
+    d = base64.b64encode(aes(st + bytes([n]) * n, iv, True)).decode()
+    txt = ' '.join('"%s"' % x for x in ('id=' + ID, 'type=plug', 'txtvers=1', 'apivers=1', 'encrypt=true',
+                   'iv=' + base64.b64encode(iv).decode(), 'data1=' + d[:100], 'data2=' + d[100:], 'seq=%d' % dev['seq']))
+    return ('+;wlp2s0;IPv4;eWeLink_%s;_ewelink._tcp;local\n=;wlp2s0;IPv4;eWeLink_%s;_ewelink._tcp;local;eWeLink_%s.local;127.0.0.1;8081;%s\n'
+            % (ID, ID, ID, txt))
+
+
+async def r4(req):
+    b = await req.json()
+    dev['hits'] += 1
+    d = aes(base64.b64decode(b['data']), base64.b64decode(b['iv']), False)
+    p = json.loads(d[:-d[-1]])
+    if req.match_info['cmd'] != 'switches' or b['deviceid'] != ID or not b['encrypt']:
+        return web.json_response({'error': 400})
+    dev['on'] = p['switches'][0]['switch'] == 'on'
+    dev['seq'] += 1
+    return web.json_response({'error': 0, 'seq': dev['seq'], 'sequence': b['sequence']})
+
+
+async def cl_login(req):
+    b = await req.json()
+    logins.append(b)
+    if b['password'] != PW:
+        return web.json_response({'error': 10001, 'msg': 'wrong password'})
+    return web.json_response({'error': 0, 'data': {'at': 'tok', 'region': 'eu', 'user': {'countryCode': '+31'}}})
+
+
+async def cl_things(req):
+    return web.json_response({'error': 0, 'data': {'thingList': [
+        {'itemType': 1, 'itemData': {'deviceid': ID, 'name': 'BASICR4', 'productModel': 'BASICR4', 'devicekey': KEY}},
+        {'itemType': 3, 'itemData': {'id': 'group'}}]}})
+
+
+async def run(typed, pw=PW, argv=()):
+    it = iter(typed)
+    def inp(p=''):
+        try:
+            return next(it)
+        except StopIteration:
+            raise EOFError
+    import builtins
+    old, builtins.input = builtins.input, inp
+    S.getpass.getpass = lambda p='': pw
+    sys.argv = ['sonoff_test.py', *argv]
+    out = io.StringIO()
+    end = None
+    try:
+        with contextlib.redirect_stdout(out):
+            await S.main()
+    except SystemExit as e:
+        end = str(e)
+    finally:
+        builtins.input = old
+    return out.getvalue(), end
+
+
+async def main():
+    a = web.Application()
+    a.router.add_post('/zeroconf/{cmd}', r4)
+    a.router.add_post('/v2/user/login', cl_login)
+    a.router.add_get('/v2/device/thing', cl_things)
+    run_ = web.AppRunner(a)
+    await run_.setup()
+    await web.TCPSite(run_, '127.0.0.1', 8081).start()
+    cloud, local = S.parts()
+    cloud.API['eu'] = 'http://127.0.0.1:8081'
+    S.find = lambda: S.parse_avahi(avahi())
+
+    o, e = await run(['me@example.com', ''], pw='wrong')
+    t('wrong password: clear message', e and 'wrong password' in e)
+    t('wrong password: nothing saved', not os.path.exists(S.KEYS))
+    o, e = await run(['me@example.com', '', '1', '0', 'i', 'q'])
+    t('first run logs in and finds the key', 'with a key: 1' in o and 'The key works' in o)
+    t('on, confirmed', '✓ ON' in o and o.count('confirmed by the Sonoff') == 2)
+    t('off, confirmed', '✓ OFF' in o and not dev['on'])
+    t('info hides the Wi-Fi name', '(hidden)' in o and 'HomeNet' not in o)
+    t('key and password never on screen', KEY not in o and PW not in o)
+    t('key file only for the user', stat.S_IMODE(os.stat(S.KEYS).st_mode) == 0o600)
+    t('password not saved', PW not in open(S.KEYS).read())
+    n = len(logins)
+    o, e = await run(['on', 'q'])
+    t('second run: no login, still switches', len(logins) == n and dev['on'])
+    k = json.load(open(S.KEYS)); k[ID]['key'] = 'x' * 36; S.save(k)
+    o, e = await run(['1'])
+    t('wrong key: clear message', e and 'does not fit' in e)
+    S.find = lambda: {}
+    o, e = await run([])
+    t('nothing on the network: clear message', e and 'None found' in e)
+    await run_.cleanup()
+    print('%d OK, %d BAD' % (ok, bad))
+    sys.exit(bool(bad))
+
+asyncio.run(main())
