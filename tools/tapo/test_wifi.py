@@ -10,7 +10,7 @@ with sync_playwright() as p:
     pg.goto('file:///tmp/demo/index.html'); pg.wait_for_timeout(3500)
     pg.evaluate("""()=>{ window.W={ssid:'Linksys',ip:'10.10.100.23',status:'ok',perm:true,loc:true}; const T=window.Tasmota; window.away=false; window.opened=0; window.finds=[]; window.probes=[];
       T.wifiInfo=()=>JSON.stringify(W); T.openWifi=()=>{opened++}; const f=T.tapoFind.bind(T), t=T.tapo.bind(T);
-      window.cb=null; T.tapoFind=(q,id)=>{ finds.push(q); if(away||q!=='10.10.100.') return fakeNone(id); f(q,id); };
+      window.cb=null; T.tapoFind=(q,id)=>{ if(away||q!=='10.10.100.') return fakeNone(id); f(q,id); };
       T.tapo=(ip,pr,j,id)=>{ probes.push(j); if(away) return t('1.2.3.4',pr,j,id); t(ip,pr,j,id); }; }""")
     src=open('/tmp/demo/demo-bridge.js').read()
     pg.evaluate("""()=>{ const o=window.appCall||appCall; }""")
