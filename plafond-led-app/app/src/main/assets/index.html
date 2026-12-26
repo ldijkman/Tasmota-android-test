@@ -4619,7 +4619,7 @@ function closeTiles(){
 // Aan/uit: extra regels op de kaarten (tijd + zon, wifi + uptime); wordt onthouden
 function showDetails(){ try { return localStorage.getItem('tas_details') !== '0'; } catch(e){ return true; } }
 // Schakelaar aan: alles tonen. Uit: alleen de aangevinkte onderdelen (keuze wordt onthouden)
-const SHOW_ITEMS = [['kb','Shelly label','Shelly Gen3'],['dn','Device name','Kamer'],['ip','IP address','10.10.100.114'],['mac','MAC address','A4:CF:12:8B:3E:D0'],['next','Next schedule','next: on at 17:13'],
+const SHOW_ITEMS = [['kb','Brand / device label','Shelly Gen3 · Philips Hue · IKEA · Tapo'],['dn','Device name','Kamer'],['ip','IP address','10.10.100.114'],['mac','MAC address','A4:CF:12:8B:3E:D0'],['next','Next schedule','next: on at 17:13'],
   ['pulse','Auto-off countdown','⏳ off in 12:53'],
   ['pset','Auto-off setting','⏳ auto-off 15 min'],
   ['energy','Energy','⚡ 42 W · 0.35 kWh today'],
