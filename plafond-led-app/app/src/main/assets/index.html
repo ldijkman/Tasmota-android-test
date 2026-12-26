@@ -2081,6 +2081,8 @@ const BIN_SVG  = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="t
 
 // MAC-adres van de schakelaar (relais 2, 3 … delen dat van hun apparaat)
 function devMac(key){ const h = hostOf(key), d = loadDevs().find(x => x.ip === h); return (d && d.mac) || ''; }
+// 29.41: every card says what it is (Tasmota and OpenBeken had no label)
+function devBrand(d){ return d.kind === 'shelly' ? 'Shelly' + (d.gen ? ' Gen' + (+d.gen || '') : '') : obkOf(d.ip) ? 'OpenBeken' : 'Tasmota'; }
 function devCard(d, cur, grip){
   const lr = lightRow(d), th = thermoLine(d.ip) || ttLine(d.ip);
   return `
@@ -2089,7 +2091,7 @@ function devCard(d, cur, grip){
       ${grip ? `<div class="grip" aria-label="Drag to move" onpointerdown="startDrag(event,this)" onclick="event.stopPropagation()">${GRIP_SVG}</div>` : ''}
       <button class="ed" aria-label="Edit" onclick="event.stopPropagation();editDev('${d.ip}')">${PEN_SVG}</button>
       <button class="x" aria-label="Remove" onclick="event.stopPropagation();removeDev('${d.ip}')">×</button>
-      <div class="dfn"><b>${esc(d.friendly || (d.kind === 'shelly' ? d.model || 'Shelly' : d.protected ? 'Password protected' : '–'))}</b>${d.kind === 'shelly' ? `<span class="kb">Shelly${d.gen ? ' Gen' + d.gen : ''}</span>` : ''}${linkChip(d.ip)}</div>
+      <div class="dfn"><b>${esc(d.friendly || (d.kind === 'shelly' ? d.model || 'Shelly' : d.protected ? 'Password protected' : '–'))}</b><span class="kb">${devBrand(d)}</span>${linkChip(d.ip)}</div>
       ${(() => { const nm = esc(d.name || ''), note = devNote(d);
         return nm || note ? `<div class="hint">${nm ? `<span class="dn">${nm}${note ? ' · ' : ''}</span>` : ''}${note ? `<span class="nt">${note}</span>` : ''}</div>` : ''; })()}
       ${devSwitch(d)}
@@ -4619,7 +4621,7 @@ function closeTiles(){
 // Aan/uit: extra regels op de kaarten (tijd + zon, wifi + uptime); wordt onthouden
 function showDetails(){ try { return localStorage.getItem('tas_details') !== '0'; } catch(e){ return true; } }
 // Schakelaar aan: alles tonen. Uit: alleen de aangevinkte onderdelen (keuze wordt onthouden)
-const SHOW_ITEMS = [['kb','Brand / device label','Shelly Gen3 · Philips Hue · IKEA · Tapo'],['dn','Device name','Kamer'],['ip','IP address','10.10.100.114'],['mac','MAC address','A4:CF:12:8B:3E:D0'],['next','Next schedule','next: on at 17:13'],
+const SHOW_ITEMS = [['kb','Brand / device label','Tasmota · Shelly Gen3 · Philips Hue · IKEA · Tapo'],['dn','Device name','Kamer'],['ip','IP address','10.10.100.114'],['mac','MAC address','A4:CF:12:8B:3E:D0'],['next','Next schedule','next: on at 17:13'],
   ['pulse','Auto-off countdown','⏳ off in 12:53'],
   ['pset','Auto-off setting','⏳ auto-off 15 min'],
   ['energy','Energy','⚡ 42 W · 0.35 kWh today'],
@@ -12375,7 +12377,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.40';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.41';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();
