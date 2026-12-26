@@ -165,8 +165,8 @@ T = [
 ('Plugs with Tasmota already on them.', 'Steckdosen mit Tasmota schon drauf.'),
 ('No soldering and no flashing: these EU plugs come with Tasmota installed and some measure their energy use. Plug in, add them with the app, done.',
  'Kein Löten und kein Flashen: Diese EU-Steckdosen kommen mit Tasmota vorinstalliert, manche messen auch ihren Stromverbrauch. Einstecken, mit der App hinzufügen, fertig.'),
-('<b>Make sure you buy the Tasmota version.</b><br>The same plugs are also sold with other software, like Tuya, eWeLink or ESPHome. Tuya plugs with Wi-Fi work in this app too, after one login at Tuya. eWeLink and ESPHome plugs need their own app.<br>Zigbee plugs don\'t use Wi-Fi at all and need a separate hub.<br>Look for "Tasmota" in the product name.',
- '<b>Achte darauf, die Tasmota-Version zu kaufen.</b><br>Dieselben Steckdosen gibt es auch mit anderer Software, etwa Tuya, eWeLink oder ESPHome. Tuya-Steckdosen mit WLAN funktionieren auch in dieser App, nach einer einmaligen Anmeldung bei Tuya. Steckdosen mit eWeLink oder ESPHome brauchen ihre eigene App.<br>Zigbee-Steckdosen nutzen gar kein WLAN und brauchen eine eigene Zentrale (Hub).<br>Achte auf „Tasmota“ im Produktnamen.'),
+('<b>Make sure you buy the Tasmota version.</b><br>The same plugs are also sold with other software, like Tuya, eWeLink or ESPHome. Tuya plugs with Wi-Fi work in this app too, after one login at Tuya. Sonoff plugs with eWeLink work as a test. ESPHome plugs need their own app.<br>Zigbee plugs don\'t use Wi-Fi at all and need a separate hub.<br>Look for "Tasmota" in the product name.',
+ '<b>Achte darauf, die Tasmota-Version zu kaufen.</b><br>Dieselben Steckdosen gibt es auch mit anderer Software, etwa Tuya, eWeLink oder ESPHome. Tuya-Steckdosen mit WLAN funktionieren auch in dieser App, nach einer einmaligen Anmeldung bei Tuya. Sonoff-Steckdosen mit eWeLink funktionieren als Test. Steckdosen mit ESPHome brauchen ihre eigene App.<br>Zigbee-Steckdosen nutzen gar kein WLAN und brauchen eine eigene Zentrale (Hub).<br>Achte auf „Tasmota“ im Produktnamen.'),
 ('<span>on AliExpress</span>', '<span>bei AliExpress</span>'),
 ('<b>For Nerds 🤓</b><br>Not directly compatible, but you can flash Tasmota on it.<br>Sonoff Basic R3 / R4 Wi-Fi inline switch', '<b>Für Nerds 🤓</b><br>Nicht direkt kompatibel, aber du kannst Tasmota draufflashen.<br>Sonoff Basic R3 / R4 WLAN-Zwischenschalter'),
 ('alt="Sonoff Basic R4 Wi-Fi switch"', 'alt="Sonoff Basic R4 WLAN-Schalter"'),
@@ -794,6 +794,8 @@ T = [
 ('>🧘 A calmer page, a better overview: which brands, models and app versions work?</a></li>', '>🧘 Eine ruhigere Seite, ein besserer Überblick: Welche Marken, Modelle und App-Versionen funktionieren?</a></li>'),
 ('<b>TP-Link Tapo plugs in our App: how to</b>', '<b>TP-Link Tapo-Stecker in unserer App: so geht’s</b>'),
 ('data-gt="🔌 TP-Link Tapo section: all steps and info"', 'data-gt="🔌 TP-Link Tapo: alle Schritte und Infos"'),
+    ('<p class="diy-note">💡 Don\'t want to flash? Since app 29.42 a Sonoff also works with its own eWeLink firmware (test). <a href="/Tasmota-android-test/nerd.html#sonoff-ewelink">How to, step by step</a></p>', '<p class="diy-note">💡 Nicht flashen? Seit App 29.42 funktioniert ein Sonoff auch mit seiner eigenen eWeLink-Firmware (Test). <a href="/Tasmota-android-test/nerd.html#sonoff-ewelink">Anleitung, Schritt für Schritt</a></p>'),
+    ('>🔘 Sonoff without flashing (eWeLink)</a></li>', '>🔘 Sonoff ohne Flashen (eWeLink)</a></li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

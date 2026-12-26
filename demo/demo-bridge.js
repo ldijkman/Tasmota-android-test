@@ -594,6 +594,18 @@
     const o = Object.assign({}, D.d); if (!Object.keys(q).length) ['31', '32', '44'].forEach(k => { if (!JSON.parse(fresh || '[]').map(String).includes(k)) delete o[k]; });   // like the real ones: a plug sends its times (42) along, a lamp only when asked
     return {dps: Object.keys(q).length ? q : o, v: '3.4'};
   }
+  // 29.42 Sonoff with eWeLink firmware (local): .87 BASIC R4 Hallway (auto-off in the Sonoff), .88 4CH R3 Shed (needs its key first)
+  const snfPu = n => Array.from({length: n}, (_, i) => ({pulse: 'off', switch: 'off', outlet: i, width: 500})), snfSw = n => Array.from({length: n}, (_, i) => ({switch: 'off', outlet: i}));
+  const SNF = {
+    '1000d3m001': {ip: SUBNET + '87', ty: 'plug', n: 'Hallway', mod: 'BASICR4', u: 138, S: {switches: snfSw(4), pulses: snfPu(4), sledOnline: 'on', rssi: -52, fwVersion: '1.1.0'}},
+    '1000d3m002': {ip: SUBNET + '88', ty: 'strip', n: 'Shed', mod: '4CHR3', u: 4, S: {switches: snfSw(4), pulses: snfPu(4), rssi: -71, fwVersion: '3.5.1'}}
+  };
+  SNF['1000d3m001'].S.switches[0].switch = 'on'; Object.assign(SNF['1000d3m001'].S.pulses[0], {pulse: 'on', width: 600000}); SNF['1000d3m001'].t = Date.now();
+  try { if (!localStorage.getItem('tas_demo_snf')) { localStorage.setItem('tas_snf', JSON.stringify([{m: '1000d3m001', ip: SUBNET + '87', port: 8081, ty: 'plug', enc: 1, u: 138, mod: 'BASICR4', o: [0], n: 'Hallway', t: {1: {E: 1, M: 2, T: '00:00', D: '1111111', A: 1}, 2: {E: 1, M: 0, T: '23:15', D: '1111111', A: 0}}}]));
+    localStorage.setItem('tas_demo_snf', '1'); } } catch (e) {}
+  const snfK = () => (localStorage.getItem('tas_demo_snfk') || '1000d3m001').split(',').filter(Boolean);   // demo: which keys are 'saved'
+  function snfTell(id) { const D = SNF[id], o = {id, ip: D.ip, port: 8081, ty: D.ty, enc: true}; if (!snfK().includes(id)) return Object.assign(o, {err: 'key'});
+    D.S.switches.forEach((x, i) => { const p = D.S.pulses[i]; if (x.switch === 'on' && p.pulse === 'on' && Date.now() - D.t > p.width) x.switch = 'off'; }); return Object.assign(o, {S: JSON.parse(JSON.stringify(D.S))}); }
   // 29.15 Govee (LAN API): .98 TV backlight strip H6199, .99 Floor lamp H6076
   const GOVEE = {
     [SUBNET + '98']: {device: '1F:80:C5:32:32:36:72:98', sku: 'H6199', fw: '1.02.03', st: {onOff: 1, brightness: 70, color: {r: 120, g: 40, b: 255}, colorTemInKelvin: 0}},
@@ -670,7 +682,7 @@
     if (on){ const a = on.acts || (on.acts = {});
       Object.keys(hueL).forEach(id => { a['hue:' + id] = 'on'; });
       ikeaD.filter(d => d.type === 'light' || d.type === 'outlet').forEach(d => { a['ikea:' + d.id] = 'on'; });
-      L('tas_wiz').forEach(x => { a['wiz:' + x.m] = 'on'; }); L('tas_tapo').forEach(x => { a['tapo:' + x.m] = 'on'; }); L('tas_govee').forEach(x => { a['govee:' + x.m] = 'on'; }); L('tas_lsc').forEach(x => { a['lsc:' + x.m] = 'on'; });
+      L('tas_wiz').forEach(x => { a['wiz:' + x.m] = 'on'; }); L('tas_tapo').forEach(x => { a['tapo:' + x.m] = 'on'; }); L('tas_govee').forEach(x => { a['govee:' + x.m] = 'on'; }); L('tas_lsc').forEach(x => { a['lsc:' + x.m] = 'on'; }); L('tas_snf').forEach(x => { a['snf:' + x.m] = 'on'; });
       localStorage.setItem('tas_scenes', JSON.stringify(sc)); }
     localStorage.setItem('tas_demo_sc2', '1'); } } catch (e) {}
   let ikeaJoinAt = 0, ikeaScN = 1;
@@ -776,6 +788,15 @@
     lsc(m, ip, v, set, fresh, want, id) { const a = lscApi(m, set, fresh); if (!a) return reply(id, false, 'no answer from the device', 2100); reply(id, true, JSON.stringify(a), 70); },
     lscFind(m, pre, id) { LSC[m] ? reply(id, true, JSON.stringify({id: m, ip: LSC[m].ip, v: '3.4'}), 2000) : reply(id, false, 'not found on this Wi-Fi', 3000); },
     lscForget() {},
+    eweNames() { return JSON.stringify(snfK().filter(i => SNF[i]).map(i => ({id: i, n: SNF[i].n, mod: SNF[i].mod, u: SNF[i].u}))); },   // 29.42 Sonoff, eWeLink firmware. Demo: any 6 digits work
+    eweKeys(code, pre, addr, id) { localStorage.setItem('tas_demo_snfk', Object.keys(SNF).join(',')); reply(id, true, JSON.stringify({n: Object.keys(SNF).length}), 1500); },
+    eweText(t) { return 0; },
+    eweForget() { localStorage.setItem('tas_demo_snfk', '-'); },
+    eweFind(pre, addr, id) { reply(id, true, JSON.stringify({devs: Object.keys(SNF).filter(i => !addr || SNF[i].ip === addr).map(snfTell), knock: 0}), 2500); },
+    eweRead(l, id) { reply(id, true, JSON.stringify({devs: JSON.parse(l).filter(x => SNF[x.id]).map(x => snfTell(x.id))}), 60); },
+    eweSend(dev, ip, port, enc, cmd, json, id) { const D = SNF[dev], p = JSON.parse(json); if (!D || !snfK().includes(dev)) return reply(id, false, 'no key for this Sonoff yet (☰ › Sonoff)', 60);
+      if (cmd === 'switches') p.switches.forEach(y => { const x = D.S.switches[y.outlet]; if (y.switch === 'on' && x.switch !== 'on') D.t = Date.now(); x.switch = y.switch; }); if (cmd === 'pulses') D.S.pulses = p.pulses; reply(id, true, '{}', 70); },
+    eweCfg(json) { window.__eweCfg = json; },
     govee(ip, json, id) { const a = goveeApi(ip, json); if (!a) return reply(id, false, 'no answer (is LAN Control on in the Govee Home app?)', 2100); reply(id, true, JSON.stringify(a), 60); },
     goveeFind(id) { reply(id, true, JSON.stringify({devs: Object.keys(GOVEE).map(ip => ({ip, device: GOVEE[ip].device, sku: GOVEE[ip].sku, fw: GOVEE[ip].fw, st: GOVEE[ip].st}))}), 3200); },
     tapoFind(prefix, id) { reply(id, true, JSON.stringify({devs: Object.keys(TAPO).map(tapoFound)}), 3000); },
@@ -914,6 +935,7 @@
       '<a href="../nl-alert.html">🚨 Turn off NL-Alert</a>' +
       '<a href="../factory-reset.html">♻️ Factory reset old phone</a>' +
       '<a href="../nerd.html#lsc-tuya">🔌 LSC / Tuya (Action)</a>' +
+      '<a href="../nerd.html#sonoff-ewelink">🔘 Sonoff without flashing</a>' +
       '<a href="../nerd.html#openbeken">🧩 OpenBeken (Action LSC)</a>' +
       '<a href="../nerd.html#house-server-flow">🔀 <span class="krt">House server traffic flow</span></a>' +
       '<a class="kitnew" href="../#thermostat-kit">🧰 30 euro thermostat</a>' +

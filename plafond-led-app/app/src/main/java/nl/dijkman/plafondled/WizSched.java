@@ -76,7 +76,8 @@ final class WizSched {
                 setAuto(c, m, "", 0);
             }
         }
-        try { lsc(c); } catch (Throwable ignored) { }
+        try { local(c, "lsc"); } catch (Throwable ignored) { }
+        try { local(c, "ewe"); } catch (Throwable ignored) { }
         // schedules
         JSONObject cfg;
         try { cfg = new JSONObject(prefs(c).getString("sched", "{}")); } catch (Exception e) { return; }
@@ -115,12 +116,15 @@ final class WizSched {
 
     /** 29.31 LSC / Tuya plugs and lamps: only the times that the device itself can't keep (or the user wants them here).
      *  {"loc":[lat,lon]|null,"devs":[{"m","ip","v","t":[{"n","M","T","D","A","S":{…},"X":"20"}]}]}: S = the values to set, X = the value to look at for a toggle */
-    static void setLsc(Context c, String json) {
+    static void setLsc(Context c, String json) { set(c, "lsc", json); }
+    /** 29.42 Sonoffs with eWeLink firmware: the same, each time {"n","M","T","D","A"}, the device {"m","ip","port","enc","o":[outlets] | none} */
+    static void setEwe(Context c, String json) { set(c, "ewe", json); }
+    private static void set(Context c, String what, String json) {
         try { new JSONObject(json); } catch (Exception e) { return; }
-        if (json.length() <= 100_000) prefs(c).edit().putString("lsc", json).apply();
+        if (json.length() <= 100_000) prefs(c).edit().putString(what, json).apply();
     }
-    private static void lsc(final Context c) throws Exception {
-        JSONObject cfg = new JSONObject(prefs(c).getString("lsc", "{}"));
+    private static void local(final Context c, final String what) throws Exception {
+        JSONObject cfg = new JSONObject(prefs(c).getString(what, "{}"));
         JSONArray devs = cfg.optJSONArray("devs"); if (devs == null) return;
         Calendar k = Calendar.getInstance();
         int nowMin = k.get(Calendar.HOUR_OF_DAY) * 60 + k.get(Calendar.MINUTE), dow = k.get(Calendar.DAY_OF_WEEK) - 1;
@@ -134,9 +138,9 @@ final class WizSched {
                 final JSONObject t = ts.optJSONObject(j); if (t == null) continue;
                 String w = t.optString("D", ""); if (w.length() < 7 || w.charAt(dow) != '1') continue;
                 int at = minute(t, sun); if (at < 0 || nowMin < at || nowMin >= at + 3) continue;
-                final String key = "lsc|" + d.optString("m") + "|" + t.optInt("n") + "|" + day;
+                final String key = what + "|" + d.optString("m") + "|" + t.optInt("n") + "|" + day;
                 synchronized (fired) { if (!fired.add(key)) continue; }
-                Thread s = new Thread(() -> { if (!lscSend(c, d, t)) synchronized (fired) { fired.remove(key); } }, "lsc-send");   // no answer: again in the next round, up to 2 minutes
+                Thread s = new Thread(() -> { if (!(what.equals("ewe") ? eweSend(c, d, t) : lscSend(c, d, t))) synchronized (fired) { fired.remove(key); } }, what + "-send");   // no answer: again in the next round, up to 2 minutes
                 s.setDaemon(true); s.start();
             }
         }
@@ -154,6 +158,20 @@ final class WizSched {
             return true;
         } catch (Exception e) {
             if (n == 0) try { JSONObject f = TuyaLan.locate(m, TuyaLan.key(c, m), ""); ip = f.getString("ip"); if (!f.optString("v").isEmpty()) v = f.optString("v"); } catch (Exception x) { }   // a new address?
+        }
+        return false;
+    }
+
+    private static boolean eweSend(Context c, JSONObject d, JSONObject t) {
+        String m = d.optString("m"), ip = d.optString("ip"); int port = d.optInt("port", 8081);
+        for (int n = 0; n < 2; n++) try {
+            Ewe.power(c, m, ip, port, d.optBoolean("enc", true), d.optJSONArray("o"), t.optInt("A") == 2 ? null : t.optInt("A") == 1);
+            return true;
+        } catch (Exception e) {
+            if (n == 0) try {   // a new address? It tells it itself
+                JSONObject f = Ewe.read(c, new JSONArray().put(new JSONObject().put("id", m).put("ip", ip))).getJSONArray("devs").getJSONObject(0);
+                ip = f.getString("ip"); port = f.optInt("port", port);
+            } catch (Exception x) { }
         }
         return false;
     }

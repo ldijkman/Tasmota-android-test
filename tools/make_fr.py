@@ -168,8 +168,8 @@ T = [
 ('Plugs with Tasmota already on them.', 'Des prises avec Tasmota déjà installé.'),
 ('No soldering and no flashing: these EU plugs come with Tasmota installed and some measure their energy use. Plug in, add them with the app, done.',
  'Sans soudure et sans flashage : ces prises EU sont livrées avec Tasmota, et certaines mesurent leur consommation. Branchez, ajoutez-les avec l’application, c’est fait.'),
-('<b>Make sure you buy the Tasmota version.</b><br>The same plugs are also sold with other software, like Tuya, eWeLink or ESPHome. Tuya plugs with Wi-Fi work in this app too, after one login at Tuya. eWeLink and ESPHome plugs need their own app.<br>Zigbee plugs don\'t use Wi-Fi at all and need a separate hub.<br>Look for "Tasmota" in the product name.',
- '<b>Achetez bien la version Tasmota.</b><br>Les mêmes prises sont aussi vendues avec un autre logiciel, comme Tuya, eWeLink ou ESPHome. Les prises Tuya en Wi-Fi fonctionnent aussi dans cette application, après une seule connexion à Tuya. Les prises eWeLink et ESPHome ont besoin de leur propre application.<br>Les prises Zigbee n’utilisent pas du tout le Wi-Fi et ont besoin d’une passerelle à part.<br>Cherchez « Tasmota » dans le nom du produit.'),
+('<b>Make sure you buy the Tasmota version.</b><br>The same plugs are also sold with other software, like Tuya, eWeLink or ESPHome. Tuya plugs with Wi-Fi work in this app too, after one login at Tuya. Sonoff plugs with eWeLink work as a test. ESPHome plugs need their own app.<br>Zigbee plugs don\'t use Wi-Fi at all and need a separate hub.<br>Look for "Tasmota" in the product name.',
+ '<b>Achetez bien la version Tasmota.</b><br>Les mêmes prises sont aussi vendues avec un autre logiciel, comme Tuya, eWeLink ou ESPHome. Les prises Tuya en Wi-Fi fonctionnent aussi dans cette application, après une seule connexion à Tuya. Les prises Sonoff avec eWeLink fonctionnent en test. Les prises ESPHome ont besoin de leur propre application.<br>Les prises Zigbee n’utilisent pas du tout le Wi-Fi et ont besoin d’une passerelle à part.<br>Cherchez « Tasmota » dans le nom du produit.'),
 ('<b>Athom Tasmota EU plug</b>', '<b>Prise EU Athom Tasmota</b>'),
 ('alt="Athom Tasmota EU plug"', 'alt="Prise EU Athom Tasmota"'),
 ('<b>IoTorero Tasmota EU plug</b>', '<b>Prise EU IoTorero Tasmota</b>'),
@@ -789,6 +789,8 @@ T = [
 ('>🧘 A calmer page, a better overview: which brands, models and app versions work?</a></li>', '>🧘 Une page plus calme, une meilleure vue d’ensemble\xa0: quelles marques, quels modèles et versions de l’app marchent\xa0?</a></li>'),
 ('<b>TP-Link Tapo plugs in our App: how to</b>', '<b>Prises TP-Link Tapo dans notre appli : mode d’emploi</b>'),
 ('data-gt="🔌 TP-Link Tapo section: all steps and info"', 'data-gt="🔌 TP-Link Tapo : toutes les étapes et infos"'),
+    ('<p class="diy-note">💡 Don\'t want to flash? Since app 29.42 a Sonoff also works with its own eWeLink firmware (test). <a href="/Tasmota-android-test/nerd.html#sonoff-ewelink">How to, step by step</a></p>', '<p class="diy-note">💡 Pas envie de flasher ? Depuis l’application 29.42, un Sonoff fonctionne aussi avec son propre firmware eWeLink (test). <a href="/Tasmota-android-test/nerd.html#sonoff-ewelink">Mode d’emploi, étape par étape</a></p>'),
+    ('>🔘 Sonoff without flashing (eWeLink)</a></li>', '>🔘 Sonoff sans flasher (eWeLink)</a></li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

@@ -257,8 +257,8 @@ T = [
  'Розетки с уже установленной Tasmota.'),
 ('No soldering and no flashing: these EU plugs come with Tasmota installed and some measure their energy use. Plug in, add them with the app, done.',
  'Без пайки и без перепрошивки: эти EU-розетки продаются с установленной Tasmota, а некоторые измеряют расход энергии. Включите в сеть, добавьте через приложение — готово.'),
-('<b>Make sure you buy the Tasmota version.</b><br>The same plugs are also sold with other software, like Tuya, eWeLink or ESPHome. Tuya plugs with Wi-Fi work in this app too, after one login at Tuya. eWeLink and ESPHome plugs need their own app.<br>Zigbee plugs don\'t use Wi-Fi at all and need a separate hub.<br>Look for "Tasmota" in the product name.',
- '<b>Убедитесь, что покупаете версию с Tasmota.</b><br>Такие же розетки продаются и с другим ПО, например Tuya, eWeLink или ESPHome. Розетки Tuya с Wi-Fi тоже работают в этом приложении после одного входа в Tuya. Розеткам с eWeLink и ESPHome нужно своё приложение.<br>Розетки Zigbee вообще не используют Wi-Fi и требуют отдельный хаб.<br>Ищите «Tasmota» в названии товара.'),
+('<b>Make sure you buy the Tasmota version.</b><br>The same plugs are also sold with other software, like Tuya, eWeLink or ESPHome. Tuya plugs with Wi-Fi work in this app too, after one login at Tuya. Sonoff plugs with eWeLink work as a test. ESPHome plugs need their own app.<br>Zigbee plugs don\'t use Wi-Fi at all and need a separate hub.<br>Look for "Tasmota" in the product name.',
+ '<b>Убедитесь, что покупаете версию с Tasmota.</b><br>Такие же розетки продаются и с другим ПО, например Tuya, eWeLink или ESPHome. Розетки Tuya с Wi-Fi тоже работают в этом приложении после одного входа в Tuya. Розетки Sonoff с eWeLink работают в тестовом режиме. Розеткам с ESPHome нужно своё приложение.<br>Розетки Zigbee вообще не используют Wi-Fi и требуют отдельный хаб.<br>Ищите «Tasmota» в названии товара.'),
 ('<b>Athom Tasmota EU plug</b>',
  '<b>EU-розетка Athom с Tasmota</b>'),
 ('alt="Athom Tasmota EU plug"',
@@ -1083,6 +1083,8 @@ T = [
 ('>🧘 A calmer page, a better overview: which brands, models and app versions work?</a></li>', '>🧘 Более спокойная страница, лучший обзор: какие бренды, модели и версии приложения работают?</a></li>'),
 ('<b>TP-Link Tapo plugs in our App: how to</b>', '<b>Розетки TP-Link Tapo в нашем приложении: как это сделать</b>'),
 ('data-gt="🔌 TP-Link Tapo section: all steps and info"', 'data-gt="🔌 TP-Link Tapo: все шаги и информация"'),
+    ('<p class="diy-note">💡 Don\'t want to flash? Since app 29.42 a Sonoff also works with its own eWeLink firmware (test). <a href="/Tasmota-android-test/nerd.html#sonoff-ewelink">How to, step by step</a></p>', '<p class="diy-note">💡 Не хотите прошивать? Начиная с версии 29.42 Sonoff работает и со своей прошивкой eWeLink (тест). <a href="/Tasmota-android-test/nerd.html#sonoff-ewelink">Как это сделать, шаг за шагом</a></p>'),
+    ('>🔘 Sonoff without flashing (eWeLink)</a></li>', '>🔘 Sonoff без перепрошивки (eWeLink)</a></li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

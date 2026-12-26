@@ -254,8 +254,8 @@ T = [
  'Enchufes con Tasmota ya instalado.'),
 ('No soldering and no flashing: these EU plugs come with Tasmota installed and some measure their energy use. Plug in, add them with the app, done.',
  'Sin soldar y sin flashear: estos enchufes EU vienen con Tasmota instalado y algunos miden su consumo. Enchufa, añádelos con la app y listo.'),
-('<b>Make sure you buy the Tasmota version.</b><br>The same plugs are also sold with other software, like Tuya, eWeLink or ESPHome. Tuya plugs with Wi-Fi work in this app too, after one login at Tuya. eWeLink and ESPHome plugs need their own app.<br>Zigbee plugs don\'t use Wi-Fi at all and need a separate hub.<br>Look for "Tasmota" in the product name.',
- '<b>Asegúrate de comprar la versión Tasmota.</b><br>Los mismos enchufes se venden también con otro software, como Tuya, eWeLink o ESPHome. Los enchufes Tuya con Wi-Fi también funcionan en esta app, tras iniciar sesión una vez en Tuya. Los de eWeLink y ESPHome necesitan su propia app.<br>Los enchufes Zigbee no usan Wi-Fi y necesitan una pasarela aparte.<br>Busca «Tasmota» en el nombre del producto.'),
+('<b>Make sure you buy the Tasmota version.</b><br>The same plugs are also sold with other software, like Tuya, eWeLink or ESPHome. Tuya plugs with Wi-Fi work in this app too, after one login at Tuya. Sonoff plugs with eWeLink work as a test. ESPHome plugs need their own app.<br>Zigbee plugs don\'t use Wi-Fi at all and need a separate hub.<br>Look for "Tasmota" in the product name.',
+ '<b>Asegúrate de comprar la versión Tasmota.</b><br>Los mismos enchufes se venden también con otro software, como Tuya, eWeLink o ESPHome. Los enchufes Tuya con Wi-Fi también funcionan en esta app, tras iniciar sesión una vez en Tuya. Los Sonoff con eWeLink funcionan como prueba. Los de ESPHome necesitan su propia app.<br>Los enchufes Zigbee no usan Wi-Fi y necesitan una pasarela aparte.<br>Busca «Tasmota» en el nombre del producto.'),
 ('<b>Athom Tasmota EU plug</b>',
  '<b>Enchufe EU Athom Tasmota</b>'),
 ('alt="Athom Tasmota EU plug"',
@@ -929,6 +929,8 @@ T = [
 ('>🧘 A calmer page, a better overview: which brands, models and app versions work?</a></li>', '>🧘 Una página más tranquila, una vista más clara: ¿qué marcas, modelos y versiones de la app funcionan?</a></li>'),
 ('<b>TP-Link Tapo plugs in our App: how to</b>', '<b>Enchufes TP-Link Tapo en nuestra app: cómo se hace</b>'),
 ('data-gt="🔌 TP-Link Tapo section: all steps and info"', 'data-gt="🔌 TP-Link Tapo: todos los pasos e información"'),
+    ('<p class="diy-note">💡 Don\'t want to flash? Since app 29.42 a Sonoff also works with its own eWeLink firmware (test). <a href="/Tasmota-android-test/nerd.html#sonoff-ewelink">How to, step by step</a></p>', '<p class="diy-note">💡 ¿No quieres flashear? Desde la app 29.42 un Sonoff también funciona con su propio firmware eWeLink (prueba). <a href="/Tasmota-android-test/nerd.html#sonoff-ewelink">Cómo hacerlo, paso a paso</a></p>'),
+    ('>🔘 Sonoff without flashing (eWeLink)</a></li>', '>🔘 Sonoff sin flashear (eWeLink)</a></li>'),
 ]
 
 
