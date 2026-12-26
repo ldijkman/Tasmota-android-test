@@ -25,14 +25,17 @@ try:
     p.ev(f"closeSheet();snfSet('{R4}',true);1"); time.sleep(3); p.ev("document.querySelector('.snf-dev').scrollIntoView({block:'center'});1"); time.sleep(1); shot('cards'); r=wait(f"!snfIsOn('{R4}')&&'off'",80); check('Sonoff went off by itself, the card follows',r[0]=='off' and r[1]!='TIMEOUT' and r[1]>45,r); p.ev(f"snfAoSave('{R4}',0);1"); time.sleep(3)
     p.ev(f"snfOpen('{R4}');snfTest();1"); time.sleep(6); log(p.ev('snfTestTxt')); shot('test'); p.ev("closeSheet();1")
     p.ev(f"openSchedView('snf:{R4}');1"); time.sleep(3); shot('sched'); p.ev("closeSchedView();1")
-    # the house server on this phone, app in the background, a new address in between
-    p.ev("(async()=>{try{Tasmota.houseSet(true,'1234')}catch(e){window.__h=e.message}})();1"); time.sleep(4); log('house',p.ev("JSON.stringify(houseInfo())"),p.ev('window.__h')); p.ev(tm(1,1,2)); p.ev(tm(2,0,4)); log(p.ev(f"appGet(urlFor('snf:{R4}','Timers 1')).then(r=>JSON.stringify(r),e=>'ERR '+e.message)"),p.ev('snfWhere()')); time.sleep(3); n0=said().count(R4+' switches')
-    adb('shell','input','keyevent','3'); t0=time.time(); on=off=0
-    while time.time()-t0<330 and not off:
-        time.sleep(2); l=[x for x in said().split('\n') if x.startswith(R4+' switches')][n0:]
-        if l and '"on"' in l[-1] and not on: on=round(time.time()-t0); log('on at',time.strftime('%H:%M:%S'))
-        if on and '"off"' in l[-1]: off=round(time.time()-t0); log('off at',time.strftime('%H:%M:%S'))
-    check('house server, app in the background: on and off',on and off and 90<off-on<150,(on,off)); adb('shell','am','start','-n',PK+'/.MainActivity'); time.sleep(6)
+    for k in range(12): p.ev(f"snfSet('{R4}',{'true' if k%2==0 else 'false'});1"); time.sleep(1.2)
+    time.sleep(2); check('12 times in a row, never refused','500' not in said() and said().count(R4+' switches')>=14,said().count('500'))
+    if os.path.exists('emu/house'):
+        # the house server on this phone, app in the background, a new address in between
+        p.ev("(async()=>{try{Tasmota.houseSet(true,'1234')}catch(e){window.__h=e.message}})();1"); time.sleep(4); log('house',p.ev("JSON.stringify(houseInfo())"),p.ev('window.__h')); p.ev(tm(1,1,2)); p.ev(tm(2,0,4)); log(p.ev(f"appGet(urlFor('snf:{R4}','Timers 1')).then(r=>JSON.stringify(r),e=>'ERR '+e.message)"),p.ev('snfWhere()')); time.sleep(3); n0=said().count(R4+' switches')
+        adb('shell','input','keyevent','3'); t0=time.time(); on=off=0
+        while time.time()-t0<330 and not off:
+            time.sleep(2); l=[x for x in said().split('\n') if x.startswith(R4+' switches')][n0:]
+            if l and '"on"' in l[-1] and not on: on=round(time.time()-t0); log('on at',time.strftime('%H:%M:%S'))
+            if on and '"off"' in l[-1]: off=round(time.time()-t0); log('off at',time.strftime('%H:%M:%S'))
+        check('house server, app in the background: on and off',on and off and 90<off-on<150,(on,off)); adb('shell','am','start','-n',PK+'/.MainActivity'); time.sleep(6)
     check('key in the page?',p.ev("JSON.stringify(localStorage).includes('89ab-cdef')") is False); fs.kill(); time.sleep(1); p.ev("snfAt=0;snfLoad();1"); time.sleep(5); p.ev("snfLoad();1"); time.sleep(6); check('Sonoffs gone: not reachable',p.ev(f"snfUp('{R4}')") is False,p.ev("JSON.stringify(snfSt).slice(0,200)"))
 except Exception:
     import traceback; log(traceback.format_exc())

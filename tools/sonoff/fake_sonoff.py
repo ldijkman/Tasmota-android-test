@@ -77,10 +77,12 @@ def zc():
 class H(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_POST(self):
-        b = json.loads(self.rfile.read(int(self.headers['Content-Length']))); i = next(k for k, d in DEV.items() if d['port'] == self.server.server_port); d = DEV[i]; cmd = self.path.split('/')[-1]
+        raw = self.rfile.read(int(self.headers['Content-Length'])); b = json.loads(raw); i = next(k for k, d in DEV.items() if d['port'] == self.server.server_port); d = DEV[i]; cmd = self.path.split('/')[-1]
         with LOCK:
             if d['busy']: d['busy'] -= 1; self.close_connection = True; self.connection.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack('ii', 1, 0)); self.connection.close(); return
             err = 0
+            if b'\\/' in raw:   # like the real BASIC R4 (26 Dec 2026): it can't read an escaped slash
+                a = b'Failed to exec handler'; print(i, '500 escaped slash', flush=True); self.send_response(500); self.send_header('Content-Length', str(len(a))); self.end_headers(); self.wfile.write(a); return
             try:
                 if d['key']: x = aes(d['key'], base64.b64decode(b['data']), base64.b64decode(b['iv']), False); p = json.loads(x[:-x[-1]])
                 else: p = b['data']

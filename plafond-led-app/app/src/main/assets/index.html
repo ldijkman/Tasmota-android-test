@@ -10829,7 +10829,7 @@ async function snfSend(m, cmd, p){ const x = snfOf(m); snfQ[m] = (snfQ[m] || 0) 
   finally { snfQ[m]--; snfSent[m] = Date.now(); } }
 function snfSet(m, on, k){   // k = one outlet, else all
   const x = snfOf(m); if (!x) return; const s = snfSt[m] = snfSt[m] || {}, old = JSON.stringify(s.S || {}), S = JSON.parse(old), v = on ? 'on' : 'off', O = k != null ? [k] : x.o, was = snfOnIn(x, S); let cmd, p;
-  if (x.o){ S.switches = S.switches || x.o.map(i => ({outlet: i, switch: 'off'})); O.forEach(i => { const y = S.switches.find((z, n) => (z.outlet == null ? n : z.outlet) === i); if (y) y.switch = v; }); cmd = 'switches'; p = {switches: O.map(i => ({switch: v, outlet: i}))}; }
+  if (x.o){ S.switches = S.switches || x.o.map(i => ({outlet: i, switch: 'off'})); O.forEach(i => { const y = S.switches.find((z, n) => (z.outlet == null ? n : z.outlet) === i); if (y) y.switch = v; }); cmd = 'switches'; p = {switches: O.map(i => ({outlet: i, switch: v}))}; }
   else { S.switch = v; cmd = 'switch'; p = {switch: v}; }
   s.S = S; s.ok = true; s.want = 1; if (on && !was) s.on0 = Date.now(); if (!snfOnIn(x, S)) s.on0 = 0; snfChanged();
   snfSend(m, cmd, p).catch(e => { s.S = JSON.parse(old); s.want = 0; if (!was) s.on0 = 0; showToast(esc(snfName(x)) + ': ' + esc(snfErr(e)), 6000); snfChanged(); }).then(() => { setTimeout(snfLoad, 1500); }); }
@@ -12634,7 +12634,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.41';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.43';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();

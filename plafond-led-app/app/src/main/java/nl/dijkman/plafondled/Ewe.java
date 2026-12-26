@@ -314,6 +314,38 @@ final class Ewe {
         return new JSONObject().put("devs", out).put("knock", knock);
     }
 
+    /** 29.43: the message as text, exactly like the one that works from a PC. Android's own JSON writes "/" as "\\/", and a real BASIC R4
+     *  can't read that: "HTTP 500 Failed to exec handler" (our data and iv are base64, so there is nearly always a "/" in them) */
+    static String text(String id, String key, JSONObject p) throws Exception {
+        String d = p.toString().replace("\\/", "/"), h = "{\"sequence\": \"" + System.currentTimeMillis() + "\", \"deviceid\": \"" + id + "\", \"selfApikey\": \"123\", \"data\": ";
+        if (key.isEmpty()) return h + d + "}";
+        byte[] iv = new byte[16]; RND.nextBytes(iv);
+        return h + "\"" + Base64.encodeToString(aes(Cipher.ENCRYPT_MODE, key, iv, b(d)), Base64.NO_WRAP) + "\", \"encrypt\": true, \"iv\": \"" + Base64.encodeToString(iv, Base64.NO_WRAP) + "\"}";
+    }
+    /** One question to the Sonoff's own small web server: head and body in one go, a new connection each time */
+    private static String post(String ip, int port, String cmd, String body) throws Exception {
+        try (Socket s = new Socket()) {
+            s.connect(new InetSocketAddress(ip, port), 3000); s.setSoTimeout(5000); s.setTcpNoDelay(true);
+            byte[] x = b(body), h = b("POST /zeroconf/" + cmd + " HTTP/1.1\r\nHost: " + ip + ":" + port + "\r\nConnection: close\r\nAccept: */*\r\nUser-Agent: ScanControl\r\nContent-Length: " + x.length + "\r\nContent-Type: application/json\r\n\r\n");
+            ByteArrayOutputStream o = new ByteArrayOutputStream(); o.write(h, 0, h.length); o.write(x, 0, x.length);
+            s.getOutputStream().write(o.toByteArray()); s.getOutputStream().flush();
+            InputStream in = s.getInputStream(); o.reset(); byte[] buf = new byte[4096]; int head = -1, need = -1; String t = "";
+            while (o.size() < 100_000) {
+                int n; try { n = in.read(buf); } catch (SocketTimeoutException e) { if (head < 0) throw e; break; }
+                if (n < 0) break;
+                o.write(buf, 0, n); t = new String(o.toByteArray(), StandardCharsets.ISO_8859_1);
+                if (head < 0 && (head = t.indexOf("\r\n\r\n")) >= 0) { Matcher m = Pattern.compile("(?i)\r\ncontent-length:\\s*(\\d+)").matcher(t.substring(0, head)); if (m.find()) need = head + 4 + Integer.parseInt(m.group(1)); }
+                if (head >= 0 && need >= 0 && t.length() >= need) break;
+            }
+            Matcher m = Pattern.compile("^HTTP/1\\.\\d (\\d{3})").matcher(t);
+            if (head < 0 || !m.find()) throw new java.io.IOException("hung up");
+            int code = Integer.parseInt(m.group(1)); t = new String(o.toByteArray(), head + 4, o.size() - head - 4, StandardCharsets.UTF_8);
+            if (code != 200) throw new Status(code, t.trim());
+            int a = t.indexOf('{'), z = t.lastIndexOf('}');   // also when it comes in chunks
+            return a >= 0 && z > a ? t.substring(a, z + 1) : t;
+        }
+    }
+
     /** One command: cmd = switch | switches | pulse | pulses, p = {"switches":[…]}. enc = false: DIY mode */
     static void send(Context c, String id, String ip, int port, boolean enc, String cmd, JSONObject p) throws Exception {
         if (!okId(id)) throw new Exception("which Sonoff?");
@@ -325,14 +357,12 @@ final class Ewe {
         Exception last = null;
         synchronized (("ewe" + id).intern()) {   // it takes one question at a time
             for (int n = 0; n < 7; n++) {
-                JSONObject m = new JSONObject().put("sequence", String.valueOf(System.currentTimeMillis())).put("deviceid", id);
-                if (enc) {
-                    byte[] iv = new byte[16]; RND.nextBytes(iv);
-                    m.put("selfApikey", "123").put("encrypt", true).put("data", Base64.encodeToString(aes(Cipher.ENCRYPT_MODE, key, iv, b(p.toString())), Base64.NO_WRAP)).put("iv", Base64.encodeToString(iv, Base64.NO_WRAP));
-                } else m.put("data", p);
                 String t;
-                try { t = http("http://" + ip + ":" + (port > 0 && port < 65536 ? port : 8081) + "/zeroconf/" + cmd, b(m.toString()), 5000); }
-                catch (Status e) { throw new Exception("the Sonoff does not know this command (" + e.getMessage() + ")"); }
+                try { t = post(ip, port > 0 && port < 65536 ? port : 8081, cmd, text(id, key, p)); }
+                catch (Status e) {
+                    if (e.code >= 500 && n < 3) { last = e; Thread.sleep(300); continue; }   // it could not read it: once more, scrambled anew
+                    throw new Exception((e.code == 404 ? "the Sonoff does not know this command (" : "the Sonoff can't handle this command (") + e.getMessage() + ")");
+                }
                 catch (java.net.ConnectException | SocketTimeoutException | java.net.NoRouteToHostException e) { if (n >= 1) throw new Exception("no answer from the Sonoff"); last = e; continue; }
                 catch (java.io.IOException e) { last = e; Thread.sleep(250); continue; }   // busy: it hangs up. Ask again
                 int err; try { err = new JSONObject(t).optInt("error", -1); } catch (Exception e) { throw new Exception("strange answer from the Sonoff"); }
@@ -353,7 +383,7 @@ final class Ewe {
         }
         String v = on ? "on" : "off";
         if (o == null) { send(c, id, ip, port, enc, "switch", new JSONObject().put("switch", v)); return; }
-        JSONArray l = new JSONArray(); for (int i = 0; i < o.length(); i++) l.put(new JSONObject().put("switch", v).put("outlet", o.getInt(i)));
+        JSONArray l = new JSONArray(); for (int i = 0; i < o.length(); i++) l.put(new JSONObject().put("outlet", o.getInt(i)).put("switch", v));
         send(c, id, ip, port, enc, "switches", new JSONObject().put("switches", l));
     }
     static boolean isOn(JSONObject s, JSONArray o) {

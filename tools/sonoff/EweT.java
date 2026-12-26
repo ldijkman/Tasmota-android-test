@@ -39,5 +39,7 @@ public class EweT {
     t("not allowed", err(() -> { Ewe.send(c, OLD, ip, 8082, true, "ota", new JSONObject()); return 0; }).contains("not allowed"));
     t0 = System.nanoTime(); t("nobody there: empty", one(c, "1000000009", ip) == null); System.out.printf("     after %d ms%n", (System.nanoTime() - t0) / 1000000);
     t("nobody there: switching", err(() -> { Ewe.power(c, DIY, ip, 8099, false, null, true); return 0; }).contains("no answer"));
+    int sl = 0; for (int i = 0; i < 300; i++) { String x = Ewe.text(R4, "01234567-89ab-cdef-0123-456789abcdef", new JSONObject("{\"switches\":[{\"outlet\":0,\"switch\":\"on\"}]}")); if (x.contains("\\/")) sl += 1000; else if (x.contains("/")) sl++; new JSONObject(x); }
+    System.out.println("     messages with a / in them: " + sl + " of 300"); t("never an escaped slash", sl > 100 && sl < 1000);
     byte[] junk = new byte[60]; new Random(1).nextBytes(junk); junk[2] |= (byte) 0x80; for (int i = 0; i < 3000; i++) { new Random(i).nextBytes(junk); junk[2] |= (byte) 0x80; Ewe.heard(junk, 60, "10.0.0.1", new HashMap<>()); } t("junk on the network: no crash", true);
     System.out.println(ok + " OK, " + bad + " BAD"); System.exit(bad); } }
