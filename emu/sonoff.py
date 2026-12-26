@@ -26,7 +26,7 @@ try:
     p.ev(f"snfOpen('{R4}');snfTest();1"); time.sleep(6); log(p.ev('snfTestTxt')); shot('test'); p.ev("closeSheet();1")
     p.ev(f"openSchedView('snf:{R4}');1"); time.sleep(3); shot('sched'); p.ev("closeSchedView();1")
     for k in range(12): p.ev(f"snfSet('{R4}',{'true' if k%2==0 else 'false'});1"); time.sleep(1.2)
-    time.sleep(2); check('12 times in a row, never refused','500' not in said() and said().count(R4+' switches')>=14,said().count('500'))
+    time.sleep(2); check('12 times in a row, never refused','escaped slash' not in said() and said().count(R4+' switches')>=15,(said().count('escaped slash'),said().count(R4+' switches')))
     if os.path.exists('emu/house'):
         # the house server on this phone, app in the background, a new address in between
         p.ev("(async()=>{try{Tasmota.houseSet(true,'1234')}catch(e){window.__h=e.message}})();1"); time.sleep(4); log('house',p.ev("JSON.stringify(houseInfo())"),p.ev('window.__h')); p.ev(tm(1,1,2)); p.ev(tm(2,0,4)); log(p.ev(f"appGet(urlFor('snf:{R4}','Timers 1')).then(r=>JSON.stringify(r),e=>'ERR '+e.message)"),p.ev('snfWhere()')); time.sleep(3); n0=said().count(R4+' switches')
