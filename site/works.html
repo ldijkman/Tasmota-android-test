@@ -54,7 +54,7 @@ h1{font-size:clamp(32px,5vw,48px);font-weight:750}
 .kinds button[aria-pressed=true],.kinds a[aria-current]{background:var(--amber);color:#1b1304;font-weight:700}
 .kinds button[aria-pressed=true] i,.kinds a[aria-current] i{color:#1b1304}
 .sel{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-.sel select{height:46px;border-radius:11px;border:1px solid var(--line);background:var(--card);padding:0 12px;flex:1 1 190px;max-width:290px}
+.sel select{height:46px;border-radius:11px;border:1px solid var(--line);background:var(--card);padding:0 12px;flex:1 1 150px;max-width:290px}
 .sel output{margin-left:auto;color:var(--mut);font-size:15px}
 @media (max-width:860px){
   .grid{grid-template-columns:minmax(0,1fr);gap:14px}
@@ -98,6 +98,8 @@ h1{font-size:clamp(32px,5vw,48px);font-weight:750}
 h2.sub{font-size:24px;margin:30px 0 12px}
 .none{background:var(--card);border-radius:14px;padding:20px}
 .none button,.btn{display:inline-flex;align-items:center;min-height:46px;padding:8px 18px;border-radius:11px;border:0;background:var(--amber);color:#1b1304;font-weight:700;text-decoration:none;cursor:pointer}
+.btn.vb{background:#3ddc84;color:#06210f;height:46px;padding:0 16px 0 12px;gap:8px;flex:none;white-space:nowrap}.btn.vb svg{width:26px;height:26px;flex:none}
+@media (max-width:760px){.btn.vb{flex:1 0 100%;justify-content:center}}
 .btn.b2{background:var(--card2);color:var(--ink)}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
 
@@ -188,6 +190,7 @@ footer p{margin:0 0 8px}
     <div class="kinds" id="kinds" role="group" aria-label="App versions and kind of device"></div>
     <div>
       <div class="sel">
+        <a class="btn vb" href="#versions" id="vb"></a>
         <select id="fv" aria-label="App version"><option value="">All app versions</option><option value="a">Android app</option><option value="p">PC and Raspberry Pi</option><option value="h">iPhone, iPad (house server)</option></select>
         <select id="ft" aria-label="Tested"><option value="">Tested or not</option><option value="t">Tested on a real device</option><option value="p">Testers wanted</option></select>
         <output id="cnt" aria-live="polite"></output>
@@ -337,6 +340,7 @@ const pass = b => (!S.k || b.k.includes(S.k)) && (!S.v || b.v.includes(S.v)) && 
 
 const dutch = b => b.nl ? `<span class="nlf"><i></i>${esc(b.nl)}</span>` : '';
 function draw(){
+  $('vb').innerHTML = pic('phone') + 'App versions';
   const q = norm(S.q), base = B.filter(b => (!S.v || b.v.includes(S.v)) && (!S.t || b.st === S.t));
   for (const v of [0, 1]) $(v ? 'kinds2' : 'kinds').innerHTML = [['','All','all'], ...KIND].map(([k, n, d]) => `<button type="button" data-k="${k}" aria-pressed="${!v && S.k === k}">${pic(d)}${n}<i>${k ? base.filter(b => b.k.includes(k)).length : base.length}</i></button>` + (k ? '' : `<a href="#versions"${v ? ' aria-current="page"' : ''}>${pic('phone')}App versions<i>${VER.length}</i></a>`)).join('');
   const list = B.filter(pass).filter(b => !q || hit(b.n + ' ' + b.s, q));
