@@ -27,11 +27,11 @@ def tplink():
     out = []
     for m in re.finditer(r'<div class="tpk (\w)">.*?<b>(.*?)</b><small>(.*?)</small>.*?<ul>(.*?)</ul>', item('tapo-products'), re.S):
         k, group = m.group(1), txt(m.group(2))
-        for li in re.findall(r'<li>(.*?)</li>', m.group(4), re.S):
+        for ok, li in re.findall(r'<li( class="tk")?>(.*?)</li>', m.group(4), re.S):   # class tk = tested on a real one
             name = txt(re.search(r'<b>(.*?)</b>', li, re.S).group(1)); more = txt(li)[len(name):].strip()
             more = {'⚡': 'power meter', '🌈': 'colour', '☀️': 'warm to cool', '🔆': 'dimmer'}.get(more, more.replace('🌈', 'colour,').strip())
             brand = 'Kasa ' if '+Kasa+' in li else 'Tapo '
-            out.append([brand + name, group.replace('Tapo ', '').replace('Kasa ', '').capitalize() + (', ' + more if more else ''), {'a': 's', 'b': 'l', 'c': 'x'}[k], html.unescape(re.search(r'href="([^"]+)"', li).group(1))])
+            out.append([brand + name, group.replace('Tapo ', '').replace('Kasa ', '').capitalize() + (', ' + more if more else ''), 't' if ok else {'a': 's', 'b': 'l', 'c': 'x'}[k], html.unescape(re.search(r'href="([^"]+)"', li).group(1))])
     return out
 
 M = {'shelly': cards('shelly-products', 's'), 'ikea': cards('ikea', 'n'), 'hue': cards('philips-hue', 's'), 'tplink': tplink()}
