@@ -943,6 +943,8 @@ T = [
     ('<p class="lead">New too: <a href="/Tasmota-android-test/nerd.html#lsc-tuya">LSC Smart Connect (Action) and Tuya</a> plugs and lamps, straight over your own Wi-Fi, with schedules kept in the device itself. Tested on my own LSC plug and colour lamp. You log in to Tuya once to get the key. Cameras still go through Tuya\'s cloud.</p>', '<p class="lead">Ook nieuw: stekkers en lampen van <a href="/Tasmota-android-test/nerd.html#lsc-tuya">LSC Smart Connect (Action) en Tuya</a>, rechtstreeks via je eigen wifi, met schema’s die in het apparaat zelf staan. Getest op mijn eigen LSC-stekker en kleurenlamp. Je logt één keer in bij Tuya om de sleutel op te halen. Camera\'s gaan nog wel via de cloud van Tuya.</p>'),
     ('>🔌 LSC / Tuya plugs and lamps (Action), no flashing</a></li>', '>🔌 LSC / Tuya-stekkers en -lampen (Action), zonder flashen</a></li>'),
     ('<p style="margin:0 0 10px">💡 Don\'t want to flash? LSC plugs and lamps also work in our App as they are: one login at Tuya, then over your own Wi-Fi. <a href="/Tasmota-android-test/nerd.html#lsc-tuya">How it works</a></p>', '<p style="margin:0 0 10px">💡 Liever niet flashen? LSC-stekkers en -lampen werken ook zoals ze zijn in onze app: één keer inloggen bij Tuya, daarna via je eigen wifi. <a href="/Tasmota-android-test/nerd.html#lsc-tuya">Zo werkt het</a></p>'),
+('<b>LSC Smart Connect (Action) in our App: how to</b>', '<b>LSC Smart Connect (Action) in onze app: zo werkt het</b>'),
+('data-gt="🔌 LSC / Tuya section: all steps and info"', 'data-gt="🔌 LSC / Tuya: alle stappen en info"'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

@@ -23,7 +23,7 @@ OWN = {  # words not in the dictionaries (or said our way)
     'tuya': 'tˈujə', 'rene': 'ɹənˈA', 'zeldenthuis': 'zˈɛldᵊnthˌWs',
     'devices': 'dəvˈIsᵻz', 'apps': 'ˈæps', 'gets': 'ɡˈɛts', 'makes': 'mˈAks', 'releases': 'ɹəlˈisᵻz',
     'kilobytes': 'kˈɪləbˌIts', 'sasha': 'sˈɑʃə', 'kotlyar': 'kˈɑtljɑɹ',
-    'samsung': 'sˈæmsʌŋ', 'encrypted': 'ɛnkɹˈɪptᵻd', "loo-bairt's": 'lˈubɛɹts', 'wav': 'wˈæv', 'babies': 'bˈAbiz', 'listeners': 'lˈɪsᵊnəɹz', 'videos': 'vˈɪdiˌOz',
+    'samsung': 'sˈæmsʌŋ', 'encrypted': 'ɛnkɹˈɪptᵻd', "loo-bairt's": 'lˈubɛɹts', 'wav': 'wˈæv', 'babies': 'bˈAbiz', 'listeners': 'lˈɪsᵊnəɹz', 'videos': 'vˈɪdiˌOz', 'qr': 'kjˌuˈɑɹ', 'zigbee': 'zˈɪɡbi',
 }
 SESS = rt.InferenceSession(K + 'kokoro-v1.0.int8.onnx', providers=['CPUExecutionProvider'])
 INS = {i.name: i for i in SESS.get_inputs()}
