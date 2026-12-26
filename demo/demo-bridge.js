@@ -574,8 +574,10 @@
       localStorage.setItem('tas_lsc', JSON.stringify(a)); localStorage.setItem('tas_demo_lsc2', '1'); } } catch (e) {}
   function lscApi(m, set, fresh) {
     const D = LSC[m]; if (!D) return null; let q = {}; try { q = JSON.parse(set || '{}'); } catch (e) {}
-    Object.assign(D.d, q); if ('19' in D.d) { D.d['19'] = D.d['1'] ? 415 + Math.round(Math.random() * 14) : 0; D.d['18'] = D.d['1'] ? 190 : 0; }
-    if (D.d['26'] > 0 && !Object.keys(q).length) D.d['26'] = Math.max(0, D.d['26'] - 15);
+    if (D.end && Date.now() >= D.end) { D.end = 0; D.d['26'] = 0; D.d['20'] = !D.d['20']; }   // the lamp's own countdown: at 0 it switches over
+    if ('26' in q) D.end = q['26'] > 0 ? Date.now() + q['26'] * 1000 : 0;
+    Object.assign(D.d, q); if (D.end) D.d['26'] = Math.ceil((D.end - Date.now()) / 1000);
+    if ('19' in D.d) { D.d['19'] = D.d['1'] ? 415 + Math.round(Math.random() * 14) : 0; D.d['18'] = D.d['1'] ? 190 : 0; }
     const o = Object.assign({}, D.d); if (!Object.keys(q).length) ['31', '32', '44'].forEach(k => { if (!JSON.parse(fresh || '[]').map(String).includes(k)) delete o[k]; });   // like the real ones: a plug sends its times (42) along, a lamp only when asked
     return {dps: Object.keys(q).length ? q : o, v: '3.4'};
   }

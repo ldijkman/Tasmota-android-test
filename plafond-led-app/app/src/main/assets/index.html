@@ -10138,7 +10138,7 @@ async function lscLoad(){
   const L = lscList(); if (!L.length) return;
   await Promise.all(L.map(async x => {
     if (lscQ[x.m] || lscPend[x.m] || Date.now() - (lscSent[x.m] || 0) < 1500) return; const t0 = Date.now();
-    try { const r = await lscCall(x); if (lscQ[x.m] || lscPend[x.m] || (lscSent[x.m] || 0) > t0) return; lscSt[x.m] = {ok: true, D: Object.assign({}, lscD(x.m), r.dps), at: Date.now()}; if (lscLamp(x).b || lscLamp(x).c) lscLookKeep(x.m); if (x.dw) lscPush(x.m).catch(() => {});
+    try { const r = await lscCall(x); if (lscQ[x.m] || lscPend[x.m] || (lscSent[x.m] || 0) > t0) return; lscSt[x.m] = {ok: true, D: Object.assign({}, lscD(x.m), r.dps), at: Date.now()}; if (lscLamp(x).b || lscLamp(x).c) lscLookKeep(x.m); if (lscOf(x.m).cd) lscCdOff(lscOf(x.m)); if (x.dw) lscPush(x.m).catch(() => {});
       else if (/did not confirm/.test(x.dc || '') && Object.keys(x.dv || {}).every(k => r.dps[k] === x.dv[k])) lscUpd(x.m, {dc: 'confirmed by the device'}); lscSeeT(lscOf(x.m), r.dps || {}); }
     catch(e){ const s = lscSt[x.m] = lscSt[x.m] || {}; s.miss = (s.miss || 0) + 1; s.err = lscErr(e); if (s.miss >= 2) s.ok = false; }
   }));
@@ -10204,6 +10204,7 @@ function lscSet(m, on, k){   // k = one outlet of a power strip, else all
   if (on && !k) Object.assign(set, lscAoVals(x));
   if (on && !k && x.lk && x.lk.b > 1 && !lscIsOn(m) && x.t && (lscNowLook(x) || {}).b <= 1) Object.assign(set, lscVals(x, x.lk.c ? {hue: x.lk.h, sat: x.lk.s, bri: x.lk.b} : Object.assign({bri: x.lk.b}, lscLamp(x).t ? {ct: x.lk.t} : {ct: 0})));   // after its Off time: not back at 1 %
   const D = (lscSt[m] = lscSt[m] || {ok: true}); D.D = D.D || {};
+  if (!on && x.cd){ const c = lscCount1(x); if (c && +D.D[c] > 0) set[c] = 0; lscUpd(m, {cd: 0}); }   // our countdown stops with it
   if (!on && !(x.sw || []).some(i => !(i in set) && D.D[i] === true)) lscFresh(x).forEach(i => { if (/power|current/.test(x.c[i].c)) D.D[i] = 0; });
   lscPut(m, set, true);
 }
@@ -10328,10 +10329,32 @@ function lscPreset(m, bri, mired){ const ct = Math.max(0, Math.min(100, Math.rou
 const lscAoMin = x => +(x || {}).ao || 0;
 const lscInch = x => lscDp(x, /^switch_inching$/), lscCount1 = x => lscDp(x, /^countdown(_1)?$/);
 const lscB64 = a => btoa(String.fromCharCode(...a.map(v => v & 255)));
-const lscAoVals = x => { const k = lscCount1(x); return lscAoMin(x) && k && !lscInch(x) ? {[k]: lscAoMin(x) * 60} : {}; };   // goes along with "on"
+/* 29.35: a lamp that is switched on here can miss its own Off time (the sleep light). So its countdown goes along with "on":
+   until 8 seconds after the next Off time, or the auto-off when that comes first. The lamp counts itself. x.cd = when it ends, x.cw = t (Off time) or a (auto-off) */
+function lscOffIn(x){   // seconds until the next Off time of a lamp, 0 = none in the next 24 hours
+  if (!x || x.ton === false || !x.t || !(lscLamp(x).b || lscLamp(x).c)) return 0;
+  const d = new Date(), now = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds(); let best = 0;
+  for (const v of Object.values(x.t)){ if (!v || v.A !== 0 || v.E === 0) continue; const q = lscMinOf(v); if (q == null) continue;
+    let s = q * 60 - now, day = d.getDay(); if (s <= 0){ s += 86400; day = (day + 1) % 7; } s += 8; if (v.D[day] === '1' && s <= 86400 && (!best || s < best)) best = s; }
+  return best;
+}
+function lscAoVals(x){   // goes along with "on"
+  const k = lscCount1(x); if (!k || lscInch(x)) return {}; const a = lscAoMin(x) * 60, t = lscOffIn(x), s = a && t ? Math.min(a, t) : a || t;
+  if (!s) return {}; lscUpd(x.m, {cd: Date.now() + s * 1000, cw: s === a ? 'a' : 't'}); return {[k]: s};
+}
+function lscOffFix(m){   // the times were written while the lamp is on: the countdown follows
+  const x = lscOf(m), k = x && lscCount1(x); if (!k || lscInch(x) || !lscIsOn(m) || !(lscLamp(x).b || lscLamp(x).c)) return;
+  const t = lscOffIn(x), left = lscLeft(x), ours = x.cw === 't' && x.cd > Date.now();
+  if (t && (!left || t < left - 5 || (ours && t > left + 5))){ lscUpd(m, {cd: Date.now() + t * 1000, cw: 't'}); lscPut(m, {[k]: t}, true); }
+  else if (!t && ours && left){ lscUpd(m, {cd: 0}); lscPut(m, {[k]: 0}, true); }
+}
+function lscCdOff(x){   // the lamp is off, but our countdown still runs (switched off in another app): stop it, a countdown can also switch on
+  const k = x && x.cd ? lscCount1(x) : 0, v = k ? +lscD(x.m)[k] || 0 : 0; if (!k || lscIsOn(x.m)) return;
+  if (v > 0 && Math.abs(Date.now() + v * 1000 - x.cd) < 120000) lscPut(x.m, {[k]: 0}, true); lscUpd(x.m, {cd: 0});
+}
 const lscLeft = x => { const k = lscCount1(x), v = k ? +lscD(x.m)[k] : 0; return v > 0 && lscIsOn(x.m) ? Math.max(1, v - (Date.now() - ((lscSt[x.m] || {}).at || Date.now())) / 1000) : 0; };
 setInterval(() => document.querySelectorAll('.lcd').forEach(el => { const x = lscOf(el.dataset.m), l = x && lscLeft(x); if (l) el.textContent = mmss(l); if (l === 1 && Date.now() - lscAt > 4000) lscAt = 0; }), 1000);
-const lscAoNote = x => lscInch(x) ? '🔌 The plug counts itself: also after its own button, with this app closed.' : lscCount1(x) ? '💡 The lamp counts itself after this app switches it on (card, tile, scene), also with this app closed. Not after a schedule, the Tuya app or a wall switch.' : 'This device has no timer of its own: auto-off is not possible.';
+const lscAoNote = x => lscInch(x) ? '🔌 The plug counts itself: also after its own button, with this app closed.' : lscCount1(x) ? '💡 The lamp counts itself after this app switches it on (card, tile, scene), also with this app closed. Not after a schedule, the Tuya app or a wall switch. An Off time in Schedules that comes first wins.' : 'This device has no timer of its own: auto-off is not possible.';
 async function lscAoSave(m){ const x = lscOf(m), k = x && lscInch(x); if (!k) return; const s = lscAoMin(x) * 60;
   const v = lscB64([].concat(...x.sw.map((_, i) => [i << 1 | (s ? 1 : 0), s >> 8, s & 255]))); const r = await lscCall(x, {[k]: v}); lscSt[m] && Object.assign(lscD(m), r.dps); }
 // ---- schedules: the same commands as the other cards
@@ -10485,7 +10508,7 @@ async function lscPush(m){   // write the times into the device; what it can't k
     const quiet = Object.keys(P.vals).filter(k => said[k] == null);   // some plugs store it but don't repeat it: read it back
     if (!dc && P.any && quiet.length) for (let i = 0; i < 2 && quiet.some(k => said[k] !== P.vals[k]); i++) try { await new Promise(r => setTimeout(r, 1200)); const r = await lscCall(lscOf(m), null, quiet); quiet.forEach(k => { if (r.dps && r.dps[k] != null) said[k] = r.dps[k]; }); } catch(e){}
     if (!dc && P.any) dc = Object.keys(P.vals).every(k => said[k] === P.vals[k]) ? 'confirmed by the device' : Object.values(said).some(v => v != null) ? 'the device answered something else' : 'sent, the device did not confirm';
-    lscUpd(m, {dw: 0, dv: P.vals, dm: P.at, dc, sd: P.sun ? lscDay() : ''}); lscCfgPush();
+    lscUpd(m, {dw: 0, dv: P.vals, dm: P.at, dc, sd: P.sun ? lscDay() : ''}); lscCfgPush(); lscOffFix(m);
   })().finally(() => { delete lscPB[m]; });
 }
 // the rest: the house server on this phone
@@ -10509,7 +10532,7 @@ function lscSoon(x){   // an On time in the lamp that is too close: the fade sho
   for (const n of Object.keys(W)){ const v = x.t[n], q = lscMinOf(v); if (W[n] !== 'dev' || !v.A || q == null) continue; const w = (q - now + 1440) % 1440, day = (d.getDay() + (q < now ? 1 : 0)) % 7;
     if (w <= f && v.D[day] === '1') return `On at ${String(Math.floor(q / 60)).padStart(2, '0')}:${String(q % 60).padStart(2, '0')} is too soon: the lamp starts ${f} minutes before. It can miss it this time.`; }
   return ''; }
-const lscFadeTxt = x => { const f = lscFade(x) * 5; return f ? `On: starts ${f} minutes before, fully on at the set time. Off: almost off at the set time, fully off ${f} minutes later.` : 'No fade (a try: check that your lamp really switches).'; };
+const lscFadeTxt = x => { const f = lscFade(x) * 5; return f ? `On: starts ${f} minutes before, fully on at the set time. Off: almost off at the set time, fully off ${f} minutes later. Switched on in this app? Then it goes off within seconds of the Off time.` : 'No fade (a try: check that your lamp really switches).'; };
 function lscProblem(x){ if (!x) return ''; const W = lscPlan(x).where, h = Object.keys(W).filter(n => W[n] === 'house');
   return h.length && !lscRunner() ? `Schedule ${lscNos(h)} does not fit in the device and needs the house server: turn on ☰ › House server on this phone.` : x.dw ? 'Not in the device yet: it is written when the device answers.' : lscSoon(x); }
 function lscWhere(x){   // the line under Schedules
@@ -12186,7 +12209,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.34';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.35';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();

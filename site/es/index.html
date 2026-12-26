@@ -1533,6 +1533,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   
   <h4>26 December</h4>
   <ul>
+    <li>🔌 <a href="/Tasmota-android-test/works.html#tplink">TP-Link Tapo and Kasa</a>: not sold under other brand names, as far as we know.</li>
     <li>📝 <a href="/Tasmota-android-test/works.html#lsc">LSC / Tuya</a>: a note that I am not 100% happy with how the schedules work (slow fade; a lamp switched on by its icon stays on).</li>
     <li>🔴 <a href="/Tasmota-android-test/works.html#wiz">WiZ</a>: my verdict is red now.</li>
     <li>🏷️ <a href="/Tasmota-android-test/works.html#lsc">89 brands with Tuya inside</a> (Calex, Nedis, Hama, Gosund, Teckin and more), also on the <a href="/Tasmota-android-test/nerd.html#lsc-tuya">nerd page</a>.</li>
@@ -1660,8 +1661,9 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   <p class="tp"><b>lubèrth@scan-control</b>:<i>~</i>$ cat app-changes.txt</p>
   <p class="chg-app openapp" hidden><a href="intent://open#Intent;scheme=tasmotascan;package=nl.dijkman.plafondled;S.browser_fallback_url=https%3A%2F%2Fgithub.com%2Fldijkman%2FTasmota-android-test%2Freleases%2Flatest%2Fdownload%2FPlafondLED.apk;end">📱 Abrir la app</a></p>
   <p class="chg-yt"><a href="https://youtu.be/G8GUp2YWL64" target="_blank" rel="noopener" data-yt="G8GUp2YWL64">Purple Rain</a></p>
-  <h4>26 December <span>· 29.32 – 29.34</span></h4>
+  <h4>26 December <span>· 29.32 – 29.35</span></h4>
   <ul>
+    <li>29.35: 💡 LSC / Tuya lamps: switched on with the icon, the lamp could miss its Off time and stay on. Now its own countdown goes along, so it should go off within seconds of the Off time, without the slow fade. Also with your phone off. Not yet tested on a real lamp.</li>
     <li>29.34: 🔌 LSC / Tuya: Schedules now reads the times out of the plug or lamp when you open it. Days removed, times changed, switched off or deleted in the LSC app? You see it here too. Timers that don’t fit our screen are named and left alone.</li>
     <li>29.33: 🕒 Schedules: when you quickly open another device, you never see the times of the one before it. The schedules stay grey until the device has answered, and Save waits for that too. 🔌 LSC / Tuya: the steps now name the LSC Smart Connect app.</li>
     <li>29.32: 💡 LSC / Tuya lamps: choose the fade of the schedules kept in the lamp (✎ Edit): No fade (a try), 5 to 60 minutes. The lamp keeps its colour at the Off time. A warning when an On time is too close. 🔌 LSC / Tuya plugs: no more wrong “did not confirm”. Tested on a real LSC plug and lamp.</li>
