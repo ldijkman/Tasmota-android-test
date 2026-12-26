@@ -731,6 +731,9 @@ T = [
 ('<b>LSC Smart Connect (Action) in our App: how to</b>', '<b>LSC Smart Connect (Action) i vår app: så gör du</b>'),
 ('data-gt="🔌 LSC / Tuya section: all steps and info"', 'data-gt="🔌 LSC / Tuya: alla steg och info"'),
 ('<b>A calmer page, a better overview</b><small>All brands, models and app versions: what works?</small>', '<b>En lugnare sida, en bättre överblick</b><small>Alla märken, modeller och appversioner: vad fungerar?</small>'),
+('🧘 New: a calmer page with a better overview, all brands, models and app versions', '🧘 Nytt: en lugnare sida med bättre överblick, alla märken, modeller och appversioner'),
+('>🧩 What works?</a>', '>🧩 Vad fungerar?</a>'),
+('>🧘 A calmer page, a better overview: which brands, models and app versions work?</a></li>', '>🧘 En lugnare sida, en bättre överblick: vilka märken, modeller och appversioner fungerar?</a></li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

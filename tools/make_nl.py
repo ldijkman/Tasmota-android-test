@@ -946,6 +946,9 @@ T = [
 ('<b>LSC Smart Connect (Action) in our App: how to</b>', '<b>LSC Smart Connect (Action) in onze app: zo werkt het</b>'),
 ('data-gt="🔌 LSC / Tuya section: all steps and info"', 'data-gt="🔌 LSC / Tuya: alle stappen en info"'),
 ('<b>A calmer page, a better overview</b><small>All brands, models and app versions: what works?</small>', '<b>Een rustigere pagina, een beter overzicht</b><small>Alle merken, modellen en app-versies: wat werkt?</small>'),
+('🧘 New: a calmer page with a better overview, all brands, models and app versions', '🧘 Nieuw: een rustigere pagina met een beter overzicht, alle merken, modellen en app-versies'),
+('>🧩 What works?</a>', '>🧩 Wat werkt?</a>'),
+('>🧘 A calmer page, a better overview: which brands, models and app versions work?</a></li>', '>🧘 Een rustigere pagina, een beter overzicht: welke merken, modellen en app-versies werken?</a></li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

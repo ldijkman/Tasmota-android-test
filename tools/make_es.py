@@ -924,6 +924,9 @@ T = [
 ('<b>LSC Smart Connect (Action) in our App: how to</b>', '<b>LSC Smart Connect (Action) en nuestra app: cómo se hace</b>'),
 ('data-gt="🔌 LSC / Tuya section: all steps and info"', 'data-gt="🔌 LSC / Tuya: todos los pasos e información"'),
 ('<b>A calmer page, a better overview</b><small>All brands, models and app versions: what works?</small>', '<b>Una página más tranquila, una vista más clara</b><small>Todas las marcas, modelos y versiones de la app: ¿qué funciona?</small>'),
+('🧘 New: a calmer page with a better overview, all brands, models and app versions', '🧘 Nuevo: una página más tranquila con una vista más clara, todas las marcas, modelos y versiones de la app'),
+('>🧩 What works?</a>', '>🧩 ¿Qué funciona?</a>'),
+('>🧘 A calmer page, a better overview: which brands, models and app versions work?</a></li>', '>🧘 Una página más tranquila, una vista más clara: ¿qué marcas, modelos y versiones de la app funcionan?</a></li>'),
 ]
 
 
