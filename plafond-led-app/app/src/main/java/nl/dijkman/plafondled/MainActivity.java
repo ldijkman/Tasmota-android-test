@@ -1505,6 +1505,36 @@ public class MainActivity extends Activity {
         public void lscCfg(String json) { if (json != null) WizSched.setLsc(MainActivity.this, json); }
         @JavascriptInterface
         public void lscForget(final String dev) { TuyaLan.forget(MainActivity.this, dev); }
+        // ---- 29.42 Sonoff with eWeLink firmware, local (Ewe.java). The page never gets a key.
+        /** Tasmota.eweNames(): [{id, n, mod, u}] = the Sonoffs we have a key for */
+        @JavascriptInterface
+        public String eweNames() { return Ewe.names(MainActivity.this).toString(); }
+        /** Tasmota.eweKeys(6 digits, "192.168.1.", PC address or "", id): get the keys from sonoff-key.py on the user's PC → {n} */
+        @JavascriptInterface
+        public void eweKeys(final String code, final String prefix, final String addr, final String id) { lsc(id, () -> Ewe.fromPc(MainActivity.this, code, prefix, addr).toString()); }
+        /** Tasmota.eweText(lines "id key name"): how many keys were in it */
+        @JavascriptInterface
+        public int eweText(String t) { try { return Ewe.text(MainActivity.this, t); } catch (Exception e) { return 0; } }
+        /** Tasmota.eweForget(id): one key, "" = all */
+        @JavascriptInterface
+        public void eweForget(String dev) { Ewe.forget(MainActivity.this, dev); }
+        /** Tasmota.eweFind("192.168.1.", address or "", id) → {devs: [{id, ip, port, ty, enc, S | err}], knock} */
+        @JavascriptInterface
+        public void eweFind(final String prefix, final String addr, final String id) { lsc(id, () -> Ewe.find(MainActivity.this, prefix, addr).toString()); }
+        /** Tasmota.eweRead([{id, ip}], id) → {devs}: the state that the Sonoffs tell themselves */
+        @JavascriptInterface
+        public void eweRead(final String list, final String id) { lsc(id, () -> Ewe.read(MainActivity.this, new org.json.JSONArray(list)).toString()); }
+        /** Tasmota.eweSend(device, ip, port, encrypted, "switches", {"switches": […]}, id) → {} */
+        @JavascriptInterface
+        public void eweSend(final String dev, final String ip, final int port, final boolean enc, final String cmd, final String json, final String id) {
+            new Thread(() -> {
+                try { Ewe.send(MainActivity.this, dev, ip, port, enc, cmd, new org.json.JSONObject(json)); callback(id, true, "{}"); }
+                catch (Exception e) { callback(id, false, Tuya.clean(e)); }
+            }).start();
+        }
+        /** Tasmota.eweCfg(json): the times that the house server on this phone switches (WizSched) */
+        @JavascriptInterface
+        public void eweCfg(String json) { if (json != null) WizSched.setEwe(MainActivity.this, json); }
         /** Tasmota.tuyaPlayer(camera, id): Android's own video player, full screen, when the page's player can't; answers when it plays or fails */
         @JavascriptInterface
         public void tuyaPlayer(final String cam, final String id) {

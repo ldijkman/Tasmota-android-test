@@ -111,7 +111,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   /* 29.27: LSC / Tuya camera */
   #camView .tu-say{position:absolute;padding:14px;text-align:center;font-size:.95rem;color:#eee;overflow-wrap:anywhere;max-width:94%}
   #camView .tu-say[hidden]{display:none}
-  #camView .tu-msg,#lscBox .tu-msg{margin:8px 0;color:#f0a630}
+  #camView .tu-msg,#lscBox .tu-msg,#snfBox .tu-msg{margin:8px 0;color:#f0a630}
   #camView .tu-ol,#lscBox .tu-ol{margin:6px 0;padding-left:1.3em;line-height:1.5}
   #camView .tu-qr,#lscBox .tu-qr{width:min(260px,80vw);margin:8px 0;background:#fff;border-radius:8px;overflow:hidden} #camView .tu-qr svg,#lscBox .tu-qr svg{display:block;width:100%}
   #camView .cam-add button.tu-out{background:transparent;color:#ccc;border:1px solid #555;font-weight:400}
@@ -1523,6 +1523,9 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   <button role="menuitem" id="mLsc" onclick="openSheet('lsc')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 3v5M16 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3"/></svg>
     LSC / Tuya <span style="opacity:.6;font-weight:400;font-size:.8em">plugs · lamps · test</span></button>
+  <button role="menuitem" id="mSnf" onclick="openSheet('snf')">
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 17v2M11 17v2M13 5v2M17 5v2"/><circle cx="16" cy="12" r="1.6"/></g></svg>
+    Sonoff <span style="opacity:.6;font-weight:400;font-size:.8em">eWeLink firmware · test</span></button>
   <button role="menuitem" id="mHl" onclick="openHl()">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 15l4-5 3 3 5-7"/></svg>
     House log <span style="opacity:.6;font-weight:400;font-size:.8em">temperature &amp; power</span></button>
@@ -1753,7 +1756,7 @@ function relayCmd(key, cmd){
 function devPw(ip){ const all = loadDevs(), d = all.find(x => x.ip === ip) || all.find(x => x.ip === hostOf(ip)); return (d && d.pw) || pwEl.value; }
 function url(cmd){
   const key = ipEl.value.trim(), p = devPw(key);
-  if (shellyOf(key) || hueKey(key) || ikeaKey(key) || wizKey(key) || lscKey(key) || tapoKey(key) || (obkOf(key) && obkCmdUrl(key, cmd))) return urlFor(key, cmd);   // Shelly / Hue: vertaald (schema's, tijd, locatie, aan/uit)
+  if (shellyOf(key) || hueKey(key) || ikeaKey(key) || wizKey(key) || lscKey(key) || snfKey(key) || tapoKey(key) || (obkOf(key) && obkCmdUrl(key, cmd))) return urlFor(key, cmd);   // Shelly / Hue: vertaald (schema's, tijd, locatie, aan/uit)
   const pw = p ? `user=admin&password=${encodeURIComponent(p)}&` : '';
   // Via de Termux mini-server (http://localhost:8080): zelfde adres, dus geen CORS
   if (location.protocol === 'http:') return `/cm?${pw}cmnd=${encodeURIComponent(relayCmd(key, cmd))}`;
@@ -1805,6 +1808,7 @@ function reqName(h){
   try { const c = (JSON.parse(localStorage.getItem('tas_cams') || '[]') || []).find(x => (x.u || '').includes('//' + h)); if (c) return '📷 ' + (c.n || 'camera'); } catch(e){}
   try { const w = (JSON.parse(localStorage.getItem('tas_wiz') || '[]') || []).find(x => x.ip === h); if (w) return 'WiZ ' + (w.n || ''); } catch(e){}
   try { const t = (JSON.parse(localStorage.getItem('tas_tapo') || '[]') || []).find(x => x.ip === h); if (t) return 'TP-Link ' + (t.n || ''); } catch(e){}
+  try { const t = (JSON.parse(localStorage.getItem('tas_snf') || '[]') || []).find(x => x.ip === h); if (t) return 'Sonoff ' + (t.n || ''); } catch(e){}
   try { const t = (JSON.parse(localStorage.getItem('tas_lsc') || '[]') || []).find(x => x.ip === h); if (t) return 'LSC / Tuya ' + (t.n || ''); } catch(e){}
   try { const t = (JSON.parse(localStorage.getItem('tas_govee') || '[]') || []).find(x => x.ip === h); if (t) return 'Govee ' + (t.n || ''); } catch(e){}
   try { if ((JSON.parse(localStorage.getItem('tas_ikea') || '{}') || {}).ip === h) return 'IKEA hub'; } catch(e){}
@@ -1846,6 +1850,8 @@ const appGet = u => {
   if (u.startsWith('ikeax:')) return Promise.reject(new Error('not supported on IKEA'));
   if (u.startsWith('wizsched:')) return wizSched(JSON.parse(decodeURIComponent(u.slice(9))));
   if (u.startsWith('lscsched:')) return lscSched(JSON.parse(decodeURIComponent(u.slice(9))));
+  if (u.startsWith('snfsched:')) return snfSched(JSON.parse(decodeURIComponent(u.slice(9))));
+  if (u.startsWith('snfx:')) return Promise.reject(new Error('not supported on this Sonoff yet'));
   if (u.startsWith('taposched:')) return tapoSched(JSON.parse(decodeURIComponent(u.slice(10))));
   if (u.startsWith('tapox:')) return Promise.reject(new Error('not supported on TP-Link yet'));
   if (u.startsWith('lscx:')) return Promise.reject(new Error('not supported on LSC / Tuya yet'));
@@ -2172,20 +2178,21 @@ function renderDevs(){
   tapoTick();   // 29.08 TP-Link Tapo / Kasa
   goveeTick();   // 29.15 Govee
   lscTick();   // 29.30 LSC / Tuya plugs
+  snfTick();   // 29.42 Sonoff with eWeLink firmware
   { const nb = document.getElementById('scanNoteBox'); if (nb) nb.innerHTML = scanNote ? `<div class="hint" style="margin-top:10px">${scanNote}</div>` : ''; }   /* 28.10: note under Scan network, above the group buttons */
-  if (!devs.length && !hueCount() && !ikeaCount() && !wizCount() && !tapoCount() && !goveeCount() && !lscCount() && !camCustom().length){ gfRender([], []); list.innerHTML = ''; document.getElementById('scanCard').classList.add('none'); return; }
+  if (!devs.length && !hueCount() && !ikeaCount() && !wizCount() && !tapoCount() && !goveeCount() && !lscCount() && !snfCount() && !camCustom().length){ gfRender([], []); list.innerHTML = ''; document.getElementById('scanCard').classList.add('none'); return; }
   document.getElementById('scanCard').classList.remove('none');   // 29.26: no empty box on a new phone
-  const grip = devs.length + hueCount() + ikeaCount() + wizCount() + tapoCount() + goveeCount() + lscCount() + camCustom().length > 1 || groups.length > 0;
+  const grip = devs.length + hueCount() + ikeaCount() + wizCount() + tapoCount() + goveeCount() + lscCount() + snfCount() + camCustom().length > 1 || groups.length > 0;
   let html = '';
   const det = showDetails();
   detFabSet(det);
   // 'Show details & edit buttons' is now a floating button at the bottom centre, only while the pencil is on (detFabSet)
-  gfRender(groups, devs.concat(hueAsDevs(), ikeaAsDevs(), wizAsDevs(), tapoAsDevs(), goveeAsDevs(), lscAsDevs(), camAsDevs())); const gfSel = groups.length ? gfShown(groups) : null;
+  gfRender(groups, devs.concat(hueAsDevs(), ikeaAsDevs(), wizAsDevs(), tapoAsDevs(), goveeAsDevs(), lscAsDevs(), snfDevList(), camAsDevs())); const gfSel = groups.length ? gfShown(groups) : null;
   const opt = showOpts();
   SHOW_ITEMS.forEach(([k]) => list.classList.toggle('h-' + k, !det && !opt[k]));   // aan = alles, uit = alleen aangevinkt
   groups.forEach(g => {
-    const mine = devs.filter(d => d.group === g.id), hues = hueIn(g.id), iks = ikeaIn(g.id), wzs = wizIn(g.id), tps = tapoIn(g.id), gvs = goveeIn(g.id), lss = lscIn(g.id), cms = camIn(g.id), nAll = mine.length + hues.length + iks.length + wzs.length + tps.length + gvs.length + lss.length;
-    const nOn = mine.filter(isOn).length + hues.filter(hueIsOn).length + iks.filter(ikeaIsOn).length + wzs.filter(wizIsOn).length + tps.filter(tapoIsOn).length + gvs.filter(goveeIsOn).length + lss.filter(lscIsOn).length, was = litBefore[g.id];
+    const mine = devs.filter(d => d.group === g.id), hues = hueIn(g.id), iks = ikeaIn(g.id), wzs = wizIn(g.id), tps = tapoIn(g.id), gvs = goveeIn(g.id), lss = lscIn(g.id), sns = snfIn(g.id), cms = camIn(g.id), nAll = mine.length + hues.length + iks.length + wzs.length + tps.length + gvs.length + lss.length + sns.length;
+    const nOn = mine.filter(isOn).length + hues.filter(hueIsOn).length + iks.filter(ikeaIsOn).length + wzs.filter(wizIsOn).length + tps.filter(tapoIsOn).length + gvs.filter(goveeIsOn).length + lss.filter(lscIsOn).length + sns.filter(snfIsOn).length, was = litBefore[g.id];
     // zachte overgang alleen als de stand echt verandert (de lijst wordt vaak opnieuw getekend)
     const litCls = nOn ? (was === false ? ' lit fade-in' : ' lit') : (was === true ? ' fade-out' : '');
     litBefore[g.id] = !!nOn;
@@ -2201,14 +2208,14 @@ function renderDevs(){
         <button class="gbtn" aria-label="Rename group" onclick="renameGroup('${g.id}')">${PEN_SVG}</button>
         <button class="gbtn" aria-label="Delete group" onclick="deleteGroup('${g.id}')">${BIN_SVG}</button>
       </div>
-      <div class="zone${nAll || cms.length ? '' : ' empty'}" data-group="${g.id}">${hueMerge(mine.map(d => devCard(d, cur, grip)), hues, iks, wzs, cms, tps, gvs, lss)}
+      <div class="zone${nAll || cms.length ? '' : ' empty'}" data-group="${g.id}">${hueMerge(mine.map(d => devCard(d, cur, grip)), hues, iks, wzs, cms, tps, gvs, lss, sns)}
         <div class="zone-empty">Drag switches here</div></div>
     </div>`;
   });
-  const loose = devs.filter(d => !d.group || !gids.has(d.group)), hueLoose = hueIn(''), ikeaLoose = ikeaIn(''), wizLoose = wizIn(''), tapoLoose = tapoIn(''), goveeLoose = goveeIn(''), lscLoose = lscIn(''), camLoose = camIn('');
+  const loose = devs.filter(d => !d.group || !gids.has(d.group)), hueLoose = hueIn(''), ikeaLoose = ikeaIn(''), wizLoose = wizIn(''), tapoLoose = tapoIn(''), goveeLoose = goveeIn(''), lscLoose = lscIn(''), snfLoose = snfIn(''), camLoose = camIn('');
   const lh = gfSel && !gfSel.has('') ? ' gf-hide' : '';
   if (groups.length) html += `<div class="loose-lbl${lh}">Not in a group</div>`;
-  html += `<div class="zone loose${lh}${loose.length || hueLoose.length || ikeaLoose.length || wizLoose.length || tapoLoose.length || goveeLoose.length || lscLoose.length || camLoose.length ? '' : ' empty'}" data-group="">${hueMerge(loose.map(d => devCard(d, cur, grip)), hueLoose, ikeaLoose, wizLoose, camLoose, tapoLoose, goveeLoose, lscLoose)}
+  html += `<div class="zone loose${lh}${loose.length || hueLoose.length || ikeaLoose.length || wizLoose.length || tapoLoose.length || goveeLoose.length || lscLoose.length || snfLoose.length || camLoose.length ? '' : ' empty'}" data-group="">${hueMerge(loose.map(d => devCard(d, cur, grip)), hueLoose, ikeaLoose, wizLoose, camLoose, tapoLoose, goveeLoose, lscLoose, snfLoose)}
     ${groups.length ? '<div class="zone-empty">Drag here to take out of a group</div>' : ''}</div>`;
 
   html += `<button class="b-tog addgrp" onclick="newGroup()">+ New group</button>`;
@@ -2232,11 +2239,12 @@ function askName(title, value, onOk){
 var grpBusy = {};
 async function groupPower(id){
   if (grpBusy[id]) return;
-  const mine = loadDevs().filter(d => d.group === id), hues = hueIn(id), iks = ikeaIn(id), wzs = wizIn(id), tps = tapoIn(id), gvs = goveeIn(id), lss = lscIn(id); if (!mine.length && !hues.length && !iks.length && !wzs.length && !tps.length && !gvs.length && !lss.length) return;
-  const target = mine.some(isOn) || hues.some(hueIsOn) || iks.some(ikeaIsOn) || wzs.some(wizIsOn) || tps.some(tapoIsOn) || gvs.some(goveeIsOn) || lss.some(lscIsOn) ? 'OFF' : 'ON';
+  const mine = loadDevs().filter(d => d.group === id), hues = hueIn(id), iks = ikeaIn(id), wzs = wizIn(id), tps = tapoIn(id), gvs = goveeIn(id), lss = lscIn(id), sns = snfIn(id); if (!mine.length && !hues.length && !iks.length && !wzs.length && !tps.length && !gvs.length && !lss.length && !sns.length) return;
+  const target = mine.some(isOn) || hues.some(hueIsOn) || iks.some(ikeaIsOn) || wzs.some(wizIsOn) || tps.some(tapoIsOn) || gvs.some(goveeIsOn) || lss.some(lscIsOn) || sns.some(snfIsOn) ? 'OFF' : 'ON';
   tps.filter(tapoUp).forEach(m => tapoSet(m, {on: target === 'ON'}, true));   // 29.08 TP-Link in this group
   gvs.filter(goveeUp).forEach(m => goveeSet(m, {on: target === 'ON'}, true));   // 29.15 Govee in this group
   lss.filter(lscUp).forEach(m => lscSet(m, target === 'ON'));   // 29.30 LSC / Tuya plugs in this group
+  sns.filter(snfUp).forEach(m => snfSet(m, target === 'ON'));   // 29.42 Sonoff (eWeLink firmware) in this group
   wzs.filter(wizUp).forEach(m => { wizSet(m, {state: target === 'ON'}, true); if (target === 'ON') wizAutoStart(m); else wizAutoStop(m); });   // 28.82 WiZ lamps in this group
   hues.forEach(h => hueSet(h, {on: target === 'ON'}));   // Philips Hue lamps in this group
   iks.filter(k => !ikeaIsSensor((ikeaDevs || {})[k])).forEach(k => ikeaSet(k, {isOn: target === 'ON'}, true));   // IKEA lamps and plugs (not sensors)
@@ -2371,7 +2379,7 @@ function sceneDevs(){
   const tps = tapoList().map(x => ({ip: 'tapo:' + x.m, friendly: tapoName(x), icon: tapoIconOf(x), group: x.g || '', tapo: 1}));
   const gvs = goveeList().map(x => ({ip: 'govee:' + x.m, friendly: goveeName(x), icon: goveeIconOf(x), group: x.g || '', govee: 1}));
   const lss = lscDevList();
-  return loadDevs().concat(ikeaDevList(), wizDevList(), hue, tps, gvs, lss);
+  return loadDevs().concat(ikeaDevList(), wizDevList(), hue, tps, gvs, lss, snfDevList());
 }
 // switch one of the scene's Hue / TP-Link / Govee entries straight away (they have no Tasmota-style command URL)
 function sceneDirect(ip, on){
@@ -2380,12 +2388,13 @@ function sceneDirect(ip, on){
   if ((k = /^tapo:(.+)$/.exec(ip))){ if (!tapoUp(k[1])) throw new Error('not reachable'); tapoSet(k[1], {on}, true); return true; }
   if ((k = /^govee:(.+)$/.exec(ip))){ if (!goveeUp(k[1])) throw new Error('not reachable'); goveeSet(k[1], {on}, true); return true; }
   if ((k = /^lsc:(.+)$/.exec(ip))){ if (!lscUp(k[1])) throw new Error('not reachable'); lscSet(k[1], on); return true; }
+  if ((k = snfKey(ip))){ if (!snfUp(k)) throw new Error('not reachable'); snfSet(k, on); return true; }
   return false;
 }
-const SCENE_DIRECT = /^(hue|tapo|govee|lsc):/;
+const SCENE_DIRECT = /^(hue|tapo|govee|lsc|snf):/;
 function isOn(d){
   if (d && SCENE_DIRECT.test(d.ip)){ const k = d.ip.slice(d.ip.indexOf(':') + 1);   // 29.19 (Scenes)
-    return d.ip[0] === 'h' ? hueIsOn(k) : d.ip[0] === 't' ? tapoIsOn(k) : d.ip[0] === 'l' ? lscIsOn(k) : goveeIsOn(k); }
+    return d.ip[0] === 'h' ? hueIsOn(k) : d.ip[0] === 't' ? tapoIsOn(k) : d.ip[0] === 'l' ? lscIsOn(k) : d.ip[0] === 's' ? snfIsOn(k) : goveeIsOn(k); }
   if (d && ikeaKey(d.ip)) return ikeaIsOn(ikeaKey(d.ip));   // IKEA (Tiles, Scenes)
   if (d && wizKey(d.ip)) return wizIsOn(wizKey(d.ip));   // 28.87 WiZ (Tiles, Scenes)
   const st = (devLive[d.ip] || {}).state;
@@ -2721,6 +2730,7 @@ function urlFor(ip, cmd){
   const hl = hueKey(ip); if (hl) return hueCmdUrl(hl, cmd);   // Philips Hue lamp: translated in hueSched()
   const ik = ikeaKey(ip); if (ik) return ikeaCmdUrl(ik, cmd);   // IKEA lamp/plug: translated in ikeaSched()
   const ls = lscKey(ip); if (ls) return lscCmdUrl(ls, cmd);   // 29.31 LSC / Tuya: translated in lscSched()
+  const sn = snfKey(ip); if (sn) return snfCmdUrl(sn, cmd);   // 29.42 Sonoff with eWeLink firmware: translated in snfSched()
   const tp = tapoKey(ip); if (tp) return tapoCmdUrl(tp, cmd);   // 29.40 Tapo plugs: translated in tapoSched()
   const wz = wizKey(ip); if (wz) return wizCmdUrl(wz, cmd);   // 28.87 WiZ: translated in wizSched()
   if (obkOf(ip)){ const o = obkCmdUrl(ip, cmd); if (o) return o; }   // OpenBeken: schedules in autoexec.bat (obkSched)
@@ -2772,7 +2782,7 @@ function obkMark(ip, ver){
 }
 // one Status 2 per switch per session, before its schedules are read (OpenBeken looks like Tasmota otherwise)
 async function obkProbe(ip){
-  const h = hostOf(ip); if (!APP || obkSeen[h] || isLost(h) || shellyOf(h) || hueKey(h) || ikeaKey(h) || wizKey(h) || lscKey(h) || tapoKey(h) || (devInfo[h] && devInfo[h].fw)) return;
+  const h = hostOf(ip); if (!APP || obkSeen[h] || isLost(h) || shellyOf(h) || hueKey(h) || ikeaKey(h) || wizKey(h) || lscKey(h) || snfKey(h) || tapoKey(h) || (devInfo[h] && devInfo[h].fw)) return;
   obkSeen[h] = 1;   // once per session, also when it fails (a Tasmota with a password, or offline)
   try { const f = await appGet(urlFor(h, 'Status 2')); const fw = f && f.StatusFWR; if (fw && fw.Version) obkMark(h, fw.Version); } catch(e){}
 }
@@ -2944,6 +2954,7 @@ function grpClick(id){ if (dpowHeld){ dpowHeld = false; return; } toggleGroup(id
       else if (b.closest('.wiz-dev')) wizEdit(b.closest('.wiz-dev').dataset.wiz);
       else if (b.closest('.tapo-dev')) tapoLightOpen(b.closest('.tapo-dev').dataset.tapo);
       else if (b.closest('.govee-dev')) goveeLightOpen(b.closest('.govee-dev').dataset.govee);
+      else if (b.closest('.snf-dev')) snfEdit(b.closest('.snf-dev').dataset.snf);
       else if (b.closest('.lsc-dev')) lscEdit(b.closest('.lsc-dev').dataset.lsc);
       else editDev(b.dataset.ip || b.closest('.dev').dataset.ip); }, 2000);
   });
@@ -2953,6 +2964,7 @@ function grpClick(id){ if (dpowHeld){ dpowHeld = false; return; } toggleGroup(id
 })();
 async function quickToggle(ip){
   if (ikeaKey(ip)){ dpowHeld = false; ikeaToggle(ikeaKey(ip)); return; }   // IKEA tile
+  if (snfKey(ip)){ dpowHeld = false; snfToggle(snfKey(ip)); return; }   // 29.42 Sonoff tile
   if (lscKey(ip)){ dpowHeld = false; lscToggle(lscKey(ip)); return; }   // 29.31 LSC / Tuya tile
   if (wizKey(ip)){ dpowHeld = false; wizToggle(wizKey(ip)); return; }   // 28.87 WiZ tile
   const T = devThermo[ip];
@@ -3424,7 +3436,7 @@ async function runScene(id){
   if (btns.some(b => b.classList.contains('run'))) return;
   const devs = sceneDevs();
   const jobs = devs.map(d => [d, (sc.acts || {})[d.ip] || (sc.others ? 'off' : null)]).filter(j => j[1]);
-  const timerDevs = sc.timers ? devs.filter(d => !wizKey(d.ip) && !d.tapo && !d.govee && !d.lsc && ((sc.acts || {})[d.ip] || sc.others)) : [];   // WiZ, TP-Link, Govee: no schedules handled here
+  const timerDevs = sc.timers ? devs.filter(d => !wizKey(d.ip) && !d.tapo && !d.govee && !d.lsc && !d.snf && ((sc.acts || {})[d.ip] || sc.others)) : [];   // WiZ, TP-Link, Govee: no schedules handled here
   btns.forEach(b => { b.classList.remove('done'); b.classList.add('run'); });
   // uitkomst op de scènekaart zelf tonen (onderregel van de tegel), daarna weer de gewone tekst
   const cardSay = (html, cls, ms) => btns.forEach(b => { const sub = b.querySelector('.ss-sub'); if (!sub) return;
@@ -3597,7 +3609,7 @@ function renderSceneDraft(){
   H.value = 210; S.value = 90; L.value = 68; syncPick();
   document.getElementById('scCurrent').onclick = () => {
     loadDevs().forEach(d => { const st = (devLive[d.ip] || {}).state; if (st === 'on' || st === 'off') D.acts[d.ip] = st; });
-    sceneDevs().filter(d => d.ikea || d.wiz || d.hue || d.tapo || d.govee || d.lsc).forEach(d => { D.acts[d.ip] = isOn(d) ? 'on' : 'off'; });   // 29.19
+    sceneDevs().filter(d => d.ikea || d.wiz || d.hue || d.tapo || d.govee || d.lsc || d.snf).forEach(d => { D.acts[d.ip] = isOn(d) ? 'on' : 'off'; });   // 29.19
     renderSceneDraft();
   };
   body.querySelectorAll('.seg3').forEach(sg => sg.onclick = e => {
@@ -3627,7 +3639,7 @@ function deleteSceneDraft(){
 function schedDevs(){
   const hue = HUE.key && hueLights ? hueOrdered().filter(id => hueLights[id]).map(id => { const M = hueMetaOf(id);
     return {ip: 'hue:' + id, friendly: hueLights[id].name || 'Lamp ' + id, icon: hueIconOf(id), oncolor: okColor(M.oc) ? M.oc : '', hue: 1}; }) : [];
-  return loadDevs().concat(hue, ikeaDevList(), wizDevList(), lscDevList(), tapoDevList());
+  return loadDevs().concat(hue, ikeaDevList(), wizDevList(), lscDevList(), snfDevList(), tapoDevList());
 }
 function dayEvents(k){
   const out = [], base = new Date(); base.setHours(0, 0, 0, 0); base.setDate(base.getDate() + k);
@@ -3780,7 +3792,7 @@ const MTIPS = [
   ['#tsCard', 'Tailscale: reach your switches from outside the house'],
   ['.up-all', 'All of today: a bar per switch, with a time slider'],
   ['.gfc', 'Show only this group\nHold: pick more groups'],
-  ['.dev .grip, .hue-dev .grip, .ikea-dev .grip, .wiz-dev .grip, .tapo-dev .grip, .govee-dev .grip, .lsc-dev .grip', 'Drag to move this card'],
+  ['.dev .grip, .hue-dev .grip, .ikea-dev .grip, .wiz-dev .grip, .tapo-dev .grip, .govee-dev .grip, .lsc-dev .grip, .snf-dev .grip', 'Drag to move this card'],
   ['.ggrip', 'Drag to move this group'],
   ['.grp-toggle', 'Tap: fold or unfold this group\nHold 2 s: edit name and colour'],
   ['.grp-head .tgl', 'Switch the whole group on or off'],
@@ -4097,7 +4109,7 @@ function tipsHtml(){
 function firstHide(){ document.getElementById('firstCard').hidden = true; try { localStorage.setItem('tas_first', '{"off":1}'); } catch(e){} }
 setTimeout(() => { try {
   let f = null; try { f = JSON.parse(localStorage.getItem('tas_first')); } catch(e){}
-  if (!f) f = loadDevs().length || hueCount() || ikeaCount() || wizCount() || tapoCount() || goveeCount() || lscCount() || camCustom().length ? {off: 1} : {n: 0};
+  if (!f) f = loadDevs().length || hueCount() || ikeaCount() || wizCount() || tapoCount() || goveeCount() || lscCount() || snfCount() || camCustom().length ? {off: 1} : {n: 0};
   if (!f.off && ++f.n > 5) f = {off: 1};
   localStorage.setItem('tas_first', JSON.stringify(f));
   document.getElementById('firstCard').hidden = !!f.off;
@@ -4546,7 +4558,7 @@ function openIconPicker(cur, onPick){
 }
 function tileHtml(d){
   const L = devLive[d.ip] || {}, st = L.state;
-  const on = isOn(d), off = wizKey(d.ip) ? !wizUp(wizKey(d.ip)) : lscKey(d.ip) ? !lscUp(lscKey(d.ip)) : st === 'offline' || st === 'locked', wide = !off && thWideOk(d);
+  const on = isOn(d), off = wizKey(d.ip) ? !wizUp(wizKey(d.ip)) : lscKey(d.ip) ? !lscUp(lscKey(d.ip)) : snfKey(d.ip) ? !snfUp(snfKey(d.ip)) : st === 'offline' || st === 'locked', wide = !off && thWideOk(d);
   return `<button class="tile${wide ? ' thw' + (thFacts(d.ip).off ? ' thoff' : '') : ''}${on ? ' on' : ''}${isWater(d.icon) ? ' water' : ''}${ocCls(d)}${off ? ' offline' : ''}${L.busy ? ' busy' : ''}" data-ip="${d.ip}"${ocStyle(d)}
       aria-pressed="${on}" aria-label="${esc(d.friendly || d.name || d.ip)} ${on ? 'on' : 'off'}">
     <span class="t-top"><span class="t-ico${pulseRingCls(d.ip, on)}"${pulseRingAttr(d.ip, on)}>${iconSvg(d.icon)}${pulseBadge(d.ip)}</span>
@@ -4558,7 +4570,7 @@ function tileHtml(d){
 }
 const thFirst = l => [...l.filter(thWideOk), ...l.filter(d => !thWideOk(d))];   // brede thermostaattegel bovenaan de groep
 function renderTiles(){
-  const body = document.getElementById('tileBody'), devs = loadDevs().concat(ikeaDevList(), wizDevList(), lscDevList()), groups = loadGroups(), sens = ikeaSensorList();
+  const body = document.getElementById('tileBody'), devs = loadDevs().concat(ikeaDevList(), wizDevList(), lscDevList(), snfDevList()), groups = loadGroups(), sens = ikeaSensorList();
   const cams = camList().filter(c => c.i != null), camsOf = gid => { const ix = camIn(gid); return cams.filter(c => ix.includes(c.i)).sort((a, b) => (+camCustom()[a.i].pos || 0) - (+camCustom()[b.i].pos || 0)); };   // 28.99 cameras follow their group
   gfRender(devs.length || cams.length ? groups : [], devs.concat(camAsDevs()), 'tvGfRow'); const gfSel = groups.length ? gfShown(groups) : null;
   if (!devs.length && !cams.length){ body.innerHTML = '<div class="hint" style="padding:20px 4px">No switches saved yet. Scan the network first.</div>'; return; }
@@ -4685,7 +4697,7 @@ function toggleDetails(){
     keep(); requestAnimationFrame(tick);
   }
 }
-const DEV_KEYS = ['ip', 'hue', 'ikea', 'wiz', 'tapo', 'govee', 'lsc', 'cam'];
+const DEV_KEYS = ['ip', 'hue', 'ikea', 'wiz', 'tapo', 'govee', 'lsc', 'snf', 'cam'];
 function devAnchor(){
   const m = document.querySelector('main'); if (!m) return null;
   const mid = innerHeight / 2; let best = null, bd = 1e9;
@@ -4968,6 +4980,7 @@ function startDrag(e, grip){
     tapoDropSave(list);   // 29.08 TP-Link cards too
     goveeDropSave(list);   // 29.15 Govee cards too
     lscDropSave(list);   // 29.30 LSC / Tuya cards too
+    snfDropSave(list);   // 29.42 Sonoff cards too
     camDropSave(list);   // 28.98 camera cards too
     dragging = false; renderPending = false;
     renderDevs();
@@ -6716,6 +6729,7 @@ function linkName(k){
   if (k.startsWith('hue:')){ const L = (hueLights || {})[k.slice(4)]; return L ? L.name || 'Lamp' : 'Hue lamp'; }
   if (ikeaKey(k)){ const d = (ikeaDevs || {})[ikeaKey(k)]; return d ? ikeaName(d) : 'IKEA'; }
   if (wizKey(k)) return wizName(wizOf(wizKey(k)));
+  if (snfKey(k)) return snfName(snfOf(snfKey(k)));
   if (lscKey(k)) return lscName(lscOf(lscKey(k)));
   const d = loadDevs().find(x => x.ip === k); return d ? d.friendly || d.name || k : k;
 }
@@ -6749,6 +6763,7 @@ async function linkFollow(k, on){   // k was switched by a tap: the linked cards
 async function keyPower(x, on){
   if (x.startsWith('hue:')){ if ((hueLights || {})[x.slice(4)]) hueSet(x.slice(4), {on}, true); return; }
   if (ikeaKey(x)){ const i = ikeaKey(x); if ((ikeaDevs || {})[i]){ ikeaSet(i, {isOn: on}, true); if (on) ikeaAutoStart(i); else ikeaAutoStop(i); } return; }
+  if (snfKey(x)){ if (snfOf(snfKey(x))) snfSet(snfKey(x), on); return; }
   if (lscKey(x)){ if (lscOf(lscKey(x))) lscSet(lscKey(x), on); return; }
   if (wizKey(x)){ const m = wizKey(x); if (wizOf(m)){ wizSet(m, {state: on}, true); if (on) wizAutoStart(m); else wizAutoStop(m); } return; }
   if (!loadDevs().some(d => d.ip === x)) return;
@@ -6758,20 +6773,21 @@ function keyIsOn(x){
   if (x.startsWith('hue:')) return hueIsOn(x.slice(4));
   if (ikeaKey(x)) return ikeaIsOn(ikeaKey(x));
   if (wizKey(x)) return wizIsOn(wizKey(x));
+  if (snfKey(x)) return snfIsOn(snfKey(x));
   if (lscKey(x)) return lscIsOn(lscKey(x));
   const d = loadDevs().find(d => d.ip === x); return !!(d && isOn(d));
 }
 function keyList(skip){   // [key, name] of every switchable card (same list as Linked cards)
   return loadDevs().filter(d => d.ip !== skip && !thermoOf(d.ip) && !ttOf(d.ip)).map(d => [d.ip, d.friendly || d.name || d.ip])
     .concat(Object.keys(hueLights || {}).map(id => ['hue:' + id, (hueLights[id].name || 'Lamp ' + id) + ' · Hue']))
-    .concat(ikeaDevList().map(d => [d.ip, d.friendly + ' · IKEA']), wizDevList().map(d => [d.ip, d.friendly + ' · WiZ']), lscDevList().map(d => [d.ip, d.friendly + ' · LSC']));
+    .concat(ikeaDevList().map(d => [d.ip, d.friendly + ' · IKEA']), wizDevList().map(d => [d.ip, d.friendly + ' · WiZ']), lscDevList().map(d => [d.ip, d.friendly + ' · LSC']), snfDevList().map(d => [d.ip, d.friendly + ' · Sonoff']));
 }
 function linkBoxAdd(k){
   const body = document.getElementById('editViewBody'); if (!body) return;
   const me = linkOf(k);
   const all = loadDevs().filter(d => d.ip !== k && !thermoOf(d.ip) && !ttOf(d.ip)).map(d => [d.ip, d.friendly || d.name || d.ip])
     .concat(Object.keys(hueLights || {}).map(id => ['hue:' + id, (hueLights[id].name || 'Lamp ' + id) + ' · Hue']).filter(([x]) => x !== k))
-    .concat(ikeaDevList().map(d => [d.ip, d.friendly + ' · IKEA']).filter(([x]) => x !== k), wizDevList().map(d => [d.ip, d.friendly + ' · WiZ']).filter(([x]) => x !== k), lscDevList().map(d => [d.ip, d.friendly + ' · LSC']).filter(([x]) => x !== k));
+    .concat(ikeaDevList().map(d => [d.ip, d.friendly + ' · IKEA']).filter(([x]) => x !== k), wizDevList().map(d => [d.ip, d.friendly + ' · WiZ']).filter(([x]) => x !== k), lscDevList().map(d => [d.ip, d.friendly + ' · LSC']).filter(([x]) => x !== k), snfDevList().map(d => [d.ip, d.friendly + ' · Sonoff']).filter(([x]) => x !== k));
   if (!all.length) return;
   body.insertAdjacentHTML('beforeend', `<div class="card ev-card lk-box">
     <label class="t">🔗 Linked cards <span style="opacity:.7">(when you tap this card)</span></label>
@@ -6780,7 +6796,7 @@ function linkBoxAdd(k){
     ${all.map(([x, n]) => `<label class="lk-row"><input type="checkbox" ${me.includes(x) ? 'checked' : ''} onchange="linkSet('${esc(k)}','${esc(x)}',this.checked)"><span>${esc(n)}</span></label>`).join('')}
     <div class="hint" style="margin-top:6px">Only taps in this app. A wall switch, a schedule or a widget still switches one lamp. Two things that must never be on together (a motor up/down)? Use the switch's own interlock (Tasmota <code>Interlock</code>), not this.</div></div>`);
 }
-function editDev(ip){ if (ikeaKey(ip)) return ikeaEdit(ikeaKey(ip)); if (wizKey(ip)) return wizEdit(wizKey(ip)); if (lscKey(ip)) return lscEdit(lscKey(ip)); editDevBase(ip); linkBoxAdd(ip); }
+function editDev(ip){ if (ikeaKey(ip)) return ikeaEdit(ikeaKey(ip)); if (wizKey(ip)) return wizEdit(wizKey(ip)); if (lscKey(ip)) return lscEdit(lscKey(ip)); if (snfKey(ip)) return snfEdit(snfKey(ip)); editDevBase(ip); linkBoxAdd(ip); }
 function editDevBase(ip){
   const d = loadDevs().find(x => x.ip === ip); if (!d) return;
   const before = {fn: d.friendly || '', dn: d.name || ''};
@@ -7875,7 +7891,7 @@ function hueIn(gid){   // the Hue lamps in this group ('' = not in a group), in 
 }
 const hueAsDevs = () => hueCount() ? Object.keys(hueLights).map(id => ({ip: 'hue:' + id, group: hueGroupOf(id)})) : [];   // for the group chip counts
 const hueIsOn = id => { const st = ((hueLights || {})[id] || {}).state || {}; return !!st.on && st.reachable !== false; };
-function hueMerge(cards, hues, iks, wzs, cms, tps, gvs, lss){   // Hue (and IKEA) cards at their saved place among the switch cards of a group
+function hueMerge(cards, hues, iks, wzs, cms, tps, gvs, lss, sns){   // Hue (and IKEA) cards at their saved place among the switch cards of a group
   const out = cards.slice();
   hues.map((id, k) => [() => hueCard(id, true), +hueMetaOf(id).pos, k]).concat((iks || []).map((id, k) => [() => ikeaCard(id, true), +ikeaMetaOf(id).pos, 1000 + k]))
     .concat((wzs || []).map((m, k) => [() => wizCard(m, true), +((wizOf(m) || {}).pos), 2000 + k]))
@@ -7883,6 +7899,7 @@ function hueMerge(cards, hues, iks, wzs, cms, tps, gvs, lss){   // Hue (and IKEA
     .concat((tps || []).map((m, k) => [() => tapoCard(m, true), +((tapoOf(m) || {}).pos), 4000 + k]))
     .concat((gvs || []).map((m, k) => [() => goveeCard(m, true), +((goveeOf(m) || {}).pos), 5000 + k]))
     .concat((lss || []).map((m, k) => [() => lscCard(m, true), +((lscOf(m) || {}).pos), 6000 + k]))
+    .concat((sns || []).map((m, k) => [() => snfCard(m, true), +((snfOf(m) || {}).pos), 7000 + k]))
     .sort((x, y) => ((isNaN(x[1]) ? 1e9 : x[1]) - (isNaN(y[1]) ? 1e9 : y[1])) || x[2] - y[2])
     .forEach(([card, p]) => out.splice(isNaN(p) ? out.length : Math.min(p, out.length), 0, card()));
   return out.join('');
@@ -8345,7 +8362,7 @@ async function hueAutoStart(id){
 // a finger (or mouse button) down on a Hue card: redraw after letting go, so a tap is never lost
 let huePtr = 0, hueUpd = false;
 const huePtrOn = () => huePtr && Date.now() - huePtr < 5000;
-document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.hue-dev, .ikea-dev, .wiz-dev, .tapo-dev, .govee-dev, .lsc-dev')) huePtr = Date.now(); }, true);
+document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.hue-dev, .ikea-dev, .wiz-dev, .tapo-dev, .govee-dev, .lsc-dev, .snf-dev')) huePtr = Date.now(); }, true);
 ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { if (!huePtr) return; huePtr = 0;
   setTimeout(() => { if (dragging) return; if (renderPending){ renderPending = false; hueUpd = false; renderDevs(); } else if (hueUpd){ hueUpd = false; hueCardsUpdate(); } }, 80); }, true));
 let hueRT = null;
@@ -10736,6 +10753,238 @@ function lscEdit(m){
     closeEditView(); lscCardsUpdate(); };
   const v = document.getElementById('editView'); v.hidden = false; v.scrollTop = 0; document.body.classList.add('noscroll'); linkBoxAdd('lsc:' + m);
 }
+/* ---------- 29.42 Sonoff with its ORIGINAL eWeLink firmware (test), LOCAL: Java Ewe.java talks to the Sonoff itself (mDNS + http port 8081).
+   After SonoffLAN (AlexxIT, MIT). Its key comes from eWeLink once, through a small program on the user's PC (site/sonoff-key.py); it stays in Java, never here.
+   DIY mode needs no key. tas_snf = [{m: device id, ip, port, ty, enc: 0|1, u: uiid, mod, o: [outlets] | null (old kind: one 'switch'), n, g, pos, ic, oc, t, ton}]
+   snfSt[m] = {ok, S: state, at, err, miss, on0: switched on at (ms, only when we saw it)}. Key in shared code: snf:<id> */
+const snfOk = () => !!(window.Tasmota && window.Tasmota.eweFind);
+let snfSt = {}, snfAt = 0, snfMsg = '', snfBusy = '', snfSig = '', snfId = null, snfTestTxt = '', snfSeen = null, snfDrawn = '';
+function snfList(){ try { const a = JSON.parse(localStorage.getItem('tas_snf') || '[]'); return Array.isArray(a) ? a.filter(x => x && /^[0-9a-zA-Z]{6,20}$/.test(x.m || '') && x.ip) : []; } catch(e){ return []; } }
+function snfSave(a){ try { localStorage.setItem('tas_snf', JSON.stringify(a)); } catch(e){} snfCfgPush(); }
+const snfOf = m => snfList().find(x => x.m === m);
+function snfUpd(m, o){ const a = snfList(), x = a.find(y => y.m === m); if (!x) return; Object.assign(x, o); snfSave(a); }
+const snfCount = () => snfOk() ? snfList().length : 0;
+const snfName = x => (x && x.n) || (x && x.mod ? 'Sonoff ' + x.mod : 'Sonoff');
+const snfS = m => (snfSt[m] || {}).S || {};
+const snfUp = m => !!(snfSt[m] && snfSt[m].ok);
+const snfOut = (S, k) => { const l = S.switches || [], y = l.find((z, i) => (z.outlet == null ? i : z.outlet) === k); return !!y && y.switch === 'on'; };
+const snfOnIn = (x, S) => x.o ? x.o.some(k => snfOut(S, k)) : S.switch === 'on';
+const snfIsOn = m => { const x = snfOf(m); return !!x && snfUp(m) && snfOnIn(x, snfS(m)); };
+const snfIconOf = x => x.ic && ICONS[x.ic] ? x.ic : 'plug';
+const snfErr = e => String(e && e.message || e) === 'timeout' ? 'no answer from the Sonoff' : String(e && e.message || e);
+const SNF_ERR = {key: 'needs its key (☰ › Sonoff)', badkey: 'the key does not fit: get it again (☰ › Sonoff)', text: 'tells no state'};
+const SNF_CH = {2: 2, 7: 2, 29: 2, 82: 2, 126: 2, 161: 2, 210: 2, 278: 2, 3: 3, 8: 3, 30: 3, 83: 3, 162: 3, 211: 3, 4: 4, 9: 4, 31: 4, 84: 4, 212: 4};
+function snfOuts(S, ty, u){   // which outlets are real: a BASIC R4 also lists 4 of them
+  if (!Array.isArray(S.switches)) return typeof S.switch === 'string' ? null : undefined;   // undefined = nothing to switch that we know
+  const n = Math.min(S.switches.length || 1, SNF_CH[u] || (u ? 1 : /strip/i.test(ty) ? 4 : /multifun/i.test(ty) ? 2 : 1)); return Array.from({length: n}, (_, i) => i); }
+const snfNames = () => { try { return JSON.parse(Tasmota.eweNames() || '[]'); } catch(e){ return []; } };
+// ---- find
+function snfMerge(found){   // from a search: new ones with a readable state are added, known ones get their new address
+  const a = snfList(), N = {}; let add = 0; snfNames().forEach(k => { N[k.id] = k; });
+  (found || []).forEach(f => { if (!f || !f.S || !f.ip) return; const K = N[f.id] || {}, o = snfOuts(f.S, f.ty, K.u); if (o === undefined) return;
+    const x = a.find(y => y.m === f.id), v = {ip: f.ip, port: f.port, ty: safeTxt(f.ty || ''), enc: f.enc ? 1 : 0, u: K.u || 0, mod: safeTxt(K.mod || (x || {}).mod || ''), o};
+    if (x) Object.assign(x, v); else { a.push(Object.assign({m: f.id, n: safeTxt(K.n || '')}, v)); add++; }
+    snfTake(f, true); });
+  snfSave(a); return add; }
+async function snfFind(addr){
+  if (!snfOk() || snfBusy) return; const pre = netPhonePrefix() || ''; snfBusy = 'find'; snfMsg = 'Looking for Sonoffs on your Wi-Fi… (about 7 seconds)'; snfRender();
+  try { const r = await appCall('eweFind', [pre, addr || ''], 45000); snfSeen = r.devs || []; const add = snfMerge(snfSeen), rd = snfSeen.filter(f => f.S).length, nk = snfSeen.filter(f => f.err === 'key').length;
+    snfMsg = !snfSeen.length ? `⚠ No Sonoff with eWeLink firmware found ${addr ? 'at ' + safeTxt(addr) : 'on this Wi-Fi'}. Is LAN Control on in the eWeLink app, and is this phone on the same Wi-Fi as the Sonoff? With Tasmota on it, use Scan network.`
+      : (rd ? `✅ ${add ? add + (add === 1 ? ' Sonoff' : ' Sonoffs') + ' added: ' + (add === 1 ? 'its card is' : 'the cards are') + ' in the main list.' : 'Your Sonoffs are all here already.'}` : '') + (nk ? ` ${rd ? '' : '⚠ '}${nk} ${nk === 1 ? 'needs its' : 'need their'} key first (step 1).` : ''); }
+  catch(e){ snfMsg = '⚠ ' + snfErr(e); }
+  snfBusy = ''; snfRender(); snfCardsUpdate(); }
+async function snfKeys(){
+  const el = document.getElementById('snfCode'), ad = document.getElementById('snfPc'), code = ((el || {}).value || '').replace(/\D/g, ''); if (snfBusy) return;
+  if (code.length !== 6){ snfMsg = '⚠ Type the 6 digits that your PC shows.'; snfRender(); return; }
+  snfBusy = 'keys'; snfMsg = 'Getting the keys from your PC…'; snfRender(); let ok = 0;
+  try { const r = await appCall('eweKeys', [code, netPhonePrefix() || '', ((ad || {}).value || '').trim()], 60000); ok = r.n; snfMsg = ok ? `✅ ${ok} ${ok === 1 ? 'key' : 'keys'} saved on this phone.` : '⚠ Your PC sent no usable key.'; }
+  catch(e){ snfMsg = '⚠ ' + snfErr(e); }
+  if (ok && document.getElementById('snfCode')) document.getElementById('snfCode').value = ''; snfBusy = ''; snfRender(); if (ok) snfFind(); }
+function snfPaste(){ const t = (document.getElementById('snfTxt') || {}).value || '', n = Tasmota.eweText(t);
+  snfMsg = n ? `✅ ${n} ${n === 1 ? 'key' : 'keys'} saved on this phone.` : '⚠ No key in that text. One line for each Sonoff: its device id (10 characters), a space, its key.'; if (n) document.getElementById('snfTxt').value = ''; snfRender(); if (n) snfFind(); }
+function snfKeysDel(){ askConfirm('Remove all Sonoff keys from this phone?<br><span class="hint">The Sonoffs that need a key can\'t be switched here then. The eWeLink app stays as it is.</span>', () => { try { Tasmota.eweForget(''); } catch(e){} snfMsg = ''; snfSeen = null; snfAt = 0; snfRender(); snfLoad(); }, 'Remove', true, 'Cancel'); }
+function snfRemove(m){ const x = snfOf(m); if (!x) return;
+  askConfirm(`Remove <b>${esc(snfName(x))}</b> from this app?<br><span class="hint">The Sonoff itself and the eWeLink app stay as they are.</span>`, () => {
+    snfSave(snfList().filter(y => y.m !== m)); delete snfSt[m]; if (snfId === m) closeSheet(); snfRender(); snfCardsUpdate(); }, 'Remove', true, 'Cancel'); }
+// ---- reading: every 15 s, one question for all
+const snfSent = {}, snfQ = {};
+function snfTake(f, sure){   // one answer. Just switched here? Then an old state that still comes in does not count
+  const m = f.id, s = snfSt[m] = snfSt[m] || {}, x = snfOf(m); if (f.err){ s.err = SNF_ERR[f.err] || f.err; s.ok = false; s.miss = 9; return; }
+  if (!sure && s.want && Date.now() - (snfSent[m] || 0) < 6000 && x && snfOnIn(x, f.S) !== snfOnIn(x, s.S || {})) return; s.want = 0;
+  const was = x && s.S ? snfOnIn(x, s.S) : null, now = x ? snfOnIn(x, f.S) : null; if (now && was === false) s.on0 = Date.now(); if (!now) s.on0 = 0;
+  Object.assign(s, {ok: true, S: f.S, at: Date.now(), miss: 0, err: ''}); if (x && f.ip && (f.ip !== x.ip || f.port !== x.port)) snfUpd(m, {ip: f.ip, port: f.port}); }
+let snfLoadB = false;
+async function snfLoad(){
+  const L = snfList(); if (!L.length || snfLoadB || !snfOk()) return; snfLoadB = true;
+  try { const r = await appCall('eweRead', [JSON.stringify(L.map(x => ({id: x.m, ip: x.ip})))], 15000), got = new Set();
+    (r.devs || []).forEach(f => { got.add(f.id); if (!snfQ[f.id]) snfTake(f); });
+    L.forEach(x => { if (got.has(x.m) || snfQ[x.m]) return; const s = snfSt[x.m] = snfSt[x.m] || {}; s.miss = (s.miss || 0) + 1; s.err = 'no answer'; if (s.miss >= 2) s.ok = false; }); }
+  catch(e){ L.forEach(x => { const s = snfSt[x.m] = snfSt[x.m] || {}; s.miss = (s.miss || 0) + 1; s.err = snfErr(e); if (s.miss >= 2) s.ok = false; }); }
+  snfLoadB = false; snfChanged(); }
+function snfChanged(){ const sig = JSON.stringify(snfSt, (k, v) => k === 'at' || k === 'rssi' ? undefined : v); if (sig === snfSig) return; snfSig = sig; snfCardsUpdate(); snfRender(); snfDevDraw(); }
+function snfTick(){ if (!snfCount()) return; if (Date.now() - snfAt > 15000){ snfAt = Date.now(); setTimeout(snfLoad, 0); setTimeout(snfSchedTick, 0); } }
+// ---- switching
+async function snfSend(m, cmd, p){ const x = snfOf(m); snfQ[m] = (snfQ[m] || 0) + 1; snfSent[m] = Date.now();
+  try { await appCall('eweSend', [m, x.ip, +x.port || 8081, !!x.enc, cmd, JSON.stringify(p)], 45000); const s = snfSt[m]; s.miss = 0; s.ok = true; return true; }
+  finally { snfQ[m]--; snfSent[m] = Date.now(); } }
+function snfSet(m, on, k){   // k = one outlet, else all
+  const x = snfOf(m); if (!x) return; const s = snfSt[m] = snfSt[m] || {}, old = JSON.stringify(s.S || {}), S = JSON.parse(old), v = on ? 'on' : 'off', O = k != null ? [k] : x.o, was = snfOnIn(x, S); let cmd, p;
+  if (x.o){ S.switches = S.switches || x.o.map(i => ({outlet: i, switch: 'off'})); O.forEach(i => { const y = S.switches.find((z, n) => (z.outlet == null ? n : z.outlet) === i); if (y) y.switch = v; }); cmd = 'switches'; p = {switches: O.map(i => ({switch: v, outlet: i}))}; }
+  else { S.switch = v; cmd = 'switch'; p = {switch: v}; }
+  s.S = S; s.ok = true; s.want = 1; if (on && !was) s.on0 = Date.now(); if (!snfOnIn(x, S)) s.on0 = 0; snfChanged();
+  snfSend(m, cmd, p).catch(e => { s.S = JSON.parse(old); s.want = 0; if (!was) s.on0 = 0; showToast(esc(snfName(x)) + ': ' + esc(snfErr(e)), 6000); snfChanged(); }).then(() => { setTimeout(snfLoad, 1500); }); }
+function snfToggle(m){ if (dpowHeld){ dpowHeld = false; return; } if (!snfUp(m)){ showToast('This Sonoff has not answered yet (☰ › Sonoff)', 4000); return; } const on = !snfIsOn(m); snfSet(m, on); linkFollow('snf:' + m, on); }
+// ---- cards (group + place kept in tas_snf)
+function snfIn(gid){ if (!snfCount()) return []; const gids = new Set(loadGroups().map(g => g.id));
+  return snfList().filter(x => gid ? x.g === gid : !x.g || !gids.has(x.g)).map(x => x.m); }
+function snfKey(ip){ const m = /^snf:([0-9a-zA-Z]+)$/.exec(String(ip || '')); return m ? m[1] : null; }
+const snfDevList = () => snfCount() ? snfList().map(x => ({ip: 'snf:' + x.m, friendly: snfName(x), icon: snfIconOf(x), oncolor: okColor(x.oc) ? x.oc : '', group: x.g || '', snf: 1})) : [];
+function snfDropSave(list){
+  if (!list.querySelector('.snf-dev')) return; const a = snfList(), by = {}, out = []; a.forEach(x => by[x.m] = x);
+  list.querySelectorAll('.zone').forEach(z => { const g = z.dataset.group || '';
+    [...z.querySelectorAll('.dev')].forEach((c, i) => { const x = by[c.dataset.snf]; if (!x) return; x.pos = i; if (g) x.g = g; else delete x.g; out.push(x); delete by[x.m]; }); });
+  snfSave(out.concat(Object.values(by))); }
+const SNF_HG = n => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${HOURGLASS}"/></svg>`;
+function snfCard(m, grip){
+  const x = snfOf(m); if (!x) return ''; const s = snfSt[m] || {}, off = !snfUp(m), on = snfIsOn(m), sid = esc(m), name = snfName(x), oc = okColor(x.oc) ? x.oc : '', ao = off ? 0 : snfAoMs(x), left = snfLeft(x), n = x.o ? x.o.filter(k => snfOut(snfS(m), k)).length : 0;
+  return `<div class="dev snf-dev${off ? ' gone' : ''}" data-snf="${sid}">
+    ${grip ? `<div class="grip" aria-label="Drag to move" onpointerdown="startDrag(event,this)" onclick="event.stopPropagation()">${GRIP_SVG}</div>` : ''}
+    <button class="ed" aria-label="Edit" onclick="event.stopPropagation();snfEdit('${sid}')">${PEN_SVG}</button>
+    <div class="dfn"><b>${esc(name)}</b><span class="kb">Sonoff</span>${linkChip('snf:' + m)}</div>
+    <div class="hint"><span class="dn">${esc(x.ip)}${off ? ' · ' : ''}</span>${off ? (snfSt[m] && s.err ? `<span class="nt">${/key/.test(s.err) ? esc(s.err) : 'not reachable'}</span>` : '<span class="nt">…</span>') : ''}</div>
+    ${off ? '' : `<button class="dpow${on ? ' on' : ''}${isWater(snfIconOf(x)) ? ' water' : ''}${oc ? ' oc' : ''}" role="switch" aria-checked="${on}"${oc ? ` style="--oc:${oc}"` : ''} aria-label="Toggle ${esc(name)}" onclick="event.stopPropagation();snfToggle('${sid}')">${iconSvg(snfIconOf(x), 30)}${ao ? `<span class="pbadge" title="Auto-off after ${snfAoTxt(ao)}">${SNF_HG(11)}</span>` : ''}</button>`}
+    ${!off && x.o && x.o.length > 1 ? `<div class="hint"><a href="#" class="iplink" onclick="event.preventDefault();event.stopPropagation();snfOpen('${sid}')">${n} of ${x.o.length} outputs on</a></div>` : ''}
+    <button class="sch" onclick="event.stopPropagation();openSchedView('snf:${sid}')" aria-label="Schedules for ${esc(name)}">${HUE_CLOCK}<span>${esc(nextLabel('snf:' + m)) || 'Schedules'}</span></button>
+    ${ao ? `<div class="pls${left ? '' : ' pset'}" role="button" tabindex="0" onclick="event.stopPropagation();snfEdit('${sid}')">${SNF_HG(14)}${left ? `off in <span class="scd" data-m="${sid}">${mmss(left)}</span>` : 'auto-off ' + snfAoTxt(ao)}</div>` : ''}
+  </div>`; }
+let snfRT = null;
+function snfCardsUpdate(){ if (dragging || huePtrOn()){ hueUpd = true; return; } clearTimeout(snfRT); snfRT = setTimeout(renderDevs, 30); }
+// ---- auto-off: kept and counted by the Sonoff itself ("Inching" in the eWeLink app), 1 to 60 minutes from here
+function snfAoMs(x){ const S = snfS(x.m); if (x.o){ const p = (S.pulses || []).find((z, i) => (z.outlet == null ? i : z.outlet) === x.o[0]); return p && p.pulse === 'on' && p.switch !== 'on' ? +p.width || 0 : 0; } return S.pulse === 'on' ? +S.pulseWidth || 0 : 0; }
+const snfAoCan = x => { const S = snfS(x.m); return x.o ? Array.isArray(S.pulses) : S.pulse != null; };
+const snfAoTxt = ms => ms % 60000 ? (ms < 60000 ? ms / 1000 + ' s' : Math.floor(ms / 60000) + ' min ' + Math.round(ms % 60000 / 1000) + ' s') : ms / 60000 + ' min';
+const snfLeft = x => { const s = snfSt[x.m] || {}, a = s.ok && s.on0 ? snfAoMs(x) : 0, l = a ? (s.on0 + a - Date.now()) / 1000 : 0; return l > 0 ? Math.max(1, l) : 0; };
+setInterval(() => document.querySelectorAll('.scd').forEach(el => { const x = snfOf(el.dataset.m), l = x ? snfLeft(x) : 0; if (l) el.textContent = mmss(l); if (l <= 1 && Date.now() - snfAt > 2500) snfAt = 0, setTimeout(snfTick, 1200); }), 1000);
+async function snfAoSave(m, min){ const x = snfOf(m), S = JSON.parse(JSON.stringify(snfS(m))), w = Math.max(1, min) * 60000;
+  if (x.o){ const P = (S.pulses || []).map((z, i) => x.o.includes(z.outlet == null ? i : z.outlet) ? Object.assign({}, z, min ? {pulse: 'on', switch: 'off', width: w} : {pulse: 'off'}) : z); await snfSend(m, 'pulses', {pulses: P}); S.pulses = P; }
+  else { const p = min ? {pulse: 'on', pulseWidth: w} : {pulse: 'off', pulseWidth: +S.pulseWidth || 500}; await snfSend(m, 'pulse', p); Object.assign(S, p); }
+  snfSt[m].S = S; snfChanged(); setTimeout(snfLoad, 1500); }
+// ---- schedules: the same screen and commands as the other cards. Kept here (x.t = {n: {E, M, T, D, A}}) and switched by the house server on this phone (WizSched.java)
+function snfCmdUrl(m, cmd){
+  const t = String(cmd).trim(); let r; const S = a => 'snfsched:' + encodeURIComponent(JSON.stringify({m, a}));
+  if ((r = t.match(/^Power1?(?:\s+(on|off|toggle|1|0|2))?$/i))) return S({pw: ({'1': 'on', '0': 'off', '2': 'toggle'})[r[1]] || (r[1] || '').toLowerCase()});
+  if (/^Timers$/i.test(t)) return S({list: 1});
+  if ((r = t.match(/^Timers\s+(0|1|on|off)$/i))) return S({all: /^(1|on)$/i.test(r[1])});
+  if ((r = t.match(/^Timer(\d{1,2})\s+(\{.*\})$/i))) return S({n: +r[1], t: JSON.parse(r[2])});
+  if (/^(Status\s+7|Time)$/i.test(t)) return S({tim: 1});
+  if ((r = t.match(/^(Latitude|Longitude)\s+(-?[\d.]+)$/i))) return S({loc: {[r[1].toLowerCase() === 'latitude' ? 'lat' : 'lon']: +r[2]}});
+  if (/^(TimeStd|TimeDst|Timezone)\b/i.test(t)) return S({tz: 1});
+  return 'snfx:' + t; }
+async function snfSched({m, a}){
+  const x = snfOf(m); if (!x) throw new Error('Sonoff not found');
+  if (a.pw != null){ if (a.pw){ if (!snfUp(m) && a.pw === 'toggle') await snfLoad(); const on = a.pw === 'toggle' ? !snfIsOn(m) : a.pw === 'on'; snfSet(m, on); return {POWER: on ? 'ON' : 'OFF'}; } if (!snfUp(m)) await snfLoad(); return {POWER: snfIsOn(m) ? 'ON' : 'OFF'}; }
+  const tas = (v, n) => v ? {Enable: v.E, Mode: v.M, Time: v.T, Window: 0, Days: v.D, Repeat: 1, Output: 1, Action: v.A} : {Enable: 0, Mode: 0, Time: '00:00', Window: 0, Days: '0000000', Repeat: 1, Output: 1, Action: n % 2 ? 1 : 0};
+  if (a.list){ const T = x.t || {}, out = {}; for (let n = 1; n <= 16; n++) out['Timer' + n] = tas(T[n], n); out.Timers = x.ton === false ? 'OFF' : 'ON'; return out; }
+  if (a.n){
+    const n = a.n, t = a.t || {}, M = [1, 2].includes(+t.Mode) ? +t.Mode : 0; let T = String(t.Time || '00:00').trim(); if (!/^[+-]?\d{1,2}:\d\d$/.test(T)) T = '00:00';
+    T = T.replace(/^([+-]?)(\d):/, '$10$2:'); if (!M || T === '-00:00') T = T.replace(/^[+-]/, '');
+    const v = {E: +t.Enable ? 1 : 0, M, T, D: [...String(t.Days || '').padEnd(7, '0')].slice(0, 7).map(c => c !== '0' && c !== '-' ? '1' : '0').join(''), A: [0, 1, 2].includes(+t.Action) ? +t.Action : 1};
+    const l = snfList(), y = l.find(z => z.m === m); y.t = y.t || {}; if (v.E) y.t[n] = v; else delete y.t[n]; if (!Object.keys(y.t).length) delete y.t; snfSave(l); return {['Timer' + n]: tas(v.E ? v : null, n)}; }
+  if (a.all != null){ snfUpd(m, {ton: !!a.all}); return {Timers: a.all ? 'ON' : 'OFF'}; }
+  if (a.loc || a.tz){ const r = wizLocSet(a); snfCfgPush(); return r; }
+  if (a.tim){ const r = await lscTim(); snfCfgPush(); return r; }
+  throw new Error('not supported on this Sonoff'); }
+const snfRunner = () => { try { const h = window.Tasmota.houseInfo && houseInfo(); return !!(h && h.on); } catch(e){ return false; } };
+let snfCT = null, snfPushed = false;
+function snfCfgPush(){ clearTimeout(snfCT); snfCT = setTimeout(() => { if (!(window.Tasmota && window.Tasmota.eweCfg)) return;
+  const devs = snfList().filter(x => x.t && x.ton !== false).map(x => Object.assign({m: x.m, ip: x.ip, port: +x.port || 8081, enc: !!x.enc, t: Object.keys(x.t).filter(n => x.t[n].E).map(n => { const v = x.t[n]; return {n: +n, M: v.M, T: v.T, D: v.D, A: v.A}; })}, x.o ? {o: x.o} : {})).filter(d => d.t.length);
+  try { window.Tasmota.eweCfg(JSON.stringify({loc: wizLL(), devs})); } catch(e){} }, 600); }
+const snfSF = {};
+function snfSchedTick(){ if (!snfPushed){ snfPushed = true; snfCfgPush(); }
+  snfList().forEach(x => { const k = 'snf:' + x.m, S = devSched[k];
+    if ((!S || Date.now() - S.fetched > 5 * 60e3) && !snfSF[k]){ snfSF[k] = 1;
+      fetchSched(k).finally(() => { delete snfSF[k]; if (!devSched[k]) devSched[k] = {timers: [], glob: true, t0: Date.now(), at: Date.now(), fetched: Date.now()}; snfCardsUpdate(); }); } }); }
+const SNF_OWN = 'Times that you set in the eWeLink app stay in the Sonoff itself and keep running too. They do not show here.';
+const snfWhere = () => (snfRunner() ? '🏠 The house server on this phone switches the Sonoff at these times, so this phone must stay on and at home. ' : '⚠ These times need the house server: turn on ☰ › House server on this phone, else they do not run. ') + SNF_OWN;
+// ---- Edit
+function snfEdit(m){
+  const x = snfOf(m); if (!x) return; let icon = snfIconOf(x), oc = okColor(x.oc) ? x.oc.toLowerCase() : ''; const up = snfUp(m), can = up && snfAoCan(x), ms = up ? snfAoMs(x) : 0, m0 = ms ? Math.min(60, Math.max(1, Math.round(ms / 60000))) : 0;
+  document.getElementById('evTitle').textContent = snfName(x); document.getElementById('evSub').textContent = 'Edit Sonoff · ' + x.ip;
+  document.getElementById('editViewBody').innerHTML = `<div class="card ev-card">
+    <label class="t" for="edF">Name <span style="opacity:.7">(kept in this app)</span></label><input type="text" id="edF" maxlength="40" autocomplete="off">
+    <label class="t" id="edIcLbl">Icon <span style="opacity:.7">(the on/off button on the card)</span></label><button type="button" class="b-tog icbtn" id="edIcon" aria-labelledby="edIcLbl"></button>
+    <label class="t">On colour <span style="opacity:.7">(icon colour when switched on)</span></label>
+    <div class="swatches" id="ocSw">${ON_COLORS.map(c => `<button type="button" class="sw${c ? '' : ' def'}" data-c="${c}" aria-label="${c || 'Automatic'}" ${c ? `style="--c:${c}"` : ''}>${c ? '' : 'A'}</button>`).join('')}</div>
+    <div class="hint" style="margin-top:6px">A = automatic: amber</div>
+    <div class="oc-prev"><span>Preview when on</span><span id="ocPrev" style="flex:none"></span></div>
+    <label class="t" for="edPulse" style="margin-top:14px">Auto-off</label>${can ? aoSelHtml(m0).replace(/<option value="(90|120|180)".*?<\/option>/g, '').replace('max="1080"', 'max="60"') + `<div class="hint" style="margin-top:6px">⏱ The Sonoff counts itself, at most 60 minutes: also after its own button, a wall switch or a schedule, with this phone off.${ms % 60000 ? ' Now: ' + snfAoTxt(ms) + '.' : ''} In the eWeLink app this is called Inching.</div>`
+      : `<div class="hint">${up ? 'This Sonoff tells no auto-off setting.' : 'The Sonoff does not answer now: auto-off can be set when it does.'}</div>`}
+    <button type="button" class="b-tog" style="margin-top:12px" onclick="closeEditView();snfOpen('${esc(m)}')">🔌 Details and 🧪 Test…</button></div>`;
+  document.getElementById('edF').value = snfName(x);
+  const show = () => {
+    document.getElementById('edIcon').innerHTML = `<span class="ic-cur${isWater(icon) ? ' w' : ''}">${iconSvg(icon, 24)}</span><span>${ICONS[icon][0]}</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M6 9l6 6 6-6"/></svg>`;
+    document.querySelectorAll('#ocSw .sw').forEach(b => b.classList.toggle('sel', b.dataset.c === oc));
+    document.getElementById('ocPrev').innerHTML = `<span class="dpow on${isWater(icon) ? ' water' : ''}${oc ? ' oc' : ''}"${oc ? ` style="--oc:${oc}"` : ''}>${iconSvg(icon, 30)}</span>`; };
+  show();
+  document.getElementById('edIcon').onclick = () => openIconPicker(icon, k => { icon = k; show(); });
+  document.getElementById('ocSw').onclick = e => { const b = e.target.closest('.sw'); if (!b) return; oc = b.dataset.c; show(); };
+  document.getElementById('evSave').onclick = () => {
+    const nm = document.getElementById('edF').value.replace(/[<>"\\]/g, '').trim().slice(0, 40), mins = can ? aoSelMin() : m0;
+    if (mins > 60){ showToast('A Sonoff can count to 60 minutes at most', 5000); return; }
+    const o = {ic: ICONS[icon] ? icon : '', oc: okColor(oc) ? oc : ''}; if (nm) o.n = nm; snfUpd(m, o);
+    if (mins !== m0) snfAoSave(m, mins).then(() => showToast(mins ? `✓ Auto-off after ${mins} min, kept in the Sonoff` : '✓ Auto-off is off', 3000), e => showToast(esc(snfName(snfOf(m))) + ': auto-off not saved: ' + esc(snfErr(e)), 7000));
+    closeEditView(); snfCardsUpdate(); };
+  const v = document.getElementById('editView'); v.hidden = false; v.scrollTop = 0; document.body.classList.add('noscroll'); linkBoxAdd('snf:' + m);
+}
+// ---- one Sonoff
+function snfOpen(m){ if (!snfOf(m)) return; if (snfId !== m) snfTestTxt = ''; snfId = m; openSheet('snfdev'); }
+function snfDevDraw(all){
+  const B = document.getElementById('snfDev'), x = snfOf(snfId); if (!B || !x) return; const m = x.m, sid = esc(m), S = snfS(m), on = snfIsOn(m), oc = okColor(x.oc) ? x.oc : '';
+  if (all) B.innerHTML = `<div class="lt"><div class="big" id="snfBig"></div><div id="snfOuts"></div>
+    <button type="button" class="b-tog" style="margin-top:10px" onclick="closeSheet();snfEdit('${sid}')">✎ Name, icon, auto-off, linked cards…</button>
+    <button type="button" class="b-tog" style="margin-top:8px" onclick="closeSheet();openSchedView('snf:${sid}')">🕒 Schedules</button>
+    <p class="hint">${esc(x.mod || 'Sonoff')} · ${esc(x.ip)} · ${x.enc ? 'eWeLink firmware' : 'DIY mode'} · straight over your Wi-Fi, no cloud</p>
+    <button type="button" class="b-tog" style="margin-top:8px" onclick="snfTest()">🧪 Test: show what the Sonoff says</button>
+    <pre id="snfOutT" class="hd-raw" style="white-space:pre-wrap;word-break:break-word;font-size:11px;max-height:260px;overflow:auto" hidden></pre><button type="button" class="b-tog" id="snfCp" onclick="snfCopy()" hidden>📋 Copy test result</button>
+    <button type="button" class="b-off" style="margin-top:8px" onclick="snfRemove('${sid}')">Remove from this app</button></div>`;
+  document.getElementById('snfBig').innerHTML = `<span class="dpow${on ? ' on' : ''}${oc ? ' oc' : ''}" role="switch" aria-checked="${on}" tabindex="0" aria-label="Toggle" style="cursor:pointer${oc ? ';--oc:' + oc : ''}" onclick="snfToggle('${sid}')">${iconSvg(snfIconOf(x), 30)}</span>
+    <div><b>${on ? 'On' : 'Off'}</b><small>${!snfUp(m) ? esc((snfSt[m] || {}).err || 'no answer yet') : on ? 'Tap the icon to switch off' : 'Tap the icon to switch on'}</small></div>`;
+  document.getElementById('snfOuts').innerHTML = (x.o || []).length > 1 ? '<h4>Outputs</h4>' + x.o.map(k => { const v = snfOut(S, k); return `<div class="hd-kv" style="display:flex;align-items:center;gap:8px;padding:6px 0"><span style="flex:1">Output ${k + 1}</span><button type="button" class="${v ? 'b-on' : 'b-tog'}" style="width:auto;min-width:76px" role="switch" aria-checked="${v}" aria-label="Output ${k + 1}" onclick="snfSet('${sid}', ${!v}, ${k})">${v ? 'On' : 'Off'}</button></div>`; }).join('') : '';
+  const o = document.getElementById('snfOutT'); if (o){ o.hidden = document.getElementById('snfCp').hidden = !snfTestTxt; if (o.textContent !== snfTestTxt) o.textContent = snfTestTxt; } }
+async function snfTest(){   // no key, no device id, no Wi-Fi name in it
+  const x = snfOf(snfId); if (!x) return; const L = ['Sonoff test (eWeLink firmware)', `${x.mod || '?'} · kind ${x.ty || '?'}${x.u ? ' · uiid ' + x.u : ''} · ${x.enc ? 'with a key' : 'DIY mode'} · outputs ${x.o ? x.o.length : 1}`]; snfTestTxt = 'Asking ' + x.ip + '…'; snfDevDraw();
+  for (let i = 0; i < 3; i++){ const t0 = Date.now(); try { const r = await appCall('eweRead', [JSON.stringify([{id: x.m, ip: x.ip}])], 15000), f = (r.devs || [])[0]; L.push(`read ${i + 1} (${Date.now() - t0} ms): ${!f ? '✗ no answer' : f.err ? '✗ ' + (SNF_ERR[f.err] || f.err) : JSON.stringify(f.S)}`); } catch(e){ L.push(`read ${i + 1} (${Date.now() - t0} ms): ✗ ${snfErr(e)}`); } await new Promise(r => setTimeout(r, 1000)); }
+  if (x.t) L.push('our schedules: ' + JSON.stringify(x.t), 'house server on this phone: ' + (snfRunner() ? 'on' : 'off')); snfTestTxt = L.join('\n'); snfDevDraw(); }
+function snfCopy(){ try { navigator.clipboard.writeText(snfTestTxt).then(() => showToast('✓ Copied', 1500), () => {}); } catch(e){} }
+// ---- ☰ › Sonoff
+const SNF_HOW = 'https://ldijkman.github.io/Tasmota-android-test/nerd.html#sonoff-ewelink';
+function snfRender(){
+  const B = document.getElementById('snfBox'); if (!B) return;
+  if (!snfOk()){ B.innerHTML = '<p>Sonoffs with their eWeLink firmware need the Android app, version 29.42 or newer.</p><p class="hint">A Sonoff with Tasmota on it works everywhere: use Scan network.</p>'; return; }
+  const L = snfList(), K = snfNames(), have = new Set(L.map(x => x.m)), kh = new Set(K.map(k => k.id)), F = snfSeen || [], keep = {}; ['snfCode', 'snfPc', 'snfTxt', 'snfIp'].forEach(i => { const e = document.getElementById(i); if (e) keep[i] = e.value; });
+  const act = document.activeElement && document.activeElement.id, open = !!(document.getElementById('snfMore') || {}).open, inp = 'style="width:100%;box-sizing:border-box;margin:6px 0;padding:11px 12px;font-size:17px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"', dis = snfBusy ? ' disabled' : '';
+  let h = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b><br>For Sonoffs that still have their <span style="font-weight:800">original eWeLink firmware</span>: no flashing, and the eWeLink app keeps working. This app switches them <span style="font-weight:800">straight over your Wi-Fi, without the cloud</span>.<br>Tested on a real BASIC R4. Now: on/off, auto-off (kept in the Sonoff), schedules (house server on this phone), Tiles, scenes, linked cards.<br>Has it Tasmota? Then you don't need this: use Scan network.</div>`;
+  if (snfMsg) h += snfMsg[0] === '✅' ? `<p style="color:#2fd02a;font-weight:700" role="status">${esc(snfMsg)}</p>` : `<p class="tu-msg" role="status">${esc(snfMsg)}</p>`;
+  const row = (a, b, c) => `<div class="hd-kv" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)">${a}${b || ''}${c || ''}</div>`;
+  if (L.length) h += `<h4 style="margin:14px 0 6px">Saved here (${L.length})</h4>` + L.map(x => row(`<button type="button" class="iplink" style="flex:1;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit" onclick="snfOpen('${esc(x.m)}')"><b>${esc(snfName(x))}</b><br><span class="hint">${esc(x.ip)}${snfUp(x.m) ? '' : ` · <span style="color:var(--err)">${esc((snfSt[x.m] || {}).err || 'no answer yet')}</span>`}</span></button>`,
+      `<button type="button" class="b-tog" style="width:auto" aria-label="Remove ${esc(snfName(x))}" onclick="snfRemove('${esc(x.m)}')">✕</button>`)).join('');
+  h += `<h4 style="margin:16px 0 4px">1. Get the key (once)</h4>
+    <p style="margin:0 0 6px">Each Sonoff has its own key, and only eWeLink can give it. For now that goes through a small free program on a PC (Windows, Mac or Linux): you log in there with your own eWeLink account and it shows <b>6 digits</b>. ${lscLink(SNF_HOW, '📖 How to, step by step')}</p>
+    <input type="text" inputmode="numeric" id="snfCode" maxlength="9" autocomplete="off" placeholder="6 digits on your PC" aria-label="6 digits on your PC" ${inp}>
+    <button type="button" class="b-on" onclick="snfKeys()"${dis}>${snfBusy === 'keys' ? 'Busy…' : '🔑 Get the keys from my PC'}</button>
+    ${K.length ? `<p class="hint" style="margin:6px 0">On this phone: ${K.length} ${K.length === 1 ? 'key' : 'keys'} (${K.map(k => esc(safeTxt(k.n || k.mod || k.id))).join(', ')}). <button type="button" class="iplink" style="background:none;border:0;padding:0;font:inherit" onclick="snfKeysDel()">Remove</button></p>` : ''}
+    <details id="snfMore"${open ? ' open' : ''} style="margin:8px 0"><summary>It does not find my PC, or I have the keys already</summary>
+      <label class="t" for="snfPc">Address of the PC</label><input type="text" id="snfPc" autocomplete="off" placeholder="192.168.1.20" ${inp}><p class="hint">Then type the 6 digits above and tap the button again.</p>
+      <label class="t" for="snfTxt">Or paste the keys (one line each: device id, space, key)</label><textarea id="snfTxt" rows="3" autocomplete="off" spellcheck="false" ${inp}></textarea><button type="button" class="b-tog" onclick="snfPaste()">Save these keys</button></details>
+    <h4 style="margin:16px 0 4px">2. Find my Sonoffs</h4>
+    <button type="button" class="b-on" onclick="snfFind()"${dis}>${snfBusy === 'find' ? 'Busy…' : '🔎 Find my Sonoffs'}</button>`;
+  if (F.length) h += F.map(f => { const k = K.find(z => z.id === f.id) || {}, o = f.S ? snfOuts(f.S, f.ty, k.u) : null, t = f.err === 'key' ? '<span style="color:#f0a630">🔑 needs its key (step 1)</span>' : f.err ? `<span style="color:var(--err)">${esc(SNF_ERR[f.err] || f.err)}</span>` : o === undefined ? '<span class="hint">no on/off that this app knows</span>' : have.has(f.id) ? '<span style="color:#2fd02a">✓ added</span>' : '';
+      return row(`<span style="flex:1"><b>${esc(safeTxt(k.n || k.mod || 'Sonoff ' + f.id))}</b><br><span class="hint">${esc(f.ip)}${f.enc ? '' : ' · DIY mode, no key needed'}</span></span>`, t); }).join('');
+  h += `<p style="margin:10px 0 0;display:flex;gap:8px"><input type="text" id="snfIp" autocomplete="off" placeholder="or by address: 192.168.1.30" aria-label="Address of the Sonoff" ${inp.replace('width:100%', 'flex:1;min-width:0')}><button type="button" class="b-tog" style="width:auto" onclick="snfFind(document.getElementById('snfIp').value.trim())"${dis}>Add</button></p>
+    <p class="hint" style="margin-top:12px">The keys stay on this phone. Paired the Sonoff again in the eWeLink app? Then get the key again. Soon, when eWeLink approves it: log in here in the app, without a PC.<br>Thanks to ${lscLink('https://github.com/AlexxIT/SonoffLAN', 'SonoffLAN')} (MIT, AlexxIT): we learned from it how these Sonoffs talk. Not made or checked by them, nor by eWeLink or Sonoff.</p>`;
+  if (h === snfDrawn && B.firstChild) return; snfDrawn = h; B.innerHTML = h;
+  Object.keys(keep).forEach(i => { const e = document.getElementById(i); if (e) e.value = keep[i]; }); if (act && keep[act] != null) document.getElementById(act).focus({preventScroll: true});
+}
 /* ---------- Find new devices (28.09): one Wi-Fi scan for the hotspots of new or reset devices ----------
    Tasmota and Shelly go straight into the normal setup (adnPick); OpenBeken, WLED, ESPHome, Tuya get a short how-to. */
 const FN_KINDS = [
@@ -10980,6 +11229,12 @@ function openSheet(which){
   } else if (which === 'lsc'){
     document.getElementById('sheetTitle').textContent = 'LSC / Tuya plugs and lamps (test)';
     body.innerHTML = '<div id="lscBox"></div>'; lscDrawn = ''; lscRender();
+  } else if (which === 'snf'){
+    document.getElementById('sheetTitle').textContent = 'Sonoff with eWeLink firmware (test)';
+    body.innerHTML = '<div id="snfBox"></div>'; snfDrawn = ''; snfRender();
+  } else if (which === 'snfdev'){
+    const x = snfOf(snfId); document.getElementById('sheetTitle').textContent = x ? snfName(x) : 'Sonoff';
+    body.innerHTML = '<div id="snfDev"></div>'; snfDevDraw(true);
   } else if (which === 'lscdev'){
     const x = lscOf(lscId); document.getElementById('sheetTitle').textContent = x ? lscName(x) : 'LSC / Tuya';
     body.innerHTML = '<div id="lscDev"></div>'; lscDevDraw(true);
@@ -11674,11 +11929,7 @@ function pickDev(ip, fn, noScroll){
   clearReachMsg();   // melding hoorde bij het vorige apparaat
   ipEl.value = ip;
   schedLoaded(null);
-<<<<<<< HEAD
-  if (!hueKey(ip) && !ikeaKey(ip) && !wizKey(ip) && !lscKey(ip)) try { localStorage.setItem('tas_ip', ip); localStorage.setItem('tas_name', fn); } catch(e){}
-=======
-  if (!hueKey(ip) && !ikeaKey(ip) && !wizKey(ip) && !lscKey(ip) && !tapoKey(ip)) try { localStorage.setItem('tas_ip', ip); localStorage.setItem('tas_name', fn); } catch(e){}
->>>>>>> origin/main
+  if (!hueKey(ip) && !ikeaKey(ip) && !wizKey(ip) && !lscKey(ip) && !snfKey(ip) && !tapoKey(ip)) try { localStorage.setItem('tas_ip', ip); localStorage.setItem('tas_name', fn); } catch(e){}
   setTitle(fn);
   renderDevs();
   const p = refresh().then(syncTime);
@@ -11693,6 +11944,7 @@ function openSchedView(ip){
     : ikeaKey(ip) ? ikeaDevList().find(x => x.ip === ip) || null
     : wizKey(ip) ? wizDevList().find(x => x.ip === ip) || null
     : lscKey(ip) ? lscDevList().find(x => x.ip === ip) || null
+    : snfKey(ip) ? snfDevList().find(x => x.ip === ip) || null
     : tapoKey(ip) ? tapoDevList().find(x => x.ip === ip) || null
     : loadDevs().find(x => x.ip === ip) || (ip === ipEl.value.trim() ? {ip, friendly: document.querySelector('h1').textContent} : null);
   if (!d) return;
@@ -11727,7 +11979,7 @@ function fillCopyFrom(ip){
   document.getElementById('copyPick').disabled = !n;
 }
 // Hue lamps (other than the one being edited) as sources for "Copy schedules from"
-function hueCopyDevs(){ return (HUE.key && hueLights ? hueOrdered().map(id => ({ip: 'hue:' + id, friendly: hueLights[id].name || 'Lamp ' + id, hue: 1})) : []).concat(ikeaDevList(), wizDevList(), lscDevList(), tapoDevList()).filter(d => d.ip !== copyIp); }
+function hueCopyDevs(){ return (HUE.key && hueLights ? hueOrdered().map(id => ({ip: 'hue:' + id, friendly: hueLights[id].name || 'Lamp ' + id, hue: 1})) : []).concat(ikeaDevList(), wizDevList(), lscDevList(), snfDevList(), tapoDevList()).filter(d => d.ip !== copyIp); }
 function openPicker(){
   const groups = loadGroups(), hd = hueCopyDevs(), devs = loadDevs().filter(d => d.ip !== copyIp).concat(hd), cur = document.getElementById('copyFrom').value;
   const item = d => `<button type="button" class="pick-item${d.ip === cur ? ' sel' : ''}" data-ip="${esc(d.ip)}">
@@ -11787,8 +12039,8 @@ function showSchedFor(){
   const name = document.querySelector('h1').textContent;
   const ip = ipEl.value.trim();
   // IP is een link naar de Timers-pagina van Tasmota (http://ip/tm); bij een Shelly naar zijn eigen webpagina
-  const hl = hueKey(ip) || ikeaKey(ip) || wizKey(ip) || lscKey(ip) || tapoKey(ip);
-  el.innerHTML = hl ? `Schedules for <b>${esc(name)}</b><span class="ip">${ikeaKey(ip) ? 'IKEA · hub ' + esc(IKEA.ip || '') : tapoKey(ip) ? 'Tapo · ' + esc((tapoOf(tapoKey(ip)) || {}).ip || '') : lscKey(ip) ? 'LSC / Tuya · ' + esc((lscOf(lscKey(ip)) || {}).ip || '') : wizKey(ip) ? 'WiZ · ' + esc((wizOf(wizKey(ip)) || {}).ip || '') : 'Philips Hue · Bridge ' + esc(HUE.ip || '')}</span>` : `Schedules for <b>${esc(name)}</b><a class="ip iplink" href="http://${esc(hostOf(ip))}/${shellyOf(ip) || obkOf(ip) ? '' : 'tm'}" target="_blank" rel="noopener"
+  const hl = hueKey(ip) || ikeaKey(ip) || wizKey(ip) || lscKey(ip) || snfKey(ip) || tapoKey(ip);
+  el.innerHTML = hl ? `Schedules for <b>${esc(name)}</b><span class="ip">${ikeaKey(ip) ? 'IKEA · hub ' + esc(IKEA.ip || '') : tapoKey(ip) ? 'Tapo · ' + esc((tapoOf(tapoKey(ip)) || {}).ip || '') : snfKey(ip) ? 'Sonoff · ' + esc((snfOf(snfKey(ip)) || {}).ip || '') : lscKey(ip) ? 'LSC / Tuya · ' + esc((lscOf(lscKey(ip)) || {}).ip || '') : wizKey(ip) ? 'WiZ · ' + esc((wizOf(wizKey(ip)) || {}).ip || '') : 'Philips Hue · Bridge ' + esc(HUE.ip || '')}</span>` : `Schedules for <b>${esc(name)}</b><a class="ip iplink" href="http://${esc(hostOf(ip))}/${shellyOf(ip) || obkOf(ip) ? '' : 'tm'}" target="_blank" rel="noopener"
     onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">${esc(hostOf(ip))}${relayOf(ip) > 1 ? ' · relay ' + relayOf(ip) : ''}</a>`;
   const btn = document.getElementById('saveSchedBtn');
   if (btn) btn.innerHTML = `Save schedules to <span class="nm">${esc(name)}</span>`;
@@ -11799,7 +12051,7 @@ function showSchedFor(){
     || !!(shd && shd.kind === 'shelly' && (shd.gen || 1) >= 2 && SHELLY_LAMP(shd.comp) && shd.comp !== 'g1light');   // 28.69: IKEA lamps (28.72: and Shelly Gen2+ lamps) get a brightness per On time
   SCHEDS.forEach(i => { const r = document.getElementById('brirow' + i); if (r) r.hidden = !ikl; });
   const note = document.getElementById('schedRelayNote');
-  if (hl && note){ note.hidden = false; note.textContent = tapoKey(ip) ? tapoWhere(tapoOf(tapoKey(ip))) : lscKey(ip) ? lscWhere(lscOf(lscKey(ip))) : wizKey(ip) ? wizRunNote() : ikeaKey(ip) ? 'Stored on the IKEA hub as scenes ("SC t1 …"): they also run with the phone off. Sunrise and sunset use the hub\'s location.'
+  if (hl && note){ note.hidden = false; note.textContent = tapoKey(ip) ? tapoWhere(tapoOf(tapoKey(ip))) : snfKey(ip) ? snfWhere() : lscKey(ip) ? lscWhere(lscOf(lscKey(ip))) : wizKey(ip) ? wizRunNote() : ikeaKey(ip) ? 'Stored on the IKEA hub as scenes ("SC t1 …"): they also run with the phone off. Sunrise and sunset use the hub\'s location.'
     : 'Stored on the Philips Hue Bridge: they also run with the phone off. Sunrise and sunset use the Bridge\'s daylight sensor (location from this phone).'; }
 }
 // Apparaat met meer relais: per schema kiezen welk relais het schakelt (de 16 timers zijn gedeeld)
@@ -12069,6 +12321,7 @@ async function doSaveTimers(){
     const hk = ipEl.value.trim();
     if (APP && ikeaKey(hk)){ fetchSched(hk).then(() => ikeaCardsUpdate()); syncTime(); }
     else if (APP && lscKey(hk)){ fetchSched(hk).then(() => lscCardsUpdate()); syncTime(); showSchedFor(); const w = lscProblem(lscOf(lscKey(hk))); if (w) msg('Saved. ⚠ ' + w, 'err'); }
+    else if (APP && snfKey(hk)){ fetchSched(hk).then(() => snfCardsUpdate()); syncTime(); showSchedFor(); if (!snfRunner()) msg('Saved. ⚠ These times need the house server: turn on ☰ › House server on this phone.', 'err'); }
     else if (APP && tapoKey(hk)){ fetchSched(hk).then(() => tapoCardsUpdate()); syncTime(); showSchedFor(); }
     else if (APP && wizKey(hk)){ fetchSched(hk).then(() => wizCardsUpdate()); syncTime(); if (!wizRunner()) msg('Saved. ⚠ ' + wizRunNote(), 'err'); }
     else if (APP && hueKey(hk)){ fetchSched(hk).then(() => hueCardsUpdate(true)); syncTime();
@@ -12381,11 +12634,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-<<<<<<< HEAD
-  const SCREENS = '29.35';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
-=======
   const SCREENS = '29.41';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
->>>>>>> origin/main
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();
