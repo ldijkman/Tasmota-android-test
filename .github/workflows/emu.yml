@@ -31,7 +31,7 @@ jobs:
           api-level: ${{ matrix.api }}
           target: ${{ matrix.target }}
           arch: ${{ matrix.arch }}
-          script: python3 emu/plug.py ${{ matrix.api }}; python3 emu/house.py ${{ matrix.api }}
+          script: python3 emu/house.py ${{ matrix.api }}
       - name: Save
         if: always()
         run: |

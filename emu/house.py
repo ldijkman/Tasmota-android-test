@@ -7,7 +7,7 @@ def dev(v):
 ID='bfplug00000000000001'
 try:
     cloud('h264'); dev('3.5'); adb('uninstall',PK); log(adb('install','-r','app.apk')); adb('shell','pm','grant',PK,'android.permission.ACCESS_FINE_LOCATION'); adb('shell','pm','grant',PK,'android.permission.POST_NOTIFICATIONS'); adb('logcat','-c'); adb('shell','am','start','-W','-n',PK+'/.MainActivity'); time.sleep(12); p=Page()
-    p.ev("Tasmota.houseSet(true,'1234');1"); time.sleep(3); log('house',p.ev("JSON.stringify(houseInfo())")); log(adb('forward','tcp:8800','tcp:8800'))
+    p.ev("openSheet('house');1"); time.sleep(1); p.ev("document.getElementById('hsPin').value='1234';houseToggle(true);closeSheet();1"); time.sleep(3); log('house',p.ev("JSON.stringify(houseInfo())")); log(adb('forward','tcp:8800','tcp:8800'))
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         b=pw.chromium.launch(channel='chrome'); c=b.new_context(viewport={'width':900,'height':950}); c.add_init_script("localStorage.setItem('tas_tips_seen','1')"); g=c.new_page(); er=[]; g.on('pageerror',lambda e:er.append(str(e)))
