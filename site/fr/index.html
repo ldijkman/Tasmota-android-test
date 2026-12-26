@@ -1532,6 +1532,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   
   <h4>26 December</h4>
   <ul>
+    <li>💬 New at the bottom of every page: <a href="/Tasmota-android-test/#fbBox">Help us improve this page</a>. One tap opens a GitHub discussion with the page already filled in.</li>
     <li>🧘 New page <a href="/Tasmota-android-test/works.html">What works?</a>: a calm overview of all brands and models, with search, and <a href="/Tasmota-android-test/works.html#versions">all app versions</a>. Button under the title of the main page.</li>
     <li>🧩 <a href="/Tasmota-android-test/#simple-h">De quoi s’agit-il ?</a>: OpenBeken devices work too, with schedules (testers wanted).</li>
     <li>✅ <a href="/Tasmota-android-test/#h1">Top of the page</a>: the “Works with” line now names OpenBeken (schedules work too) and LSC / Tuya.</li>
@@ -2259,7 +2260,7 @@ function tmLinux(el, lan){
     while (box.firstChild) h.appendChild(box.firstChild); box.appendChild(h); b.innerHTML = ''; box.appendChild(b); if (sc) sc.scrollTop = 0; };
   var done = function(){
     b.insertAdjacentHTML('beforeend', '<span style="color:#8ae234"># ✅ ' + msg + '</span> <button type="button" class="tm-cp" style="font:inherit;font-size:.9em;padding:1px 8px;border-radius:8px;border:1px solid #555;background:#2a2a2a;color:#eee;cursor:pointer">📋 Copy</button><br>'
-      + (lan ? '<span style="color:#9a9a9a"># --lan = serveur de la maison : les téléphones et tablettes de la maison l'ouvrent aussi (avec un code PIN)</span><br>' : '')
+      + (lan ? '<span style="color:#9a9a9a"># --lan = serveur de la maison : les téléphones et tablettes de la maison l’ouvrent aussi (avec un code PIN)</span><br>' : '')
       + (n ? P + '<a href="#" class="tm-nb" style="color:inherit;text-decoration:underline">./news</a> <span class="tcb" role="button" tabindex="0" aria-label="Close" title="Close"><span class="tc"></span></span>' : ''));
     b.querySelector('.tm-cp').onclick = function(e){ e.stopPropagation(); var me = this; copy().then(function(){ me.textContent = '✅ Copied'; setTimeout(function(){ me.textContent = '📋 Copy'; }, 1200); }); };
     var nb = b.querySelector('.tm-nb'); if (nb) nb.onclick = function(e){ e.preventDefault(); e.stopPropagation(); tmNewsBack(); if (sc) sc.scrollTop = sc.scrollHeight; };
@@ -3605,5 +3606,6 @@ html.has-sl #santa{bottom:calc(var(--slh,27px) + 1px)}
     try { sessionStorage.setItem('sl_off', '1'); } catch (e) {} window.dispatchEvent(new Event('resize')); });
 })();
 </script>
+<script src="/Tasmota-android-test/feedback.js" defer></script>
 </body>
 </html>
