@@ -572,11 +572,11 @@
       a.push({m: 'demospotlight000lsc3', ip: SUBNET + '94', v: '3.5', cat: 'dj', mod: 'LSC smart GU10', n: 'Spotlight', sw: ['20'], c: {'20': {c: 'switch_led', s: 0}, '21': {c: 'work_mode', s: 0}, '22': {c: 'bright_value_v2', s: 0},
         '23': {c: 'temp_value_v2', s: 0}, '24': {c: 'colour_data_v2', s: 0}, '26': {c: 'countdown_1', s: 0}, '31': {c: 'sleep_mode', s: 0}, '32': {c: 'wakeup_mode', s: 0}}});
       localStorage.setItem('tas_lsc', JSON.stringify(a)); localStorage.setItem('tas_demo_lsc2', '1'); } } catch (e) {}
-  function lscApi(m, set) {
+  function lscApi(m, set, fresh) {
     const D = LSC[m]; if (!D) return null; let q = {}; try { q = JSON.parse(set || '{}'); } catch (e) {}
     Object.assign(D.d, q); if ('19' in D.d) { D.d['19'] = D.d['1'] ? 415 + Math.round(Math.random() * 14) : 0; D.d['18'] = D.d['1'] ? 190 : 0; }
     if (D.d['26'] > 0 && !Object.keys(q).length) D.d['26'] = Math.max(0, D.d['26'] - 15);
-    const o = Object.assign({}, D.d); if (!Object.keys(q).length) ['31', '32', '42', '44'].forEach(k => delete o[k]);
+    const o = Object.assign({}, D.d); if (!Object.keys(q).length) ['31', '32', '44'].forEach(k => { if (!JSON.parse(fresh || '[]').map(String).includes(k)) delete o[k]; });   // like the real ones: a plug sends its times (42) along, a lamp only when asked
     return {dps: Object.keys(q).length ? q : o, v: '3.4'};
   }
   // 29.15 Govee (LAN API): .98 TV backlight strip H6199, .99 Floor lamp H6076
@@ -758,7 +758,7 @@
       reply(id, true, JSON.stringify(tapoApi(ip, json)), 80); },
     tapoAcct(e, p) { if (!e) { tapoAcct = false; return 'removed'; } if (!/@/.test(e) || !p) return 'bad'; tapoAcct = true; return 'ok'; },   // demo: any email + password 'works'
     tapoAcctSet() { return tapoAcct; },
-    lsc(m, ip, v, set, fresh, want, id) { const a = lscApi(m, set); if (!a) return reply(id, false, 'no answer from the device', 2100); reply(id, true, JSON.stringify(a), 70); },
+    lsc(m, ip, v, set, fresh, want, id) { const a = lscApi(m, set, fresh); if (!a) return reply(id, false, 'no answer from the device', 2100); reply(id, true, JSON.stringify(a), 70); },
     lscFind(m, pre, id) { LSC[m] ? reply(id, true, JSON.stringify({id: m, ip: LSC[m].ip, v: '3.4'}), 2000) : reply(id, false, 'not found on this Wi-Fi', 3000); },
     lscForget() {},
     govee(ip, json, id) { const a = goveeApi(ip, json); if (!a) return reply(id, false, 'no answer (is LAN Control on in the Govee Home app?)', 2100); reply(id, true, JSON.stringify(a), 60); },
