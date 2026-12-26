@@ -50,9 +50,7 @@ h1{font-size:clamp(32px,5vw,48px);font-weight:750}
 .kinds button,.kinds a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;text-align:left;cursor:pointer}
 .kinds button svg,.kinds a svg{width:26px;height:26px;flex:none}
 .kinds i{margin-left:auto;font-style:normal;color:var(--mut);font-size:15px}
-.kinds a{border-bottom:1px solid var(--line);border-radius:10px 10px 0 0;margin-bottom:6px;padding-bottom:4px;min-height:50px}
 .kinds button:hover,.kinds a:hover{background:var(--card)}
-.kinds a[aria-current]{border-radius:10px;border-color:transparent;padding-bottom:0}
 .kinds button[aria-pressed=true],.kinds a[aria-current]{background:var(--amber);color:#1b1304;font-weight:700}
 .kinds button[aria-pressed=true] i,.kinds a[aria-current] i{color:#1b1304}
 .sel{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
@@ -334,7 +332,7 @@ const pass = b => (!S.k || b.k.includes(S.k)) && (!S.v || b.v.includes(S.v)) && 
 
 function draw(){
   const q = norm(S.q), base = B.filter(b => (!S.v || b.v.includes(S.v)) && (!S.t || b.st === S.t));
-  for (const v of [0, 1]) $(v ? 'kinds2' : 'kinds').innerHTML = `<a href="#versions"${v ? ' aria-current="page"' : ''}>${pic('phone')}App versions<i>${VER.length}</i></a>` + [['','All','all'], ...KIND].map(([k, n, d]) => `<button type="button" data-k="${k}" aria-pressed="${!v && S.k === k}">${pic(d)}${n}<i>${k ? base.filter(b => b.k.includes(k)).length : base.length}</i></button>`).join('');
+  for (const v of [0, 1]) $(v ? 'kinds2' : 'kinds').innerHTML = [['','All','all'], ...KIND].map(([k, n, d]) => `<button type="button" data-k="${k}" aria-pressed="${!v && S.k === k}">${pic(d)}${n}<i>${k ? base.filter(b => b.k.includes(k)).length : base.length}</i></button>` + (k ? '' : `<a href="#versions"${v ? ' aria-current="page"' : ''}>${pic('phone')}App versions<i>${VER.length}</i></a>`)).join('');
   const list = B.filter(pass).filter(b => !q || hit(b.n + ' ' + b.s, q));
   const found = q ? B.filter(pass).flatMap(b => mods(b).filter(m => hit(m[0], q) || hit(b.n + ' ' + m[0], q) && !hit(b.n, q)).map(m => [m, b]).concat((b.also || []).filter(x => hit(x[0], q)).map(x => [[x[0], b.alsoW || 'lamps with WiZ inside', 's', x[1]], b]))) : [];
   $('cards').innerHTML = list.map(b => `<li><a href="#${b.id}"><span class="pic${LOGO[b.id] ? ' logo' : ''}">${face(b)}</span><span class="tx"><h3>${esc(b.n)}</h3><p>${esc(b.s)}</p><span class="st ${ST[b.st][0]}">${ST[b.st][1]}</span>${b.v ? `<span class="on">${VN.map(([k, n]) => `<span${b.v.includes(k) ? '' : ' class="no"'}>${n}</span>`).join('')}</span>` : ''}</span></a></li>`).join('');
