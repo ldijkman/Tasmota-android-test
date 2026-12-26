@@ -1,0 +1,38 @@
+18:33:21 Performing Streamed Install
+Success
+
+18:33:43 OK   wrong number refused ('⚠ that is not the number on your PC. Look again.', 2.5)
+18:33:56 OK   keys from the PC, Sonoffs found and added ('✅ 3 Sonoffs added: the cards are in the main list. 1 needs its key first (step 1).', 12.1)
+18:33:57 [{"m":"1000000001","n":"Kamer R4 b","ip":"10.1.0.173","port":8081,"ty":"plug","enc":1,"u":138,"mod":"BASICR4","o":[0]},{"m":"1000000002","n":"Tuin","ip":"10.1.0.173","port":8082,"ty":"plug","enc":1,"u":1,"mod":"BASIC","o":null},{"m":"1000000004","n":"","ip":"10.1.0.173","port":8084,"ty":"diy_plug","enc":0,"u":0,"mod":"","o":null}]
+18:33:57 OK   3 readable, 4CH needs its key 
+18:33:57 OK   BASIC R4 = 1 output, old BASIC = switch 
+18:34:00 OK   1000000001 on fake Sonoffs ready
+1000000001 switches {"switches": [{"switch": "on", "outlet": 0}]}
+
+18:34:03 OK   1000000001 off 
+18:34:06 OK   1000000002 on 01 switches {"switches": [{"switch": "on", "outlet": 0}]}
+1000000001 switches {"switches": [{"switch": "off", "outlet": 0}]}
+1000000002 switch {"switch": "on"}
+
+18:34:09 OK   1000000002 off 
+18:34:12 OK   1000000004 on itches {"switches": [{"switch": "off", "outlet": 0}]}
+1000000002 switch {"switch": "on"}
+1000000002 switch {"switch": "off"}
+1000000004 switch {"switch": "on"}
+
+18:34:15 OK   1000000004 off 
+18:34:19 OK   auto-off in the Sonoff ok
+18:35:20 OK   Sonoff went off by itself, the card follows ('off', 56.8)
+18:35:29 Sonoff test (eWeLink firmware)
+BASICR4 · kind plug · uiid 138 · with a key · outputs 1
+read 1 (16 ms): {"switches":[{"outlet":0,"switch":"off"},{"outlet":1,"switch":"off"},{"outlet":2,"switch":"off"},{"outlet":3,"switch":"off"}],"pulses":[{"outlet":0,"pulse":"off","switch":"off","width":60000},{"outlet":1,"pulse":"off","switch":"off","width":500},{"outlet":2,"pulse":"off","switch":"off","width":500},{"outlet":3,"pulse":"off","switch":"off","width":500}],"configure":[],"sledOnline":"on","rssi":-50,"fwVersion":"1.1.0"}
+read 2 (11 ms): {"switches":[{"outlet":0,"switch":"off"},{"outlet":1,"switch":"off"},{"outlet":2,"switch":"off"},{"outlet":3,"switch":"off"}],"pulses":[{"outlet":0,"pulse":"off","switch":"off","width":60000},{"outlet":1,"pulse":"off","switch":"off","width":500},{"outlet":2,"pulse":"off","switch":"off","width":500},{"outlet":3,"pulse":"off","switch":"off","width":500}],"configure":[],"sledOnline":"on","rssi":-50,"fwVersion":"1.1.0"}
+read 3 (9 ms): {"switches":[{"outlet":0,"switch":"off"},{"outlet":1,"switch":"off"},{"outlet":2,"switch":"off"},{"outlet":3,"switch":"off"}],"pulses":[{"outlet":0,"pulse":"off","switch":"off","width":60000},{"outlet":1,"pulse":"off","switch":"off","width":500},{"outlet":2,"pulse":"off","switch":"off","width":500},{"outlet":3,"pulse":"off","switch":"off","width":500}],"configure":[],"sledOnline":"on","rssi":-50,"fwVersion":"1.1.0"}
+18:35:37 house {"on":true,"running":true,"pin":true,"urls":["http://10.0.2.15:8800","http://10.0.2.16:8800"],"port":8800} None
+18:35:37 {"Timers":"ON"} 🏠 The house server on this phone switches the Sonoff at these times, so this phone must stay on and at home. Times that you set in the eWeLink app stay in the Sonoff itself and keep running too. They do not show here.
+18:37:02 on at 18:37:02
+18:39:02 off at 18:39:02
+18:39:02 OK   house server, app in the background: on and off (82, 202)
+18:39:08 OK   key in the page? 
+18:39:20 OK   Sonoffs gone: not reachable {"1000000001":{"want":0,"on0":0,"ok":false,"S":{"switches":[{"outlet":0,"switch":"off"},{"outlet":1,"switch":"off"},{"outlet":2,"switch":"off"},{"outlet":3,"switch":"off"}],"pulses":[{"outlet":0,"puls
+18:39:20 crashes: 0
