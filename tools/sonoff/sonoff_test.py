@@ -111,8 +111,8 @@ def save(k):
     os.replace(KEYS + '.new', KEYS)
 
 
-async def login(cloud, session, seen=None):
-    print('\nLog in with your eWeLink account.' + (' This is only needed once.' if seen is None else ' Only to read, nothing is changed.'))
+async def login(cloud, session, seen=None, why=' Only to read, nothing is changed.'):
+    print('\nLog in with your eWeLink account.' + (' This is only needed once.' if seen is None else why))
     print('Your password goes only to eWeLink and is not saved. You do not see it while you type.\n')
     user = input('  eWeLink email: ').strip()
     pw = getpass.getpass('  Password:      ')
@@ -238,21 +238,30 @@ def once_on(t):
             'mId': str(uuid.uuid4()), 'type': 'once'}
 
 
-async def write(local, session, dev, params):
-    """Like SonoffLAN's send, but shows the Sonoff's own answer number (0 = accepted)."""
-    msg = {'sequence': str(int(time.time() * 1000)), 'deviceid': dev['deviceid'], 'selfApikey': '123', 'data': params}
-    try:
-        async with session.post('http://%s/zeroconf/%s' % (dev['host'], next(iter(params))), json=local.encrypt(msg, dev['devicekey']),
-                                headers={'Connection': 'close'}, timeout=8) as r:
-            return json.loads(await r.text()).get('error')
-    except Exception as e:
-        return repr(e)
+async def write(local, session, dev, cmd, params):
+    """Like SonoffLAN's send, but gives the Sonoff's own answer: (its number, 0 = accepted; or None; the text to show)"""
+    r = None
+    for _ in range(6):
+        msg = {'sequence': str(int(time.time() * 1000)), 'deviceid': dev['deviceid'], 'selfApikey': '123', 'data': params}
+        try:
+            async with session.post('http://%s/zeroconf/%s' % (dev['host'], cmd), json=local.encrypt(msg, dev['devicekey']),
+                                    headers={'Connection': 'close'}, timeout=8) as a:
+                raw = await a.text()
+                try:
+                    e = json.loads(raw).get('error')
+                    return e, 'error %s%s' % (e, ' = accepted' if e == 0 else '')
+                except (ValueError, AttributeError):
+                    return None, 'HTTP %d, %s' % (a.status, 'empty' if not raw.strip() else repr(raw[:80]))
+        except Exception as x:  # busy with the question before: it hangs up, so ask again
+            r = 'no answer (%s)' % type(x).__name__
+            await asyncio.sleep(1)
+    return None, r
 
 
 async def timer_test(cloud, local, session, did, key):
-    """Write a schedule straight into the Sonoff, then only listen. The old list is put back at the end."""
+    """Write a schedule straight into the Sonoff in 2 ways, then only listen. The old list is put back at the end."""
     seen = {}
-    await login(cloud, session, seen)
+    await login(cloud, session, seen, ' It reads your list of schedules, to put it back after the test.')
     old = (seen.get(did) or {}).get('timers')
     f = find().get(did)
     if old is None or not f:
@@ -261,14 +270,13 @@ async def timer_test(cloud, local, session, did, key):
     dev = {'deviceid': did, 'host': '%s:%d' % (f['ip'], f['port']), 'devicekey': key}
     if is_on(state(local, f, key)):
         await switch(local, session, did, f, key, False)
+    off = [{'outlet': 0, 'switch': 'off'}]
     t = soon()
     new = once_on(t)
-    e = await write(local, session, dev, {'timers': old + [new]})
-    print('  schedule "on at %s" written into the Sonoff, answer: %s%s' % (t.strftime('%H:%M:%S'), e, ' (accepted)' if e == 0 else ''))
+    print('  a command that does not exist:   ' + (await write(local, session, dev, 'nonsense', {'nonsense': 1}))[1])
+    print('  schedule "on at %s", way 1: ' % t.strftime('%H:%M:%S') + (await write(local, session, dev, 'timers', {'timers': [new]}))[1])
+    print('  the same schedule, way 2:        ' + (await write(local, session, dev, 'switches', {'switches': off, 'timers': [new]}))[1])
     try:
-        if e != 0:
-            print('  ✗ It does not take schedules this way.')
-            return
         await asyncio.sleep(2)
         now = {d['deviceid']: d.get('params') or {} for d in await seen['cloud'].get_devices()}.get(did, {}).get('timers') or []
         print('  is it in the eWeLink app now too: %s' % ('yes' if any(x.get('mId') == new['mId'] for x in now) else 'no'))
@@ -282,11 +290,10 @@ async def timer_test(cloud, local, session, did, key):
                 print('  %s The Sonoff switched itself ON at %s%s' % ('?' if early else '✓', time.strftime('%H:%M:%S'),
                                                                      ', too early: not by our schedule' if early else ''))
                 return
-        print('  ✗ Still off %d seconds after the time.' % WAIT)
+        print('  ✗ Still off %d seconds after the time: it does not take schedules this way.' % WAIT)
     finally:
-        e = await write(local, session, dev, {'timers': old})
-        print('  old list (%d) put back, answer: %s' % (len(old), e))
-        await switch(local, session, did, f, key, False)
+        print('  old list (%d) back, way 1: ' % len(old) + (await write(local, session, dev, 'timers', {'timers': old}))[1])
+        print('  old list back + off, way 2: ' + (await write(local, session, dev, 'switches', {'switches': off, 'timers': old}))[1])
 
 
 async def main():

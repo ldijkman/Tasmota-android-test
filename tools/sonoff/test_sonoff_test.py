@@ -11,7 +11,7 @@ import sonoff_test as S
 KEY, ID, PW = '01234567-89ab-cdef-0123-456789abcdef', '1000000001', 'not-a-real-password'
 OLD = [{'outlet': 0, 'pulse': 'off', 'switch': 'off', 'width': 500}]
 CL = [{'at': '0 22 * * *', 'do': {'switch': 'on'}}]
-dev = {'timers': None, 'fires': True, 'takesT': True, 'tw': 0, 'on': False, 'seq': 1, 'hits': 0, 'pulses': OLD, 'since': 0, 'takes': True}
+dev = {'timers': None, 'fires': True, 'takesT': 'timers', 'way': [], 'reset': 0, 'tw': 0, 'on': False, 'seq': 1, 'hits': 0, 'pulses': OLD, 'since': 0, 'takes': True}
 logins = []
 ok = bad = 0
 
@@ -52,9 +52,17 @@ async def r4(req):
     p = json.loads(d[:-d[-1]])
     if req.match_info['cmd'] == 'getState':
         return web.json_response({'error': 0, 'seq': dev['seq']})
-    if req.match_info['cmd'] == 'timers' and dev['takesT']:
+    dev['way'].append(req.match_info['cmd'])
+    if dev['reset'] and req.match_info['cmd'] == 'timers':  # like the real one: busy, hangs up
+        dev['reset'] -= 1
+        req.transport.abort()
+        return web.Response()
+    if 'timers' in p and dev['takesT'] == req.match_info['cmd']:
         dev['timers'], dev['tw'] = p['timers'], dev['tw'] + 1
-        return web.json_response({'error': 0, 'seq': dev['seq']})
+        if req.match_info['cmd'] == 'timers':
+            return web.json_response({'error': 0, 'seq': dev['seq']})
+    if req.match_info['cmd'] in ('timers', 'nonsense'):
+        return web.Response(text='')
     if req.match_info['cmd'] == 'pulses' and dev['takes']:
         dev['pulses'] = p['pulses']
         return web.json_response({'error': 0, 'seq': dev['seq']})
@@ -147,16 +155,17 @@ async def main():
     t('schedules: wrong password does not stop the program', 'wrong password' in o and '✓ ON' in o)
     S.soon = lambda: datetime.datetime.now().astimezone() + datetime.timedelta(seconds=5)
     S.WAIT = 3
-    dev['on'] = True
+    dev['on'], dev['reset'] = True, 2
     o, e = await run(['w', 'me@example.com', '', 'q'])
-    t('schedule written: Sonoff goes on by itself', '(accepted)' in o and 'switched itself ON' in o)
-    t('schedule: old list back, switch off again', dev['timers'] == CL and dev['tw'] == 2 and not dev['on'])
-    dev['fires'] = False
+    t('way 1: Sonoff goes on by itself, also when it hangs up first', 'way 1: error 0 = accepted' in o and '✓ The Sonoff switched itself ON' in o)
+    t('unknown command: empty answer shown', 'does not exist:   HTTP 200, empty' in o)
+    t('old list back, switch off again', dev['timers'] == CL and dev['tw'] == 2 and not dev['on'])
+    dev['takesT'] = 'switches'
     o, e = await run(['w', 'me@example.com', '', 'q'])
-    t('accepted but nothing happens: said so, old list back', 'Still off' in o and dev['timers'] == CL)
-    dev['takesT'] = False
+    t('only way 2 works: seen too', 'way 1: HTTP 200, empty' in o and '✓ The Sonoff switched itself ON' in o and dev['timers'] == CL and not dev['on'])
+    dev['takesT'] = None
     o, e = await run(['w', 'me@example.com', '', 'q'])
-    t('schedule refused: answer number shown', 'answer: 400' in o and 'does not take' in o)
+    t('refused both ways: said so', 'Still off' in o and not dev['on'])
     m = datetime.datetime(2026, 12, 26, 18, 41, tzinfo=datetime.timezone(datetime.timedelta(hours=1)))
     x = S.once_on(m)
     t('same shape as the real one', x['at'] == '2026-12-26T17:41:00.000Z' and x['atLocal'] == '2026-12-26T18:41:00')
