@@ -71,14 +71,14 @@ h1{font-size:clamp(32px,5vw,48px);font-weight:750}
 @media (max-width:520px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 .cards>li>a{display:flex;flex-direction:column;height:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
 .cards>li>a:hover{border-color:var(--amber);transform:translateY(-2px)}
-.pic{display:flex;justify-content:center;align-items:flex-end;gap:6px;height:112px;padding:14px 10px;background:var(--card2)}
-.pic svg{width:72px;height:84px}
-.pic svg:nth-child(n+2){width:50px;height:60px}
+.pic{display:flex;justify-content:center;align-items:flex-end;gap:6px;height:84px;padding:10px;background:var(--card2)}
+.pic svg{width:52px;height:62px}
+.pic svg:nth-child(n+2){width:38px;height:46px}
 .logo{background:#fff!important;align-items:center!important;gap:16px}
-.pic.logo{padding:16px}
-.logo img{display:block;max-width:74%;max-height:52px;width:auto;height:auto;object-fit:contain;flex:0 1 auto}
-.logo img:nth-last-child(2),.logo img:nth-child(2){max-width:46%;max-height:62px}
-.big.logo img{max-height:104px}
+.pic.logo{padding:12px}
+.logo img{display:block;max-width:56%;max-height:34px;width:auto;height:auto;object-fit:contain;flex:0 1 auto}
+.logo img:nth-last-child(2),.logo img:nth-child(2){max-width:36%;max-height:38px}
+.big.logo img{max-height:62px}
 .vers .hd img{width:58px;height:58px;object-fit:contain;flex:none;background:#fff;border-radius:12px;padding:6px}
 .tx{padding:12px 14px 14px;display:flex;flex-direction:column;gap:7px;flex:1}
 .tx h3{font-size:20px}
@@ -108,7 +108,7 @@ h2.sub{font-size:24px;margin:30px 0 12px}
 .hero p{margin:12px 0 0;max-width:60ch}
 .hero .st{font-size:17px;margin-top:14px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 40px}
-@media (max-width:760px){.hero,.two{grid-template-columns:minmax(0,1fr)}.hero .big{order:-1;height:150px;padding:18px 12px}.hero .big svg{width:84px;height:108px}.hero .big svg:nth-child(n+2){width:62px;height:78px}}
+@media (max-width:760px){.hero,.two{grid-template-columns:minmax(0,1fr)}.hero .big{order:-1;height:150px;padding:18px 12px}.hero .big.logo{height:110px}.hero .big svg{width:84px;height:108px}.hero .big svg:nth-child(n+2){width:62px;height:78px}}
 .can{list-style:none;margin:0;padding:0}
 .can li{display:grid;grid-template-columns:26px minmax(0,1fr);padding:8px 0;border-bottom:1px solid var(--line)}
 .can li>b{font-weight:700}.can .y>b{color:var(--ok)}.can .m>b{color:var(--warn);font-size:21px;line-height:1.1}.can .no>b{color:var(--no)}
