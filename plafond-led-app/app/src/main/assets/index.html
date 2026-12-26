@@ -1240,7 +1240,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
 .net-fold summary::-webkit-details-marker{display:none}.net-fold .tri{display:inline-block;transition:transform .15s}.net-fold[open] .tri{transform:rotate(90deg)}
 .net-ok{display:inline-block;margin-top:6px;color:var(--ok,#4caf50);font-size:.85rem;font-weight:600}
 </style>
-<style>#schedView.saving .sv-back{opacity:.35}#schedView.saving #saveSchedBtn{opacity:.6}</style>
+<style>#schedView.saving .sv-back{opacity:.35}#schedView.saving #saveSchedBtn{opacity:.6}#schedView.loading #schedList{opacity:.35;pointer-events:none}#schedView.loading #saveSchedBtn{opacity:.45}</style>
 </head>
 <body>
 <main>
@@ -10276,9 +10276,9 @@ function lscRender(){
   const B = document.getElementById('lscBox'); if (!B) return;
   if (!lscOk()){ B.innerHTML = '<p>LSC / Tuya plugs need the Android app (version 29.30 or newer).</p>'; return; }
   const L = lscList(), have = new Set(L.map(x => x.m)), login = tuyaOk();
-  let h = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b><br>For plugs, power strips and lamps of <span style="font-weight:800">LSC Smart Connect</span> (Action) and others that work with the Tuya Smart or Smart Life app.
+  let h = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b><br>For plugs, power strips and lamps of <span style="font-weight:800">LSC Smart Connect</span> (Action) and others that work with the LSC Smart Connect, Tuya Smart or Smart Life app.
     This app switches them <span style="font-weight:800">straight over your Wi-Fi, without the cloud</span>. Only once, when you add one, it asks Tuya for its key.<br>
-    Paired again in the Tuya app? Then the key is new: add it here again.<br>Now: on/off, watts, lamps (brightness, white, colour), schedules and auto-off (kept in the plug or lamp when it can), Tiles, scenes, linked cards.</div>`;
+    Paired again in that app? Then the key is new: add it here again.<br>Now: on/off, watts, lamps (brightness, white, colour), schedules and auto-off (kept in the plug or lamp when it can), Tiles, scenes, linked cards.</div>`;
   if (lscMsg) h += lscMsg[0] === '✅' ? `<p style="color:#2fd02a;font-weight:700" role="status">${esc(lscMsg)}</p>` : `<p class="tu-msg" role="status">${esc(lscMsg)}</p>`;
   if (L.length) h += `<h4 style="margin:14px 0 6px">Saved here (${L.length})</h4>` + L.map(x => `<div class="hd-kv" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)">
       <button type="button" class="iplink" style="flex:1;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit" onclick="lscOpen('${esc(x.m)}')"><b>${esc(lscName(x))}</b><br>
@@ -10291,7 +10291,7 @@ function lscRender(){
       const K = {cz: 'plug', pc: 'power strip', kg: 'switch', tdq: 'switch', dj: 'lamp', dd: 'LED strip', dlq: 'breaker'}, can = d => !d.cam && !d.sub && K[d.cat], l = (tuyaDevs || []).filter(can), rest = (tuyaDevs || []).filter(d => !can(d) && !d.cam);
       h += l.map(d => `<div class="hd-kv" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><span style="flex:1"><b>${esc(safeTxt(d.n || 'Plug'))}</b><br><span class="hint">${K[d.cat]} · ${d.on ? 'online' : 'offline'}</span></span>
         ${have.has(d.id) ? '<span style="color:#2fd02a">✓ added</span>' : ''}<button type="button" class="b-tog" data-id="${esc(d.id)}" onclick="lscAdd(this.dataset.id)"${lscBusy ? ' disabled' : ''}>${lscBusy === d.id ? 'Busy…' : have.has(d.id) ? 'New key' : '➕ Add'}</button></div>`).join('');
-      if (tuyaDevs && !l.length) h += '<p class="hint">No plug or lamp in this Tuya account. Put it in the Tuya Smart or Smart Life app first.</p>';
+      if (tuyaDevs && !l.length) h += '<p class="hint">No plug or lamp in this Tuya account. Put it in the LSC Smart Connect, Tuya Smart or Smart Life app first.</p>';
       if (rest.length) h += `<p class="hint">Not possible here yet: ${rest.map(d => esc(safeTxt(d.n || '?')) + (d.sub ? ' (behind a hub)' : ` (kind ${esc(safeTxt(d.cat || '?'))})`)).join(', ')}</p>`;
       h += '<p style="margin:10px 0 4px;display:flex;gap:8px"><button type="button" class="b-tog" onclick="tuyaList()">🔄 My devices</button><button type="button" class="b-tog" onclick="tuyaLogout()">Log out of Tuya</button></p>'; }
   }
@@ -11096,9 +11096,9 @@ function tuyaHtml(){
 function tuyaLoginHtml(what){   // step 1: User Code, step 2: QR code (Cameras and ☰ › LSC / Tuya)
   {
     if (tuyaQr){ let q = ''; try { q = qrSvg(tuyaQr); } catch(e){}
-      return `<p style="margin:8px 0"><b>Scan this code with the Tuya Smart / Smart Life app</b> (+ › Scan) and confirm.</p><div class="tu-qr">${q}</div>
+      return `<p style="margin:8px 0"><b>Scan this code with the LSC Smart Connect, Tuya Smart or Smart Life app</b> (+ › Scan QR code) and confirm. It can call this app “Home Assistant”: that is right, it is the same login.</p><div class="tu-qr">${q}</div>
         <p class="hint" style="margin:6px 0">The app is on this same phone? Make a picture of this screen with another phone or tablet and scan that.</p><button type="button" onclick="tuyaPoll++;tuyaQr='';tuyaMsg='';tuyaDraw()">Cancel</button>`; }
-    return `<ol class="tu-ol"><li>Put the ${what} in the Tuya Smart or Smart Life app first.</li><li>In that app: <b>Me</b> › gear icon › <b>Account and Security</b> › <b>User Code</b> (at the bottom). <b>Hold your finger on the code</b> to copy it.</li><li>Paste it here (hold the box, then Paste). Then scan the QR code with that app.</li></ol>
+    return `<ol class="tu-ol"><li>Put the ${what} in the <b>LSC Smart Connect</b>, <b>Tuya Smart</b> or <b>Smart Life</b> app first.</li><li>In that app: <b>Profile</b> (or <b>Me</b>) › gear icon › <b>Account and Security</b> › <b>User Code</b> (at the bottom). <b>Hold your finger on the code</b> to copy it.</li><li>Paste it here (hold the box, then Paste). Then scan the QR code with that app.</li></ol>
       <input id="tuCode" placeholder="User Code" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(tuyaCode)}" oninput="tuyaCode=this.value"><button type="button" onclick="tuyaLogin()">Show QR code</button>`; }
 }
 function tuyaDraw(){ lscRender(); const b = document.getElementById('tuyaBox'), d = document.getElementById('camTuya'); if (!b || !d || !d.open) return;
@@ -11411,9 +11411,14 @@ async function scanNet(){
   btn.disabled = false; btn.textContent = 'Scan network';
 }
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+/* 29.33: whose times are in the Schedules screen. A late answer of the device before it never lands here, and Save waits until this device has answered. */
+let schedIp = null;
+const devNow = () => ipEl.value.trim();
+function schedLoaded(ip){ schedIp = ip; const v = document.getElementById('schedView'); if (v) v.classList.toggle('loading', canRead && schedIp !== devNow()); }
 function pickDev(ip, fn, noScroll){
   clearReachMsg();   // melding hoorde bij het vorige apparaat
   ipEl.value = ip;
+  schedLoaded(null);
   if (!hueKey(ip) && !ikeaKey(ip) && !wizKey(ip) && !lscKey(ip)) try { localStorage.setItem('tas_ip', ip); localStorage.setItem('tas_name', fn); } catch(e){}
   setTitle(fn);
   renderDevs();
@@ -11445,9 +11450,9 @@ function openSchedView(ip){
       if (b && b.previousElementSibling) b.previousElementSibling.textContent = th ? '🌙 Eco' : 'Off'; }); SCHEDS.forEach(drawTimeline); }
   svInfo();
   msg('Loading schedules…');
-  const done = () => { if (document.getElementById('msg').textContent === 'Loading schedules…') msg(''); };
+  const done = () => { if (devNow() === ip && document.getElementById('msg').textContent === 'Loading schedules…') msg(''); };
   if (cur !== ip) pickDev(ip, name, true).then(done, done);
-  else loadTimers().then(done, done);
+  else { schedLoaded(schedIp); loadTimers().then(done, () => { done(); if (devNow() === ip && schedIp !== ip) msg('Cannot reach the switch at ' + ip, 'err'); }); }
 }
 // "Copy schedules from": lijst met de andere opgeslagen apparaten (per groep)
 // eigen keuzelijst (de standaard Android-lijst laat zich niet kleiner maken)
@@ -11487,6 +11492,7 @@ function openPicker(){
   box.hidden = false;
 }
 async function copySchedules(){
+  const to = devNow();
   const src = document.getElementById('copyFrom').value, m = document.getElementById('copyMsg'), btn = document.getElementById('copyBtn');
   const say = (t, c='') => { m.textContent = t; m.style.color = c; };
   if (!src){ say('Choose a switch first.', 'var(--err)'); return; }
@@ -11494,8 +11500,9 @@ async function copySchedules(){
   btn.disabled = true; say('Reading schedules from ' + name + '…');
   try {
     const r = await appGet(urlFor(src, 'Timers'));
+    if (devNow() !== to){ btn.disabled = false; return say(''); }   // another device is open now
     if (!r || !Object.keys(findTimers(r)).length) throw new Error('no timers');
-    applyTimers(r);
+    applyTimers(r); schedLoaded(to);
     say(`Copied from ${name}. Check them, then tap Save to store them in this switch.`, 'var(--ok)');
   } catch(e){ say(`Could not read schedules from ${name}${/401/.test(e && e.message) ? ' (password?)' : ''}.`, 'var(--err)'); }
   btn.disabled = false;
@@ -11782,6 +11789,7 @@ function saveTimers(){
 }
 async function doSaveTimers(){
   if (schedSaving) return;
+  if (canRead && schedIp !== devNow()) return msg('Not saved: the times of this device are not here yet. Wait a moment, or go back and open Schedules again.', 'err');
   schedSavingSet(true);
   msg('Saving…');
   try {
@@ -11820,10 +11828,12 @@ function findTimers(obj, out={}){
 }
 
 async function loadTimers(){
-  await obkProbe(ipEl.value.trim());
+  const ip = devNow();
+  await obkProbe(ip); if (devNow() !== ip) return;
   const r = await send('Timers');
-  if (!r) return;
-  applyTimers(r);
+  if (devNow() !== ip) return;   // another device is open now
+  if (!r) return schedLoaded(schedIp);
+  applyTimers(r); schedLoaded(ip);
 }
 // Timers (Tasmota-antwoord) in de schema-kaarten zetten
 function applyTimers(r){
@@ -11844,7 +11854,7 @@ function applyTimers(r){
 
 // Device Name / Friendly Name lezen en wijzigen
 async function loadNames(){
-  const r = await send('Status');
+  const ip = devNow(), r = await send('Status'); if (devNow() !== ip) return;
   const st = r && r.Status; if (!st) return;
   const fn = Array.isArray(st.FriendlyName) ? (st.FriendlyName[relayOf(ipEl.value.trim()) - 1] || '') : (st.FriendlyName || '');
   const f = document.getElementById('nmFriendly'), d = document.getElementById('nmDevice');
@@ -11867,25 +11877,29 @@ async function saveNames(){
 }
 
 async function refresh(){
+  const ip = devNow();
   const ipA = document.getElementById('ipLabel');
   ipA.textContent = ipEl.value.trim();
   ipA.href = 'http://' + ipEl.value.trim() + '/';
   showSchedFor();
   try {
-    const r = await send('Power');
+    const r = await send('Power'); if (devNow() !== ip) return;
     showPower(r && r.POWER ? r.POWER : null);
     if (canRead){ await loadTimers(); loadNames().catch(()=>{}); }
     else msg('Status cannot be read. Check whether the buttons work; type in the Tasmota console: CORS *');
-  } catch(e){ showPower(null); msg('Cannot reach the switch at ' + ipEl.value, 'err'); }
+  } catch(e){ if (devNow() !== ip) return; showPower(null); msg('Cannot reach the switch at ' + ipEl.value, 'err'); }
 }
 // Tasmota-tijd: elke minuut ophalen, daartussen lokaal laten doortikken
 let tasClock = null, syncedAt = 0;
 async function syncTime(){
   if (!canRead) { document.getElementById('tasTime').textContent = 'not readable (CORS)'; return; }
+  const ip = devNow();
   try {
     // Status 7 geeft tijd én zonsopkomst/-ondergang (berekend met Latitude/Longitude in Tasmota)
     let r = await send('Status 7');
+    if (devNow() !== ip) return;
     if (!(r && r.StatusTIM)) r = await send('Time');
+    if (devNow() !== ip) return;
     const tim = r && r.StatusTIM;
     if (tim && tim.Sunrise && tim.Sunset){
       document.getElementById('sunRise').textContent = tim.Sunrise;
@@ -11898,7 +11912,7 @@ async function syncTime(){
     const t = r && (r.Time || (tim && tim.Local));
     if (t){ const [d,h] = t.split('T'); const [Y,M,D]=d.split('-').map(Number); const [hh,mm,ss]=h.split(':').map(Number);
       tasClock = new Date(Y,M-1,D,hh,mm,ss); syncedAt = Date.now(); }
-  } catch(e){ tasClock = null; document.getElementById('tasTime').textContent = 'unreachable';
+  } catch(e){ if (devNow() !== ip) return; tasClock = null; document.getElementById('tasTime').textContent = 'unreachable';
     document.getElementById('sunRow').style.display = 'none'; }
 }
 // Kop van het schema-scherm: tijd van het apparaat + zonsopkomst/-ondergang
