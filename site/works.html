@@ -98,6 +98,8 @@ h1{font-size:clamp(32px,5vw,48px);font-weight:750}
 h2.sub{font-size:24px;margin:30px 0 12px}
 .none{background:var(--card);border-radius:14px;padding:20px}
 .none button,.btn{display:inline-flex;align-items:center;min-height:46px;padding:8px 18px;border-radius:11px;border:0;background:var(--amber);color:#1b1304;font-weight:700;text-decoration:none;cursor:pointer}
+.ld a{color:#3ddc84;font-weight:700;font-size:1.15em;display:inline-block;padding:8px 0;margin-right:6px}
+@media (max-width:560px){.ld a{padding-bottom:2px}.ld span{display:block}}
 .btn.vb{background:#3ddc84;color:#06210f;height:46px;padding:0 16px 0 12px;gap:8px;flex:none;white-space:nowrap}.btn.vb svg{width:26px;height:26px;flex:none}
 @media (max-width:760px){.btn.vb{flex:1 0 100%;justify-content:center}}
 .btn.b2{background:var(--card2);color:var(--ink)}
@@ -179,7 +181,7 @@ footer p{margin:0 0 8px}
 <section id="p-list" class="w">
   <div class="top">
     <h1>What works?</h1>
-    <p>Every brand and model that our free App knows, in which version it works, and if it is tested on a real device.</p>
+    <p>Every brand and model that our free App knows, in which version it works, and if it is tested on a real device.</p><p class="ld"><a href="demo/" target="_blank" rel="noopener">▶ Try the live demo</a> <span>the App in your browser, with pretend devices</span></p>
     <div class="find" role="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15.500 15.500 6 6"/></svg>
       <input id="q" type="search" autocomplete="off" placeholder="Brand or model, like P110" aria-label="Search a brand or model">
