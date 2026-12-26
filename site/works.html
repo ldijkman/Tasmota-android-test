@@ -102,7 +102,8 @@ h2.sub{font-size:24px;margin:30px 0 12px}
 .btn.b2{background:var(--card2);color:var(--ink)}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
 
-.back{display:inline-flex;align-items:center;min-height:44px;margin:14px 0 4px;text-decoration:none;font-weight:700}
+.back{display:inline-flex;align-items:center;min-height:48px;margin:14px 0 4px;text-decoration:none;font-weight:700;font-size:1.3rem;color:#3ddc84}
+.back.end{margin:0 0 40px}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:30px;align-items:center;padding-bottom:26px}
 .hero .big{background:var(--card2);border-radius:20px;display:flex;justify-content:center;align-items:flex-end;gap:14px;padding:26px 16px;height:220px}
 .hero .big svg{width:110px;height:150px}.hero .big svg:nth-child(n+2){width:80px;height:105px}
@@ -348,7 +349,8 @@ function one(b){
   <div class="two"><div><h2 class="sub">${b.st === 'x' ? 'What and why' : 'What it can do'}</h2><ul class="can">${b.can.map(([c, t, s]) => `<li class="${c}"><b>${{y:'✓', m:'~', no:'✕'}[c]}</b><span>${esc(t)}${s ? `<small>${esc(s)}</small>` : ''}</span></li>`).join('')}</ul></div>
   <div>${b.go ? `<h2 class="sub">How to start</h2><ol class="do">${b.go.map(g => `<li>${esc(g)}</li>`).join('')}</ol>` : ''}<div class="btns">${b.l.map(([t, u], i) => link(u, t, i ? 'btn b2' : 'btn')).join('')}</div>${b.img ? `<figure class="shot" style="margin-top:22px"><img src="img/${b.img[0]}" alt="${esc(b.img[1])}" loading="lazy"><figcaption>${esc(b.img[1])}</figcaption></figure>` : ''}</div></div>
   ${b.also ? `<h2 class="sub">${b.alsoH || 'Brands with WiZ inside'}</h2><p>${b.alsoP || `WiZ is sold, or was sold, under at least these ${b.also.length} names. Not every lamp of these brands has WiZ: look for the WiZ logo or “WiZ Connected” on the box.`}</p><ul class="also">${b.also.map(([n, u]) => `<li>${u ? link(u, n) : `<span>${esc(n)}</span>`}</li>`).join('')}</ul>` : ''}
-  <h2 class="sub">${M.length} ${M.length === 1 ? 'model' : 'models'}${n ? `, ${n} tested` : ''}</h2><ul class="mods" style="margin-bottom:46px">${M.map(m => row(m)).join('')}</ul>`;
+  <h2 class="sub">${M.length} ${M.length === 1 ? 'model' : 'models'}${n ? `, ${n} tested` : ''}</h2><ul class="mods" style="margin-bottom:22px">${M.map(m => row(m)).join('')}</ul>
+  <a class="back end" href="#brands">← All devices</a>`;
 }
 $('vers').innerHTML = VER.map(([d, n, st, t, p, L, Q]) => `<li><div class="hd">${d === 'pi' ? '<img src="img/brand/raspberrypi.png" alt="">' : pic(d)}<div><h3>${n}</h3><span class="st ${st}">${st === 't' ? '✓' : '🧪'} ${t}</span></div></div>${Q ? `<div class="pq"><p>${p}</p><button type="button" class="qb" data-n="${n}" data-u="${Q[1]}" aria-label="${n}: larger QR code of the newest download"><img src="${Q[0]}" alt="" width="${Q[2]}" height="${Q[2]}"><span>tap: larger</span></button></div>` : `<p>${p}</p>`}<div class="btns">${L.map(([a, u], i) => link(u, a, i ? 'btn b2' : 'btn')).join('')}</div></li>`).join('');
 $('mx').innerHTML = B.filter(b => b.v).map(b => `<tr><td><a href="#${b.id}">${esc(b.n)}</a></td>${VN.map(([k, t]) => b.v.includes(k) ? '<td class="y">✓</td>' : `<td class="no" aria-label="not yet">✕</td>`).join('')}</tr>`).join('');
