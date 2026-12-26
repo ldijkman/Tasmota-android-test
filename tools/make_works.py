@@ -40,4 +40,13 @@ assert len(M['shelly']) > 80 and len(M['tplink']) > 100 and len(M['ikea']) > 12 
 page = open(R + '/tools/works/works.html', encoding='utf-8').read()
 assert page.count('/*MODELS*/{}') == 1
 data = json.dumps(M, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+# videos: poster + length of every card in the video list of the main page
+V = {}
+for m in re.finditer(r'<button class="vcard" data-v="([^"]+)\.mp4".*?</button>', open(R + '/site/index.html', encoding='utf-8').read(), re.S):
+    p, n = re.search(r'src="img/([^"]+)"', m.group(0)), re.search(r'<span class="len">(.*?)</span>', m.group(0), re.S)
+    if p: V[m.group(1)] = [p.group(1), txt(n.group(1)) if n else '']
+used = set(re.findall(r"'\./#video-([^']+)'", page))
+assert not used - set(V), used - set(V)
+assert page.count('/*VIDS*/{}') == 1
+page = page.replace('/*VIDS*/{}', json.dumps({k: V[k] for k in sorted(used)}, ensure_ascii=False, separators=(',', ':')))
 open(R + '/site/works.html', 'w', encoding='utf-8').write(page.replace('/*MODELS*/{}', data))

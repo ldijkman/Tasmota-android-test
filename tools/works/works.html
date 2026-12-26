@@ -127,6 +127,15 @@ ol.do{margin:0;padding-left:1.3em}ol.do li{margin:0 0 9px;padding-left:4px}
 .shot{display:block;margin:0;max-width:420px}
 .shot img{display:block;width:100%;height:auto;max-height:560px;object-fit:cover;object-position:top;border-radius:14px;border:1px solid var(--line)}
 .shot figcaption{color:var(--mut);font-size:15px;margin-top:7px}
+/* small video card with the poster: under the title of a brand page and on the versions page */
+.vcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),340px));gap:12px;margin:18px 0 0}
+.vc{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:14px;padding:8px 14px 8px 8px;background:var(--card2);border:2px solid var(--amber);border-radius:14px;color:var(--ink);text-decoration:none;transition:transform .15s}
+.vc:hover{transform:translateY(-2px)}.vc:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.vc>span:first-child{position:relative;display:block;border-radius:8px;overflow:hidden}
+.vc img{display:block;width:88px;height:110px;object-fit:cover}
+.vc svg{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;padding:9px 8px 9px 10px;border-radius:50%;background:var(--amber);fill:#1b1304;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.vc b,.vc small,.vc em{display:block}.vc em{font-style:normal;font-weight:700;color:var(--amber);font-size:15px}.vc b{line-height:1.3;margin:2px 0 3px}.vc small{color:var(--mut);font-size:15px}
+@media (prefers-reduced-motion:reduce){.vc{transition:none}.vc:hover{transform:none}}
 #vd{border:0;padding:0;margin:auto;background:var(--card);color:var(--ink);border-radius:16px;overflow:hidden;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}#vd::backdrop{background:rgba(4,8,16,.85)}
 .vdh{display:flex;align-items:center;gap:12px;padding:6px 6px 6px 16px;contain:inline-size}.vdh b{flex:1;font-size:.95rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vdh button{width:44px;height:44px;flex:none;border:0;border-radius:10px;background:var(--card2);color:var(--ink);font-size:1.6rem;line-height:1;cursor:pointer}
 #vd video{display:block;background:#000;min-width:min(300px,calc(100vw - 16px));max-width:100%;max-height:calc(100vh - 76px);max-height:calc(100dvh - 76px);margin:0 auto}#vd p{margin:0;padding:10px 16px}
@@ -261,7 +270,7 @@ const B = [
   alsoP:`Tuya is sold, or was sold, under many names. These ${90} have at least one plug, lamp or switch with Tuya inside. Not every model of these brands has it: look for “Tuya Smart” or “Smart Life” on the box, and for Wi-Fi. Zigbee and Bluetooth models do not work.`,
   also:[["Airam", ""], ["Aldi (Casalux, Lightway)", ""], ["Antela", ""], ["Aoycocr", ""], ["Arlec", ""], ["Aubess", ""], ["Avatto", ""], ["Biltema", ""], ["BlitzWolf", ""], ["BN-LINK", ""], ["Brilliant Smart", ""], ["Calex", ""], ["Cree", ""], ["Daybetter", ""], ["Deltaco", ""], ["Denver", ""], ["DETA", ""], ["Dewenwils", ""], ["ednet", ""], ["Eightree", ""], ["ELEGRP", ""], ["eMylo", ""], ["Enbrighten", ""], ["ENER-J", ""], ["Eurolamp", ""], ["Feit Electric", ""], ["FlinQ", ""], ["Geeni", ""], ["GHome", ""], ["Globe Electric", ""], ["Globo Lighting", ""], ["Gosund", ""], ["Hama", ""], ["Havells", ""], ["Hiper", ""], ["Hombli", ""], ["HomeMate", ""], ["iHome", ""], ["Immax", ""], ["Kanlux", ""], ["KMC", ""], ["Knightsbridge", ""], ["Kogan", ""], ["Konyks", ""], ["Kruidvat", ""], ["Laser", ""], ["LEDVANCE", ""], ["Lenovo", ""], ["Lepro", ""], ["Lohas", ""], ["LoraTap", ""], ["Lumary", ""], ["Luminea", ""], ["Malmbergs", ""], ["Marmitek", ""], ["Maxcio", ""], ["Maxcom", ""], ["Melitec", ""], ["Mercator Ikuü", ""], ["Merkury", ""], ["Minoston", ""], ["Mirabella Genio", ""], ["MOES", ""], ["Nedis", ""], ["Niceboy", ""], ["Nous", ""], ["NovaDigital", ""], ["Novostella", ""], ["Onforu", ""], ["Overmax", ""], ["Positivo", ""], ["Qnect", ""], ["realme", ""], ["Schwaiger", ""], ["Silvergear", ""], ["Spectrum", ""], ["Steren", ""], ["STRONG", ""], ["Sunco", ""], ["Sylvania", ""], ["TCP", ""], ["Teckin", ""], ["TESLA Smart", ""], ["Tongou", ""], ["Topgreener", ""], ["Treatlife", ""], ["UltraPro", ""], ["Voltcraft", ""], ["Wipro", ""], ["Woox", ""]],
   go:['Put the device in the LSC Smart Connect app first. Another brand? Use the Tuya Smart or Smart Life app.','Copy your User Code in that app: Profile (or Me) › gear › Account and Security.','☰ › LSC / Tuya in our App: paste the code and scan the QR code.'],
-  img:['lsc-cards.jpg','My LSC plug and lamp'], l:[['LSC and Tuya, step by step','nerd.html#lsc-tuya'],['Video: how to','./#video-shelly-tasmota-lsc-action']]},
+  img:['lsc-cards.jpg','My LSC plug and lamp'], l:[['LSC and Tuya, step by step','nerd.html#lsc-tuya'],['Video: LSC plugs and lamps, step by step','./#video-shelly-tasmota-lsc-action']]},
  {id:'openbeken', n:'OpenBeken', k:['plug','bulb','strip','relay'], d:['plug','strip'], v:'aph', st:'p', s:'Free firmware for Tuya devices with a Beken chip',
   about:'For cheap Tuya and LSC devices, without any Tuya account. You put OpenBeken on the device yourself. A user already has two OpenBeken heaters in the App.',
   can:[['y','On and off, groups, scenes, tiles','seen working in a user’s App'],['m','Schedules','kept in the device; tested in the demo, not on a real device'],['m','Auto-off, watts, lamp controls','may not work']],
@@ -280,7 +289,7 @@ const B = [
   note:'📶 The plug does not want to join your Wi-Fi?\n1. Switch your VPN off: a small key 🔑 at the top of the phone screen means that it is on (Tailscale, for example).\n2. These plugs only know 2.4 GHz Wi-Fi.\n3. Old router? Set the Wi-Fi mode from G-Only to Mixed, and allow more devices (maximum DHCP users).\nMy old Linksys refused the plugs until I changed those two.',
   can:[['y','On and off','tested on a Tapo P100 (firmware 1.2.5) and P115 (firmware 1.3.1)'],['y','Watts','tested on a P115 (firmware 1.3.1)'],['m','kWh today','on models with a power meter'],['m','Groups and scenes'],['m','Brightness, white and colour','bulbs: not tried on a real one yet'],['m','Kasa','not tried on a real one yet'],['y','Schedules','Tapo plugs, app 29.40: 8 on/off pairs, kept in the plug. Tested on a P115 (firmware 1.3.1): on and off at the right minute'],['m','Auto-off','Tapo plugs, app 29.40: kept in the plug. Not tried on a real one yet'],['no','Tiles; schedules for bulbs and Kasa','not yet'],['no','Cameras and doorbells']],
   go:['Set it up in the Tapo or Kasa app first.','Tapo app › Me › Third-Party Services: switch Third-Party Compatibility on.','Tapo app › your plug › settings › Firmware Update: switch Auto Update off, and do not tap Update.','☰ › TP-Link in our App: log in and tap Find.'],
-  l:[['All 120 models, what works','nerd.html#tapo-products'],['TP-Link on the nerd page','nerd.html#tapo'],['Video: how to','./#video-shelly-tasmota-tapo']]},
+  l:[['All 120 models, what works','nerd.html#tapo-products'],['TP-Link on the nerd page','nerd.html#tapo'],['Video: Tapo plugs, step by step','./#video-shelly-tasmota-tapo']]},
  {id:'govee', n:'Govee', k:['strip','bulb'], d:['strip','bulb'], v:'a', st:'p', s:'Only models with “LAN Control”',
   about:'Lamps and LED strips on your Wi-Fi, no hub and no account in our App.',
   can:[['m','On and off, groups, scenes'],['m','Brightness, white and colour'],['no','Schedules, auto-off, tiles','not yet']],
@@ -316,14 +325,14 @@ const B = [
   l:[['Which plug to buy','./#faq'],['Ask on GitHub',GH + 'discussions']]}
 ];
 const VER = [
- ['phone','Android app','t','Tested, used every day','Android 7 and newer. Smaller than one photo. Knows all brands, has home screen widgets, and can be the house server.',[['Download the APK',APK],['Install video','./#video-tasmota-install']],['img/qr-sc-apk.png',APK,98]],
+ ['phone','Android app','t','Tested, used every day','Android 7 and newer. Smaller than one photo. Knows all brands, has home screen widgets, and can be the house server.',[['Download the APK',APK],['Video: install and first scan','./#video-tasmota-install']],['img/qr-sc-apk.png',APK,98]],
  ['pc','Windows 10 and 11','p','Starts on Windows 11, testers with real switches wanted','64-bit version, for almost every PC with Windows 10 or 11. One file, ScanControl.exe, no installation. Is your Windows 32-bit? Take the Windows 7 and 8.1 version.',[['Download .exe',REL + 'ScanControl.exe'],['Help','nerd.html#pc-version']]],
  ['pc','Windows 7 and 8.1','t','Tested on an old laptop','32-bit version for old PCs. Needs Chrome 109 or newer.',[['Download .exe',REL + 'ScanControl-win7-32bit.exe'],['Help','nerd.html#pc-version']]],
  ['pc','Linux','t','Tested on Linux Mint','One Python file. Start it with: python3 scan-control.py',[['Download .py',REL + 'scan-control.py'],['Help','nerd.html#pc-version']]],
  ['pc','Mac','p','Passes an automatic test, testers wanted','The same Python file as Linux: python3 scan-control.py',[['Download .py',REL + 'scan-control.py'],['Help','nerd.html#pc-version']]],
  ['pi','Raspberry Pi','t','Tested on a Raspberry Pi 400','Always on, a few watts: the best house server. Start it with --lan',[['Download .py',REL + 'scan-control.py'],['How to','nerd.html#raspberry-pi']]],
- ['pad','iPhone and iPad','t','Tested on an iPad 5th generation','In the browser, through a house server at home. Then Add to Home Screen. An iPad 2 is too old.',[['How to','nerd.html#pc-house-server'],['Video','./#video-shelly-tasmota-iphone-ipad-explained']]],
- ['house','House server on a phone','t','Tested','An old Android phone runs the App for the whole house. Others open it in their browser, with a PIN.',[['Video','./#video-shelly-tasmota-house-server-on-phone'],['How it works','nerd.html#house-server-flow']]],
+ ['pad','iPhone and iPad','t','Tested on an iPad 5th generation','In the browser, through a house server at home. Then Add to Home Screen. An iPad 2 is too old.',[['How to','nerd.html#pc-house-server'],['Video: iPhone and iPad, explained','./#video-shelly-tasmota-iphone-ipad-explained']]],
+ ['house','House server on a phone','t','Tested','An old Android phone runs the App for the whole house. Others open it in their browser, with a PIN.',[['Video: house server on the phone','./#video-shelly-tasmota-house-server-on-phone'],['How it works','nerd.html#house-server-flow']]],
  ['pc','Live demo','t','Works in every browser','Try the App now, with pretend devices. Nothing to install.',[['Open the demo','demo/']]],
  ['phone','Camera Stream','t','Tested on old phones','Our second app: an old phone from Android 2.3 becomes a camera and, as a by-product, a baby camera with talk back and lullabies.',[['Download page','https://ldijkman.github.io/camerastream/']],['img/qr-cs-apk.png','https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk',86]]
 ];
@@ -336,6 +345,11 @@ const ST = {t:['t','✓ Tested on a real device'],p:['p','🧪 Testers wanted'],
 const VN = [['a','Android'],['p','PC, Pi'],['h','iPhone, iPad']];
 const mods = b => b.m || MODELS[b.id] || [];
 const link = (u, t, c) => `<a${c ? ` class="${c}"` : ''} href="${esc(u)}"${/^https?:/.test(u) ? ' target="_blank" rel="noopener"' : ''}>${esc(t)}</a>`;
+const VIDS = /*VIDS*/{};   // name → [poster, length], out of the video list on the main page
+const isV = u => u.startsWith('./#video-') && VIDS[u.slice(9)];
+const vcards = L => { const v = L.filter(([, u]) => isV(u)); return v.length ? `<div class="vcs">${v.map(([t, u]) => { const [p, n] = VIDS[u.slice(9)], s = t.replace(/^Video: /, ''), T = s.startsWith('iP') ? s : s[0].toUpperCase() + s.slice(1);
+  return `<a class="vc" href="${esc(u)}" data-t="${esc(T)}"><span><img src="img/${p}" alt="" width="88" height="110"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></span><span><em>Video</em><b>${esc(T)}</b><small>${esc(n)}</small></span></a>`; }).join('')}</div>` : ''; };
+const btns = L => { const o = L.filter(([, u]) => !isV(u)); return o.length ? `<div class="btns">${o.map(([t, u], i) => link(u, t, i ? 'btn b2' : 'btn')).join('')}</div>` : ''; };
 const row = (m, b) => `<li>${m[3] ? link(m[3], m[0]) : `<b>${esc(m[0])}</b>`}<span>${b ? `<a href="#${b.id}">${esc(b.n)}</a> · ` : ''}${esc(m[1])}</span><em class="${m[2]}">${MS[m[2]]}</em></li>`;
 const S = {k:'', v:'', t:'', q:''};
 const norm = s => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), tight = s => norm(s).replace(/ /g, '');
@@ -359,14 +373,14 @@ function draw(){
 function one(b){
   const M = mods(b), n = M.filter(m => m[2] === 't').length;
   $('p-one').innerHTML = `<a class="back" href="#brands">← All devices</a>
-  <div class="hero"><div><h1 tabindex="-1">${esc(b.n)}</h1>${dutch(b)}<p>${esc(b.about)}</p>${b.story ? `<p>${esc(b.story)}</p>` : ''}<div class="st ${ST[b.st][0]}">${ST[b.st][1]}</div>${b.v ? `<div class="on" style="margin-top:12px">${VN.map(([k, t]) => `<span${b.v.includes(k) ? '' : ' class="no"'}>${t}</span>`).join('')}</div>` : ''}${b.note ? `<p class="say note">${esc(b.note)}</p>` : ''}${b.say ? `<p class="say">${esc(b.say)}</p>` : ''}</div><div class="big${LOGO[b.id] ? ' logo' : ''}${FULL[b.id] ? ' full' : ''}">${FULL[b.id] ? `<img src="img/brand/${FULL[b.id]}.png" alt="">` : face(b)}${dutch(b)}</div></div>
+  <div class="hero"><div><h1 tabindex="-1">${esc(b.n)}</h1>${dutch(b)}<p>${esc(b.about)}</p>${b.story ? `<p>${esc(b.story)}</p>` : ''}<div class="st ${ST[b.st][0]}">${ST[b.st][1]}</div>${b.v ? `<div class="on" style="margin-top:12px">${VN.map(([k, t]) => `<span${b.v.includes(k) ? '' : ' class="no"'}>${t}</span>`).join('')}</div>` : ''}${vcards(b.l)}${b.note ? `<p class="say note">${esc(b.note)}</p>` : ''}${b.say ? `<p class="say">${esc(b.say)}</p>` : ''}</div><div class="big${LOGO[b.id] ? ' logo' : ''}${FULL[b.id] ? ' full' : ''}">${FULL[b.id] ? `<img src="img/brand/${FULL[b.id]}.png" alt="">` : face(b)}${dutch(b)}</div></div>
   <div class="two"><div><h2 class="sub">${b.st === 'x' ? 'What and why' : 'What it can do'}</h2><ul class="can">${b.can.map(([c, t, s]) => `<li class="${c}"><b>${{y:'✓', m:'~', no:'✕'}[c]}</b><span>${esc(t)}${s ? `<small>${esc(s)}</small>` : ''}</span></li>`).join('')}</ul></div>
-  <div>${b.go ? `<h2 class="sub">How to start</h2><ol class="do">${b.go.map(g => `<li>${esc(g)}</li>`).join('')}</ol>` : ''}<div class="btns">${b.l.map(([t, u], i) => link(u, t, i ? 'btn b2' : 'btn')).join('')}</div>${b.img ? `<figure class="shot" style="margin-top:22px"><img src="img/${b.img[0]}" alt="${esc(b.img[1])}" loading="lazy"><figcaption>${esc(b.img[1])}</figcaption></figure>` : ''}</div></div>
+  <div>${b.go ? `<h2 class="sub">How to start</h2><ol class="do">${b.go.map(g => `<li>${esc(g)}</li>`).join('')}</ol>` : ''}${btns(b.l)}${b.img ? `<figure class="shot" style="margin-top:22px"><img src="img/${b.img[0]}" alt="${esc(b.img[1])}" loading="lazy"><figcaption>${esc(b.img[1])}</figcaption></figure>` : ''}</div></div>
   ${b.also ? `<h2 class="sub">${b.alsoH || 'Brands with WiZ inside'}</h2><p>${b.alsoP || `WiZ is sold, or was sold, under at least these ${b.also.length} names. Not every lamp of these brands has WiZ: look for the WiZ logo or “WiZ Connected” on the box.`}</p><ul class="also">${b.also.map(([n, u]) => `<li>${u ? link(u, n) : `<span>${esc(n)}</span>`}</li>`).join('')}</ul>` : ''}
   <h2 class="sub">${M.length} ${M.length === 1 ? 'model' : 'models'}${n ? `, ${n} tested` : ''}</h2><ul class="mods" style="margin-bottom:22px">${M.map(m => row(m)).join('')}</ul>
   <a class="back end" href="#brands">← All devices</a>`;
 }
-$('vers').innerHTML = VER.map(([d, n, st, t, p, L, Q]) => `<li><div class="hd">${d === 'pi' ? '<img src="img/brand/raspberrypi.png" alt="">' : pic(d)}<div><h3>${n}</h3><span class="st ${st}">${st === 't' ? '✓' : '🧪'} ${t}</span></div></div>${Q ? `<div class="pq"><p>${p}</p><button type="button" class="qb" data-n="${n}" data-u="${Q[1]}" aria-label="${n}: larger QR code of the newest download"><img src="${Q[0]}" alt="" width="${Q[2]}" height="${Q[2]}"><span>tap: larger</span></button></div>` : `<p>${p}</p>`}<div class="btns">${L.map(([a, u], i) => link(u, a, i ? 'btn b2' : 'btn')).join('')}</div></li>`).join('');
+$('vers').innerHTML = VER.map(([d, n, st, t, p, L, Q]) => `<li><div class="hd">${d === 'pi' ? '<img src="img/brand/raspberrypi.png" alt="">' : pic(d)}<div><h3>${n}</h3><span class="st ${st}">${st === 't' ? '✓' : '🧪'} ${t}</span></div></div>${Q ? `<div class="pq"><p>${p}</p><button type="button" class="qb" data-n="${n}" data-u="${Q[1]}" aria-label="${n}: larger QR code of the newest download"><img src="${Q[0]}" alt="" width="${Q[2]}" height="${Q[2]}"><span>tap: larger</span></button></div>` : `<p>${p}</p>`}${vcards(L)}${btns(L)}</li>`).join('');
 $('mx').innerHTML = B.filter(b => b.v).map(b => `<tr><td><a href="#${b.id}">${esc(b.n)}</a></td>${VN.map(([k, t]) => b.v.includes(k) ? '<td class="y">✓</td>' : `<td class="no" aria-label="not yet">✕</td>`).join('')}</tr>`).join('');
 
 let pos = 0, was = 'p-list';
@@ -383,8 +397,8 @@ addEventListener('click', e => { if (!$('p-list').hidden && e.target.closest('#c
 const vd = $('vd'), vv = $('vdV');
 addEventListener('click', e => {
   const a = e.target.closest('a[href*="#video-"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button || !vd.showModal) return;
-  e.preventDefault(); const h = a.getAttribute('href'), b = B.find(x => '#' + x.id === location.hash), t = a.textContent.trim().replace(/^Video: /, '');
-  $('vdT').textContent = b && !t.includes(b.n) ? b.n + ' · ' + t : t; $('vdL').href = h; $('vdE').hidden = true;
+  e.preventDefault(); const h = a.getAttribute('href'), b = B.find(x => '#' + x.id === location.hash), t = a.dataset.t || a.textContent.trim();
+  $('vdT').textContent = b && !a.dataset.t && !t.includes(b.n) ? b.n + ' · ' + t : t; $('vdL').href = h; $('vdE').hidden = true;
   vv.src = h.split('#video-')[1] + '.mp4'; vd.showModal(); history.pushState({vd: 1}, ''); vv.play().catch(() => {});
 });
 vv.addEventListener('error', () => { if (vv.getAttribute('src')) $('vdE').hidden = false; });
