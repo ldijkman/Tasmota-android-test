@@ -1004,7 +1004,7 @@ document.addEventListener('click', e => { if (!e.target.closest('#topBar')) tbCl
         <a class="btn demo" href="../demo/">Essayer la démo en direct</a>
       </div>
       <button type="button" class="apkqr" onclick="apkQr(this)"><img src="../img/qr-sc-apk.png" alt="QR code: download the newest PlafondLED.apk" width="64" height="64"><span><b>📷 Scannez pour télécharger l’app</b><small>Touchez pour agrandir</small></span><i hidden>Pointez l’appareil photo d’un autre téléphone vers ce code : il reçoit l’APK le plus récent.</i></button>
-      <p class="promise">Pas de cloud, pas de compte, pas de pub, pas de limite d’appareils. Gratuite et open source.<br>Fonctionne avec <b>Tasmota</b>, <b>Shelly</b>, <b>Philips Hue</b> et <b>IKEA Home smart</b> ; OpenBeken en partie.<br>L’application elle-même est en anglais.</p>
+      <p class="promise">Pas de cloud, pas de compte, pas de pub, pas de limite d’appareils. Gratuite et open source.<br>Fonctionne avec <b>Tasmota</b>, <b>Shelly</b>, <b>OpenBeken</b>, <b>Philips Hue</b>, <b>IKEA Home smart</b> et <b>LSC / Tuya</b>.<br>L’application elle-même est en anglais.</p>
       <p class="promise dlcount" id="dlcount" hidden></p>
       <button type="button" class="regbadge" onclick="document.getElementById('gdc').showModal()" aria-label="Connu de Google : développeur enregistré, s’installe sans l’analyse Play Protect sur la plupart des téléphones. Touchez pour voir l’enregistrement."><svg viewBox="-34 -42 68 86" width="44" height="56" aria-hidden="true"><path d="M0,-40 L32,-28 L32,2 C32,22 18,34 0,42 C-18,34 -32,22 -32,2 L-32,-28 Z" fill="#f0a630"/><path d="M-14,1 L-4,12 L16,-11" fill="none" stroke="#141e33" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Connu de Google</b><span class="rb2">Développeur enregistré / appli<br>s’installe sans l’analyse Play Protect sur la plupart des téléphones</span><span class="rb3">Touchez pour voir la preuve</span></span></button>
     </div>
@@ -1524,6 +1524,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   
   <h4>26 December</h4>
   <ul>
+    <li>✅ <a href="/Tasmota-android-test/#h1">Top of the page</a>: the “Works with” line now names OpenBeken (schedules work too) and LSC / Tuya.</li>
     <li>🧩 <a href="/Tasmota-android-test/#h1">Top of the page</a>: OpenBeken added to “one tap away”.</li>
     <li>🎬 New video <a href="/Tasmota-android-test/#video-shelly-tasmota-lsc-action">LSC Smart Connect (Action) in our App: how to</a> (4 min): User Code, QR code, Add, colours and schedules. Also on the <a href="/Tasmota-android-test/nerd.html#lsc-tuya">nerd page</a>.</li>
     <li>🔌 New on the nerd page: <a href="/Tasmota-android-test/nerd.html#lsc-tuya">LSC Smart Connect (Action.com), Tuya and Home Assistant</a>, with setup steps, how schedules work, what is tested, and 3 ways into Home Assistant. LSC / Tuya texts on both pages brought up to date.</li>
