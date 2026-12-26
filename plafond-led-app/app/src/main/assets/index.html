@@ -6971,7 +6971,7 @@ function editDevBase(ip){
     if (pulseBefore !== null && sec !== pulseBefore){
       appGet(urlFor(ip, 'PulseTime1 ' + secPulse(sec))).then(r => { const p = parsePulse(r);
         devPulse[ip] = Object.assign(p || {set: sec, rem: null}, {at: Date.now()}); renderDevs();
-        if (!document.getElementById('schedView').hidden) showPulseNote(ip); }).catch(() => {});
+        if (!document.getElementById('schedView').hidden && devNow() === ip) showPulseNote(ip); }).catch(() => {});
     }
     if (inBefore !== null && inSel.value !== inBefore && inSel.value !== 'other')
       appGet(urlFor(ip, 'ShellyInput ' + inSel.value)).catch(() => { scanNote = '<span style="color:var(--err)">Could not save the wall switch setting.</span>'; renderDevs(); });
@@ -10904,7 +10904,7 @@ function snfSchedTick(){ if (!snfPushed){ snfPushed = true; snfCfgPush(); }
   snfList().forEach(x => { const k = 'snf:' + x.m, S = devSched[k];
     if ((!S || Date.now() - S.fetched > 5 * 60e3) && !snfSF[k]){ snfSF[k] = 1;
       fetchSched(k).finally(() => { delete snfSF[k]; if (!devSched[k]) devSched[k] = {timers: [], glob: true, t0: Date.now(), at: Date.now(), fetched: Date.now()}; snfCardsUpdate(); }); } }); }
-const SNF_OWN = 'Times that you set in the eWeLink app stay in the Sonoff itself and keep running too. They do not show here.';
+const SNF_OWN = 'Times that you set in the eWeLink app are separate: they keep running too, and they do not show here.';
 const snfWhere = () => (snfRunner() ? '🏠 The house server on this phone switches the Sonoff at these times, so this phone must stay on and at home. ' : '⚠ These times need the house server: turn on ☰ › House server on this phone, else they do not run. ') + SNF_OWN;
 // ---- Edit
 function snfEdit(m){
@@ -12045,7 +12045,7 @@ function showSchedFor(){
   const btn = document.getElementById('saveSchedBtn');
   if (btn) btn.innerHTML = `Save schedules to <span class="nm">${esc(name)}</span>`;
   showPulseNote(ip);
-  if (APP && ip && !hl) fetchPulse(ip).then(() => showPulseNote(ip));
+  if (APP && ip && !hl) fetchPulse(ip).then(() => { if (devNow() === ip) showPulseNote(ip); });   // 29.44: a late answer of the device before (his thermostat) put its box in the screen of the next one
   setupRelaySelects(ip);
   const ikd = ikeaKey(ip) && (ikeaDevs || {})[ikeaKey(ip)], shd = !ikeaKey(ip) && !hueKey(ip) && loadDevs().find(x => x.ip === ip), ikl = !!(ikd && (ikd.attributes || {}).lightLevel != null) || !!(wizKey(ip) && wizOf(wizKey(ip)) && wizKind(wizOf(wizKey(ip)).mod) !== 'plug') || !!(lscKey(ip) && lscOf(lscKey(ip)) && lscLamp(lscOf(lscKey(ip))).b)   // 28.88: WiZ lamps too
     || !!(shd && shd.kind === 'shelly' && (shd.gen || 1) >= 2 && SHELLY_LAMP(shd.comp) && shd.comp !== 'g1light');   // 28.69: IKEA lamps (28.72: and Shelly Gen2+ lamps) get a brightness per On time
