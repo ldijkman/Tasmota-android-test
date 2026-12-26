@@ -1,12 +1,22 @@
 fake Sonoffs ready
-1000000001 switches {"switches": [{"switch": "on", "outlet": 0}]}
-1000000001 switches {"switches": [{"switch": "off", "outlet": 0}]}
+1000000001 switches {"switches": [{"outlet": 0, "switch": "on"}]}
+1000000001 switches {"switches": [{"outlet": 0, "switch": "off"}]}
 1000000002 switch {"switch": "on"}
 1000000002 switch {"switch": "off"}
 1000000004 switch {"switch": "on"}
 1000000004 switch {"switch": "off"}
 1000000001 pulses {"pulses": [{"outlet": 0, "pulse": "on", "switch": "off", "width": 60000}, {"outlet": 1, "pulse": "off", "switch": "off", "width": 500}, {"outlet": 2, "pulse": "off", "switch": "off", "width": 500}, {"outlet": 3, "pulse": "off", "switch": "off", "width": 500}]}
-1000000001 switches {"switches": [{"switch": "on", "outlet": 0}]}
+1000000001 switches {"switches": [{"outlet": 0, "switch": "on"}]}
 1000000001 pulses {"pulses": [{"outlet": 0, "pulse": "off", "switch": "off", "width": 60000}, {"outlet": 1, "pulse": "off", "switch": "off", "width": 500}, {"outlet": 2, "pulse": "off", "switch": "off", "width": 500}, {"outlet": 3, "pulse": "off", "switch": "off", "width": 500}]}
-1000000001 switches {"switches": [{"switch": "on", "outlet": 0}]}
-1000000001 switches {"switches": [{"switch": "off", "outlet": 0}]}
+1000000001 switches {"switches": [{"outlet": 0, "switch": "on"}]}
+1000000001 switches {"switches": [{"outlet": 0, "switch": "off"}]}
+1000000001 switches {"switches": [{"outlet": 0, "switch": "on"}]}
+1000000001 switches {"switches": [{"outlet": 0, "switch": "off"}]}
+1000000001 switches {"switches": [{"outlet": 0, "switch": "on"}]}
+1000000001 switches {"switches": [{"outlet": 0, "switch": "off"}]}
+1000000001 switches {"switches": [{"outlet": 0, "switch": "on"}]}
+1000000001 switches {"switches": [{"outlet": 0, "switch": "off"}]}
+1000000001 switches {"switches": [{"outlet": 0, "switch": "on"}]}
+1000000001 switches {"switches": [{"outlet": 0, "switch": "off"}]}
+1000000001 switches {"switches": [{"outlet": 0, "switch": "on"}]}
+1000000001 switches {"switches": [{"outlet": 0, "switch": "off"}]}
