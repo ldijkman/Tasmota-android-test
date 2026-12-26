@@ -43,7 +43,7 @@ def serve(c, ver, dev, st):
                     if ver == '22': out(m.seqno, m.cmd, b'json obj data unvalid'); continue
                     out(m.seqno, m.cmd, {'dps': {k: x for k, x in st.items() if k not in ('31', '32', '42')}}); continue      # like the real ones: these are not in the list
                 if m.cmd == CT.UPDATEDPS and '19' not in st: out(m.seqno, m.cmd, b''); out(0, CT.STATUS, {'dps': {str(i): st[str(i)] for i in q.get('dpId', []) if str(i) in st}}, head=True, ret=False); continue
-                if m.cmd == CT.UPDATEDPS: st['19'] += 7; out(m.seqno, m.cmd, b''); out(0, CT.STATUS, {'dps': {'19': st['19']}}, head=v >= 3.2, ret=False); continue
+                if m.cmd == CT.UPDATEDPS: st['19'] += 7; out(m.seqno, m.cmd, b''); out(0, CT.STATUS, {'dps': dict({'19': st['19']}, **{str(i): st[str(i)] for i in q.get('dpId', []) if str(i) in st})}, head=v >= 3.2, ret=False); continue
                 w = q.get('dps') or q.get('data', {}).get('dps', {})
                 if ver == '22' and m.cmd == CT.CONTROL_NEW and all(x is None for x in w.values()): out(m.seqno, m.cmd, b''); out(0, CT.STATUS, {'dps': {k: st[k] for k in w if k in st}}, head=True, ret=False); continue
                 if '31' in w and len(w['31']) and (len(__import__('base64').b64decode(w['31'])) - 2) % 12: out(m.seqno, m.cmd, b'', code=1); continue

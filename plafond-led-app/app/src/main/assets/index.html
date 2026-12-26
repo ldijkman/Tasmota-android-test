@@ -479,7 +479,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   .dev .sch{display:inline-flex;align-items:center;gap:5px;margin:4px 0 0 -6px;padding:4px 8px;border-radius:8px;background:transparent;
     color:var(--muted);font-size:.72rem;font-weight:500;font-variant-numeric:tabular-nums;max-width:100%}
   .dev .sch svg{flex:none;color:var(--on)}
-  .dev .sch span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dev .sch span{overflow:hidden;text-align:left}
   .dev .sch:active{background:var(--line);color:var(--ink)}
   .dev .en{display:inline-flex;align-items:center;gap:5px;margin:2px 0 0 -6px;padding:3px 8px;border-radius:8px;background:transparent;
     color:var(--muted);font-size:.72rem;font-weight:500;font-variant-numeric:tabular-nums;max-width:100%}
@@ -1240,7 +1240,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
 .net-fold summary::-webkit-details-marker{display:none}.net-fold .tri{display:inline-block;transition:transform .15s}.net-fold[open] .tri{transform:rotate(90deg)}
 .net-ok{display:inline-block;margin-top:6px;color:var(--ok,#4caf50);font-size:.85rem;font-weight:600}
 </style>
-<style>#schedView.saving .sv-back{opacity:.35}#schedView.saving #saveSchedBtn{opacity:.6}</style>
+<style>#schedView.saving .sv-back{opacity:.35}#schedView.saving #saveSchedBtn{opacity:.6}#schedView.loading #schedList{opacity:.35;pointer-events:none}#schedView.loading #saveSchedBtn{opacity:.45}</style>
 </head>
 <body>
 <main>
@@ -10138,7 +10138,8 @@ async function lscLoad(){
   const L = lscList(); if (!L.length) return;
   await Promise.all(L.map(async x => {
     if (lscQ[x.m] || lscPend[x.m] || Date.now() - (lscSent[x.m] || 0) < 1500) return; const t0 = Date.now();
-    try { const r = await lscCall(x); if (lscQ[x.m] || lscPend[x.m] || (lscSent[x.m] || 0) > t0) return; lscSt[x.m] = {ok: true, D: Object.assign({}, lscD(x.m), r.dps), at: Date.now()}; if (x.dw) lscPush(x.m).catch(() => {}); }
+    try { const r = await lscCall(x); if (lscQ[x.m] || lscPend[x.m] || (lscSent[x.m] || 0) > t0) return; lscSt[x.m] = {ok: true, D: Object.assign({}, lscD(x.m), r.dps), at: Date.now()}; if (lscLamp(x).b || lscLamp(x).c) lscLookKeep(x.m); if (lscOf(x.m).cd) lscCdOff(lscOf(x.m)); if (x.dw) lscPush(x.m).catch(() => {});
+      else if (/did not confirm/.test(x.dc || '') && Object.keys(x.dv || {}).every(k => r.dps[k] === x.dv[k])) lscUpd(x.m, {dc: 'confirmed by the device'}); lscSeeT(lscOf(x.m), r.dps || {}); }
     catch(e){ const s = lscSt[x.m] = lscSt[x.m] || {}; s.miss = (s.miss || 0) + 1; s.err = lscErr(e); if (s.miss >= 2) s.ok = false; }
   }));
   const gone = L.find(x => (lscSt[x.m] || {}).ok === false);
@@ -10160,6 +10161,14 @@ function lscHsv(x){   // [hue 0-359, saturation 0-100, value 0-100]
 const lscIsCol = x => { const L = lscLamp(x); return !!L.c && lscD(x.m)[L.w] === 'colour'; };
 function lscBriOf(x){ const L = lscLamp(x); return Math.max(1, Math.min(100, lscIsCol(x) ? lscHsv(x)[2] : Math.round((+lscD(x.m)[L.b] || L.max) / L.max * 100))); }
 const lscCtOf = x => { const L = lscLamp(x); return Math.max(0, Math.min(100, Math.round((+lscD(x.m)[L.t] || 0) / L.max * 100))); };   // 0 warm - 100 cool
+// 29.32: colour + brightness to go back to. The lamp's own Off time dims it to 1 %, so what we read then is not what you want at On
+function lscNowLook(x){ const L = lscLamp(x), D = lscD(x.m); if (!(L.b || L.c) || (D[L.w] == null && D[L.b] == null && D[L.c] == null)) return null; const c = lscIsCol(x), h = c ? lscHsv(x) : [0, 0, 0]; return {c: c ? 1 : 0, h: h[0], s: h[1], b: lscBriOf(x), t: lscCtOf(x)}; }
+const lscLook = x => { const n = lscNowLook(x); return n && (n.b > 1 || !x.lk) ? n : x.lk || n || {c: 0, h: 0, s: 0, b: 100, t: 0}; };
+function lscLookKeep(m, mine){   // mine = set in this app: also 1 %, and the times in the lamp follow
+  const x = lscOf(m), n = x && lscNowLook(x); if (!n || !lscIsOn(m) || (!mine && n.b <= 1)) return; if (JSON.stringify(n) !== JSON.stringify(x.lk)) lscUpd(m, {lk: n});
+  if (mine && x.t){ const y = lscOf(m), P = lscPlan(y, y.s12 ? 12 : 11); if (P.any && JSON.stringify(P.vals) !== JSON.stringify(y.dv || {})){ lscUpd(m, {dw: 1}); lscPushSoon(m); } }
+}
+const lscFade = x => x.fd == null ? 1 : Math.max(0, Math.min(24, +x.fd || 0));   // steps of 5 minutes; 0 = no fade (Tuya's papers start at 1: a try)
 const lscMired = ct => Math.round(1e6 / (2700 + ct * 38));
 function lscCss(x){ const L = lscLamp(x); if (!L.b && !L.c) return ''; if (lscIsCol(x)){ const v = lscHsv(x); return hsvHex(v[0], v[1], 100); } return L.t ? hueCtCss(lscMired(lscCtOf(x))) : ''; }
 const lscOc = x => okColor(x.oc) ? x.oc : lscCss(x);
@@ -10189,11 +10198,13 @@ function lscPut(m, set, now){   // show it at once, send at most every 250 ms
   if (!wait) lscSend(m); else if (!lscT[m]) lscT[m] = setTimeout(() => lscSend(m), wait);
   if (now) lscChanged(); else if (m === lscId) lscDevDraw();
 }
-function lscDo(m, a, now){ const x = lscOf(m); if (!x) return; if (a.on == null && !lscIsOn(m)) a = Object.assign({on: true}, a); lscPut(m, Object.assign(lscVals(x, a), a.on ? lscAoVals(x) : {}), now); }
+function lscDo(m, a, now){ const x = lscOf(m); if (!x) return; if (a.on == null && !lscIsOn(m)) a = Object.assign({on: true}, a); lscPut(m, Object.assign(lscVals(x, a), a.on ? lscAoVals(x) : {}), now); if (a.bri != null || a.hue != null || a.ct != null) lscLookKeep(m, true); }
 function lscSet(m, on, k){   // k = one outlet of a power strip, else all
   const x = lscOf(m); if (!x) return; const set = {}; (k ? [k] : x.sw || []).forEach(i => set[i] = !!on);
   if (on && !k) Object.assign(set, lscAoVals(x));
+  if (on && !k && x.lk && x.lk.b > 1 && !lscIsOn(m) && x.t && (lscNowLook(x) || {}).b <= 1) Object.assign(set, lscVals(x, x.lk.c ? {hue: x.lk.h, sat: x.lk.s, bri: x.lk.b} : Object.assign({bri: x.lk.b}, lscLamp(x).t ? {ct: x.lk.t} : {ct: 0})));   // after its Off time: not back at 1 %
   const D = (lscSt[m] = lscSt[m] || {ok: true}); D.D = D.D || {};
+  if (!on && x.cd){ const c = lscCount1(x); if (c && +D.D[c] > 0) set[c] = 0; lscUpd(m, {cd: 0}); }   // our countdown stops with it
   if (!on && !(x.sw || []).some(i => !(i in set) && D.D[i] === true)) lscFresh(x).forEach(i => { if (/power|current/.test(x.c[i].c)) D.D[i] = 0; });
   lscPut(m, set, true);
 }
@@ -10264,11 +10275,11 @@ function lscCopy(){ try { navigator.clipboard.writeText(lscTestTxt).then(() => s
 const lscLink = (u, t) => `<a class="iplink" href="${u}" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">${t}</a>`;
 function lscRender(){
   const B = document.getElementById('lscBox'); if (!B) return;
-  if (!lscOk()){ B.innerHTML = '<p>LSC / Tuya plugs need the Android app (version 29.30 or newer).</p>'; return; }
+  if (!lscOk()){ B.innerHTML = '<p>LSC / Tuya plugs and lamps need the Android app (29.30 or newer), the PC version 1.35 or newer, or a house server that runs one of them.</p>'; return; }
   const L = lscList(), have = new Set(L.map(x => x.m)), login = tuyaOk();
-  let h = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b><br>For plugs, power strips and lamps of <span style="font-weight:800">LSC Smart Connect</span> (Action) and others that work with the Tuya Smart or Smart Life app.
+  let h = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b><br>For plugs, power strips and lamps of <span style="font-weight:800">LSC Smart Connect</span> (Action) and others that work with the LSC Smart Connect, Tuya Smart or Smart Life app.
     This app switches them <span style="font-weight:800">straight over your Wi-Fi, without the cloud</span>. Only once, when you add one, it asks Tuya for its key.<br>
-    Paired again in the Tuya app? Then the key is new: add it here again.<br>Now: on/off, watts, lamps (brightness, white, colour), schedules and auto-off (kept in the plug or lamp when it can), Tiles, scenes, linked cards.</div>`;
+    Paired again in that app? Then the key is new: add it here again.<br>Now: on/off, watts, lamps (brightness, white, colour), schedules and auto-off (kept in the plug or lamp when it can), Tiles, scenes, linked cards.</div>`;
   if (lscMsg) h += lscMsg[0] === '✅' ? `<p style="color:#2fd02a;font-weight:700" role="status">${esc(lscMsg)}</p>` : `<p class="tu-msg" role="status">${esc(lscMsg)}</p>`;
   if (L.length) h += `<h4 style="margin:14px 0 6px">Saved here (${L.length})</h4>` + L.map(x => `<div class="hd-kv" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)">
       <button type="button" class="iplink" style="flex:1;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit" onclick="lscOpen('${esc(x.m)}')"><b>${esc(lscName(x))}</b><br>
@@ -10281,7 +10292,7 @@ function lscRender(){
       const K = {cz: 'plug', pc: 'power strip', kg: 'switch', tdq: 'switch', dj: 'lamp', dd: 'LED strip', dlq: 'breaker'}, can = d => !d.cam && !d.sub && K[d.cat], l = (tuyaDevs || []).filter(can), rest = (tuyaDevs || []).filter(d => !can(d) && !d.cam);
       h += l.map(d => `<div class="hd-kv" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><span style="flex:1"><b>${esc(safeTxt(d.n || 'Plug'))}</b><br><span class="hint">${K[d.cat]} · ${d.on ? 'online' : 'offline'}</span></span>
         ${have.has(d.id) ? '<span style="color:#2fd02a">✓ added</span>' : ''}<button type="button" class="b-tog" data-id="${esc(d.id)}" onclick="lscAdd(this.dataset.id)"${lscBusy ? ' disabled' : ''}>${lscBusy === d.id ? 'Busy…' : have.has(d.id) ? 'New key' : '➕ Add'}</button></div>`).join('');
-      if (tuyaDevs && !l.length) h += '<p class="hint">No plug or lamp in this Tuya account. Put it in the Tuya Smart or Smart Life app first.</p>';
+      if (tuyaDevs && !l.length) h += '<p class="hint">No plug or lamp in this Tuya account. Put it in the LSC Smart Connect, Tuya Smart or Smart Life app first.</p>';
       if (rest.length) h += `<p class="hint">Not possible here yet: ${rest.map(d => esc(safeTxt(d.n || '?')) + (d.sub ? ' (behind a hub)' : ` (kind ${esc(safeTxt(d.cat || '?'))})`)).join(', ')}</p>`;
       h += '<p style="margin:10px 0 4px;display:flex;gap:8px"><button type="button" class="b-tog" onclick="tuyaList()">🔄 My devices</button><button type="button" class="b-tog" onclick="tuyaLogout()">Log out of Tuya</button></p>'; }
   }
@@ -10318,10 +10329,32 @@ function lscPreset(m, bri, mired){ const ct = Math.max(0, Math.min(100, Math.rou
 const lscAoMin = x => +(x || {}).ao || 0;
 const lscInch = x => lscDp(x, /^switch_inching$/), lscCount1 = x => lscDp(x, /^countdown(_1)?$/);
 const lscB64 = a => btoa(String.fromCharCode(...a.map(v => v & 255)));
-const lscAoVals = x => { const k = lscCount1(x); return lscAoMin(x) && k && !lscInch(x) ? {[k]: lscAoMin(x) * 60} : {}; };   // goes along with "on"
+/* 29.35: a lamp that is switched on here can miss its own Off time (the sleep light). So its countdown goes along with "on":
+   until 8 seconds after the next Off time, or the auto-off when that comes first. The lamp counts itself. x.cd = when it ends, x.cw = t (Off time) or a (auto-off) */
+function lscOffIn(x){   // seconds until the next Off time of a lamp, 0 = none in the next 24 hours
+  if (!x || x.ton === false || !x.t || !(lscLamp(x).b || lscLamp(x).c)) return 0;
+  const d = new Date(), now = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds(); let best = 0;
+  for (const v of Object.values(x.t)){ if (!v || v.A !== 0 || v.E === 0) continue; const q = lscMinOf(v); if (q == null) continue;
+    let s = q * 60 - now, day = d.getDay(); if (s <= 0){ s += 86400; day = (day + 1) % 7; } s += 8; if (v.D[day] === '1' && s <= 86400 && (!best || s < best)) best = s; }
+  return best;
+}
+function lscAoVals(x){   // goes along with "on"
+  const k = lscCount1(x); if (!k || lscInch(x)) return {}; const a = lscAoMin(x) * 60, t = lscOffIn(x), s = a && t ? Math.min(a, t) : a || t;
+  if (!s) return {}; lscUpd(x.m, {cd: Date.now() + s * 1000, cw: s === a ? 'a' : 't'}); return {[k]: s};
+}
+function lscOffFix(m){   // the times were written while the lamp is on: the countdown follows
+  const x = lscOf(m), k = x && lscCount1(x); if (!k || lscInch(x) || !lscIsOn(m) || !(lscLamp(x).b || lscLamp(x).c)) return;
+  const t = lscOffIn(x), left = lscLeft(x), ours = x.cw === 't' && x.cd > Date.now();
+  if (t && (!left || t < left - 5 || (ours && t > left + 5))){ lscUpd(m, {cd: Date.now() + t * 1000, cw: 't'}); lscPut(m, {[k]: t}, true); }
+  else if (!t && ours && left){ lscUpd(m, {cd: 0}); lscPut(m, {[k]: 0}, true); }
+}
+function lscCdOff(x){   // the lamp is off, but our countdown still runs (switched off in another app): stop it, a countdown can also switch on
+  const k = x && x.cd ? lscCount1(x) : 0, v = k ? +lscD(x.m)[k] || 0 : 0; if (!k || lscIsOn(x.m)) return;
+  if (v > 0 && Math.abs(Date.now() + v * 1000 - x.cd) < 120000) lscPut(x.m, {[k]: 0}, true); lscUpd(x.m, {cd: 0});
+}
 const lscLeft = x => { const k = lscCount1(x), v = k ? +lscD(x.m)[k] : 0; return v > 0 && lscIsOn(x.m) ? Math.max(1, v - (Date.now() - ((lscSt[x.m] || {}).at || Date.now())) / 1000) : 0; };
 setInterval(() => document.querySelectorAll('.lcd').forEach(el => { const x = lscOf(el.dataset.m), l = x && lscLeft(x); if (l) el.textContent = mmss(l); if (l === 1 && Date.now() - lscAt > 4000) lscAt = 0; }), 1000);
-const lscAoNote = x => lscInch(x) ? '🔌 The plug counts itself: also after its own button, with this app closed.' : lscCount1(x) ? '💡 The lamp counts itself after this app switches it on (card, tile, scene), also with this app closed. Not after a schedule, the Tuya app or a wall switch.' : 'This device has no timer of its own: auto-off is not possible.';
+const lscAoNote = x => lscInch(x) ? '🔌 The plug counts itself: also after its own button, with this app closed.' : lscCount1(x) ? '💡 The lamp counts itself after this app switches it on (card, tile, scene), also with this app closed. Not after a schedule, the Tuya app or a wall switch. An Off time in Schedules that comes first wins.' : 'This device has no timer of its own: auto-off is not possible.';
 async function lscAoSave(m){ const x = lscOf(m), k = x && lscInch(x); if (!k) return; const s = lscAoMin(x) * 60;
   const v = lscB64([].concat(...x.sw.map((_, i) => [i << 1 | (s ? 1 : 0), s >> 8, s & 255]))); const r = await lscCall(x, {[k]: v}); lscSt[m] && Object.assign(lscD(m), r.dps); }
 // ---- schedules: the same commands as the other cards
@@ -10341,14 +10374,15 @@ async function lscSched({m, a}){
   if (a.pw != null){ if (a.pw){ const on = a.pw === 'toggle' ? !lscIsOn(m) : a.pw === 'on'; lscSet(m, on); return {POWER: on ? 'ON' : 'OFF'}; } if (!lscUp(m)) await lscLoad(); return {POWER: lscIsOn(m) ? 'ON' : 'OFF'}; }
   const tas = (v, n) => v ? Object.assign({Enable: v.E, Mode: v.M, Time: v.T, Window: 0, Days: v.D, Repeat: 1, Output: 1, Action: v.A}, v.B ? {Bri: v.B} : {})
     : {Enable: 0, Mode: 0, Time: '00:00', Window: 0, Days: '0000000', Repeat: 1, Output: 1, Action: n % 2 ? 1 : 0};
-  if (a.list){ const T = x.t || {}, out = {}; for (let n = 1; n <= 16; n++) out['Timer' + n] = tas(T[n], n); out.Timers = x.ton === false ? 'OFF' : 'ON'; return out; }
+  if (a.list){ await lscReadT(m); if (devNow() === 'lsc:' + m && !document.getElementById('schedView').hidden) showSchedFor();
+    const T = (lscOf(m) || {}).t || {}, out = {}; for (let n = 1; n <= 16; n++) out['Timer' + n] = tas(T[n], n); out.Timers = x.ton === false ? 'OFF' : 'ON'; return out; }
   if (a.n){
     const n = a.n, t = a.t || {}, M = [1, 2].includes(+t.Mode) ? +t.Mode : 0;
     let T = String(t.Time || '00:00').trim(); if (!/^[+-]?\d{1,2}:\d\d$/.test(T)) T = '00:00';
     T = T.replace(/^([+-]?)(\d):/, '$10$2:'); if (!M || T === '-00:00') T = T.replace(/^[+-]/, '');
     const v = {E: +t.Enable ? 1 : 0, M, T, D: [...String(t.Days || '').padEnd(7, '0')].slice(0, 7).map(c => c !== '0' && c !== '-' ? '1' : '0').join(''), A: [0, 1, 2].includes(+t.Action) ? +t.Action : 1};
     v.B = v.A === 1 ? Math.max(0, Math.min(100, Math.round(+t.Bri || 0))) : 0;
-    const l = lscList(), y = l.find(z => z.m === m), old = JSON.stringify((y.t || {})[n] || null); y.t = y.t || {}; if (v.E) y.t[n] = v; else delete y.t[n]; if (!Object.keys(y.t).length) delete y.t;
+    const l = lscList(), y = l.find(z => z.m === m), old = JSON.stringify((y.t || {})[n] || null); y.t = y.t || {}; if (v.E || (y.t[n] || {}).E === 0) y.t[n] = v; else delete y.t[n]; if (!Object.keys(y.t).length) delete y.t;
     if (JSON.stringify((y.t || {})[n] || null) !== old) y.dw = 1; lscSave(l); lscPushSoon(m);
     return {['Timer' + n]: tas(v.E ? v : null, n)};
   }
@@ -10372,25 +10406,87 @@ const lscBits = D => [...D].reduce((a, c, i) => a | (c === '1' ? 1 << i : 0), 0)
 function lscPlan(x, sleepLen){
   const T = x.ton === false ? {} : x.t || {}, R = {vals: {}, where: {}, sun: false, night: false, fade: false}, L = lscLamp(x), own = x.keep !== 'house' && !x.no;
   const cy = L.b || L.c ? null : lscDp(x, /^cycle_tim(e|ing)$/), wk = L.b || L.c ? lscDp(x, /^wakeup_mode$/) : null, sl = L.b || L.c ? lscDp(x, /^sleep_mode$/) : null;
-  const cells = [], wake = [], sleep = [], ch = (x.sw || []).length;
-  for (let n = 1; n <= 16; n += 2){
-    const a = T[n], b = T[n + 1], put = (i, w) => { if (T[i]) R.where[i] = w; }; if (!a && !b) continue;
+  const cells = [], wake = [], sleep = [], ch = (x.sw || []).length, N = [], XC = x.xc || [], XW = x.xw || [], XS = x.xs || []; R.at = {};   // XC, XW, XS: timers of the LSC / Tuya app that don't fit our screen: written back as they are
+  for (let n = 1; n <= 16; n += 2) N.push(n); const off = n => (T[n] || T[n + 1] || {}).E === 0; N.sort((p, q) => off(p) - off(q) || p - q);   // switched off in that app: after the active ones
+  for (const n of N){
+    const E0 = off(n), a = T[n], b = T[n + 1], put = (i, w) => { if (T[i] && !E0) R.where[i] = w; }; if (!a && !b) continue;
     put(n, 'house'); put(n + 1, 'house'); if (!own) continue;
     if (cy){   // plug: only an on + off pair on the same days
       if (!a || !b || a.A !== 1 || b.A !== 0 || a.D !== b.D || !/1/.test(a.D)) continue; const f = lscMinOf(a), t = lscMinOf(b); if (f == null || t == null) continue;
-      const len = (t - f + 1440) % 1440; if (!len || len > 1437 || cells.length + ch > 10) continue;
-      const end = (t + 2) % 1440; x.sw.forEach((_, i) => cells.push([i << 1 | 1, lscBits(a.D), f >> 8, f & 255, end >> 8, end & 255, len >> 8, len & 255, 0, 2]));
-      put(n, 'dev'); put(n + 1, 'dev'); if (a.M || b.M) R.sun = true; if (t < f && a.D !== '1111111') R.night = true;
+      const len = (t - f + 1440) % 1440; if (!len || len > 1437 || cells.length + ch + XC.length > 10) continue;
+      const end = (t + 2) % 1440; x.sw.forEach((_, i) => cells.push([i << 1 | (E0 ? 0 : 1), lscBits(a.D), f >> 8, f & 255, end >> 8, end & 255, len >> 8, len & 255, 0, 2]));
+      put(n, 'dev'); put(n + 1, 'dev'); R.at[n] = f; R.at[n + 1] = t; if (a.M || b.M) R.sun = true; if (t < f && a.D !== '1111111') R.night = true;
     } else if (wk && sl) [[n, a], [n + 1, b]].forEach(([i, v]) => {
-      if (!v || v.A > 1 || !/1/.test(v.D)) return; const q = lscMinOf(v), l = v.A ? wake : sleep; if (q == null || l.length >= 4) return;
-      const c = v.A && lscIsCol(x), h = c ? lscHsv(x) : [0, 0, 0], B = v.B || (v.A ? lscBriOf(x) : 1), head = [1, lscBits(v.D), 1, Math.floor(q / 60), q % 60, Math.floor(h[0] / 100), h[0] % 100];
-      l.push(v.A ? head.concat(c ? [h[1], B, 0, 0] : [0, 0, B, lscCtOf(x)], [0]) : head.concat([0, 0, B, 0], sleepLen === 12 ? [0] : []));
-      R.where[i] = 'dev'; R.fade = true; if (v.M) R.sun = true; });
+      if (!v || v.A > 1 || !/1/.test(v.D)) return; const q = lscMinOf(v), l = v.A ? wake : sleep; if (q == null || l.length + (v.A ? XW : XS).length >= 4) return;
+      const K = lscLook(x), B = v.A ? v.B || K.b : 1, H = K.c ? K.h : 0, look = [Math.floor(H / 100), H % 100].concat(K.c ? [K.s, B, 0, 0] : [0, 0, B, K.t]);   // Off: same colour at 1 %, so a lamp that is already off only glows softly
+      l.push([E0 ? 0 : 1, lscBits(v.D), lscFade(x), Math.floor(q / 60), q % 60].concat(look, v.A || sleepLen === 12 ? [0] : []));
+      put(i, 'dev'); R.at[i] = q; R.fade = lscFade(x) > 0; R.nof = !R.fade; if (v.M) R.sun = true; });
   }
   const dv = x.dv || {}, list = l => lscB64([0, l.length].concat(...l));   // only touch the device's timers when we have (or had) something there
+  if (cy) cells.push(...XC); if (wk && sl){ wake.push(...XW); sleep.push(...XS.map(v => sleepLen === 12 ? v.concat(0).slice(0, 12) : v.slice(0, 11))); }
   if (cy && (cells.length || dv[cy])) R.vals[cy] = !cells.length ? (/timing/.test(x.c[cy].c) ? lscB64([0, 10]) : '') : lscB64((/timing/.test(x.c[cy].c) ? [0, 10] : []).concat(...cells));
   if (wk && (wake.length || dv[wk])) R.vals[wk] = list(wake); if (sl && (sleep.length || dv[sl])) R.vals[sl] = list(sleep);
   R.sl = sl; R.any = cells.length + wake.length + sleep.length; R.can = !!(cy || (wk && sl)); return R;
+}
+/* ---- 29.34: read the times out of the device (Schedules opens, or a refresh sees a change). Set in the LSC / Tuya app? Then they come here.
+   One read can be wrong, so a change only counts when a second read says the same. Our own changes that are not in the device yet go first. */
+const lscRd = {}, lscSeen = {};
+function lscTk(x){ const L = lscLamp(x); if (L.b || L.c){ const w = lscDp(x, /^wakeup_mode$/), s = lscDp(x, /^sleep_mode$/); return w && s ? [w, s] : []; } const c = lscDp(x, /^cycle_tim(e|ing)$/); return c ? [c] : []; }
+const lscTkOk = x => !!x && lscTk(x).length > 0 && !x.dw && !lscPB[x.m] && x.ton !== false && x.keep !== 'house' && !x.no && (x.dv ? !/something else|did not confirm|refused/.test(x.dc || '') : !Object.keys(x.t || {}).length);
+function lscCells(x, k, val){   // the rows of bytes in one value; null = not what we know
+  let b; try { b = [...atob(String(val || ''))].map(c => c.charCodeAt(0)); } catch(e){ return null; }
+  if (/^cycle/.test(x.c[k].c)){ if (/timing/.test(x.c[k].c)) b = b.slice(2); return b.length % 10 ? null : Array.from({length: b.length / 10}, (_, i) => b.slice(i * 10, i * 10 + 10)); }
+  if (!b.length) return []; const n = b[1] || 0, z = n ? (b.length - 2) / n : 0; if (!n) return []; return z === 11 || z === 12 ? Array.from({length: n}, (_, i) => b.slice(2 + i * z, 2 + i * z + z)) : null;
+}
+function lscTDiff(x, raw){   // true = the device has other times than we wrote; null = can't tell
+  const K = lscTk(x); let d = false; for (const k of K){ if (raw[k] == null) return null; const a = lscCells(x, k, raw[k]), b = lscCells(x, k, (x.dv || {})[k]); if (!a) return null; if (JSON.stringify(a) !== JSON.stringify(b || [])) d = true; } return d; }
+const lscDayTxt = v => v === 127 ? 'every day' : v ? ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].filter((_, i) => v >> i & 1).join(' ') : 'once';
+const lscHM = q => String(Math.floor(q / 60)).padStart(2, '0') + ':' + String(q % 60).padStart(2, '0');
+function lscExtraTxt(x){   // timers of the other app that don't fit our screen
+  const l = (x.xc || []).map(c => { const f = c[2] << 8 | c[3], w = ((c[4] << 8 | c[5]) - f + 1440) % 1440, on = c[6] << 8 | c[7], no = c[8] << 8 | c[9], one = on + no >= w;
+      return `${(x.sw || []).length > 1 ? lscOutName(x, x.sw[c[0] >> 1]) + ' ' : ''}${lscHM(f)}–${lscHM((f + (one ? Math.min(on, w) : w)) % 1440)}${one ? '' : ` (${on} min on, ${no} min off, again and again)`}, ${lscDayTxt(c[1])}${c[0] & 1 ? '' : ' (switched off)'}`; })
+    .concat((x.xw || []).map(c => `on ${lscHM(c[3] * 60 + c[4])}, ${lscDayTxt(c[1])}${c[0] & 1 ? '' : ' (switched off)'}`), (x.xs || []).map(c => `off ${lscHM(c[3] * 60 + c[4])}, ${lscDayTxt(c[1])}${c[0] & 1 ? '' : ' (switched off)'}`));
+  return l.length ? ` Also inside, set in the LSC / Tuya app and only to change there: ${l.join(' · ')}.` : ''; }
+function lscTake(m, raw){   // the times of the device become our schedules
+  const l = lscList(), x = l.find(y => y.m === m); if (!lscTkOk(x)) return false;
+  const K = lscTk(x), T = x.t || {}, wh = lscPlan(x).where, dm = x.dm || {}, D7 = v => Array.from({length: 7}, (_, i) => v >> i & 1 ? '1' : '0').join(''), pairs = [], up = {xc: [], xw: [], xs: []};
+  const old = []; for (let n = 1; n <= 15; n += 2){ const a = T[n], b = T[n + 1]; if (!a && !b) continue; if (wh[n] === 'house' || wh[n + 1] === 'house') continue; const q = (i, v) => dm[i] != null ? dm[i] : v ? lscMinOf(v) : null; old.push({n, a, b, on: q(n, a), off: q(n + 1, b), D: (a || b).D, E: (a || b).E}); }
+  if (K.length === 1){
+    const C = lscCells(x, K[0], raw[K[0]]), ch = Math.max(1, (x.sw || []).length), done = new Set();
+    C.forEach((c, i) => { if (done.has(i)) return; const same = C.map((d, j) => j).filter(j => !done.has(j) && (C[j][0] & 1) === (c[0] & 1) && String(C[j].slice(1)) === String(c.slice(1))), of = Array.from({length: ch}, (_, h) => same.find(j => C[j][0] >> 1 === h));
+      const f = c[2] << 8 | c[3], e = c[4] << 8 | c[5], on = c[6] << 8 | c[7], rest = c[8] << 8 | c[9], w = (e - f + 1440) % 1440;
+      if (of.some(j => j == null) || !c[1] || !on || !w || on + rest < w || on > 1437){ done.add(i); up.xc.push(c); return; }   // one outlet only, once, or on and off again and again
+      of.forEach(j => done.add(j)); pairs.push({on: f, off: (f + Math.min(on, w)) % 1440, D: D7(c[1]), E: c[0] & 1, raw: same.slice(0, ch).map(j => C[j])}); });
+  } else {
+    const nd = (c, wk) => ({c, q: c[3] * 60 + c[4], D: D7(c[1]), E: c[0] & 1, ok: c[1] && !(wk && c[11])}), W = lscCells(x, K[0], raw[K[0]]).map(c => nd(c, 1)), S = lscCells(x, K[1], raw[K[1]]).map(c => nd(c, 0)), fits = (w, v) => w.ok && v.ok && !w.u && !v.u && w.D === v.D && w.E === v.E;
+    const add = (w, v) => { w.u = v.u = 1; const C = w.c; pairs.push({on: w.q, off: v.q, D: w.D, E: w.E, b: C[9] ? C[9] : C[8] || 0}); };
+    old.forEach(o => { let best = null, top = 0; W.forEach(w => S.forEach(v => { if (!fits(w, v)) return; const p = (w.q === o.on ? 2 : 0) + (v.q === o.off ? 2 : 0) + (w.D === o.D ? 1 : 0); if (p > top && p > 1){ top = p; best = [w, v]; } })); if (best) add(...best); });
+    W.forEach(w => { const v = S.find(z => fits(w, z)); if (v) add(w, v); });
+    up.xw = W.filter(w => !w.u).map(w => w.c); up.xs = S.filter(v => !v.u).map(v => v.c); if (S.length && S[0].c.length === 12) up.s12 = 1;
+    const fd = [...new Set(W.concat(S).filter(z => z.u).map(z => z.c[2]))]; if (fd.length === 1 && fd[0] !== lscFade(x) && fd[0] <= 24) up.fd = fd[0];
+  }
+  // the same schedule number where we can: best match first
+  const cand = []; pairs.forEach(p => old.forEach(o => { const c = (p.on === o.on ? 3 : 0) + (p.off === o.off ? 3 : 0) + (p.D === o.D ? 1 : 0) + (p.E === (o.E ? 1 : 0) ? 1 : 0); if (c > 2) cand.push([c, p, o]); })); cand.sort((a, b) => b[0] - a[0]);
+  cand.forEach(([, p, o]) => { if (!p.o && !o.u){ p.o = o; o.u = 1; } });
+  old.forEach(o => { delete T[o.n]; delete T[o.n + 1]; });
+  const look = lscLook(x).b, slot = (o, v, q, p, A) => { const keep = o && v && (A ? o.on : o.off) === q; return {E: p.E, M: keep ? v.M : 0, T: keep ? v.T : lscHM(q), D: p.D, A, B: A && p.b ? (o && v && (v.B || look) === p.b ? v.B : p.b === look ? 0 : p.b) : 0}; };
+  const left = pairs.filter(p => { const o = p.o; if (!o) return true; T[o.n] = slot(o, o.a, p.on, p, 1); T[o.n + 1] = slot(o, o.b, p.off, p, 0); return false; });
+  for (const p of left){ let n = 1; while (n < 16 && (T[n] || T[n + 1])) n += 2; if (n > 15){ up.xc.push(...(p.raw || [])); continue; } T[n] = slot(null, null, p.on, p, 1); T[n + 1] = slot(null, null, p.off, p, 0); }
+  ['xc', 'xw', 'xs'].forEach(k => { if (up[k].length) x[k] = up[k]; else delete x[k]; }); if (up.s12) x.s12 = 1; if (up.fd != null) x.fd = up.fd;
+  if (Object.keys(T).length) x.t = T; else delete x.t; const first = !x.dv; x.dv = {}; K.forEach(k => { x.dv[k] = raw[k]; }); x.dc = 'read from the device'; const P = lscPlan(x, x.s12 ? 12 : 11); x.dm = P.at; x.sd = P.sun ? lscDay() : '';
+  if (Object.keys(wh).some(n => wh[n] === 'house' && P.where[n] === 'dev')) x.dw = 1;   // there is room now for one that the house server did
+  lscSave(l); lscCfgPush(); if (x.dw) lscPushSoon(m); showToast(`🔄 ${esc(lscName(x))}: ${first ? 'found times inside' : 'the times were changed in the LSC / Tuya app'}, now also here.`, 6000); return true;
+}
+async function lscReadT(m){   // Schedules opens: what is in the device now?
+  let x = lscOf(m); if (!lscTkOk(x)){ delete lscRd[m]; return; } const wait = p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('no answer')), 9000))]);
+  const get = async () => { const o = {}, r = await wait(lscCall(x)); for (const k of lscTk(x)){ o[k] = (r.dps || {})[k]; if (o[k] == null) o[k] = ((await wait(lscCall(x, null, [+k]))).dps || {})[k]; } return o; };
+  try { let a = await get(); x = lscOf(m); lscRd[m] = {ok: lscTk(x).every(k => a[k] != null)}; if (!lscTkOk(x) || !lscTDiff(x, a)) return;
+    await new Promise(r => setTimeout(r, 1000)); const b = await get(); if (JSON.stringify(a) === JSON.stringify(b)) lscTake(m, b); }
+  catch(e){ lscRd[m] = {err: 1}; }
+}
+function lscSeeT(x, dps){   // a normal refresh: the plug sends its times along
+  const k = 'lsc:' + x.m; if (!lscTkOk(x) || (devNow() === k && !document.getElementById('schedView').hidden)) return; const a = {}; lscTk(x).forEach(i => { a[i] = dps[i]; }); if (!lscTDiff(x, a)){ delete lscSeen[x.m]; return; }
+  const j = JSON.stringify(a); if (lscSeen[x.m] !== j){ lscSeen[x.m] = j; return; } delete lscSeen[x.m]; if (lscTake(x.m, a)) fetchSched(k).then(() => lscCardsUpdate(), () => {});
 }
 const lscPT = {}, lscPB = {};
 function lscPushSoon(m){ clearTimeout(lscPT[m]); lscPT[m] = setTimeout(() => lscPush(m).catch(() => {}), 4000); }
@@ -10398,20 +10494,26 @@ async function lscPush(m){   // write the times into the device; what it can't k
   if (lscPB[m]) return lscPB[m];
   return lscPB[m] = (async () => {
     const x = lscOf(m); if (!x) return; if (Object.values(x.t || {}).some(v => v.M) && !wizLL()) await wizLocate();
-    let P = lscPlan(x, x.s12 ? 12 : 11), dc = ''; const said = {};
-    for (const k of Object.keys(P.vals)){
-      const go = async v => { const r = await lscCall(lscOf(m), {[k]: v}); return r.dps && r.dps[k]; };
-      try { said[k] = await go(P.vals[k]); }
-      catch(e){ if (!/refuses/.test(lscErr(e))) throw e;   // not reachable: tried again later (x.dw stays)
-        if (k === P.sl && !x.s12){ lscUpd(m, {s12: 1}); P = lscPlan(lscOf(m), 12); try { said[k] = await go(P.vals[k]); continue; } catch(_){ lscUpd(m, {s12: 0}); } }
-        lscUpd(m, {no: 1}); dc = 'the device refused our times'; }
+    let P, dc = '', t12 = 0; const said = {}, go = async (k, v) => { const r = await lscCall(lscOf(m), {[k]: v}); return r.dps && r.dps[k]; };
+    for (;;){
+      const y = lscOf(m); if (!y) return; P = lscPlan(y, y.s12 ? 12 : 11); let bad = '';
+      for (const k of Object.keys(P.vals)) try { said[k] = await go(k, P.vals[k]); } catch(e){ if (!/refuses/.test(lscErr(e))) throw e; bad = k; break; }   // not reachable: tried again later (x.dw stays)
+      if (!bad) break;
+      if (bad === P.sl && !y.s12){ t12 = 1; lscUpd(m, {s12: 1}); continue; }
+      if (P.nof){ lscUpd(m, Object.assign({fd: 1}, t12 ? {s12: 0} : {})); showToast(esc(lscName(y)) + ' refuses "No fade": it fades in 5 minutes again.', 8000); continue; }
+      if (t12) lscUpd(m, {s12: 0});
+      if (P.sl) for (const k of Object.keys(said)) try { await go(k, lscB64([0, 0])); } catch(_){}   // nothing half: the house server does it all
+      lscUpd(m, {no: 1}); dc = 'the device refused our times'; break;
     }
+    const quiet = Object.keys(P.vals).filter(k => said[k] == null);   // some plugs store it but don't repeat it: read it back
+    if (!dc && P.any && quiet.length) for (let i = 0; i < 2 && quiet.some(k => said[k] !== P.vals[k]); i++) try { await new Promise(r => setTimeout(r, 1200)); const r = await lscCall(lscOf(m), null, quiet); quiet.forEach(k => { if (r.dps && r.dps[k] != null) said[k] = r.dps[k]; }); } catch(e){}
     if (!dc && P.any) dc = Object.keys(P.vals).every(k => said[k] === P.vals[k]) ? 'confirmed by the device' : Object.values(said).some(v => v != null) ? 'the device answered something else' : 'sent, the device did not confirm';
-    lscUpd(m, {dw: 0, dv: P.vals, dc, sd: P.sun ? lscDay() : ''}); lscCfgPush();
+    lscUpd(m, {dw: 0, dv: P.vals, dm: P.at, dc, sd: P.sun ? lscDay() : ''}); lscCfgPush(); lscOffFix(m);
   })().finally(() => { delete lscPB[m]; });
 }
 // the rest: the house server on this phone
-const lscRunner = () => { try { const h = APP && window.Tasmota.lscCfg && window.Tasmota.houseInfo && houseInfo(); return !!(h && h.on); } catch(e){ return false; } };
+const lscSrv = () => window.__PC ? (wizRunner() || 'the house server').replace(' (while the PC version runs)', '') : 'the house server on this phone';   // 29.36: who switches the times that don't fit
+const lscRunner = () => { if (window.__PC) return !!__PC.lsc; try { const h = APP && window.Tasmota.lscCfg && window.Tasmota.houseInfo && houseInfo(); return !!(h && h.on); } catch(e){ return false; } };
 let lscCT = null, lscPushed = false;
 function lscCfgPush(){ clearTimeout(lscCT); lscCT = setTimeout(() => { if (!(window.Tasmota && window.Tasmota.lscCfg)) return;
   const devs = lscList().filter(x => x.t && x.ton !== false).map(x => { const W = lscPlan(x).where; return {m: x.m, ip: x.ip, v: x.v, t: Object.keys(W).filter(n => W[n] === 'house').map(n => { const v = x.t[n];
@@ -10426,14 +10528,23 @@ function lscSchedTick(){
       fetchSched(k).finally(() => { delete lscSF[k]; if (!devSched[k]) devSched[k] = {timers: [], glob: true, t0: Date.now(), at: Date.now(), fetched: Date.now()}; lscCardsUpdate(); }); } });
 }
 const lscNos = l => [...new Set(l.map(n => Math.ceil(n / 2)))].join(', ');
+function lscSoon(x){   // an On time in the lamp that is too close: the fade should already have started
+  const f = lscFade(x) * 5; if (!f || x.ton === false || !(lscLamp(x).b || lscLamp(x).c)) return ''; const W = lscPlan(x).where, d = new Date(), now = d.getHours() * 60 + d.getMinutes();
+  for (const n of Object.keys(W)){ const v = x.t[n], q = lscMinOf(v); if (W[n] !== 'dev' || !v.A || q == null) continue; const w = (q - now + 1440) % 1440, day = (d.getDay() + (q < now ? 1 : 0)) % 7;
+    if (w <= f && v.D[day] === '1') return `On at ${String(Math.floor(q / 60)).padStart(2, '0')}:${String(q % 60).padStart(2, '0')} is too soon: the lamp starts ${f} minutes before. It can miss it this time.`; }
+  return ''; }
+const lscFadeTxt = x => { const f = lscFade(x) * 5; return f ? `On: starts ${f} minutes before, fully on at the set time. Off: almost off at the set time, fully off ${f} minutes later. Switched on in this app? Then it goes off within seconds of the Off time.` : 'No fade (a try: check that your lamp really switches).'; };
 function lscProblem(x){ if (!x) return ''; const W = lscPlan(x).where, h = Object.keys(W).filter(n => W[n] === 'house');
-  return h.length && !lscRunner() ? `Schedule ${lscNos(h)} does not fit in the device and needs the house server: turn on ☰ › House server on this phone.` : x.dw ? 'Not in the device yet: it is written when the device answers.' : ''; }
+  return h.length && !lscRunner() ? `Schedule ${lscNos(h)} does not fit in the device and needs the house server: ${window.__PC ? 'update it to PC 1.35 or app 29.36' : 'turn on ☰ › House server on this phone'}.` : x.dw ? 'Not in the device yet: it is written when the device answers.' : lscSoon(x); }
 function lscWhere(x){   // the line under Schedules
-  if (!x) return ''; const P = lscPlan(x), n = Object.keys(P.where), d = n.filter(i => P.where[i] === 'dev'), h = n.filter(i => P.where[i] === 'house'), w = lscLamp(x).b || lscLamp(x).c ? 'lamp' : 'plug';
-  if (!n.length) return !P.can ? `This ${w} can't keep times itself: the house server switches it (☰ › House server on this phone).` : x.keep === 'house' ? 'The house server on this phone switches it (✎ Edit to change that).'
-    : `Kept in the ${w} itself (test): it switches with your phone off.${w === 'lamp' ? ' It fades in and out in about 5 minutes.' : ''} Replaces ${w === 'lamp' ? 'wake-up and sleep' : 'cycle'} timers that you made in the Tuya app.`;
-  return [d.length ? `🔌 Schedule ${lscNos(d)}: in the ${w} itself${x.dw ? ' (not written yet)' : x.dc ? ` (${x.dc})` : ''}.${P.fade ? ' The lamp fades in and out in about 5 minutes.' : ''}${P.night ? ' Past midnight: it goes off the next day.' : ''}${P.sun ? ' Sunrise / sunset: the app writes the new time each day that you open it.' : ''}` : '',
-    h.length ? `🏠 Schedule ${lscNos(h)}: the house server on this phone${lscRunner() ? '' : ' (OFF now: turn on ☰ › House server on this phone, else it does not run)'}.` : ''].filter(Boolean).join(' ');
+  if (!x) return ''; const rd = lscRd[x.m] || {}; return (rd.err && lscTk(x).length ? '⚠ No answer now: these are the times saved in this app. ' : '') + lscWhere0(x) + lscExtraTxt(x);
+}
+function lscWhere0(x){
+  const P = lscPlan(x), n = Object.keys(P.where), d = n.filter(i => P.where[i] === 'dev'), h = n.filter(i => P.where[i] === 'house'), w = lscLamp(x).b || lscLamp(x).c ? 'lamp' : 'plug';
+  if (!n.length) return !P.can ? `This ${w} can't keep times itself: ${window.__PC ? lscSrv() + ' switches it, while it runs' : 'the house server switches it (☰ › House server on this phone)'}.` : x.keep === 'house' ? `${lscSrv()[0].toUpperCase() + lscSrv().slice(1)} switches it (✎ Edit to change that).`
+    : `Kept in the ${w} itself (test): it switches with your phone off.${w === 'lamp' ? ' ' + lscFadeTxt(x) : ''} ${w === 'lamp' ? 'Wake-up and sleep' : 'Cycle Time'} timers of the LSC / Tuya app show here too.`;
+  return [d.length ? `🔌 Schedule ${lscNos(d)}: in the ${w} itself${x.dw ? ' (not written yet)' : x.dc ? ` (${x.dc})` : ''}.${P.fade || P.nof ? ' ' + lscFadeTxt(x) : ''}${P.night ? ' Past midnight: it goes off the next day.' : ''}${P.sun ? ' Sunrise / sunset: the app writes the new time each day that you open it.' : ''}` : '',
+    h.length ? `🏠 Schedule ${lscNos(h)}: ${lscSrv()}${lscRunner() ? '' : ' (OFF now: turn on ☰ › House server on this phone, else it does not run)'}.` : ''].filter(Boolean).join(' ');
 }
 // ---- Edit
 function lscEdit(m){
@@ -10447,8 +10558,9 @@ function lscEdit(m){
     <div class="hint" style="margin-top:6px">A = automatic: ${lamp ? 'the colour the lamp has now' : 'amber'}</div>
     <div class="oc-prev"><span>Preview when on</span><span id="ocPrev" style="flex:none"></span></div>
     <label class="t" for="edPulse" style="margin-top:14px">Auto-off</label>${aoSelHtml(lscAoMin(x))}<div class="hint" style="margin-top:6px">${lscAoNote(x)}</div>
-    ${can ? `<label class="t" for="lscKeep" style="margin-top:14px">Schedules are kept in</label><select id="lscKeep" style="width:100%;padding:11px 12px;font-size:1rem;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option value="dev">the ${lamp ? 'lamp' : 'plug'} itself (test)</option><option value="house"${x.keep === 'house' ? ' selected' : ''}>the house server on this phone</option></select>
-    <div class="hint" style="margin-top:6px">${lamp ? 'The lamp itself fades in and out in about 5 minutes; if it is already off, it may go on very softly for those last minutes. The house server switches at once, but must stay on.' : 'In the plug they run with your phone off. The house server must stay on.'}</div>` : ''}
+    ${can ? `<label class="t" for="lscKeep" style="margin-top:14px">Schedules are kept in</label><select id="lscKeep" style="width:100%;padding:11px 12px;font-size:1rem;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option value="dev">the ${lamp ? 'lamp' : 'plug'} itself (test)</option><option value="house"${x.keep === 'house' ? ' selected' : ''}>${lscSrv()}</option></select>
+    <div class="hint" style="margin-top:6px">${lamp ? `In the lamp they run with everything else off. ${window.__PC ? lscSrv()[0].toUpperCase() + lscSrv().slice(1) : 'The house server'} switches at once, without the fade, but must stay on.` : `In the plug they run with everything else off. ${window.__PC ? lscSrv()[0].toUpperCase() + lscSrv().slice(1) : 'The house server'} must stay on.`}</div>${lamp ? `<label class="t" for="lscFd" style="margin-top:14px">Fade of the times in the lamp</label><select id="lscFd" style="width:100%;padding:11px 12px;font-size:1rem;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">${[[0, 'No fade (try)'], [1, '5 minutes'], [2, '10 minutes'], [3, '15 minutes'], [6, '30 minutes'], [12, '60 minutes']].map(o => `<option value="${o[0]}"${o[0] === lscFade(x) ? ' selected' : ''}>${o[1]}</option>`).join('')}</select>
+    <div class="hint" style="margin-top:6px">With a fade the lamp starts before the On time and is fully on at the On time. At the Off time it drops to 1 % and goes fully off after the fade; if it is already off, it can glow very softly until then. "No fade" is not in Tuya’s papers: test it with your lamp.</div>` : ''}` : ''}
     <button type="button" class="b-tog" style="margin-top:12px" onclick="closeEditView();lscOpen('${esc(m)}')">${lamp ? '💡 Brightness, white, colour, 🧪 Test…' : '🔌 Details and 🧪 Test…'}</button></div>`;
   document.getElementById('edF').value = lscName(x);
   const show = () => {
@@ -10459,10 +10571,10 @@ function lscEdit(m){
   document.getElementById('edIcon').onclick = () => openIconPicker(icon, k => { icon = k; show(); });
   document.getElementById('ocSw').onclick = e => { const b = e.target.closest('.sw'); if (!b) return; oc = b.dataset.c; show(); };
   document.getElementById('evSave').onclick = () => {
-    const nm = document.getElementById('edF').value.replace(/[<>"\\]/g, '').trim().slice(0, 40), mins = aoSelMin(), K = document.getElementById('lscKeep'), keep = K && K.value === 'house' ? 'house' : '', was = lscAoMin(x), wasK = x.keep || '';
-    const o = {ic: ICONS[icon] ? icon : '', oc: okColor(oc) ? oc : '', ao: mins || 0, keep}; if (nm) o.n = nm; if (keep !== wasK) Object.assign(o, {dw: 1, no: 0}); lscUpd(m, o);
+    const nm = document.getElementById('edF').value.replace(/[<>"\\]/g, '').trim().slice(0, 40), mins = aoSelMin(), K = document.getElementById('lscKeep'), keep = K && K.value === 'house' ? 'house' : '', was = lscAoMin(x), wasK = x.keep || '', FD = document.getElementById('lscFd'), fd = FD ? +FD.value : lscFade(x), chg = keep !== wasK || fd !== lscFade(x);
+    const o = {ic: ICONS[icon] ? icon : '', oc: okColor(oc) ? oc : '', ao: mins || 0, keep}; if (nm) o.n = nm; if (chg) Object.assign(o, {dw: 1, no: 0}, FD ? {fd} : {}); lscUpd(m, o);
     const bad = e => showToast(esc(lscName(lscOf(m))) + ': ' + esc(lscErr(e)), 6000);
-    if (mins !== was && (mins || was)) lscAoSave(m).catch(bad); if (keep !== wasK) lscPush(m).catch(bad);
+    if (mins !== was && (mins || was)) lscAoSave(m).catch(bad); if (chg) lscPush(m).then(() => { const w = lscSoon(lscOf(m)); if (w) showToast('⚠ ' + w, 7000); }, bad);
     closeEditView(); lscCardsUpdate(); };
   const v = document.getElementById('editView'); v.hidden = false; v.scrollTop = 0; document.body.classList.add('noscroll'); linkBoxAdd('lsc:' + m);
 }
@@ -10940,7 +11052,7 @@ function houseQrBig(b){
 function houseCopy(u){ try { navigator.clipboard.writeText(u); msg('Address copied'); } catch(e){ msg(u); } }
 // this phone's own setup and the house server's shared setup stay the same (same keys as the PC bridge)
 // 28.43: Philips Hue + IKEA settings shared too (tas_share_v = the store already knows them)
-const HS_SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto|wiz|wiz_loc)|hv_devs_(?!open$).+)$/.test(k);
+const HS_SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto|wiz|wiz_loc|lsc)|hv_devs_(?!open$).+)$/.test(k);
 const HS_NEW2 = k => /^tas_(hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto)$/.test(k);
 function houseMine(){ const o = {}; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (HS_SHARE(k)) o[k] = localStorage.getItem(k); } return o; }
 function houseShare(all){ try { window.Tasmota.houseStoreSet(JSON.stringify(houseMine()), !!all); } catch(e){} }
@@ -10956,7 +11068,7 @@ function houseShare(all){ try { window.Tasmota.houseStoreSet(JSON.stringify(hous
     let changed = false; const m0 = houseMine();
     if (!('tas_share_v' in st)){ const add = {tas_share_v: '2'}; Object.keys(m0).forEach(k => { if (HS_NEW2(k) && !(k in st)) add[k] = m0[k]; });
       try { window.Tasmota.houseStoreSet(JSON.stringify(add), false); } catch(e){} Object.assign(st, add); }
-    if ('tas_wiz' in m0 && !('tas_wiz' in st)){ const add = {tas_wiz: m0.tas_wiz};   // 28.87: WiZ lamps, shared from the first device that has them
+    for (const k of ['tas_wiz', 'tas_lsc']) if (k in m0 && !(k in st)){ const add = {[k]: m0[k]};   // 28.87: WiZ lamps, 29.36: LSC / Tuya, shared from the first device that has them
       try { window.Tasmota.houseStoreSet(JSON.stringify(add), false); } catch(e){} Object.assign(st, add); }
     Object.keys(m0).forEach(k => { if (!(k in st)){ oRem.call(ls, k); changed = true; } });
     Object.keys(st).forEach(k => { if (HS_SHARE(k) && m0[k] !== st[k]){ oSet.call(ls, k, st[k]); changed = true; } });
@@ -10967,11 +11079,18 @@ function houseShare(all){ try { window.Tasmota.houseStoreSet(JSON.stringify(hous
   const q = (k, v) => { pend[k] = v; clearTimeout(tmr); tmr = setTimeout(() => { const o = pend; pend = {}; try { window.Tasmota.houseStoreSet(JSON.stringify(o), false); } catch(e){} }, 400); };
   P.setItem = function(k, v){ oSet.call(this, k, v); if (this === ls && HS_SHARE(k)) q(k, String(v)); };
   P.removeItem = function(k){ oRem.call(this, k); if (this === ls && HS_SHARE(k)) q(k, null); };
+  const lscSync = () => {   // 29.36: LSC / Tuya changes by itself (last colour, times read from the device): take it over without a reload
+    if (document.visibilityState !== 'visible' || Object.keys(pend).length) return; let v;
+    try { v = JSON.parse(window.Tasmota.houseStoreGet() || '{}').tas_lsc; } catch(e){ return; }
+    if ((v || '') === (ls.getItem('tas_lsc') || '')) return;
+    if (v == null) oRem.call(ls, 'tas_lsc'); else oSet.call(ls, 'tas_lsc', v);
+    lscCardsUpdate(); };
+  setInterval(lscSync, 5000);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible' || Object.keys(pend).length) return;
-    let s2; try { s2 = JSON.parse(window.Tasmota.houseStoreGet() || '{}'); } catch(e){ return; }
+    lscSync(); let s2; try { s2 = JSON.parse(window.Tasmota.houseStoreGet() || '{}'); } catch(e){ return; }
     const m = houseMine(), ks = new Set([...Object.keys(s2), ...Object.keys(m)]);
-    for (const k of ks) if (HS_SHARE(k) && s2[k] !== m[k]){ location.reload(); return; }
+    for (const k of ks) if (HS_SHARE(k) && k !== 'tas_lsc' && s2[k] !== m[k]){ location.reload(); return; }
   });
 })();
 function closeSheet(silent){
@@ -11074,9 +11193,9 @@ function tuyaHtml(){
 function tuyaLoginHtml(what){   // step 1: User Code, step 2: QR code (Cameras and ☰ › LSC / Tuya)
   {
     if (tuyaQr){ let q = ''; try { q = qrSvg(tuyaQr); } catch(e){}
-      return `<p style="margin:8px 0"><b>Scan this code with the Tuya Smart / Smart Life app</b> (+ › Scan) and confirm.</p><div class="tu-qr">${q}</div>
-        <p class="hint" style="margin:6px 0">The app is on this same phone? Make a picture of this screen with another phone or tablet and scan that.</p><button type="button" onclick="tuyaPoll++;tuyaQr='';tuyaMsg='';tuyaDraw()">Cancel</button>`; }
-    return `<ol class="tu-ol"><li>Put the ${what} in the Tuya Smart or Smart Life app first.</li><li>In that app: <b>Me</b> › gear icon › <b>Account and Security</b> › <b>User Code</b> (at the bottom). <b>Hold your finger on the code</b> to copy it.</li><li>Paste it here (hold the box, then Paste). Then scan the QR code with that app.</li></ol>
+      return `<p style="margin:8px 0"><b>Scan this code with the LSC Smart Connect, Tuya Smart or Smart Life app</b> (+ › Scan QR code) and confirm. It can call this app “Home Assistant”: that is right, it is the same login.</p><div class="tu-qr">${q}</div>
+        <p class="hint" style="margin:6px 0"${window.__PC && /^(127|localhost)/.test(location.hostname) ? ' hidden' : ''}>The app is on this same phone? Make a picture of this screen with another phone or tablet and scan that.</p><button type="button" onclick="tuyaPoll++;tuyaQr='';tuyaMsg='';tuyaDraw()">Cancel</button>`; }
+    return `<ol class="tu-ol"><li>Put the ${what} in the <b>LSC Smart Connect</b>, <b>Tuya Smart</b> or <b>Smart Life</b> app first.</li><li>In that app: <b>Profile</b> (or <b>Me</b>) › gear icon › <b>Account and Security</b> › <b>User Code</b> (at the bottom). <b>Hold your finger on the code</b> to copy it.</li><li>Paste it here (hold the box, then Paste). Then scan the QR code with that app.</li></ol>
       <input id="tuCode" placeholder="User Code" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(tuyaCode)}" oninput="tuyaCode=this.value"><button type="button" onclick="tuyaLogin()">Show QR code</button>`; }
 }
 function tuyaDraw(){ lscRender(); const b = document.getElementById('tuyaBox'), d = document.getElementById('camTuya'); if (!b || !d || !d.open) return;
@@ -11115,7 +11234,7 @@ function tuyaTry(v, url, my){ return new Promise(done => { let played = false, f
   v.muted = tuyaMute; v.src = url; const p = v.play(); if (p && p.catch) p.catch(() => {}); }); }
 async function tuyaPlay(id){
   const my = ++tuyaRun, v = document.getElementById('tuV'); if (!v) return; let why = '', bad = 0, good = 0; tuyaLog = [];
-  if (!tuyaOk()) return tuyaSay('LSC / Tuya cameras only work in the Android app.');
+  if (!tuyaOk() || !Tasmota.tuyaUrl) return tuyaSay('LSC / Tuya cameras only work in the Android app.');
   if (!Tasmota.tuyaReady()) return tuyaSay('Log in to Tuya first: ☰ › Cameras › ☁️ Add an LSC / Tuya camera.');
   while (bad < 3 && good < 20){   // Tuya's address ends after a while: ask for a new one
     tuyaSay(good ? 'Connecting again… (' + tuyaLog[tuyaLog.length - 1] + ')' : bad ? 'Trying again… (' + (bad + 1) + ' of 3)' : 'Asking the camera for its picture… (takes about 15 seconds)');
@@ -11167,7 +11286,7 @@ function camOpen(k){
       <input id="camN" placeholder="Name, e.g. Front door" autocomplete="off"><input id="camU" placeholder="http://…/stream" inputmode="url" autocomplete="off">
       <button type="button" onclick="camAdd()">Add</button></details>
     <p class="hint cam-other">📱 The live picture can also come from <b>other devices</b>: an old phone with our free <b>Camera Stream</b> app (<code>http://&lt;phone&gt;:8080/stream</code>), or another camera with an MJPEG stream. 🔎 Find cameras finds Camera Stream 2.5 and newer by itself (Settings › Discoverable). Others: type the stream address under <a href="#" onclick="event.preventDefault();const d=document.querySelector('#camView .cam-add');if(d){d.open=true;d.scrollIntoView({block:'center'});const u=document.getElementById('camN');if(u)u.focus();}">➕ Add a camera by its address</a>.</p>`}
-    ${tuyaOk() && !one ? '<details class="cam-add" id="camTuya" ontoggle="tuyaDraw()"' + (tuyaOpenBox ? ' open' : '') + '><summary>☁️ Add an LSC / Tuya camera (test)</summary><div id="tuyaBox"></div></details>' : ''}
+    ${tuyaOk() && Tasmota.tuyaUrl && !one ? '<details class="cam-add" id="camTuya" ontoggle="tuyaDraw()"' + (tuyaOpenBox ? ' open' : '') + '><summary>☁️ Add an LSC / Tuya camera (test)</summary><div id="tuyaBox"></div></details>' : ''}
     <pre id="tuyaOut" hidden></pre>
     <p class="hint">${one && camTuyaId(one) ? '☁️ This picture comes through Tuya\'s cloud: it needs internet and runs some seconds behind. Not for watching a baby.' : `The picture comes straight from the camera to this screen: no cloud${show.some(camTuyaId) ? ' (LSC / Tuya cameras: through Tuya\'s cloud)' : ''}. At home it works on the Wi-Fi; away from home with Tailscale.`} Tap a picture to make it big${one ? ', tap again for full screen' : ''}.</p>
     ${one ? '' : `<p class="cam-links"><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-esp32-camera" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🎬 Video: ESP32-S3 camera, no cloud (6 min)</a><br><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/cam-flash.html" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🔧 Flash page: make your own camera (about €10)</a><br><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/nerd.html#old-phone-cam" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🦴 Old phone as camera: how to</a><br><a class="iplink" href="https://github.com/ldijkman/camerastream" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">📱 Camera Stream app (GitHub)</a><span class="hint" style="display:block;line-height:1.4;margin:0 0 4px 1.6em;font-size:.8rem">Our free app for an old phone (Android 2.3 and newer): no ads, no cloud, about 100 KB. Live picture at <code>:8080/stream</code>.</span></p>`}`;
@@ -11389,9 +11508,14 @@ async function scanNet(){
   btn.disabled = false; btn.textContent = 'Scan network';
 }
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+/* 29.33: whose times are in the Schedules screen. A late answer of the device before it never lands here, and Save waits until this device has answered. */
+let schedIp = null;
+const devNow = () => ipEl.value.trim();
+function schedLoaded(ip){ schedIp = ip; const v = document.getElementById('schedView'); if (v) v.classList.toggle('loading', canRead && schedIp !== devNow()); }
 function pickDev(ip, fn, noScroll){
   clearReachMsg();   // melding hoorde bij het vorige apparaat
   ipEl.value = ip;
+  schedLoaded(null);
   if (!hueKey(ip) && !ikeaKey(ip) && !wizKey(ip) && !lscKey(ip)) try { localStorage.setItem('tas_ip', ip); localStorage.setItem('tas_name', fn); } catch(e){}
   setTitle(fn);
   renderDevs();
@@ -11423,9 +11547,9 @@ function openSchedView(ip){
       if (b && b.previousElementSibling) b.previousElementSibling.textContent = th ? '🌙 Eco' : 'Off'; }); SCHEDS.forEach(drawTimeline); }
   svInfo();
   msg('Loading schedules…');
-  const done = () => { if (document.getElementById('msg').textContent === 'Loading schedules…') msg(''); };
+  const done = () => { if (devNow() === ip && document.getElementById('msg').textContent === 'Loading schedules…') msg(''); };
   if (cur !== ip) pickDev(ip, name, true).then(done, done);
-  else loadTimers().then(done, done);
+  else { schedLoaded(schedIp); loadTimers().then(done, () => { done(); if (devNow() === ip && schedIp !== ip) msg('Cannot reach the switch at ' + ip, 'err'); }); }
 }
 // "Copy schedules from": lijst met de andere opgeslagen apparaten (per groep)
 // eigen keuzelijst (de standaard Android-lijst laat zich niet kleiner maken)
@@ -11465,6 +11589,7 @@ function openPicker(){
   box.hidden = false;
 }
 async function copySchedules(){
+  const to = devNow();
   const src = document.getElementById('copyFrom').value, m = document.getElementById('copyMsg'), btn = document.getElementById('copyBtn');
   const say = (t, c='') => { m.textContent = t; m.style.color = c; };
   if (!src){ say('Choose a switch first.', 'var(--err)'); return; }
@@ -11472,8 +11597,9 @@ async function copySchedules(){
   btn.disabled = true; say('Reading schedules from ' + name + '…');
   try {
     const r = await appGet(urlFor(src, 'Timers'));
+    if (devNow() !== to){ btn.disabled = false; return say(''); }   // another device is open now
     if (!r || !Object.keys(findTimers(r)).length) throw new Error('no timers');
-    applyTimers(r);
+    applyTimers(r); schedLoaded(to);
     say(`Copied from ${name}. Check them, then tap Save to store them in this switch.`, 'var(--ok)');
   } catch(e){ say(`Could not read schedules from ${name}${/401/.test(e && e.message) ? ' (password?)' : ''}.`, 'var(--err)'); }
   btn.disabled = false;
@@ -11760,6 +11886,7 @@ function saveTimers(){
 }
 async function doSaveTimers(){
   if (schedSaving) return;
+  if (canRead && schedIp !== devNow()) return msg('Not saved: the times of this device are not here yet. Wait a moment, or go back and open Schedules again.', 'err');
   schedSavingSet(true);
   msg('Saving…');
   try {
@@ -11798,10 +11925,12 @@ function findTimers(obj, out={}){
 }
 
 async function loadTimers(){
-  await obkProbe(ipEl.value.trim());
+  const ip = devNow();
+  await obkProbe(ip); if (devNow() !== ip) return;
   const r = await send('Timers');
-  if (!r) return;
-  applyTimers(r);
+  if (devNow() !== ip) return;   // another device is open now
+  if (!r) return schedLoaded(schedIp);
+  applyTimers(r); schedLoaded(ip);
 }
 // Timers (Tasmota-antwoord) in de schema-kaarten zetten
 function applyTimers(r){
@@ -11822,7 +11951,7 @@ function applyTimers(r){
 
 // Device Name / Friendly Name lezen en wijzigen
 async function loadNames(){
-  const r = await send('Status');
+  const ip = devNow(), r = await send('Status'); if (devNow() !== ip) return;
   const st = r && r.Status; if (!st) return;
   const fn = Array.isArray(st.FriendlyName) ? (st.FriendlyName[relayOf(ipEl.value.trim()) - 1] || '') : (st.FriendlyName || '');
   const f = document.getElementById('nmFriendly'), d = document.getElementById('nmDevice');
@@ -11845,25 +11974,29 @@ async function saveNames(){
 }
 
 async function refresh(){
+  const ip = devNow();
   const ipA = document.getElementById('ipLabel');
   ipA.textContent = ipEl.value.trim();
   ipA.href = 'http://' + ipEl.value.trim() + '/';
   showSchedFor();
   try {
-    const r = await send('Power');
+    const r = await send('Power'); if (devNow() !== ip) return;
     showPower(r && r.POWER ? r.POWER : null);
     if (canRead){ await loadTimers(); loadNames().catch(()=>{}); }
     else msg('Status cannot be read. Check whether the buttons work; type in the Tasmota console: CORS *');
-  } catch(e){ showPower(null); msg('Cannot reach the switch at ' + ipEl.value, 'err'); }
+  } catch(e){ if (devNow() !== ip) return; showPower(null); msg('Cannot reach the switch at ' + ipEl.value, 'err'); }
 }
 // Tasmota-tijd: elke minuut ophalen, daartussen lokaal laten doortikken
 let tasClock = null, syncedAt = 0;
 async function syncTime(){
   if (!canRead) { document.getElementById('tasTime').textContent = 'not readable (CORS)'; return; }
+  const ip = devNow();
   try {
     // Status 7 geeft tijd én zonsopkomst/-ondergang (berekend met Latitude/Longitude in Tasmota)
     let r = await send('Status 7');
+    if (devNow() !== ip) return;
     if (!(r && r.StatusTIM)) r = await send('Time');
+    if (devNow() !== ip) return;
     const tim = r && r.StatusTIM;
     if (tim && tim.Sunrise && tim.Sunset){
       document.getElementById('sunRise').textContent = tim.Sunrise;
@@ -11876,7 +12009,7 @@ async function syncTime(){
     const t = r && (r.Time || (tim && tim.Local));
     if (t){ const [d,h] = t.split('T'); const [Y,M,D]=d.split('-').map(Number); const [hh,mm,ss]=h.split(':').map(Number);
       tasClock = new Date(Y,M-1,D,hh,mm,ss); syncedAt = Date.now(); }
-  } catch(e){ tasClock = null; document.getElementById('tasTime').textContent = 'unreachable';
+  } catch(e){ if (devNow() !== ip) return; tasClock = null; document.getElementById('tasTime').textContent = 'unreachable';
     document.getElementById('sunRow').style.display = 'none'; }
 }
 // Kop van het schema-scherm: tijd van het apparaat + zonsopkomst/-ondergang
@@ -12084,7 +12217,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.30';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.35';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();

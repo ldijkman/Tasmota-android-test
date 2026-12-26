@@ -297,7 +297,9 @@ final class HouseServer {
             if (p.equals("/") || p.equals("/index.html")) { send(out, 200, "text/html; charset=utf-8", index(), null); return; }
             if (p.equals("/pc-bridge.js")) { send(out, 200, "text/javascript; charset=utf-8", asset("house/pc-bridge.js"), null); return; }
             if (p.equals("/thermostat-script.js")) { send(out, 200, "text/javascript; charset=utf-8", asset("thermostat-script.js"), null); return; }
-            if (p.equals("/api/store")) { if (!tokenOk(r)) { send(out, 403, "application/json", "{}"); return; } send(out, 200, "application/json; charset=utf-8", storeGet(app)); return; }
+            if (p.equals("/api/store")) { if (!tokenOk(r)) { send(out, 403, "application/json", "{}"); return; } String s = storeGet(app);
+                if (r.query.equals("k=tas_lsc")) try { JSONObject a = new JSONObject(s), o = new JSONObject(); if (a.has("tas_lsc")) o.put("tas_lsc", a.get("tas_lsc")); s = o.toString(); } catch (Exception e) { s = "{}"; }   // 29.36: asked every 5 s
+                send(out, 200, "application/json; charset=utf-8", s); return; }
             if (p.equals("/api/wifi")) { if (!tokenOk(r)) { send(out, 403, "application/json", "{}"); return; } Api a = api; send(out, 200, "application/json; charset=utf-8", a == null ? "{}" : a.wifi()); return; }
             if (p.equals("/api/ts")) { if (!tokenOk(r)) { send(out, 403, "application/json", "{}"); return; } Api a = api; send(out, 200, "application/json; charset=utf-8", a == null ? "{}" : a.ts()); return; }
             if (p.startsWith("/img/")) { send(out, 302, null, new byte[0], "Location: https://ldijkman.github.io/Tasmota-android-test" + p + "\r\n"); return; }
@@ -352,6 +354,11 @@ final class HouseServer {
             case "/api/wizkey": reply(out, new Object[]{true, Wiz.setKey(app, q.optString("text"))}); return;
             case "/api/wizkeyurl":
                 try { reply(out, new Object[]{true, new JSONObject().put("r", Wiz.keyFromUrl(app, q.optString("url"))).toString()}); } catch (Exception e) { reply(out, new Object[]{false, e.toString()}); }
+                return;
+            // 29.36: LSC / Tuya plugs and lamps through this phone; the Tuya login and the device keys stay here
+            case "/api/tuyahas": case "/api/tuyastart": case "/api/tuyacheck": case "/api/tuyacams": case "/api/tuyaout":
+            case "/api/lsc": case "/api/lscadd": case "/api/lscfind": case "/api/lscforget": case "/api/lsccfg":
+                try { reply(out, new Object[]{true, lsc(p, q, r.body)}); } catch (Exception e) { reply(out, new Object[]{false, Tuya.clean(e)}); }
                 return;
             case "/api/ikeaforget": reply(out, new Object[]{true, ""}); return;   // the pairing stays on the server phone; forget it there
             case "/api/tsset": reply(out, new Object[]{true, ""}); return;   // Tailscale: switch it on the server phone itself
@@ -422,6 +429,31 @@ final class HouseServer {
     private static byte[] asset(String name) {
         try (InputStream in = app.getAssets().open(name)) { return readAll(in); } catch (Exception e) { return new byte[0]; }
     }
+    /** 29.36: the same answers as lsc_api in pc/scan-control.py. Never a key or an address of Tuya. */
+    private static String lsc(String p, JSONObject q, String raw) throws Exception {
+        String dev = q.optString("dev");
+        switch (p) {
+            case "/api/tuyahas": return "{\"ok\":" + Tuya.ready(app) + "}";
+            case "/api/tuyastart": return new JSONObject().put("qr", Tuya.start(q.optString("code"))).toString();
+            case "/api/tuyacheck": return "{\"ok\":" + Tuya.check(app) + "}";
+            case "/api/tuyacams": return "{\"devs\":" + Tuya.devices(app) + "}";
+            case "/api/tuyaout": throw new Exception("Log out in the app on the phone that runs the house server: its Tuya cameras use the same login");
+            case "/api/lscforget": TuyaLan.forget(app, dev); return "{}";
+            case "/api/lsccfg": WizSched.setLsc(app, raw); return "{}";
+            case "/api/lsc": {
+                String set = q.optString("set"), fresh = q.optString("fresh");
+                return TuyaLan.talk(q.optString("ip"), dev, TuyaLan.key(app, dev), q.optString("ver"), set.isEmpty() ? null : new JSONObject(set), fresh.isEmpty() ? null : new org.json.JSONArray(fresh), q.optString("want")).toString();
+            }
+        }
+        android.net.wifi.WifiManager.MulticastLock l = null;
+        try {   // some phones drop the devices' calls on the Wi-Fi without this
+            l = ((android.net.wifi.WifiManager) app.getApplicationContext().getSystemService(Context.WIFI_SERVICE)).createMulticastLock("lsc");
+            l.acquire();
+        } catch (Exception e) { l = null; }
+        try { return (p.equals("/api/lscadd") ? TuyaLan.add(app, dev, q.optString("prefix")) : TuyaLan.locate(dev, TuyaLan.key(app, dev), q.optString("prefix"))).toString(); }
+        finally { try { if (l != null) l.release(); } catch (Exception e) { } }
+    }
+
     /** The app page, with the bridge in front of it (the same changes as the PC version makes). */
     private static synchronized byte[] index() throws Exception {
         if (indexHtml != null) return indexHtml;
@@ -434,7 +466,7 @@ final class HouseServer {
             date = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new java.util.Date(pi.lastUpdateTime));
         } catch (Exception ignored) { }
         JSONObject pc = new JSONObject();
-        pc.put("token", token); pc.put("version", "Phone " + ver); pc.put("date", date); pc.put("lan", true); pc.put("ikea", true); pc.put("hist", true); pc.put("wiz", true);   // 28.43: IKEA through this phone (the token stays here)
+        pc.put("token", token); pc.put("version", "Phone " + ver); pc.put("date", date); pc.put("lan", true); pc.put("ikea", true); pc.put("hist", true); pc.put("wiz", true); pc.put("lsc", true);   // 28.43: IKEA through this phone (the token stays here)
         String mk = android.os.Build.MANUFACTURER == null ? "" : android.os.Build.MANUFACTURER, md = android.os.Build.MODEL == null ? "" : android.os.Build.MODEL;
         if (!md.toLowerCase(Locale.ROOT).startsWith(mk.toLowerCase(Locale.ROOT)) && !mk.isEmpty()) md = Character.toUpperCase(mk.charAt(0)) + mk.substring(1) + " " + md;
         pc.put("server", md.trim() + " · Android " + android.os.Build.VERSION.RELEASE);   // shown at the bottom of the page on the other devices

@@ -22,11 +22,12 @@
   if (PC.lan) {
     // House server: switches, groups, scenes and icons are shared by every device; view settings stay per device
     // 1.14: Philips Hue + IKEA settings shared too; tas_share_v marks a store that already knows them. 1.29: WiZ lamps (tas_wiz) too
-    const SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto|wiz|wiz_loc)|hv_devs_(?!open$).+)$/.test(k);
+    const SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto|wiz|wiz_loc|lsc)|hv_devs_(?!open$).+)$/.test(k);
     const NEW2 = k => /^tas_(links|link_mode|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto)$/.test(k);
     const ls = window.localStorage, P = Storage.prototype, oSet = P.setItem, oRem = P.removeItem;
-    let pend = {}, tmr = 0;
-    const push = (o, all) => fetch('/api/store', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ set: o, all: !!all }) }).catch(() => {});
+    let pend = {}, tmr = 0, wr = 0, busy = 0;
+    const push = (o, all) => { busy++; return push0(o, all).finally(() => busy--); };
+    const push0 = (o, all) => fetch('/api/store', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ set: o, all: !!all }) }).catch(() => {});
     const getStore = () => { try { const x = new XMLHttpRequest(); x.open('GET', '/api/store', false); x.setRequestHeader('X-PC-Token', T); x.send(); return x.status === 200 ? JSON.parse(x.responseText || '{}') : null; } catch (e) { return null; } };
     const mine = () => { const o = {}; for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (SHARE(k)) o[k] = ls.getItem(k); } return o; };
     const st = getStore();
@@ -35,21 +36,32 @@
       else {
         const m0 = mine(), add = {};
         if (!('tas_share_v' in st)) { Object.keys(m0).forEach(k => { if (NEW2(k) && !(k in st)) add[k] = m0[k]; }); add.tas_share_v = '2'; }
+        if (PC.lsc && 'tas_lsc' in m0 && !('tas_lsc' in st)) add.tas_lsc = m0.tas_lsc;   // 1.35: LSC / Tuya
         if ('tas_wiz' in m0 && !('tas_wiz' in st)) add.tas_wiz = m0.tas_wiz;   // 1.29: WiZ lamps, shared from the first device that has them
         if (Object.keys(add).length) { push(add); Object.assign(st, add); }
         Object.keys(m0).forEach(k => { if (!(k in st)) oRem.call(ls, k); });
         Object.keys(st).forEach(k => { if (SHARE(k)) oSet.call(ls, k, st[k]); });
       }
     }
-    const q = (k, v) => { pend[k] = v; clearTimeout(tmr); tmr = setTimeout(() => { const o = pend; pend = {}; push(o); }, 400); };
+    const q = (k, v) => { wr++; pend[k] = v; clearTimeout(tmr); tmr = setTimeout(() => { const o = pend; pend = {}; push(o); }, 400); };
     P.setItem = function (k, v) { oSet.call(this, k, v); if (this === ls && SHARE(k)) q(k, String(v)); };
     P.removeItem = function (k) { oRem.call(this, k); if (this === ls && SHARE(k)) q(k, null); };
+    // 1.35: LSC / Tuya devices change by themselves (last colour, times read from the device): take over what another device saved, without a reload
+    const lscSync = async () => {
+      if (!PC.lsc || document.visibilityState !== 'visible' || busy || Object.keys(pend).length) return;
+      const w = wr; let v;
+      try { const r = await fetch('/api/store?k=tas_lsc', { headers: { 'X-PC-Token': T } }); if (!r.ok) return; v = (await r.json()).tas_lsc; } catch (e) { return; }
+      if (w !== wr || busy || Object.keys(pend).length || (v || '') === (ls.getItem('tas_lsc') || '')) return;
+      if (v == null) oRem.call(ls, 'tas_lsc'); else oSet.call(ls, 'tas_lsc', v);
+      try { window.lscCardsUpdate(); } catch (e) {}
+    };
+    setInterval(lscSync, 5000);
     // back to this tab: changed on another device? then reload
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState !== 'visible' || Object.keys(pend).length) return;
-      const s2 = getStore(), m = mine(); if (!s2) return;
+      lscSync(); const s2 = getStore(), m = mine(); if (!s2) return;
       const ks = new Set([...Object.keys(s2), ...Object.keys(m)]);
-      for (const k of ks) if (SHARE(k) && s2[k] !== m[k]) { location.reload(); return; }
+      for (const k of ks) if (SHARE(k) && k !== 'tas_lsc' && s2[k] !== m[k]) { location.reload(); return; }
     });
   }
   if (PC.lan && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) {
@@ -156,6 +168,26 @@
       wizAuto(m, ip, end) { fetch('/api/wizauto', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ m, ip, end: +end || 0 }) }).catch(() => {}); },
       wizKeyUrl(url, id) { fetch('/api/wizkeyurl', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ url }) })
         .then(r => r.json()).then(j => { try { if (JSON.parse(j.body).r === 'ok') wk = true; } catch (e) {} reply(id, !!j.ok, j.body); }).catch(e => reply(id, false, 'PC program not reachable: ' + e)); }
+    });
+  }
+  // PC 1.35 / app 29.36: LSC Smart Connect / Tuya plugs and lamps, local (tcp 6668). The login and the device keys stay in the program, never in the page
+  if (PC.lsc) {
+    let tr = false;   // logged in to Tuya? (only needed to add a device)
+    const ask = p => fetch(p, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: '{}' }).then(r => r.json());
+    const has = () => ask('/api/tuyahas').then(j => { const o = tr; tr = !!(j.ok && JSON.parse(j.body).ok); if (o !== tr && window.lscRender) window.lscRender(); }).catch(() => {});
+    has(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') has(); });
+    const go = (p, id, ok) => ask(p).then(j => { if (ok) ok(j); reply(id, !!j.ok, j.body); }).catch(e => reply(id, false, 'house server not reachable: ' + e));
+    Object.assign(window.Tasmota, {
+      lsc(dev, ip, ver, set, fresh, want, id) { api('/api/lsc', { dev, ip, ver, set, fresh, want }, id); },
+      lscAdd(dev, prefix, id) { api('/api/lscadd', { dev, prefix }, id); },
+      lscFind(dev, prefix, id) { api('/api/lscfind', { dev, prefix }, id); },
+      lscForget(dev) { fetch('/api/lscforget', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ dev }) }).catch(() => {}); },
+      lscCfg(json) { fetch('/api/lsccfg', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: String(json) }).catch(() => {}); },
+      tuyaReady() { return tr; },
+      tuyaStart(code, id) { api('/api/tuyastart', { code }, id); },
+      tuyaCheck(id) { go('/api/tuyacheck', id, j => { if (j.ok && JSON.parse(j.body).ok) tr = true; }); },
+      tuyaCams(id) { go('/api/tuyacams', id, j => { if (/Log in to Tuya first/.test(j.body)) tr = false; }); },
+      tuyaOut(id) { go('/api/tuyaout', id, j => { if (j.ok) tr = false; else if (window.showToast) window.showToast(j.body, 8000); }); }
     });
   }
   // PC 1.15: the hub's event stream. Listen to the hub, and BILRESA "Button actions via this app" (only on this PC's own page)

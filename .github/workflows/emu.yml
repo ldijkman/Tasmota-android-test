@@ -22,7 +22,7 @@ jobs:
           sed -i "s#'127.0.0.1', 8099#'0.0.0.0', 8099#; s#http://127.0.0.1:8099#http://10.0.2.2:8099#g" tools/tuya/fake_tuya.py
           cd plafond-led-app && gradle assembleRelease --no-daemon -q && cp app/build/outputs/apk/release/app-release.apk ../app.apk
       - run: |
-          sudo apt-get update -q && sudo apt-get install -yq ffmpeg imagemagick >/dev/null; pip install -q tuya-device-sharing-sdk websocket-client tinytuya
+          sudo apt-get update -q && sudo apt-get install -yq ffmpeg imagemagick >/dev/null; pip install -q tuya-device-sharing-sdk websocket-client tinytuya playwright
           for v in h264:libx264 h265:libx265; do d=/tmp/hls_${v%%:*}; mkdir -p $d; ffmpeg -y -loglevel error -f lavfi -i testsrc2=s=1280x720:r=15 -f lavfi -i sine=f=440 -t 60 -c:v ${v##*:} -preset veryfast -g 30 -pix_fmt yuv420p -c:a aac -hls_time 2 -hls_list_size 0 $d/live.m3u8 2>/dev/null; done
           mkdir -p /tmp/hls_live; cd /tmp/hls_live; head -c16 /dev/urandom > key.bin; printf 'key.bin\nkey.bin\n00000000000000000000000000000007\n' > ki; ffmpeg -y -loglevel error -f lavfi -i testsrc2=s=1280x720:r=15 -f lavfi -i sine=f=440 -t 240 -c:v libx264 -preset veryfast -b:v 700k -g 45 -keyint_min 45 -sc_threshold 0 -pix_fmt yuv420p -c:a aac -hls_time 3 -hls_list_size 0 -hls_key_info_file ki live.m3u8; echo 5 > LIVE
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
@@ -31,7 +31,7 @@ jobs:
           api-level: ${{ matrix.api }}
           target: ${{ matrix.target }}
           arch: ${{ matrix.arch }}
-          script: python3 emu/plug.py ${{ matrix.api }}
+          script: python3 emu/plug.py ${{ matrix.api }}; python3 emu/house.py ${{ matrix.api }}
       - name: Save
         if: always()
         run: |

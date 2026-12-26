@@ -64,6 +64,7 @@ page = f'''<!DOCTYPE html>
 {body}
 <p class="src"><a href="./">← Back to the website</a> · Also on GitHub: <a href="{REPO}safety.md" target="_blank" rel="noopener">safety.md</a></p>
 </main>
+<script src="/Tasmota-android-test/feedback.js" defer></script>
 </body>
 </html>
 '''
