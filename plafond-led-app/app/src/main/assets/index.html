@@ -10275,7 +10275,7 @@ function lscCopy(){ try { navigator.clipboard.writeText(lscTestTxt).then(() => s
 const lscLink = (u, t) => `<a class="iplink" href="${u}" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">${t}</a>`;
 function lscRender(){
   const B = document.getElementById('lscBox'); if (!B) return;
-  if (!lscOk()){ B.innerHTML = '<p>LSC / Tuya plugs need the Android app (version 29.30 or newer).</p>'; return; }
+  if (!lscOk()){ B.innerHTML = '<p>LSC / Tuya plugs and lamps need the Android app (29.30 or newer), the PC version 1.35 or newer, or a house server that runs one of them.</p>'; return; }
   const L = lscList(), have = new Set(L.map(x => x.m)), login = tuyaOk();
   let h = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b><br>For plugs, power strips and lamps of <span style="font-weight:800">LSC Smart Connect</span> (Action) and others that work with the LSC Smart Connect, Tuya Smart or Smart Life app.
     This app switches them <span style="font-weight:800">straight over your Wi-Fi, without the cloud</span>. Only once, when you add one, it asks Tuya for its key.<br>
@@ -10478,7 +10478,7 @@ function lscTake(m, raw){   // the times of the device become our schedules
   lscSave(l); lscCfgPush(); if (x.dw) lscPushSoon(m); showToast(`🔄 ${esc(lscName(x))}: ${first ? 'found times inside' : 'the times were changed in the LSC / Tuya app'}, now also here.`, 6000); return true;
 }
 async function lscReadT(m){   // Schedules opens: what is in the device now?
-  let x = lscOf(m); if (!lscTkOk(x)) return; const wait = p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('no answer')), 9000))]);
+  let x = lscOf(m); if (!lscTkOk(x)){ delete lscRd[m]; return; } const wait = p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('no answer')), 9000))]);
   const get = async () => { const o = {}, r = await wait(lscCall(x)); for (const k of lscTk(x)){ o[k] = (r.dps || {})[k]; if (o[k] == null) o[k] = ((await wait(lscCall(x, null, [+k]))).dps || {})[k]; } return o; };
   try { let a = await get(); x = lscOf(m); lscRd[m] = {ok: lscTk(x).every(k => a[k] != null)}; if (!lscTkOk(x) || !lscTDiff(x, a)) return;
     await new Promise(r => setTimeout(r, 1000)); const b = await get(); if (JSON.stringify(a) === JSON.stringify(b)) lscTake(m, b); }
@@ -10512,7 +10512,8 @@ async function lscPush(m){   // write the times into the device; what it can't k
   })().finally(() => { delete lscPB[m]; });
 }
 // the rest: the house server on this phone
-const lscRunner = () => { try { const h = APP && window.Tasmota.lscCfg && window.Tasmota.houseInfo && houseInfo(); return !!(h && h.on); } catch(e){ return false; } };
+const lscSrv = () => window.__PC ? (wizRunner() || 'the house server').replace(' (while the PC version runs)', '') : 'the house server on this phone';   // 29.36: who switches the times that don't fit
+const lscRunner = () => { if (window.__PC) return !!__PC.lsc; try { const h = APP && window.Tasmota.lscCfg && window.Tasmota.houseInfo && houseInfo(); return !!(h && h.on); } catch(e){ return false; } };
 let lscCT = null, lscPushed = false;
 function lscCfgPush(){ clearTimeout(lscCT); lscCT = setTimeout(() => { if (!(window.Tasmota && window.Tasmota.lscCfg)) return;
   const devs = lscList().filter(x => x.t && x.ton !== false).map(x => { const W = lscPlan(x).where; return {m: x.m, ip: x.ip, v: x.v, t: Object.keys(W).filter(n => W[n] === 'house').map(n => { const v = x.t[n];
@@ -10534,16 +10535,16 @@ function lscSoon(x){   // an On time in the lamp that is too close: the fade sho
   return ''; }
 const lscFadeTxt = x => { const f = lscFade(x) * 5; return f ? `On: starts ${f} minutes before, fully on at the set time. Off: almost off at the set time, fully off ${f} minutes later. Switched on in this app? Then it goes off within seconds of the Off time.` : 'No fade (a try: check that your lamp really switches).'; };
 function lscProblem(x){ if (!x) return ''; const W = lscPlan(x).where, h = Object.keys(W).filter(n => W[n] === 'house');
-  return h.length && !lscRunner() ? `Schedule ${lscNos(h)} does not fit in the device and needs the house server: turn on ☰ › House server on this phone.` : x.dw ? 'Not in the device yet: it is written when the device answers.' : lscSoon(x); }
+  return h.length && !lscRunner() ? `Schedule ${lscNos(h)} does not fit in the device and needs the house server: ${window.__PC ? 'update it to PC 1.35 or app 29.36' : 'turn on ☰ › House server on this phone'}.` : x.dw ? 'Not in the device yet: it is written when the device answers.' : lscSoon(x); }
 function lscWhere(x){   // the line under Schedules
   if (!x) return ''; const rd = lscRd[x.m] || {}; return (rd.err && lscTk(x).length ? '⚠ No answer now: these are the times saved in this app. ' : '') + lscWhere0(x) + lscExtraTxt(x);
 }
 function lscWhere0(x){
   const P = lscPlan(x), n = Object.keys(P.where), d = n.filter(i => P.where[i] === 'dev'), h = n.filter(i => P.where[i] === 'house'), w = lscLamp(x).b || lscLamp(x).c ? 'lamp' : 'plug';
-  if (!n.length) return !P.can ? `This ${w} can't keep times itself: the house server switches it (☰ › House server on this phone).` : x.keep === 'house' ? 'The house server on this phone switches it (✎ Edit to change that).'
+  if (!n.length) return !P.can ? `This ${w} can't keep times itself: ${window.__PC ? lscSrv() + ' switches it, while it runs' : 'the house server switches it (☰ › House server on this phone)'}.` : x.keep === 'house' ? `${lscSrv()[0].toUpperCase() + lscSrv().slice(1)} switches it (✎ Edit to change that).`
     : `Kept in the ${w} itself (test): it switches with your phone off.${w === 'lamp' ? ' ' + lscFadeTxt(x) : ''} ${w === 'lamp' ? 'Wake-up and sleep' : 'Cycle Time'} timers of the LSC / Tuya app show here too.`;
   return [d.length ? `🔌 Schedule ${lscNos(d)}: in the ${w} itself${x.dw ? ' (not written yet)' : x.dc ? ` (${x.dc})` : ''}.${P.fade || P.nof ? ' ' + lscFadeTxt(x) : ''}${P.night ? ' Past midnight: it goes off the next day.' : ''}${P.sun ? ' Sunrise / sunset: the app writes the new time each day that you open it.' : ''}` : '',
-    h.length ? `🏠 Schedule ${lscNos(h)}: the house server on this phone${lscRunner() ? '' : ' (OFF now: turn on ☰ › House server on this phone, else it does not run)'}.` : ''].filter(Boolean).join(' ');
+    h.length ? `🏠 Schedule ${lscNos(h)}: ${lscSrv()}${lscRunner() ? '' : ' (OFF now: turn on ☰ › House server on this phone, else it does not run)'}.` : ''].filter(Boolean).join(' ');
 }
 // ---- Edit
 function lscEdit(m){
@@ -10557,8 +10558,8 @@ function lscEdit(m){
     <div class="hint" style="margin-top:6px">A = automatic: ${lamp ? 'the colour the lamp has now' : 'amber'}</div>
     <div class="oc-prev"><span>Preview when on</span><span id="ocPrev" style="flex:none"></span></div>
     <label class="t" for="edPulse" style="margin-top:14px">Auto-off</label>${aoSelHtml(lscAoMin(x))}<div class="hint" style="margin-top:6px">${lscAoNote(x)}</div>
-    ${can ? `<label class="t" for="lscKeep" style="margin-top:14px">Schedules are kept in</label><select id="lscKeep" style="width:100%;padding:11px 12px;font-size:1rem;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option value="dev">the ${lamp ? 'lamp' : 'plug'} itself (test)</option><option value="house"${x.keep === 'house' ? ' selected' : ''}>the house server on this phone</option></select>
-    <div class="hint" style="margin-top:6px">${lamp ? 'In the lamp they run with your phone off. The house server switches at once, but must stay on.' : 'In the plug they run with your phone off. The house server must stay on.'}</div>${lamp ? `<label class="t" for="lscFd" style="margin-top:14px">Fade of the times in the lamp</label><select id="lscFd" style="width:100%;padding:11px 12px;font-size:1rem;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">${[[0, 'No fade (try)'], [1, '5 minutes'], [2, '10 minutes'], [3, '15 minutes'], [6, '30 minutes'], [12, '60 minutes']].map(o => `<option value="${o[0]}"${o[0] === lscFade(x) ? ' selected' : ''}>${o[1]}</option>`).join('')}</select>
+    ${can ? `<label class="t" for="lscKeep" style="margin-top:14px">Schedules are kept in</label><select id="lscKeep" style="width:100%;padding:11px 12px;font-size:1rem;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option value="dev">the ${lamp ? 'lamp' : 'plug'} itself (test)</option><option value="house"${x.keep === 'house' ? ' selected' : ''}>${lscSrv()}</option></select>
+    <div class="hint" style="margin-top:6px">${lamp ? `In the lamp they run with everything else off. ${window.__PC ? lscSrv()[0].toUpperCase() + lscSrv().slice(1) : 'The house server'} switches at once, without the fade, but must stay on.` : `In the plug they run with everything else off. ${window.__PC ? lscSrv()[0].toUpperCase() + lscSrv().slice(1) : 'The house server'} must stay on.`}</div>${lamp ? `<label class="t" for="lscFd" style="margin-top:14px">Fade of the times in the lamp</label><select id="lscFd" style="width:100%;padding:11px 12px;font-size:1rem;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">${[[0, 'No fade (try)'], [1, '5 minutes'], [2, '10 minutes'], [3, '15 minutes'], [6, '30 minutes'], [12, '60 minutes']].map(o => `<option value="${o[0]}"${o[0] === lscFade(x) ? ' selected' : ''}>${o[1]}</option>`).join('')}</select>
     <div class="hint" style="margin-top:6px">With a fade the lamp starts before the On time and is fully on at the On time. At the Off time it drops to 1 % and goes fully off after the fade; if it is already off, it can glow very softly until then. "No fade" is not in Tuya’s papers: test it with your lamp.</div>` : ''}` : ''}
     <button type="button" class="b-tog" style="margin-top:12px" onclick="closeEditView();lscOpen('${esc(m)}')">${lamp ? '💡 Brightness, white, colour, 🧪 Test…' : '🔌 Details and 🧪 Test…'}</button></div>`;
   document.getElementById('edF').value = lscName(x);
@@ -11051,7 +11052,7 @@ function houseQrBig(b){
 function houseCopy(u){ try { navigator.clipboard.writeText(u); msg('Address copied'); } catch(e){ msg(u); } }
 // this phone's own setup and the house server's shared setup stay the same (same keys as the PC bridge)
 // 28.43: Philips Hue + IKEA settings shared too (tas_share_v = the store already knows them)
-const HS_SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto|wiz|wiz_loc)|hv_devs_(?!open$).+)$/.test(k);
+const HS_SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto|wiz|wiz_loc|lsc)|hv_devs_(?!open$).+)$/.test(k);
 const HS_NEW2 = k => /^tas_(hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto)$/.test(k);
 function houseMine(){ const o = {}; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (HS_SHARE(k)) o[k] = localStorage.getItem(k); } return o; }
 function houseShare(all){ try { window.Tasmota.houseStoreSet(JSON.stringify(houseMine()), !!all); } catch(e){} }
@@ -11067,7 +11068,7 @@ function houseShare(all){ try { window.Tasmota.houseStoreSet(JSON.stringify(hous
     let changed = false; const m0 = houseMine();
     if (!('tas_share_v' in st)){ const add = {tas_share_v: '2'}; Object.keys(m0).forEach(k => { if (HS_NEW2(k) && !(k in st)) add[k] = m0[k]; });
       try { window.Tasmota.houseStoreSet(JSON.stringify(add), false); } catch(e){} Object.assign(st, add); }
-    if ('tas_wiz' in m0 && !('tas_wiz' in st)){ const add = {tas_wiz: m0.tas_wiz};   // 28.87: WiZ lamps, shared from the first device that has them
+    for (const k of ['tas_wiz', 'tas_lsc']) if (k in m0 && !(k in st)){ const add = {[k]: m0[k]};   // 28.87: WiZ lamps, 29.36: LSC / Tuya, shared from the first device that has them
       try { window.Tasmota.houseStoreSet(JSON.stringify(add), false); } catch(e){} Object.assign(st, add); }
     Object.keys(m0).forEach(k => { if (!(k in st)){ oRem.call(ls, k); changed = true; } });
     Object.keys(st).forEach(k => { if (HS_SHARE(k) && m0[k] !== st[k]){ oSet.call(ls, k, st[k]); changed = true; } });
@@ -11078,11 +11079,18 @@ function houseShare(all){ try { window.Tasmota.houseStoreSet(JSON.stringify(hous
   const q = (k, v) => { pend[k] = v; clearTimeout(tmr); tmr = setTimeout(() => { const o = pend; pend = {}; try { window.Tasmota.houseStoreSet(JSON.stringify(o), false); } catch(e){} }, 400); };
   P.setItem = function(k, v){ oSet.call(this, k, v); if (this === ls && HS_SHARE(k)) q(k, String(v)); };
   P.removeItem = function(k){ oRem.call(this, k); if (this === ls && HS_SHARE(k)) q(k, null); };
+  const lscSync = () => {   // 29.36: LSC / Tuya changes by itself (last colour, times read from the device): take it over without a reload
+    if (document.visibilityState !== 'visible' || Object.keys(pend).length) return; let v;
+    try { v = JSON.parse(window.Tasmota.houseStoreGet() || '{}').tas_lsc; } catch(e){ return; }
+    if ((v || '') === (ls.getItem('tas_lsc') || '')) return;
+    if (v == null) oRem.call(ls, 'tas_lsc'); else oSet.call(ls, 'tas_lsc', v);
+    lscCardsUpdate(); };
+  setInterval(lscSync, 5000);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible' || Object.keys(pend).length) return;
-    let s2; try { s2 = JSON.parse(window.Tasmota.houseStoreGet() || '{}'); } catch(e){ return; }
+    lscSync(); let s2; try { s2 = JSON.parse(window.Tasmota.houseStoreGet() || '{}'); } catch(e){ return; }
     const m = houseMine(), ks = new Set([...Object.keys(s2), ...Object.keys(m)]);
-    for (const k of ks) if (HS_SHARE(k) && s2[k] !== m[k]){ location.reload(); return; }
+    for (const k of ks) if (HS_SHARE(k) && k !== 'tas_lsc' && s2[k] !== m[k]){ location.reload(); return; }
   });
 })();
 function closeSheet(silent){
@@ -11186,7 +11194,7 @@ function tuyaLoginHtml(what){   // step 1: User Code, step 2: QR code (Cameras a
   {
     if (tuyaQr){ let q = ''; try { q = qrSvg(tuyaQr); } catch(e){}
       return `<p style="margin:8px 0"><b>Scan this code with the LSC Smart Connect, Tuya Smart or Smart Life app</b> (+ › Scan QR code) and confirm. It can call this app “Home Assistant”: that is right, it is the same login.</p><div class="tu-qr">${q}</div>
-        <p class="hint" style="margin:6px 0">The app is on this same phone? Make a picture of this screen with another phone or tablet and scan that.</p><button type="button" onclick="tuyaPoll++;tuyaQr='';tuyaMsg='';tuyaDraw()">Cancel</button>`; }
+        <p class="hint" style="margin:6px 0"${window.__PC && /^(127|localhost)/.test(location.hostname) ? ' hidden' : ''}>The app is on this same phone? Make a picture of this screen with another phone or tablet and scan that.</p><button type="button" onclick="tuyaPoll++;tuyaQr='';tuyaMsg='';tuyaDraw()">Cancel</button>`; }
     return `<ol class="tu-ol"><li>Put the ${what} in the <b>LSC Smart Connect</b>, <b>Tuya Smart</b> or <b>Smart Life</b> app first.</li><li>In that app: <b>Profile</b> (or <b>Me</b>) › gear icon › <b>Account and Security</b> › <b>User Code</b> (at the bottom). <b>Hold your finger on the code</b> to copy it.</li><li>Paste it here (hold the box, then Paste). Then scan the QR code with that app.</li></ol>
       <input id="tuCode" placeholder="User Code" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(tuyaCode)}" oninput="tuyaCode=this.value"><button type="button" onclick="tuyaLogin()">Show QR code</button>`; }
 }
@@ -11226,7 +11234,7 @@ function tuyaTry(v, url, my){ return new Promise(done => { let played = false, f
   v.muted = tuyaMute; v.src = url; const p = v.play(); if (p && p.catch) p.catch(() => {}); }); }
 async function tuyaPlay(id){
   const my = ++tuyaRun, v = document.getElementById('tuV'); if (!v) return; let why = '', bad = 0, good = 0; tuyaLog = [];
-  if (!tuyaOk()) return tuyaSay('LSC / Tuya cameras only work in the Android app.');
+  if (!tuyaOk() || !Tasmota.tuyaUrl) return tuyaSay('LSC / Tuya cameras only work in the Android app.');
   if (!Tasmota.tuyaReady()) return tuyaSay('Log in to Tuya first: ☰ › Cameras › ☁️ Add an LSC / Tuya camera.');
   while (bad < 3 && good < 20){   // Tuya's address ends after a while: ask for a new one
     tuyaSay(good ? 'Connecting again… (' + tuyaLog[tuyaLog.length - 1] + ')' : bad ? 'Trying again… (' + (bad + 1) + ' of 3)' : 'Asking the camera for its picture… (takes about 15 seconds)');
@@ -11278,7 +11286,7 @@ function camOpen(k){
       <input id="camN" placeholder="Name, e.g. Front door" autocomplete="off"><input id="camU" placeholder="http://…/stream" inputmode="url" autocomplete="off">
       <button type="button" onclick="camAdd()">Add</button></details>
     <p class="hint cam-other">📱 The live picture can also come from <b>other devices</b>: an old phone with our free <b>Camera Stream</b> app (<code>http://&lt;phone&gt;:8080/stream</code>), or another camera with an MJPEG stream. 🔎 Find cameras finds Camera Stream 2.5 and newer by itself (Settings › Discoverable). Others: type the stream address under <a href="#" onclick="event.preventDefault();const d=document.querySelector('#camView .cam-add');if(d){d.open=true;d.scrollIntoView({block:'center'});const u=document.getElementById('camN');if(u)u.focus();}">➕ Add a camera by its address</a>.</p>`}
-    ${tuyaOk() && !one ? '<details class="cam-add" id="camTuya" ontoggle="tuyaDraw()"' + (tuyaOpenBox ? ' open' : '') + '><summary>☁️ Add an LSC / Tuya camera (test)</summary><div id="tuyaBox"></div></details>' : ''}
+    ${tuyaOk() && Tasmota.tuyaUrl && !one ? '<details class="cam-add" id="camTuya" ontoggle="tuyaDraw()"' + (tuyaOpenBox ? ' open' : '') + '><summary>☁️ Add an LSC / Tuya camera (test)</summary><div id="tuyaBox"></div></details>' : ''}
     <pre id="tuyaOut" hidden></pre>
     <p class="hint">${one && camTuyaId(one) ? '☁️ This picture comes through Tuya\'s cloud: it needs internet and runs some seconds behind. Not for watching a baby.' : `The picture comes straight from the camera to this screen: no cloud${show.some(camTuyaId) ? ' (LSC / Tuya cameras: through Tuya\'s cloud)' : ''}. At home it works on the Wi-Fi; away from home with Tailscale.`} Tap a picture to make it big${one ? ', tap again for full screen' : ''}.</p>
     ${one ? '' : `<p class="cam-links"><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-esp32-camera" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🎬 Video: ESP32-S3 camera, no cloud (6 min)</a><br><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/cam-flash.html" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🔧 Flash page: make your own camera (about €10)</a><br><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/nerd.html#old-phone-cam" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🦴 Old phone as camera: how to</a><br><a class="iplink" href="https://github.com/ldijkman/camerastream" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">📱 Camera Stream app (GitHub)</a><span class="hint" style="display:block;line-height:1.4;margin:0 0 4px 1.6em;font-size:.8rem">Our free app for an old phone (Android 2.3 and newer): no ads, no cloud, about 100 KB. Live picture at <code>:8080/stream</code>.</span></p>`}`;
@@ -12209,7 +12217,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.35';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.36';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();

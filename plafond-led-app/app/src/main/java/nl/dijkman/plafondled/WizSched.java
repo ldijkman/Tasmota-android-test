@@ -53,7 +53,7 @@ final class WizSched {
         Thread t = new Thread(() -> {
             while (th == Thread.currentThread()) {
                 try { cycle(app); } catch (Throwable ignored) { }
-                try { Thread.sleep(15000); } catch (InterruptedException e) { break; }
+                try { Thread.sleep(15050 - System.currentTimeMillis() % 15000); } catch (InterruptedException e) { break; }
             }
         }, "wiz-sched");
         t.setDaemon(true);
