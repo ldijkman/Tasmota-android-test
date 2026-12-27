@@ -942,7 +942,7 @@ document.addEventListener('click', e => { if (!e.target.closest('#topBar')) tbCl
   var fxOn = function(){ return window.__fx !== false && !document.documentElement.classList.contains('nofx'); };
   var season = function(){ var d = new Date(), m = d.getMonth(), day = d.getDate(); return S && !S.hidden && ((m === 11 && day >= 6) || (m === 0 && day <= 5)); };
   /* one group: 2–4 workers, each with a job */
-  var group = function(){ var n = 2 + ((Math.random() * 3) | 0), jobs = ['ladder', 'bulb', 'none', 'wave'], a = [];
+  var group = function(){ var n = 2 + ((Math.random() * 3) | 0), jobs = ['ladder', 'bulb', 'none', 'wave', 'barrow'], a = [];
     for (var i = 0; i < n; i++) a.push({x: -40 - i * (46 + Math.random() * 30), job: i === 0 ? 'ladder' : jobs[(Math.random() * jobs.length) | 0], ph: Math.random(), lit: false});
     return a; };
   var drawOne = function(w, t){
@@ -954,6 +954,14 @@ document.addEventListener('click', e => { if (!e.target.closest('#topBar')) tbCl
       if (w.lit){ var gr = g.createRadialGradient(bx + 4, by + 4, 1, bx + 4, by + 4, 22); gr.addColorStop(0, 'rgba(255,214,90,.75)'); gr.addColorStop(1, 'rgba(255,214,90,0)'); g.fillStyle = gr; g.fillRect(bx - 20, by - 20, 48, 48); }
       g.fillStyle = w.lit ? '#ffd65a' : P.L; g.beginPath(); g.arc(bx + 4, by + 4, 5, 0, 7); g.fill(); g.fillStyle = P.G; g.fillRect(bx + 1, by + 9, 6, 4); }
     if (w.job === 'wave' && ((t / 400) | 0) % 2){ g.fillStyle = P.S; g.fillRect(x + 8 * SC, y + 3 * SC, SC, 3 * SC); }
+    if (w.job === 'barrow'){ var bx = x + CW, by = y + CH, bob = ((t / 260 + w.ph * 2) | 0) % 2;   /* a worker pushing a wheelbarrow */
+      g.strokeStyle = P.g; g.lineWidth = 2; g.beginPath(); g.moveTo(x + CW - 4, y + 7 * SC); g.lineTo(bx + 8, by - 13); g.stroke();   /* handle from the hands */
+      g.fillStyle = P.O; g.beginPath(); g.moveTo(bx + 4, by - 20); g.lineTo(bx + 27, by - 20); g.lineTo(bx + 23, by - 8); g.lineTo(bx + 9, by - 8); g.closePath(); g.fill();   /* metal tray */
+      g.fillStyle = P.y; g.fillRect(bx + 8, by - 24, 17, 5);   /* load */
+      g.fillStyle = '#b05a1e'; g.fillRect(bx + 10, by - 27 - bob, 5, 4); g.fillRect(bx + 17, by - 26, 5, 4);   /* two bricks, a little bob */
+      g.fillStyle = P.g; g.fillRect(bx + 9, by - 8, 2, 8);   /* front leg */
+      g.fillStyle = P.K; g.beginPath(); g.arc(bx + 24, by - 5, 5, 0, 7); g.fill();   /* wheel */
+      g.fillStyle = P.G; g.beginPath(); g.arc(bx + 24, by - 5, 2, 0, 7); g.fill(); }
   };
   var busy = false;
   var walkers = function(done){
@@ -1538,6 +1546,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   
   <h4>27 December</h4>
   <ul>
+    <li>🚧 A hard-hat worker now walks the bottom of the <a href="/Tasmota-android-test/#top">home page</a> pushing a wheelbarrow, in the little worker parade.</li>
     <li>🎬 New video: <a href="/Tasmota-android-test/#video-shelly-tasmota-scenes-moods">Scenes with moods</a> — brightness, colour and warm/cool white in scenes, across every brand, and an IKEA BILRESA button that runs a scene.</li>
     <li>🔌 <a href="/Tasmota-android-test/works.html#sonoff">Sonoff</a>: auto-off (a countdown kept in the plug) confirmed working from our app on a real BASIC R4 with the original eWeLink firmware.</li>
     <li>📡 <a href="/Tasmota-android-test/works.html#sonoff">Sonoff</a>: a link to FirmwareLiberator, which flashes a Sonoff BASIC R4 to Tasmota over your own Wi-Fi, no opening and no soldering (made by adamsthws).</li>
