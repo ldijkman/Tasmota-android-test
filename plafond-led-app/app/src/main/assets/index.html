@@ -9155,7 +9155,7 @@ async function ikeaBtnLoad(){
         ${L.length ? '<p class="adn-err">The link with the lamps above stops. You can set it back in the IKEA app.</p>' : ''}
         <button type="button" class="b-on" onclick="ikeaBtnMode(this)">🔘 Use as shortcut buttons (test)</button>`
       : `<p class="hint">Link it to lamps in the IKEA Home smart app.</p>`);
-    B.insertAdjacentHTML('beforeend', ikeaPxHtml(id, d));
+    B.insertAdjacentHTML('beforeend', ikeaPxHtml(id, d) + ikeaDemoPressHtml(d));
     return;
   }
   B.innerHTML = head + '<p class="hint">Reading the hub…</p>';
@@ -9179,7 +9179,7 @@ async function ikeaBtnLoad(){
         </div>`; }).join('')).join('')
     + `<button type="button" class="b-on" onclick="ikeaBtnSave(this)">Save on the hub</button>`
     + (others.length ? `<p class="hint" style="margin-top:10px">Made in the IKEA app for this remote: ${others.map(s => '<b>' + esc((s.info || {}).name || '?') + '</b>').join(', ')}. Change those in the IKEA app.</p>` : '')
-    + `<p class="hint" style="margin-top:10px">⚠️ Test. Nothing ticked = no action for that press.</p>` + ikeaPxHtml(id, d);
+    + `<p class="hint" style="margin-top:10px">⚠️ Test. Nothing ticked = no action for that press.</p>` + ikeaPxHtml(id, d) + ikeaDemoPressHtml(d);
 }
 /* ---- 28.55 Button actions via this app: the hub's event stream (Tasmota.ikeaStream) sends every press while the app is open.
    Rules in tas_ikea_px = {remoteId: {"both": {a, k:[keys]}, "<buttonId>|<pattern>": {a, k}}}, a = 't' toggle | '1' on | '0' off.
@@ -9254,6 +9254,13 @@ window.__ikeaEv = function(b64){
   }
   ikeaPxRun(single);
 };
+function ikeaDemoFire(bid, pat){ try { const e = {type:'remotePressEvent', source:'hub', data:{id:bid, clickPattern:pat}}; window.__ikeaEv(btoa(unescape(encodeURIComponent(JSON.stringify(e))))); if (typeof showToast === 'function') showToast('Simulated press'); } catch(x){} }
+function ikeaDemoPressHtml(d){ let demo = false; try { demo = JSON.parse((window.Tasmota && window.Tasmota.appInfo ? window.Tasmota.appInfo() : '{}') || '{}').version === 'demo'; } catch(e){}
+  if (!demo) return ''; const btns = ikeaBtns(d); if (!btns.length) return '';
+  return '<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:10px"><b>\uD83C\uDFAE Demo: try a press</b><p class="hint" style="margin:3px 0 7px">There is no real button here \u2014 tap to simulate one.</p>'
+    + btns.map(bt => `<div style="margin:6px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span style="min-width:96px">${esc(ikeaBtnName(bt, btns.length))}</span>`
+      + IKEA_PAT.map(([p, lab]) => `<button type="button" onclick="ikeaDemoFire('${esc(bt.id)}','${p}')" style="padding:5px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card2,#223);color:var(--ink)">\u25B6 ${lab}</button>`).join('') + `</div>`).join('') + '</div>';
+}
 function ikeaPxHtml(rid, d){
   if (!(window.Tasmota && typeof window.Tasmota.ikeaStream === 'function')) return '';
   const btns = ikeaBtns(d), R = IKEA_PX[rid] || {}, all = keyList(''), scs = loadScenes();   // 28.67: scenes too

@@ -685,6 +685,10 @@
       L('tas_wiz').forEach(x => { a['wiz:' + x.m] = 'on'; }); L('tas_tapo').forEach(x => { a['tapo:' + x.m] = 'on'; }); L('tas_govee').forEach(x => { a['govee:' + x.m] = 'on'; }); L('tas_lsc').forEach(x => { a['lsc:' + x.m] = 'on'; }); L('tas_snf').forEach(x => { a['snf:' + x.m] = 'on'; });
       localStorage.setItem('tas_scenes', JSON.stringify(sc)); }
     localStorage.setItem('tas_demo_sc2', '1'); } } catch (e) {}
+  // 27 Dec 2026: the demo BILRESA (ik-8) runs scenes via this app: top press = All on, bottom press = All off
+  try { if (!localStorage.getItem('tas_demo_ikeapx')) {
+    localStorage.setItem('tas_ikea_px', JSON.stringify({'ik-8_1': {'ik-8_1|singlePress': {k: ['scene:demo-all-on']}, 'ik-8_2|singlePress': {k: ['scene:demo-all-off']}}}));
+    localStorage.setItem('tas_demo_ikeapx', '1'); } } catch (e) {}
   let ikeaJoinAt = 0, ikeaScN = 1;
   const ikeaSc = [{id: 'sc-1', type: 'userScene', info: {name: 'SC t1 1|2|-00:15|1111111|1', icon: 'scenes_sun_horizon'},
     triggers: [{type: 'sunriseSunset', disabled: false, trigger: {days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], type: 'sunset', offset: -15}}],
@@ -778,6 +782,8 @@
     ikeaPaired(ip) { return ip === IKEAIP && ikeaTok; },
     ikeaForget() { ikeaTok = false; },
     ikeaFind(prefix, id) { reply(id, true, JSON.stringify({hubs: [{ip: IKEAIP, cn: 'CN=gw2-demo-dirigera'}]}), 2500); },
+    ikeaStream(ip, on) {},   // demo: the hub event stream is a no-op, but its presence makes the "Via this app" (scenes) box show
+    ikeaListen(ip, sec, id) { reply(id, true, '{"events":[]}', 300); },
     wiz(ip, json, id) { const r = wizApi(ip, json); if (!r) return reply(id, false, 'no answer from ' + ip + ' (is "Allow local communication" on in the WiZ app?)', 2100); reply(id, true, JSON.stringify(r), 60); },
     wizKey(t) { const m = /"udp_signing_key"\s*:\s*"([0-9a-fA-F]{32})"/.exec(t || ''), k = m ? m[1] : String(t || '').replace(/\s/g, ''); if (!k) { wizK = false; return 'removed'; } if (!/^[0-9a-fA-F]{32}$/.test(k)) return 'bad'; wizK = true; return 'ok'; },   // demo: the key is only remembered as "set"
     wizKeySet() { return wizK; },
