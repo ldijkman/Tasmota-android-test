@@ -8193,12 +8193,33 @@ function netRanges(){   // [value, label]: this phone's network, where your swit
   out.push(['custom', 'Other range…']);
   return out;
 }
+// likely router (gateway) addresses: the .1 of this Wi-Fi, of your switches' networks, then common ones
+function netGateways(){
+  const g = [], seen = new Set(), add = v => { if (v && !seen.has(v)){ seen.add(v); g.push(v); } };
+  const ph = netPhonePrefix(); if (ph) add(ph + '1');
+  loadDevs().forEach(d => { if (relayOf(d.ip) > 1) return; const p = netPrefixOf(d.ip); if (p) add(p + '1'); });
+  if (HUE.ip){ const p = netPrefixOf(HUE.ip); if (p) add(p + '1'); }
+  ['192.168.1.1', '192.168.0.1', '10.0.0.1', '192.168.178.1', '192.168.2.1'].forEach(add);
+  return g;
+}
+function netRouterOpen(ip){ const u = 'http://' + ip + '/'; if (APP && window.Tasmota.openUrl) window.Tasmota.openUrl(u); else window.open(u, '_blank', 'noopener'); }
+function netRouterHtml(){
+  const g = netGateways(), gw = g[0], others = g.slice(1, 6);
+  return `<div style="margin:2px 0 12px;padding:9px 11px;border:1px solid var(--line);border-radius:12px">
+    <b>🌐 Router page</b>
+    <p class="hint" style="margin:3px 0 7px">Open your router to see device addresses, change Wi-Fi or set port forwarding. Likely address for this Wi-Fi:</p>
+    <button type="button" class="b-on" style="width:100%" onclick="netRouterOpen('${esc(gw)}')">🌐 Open ${esc(gw)}</button>
+    <p class="hint" style="margin:7px 0 0">Not it? Try: ${others.map(ip => `<a class="iplink" href="http://${esc(ip)}/" onclick="netRouterOpen('${esc(ip)}');return false">${esc(ip)}</a>`).join(' · ')}</p>
+    <p class="hint" style="margin:5px 0 0">The login is on a sticker on the router (often admin / admin or on the label).</p>
+  </div>`;
+}
 function netRender(){
   const B = document.getElementById('netBox'); if (!B) return;
   let cur = ''; try { cur = localStorage.getItem('tas_net_range') || ''; } catch(e){}
   const R = netRanges(), known = R.some(([v]) => v === cur);
   B.innerHTML = `<p class="hint" style="margin-top:0">Shows every device that answers in a range: switches, Hue Bridge, router, printer, TV, phones and computers. Names come from the device itself or from your router.</p>
     <p style="margin:0 0 8px"><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-network-scan" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🎬 Video: Network scan (2 min)</a></p>
+    ${netRouterHtml()}
     <label for="netRange" class="hint">Range</label>
     <select class="sel" id="netRange" onchange="netPick()">${R.map(([v, t]) => `<option value="${esc(v)}"${(known ? v === cur : v === 'custom') ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>
     <input id="netCustom" style="margin-top:6px" placeholder="e.g. 192.168.1.x or 192.168.1.50-120" autocapitalize="off" autocomplete="off" spellcheck="false" value="${known ? '' : esc(cur)}"${known ? ' hidden' : ''}>
@@ -12715,7 +12736,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.50';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.51';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();
