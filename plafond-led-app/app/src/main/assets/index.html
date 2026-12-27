@@ -2420,7 +2420,7 @@ function sceneDim(d){ const ip = d.ip; let k;
 }
 function sceneCol(d){ const ip = d.ip; let k;
   if ((k = hueKey(ip))){ const L = hueLights && hueLights[k]; return !!(L && L.state && L.state.hue != null); }
-  if ((k = ikeaKey(ip))){ const A = ((ikeaDevs || {})[k] || {}).attributes || {}; return A.colorHue != null || A.colorMode === 'color'; }
+  if ((k = ikeaKey(ip))){ return ikeaCanCol((ikeaDevs || {})[k] || {}); }
   if ((k = wizKey(ip))){ const x = wizOf(k); return !!(x && wizKind(x.mod) === 'rgb'); }
   if ((k = tapoKey(ip))){ const x = tapoOf(k); return !!(x && x.k === 'rgb'); }
   if (/^govee:/.test(ip)) return true;
@@ -8536,6 +8536,8 @@ const ikeaK = v => v > 0 && v < 1000 ? Math.round(1e6 / v) : +v;
 function ikeaCtR(A){ const a = ikeaK(+A.colorTemperatureMin || 0), b = ikeaK(+A.colorTemperatureMax || 0);
   const lo = Math.min(a, b) || 2200, hi = Math.max(a, b) || 4000; return [Math.round(1e6 / hi), Math.round(1e6 / lo)]; }   // [mired cool, mired warm]
 const ikeaHas = (d, k) => ((d.capabilities || {}).canReceive || []).includes(k) || (d.attributes || {})[k] != null;
+// real colour support: the hub must list colorHue as receivable (a stray colorHue attribute on a white-spectrum bulb does not count)
+const ikeaCanCol = d => ((d.capabilities || {}).canReceive || []).includes('colorHue') || (d.attributes || {}).colorMode === 'color';
 const ikeaIsLight = d => d.type === 'light' || d.deviceType === 'light';
 // temperature / humidity sensors (TIMMERFLOTTE, VINDSTYRKA, …): shown as a card, never switched
 // 28.49: remotes and buttons (STYRBAR, RODRET, SOMRIG, TRÅDFRI shortcut button) = controllers: shown as a card (battery), never switched
@@ -9256,7 +9258,7 @@ function ikeaLtHtml(id){
     <div class="lbl2"><span>1%</span><span>100%</span></div>` : ''}
     ${ct != null || ikeaHas(d, 'colorTemperature') ? `<h4>White</h4><input type="range" class="r-ct" id="ltCt" min="${a}" max="${b}" value="${ct == null ? Math.round((a + b) / 2) : ct}" aria-label="White, cool to warm"
       oninput="ikeaSet('${sid}',{colorTemperature:Math.round(1e6/this.value)})" onchange="ikeaCardsUpdate()"><div class="lbl2"><span>Cool</span><span>Warm</span></div>` : ''}
-    ${A.colorHue != null || ikeaHas(d, 'colorHue') ? `<h4 class="lt-ch">Colour <span class="lt-cur" id="ltCur"><i></i><span></span></span></h4><input type="range" class="r-h" id="ltHue" min="0" max="359" value="${Math.round(+A.colorHue || 0)}" aria-label="Colour"
+    ${ikeaCanCol(d) ? `<h4 class="lt-ch">Colour <span class="lt-cur" id="ltCur"><i></i><span></span></span></h4><input type="range" class="r-h" id="ltHue" min="0" max="359" value="${Math.round(+A.colorHue || 0)}" aria-label="Colour"
       oninput="lightCur(this.value,100);ikeaSet('${sid}',{colorHue:+this.value,colorSaturation:1})" onchange="ikeaCardsUpdate()">
       <div class="csw">${LT_COLORS.map(([h, sat]) => `<button type="button" style="background:${hsvHex(h, sat, 100)}" aria-label="Colour"
         onclick="lightCur(${h},${sat});ikeaSet('${sid}',{colorHue:${h},colorSaturation:${sat / 100}},true)"></button>`).join('')}</div>` : ''}
@@ -12712,7 +12714,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.48';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.49';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();
