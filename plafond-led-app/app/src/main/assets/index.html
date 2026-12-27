@@ -2194,22 +2194,25 @@ function brandRender(onAll){ const row = document.getElementById('brRow'); if (!
   if (!onAll || present.length < 2){ row.hidden = true; row.innerHTML = ''; return; }
   const hide = brandHideGet();
   const prev = row.querySelector('.gfsc'), keep = prev ? prev.scrollLeft : null;
-  row.innerHTML = '<div class="gfsc" title="Tap: show or hide · Hold: only this">' + present.map(b => {
+  const allOn = hide.size === 0;
+  const allChip = `<button type="button" class="gfc brc${allOn ? ' sel' : ''}" data-br="*" aria-pressed="${allOn}"><span class="brck" aria-hidden="true">\u2713</span>All</button>`;
+  row.innerHTML = '<div class="gfsc" title="Tap: show or hide · Hold: only this">' + allChip + present.map(b => {
     const on = !hide.has(b[0]);
     return `<button type="button" class="gfc brc${on ? ' sel' : ''}" data-br="${b[0]}" aria-pressed="${on}"><span class="brck" aria-hidden="true">✓</span><span class="brd" style="background:${b[2]}"></span>${esc(b[1])}<span class="n">${c[b[0]]}</span></button>`;
   }).join('') + '</div>';
   row.hidden = false;
   const sc = row.querySelector('.gfsc'); if (keep != null) sc.scrollLeft = keep;
-  row.querySelectorAll('.brc').forEach(b => { let t = null, long = false;
-    b.onpointerdown = () => { long = false; clearTimeout(t); t = setTimeout(() => { long = true; brandOnly(b.dataset.br); if (navigator.vibrate) try { navigator.vibrate(25); } catch(_){} }, 500); };
+  row.querySelectorAll('.brc').forEach(b => { let t = null, long = false; const all = b.dataset.br === '*';
+    if (!all) b.onpointerdown = () => { long = false; clearTimeout(t); t = setTimeout(() => { long = true; brandOnly(b.dataset.br); if (navigator.vibrate) try { navigator.vibrate(25); } catch(_){} }, 500); };
     b.onpointerup = b.onpointerleave = b.onpointercancel = () => clearTimeout(t);
-    b.onclick = () => { if (long) return; brandToggle(b.dataset.br); };
+    b.onclick = () => { if (long) return; all ? brandAll() : brandToggle(b.dataset.br); };
   });
 }
 function brandToggle(k){ const present = new Set(brandPresent().map(b => b[0])), h = brandHideGet();
   if (h.has(k)) h.delete(k); else { h.add(k); if ([...present].every(x => h.has(x))) h.delete(k); }   // never hide the last visible brand
   brandHideSet(h); renderDevs(); }
 function brandOnly(k){ const h = new Set(brandPresent().map(b => b[0]).filter(x => x !== k)); brandHideSet(h); renderDevs(); }
+function brandAll(){ const h = brandHideGet(); brandHideSet(h.size === 0 ? new Set(brandPresent().map(b => b[0])) : new Set()); renderDevs(); }
 function applyBrandFilter(onAll){ const list = document.getElementById('scanList'); if (!list) return;
   const hide = onAll ? brandHideGet() : new Set(), any = hide.size > 0;
   list.querySelectorAll('[data-ip],[data-hue],[data-ikea],[data-wiz],[data-tapo],[data-govee],[data-lsc],[data-snf],[data-cam]').forEach(el => {
@@ -12782,7 +12785,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.53';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.54';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();
