@@ -2438,7 +2438,9 @@ function sceneLight(ip, lv){
   if ((k = tapoKey(ip))){ const a = {on: true}; if (b != null) a.bri = Math.round(b); if (c){ a.hue = Math.round(hsl[0]); a.sat = Math.round(hsl[1]); } tapoSet(k, a, true); return true; }
   if ((k = (/^govee:(.+)$/.exec(ip) || [])[1])){ const a = {on: true}; if (b != null) a.bri = Math.round(b); if (c) a.rgb = rgb; goveeSet(k, a, true); return true; }
   if ((k = lscKey(ip))){ const a = {on: true}; if (b != null) a.bri = Math.round(b); if (c){ a.hue = Math.round(hsl[0]); a.sat = Math.round(hsl[1]); } lscDo(k, a, true); return true; }
-  if (devLight[ip]){ const cmds = []; if (b != null) cmds.push('Dimmer ' + Math.round(b)); if (c) cmds.push('Color ' + c.replace('#', '').toUpperCase()); if (cmds.length) return appGet(urlFor(ip, 'Backlog ' + cmds.join(';'))); }
+  if (devLight[ip]){   // Tasmota and Shelly lamps (urlFor translates Dimmer/HSBColor to Shelly)
+    if (c){ const h = hexToHsl(c); return appGet(urlFor(ip, 'HSBColor ' + Math.round(h[0]) + ',' + Math.round(h[1]) + ',' + (b != null ? Math.round(b) : 100))); }
+    if (b != null) return appGet(urlFor(ip, 'Dimmer ' + Math.round(b))); }
   return false;
 }
 function devSwitch(d){
@@ -4252,7 +4254,7 @@ function updChecking(show){
   const draw = () => { const sec = Math.round((Date.now() - t0) / 1000);
     o.innerHTML = `<div class="upd-chk-c"><span class="upd-spin" aria-hidden="true"></span>
       <b>Checking the update… ${sec} s</b>
-      <p>If Android asks, tap <b>Scan app</b>. That is the fastest way.</p>
+      <p>If Android asks, tap <b>Scan app</b>.<br>That is the fastest way.</p>
       <button type="button" class="b-tog" onclick="updChecking(false)">Hide</button></div>`;
     if (sec >= 90) updChecking(false); };
   draw(); updCheckT = setInterval(draw, 1000);
@@ -12692,7 +12694,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.46';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.47';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();
