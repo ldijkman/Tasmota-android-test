@@ -25,12 +25,12 @@ Free, no cloud, no account. https://ldijkman.github.io/Tasmota-android-test/
 """
 import argparse, base64, concurrent.futures as cf, hashlib, hmac, ipaddress, json, os, platform, re, secrets, shutil, socket
 import html as htmllib, struct, urllib.parse, zlib
-import datetime, math, sqlite3
+import datetime, math, sqlite3, uuid
 import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowser
 import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.35'
+VERSION = '1.36'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -116,7 +116,7 @@ def prep_index(raw, first=False):
     # served over http://, the app would think it runs on the Termux mini-server: use the bridge instead
     html = html.replace("if (location.protocol === 'http:') return `/cm?", "if (!APP && location.protocol === 'http:') return `/cm?")
     boot = ('<script>window.__PC=%s</script><script src="/pc-bridge.js"></script>\n<script>'
-            % json.dumps({'token': TOKEN, 'version': 'PC ' + VERSION, 'date': APP_DATE or '?', 'lan': LAN, 'netscan': True, 'ikea': True, 'ikeaev': True, 'hist': True, 'wiz': True, 'lsc': True}))
+            % json.dumps({'token': TOKEN, 'version': 'PC ' + VERSION, 'date': APP_DATE or '?', 'lan': LAN, 'netscan': True, 'ikea': True, 'ikeaev': True, 'hist': True, 'wiz': True, 'lsc': True, 'tapo': True}))
     html = html.replace('<script>', boot, 1)
     html = html.replace('<title>', '<title>PC %s · ' % VERSION, 1)
     # 1.18: the window title always starts with the version (the app sets the title to the device name later)
@@ -154,7 +154,7 @@ BRIDGE_JS = r"""
   if (PC.lan) {
     // House server: switches, groups, scenes and icons are shared by every device; view settings stay per device
     // 1.14: Philips Hue + IKEA settings shared too; tas_share_v marks a store that already knows them. 1.29: WiZ lamps (tas_wiz) too
-    const SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto|wiz|wiz_loc|lsc)|hv_devs_(?!open$).+)$/.test(k);
+    const SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto|wiz|wiz_loc|lsc|tapo)|hv_devs_(?!open$).+)$/.test(k);
     const NEW2 = k => /^tas_(links|link_mode|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto)$/.test(k);
     const ls = window.localStorage, P = Storage.prototype, oSet = P.setItem, oRem = P.removeItem;
     let pend = {}, tmr = 0, wr = 0, busy = 0;
@@ -170,6 +170,7 @@ BRIDGE_JS = r"""
         if (!('tas_share_v' in st)) { Object.keys(m0).forEach(k => { if (NEW2(k) && !(k in st)) add[k] = m0[k]; }); add.tas_share_v = '2'; }
         if (PC.lsc && 'tas_lsc' in m0 && !('tas_lsc' in st)) add.tas_lsc = m0.tas_lsc;   // 1.35: LSC / Tuya
         if ('tas_wiz' in m0 && !('tas_wiz' in st)) add.tas_wiz = m0.tas_wiz;   // 1.29: WiZ lamps, shared from the first device that has them
+        if ('tas_tapo' in m0 && !('tas_tapo' in st)) add.tas_tapo = m0.tas_tapo;   // 29.45: TP-Link Tapo / Kasa
         if (Object.keys(add).length) { push(add); Object.assign(st, add); }
         Object.keys(m0).forEach(k => { if (!(k in st)) oRem.call(ls, k); });
         Object.keys(st).forEach(k => { if (SHARE(k)) oSet.call(ls, k, st[k]); });
@@ -300,6 +301,21 @@ BRIDGE_JS = r"""
       wizAuto(m, ip, end) { fetch('/api/wizauto', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ m, ip, end: +end || 0 }) }).catch(() => {}); },
       wizKeyUrl(url, id) { fetch('/api/wizkeyurl', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ url }) })
         .then(r => r.json()).then(j => { try { if (JSON.parse(j.body).r === 'ok') wk = true; } catch (e) {} reply(id, !!j.ok, j.body); }).catch(e => reply(id, false, 'PC program not reachable: ' + e)); }
+    });
+  }
+  // app 29.45: TP-Link Tapo / Kasa through this server. The TP-Link account stays in the server program, never in the page
+  if (PC.tapo) {
+    let tk = false;   // is an account saved? (the page never sees it)
+    fetch('/api/tapoacctset', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: '{}' }).then(r => r.json()).then(j => { tk = j.body === 'yes'; if (tk && window.tapoRender) window.tapoRender(); }).catch(() => {});
+    Object.assign(window.Tasmota, {
+      tapo(ip, proto, json, id) { api('/api/tapo', { ip, proto, json }, id); },
+      tapoFind(prefix, id) { api('/api/tapofind', { prefix }, id); },
+      tapoProbe(ip, id) { api('/api/tapoprobe', { ip }, id); },
+      tapoAcctSet() { return tk; },
+      tapoAcct(email, pw) {   // a tap on Save account: one short synchronous call is fine here
+        try { const x = new XMLHttpRequest(); x.open('POST', '/api/tapoacct', false); x.setRequestHeader('Content-Type', 'application/json'); x.setRequestHeader('X-PC-Token', T);
+          x.send(JSON.stringify({ email: String(email || ''), pw: String(pw || '') })); const b = JSON.parse(x.responseText).body; if (b === 'ok') tk = true; if (b === 'removed') tk = false; return b; } catch (e) { return 'bad'; }
+      }
     });
   }
   // PC 1.35 / app 29.36: LSC Smart Connect / Tuya plugs and lamps, local (tcp 6668). The login and the device keys stay in the program, never in the page
@@ -818,6 +834,21 @@ class Aes:
         n = x[-1] if x else 0
         if not 1 <= n <= 16 or x[-n:] != bytes([n]) * n: raise BadKey()
         return x[:-n]
+
+    def cbc(self, iv, x):                                   # 29.45: AES-128-CBC with PKCS7 padding (TP-Link KLAP)
+        n = 16 - len(x) % 16; x += bytes([n]) * n; out = []; p = iv
+        for i in range(0, len(x), 16):
+            p = self.block(bytes(a ^ b for a, b in zip(x[i:i + 16], p))); out.append(p)
+        return b''.join(out)
+
+    def uncbc(self, iv, x):
+        if len(x) % 16: raise BadKey()
+        out = []; p = iv
+        for i in range(0, len(x), 16):
+            blk = x[i:i + 16]; out.append(bytes(a ^ b for a, b in zip(self.unblock(blk), p))); p = blk
+        d = b''.join(out); n = d[-1] if d else 0
+        if not 1 <= n <= 16 or d[-n:] != bytes([n]) * n: raise BadKey()
+        return d[:-n]
 
     def _ctr(self, iv, x):
         n = (len(x) + 15) // 16; s = b''.join(self.block(iv + struct.pack('>I', i + 2)) for i in range(n))[:len(x)]
@@ -2759,6 +2790,11 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == '/api/wizhas': r = {'ok': True, 'body': 'yes' if wiz_has_key() else 'no'}
         elif self.path == '/api/wizkey': r = {'ok': True, 'body': wiz_key_set(str(q.get('text') or ''))}
         elif self.path == '/api/wizkeyurl': r = {'ok': True, 'body': json.dumps({'r': wiz_key_url(str(q.get('url') or ''))})}
+        elif self.path == '/api/tapo': r = tapo_request(str(q.get('ip', '')), str(q.get('proto') or ''), str(q.get('json') or '{}'))
+        elif self.path == '/api/tapofind': r = tapo_find(str(q.get('prefix', '')))
+        elif self.path == '/api/tapoprobe': r = tapo_probe(str(q.get('ip', '')))
+        elif self.path == '/api/tapoacct': r = {'ok': True, 'body': tapo_set_creds(str(q.get('email') or ''), str(q.get('pw') or ''))}
+        elif self.path == '/api/tapoacctset': r = {'ok': True, 'body': 'yes' if tapo_has() else 'no'}
         elif self.path.startswith(('/api/lsc', '/api/tuya')): r = lsc_api(self.path, q) or {'ok': False, 'body': 'unknown'}   # 1.35: LSC / Tuya
         elif self.path == '/api/ikeapaired':
             h = IKEA.get(str(q.get('ip', ''))) or {}; r = {'ok': True, 'body': 'yes' if h.get('tok') and h.get('pin') else 'no'}
@@ -2818,6 +2854,219 @@ class Indent:
     def __getattr__(self, k): return getattr(self.f, k)
 
 
+# ---------- TP-Link Tapo / Kasa (PC 29.45; same as Tapo.java in the Android app) ----------
+# KLAP (Tapo, and Kasa with newer firmware): http port 80, /app/handshake1 + /app/handshake2 prove both sides know the
+# TP-Link account (hashed), then every message is AES-128-CBC encrypted and signed (/app/request?seq=N), like python-kasa.
+# "xor" = older Kasa on tcp 9999, no password. The older RSA "AES" login and TP-Link's UDP discovery are not done here
+# (the Android app has them); KLAP covers the common plugs (P100/P110/P115). The account stays in ~/.scan-control/tapo.json.
+TAPOF = os.path.join(CACHE, 'tapo.json')
+TAPO = {'u': '', 'p': ''}
+_TAPO_SESS = {}   # ip -> dict(key, iv, sig, seq, cookie, until, who)
+_TAPO_BAD = {}    # ip -> time of a refused login (ask again after 5 minutes)
+_TAPO_UUID = base64.b64encode(str(uuid.uuid4()).encode()).decode()
+_TAPO_WRONG = 'the TP-Link email or password is wrong (or not saved yet)'
+
+
+def tapo_load():
+    try:
+        with open(TAPOF, encoding='utf-8') as f: d = json.load(f)
+        TAPO['u'] = str(d.get('u') or ''); TAPO['p'] = str(d.get('p') or '') if TAPO['u'] else ''
+    except Exception: pass
+
+
+def tapo_has(): return bool(TAPO['u'])
+
+
+def tapo_set_creds(email, pw):
+    u = (email or '').strip()
+    if not u:
+        TAPO['u'] = ''; TAPO['p'] = ''; _TAPO_SESS.clear(); _TAPO_BAD.clear()
+        try: os.remove(TAPOF)
+        except Exception: pass
+        return 'removed'
+    if '@' not in u or len(u) > 120 or not pw or len(pw) > 120: return 'bad'
+    TAPO['u'] = u; TAPO['p'] = pw; _TAPO_SESS.clear(); _TAPO_BAD.clear()
+    try:
+        os.makedirs(CACHE, exist_ok=True)
+        with open(TAPOF, 'w', encoding='utf-8') as f: json.dump({'u': u, 'p': pw}, f)
+        if os.name != 'nt': os.chmod(TAPOF, 0o600)
+    except Exception: pass
+    return 'ok'
+
+
+def _t_md5(b): return hashlib.md5(b).digest()
+def _t_sha1(b): return hashlib.sha1(b).digest()
+def _t_sha256(*p):
+    h = hashlib.sha256()
+    for x in p: h.update(x)
+    return h.digest()
+
+
+def _t_auth_hash(v, u, p):
+    u = u.encode(); p = p.encode()
+    return _t_md5(_t_md5(u) + _t_md5(p)) if v == 1 else _t_sha256(_t_sha1(u) + _t_sha1(p))
+
+
+def _t_post(ip, path, body, cookie, timeout, as_json=False):
+    c = httpclient.HTTPConnection(ip, 80, timeout=timeout)
+    try:
+        hd = {'Content-Type': 'application/json' if as_json else 'application/octet-stream'}
+        if as_json: hd['requestByApp'] = 'true'; hd['Accept'] = 'application/json'
+        if cookie: hd['Cookie'] = cookie
+        c.request('POST', path, body, hd)
+        r = c.getresponse(); data = r.read(200000)
+        ck = None; sc = r.getheader('Set-Cookie')
+        if sc:
+            for part in sc.split(';'):
+                t = part.strip()
+                if t.startswith('TP_SESSIONID='): ck = t
+                elif t.startswith('SESSIONID='): ck = 'TP_' + t
+        return r.status, data, ck
+    finally: c.close()
+
+
+def _t_handshake(ip):
+    local = secrets.token_bytes(16)
+    st, body, ck = _t_post(ip, '/app/handshake1', local, None, 4)
+    if st != 200 or len(body) != 48: raise RuntimeError('not a KLAP device (old firmware: use the Android app)')
+    remote, server = body[:16], body[16:48]
+    cand = []
+    if TAPO['u']: cand += [(2, TAPO['u'], TAPO['p'], 'account'), (1, TAPO['u'], TAPO['p'], 'account')]
+    cand += [(2, '', '', 'blank'), (1, '', '', 'blank'), (2, 'test@tp-link.net', 'test', 'default'), (1, 'kasa@tp-link.net', 'kasaSetup', 'default')]
+    for v, u, p, who in cand:
+        ah = _t_auth_hash(v, u, p)
+        want = _t_sha256(local, ah) if v == 1 else _t_sha256(local, remote, ah)
+        if not hmac.compare_digest(want, server): continue
+        h2 = _t_sha256(remote, ah) if v == 1 else _t_sha256(remote, local, ah)
+        st2, _b, _c = _t_post(ip, '/app/handshake2', h2, ck, 4)
+        if st2 != 200: raise RuntimeError('handshake2 %d' % st2)
+        ls = local + remote + ah; ivf = _t_sha256(b'iv', ls)
+        return {'key': _t_sha256(b'lsk', ls)[:16], 'iv': ivf[:12],
+                'seq': int.from_bytes(ivf[-4:], 'big', signed=True),
+                'sig': _t_sha256(b'ldk', ls)[:28], 'cookie': ck, 'who': who, 'until': time.time() + 20 * 3600}
+    raise PermissionError(_TAPO_WRONG)
+
+
+def _t_session(ip, fresh):
+    s = _TAPO_SESS.get(ip)
+    if fresh or (s and time.time() > s['until']): _TAPO_SESS.pop(ip, None); s = None
+    if s is None and not fresh:
+        t = _TAPO_BAD.get(ip)
+        if t and time.time() - t < 300: raise PermissionError(_TAPO_WRONG)
+    if s: return s
+    try: s = _t_handshake(ip)
+    except PermissionError: _TAPO_BAD[ip] = time.time(); raise
+    _TAPO_SESS[ip] = s; _TAPO_BAD.pop(ip, None)
+    return s
+
+
+def _t_once(ip, s, msg):
+    s['seq'] += 1
+    sq = (s['seq'] & 0xFFFFFFFF).to_bytes(4, 'big'); iv16 = s['iv'] + sq
+    ct = Aes(s['key']).cbc(iv16, msg)
+    body = _t_sha256(s['sig'], sq, ct) + ct
+    st, data, _c = _t_post(ip, '/app/request?seq=%d' % s['seq'], body, s['cookie'], 5)
+    if st != 200 or len(data) <= 32: raise RuntimeError('session %d' % st)
+    return Aes(s['key']).uncbc(iv16, data[32:]).decode('utf-8')
+
+
+def _t_stamp(js):
+    try:
+        o = json.loads(js)
+        if isinstance(o, dict) and 'method' in o:
+            o.setdefault('request_time_milis', int(time.time() * 1000))
+            o.setdefault('terminal_uuid', _TAPO_UUID)
+            return json.dumps(o, separators=(',', ':'))
+    except Exception: pass
+    return js
+
+
+def _t_xor(ip, js, timeout=4):
+    p = js.encode(); e = bytearray(len(p)); k = 171
+    for i, b in enumerate(p): k ^= b; e[i] = k
+    with socket.create_connection((ip, 9999), timeout) as so:
+        so.settimeout(timeout)
+        so.sendall(struct.pack('>I', len(e)) + bytes(e))
+        hd = b''
+        while len(hd) < 4: hd += so.recv(4 - len(hd))
+        n = struct.unpack('>I', hd)[0]
+        if n > 200000: raise RuntimeError('bad answer')
+        buf = b''
+        while len(buf) < n: buf += so.recv(n - len(buf))
+    out = bytearray(n); k = 171
+    for i in range(n): c = buf[i]; out[i] = k ^ c; k = c
+    return bytes(out).decode('utf-8')
+
+
+def tapo_request(ip, proto, js):
+    if not ikea_ip_ok(ip): return {'ok': False, 'body': 'not a home network address'}
+    if proto == 'xor':
+        try: return {'ok': True, 'body': _t_xor(ip, js)}
+        except Exception as e: return {'ok': False, 'body': str(e)}
+    msg = _t_stamp(js).encode()
+    try:
+        try: return {'ok': True, 'body': _t_once(ip, _t_session(ip, False), msg)}
+        except PermissionError: raise
+        except Exception: return {'ok': True, 'body': _t_once(ip, _t_session(ip, True), msg)}
+    except Exception as e: return {'ok': False, 'body': str(e)}
+
+
+def _t_open(ip, port, timeout=0.6):
+    try:
+        with socket.create_connection((ip, port), timeout): return True
+    except Exception: return False
+
+
+def tapo_probe_one(ip):
+    """{ip, p, auth, who, enc, f, info} or None"""
+    if not ikea_ip_ok(ip): return None
+    o = {'ip': ip}
+    if _t_open(ip, 80, 0.9):
+        try:
+            s = _t_session(ip, True)
+            o.update({'p': 'klap', 'auth': True, 'who': s['who'], 'enc': 'klap'})
+            a = json.loads(_t_once(ip, s, _t_stamp('{"method":"get_device_info"}').encode()))
+            if a.get('error_code', -1) == 0 and 'result' in a:
+                o['f'] = 'tapo'; o['info'] = a['result']; return o
+            a = json.loads(_t_once(ip, s, b'{"system":{"get_sysinfo":{}}}'))
+            o['f'] = 'kasa'; o['info'] = a['system']['get_sysinfo']; return o
+        except PermissionError:
+            o.update({'p': 'klap', 'auth': False}); return o
+        except Exception: pass
+    if _t_open(ip, 9999, 0.9):
+        try:
+            j = json.loads(_t_xor(ip, '{"system":{"get_sysinfo":{}}}', 3))
+            o.update({'p': 'xor', 'auth': True, 'f': 'kasa', 'info': j['system']['get_sysinfo']}); return o
+        except Exception: pass
+    return None
+
+
+def tapo_probe(ip):
+    if not ikea_ip_ok(ip): return {'ok': True, 'body': json.dumps({'dev': None})}
+    try: d = tapo_probe_one(ip)
+    except Exception: d = None
+    return {'ok': True, 'body': json.dumps({'dev': d})}
+
+
+def tapo_find(prefix):
+    if not re.fullmatch(r'\d{1,3}\.\d{1,3}\.\d{1,3}\.', prefix or '') or not ikea_ip_ok(prefix + '1'):
+        return {'ok': False, 'body': 'bad range'}
+    def scan(i):
+        ip = prefix + str(i)
+        k = _t_open(ip, 80, 0.6); x = (not k) and _t_open(ip, 9999, 0.6)
+        if not k and not x: return None
+        if k:
+            try:
+                st, body, _c = _t_post(ip, '/app/handshake1', secrets.token_bytes(16), None, 2.5)
+                if st != 200 or len(body) != 48: return None   # old-AES or blocked firmware: the Android app handles those
+            except Exception: return None
+        try: return tapo_probe_one(ip)
+        except Exception: return None
+    with cf.ThreadPoolExecutor(48) as ex:
+        devs = [d for d in ex.map(scan, range(1, 255)) if d]
+    return {'ok': True, 'body': json.dumps({'devs': devs})}
+
+
 def main():
     # 1.24: when the output is not a UTF-8 terminal (Windows log file, pipe, Task Scheduler), a character like ☰ crashed the start; now it prints as ?
     for st in (sys.stdout, sys.stderr):
@@ -2835,6 +3084,7 @@ def main():
     a = ap.parse_args()
     ikea_load()   # IKEA hub pairing (token + certificate fingerprint)
     wiz_load()    # 1.29: WiZ signing key
+    tapo_load()   # 29.45: TP-Link Tapo / Kasa account
     tuya_load()   # 1.35: LSC / Tuya login and device keys
     wiz_sched_load()   # 1.30: WiZ schedules + auto-off
     auth_load()   # device passwords from last time (Shelly login), so the page needs no reload after a restart
