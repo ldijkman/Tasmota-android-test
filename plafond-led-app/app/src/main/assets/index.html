@@ -11465,7 +11465,7 @@ function houseQrBig(b){
 function houseCopy(u){ try { navigator.clipboard.writeText(u); msg('Address copied'); } catch(e){ msg(u); } }
 // this phone's own setup and the house server's shared setup stay the same (same keys as the PC bridge)
 // 28.43: Philips Hue + IKEA settings shared too (tas_share_v = the store already knows them)
-const HS_SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto|wiz|wiz_loc|lsc)|hv_devs_(?!open$).+)$/.test(k);
+const HS_SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto|wiz|wiz_loc|lsc|tapo)|hv_devs_(?!open$).+)$/.test(k);
 const HS_NEW2 = k => /^tas_(hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto)$/.test(k);
 function houseMine(){ const o = {}; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (HS_SHARE(k)) o[k] = localStorage.getItem(k); } return o; }
 function houseShare(all){ try { window.Tasmota.houseStoreSet(JSON.stringify(houseMine()), !!all); } catch(e){} }
