@@ -8211,6 +8211,7 @@ function netRouterHtml(){
     <button type="button" class="b-on" style="width:100%" onclick="netRouterOpen('${esc(gw)}')">🌐 Open ${esc(gw)}</button>
     <p class="hint" style="margin:7px 0 0">Not it? Try: ${others.map(ip => `<a class="iplink" href="http://${esc(ip)}/" onclick="netRouterOpen('${esc(ip)}');return false">${esc(ip)}</a>`).join(' · ')}</p>
     <p class="hint" style="margin:5px 0 0">The login is on a sticker on the router (often admin / admin or on the label).</p>
+    <p style="margin:6px 0 0;color:#ff5a5a;font-weight:700">⚠ If your router login is still the factory setting, like admin / admin, then it is time to change it now.</p>
   </div>`;
 }
 function netRender(){
@@ -12736,7 +12737,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.51';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.52';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();
