@@ -791,6 +791,7 @@ T = [
 ('data-gt="🔌 TP-Link Tapo section: all steps and info"', 'data-gt="🔌 TP-Link Tapo : toutes les étapes et infos"'),
     ('<p class="diy-note">💡 Don\'t want to flash? Since app 29.42 a Sonoff also works with its own eWeLink firmware (test). <a href="/Tasmota-android-test/nerd.html#sonoff-ewelink">How to, step by step</a></p>', '<p class="diy-note">💡 Pas envie de flasher ? Depuis l’application 29.42, un Sonoff fonctionne aussi avec son propre firmware eWeLink (test). <a href="/Tasmota-android-test/nerd.html#sonoff-ewelink">Mode d’emploi, étape par étape</a></p>'),
     ('>🔘 Sonoff without flashing (eWeLink)</a></li>', '>🔘 Sonoff sans flasher (eWeLink)</a></li>'),
+    ('<b>New: Scenes with moods + an IKEA button runs a scene</b>', '<b>Nouveau : Scènes avec ambiances + un bouton IKEA lance une scène</b>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re
