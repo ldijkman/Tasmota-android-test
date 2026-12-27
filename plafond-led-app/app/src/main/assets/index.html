@@ -9045,6 +9045,7 @@ function ikeaCtrlCard(id, grip){
     <div class="hint"><span class="dn">${esc(A.model || '')}${ikeaBtns(d).length > 1 ? ' · ' + ikeaBtns(d).length + ' buttons' : ''}${bat != null || off ? ' · ' : ''}</span>${bat != null ? `<span class="bat"${bat < 20 ? ' style="color:var(--err);font-weight:700"' : ''}>🔋 ${Math.round(bat)} %${off ? ' · ' : ''}</span>` : ''}${off ? '<span class="nt">not reachable</span>' : ''}</div>
     ${!ikeaIsShortcut(d) && /^Linked/.test(ikeaCtrlTxt(d)) ? `<div class="hint" style="margin-top:2px">🔗 ${esc(ikeaCtrlTxt(d))}</div>` : ''}
     <button class="sch ib-sch" onclick="event.stopPropagation();ikeaBtnOpen('${sid}')" aria-label="Button actions for ${esc(name)}"><span>🔘 Button actions${(() => { const n = Object.values((typeof IKEA_PX !== 'undefined' && IKEA_PX[id]) || {}).filter(r => r && r.k && r.k.length).length; return n ? ' · 📱 ' + n : ''; })()}</span></button>
+    <button class="sch ib-sch" onclick="event.stopPropagation();ikeaInfo('${sid}')" aria-label="What each button does now for ${esc(name)}"><span>ⓘ What each button does now</span></button>
     ${ikeaSeenTxt(d, true)}
   </div>`;
 }
@@ -12714,7 +12715,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.49';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.50';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();
