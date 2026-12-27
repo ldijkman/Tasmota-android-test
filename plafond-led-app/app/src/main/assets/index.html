@@ -834,7 +834,8 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   .seg3 button.sel.on{background:var(--on);color:var(--on-ink)}
   .seg3 button.sel.off{background:#555;color:#fff}
   .seg3 button.sel.keep{background:var(--line);color:var(--ink)}
-  .sc-lv{flex-basis:100%;display:flex;align-items:center;gap:8px;padding:0 0 2px 32px}
+  .sc-lv{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 0 2px 32px}
+  .sc-lv input.sc-w{flex:1;min-width:70px;height:12px;border-radius:6px;-webkit-appearance:none;appearance:none;background:linear-gradient(90deg,#dbe9ff,#fff4e6,#ffd9a0,#ff9f43)}
   .sc-lv .sc-set{display:flex;align-items:center;gap:4px;font-size:.76rem;color:var(--muted);font-weight:700;flex:none}
   .sc-lv input[type=range]{flex:1;min-width:70px;accent-color:#f0a630}
   .sc-lv .sc-bv{min-width:34px;font-size:.78rem;font-weight:700;color:var(--on);text-align:right}
@@ -2407,14 +2408,14 @@ function isOn(d){
   if (st) return st === 'on';
   return !d.missing && d.power !== undefined && d.power !== '' && /1/.test(d.power);
 }
-// 29.46 Scenes with brightness % and colour ("moods"): per-device light settings in sc.lv[ip] = {b: percent, c: '#rrggbb'}
+// 29.46 Scenes with brightness % / colour / white tone ("moods"): per-device in sc.lv[ip] = {b: percent, c: '#rrggbb', w: warmth 0-100}
 function sceneDim(d){ const ip = d.ip; let k;
   if ((k = hueKey(ip))){ const L = hueLights && hueLights[k]; return !!(L && L.state && L.state.bri != null); }
   if ((k = ikeaKey(ip))){ const x = (ikeaDevs || {})[k]; return !!(x && (x.attributes || {}).lightLevel != null); }
   if ((k = wizKey(ip))){ const x = wizOf(k); return !!(x && wizKind(x.mod) !== 'plug'); }
   if ((k = tapoKey(ip))){ const x = tapoOf(k); return !!(x && !tapoPlug(x)); }
   if (/^govee:/.test(ip)) return true;
-  if ((k = lscKey(ip))){ const x = lscOf(k); return !!(x && lscLamp(x)); }
+  if ((k = lscKey(ip))){ const x = lscOf(k); return !!(x && lscLamp(x).b); }   // only lamps (have a bright_value datapoint), not plugs
   const L = devLight[ip]; return !!(L && L.dim != null);
 }
 function sceneCol(d){ const ip = d.ip; let k;
@@ -2423,23 +2424,37 @@ function sceneCol(d){ const ip = d.ip; let k;
   if ((k = wizKey(ip))){ const x = wizOf(k); return !!(x && wizKind(x.mod) === 'rgb'); }
   if ((k = tapoKey(ip))){ const x = tapoOf(k); return !!(x && x.k === 'rgb'); }
   if (/^govee:/.test(ip)) return true;
-  if ((k = lscKey(ip))){ const x = lscOf(k); return !!(x && lscLamp(x) && (typeof lscIsCol !== 'function' || lscIsCol(x))); }
+  if ((k = lscKey(ip))){ const x = lscOf(k); return !!(x && lscLamp(x).c); }
   const L = devLight[ip]; return !!(L && L.hasColor);
 }
-// apply one scene light setting at once; returns a value (promise for Tasmota) or true
+// white-tunable (warm <-> cool), for lamps that are not full colour
+function sceneWhite(d){ const ip = d.ip; let k;
+  if ((k = hueKey(ip))){ const L = hueLights && hueLights[k]; return !!(L && L.state && L.state.ct != null); }
+  if ((k = ikeaKey(ip))){ const A = ((ikeaDevs || {})[k] || {}).attributes || {}; return A.colorTemperature != null; }
+  if ((k = wizKey(ip))){ const x = wizOf(k), kind = x && wizKind(x.mod); return kind === 'tw' || kind === 'rgb'; }
+  if ((k = tapoKey(ip))){ const x = tapoOf(k); return !!(x && (x.k === 'tw' || x.k === 'rgb')); }
+  if (/^govee:/.test(ip)) return true;
+  if ((k = lscKey(ip))){ const x = lscOf(k); return !!(x && lscLamp(x).t); }
+  const L = devLight[ip]; return !!(L && L.hasCt);
+}
+// apply one scene light setting at once; returns a value (promise for Tasmota/Shelly) or true
 function sceneLight(ip, lv){
-  if (!lv || (lv.b == null && !lv.c)) return false;
-  const b = lv.b, c = lv.c, hsl = c ? hexToHsl(c) : null;
+  if (!lv || (lv.b == null && !lv.c && lv.w == null)) return false;
+  const b = lv.b, c = lv.c, w = lv.w, hsl = c ? hexToHsl(c) : null;
   const rgb = c ? [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)] : null;
+  const K = w != null ? Math.round(6500 - w / 100 * 4300) : null;   // warmth 0 = cool 6500 K .. 100 = warm 2200 K
   let k;
-  if ((k = hueKey(ip))){ const st = {on: true}; if (b != null) st.bri = Math.max(1, Math.round(b / 100 * 254)); if (c){ st.hue = Math.round(hsl[0] / 360 * 65535); st.sat = Math.round(hsl[1] / 100 * 254); } hueSet(k, st, true); return true; }
-  if ((k = ikeaKey(ip))){ const a = {isOn: true}; if (b != null) a.lightLevel = Math.max(1, Math.round(b)); if (c){ a.colorHue = Math.round(hsl[0]); a.colorSaturation = hsl[1] / 100; } ikeaSet(k, a, true); return true; }
-  if ((k = wizKey(ip))){ const a = {state: true}; if (b != null) a.dimming = Math.max(10, Math.round(b)); if (c){ a.r = rgb[0]; a.g = rgb[1]; a.b = rgb[2]; } wizSet(k, a, true); return true; }
-  if ((k = tapoKey(ip))){ const a = {on: true}; if (b != null) a.bri = Math.round(b); if (c){ a.hue = Math.round(hsl[0]); a.sat = Math.round(hsl[1]); } tapoSet(k, a, true); return true; }
-  if ((k = (/^govee:(.+)$/.exec(ip) || [])[1])){ const a = {on: true}; if (b != null) a.bri = Math.round(b); if (c) a.rgb = rgb; goveeSet(k, a, true); return true; }
-  if ((k = lscKey(ip))){ const a = {on: true}; if (b != null) a.bri = Math.round(b); if (c){ a.hue = Math.round(hsl[0]); a.sat = Math.round(hsl[1]); } lscDo(k, a, true); return true; }
-  if (devLight[ip]){   // Tasmota and Shelly lamps (urlFor translates Dimmer/HSBColor to Shelly)
+  if ((k = hueKey(ip))){ const st = {on: true}; if (b != null) st.bri = Math.max(1, Math.round(b / 100 * 254)); if (c){ st.hue = Math.round(hsl[0] / 360 * 65535); st.sat = Math.round(hsl[1] / 100 * 254); } else if (w != null){ const L = hueLights && hueLights[k], r = L ? hueCtR(L) : [153, 500]; st.ct = Math.min(r[1], Math.max(r[0], Math.round(1e6 / K))); } hueSet(k, st, true); return true; }
+  if ((k = ikeaKey(ip))){ const a = {isOn: true}; if (b != null) a.lightLevel = Math.max(1, Math.round(b)); if (c){ a.colorHue = Math.round(hsl[0]); a.colorSaturation = hsl[1] / 100; } else if (w != null) a.colorTemperature = K; ikeaSet(k, a, true); return true; }
+  if ((k = wizKey(ip))){ const a = {state: true}; if (b != null) a.dimming = Math.max(10, Math.round(b)); if (c){ a.r = rgb[0]; a.g = rgb[1]; a.b = rgb[2]; } else if (w != null) a.temp = K; wizSet(k, a, true); return true; }
+  if ((k = tapoKey(ip))){ const a = {on: true}; if (b != null) a.bri = Math.round(b); if (c){ a.hue = Math.round(hsl[0]); a.sat = Math.round(hsl[1]); } else if (w != null) a.ct = K; tapoSet(k, a, true); return true; }
+  if ((k = (/^govee:(.+)$/.exec(ip) || [])[1])){ const a = {on: true}; if (b != null) a.bri = Math.round(b); if (c) a.rgb = rgb; else if (w != null) a.k = K; goveeSet(k, a, true); return true; }
+  if ((k = lscKey(ip))){ const a = {on: true}; if (b != null) a.bri = Math.round(b); if (c){ a.hue = Math.round(hsl[0]); a.sat = Math.round(hsl[1]); } else if (w != null) a.ct = 100 - Math.round(w); lscDo(k, a, true); return true; }
+  if (devLight[ip]){   // Tasmota and Shelly lamps (urlFor translates Dimmer/CT/HSBColor to Shelly; no Backlog for Shelly)
     if (c){ const h = hexToHsl(c); return appGet(urlFor(ip, 'HSBColor ' + Math.round(h[0]) + ',' + Math.round(h[1]) + ',' + (b != null ? Math.round(b) : 100))); }
+    const ct = w != null ? Math.min(500, Math.max(153, Math.round(1e6 / K))) : null;
+    if (b != null && ct != null) return appGet(urlFor(ip, 'Dimmer ' + Math.round(b))).then(() => appGet(urlFor(ip, 'CT ' + ct)));
+    if (ct != null) return appGet(urlFor(ip, 'CT ' + ct));
     if (b != null) return appGet(urlFor(ip, 'Dimmer ' + Math.round(b))); }
   return false;
 }
@@ -3580,10 +3595,10 @@ function closeSceneView(){
 function renderSceneDraft(){
   const D = sceneDraft, devs = sceneDevs(), groups = loadGroups(), body = document.getElementById('sceneBody');
   const row = d => { const v = D.acts[d.ip] || 'keep';
-    const dim = sceneDim(d), col = dim && sceneCol(d), lv = (D.lv || {})[d.ip] || {};
+    const dim = sceneDim(d), col = dim && sceneCol(d), white = dim && !col && sceneWhite(d), lv = (D.lv || {})[d.ip] || {};
     return `<div class="sc-row"><span class="ic">${iconSvg(d.icon, 22)}</span><span class="n">${esc(d.friendly || d.name || d.ip)}</span>
       <div class="seg3" data-ip="${d.ip}">${[['on','On'],['off','Off'],['keep','–']].map(([k, t]) =>
-        `<button type="button" class="${k}${v === k ? ' sel' : ''}" data-v="${k}" aria-pressed="${v === k}">${t}</button>`).join('')}</div>${dim ? `<div class="sc-lv" data-ip="${d.ip}"${v === 'on' ? '' : ' hidden'}><label class="sc-set"><input type="checkbox" class="sc-bchk"${lv.b != null ? ' checked' : ''}>%</label><input type="range" class="sc-b" min="1" max="100" value="${lv.b != null ? lv.b : 100}"${lv.b != null ? '' : ' disabled'} aria-label="Brightness percent"><span class="sc-bv">${lv.b != null ? lv.b + '%' : '\u2013'}</span>${col ? `<input type="color" class="sc-c" value="${lv.c || '#ffd9a0'}" aria-label="Colour" title="Colour"><button type="button" class="sc-cx b-tog" style="padding:2px 8px"${lv.c ? '' : ' hidden'} aria-label="Clear colour">\u2715</button>` : ''}</div>` : ''}</div>`; };
+        `<button type="button" class="${k}${v === k ? ' sel' : ''}" data-v="${k}" aria-pressed="${v === k}">${t}</button>`).join('')}</div>${dim ? `<div class="sc-lv" data-ip="${d.ip}"${v === 'on' ? '' : ' hidden'}><label class="sc-set"><input type="checkbox" class="sc-bchk"${lv.b != null ? ' checked' : ''}>%</label><input type="range" class="sc-b" min="1" max="100" value="${lv.b != null ? lv.b : 100}"${lv.b != null ? '' : ' disabled'} aria-label="Brightness percent"><span class="sc-bv">${lv.b != null ? lv.b + '%' : '\u2013'}</span>${col ? `<input type="color" class="sc-c" value="${lv.c || '#ffd9a0'}" aria-label="Colour" title="Colour"><button type="button" class="sc-cx b-tog" style="padding:2px 8px"${lv.c ? '' : ' hidden'} aria-label="Clear colour">\u2715</button>` : white ? `<label class="sc-set"><input type="checkbox" class="sc-wchk"${lv.w != null ? ' checked' : ''}>\u2600</label><input type="range" class="sc-w" min="0" max="100" value="${lv.w != null ? lv.w : 50}"${lv.w != null ? '' : ' disabled'} aria-label="White tone, cool to warm">` : ''}</div>` : ''}</div>`; };
   let list = '';
   groups.forEach(g => { const m = devs.filter(d => d.group === g.id); if (m.length) list += `<div class="sc-grp"${g.color ? ` style="color:${g.color}"` : ''}>${esc(g.name)}</div>` + m.map(row).join(''); });
   const loose = devs.filter(d => !d.group || !groups.some(g => g.id === d.group));
@@ -3670,17 +3685,20 @@ function renderSceneDraft(){
   body.querySelectorAll('.sc-lv').forEach(box => {   // 29.46: brightness % + colour per device
     const ip = box.dataset.ip, bchk = box.querySelector('.sc-bchk'), sl = box.querySelector('.sc-b'), bv = box.querySelector('.sc-bv'), col = box.querySelector('.sc-c'), cx = box.querySelector('.sc-cx');
     const L = () => (D.lv = D.lv || {}, D.lv[ip] = D.lv[ip] || {});
-    const clean = () => { if (D.lv && D.lv[ip] && D.lv[ip].b == null && !D.lv[ip].c) delete D.lv[ip]; };
+    const clean = () => { if (D.lv && D.lv[ip] && D.lv[ip].b == null && !D.lv[ip].c && D.lv[ip].w == null) delete D.lv[ip]; };
     if (bchk) bchk.onchange = () => { if (bchk.checked){ L().b = +sl.value; sl.disabled = false; bv.textContent = sl.value + '%'; } else { if (D.lv && D.lv[ip]) delete D.lv[ip].b; sl.disabled = true; bv.textContent = '\u2013'; clean(); } };
     if (sl) sl.oninput = () => { if (bchk && !bchk.checked){ bchk.checked = true; sl.disabled = false; } L().b = +sl.value; bv.textContent = sl.value + '%'; };
     if (col) col.oninput = () => { L().c = col.value.toLowerCase(); if (cx) cx.hidden = false; };
     if (cx) cx.onclick = () => { if (D.lv && D.lv[ip]) delete D.lv[ip].c; cx.hidden = true; clean(); };
+    const wchk = box.querySelector('.sc-wchk'), wsl = box.querySelector('.sc-w');
+    if (wchk) wchk.onchange = () => { if (wchk.checked){ L().w = +wsl.value; wsl.disabled = false; } else { if (D.lv && D.lv[ip]) delete D.lv[ip].w; wsl.disabled = true; clean(); } };
+    if (wsl) wsl.oninput = () => { if (wchk && !wchk.checked){ wchk.checked = true; wsl.disabled = false; } L().w = +wsl.value; };
   });
 }
 function saveSceneDraft(){
   const D = sceneDraft; if (!D) return;
   D.name = (D.name || '').trim() || 'Scene';
-  if (D.lv){ Object.keys(D.lv).forEach(ip => { const o = D.lv[ip]; if (!o || (o.b == null && !o.c)) delete D.lv[ip]; }); }
+  if (D.lv){ Object.keys(D.lv).forEach(ip => { const o = D.lv[ip]; if (!o || (o.b == null && !o.c && o.w == null)) delete D.lv[ip]; }); }
   const all = loadScenes();
   if (D.id){ const i = all.findIndex(x => x.id === D.id); if (i >= 0) all[i] = D; else all.push(D); }
   else { D.id = 's' + Date.now().toString(36); all.push(D); }
@@ -12694,7 +12712,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.47';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.48';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();
