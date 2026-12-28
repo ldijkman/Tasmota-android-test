@@ -1547,7 +1547,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   <p class="tp"><b>lubèrth@scan-control</b>:<i>~</i>$ cat website-changes.txt</p>
   
   <h4>28 December</h4>
-  <ul><li>📧 Why free?: "Spread the word" now opens a ready-to-send email for a friend (subject and text already filled in): <a href="/Tasmota-android-test/#why">see it</a>.</li>
+  <ul><li>📷 Download counts (top left): the Camera Stream <a href="https://ldijkman.github.io/camerastream/#pc">PC viewer</a> per file: Linux / Mac .py, Windows 10/11 64-bit, Windows 7/8.1 32-bit.</li><li>📧 Why free?: "Spread the word" now opens a ready-to-send email for a friend (subject and text already filled in): <a href="/Tasmota-android-test/#why">see it</a>.</li>
     <li>💜 Why free?: new lines "Can't afford it? Spread the word, that's worth gold too ✨": <a href="/Tasmota-android-test/#why">see it</a>.</li>
     <li>🔥 New nerd item: <a href="/Tasmota-android-test/nerd.html#opentherm">OpenTherm</a> — what it would take to control a modulating boiler (idea, not built yet).</li>
     <li>💻 <a href="/Tasmota-android-test/works.html#versions">What works?</a> › App versions: the new Camera Stream Viewer for the PC (Windows .exe, or a Python file for Mac/Linux), marked not tested on a real pc/phone yet.</li>
@@ -3021,12 +3021,19 @@ ghJson('https://api.github.com/repos/ldijkman/Tasmota-android-test/releases/tags
 }).catch(() => {});
 
 // 20 Dec 2026: Camera Stream (the old-phone camera app) downloads under the PC counts
-ghJson('https://api.github.com/repos/ldijkman/camerastream/releases?per_page=100').then(list => {
+Promise.all([ghJson('https://api.github.com/repos/ldijkman/camerastream/releases?per_page=100'), ghJson('https://api.github.com/repos/ldijkman/camerastream/releases/tags/viewer').catch(() => null)]).then(([list, v]) => {
   if (!Array.isArray(list)) return; let n = 0;
   list.forEach(rel => (rel.assets || []).forEach(a => { if (/\.apk$/i.test(a.name)) n += a.download_count || 0; }));
   const c = document.getElementById('dlfC'), fl = document.getElementById('dlFloat');
   if (!c || !fl || n < 1) return;
-  c.innerHTML = '<a href="/Tasmota-android-test/nerd.html#old-phone-cam">📷 Camera Stream</a><b class="dlnr">' + n.toLocaleString('en') + '</b><a class="dsub" href="/Tasmota-android-test/#video-shelly-tasmota-baby-camera">👶 BabyCam <span class="dls">video</span></a><b class="dlnr">🎬</b>'; c.hidden = false; fl.hidden = false;
+  /* 28 Dec 2026: the PC viewer (pre-release "viewer"): running totals per file in its notes (py= exe= w32=) + the current files */
+  const vb = v ? v.body || '' : '';
+  const vp = k => { const x = new RegExp(k + '=(\\d+)').exec(vb); return x ? +x[1] : 0; }, vc = nm => ((v && v.assets || []).find(a => a.name === nm) || {}).download_count || 0;
+  const VD = 'https://github.com/ldijkman/camerastream/releases/download/viewer/';
+  const vr = (f, lb, sm, k) => '<a class="dsub" href="' + VD + f + '">' + lb + ' <span class="dls">' + sm + '</span></a><b class="dlnr">' + (vp(k) + vc(f)).toLocaleString('en') + '</b>';
+  c.innerHTML = '<a href="/Tasmota-android-test/nerd.html#old-phone-cam">📷 Camera Stream</a><b class="dlnr">' + n.toLocaleString('en') + '</b>' +
+    (v ? '<a class="dsub" href="https://ldijkman.github.io/camerastream/#pc">💻 Viewer <span class="dls">PC</span></a><b class="dlnr">' + ['py:camera-view.py', 'exe:CameraStreamViewer.exe', 'w32:CameraStreamViewer-32bit.exe'].reduce((t, x) => t + vp(x.split(':')[0]) + vc(x.split(':')[1]), 0).toLocaleString('en') + '</b>' + vr('camera-view.py', '🐧 Linux / Mac', '.py', 'py') + vr('CameraStreamViewer.exe', '🪟 Win 10/11', '64-bit', 'exe') + vr('CameraStreamViewer-32bit.exe', '🪟 Win 7/8.1', '32-bit', 'w32') : '') +
+    '<a class="dsub" href="/Tasmota-android-test/#video-shelly-tasmota-baby-camera">👶 BabyCam <span class="dls">video</span></a><b class="dlnr">🎬</b>'; c.hidden = false; fl.hidden = false;
 }).catch(() => {});
 // 👀 eyes in the footer: the pupils follow the mouse or finger, and blink now and then
 (() => {
