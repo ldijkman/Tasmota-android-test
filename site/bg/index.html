@@ -629,6 +629,7 @@ html.nofx #fxBtn::after{content:"";position:absolute;left:8px;right:8px;top:50%;
 #fxLbl{position:fixed;z-index:73;padding:5px 10px;border-radius:999px;border:1px solid var(--line,#2a3550);background:rgba(14,21,37,.75);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#e8e4da;font:600 .75rem/1.2 system-ui,sans-serif;white-space:nowrap;cursor:pointer;opacity:.8}
 #fxLbl:hover{opacity:1}#fxLbl[hidden]{display:none}
 .tmf.tm-shut .tmd{display:none!important}</style>
+<style>#why .why-cof a.why-share{display:inline;margin:0;padding:0;background:none;border:0;border-radius:0;color:#f0a630;font-weight:700;text-decoration:underline;box-shadow:none}</style>
 </head>
 <body>
 <div id="pgZoom" role="group" aria-label="Page size"><button type="button" data-z="-1" aria-label="Page smaller">A−</button><button type="button" id="pgZv" aria-label="Page size back to 100%">100%</button><button type="button" data-z="1" aria-label="Page bigger">A+</button></div>
@@ -1547,7 +1548,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   <p class="tp"><b>lubèrth@scan-control</b>:<i>~</i>$ cat website-changes.txt</p>
   
   <h4>28 December</h4>
-  <ul>
+  <ul><li>💜 Why free?: new line "Can't afford it? 📣 Share the app, that helps just as much 🙏" (shares the website, or copies the link): <a href="/Tasmota-android-test/#why">see it</a>.</li>
     <li>🔥 New nerd item: <a href="/Tasmota-android-test/nerd.html#opentherm">OpenTherm</a> — what it would take to control a modulating boiler (idea, not built yet).</li>
     <li>💻 <a href="/Tasmota-android-test/works.html#versions">What works?</a> › App versions: the new Camera Stream Viewer for the PC (Windows .exe, or a Python file for Mac/Linux), marked not tested on a real pc/phone yet.</li>
   </ul>
@@ -2112,7 +2113,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   <p>Рекламите носят следене и боклук. Приложението остава малко и тихо.</p>
   <h4>Защо е безопасно?</h4>
   <p>Самият аз ползвам това приложение у дома, затова се старая да е безопасно, за мен и за вас. Кодът е отворен в GitHub и всеки съвет за сигурността се оправя. 🔒 <a href="https://ldijkman.github.io/Tasmota-android-test/safety.html" target="_blank" rel="noopener">App safety</a></p>
-  <p class="why-cof">Харесва ли ви приложението? <a href="https://paypal.me/ldijkman" target="_blank" rel="noopener">☕ Обичам кафе</a><br><small>Никога задължително, винаги приятно.</small></p>
+  <p class="why-cof">Харесва ли ви приложението? <a href="https://paypal.me/ldijkman" target="_blank" rel="noopener">☕ Обичам кафе</a><br>Не можете да си го позволите? <a href="https://ldijkman.github.io/Tasmota-android-test/" class="why-share" onclick="var u='https://ldijkman.github.io/Tasmota-android-test/',a=this;if(navigator.share){navigator.share({title:'Shelly &amp; Tasmota Scan &amp; Control',text:'Free app for Tasmota, Shelly, Hue and IKEA lights',url:u}).catch(function(){})}else if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){var t=a.innerHTML;a.innerHTML='✓ OK';setTimeout(function(){a.innerHTML=t},2000)})}return false">📣 Споделете приложението</a>, това помага също толкова 🙏<br><small>Никога задължително, винаги приятно.</small></p>
   <p class="why-yt"><a href="https://youtu.be/AmGVAu9lk6I" target="_blank" rel="noopener" data-yt="AmGVAu9lk6I">Money didn’t matter yesterday</a></p>
   <p class="why-sig">Lubèrth</p>
   <p class="tp end"><b>lubèrth@scan-control</b>:<i>~</i>$ <a href="/Tasmota-android-test/" onclick="event.preventDefault();this.closest('dialog').close();if(window.showNews)showNews();else location.href='/Tasmota-android-test/'" style="color:inherit;text-decoration:underline">./news</a> <span class="tcb" role="button" tabindex="0" aria-label="Close" title="Close" onclick="this.closest('dialog').close()" onkeydown="if(event.key==='Enter')this.closest('dialog').close()"><span class="tc"></span></span></p>

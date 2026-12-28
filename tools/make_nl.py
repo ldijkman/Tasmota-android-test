@@ -954,6 +954,9 @@ T = [
     ('<p class="diy-note">💡 Don\'t want to flash? Since app 29.42 a Sonoff also works with its own eWeLink firmware (test). <a href="/Tasmota-android-test/nerd.html#sonoff-ewelink">How to, step by step</a></p>', '<p class="diy-note">💡 Niet flashen? Sinds app 29.42 werkt een Sonoff ook met zijn eigen eWeLink-firmware (test). <a href="/Tasmota-android-test/nerd.html#sonoff-ewelink">Zo doe je dat, stap voor stap</a></p>'),
     ('>🔘 Sonoff without flashing (eWeLink)</a></li>', '>🔘 Sonoff zonder flashen (eWeLink)</a></li>'),
     ('<b>New: Scenes with moods + an IKEA button runs a scene</b>', '<b>Nieuw: Scènes met sferen + een IKEA-knop start een scène</b>'),
+("<br>Can't afford it? <a", '<br>Kun je het niet missen? <a'),
+(">📣 Share the app</a>, that helps just as much 🙏", '>📣 Deel de app</a>, dat helpt net zoveel 🙏'),
+("'✓ Link copied'", "'✓ OK'"),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

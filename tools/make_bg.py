@@ -1118,6 +1118,9 @@ T = [
     ('<p class="diy-note">💡 Don\'t want to flash? Since app 29.42 a Sonoff also works with its own eWeLink firmware (test). <a href="/Tasmota-android-test/nerd.html#sonoff-ewelink">How to, step by step</a></p>', '<p class="diy-note">💡 Не искате да флашвате? От версия 29.42 Sonoff работи и със собствения си фърмуер eWeLink (тест). <a href="/Tasmota-android-test/nerd.html#sonoff-ewelink">Как се прави, стъпка по стъпка</a></p>'),
     ('>🔘 Sonoff without flashing (eWeLink)</a></li>', '>🔘 Sonoff без флашване (eWeLink)</a></li>'),
     ('<b>New: Scenes with moods + an IKEA button runs a scene</b>', '<b>Ново: Сцени с настроения + бутон IKEA стартира сцена</b>'),
+("<br>Can't afford it? <a", '<br>Не можете да си го позволите? <a'),
+(">📣 Share the app</a>, that helps just as much 🙏", '>📣 Споделете приложението</a>, това помага също толкова 🙏'),
+("'✓ Link copied'", "'✓ OK'"),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
