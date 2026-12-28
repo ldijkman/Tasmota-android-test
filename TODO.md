@@ -2,6 +2,20 @@
 
 Ideas we talked about and want to build later. Nothing here is in the app yet.
 
+## 🌡️ Smarter on/off thermostat (TPI/PID) — idea 28 Dec 2026
+- Our thermostat now is plain on-below / off-above (hysteresis). Make it **modulate the relay in time** instead: shorter on-pulses as it nears the target, like Nest/Tado do on a dumb relay (TPI = time-proportional-and-integral, or a simple PID duty cycle).
+- Result: less overshoot, the boiler cycles less. Works on the **existing Shelly / Tasmota relay — no OpenTherm board, no custom build**. 🟢
+- Where it lives: Tasmota rules on the device, or the house server pulsing the relay (like WiZ schedules). Decide which.
+- Settable: cycle length (e.g. 10/15 min), min on-time, how aggressive. Keep plain on/off as the default.
+- Not OpenTherm (that's its own nerd item): this is the no-hardware step before it.
+- Build on a branch; Lubèrth tests on a real Shelly before any release.
+
+## 📤 Export setup to a file or QR — idea 28 Dec 2026
+- One step to move everything to a new phone: all `tas_*` / `hv_*` setup (devices, groups, scenes, links, icons, colours, passwords?) out to a file (or a QR / a few QR codes for small setups), and import it on the new phone.
+- There is already a backup into app prefs (28.44) and the house store shares setup; this is a user-visible export/import so a new phone is set up in one go.
+- Think about secrets: device passwords, Hue/IKEA tokens, Tapo/eWeLink/Tuya keys — warn, or leave them out and re-enter, or protect the file.
+- 🟢 Uses data the app already has.
+
 ## 💡 After a power cut: on / off / as before (Hue + IKEA lamps) — idea 15 Dec 2026
 - 🎬 **BILRESA + scenes, next steps** (15 Dec 2026; 28.67 has "Via this app" scenes, which only work while the app / PC version runs):
   - **Scene on the hub:** "Copy scene to the hub button" = turn one of our Scenes into a hub scene (button trigger), so it works with the phone off. Only the IKEA lamps/plugs of the scene can go on the hub (the hub can't switch Tasmota, Shelly or Hue).
