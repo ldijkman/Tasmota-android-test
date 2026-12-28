@@ -1680,6 +1680,17 @@ Rule1 1</pre>
         <li><b>The app:</b> new work. Today the app sends Power on/off. For OpenTherm it would read and write the boiler values (water-temperature setpoint, flame, hot water, faults) and show a <b>modulating</b> screen: you set a water temperature, not a relay.</li>
       </ul>
       <p><b>The other route is ESPHome</b> (an <code>opentherm</code> component for the same adapter boards), used with Home Assistant. It is the common way people do this, but it is not our app.</p>
+      <h4 class="tth-h">Other kinds of thermostat</h4>
+      <p>On/off and OpenTherm are the common two, but a boiler or heat pump can be driven in a few more ways:</p>
+      <ul>
+        <li><b>On/off (dry contact)</b> — a relay opens or closes; the boiler runs full or off. What our Shelly does, and it fits almost any boiler.</li>
+        <li><b>OpenTherm</b> — the modulating two-wire link above: you ask for a water temperature, the boiler adjusts its flame.</li>
+        <li><b>eBUS</b> — a digital bus used mostly by <b>Vaillant, Bosch/Worcester, Wolf</b>. The DIY route is an eBUS adapter with <code>ebusd</code> or ESPHome. More brand-specific than OpenTherm.</li>
+        <li><b>0–10 V or PWM</b> — an analog modulation signal, on some boilers and many <b>heat pumps</b>, fans and HVAC units.</li>
+        <li><b>Modbus / CAN / SG-Ready</b> — bigger <b>heat pumps</b> often use Modbus (RS-485) or CAN, or a simple SG-Ready contact for cheap-power boosting.</li>
+        <li><b>Proprietary RF</b> — some systems only talk to their own wireless thermostat (Honeywell evohome, certain Vaillant/Bosch). Hard to DIY.</li>
+      </ul>
+      <p>For our app, on/off already works and OpenTherm is the realistic next step. eBUS and heat-pump Modbus are each a project of their own — doable, but a lot more work and I would need the hardware.</p>
       <p>So: possible, and it rides on the Tasmota we already talk to — but it needs an adapter board and a custom Tasmota build, and I would want the hardware in hand to test before building the app side. Interested? Say so in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">GitHub Discussions</a>. More: <a href="https://tasmota.github.io/docs/OpenTherm/" target="_blank" rel="noopener">Tasmota OpenTherm docs</a>.</p>
     </div>
     <h3 class="ao-head" id="pc-version">🖥️ New nerd item: the app on your PC (tested on Linux)</h3>
