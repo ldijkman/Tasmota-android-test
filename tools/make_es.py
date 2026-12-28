@@ -934,7 +934,6 @@ T = [
     ('<b>New: Scenes with moods + an IKEA button runs a scene</b>', '<b>Nuevo: Escenas con ambientes + un botón IKEA activa una escena</b>'),
 ("<br>Can't afford it?<br><a", '<br>¿No te lo puedes permitir?<br><a'),
 (">Spread the word</a>,<br>that's worth gold too ✨", '>Corre la voz</a>,<br>eso también vale oro ✨'),
-("'✓ Link copied'", "'✓ OK'"),
 ]
 
 

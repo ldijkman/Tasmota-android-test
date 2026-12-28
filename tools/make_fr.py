@@ -794,7 +794,6 @@ T = [
     ('<b>New: Scenes with moods + an IKEA button runs a scene</b>', '<b>Nouveau : Scènes avec ambiances + un bouton IKEA lance une scène</b>'),
 ("<br>Can't afford it?<br><a", '<br>Pas les moyens ?<br><a'),
 (">Spread the word</a>,<br>that's worth gold too ✨", '>Faites passer le mot</a>,<br>ça vaut de l’or aussi ✨'),
-("'✓ Link copied'", "'✓ OK'"),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

@@ -1120,7 +1120,6 @@ T = [
     ('<b>New: Scenes with moods + an IKEA button runs a scene</b>', '<b>Ново: Сцени с настроения + бутон IKEA стартира сцена</b>'),
 ("<br>Can't afford it?<br><a", '<br>Не можете да си го позволите?<br><a'),
 (">Spread the word</a>,<br>that's worth gold too ✨", '>Разкажете на другите</a>,<br>това също е злато ✨'),
-("'✓ Link copied'", "'✓ OK'"),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

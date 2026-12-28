@@ -956,7 +956,6 @@ T = [
     ('<b>New: Scenes with moods + an IKEA button runs a scene</b>', '<b>Nieuw: Scènes met sferen + een IKEA-knop start een scène</b>'),
 ("<br>Can't afford it?<br><a", '<br>Kun je het niet missen?<br><a'),
 (">Spread the word</a>,<br>that's worth gold too ✨", '>Vertel het verder</a>,<br>dat is ook goud waard ✨'),
-("'✓ Link copied'", "'✓ OK'"),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
