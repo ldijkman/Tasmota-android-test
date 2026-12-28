@@ -1230,7 +1230,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
 .gfrow{margin:0 0 10px}.gfsc{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding:1px 0}.gfsc::-webkit-scrollbar{display:none}.gfsc .gfc{flex:none;white-space:nowrap}.gfsc.more{-webkit-mask-image:linear-gradient(to right,#000 82%,transparent);mask-image:linear-gradient(to right,#000 82%,transparent)}.gfsc.drag{cursor:grabbing}.gfhint{display:block;margin-top:4px}.gfrow[hidden]{display:none}
 .gfc{border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:.85em;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .gfc.on{background:#f5a524;border-color:#f5a524;color:#111;font-weight:600}.gfc .n{opacity:.65;margin-left:4px;font-size:.9em}
-.brc{gap:6px;padding-left:9px}.brc .brck{width:16px;height:16px;border-radius:5px;border:1.5px solid rgba(128,128,128,.6);display:inline-flex;align-items:center;justify-content:center;font-size:11px;line-height:1;color:transparent}.brc.sel .brck{background:#3ddc84;border-color:#3ddc84;color:#07210f}.brc .brd{width:9px;height:9px;border-radius:50%;flex:none}.brc:not(.sel){opacity:.5}
+.brc{gap:6px;padding-left:9px}.brc .brck{width:16px;height:16px;border-radius:5px;border:1.5px solid rgba(128,128,128,.6);display:inline-flex;align-items:center;justify-content:center;font-size:11px;line-height:1;color:transparent}.brc.sel .brck{background:#3ddc84;border-color:#3ddc84;color:#07210f}.brc .brd{width:9px;height:9px;border-radius:50%;flex:none}.brc:not(.sel){opacity:.5}.brtog{opacity:1!important;padding-left:11px}.brtog.sel{border-color:#3ddc84;color:#3ddc84}.brcv{font-size:10px;opacity:.7;margin-left:3px}.brbar{padding:1px 0}.brdd{background:#1d1d1d;border:1px solid #3a3a3a;border-radius:10px;margin-top:7px;overflow:hidden;max-width:260px}.brddh{display:flex;gap:16px;padding:8px 12px;font-size:12px;background:#181818;border-bottom:.5px solid #2c2c2c}.brddh button{background:none;border:0;color:#3ddc84;font:inherit;font-size:12px;padding:0}.brddr{display:flex;align-items:center;gap:9px;width:100%;padding:9px 12px;font-size:13px;color:#e2e2e2;background:none;border:0;border-top:.5px solid #262626;text-align:left}.brddr:first-of-type{border-top:0}.brddr .cbk{width:17px;height:17px;border-radius:5px;border:1.5px solid rgba(128,128,128,.6);display:inline-flex;align-items:center;justify-content:center;font-size:11px;line-height:1;color:transparent;flex:none}.brddr.on .cbk{background:#3ddc84;border-color:#3ddc84;color:#07210f}.brddr:not(.on){opacity:.5}.brddr .brd{width:10px;height:10px;border-radius:50%;flex:none}.brddr .nm{flex:1}
 .dev.br-off{display:none!important}.grp.br-empty,.loose-lbl.br-empty,.zone.loose.br-empty{display:none!important}
 .gfhint{font-size:.75em;opacity:.6}.gf-hide{display:none!important}
 .wf-now{border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;margin:16px 0 0;font-size:.9rem;line-height:1.4}
@@ -2189,23 +2189,35 @@ function cardBrand(el){ const d = el.dataset;
 function brandHideGet(){ try { return new Set(JSON.parse(localStorage.getItem('tas_brand_hide') || '[]')); } catch(e){ return new Set(); } }
 function brandHideSet(sset){ try { localStorage.setItem('tas_brand_hide', JSON.stringify([...sset])); } catch(e){} }
 function brandPresent(){ const c = brandCounts(); return BRANDS.filter(b => c[b[0]] > 0); }
+function brOpenGet(){ return localStorage.getItem('tas_br_open') === '1'; }
+function brOpenSet(v){ try { localStorage.setItem('tas_br_open', v ? '1' : '0'); } catch(e){} }
+function brToggleOpen(){ brOpenSet(!brOpenGet()); brandRender(true); }
 function brandRender(onAll){ const row = document.getElementById('brRow'); if (!row) return;
   const present = brandPresent(), c = brandCounts();
   if (!onAll || present.length < 2){ row.hidden = true; row.innerHTML = ''; return; }
   const hide = brandHideGet();
-  const prev = row.querySelector('.gfsc'), keep = prev ? prev.scrollLeft : null;
+  const open = brOpenGet();
+  const nHidden = [...hide].filter(k => present.some(b => b[0] === k)).length;
+  const prev = row.querySelector('.gfsc'), keep = (prev && open) ? prev.scrollLeft : null;
   const allOn = hide.size === 0;
-  const allChip = `<button type="button" class="gfc brc${allOn ? ' sel' : ''}" data-br="*" aria-pressed="${allOn}"><span class="brck" aria-hidden="true">\u2713</span>All</button>`;
-  row.innerHTML = '<div class="gfsc" title="Tap: show or hide · Hold: only this">' + allChip + present.map(b => {
-    const on = !hide.has(b[0]);
-    return `<button type="button" class="gfc brc${on ? ' sel' : ''}" data-br="${b[0]}" aria-pressed="${on}"><span class="brck" aria-hidden="true">✓</span><span class="brd" style="background:${b[2]}"></span>${esc(b[1])}<span class="n">${c[b[0]]}</span></button>`;
-  }).join('') + '</div>';
+  const tog = `<button type="button" class="gfc brc brtog${nHidden ? ' sel' : ''}" data-br-tog="1" aria-expanded="${open}" aria-label="Brands filter">Brands${nHidden ? `<span class="n">· ${nHidden} hidden</span>` : ''}<span class="brcv" aria-hidden="true">${open ? '\u25B4' : '\u25BE'}</span></button>`;
+  let panel = '';
+  if (open){
+    panel = '<div class="brdd" role="group" aria-label="Brands" title="Tap: show or hide · Hold: only this">'
+      + '<div class="brddh"><button type="button" data-br-all>All</button><button type="button" data-br-none>None</button></div>'
+      + present.map(b => { const on = !hide.has(b[0]);
+        return `<button type="button" class="brddr${on ? ' on' : ''}" data-br="${b[0]}" aria-pressed="${on}"><span class="cbk" aria-hidden="true">\u2713</span><span class="brd" style="background:${b[2]}"></span><span class="nm">${esc(b[1])}</span><span class="n">${c[b[0]]}</span></button>`;
+      }).join('') + '</div>';
+  }
+  row.innerHTML = '<div class="brbar">' + tog + '</div>' + panel;
   row.hidden = false;
-  const sc = row.querySelector('.gfsc'); if (keep != null) sc.scrollLeft = keep;
-  row.querySelectorAll('.brc').forEach(b => { let t = null, long = false; const all = b.dataset.br === '*';
-    if (!all) b.onpointerdown = () => { long = false; clearTimeout(t); t = setTimeout(() => { long = true; brandOnly(b.dataset.br); if (navigator.vibrate) try { navigator.vibrate(25); } catch(_){} }, 500); };
+  const tg = row.querySelector('[data-br-tog]'); if (tg) tg.onclick = () => brToggleOpen();
+  const ba = row.querySelector('[data-br-all]'); if (ba) ba.onclick = () => { brandHideSet(new Set()); renderDevs(); };
+  const bn = row.querySelector('[data-br-none]'); if (bn) bn.onclick = () => { brandHideSet(new Set(present.map(b => b[0]))); renderDevs(); };
+  row.querySelectorAll('.brddr').forEach(b => { let t = null, long = false;
+    b.onpointerdown = () => { long = false; clearTimeout(t); t = setTimeout(() => { long = true; brandOnly(b.dataset.br); if (navigator.vibrate) try { navigator.vibrate(25); } catch(_){} }, 500); };
     b.onpointerup = b.onpointerleave = b.onpointercancel = () => clearTimeout(t);
-    b.onclick = () => { if (long) return; all ? brandAll() : brandToggle(b.dataset.br); };
+    b.onclick = () => { if (long) return; brandToggle(b.dataset.br); };
   });
 }
 function brandToggle(k){ const present = new Set(brandPresent().map(b => b[0])), h = brandHideGet();
@@ -12792,7 +12804,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.54';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.55';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();
