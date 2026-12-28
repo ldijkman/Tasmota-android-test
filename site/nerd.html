@@ -1669,6 +1669,19 @@ Rule1 1</pre>
       </ul>
       <p class="tth-note">Tested a little by me on a Wemos D1 mini: it works (my daily thermostats are still Shellys). Tried it? Tell me in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">GitHub Discussions</a>. More in the <a href="https://tasmota.github.io/docs/Rules/" target="_blank" rel="noopener">Tasmota Rules docs</a>.</p>
     </div>
+    <h3 class="ao-head" id="opentherm">🔥 OpenTherm: modulating boilers (idea, not built yet)</h3>
+    <div class="tth">
+      <p>Our thermostat (the 30 euro Shelly 1 Gen3) is <b>on/off</b>: it closes a contact and the boiler runs full blast, then opens it and the boiler stops. <b>OpenTherm</b> is different. It is a little conversation between the thermostat and the boiler over two wires: the thermostat asks for a water temperature (say 40 °C), the boiler <i>modulates</i> its flame to reach it, and it tells back the water temperature, the flame level, hot-water use and faults. A modulating boiler running at a low temperature is quieter and uses less gas, so people ask for it.</p>
+      <p>⚠️ <b>You cannot do OpenTherm with a relay.</b> It is a signal, not a switch, and its voltage (about 7–15 V) is higher than an ESP chip likes, so it needs a small <b>OpenTherm adapter board</b> in between. The plain Shelly we use now cannot speak it.</p>
+      <h4 class="tth-h">What it would take</h4>
+      <ul>
+        <li><b>Hardware:</b> an ESP (ESP8266/ESP32) plus an OpenTherm adapter. Ready-made boards from <a href="https://ihormelnyk.com/" target="_blank" rel="noopener">Ihor Melnyk</a> or <a href="https://diyless.com/" target="_blank" rel="noopener">DIYLESS</a> cost about 20 euro. There is even an adapter that plugs onto the 7-pin header of a Shelly 1 Gen3/Gen4 — but then the Shelly must be powered from <b>12 V DC only, never from the mains</b>.</li>
+        <li><b>Firmware:</b> Tasmota already has an OpenTherm driver, but it is not in the normal build: you must enable <code>USE_OPENTHERM</code> and <b>rebuild Tasmota</b> yourself (the adapter's RX/TX go to Tasmota GPIO <code>202</code> and <code>203</code>). That own-build step is the catch — I prefer not to make custom builds.</li>
+        <li><b>The app:</b> new work. Today the app sends Power on/off. For OpenTherm it would read and write the boiler values (water-temperature setpoint, flame, hot water, faults) and show a <b>modulating</b> screen: you set a water temperature, not a relay.</li>
+      </ul>
+      <p><b>The other route is ESPHome</b> (an <code>opentherm</code> component for the same adapter boards), used with Home Assistant. It is the common way people do this, but it is not our app.</p>
+      <p>So: possible, and it rides on the Tasmota we already talk to — but it needs an adapter board and a custom Tasmota build, and I would want the hardware in hand to test before building the app side. Interested? Say so in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">GitHub Discussions</a>. More: <a href="https://tasmota.github.io/docs/OpenTherm/" target="_blank" rel="noopener">Tasmota OpenTherm docs</a>.</p>
+    </div>
     <h3 class="ao-head" id="pc-version">🖥️ New nerd item: the app on your PC (tested on Linux)</h3>
     <div class="pcv">
       <p>The same app screen, on Windows, Linux or Mac. A small Python program scans your network and talks to your Shellys and Tasmotas. The app opens in its own Chrome, Chromium or Edge window, or otherwise in your default browser (Firefox, Safari…).</p>
