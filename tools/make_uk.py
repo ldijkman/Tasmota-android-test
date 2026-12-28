@@ -1058,8 +1058,8 @@ T = [
     ('<p class="diy-note">💡 Don\'t want to flash? Since app 29.42 a Sonoff also works with its own eWeLink firmware (test). <a href="/Tasmota-android-test/nerd.html#sonoff-ewelink">How to, step by step</a></p>', '<p class="diy-note">💡 Не хочете прошивати? Починаючи з версії 29.42 Sonoff працює й зі своєю прошивкою eWeLink (тест). <a href="/Tasmota-android-test/nerd.html#sonoff-ewelink">Як це зробити, крок за кроком</a></p>'),
     ('>🔘 Sonoff without flashing (eWeLink)</a></li>', '>🔘 Sonoff без прошивання (eWeLink)</a></li>'),
     ('<b>New: Scenes with moods + an IKEA button runs a scene</b>', '<b>Нове: Сцени з настроями + кнопка IKEA запускає сцену</b>'),
-("<br>Can't afford it? <a", '<br>Не можете дозволити собі? <a'),
-(">📣 Share the app</a>, that helps just as much 🙏", '>📣 Поділіться застосунком</a>, це допомагає не менше 🙏'),
+("<br>Can't afford it?<br><a", '<br>Не можете дозволити собі?<br><a'),
+(">Spread the word</a>,<br>that's worth gold too ✨", '>Розкажіть іншим</a>,<br>це теж на вагу золота ✨'),
 ("'✓ Link copied'", "'✓ OK'"),
 ]
 
