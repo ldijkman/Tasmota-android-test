@@ -189,6 +189,7 @@ final class HouseServer {
 
     // ---------- one request ----------
     private static final class Req {
+        InetAddress at;   // our own address that was asked
         String method = "", path = "", query = "", body = "", ip = "";
         final Map<String, String> h = new HashMap<>();
         String hd(String k) { String v = h.get(k); return v == null ? "" : v; }
@@ -202,6 +203,7 @@ final class HouseServer {
             Req r = read(in);
             if (r == null) return;
             r.ip = sock.getInetAddress().getHostAddress();
+            r.at = sock.getLocalAddress();
             route(r, out);
             out.flush();
         } catch (Exception ignored) { }
@@ -266,7 +268,7 @@ final class HouseServer {
     private static void route(Req r, OutputStream out) throws Exception {
         String p = r.path;
         if (r.method.equals("GET")) {
-            if (p.equals("/manifest.json")) { send(out, 200, "application/manifest+json", asset("house/manifest.json"), null); return; }
+            if (p.equals("/manifest.json")) { send(out, 200, "application/manifest+json", manifest(r.at), null); return; }
             if (p.equals("/icon-180.png") || p.equals("/icon-192.png") || p.equals("/icon-512.png")) { send(out, 200, "image/png", icon(Integer.parseInt(p.substring(6, 9))), null); return; }
             if (p.equals("/sw.js")) { send(out, 200, "text/javascript; charset=utf-8", asset("house/sw.js"), null); return; }
             if (p.startsWith("/api/hist")) {   // 28.65: the house log (Hist.java)
@@ -442,6 +444,36 @@ final class HouseServer {
         while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
         return b.toByteArray();
     }
+    /** 29.63: the manifest (no PIN needed) also says who this house server is, so a network scan can show its name, "phone" and Wi-Fi or cable.
+     *  The id is new at every start: only to see that two addresses are the same server. */
+    private static final String ID = String.format(Locale.ROOT, "%012x", new SecureRandom().nextLong() & 0xffffffffffffL);
+    private static byte[] manifest(InetAddress at) {
+        byte[] a = asset("house/manifest.json");
+        try {
+            JSONObject h = new JSONObject().put("id", ID).put("kind", "phone").put("name", phoneName()).put("net", net(at));
+            return new JSONObject(new String(a, StandardCharsets.UTF_8)).put("house", h).toString().getBytes(StandardCharsets.UTF_8);
+        } catch (Exception e) { return a; }
+    }
+    private static String net(InetAddress at) {
+        try {
+            NetworkInterface n = NetworkInterface.getByInetAddress(at);
+            String s = n == null ? "" : n.getName();
+            return s.startsWith("wlan") || s.startsWith("swlan") || s.startsWith("ap") ? "wifi" : s.startsWith("eth") ? "lan" : "";
+        } catch (Exception e) { return ""; }
+    }
+    /** the name in Android's settings ("Galaxy A40"), else brand + model */
+    static String phoneName() {
+        String s = null;
+        try { if (android.os.Build.VERSION.SDK_INT >= 25) s = android.provider.Settings.Global.getString(app.getContentResolver(), "device_name"); } catch (Exception ignored) { }
+        if (s == null || s.trim().isEmpty()) {
+            String mk = android.os.Build.MANUFACTURER == null ? "" : android.os.Build.MANUFACTURER;
+            s = android.os.Build.MODEL == null ? "" : android.os.Build.MODEL;
+            if (!mk.isEmpty() && !s.toLowerCase(Locale.ROOT).startsWith(mk.toLowerCase(Locale.ROOT))) s = Character.toUpperCase(mk.charAt(0)) + mk.substring(1) + " " + s;
+        }
+        s = s.trim();
+        return s.length() > 60 ? s.substring(0, 60) : s;
+    }
+
     private static byte[] asset(String name) {
         try (InputStream in = app.getAssets().open(name)) { return readAll(in); } catch (Exception e) { return new byte[0]; }
     }
