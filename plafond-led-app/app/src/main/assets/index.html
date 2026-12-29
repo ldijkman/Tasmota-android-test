@@ -10481,7 +10481,7 @@ function tapoTestCopy(){ try { navigator.clipboard.writeText(tapoTestTxt).then((
 // ☰ › TP-Link Tapo
 const TAPO_WARN = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b><br>TP-Link <span style="font-weight:800">Tapo</span> (and <span style="font-weight:800">Kasa</span>) plugs and lamps are on your Wi-Fi themselves: no hub.
   Set them up with the Tapo app first. This app then talks to them directly on your home Wi-Fi with the same TP-Link account (email + password): no cloud.<br>
-  <span style="font-weight:800">First, in the Tapo app:</span> Me › Third-Party Services › <span style="font-weight:800">Third-Party Compatibility</span> on (newer firmware, from about 1.4, blocks other apps without it). And <span style="font-weight:800">do not update the firmware</span> of a plug that works.<br>
+  <span style="font-weight:800">First, in the Tapo app:</span> Me › Third-Party Services › <span style="font-weight:800">Third-Party Compatibility</span> on (newer firmware, from about 1.4, blocks other apps without it). Updated the firmware? <span style="font-weight:800">Check that it is still on</span>: an update can switch it off.<br>
   Now: on/off, brightness, colour, white, watts, Scenes. Tapo plugs and lamps also schedules (kept in the device itself) and auto-off. Not yet: Tiles, linked cards, schedules for Kasa.</div>`;
 function tapoAcctHtml(){
   const on = !!(window.Tasmota && Tasmota.tapoAcctSet && Tasmota.tapoAcctSet());
