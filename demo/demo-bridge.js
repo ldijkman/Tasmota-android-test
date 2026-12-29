@@ -329,6 +329,21 @@
   };
   window.addEventListener('load', demoToday);
   window.addEventListener('hashchange', demoToday);
+  // demo/#open-hue, #open-menu, … : the "Try it in the live demo" buttons of the How it works page (site/manual.html). Only the names in this list work.
+  const demoOpen = () => {
+    const w = (/^#open-([a-z]+)$/i.exec(location.hash || '') || [])[1]; if (!w) return;
+    const sheet = ['settings', 'hue', 'ikea', 'wiz', 'tapo', 'govee', 'lsc', 'snf', 'net', 'exp', 'share', 'tips', 'about'], own = {
+      menu: () => toggleMenu(true), houselog: () => openHl(), cameras: () => camOpen(), energy: () => openEnergyView(SUBNET + '114'), edit: () => editDev(SUBNET + '114'),
+      light: () => hueLightOpen('1'), rule: () => { openRules(); editRule(null); }, scene: () => { openScenes(); editScene(null); }, schedules: () => openSchedView(SUBNET + '114') };
+    const go = sheet.includes(w) ? () => openSheet(w) : Object.prototype.hasOwnProperty.call(own, w) ? own[w] : null; if (!go) return;
+    let n = 0; const t = setInterval(() => { n++;
+      const ready = typeof openSheet === 'function' && typeof devSched === 'object' && Object.keys(devSched).length >= 3;
+      if (!ready && n < 40) return; clearInterval(t);
+      try { history.replaceState(null, '', location.pathname); localStorage.setItem('tas_tips_seen', '1'); closeSheet(true); } catch (e) {}
+      setTimeout(() => { try { go(); } catch (e) {} }, n > 1 ? 800 : 0); }, 300);
+  };
+  window.addEventListener('load', demoOpen);
+  window.addEventListener('hashchange', demoOpen);
   if (/^#(thermostat|tiles|scenes|history)$/i.test(location.hash || '')) window.addEventListener('load', () => {
     const want = location.hash.slice(1).toLowerCase(); let n = 0;
     const t = setInterval(() => {
@@ -950,6 +965,7 @@
       '<button type="button" class="dm-btn" id="dmBtn" aria-label="Handy links" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>' +
       '<nav class="dm-pan" id="dmPan" hidden>' +
       '<a href="../">🏠 Website</a>' +
+      '<a href="../manual.html">📖 How it works</a>' +
       '<a href="https://github.com/ldijkman/Tasmota-android-test/releases/latest">📲 Download the app</a>' +
       '<a href="thermostat.html">🔥 Live thermostat demo</a>' +
       '<a href="chart.html">📈 Live chart demo</a>' +

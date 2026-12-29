@@ -935,6 +935,9 @@ T = [
     ('<b>New: Scenes with moods + an IKEA button runs a scene</b>', '<b>Nuevo: Escenas con ambientes + un botón IKEA activa una escena</b>'),
 ("<br>Can't afford it?<br><a", '<br>¿No te lo puedes permitir?<br><a'),
 (">Spread the word</a>,<br>that's worth gold too ✨", '>Corre la voz</a>,<br>eso también vale oro ✨'),
+('<b>How it works</b><small>Every screen, card and menu item, with pictures and videos</small>', '<b>Cómo funciona</b><small>Cada pantalla, tarjeta y opción del menú, con imágenes y vídeos</small>'),
+('>📖 How it works</a>', '>📖 Cómo funciona</a>'),
+('>📖 How it works: every screen, card and menu item, with pictures and videos</a></li>', '>📖 Cómo funciona: cada pantalla, tarjeta y opción del menú, con imágenes y vídeos</a></li>'),
 ]
 
 

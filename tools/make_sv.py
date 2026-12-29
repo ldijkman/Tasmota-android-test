@@ -742,6 +742,9 @@ T = [
     ('<b>New: Scenes with moods + an IKEA button runs a scene</b>', '<b>Nytt: Scener med stämningar + en IKEA-knapp kör en scen</b>'),
     ("<br>Can't afford it?<br><a", '<br>Har du inte råd?<br><a'),
     (">Spread the word</a>,<br>that's worth gold too ✨", '>Sprid ordet</a>,<br>det är också värt guld ✨'),
+('<b>How it works</b><small>Every screen, card and menu item, with pictures and videos</small>', '<b>Så fungerar det</b><small>Varje skärm, kort och menyval, med bilder och videor</small>'),
+('>📖 How it works</a>', '>📖 Så fungerar det</a>'),
+('>📖 How it works: every screen, card and menu item, with pictures and videos</a></li>', '>📖 Så fungerar det: varje skärm, kort och menyval, med bilder och videor</a></li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

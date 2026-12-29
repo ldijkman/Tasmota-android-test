@@ -800,6 +800,9 @@ T = [
     ('<b>New: Scenes with moods + an IKEA button runs a scene</b>', '<b>Neu: Szenen mit Stimmungen + eine IKEA-Taste startet eine Szene</b>'),
 ("<br>Can't afford it?<br><a", '<br>Kannst du es dir nicht leisten?<br><a'),
 (">Spread the word</a>,<br>that's worth gold too ✨", '>Erzähl es weiter</a>,<br>das ist auch Gold wert ✨'),
+('<b>How it works</b><small>Every screen, card and menu item, with pictures and videos</small>', '<b>So funktioniert es</b><small>Jeder Bildschirm, jede Karte und jeder Menüpunkt, mit Bildern und Videos</small>'),
+('>📖 How it works</a>', '>📖 So funktioniert es</a>'),
+('>📖 How it works: every screen, card and menu item, with pictures and videos</a></li>', '>📖 So funktioniert es: jeder Bildschirm, jede Karte und jeder Menüpunkt, mit Bildern und Videos</a></li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
