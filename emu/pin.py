@@ -52,11 +52,11 @@ try:
     check('bad house address refused',p.ev("Tasmota.pinHome('house','x','http://evil.example/')") is False)
     # 29.63: this phone as house server: what does its manifest say, and does its own scan show it?
     p.ev("window.__h='';try{__h=String(Tasmota.houseSet(true,'4321'))}catch(e){__h='ERR '+e};1"); time.sleep(5); log('houseSet',p.ev('__h'))
-    p.ev("window.__r='';appCall('netScan',['10.0.2.1-20'],120000).then(r=>{netLast=r;netRender();__r=JSON.stringify(r)},e=>__r='ERR '+e.message);1"); t=time.time(); r=''
+    p.ev("window.__r='';appCall('netScan',[JSON.parse(Tasmota.houseInfo()).urls[0].match(/\\/\\/([\\d.]+)\\./)[1]+'.1-20'],120000).then(r=>{netLast=r;netRender();__r=JSON.stringify(r)},e=>__r='ERR '+e.message);1"); t=time.time(); r=''
     while not r and time.time()-t<90: time.sleep(1); r=p.ev('__r')
     log(r); me=[x for x in json.loads(r)['devices'] if x.get('hkind')=='phone']; check('own house server found, with name and kind',bool(me) and len(me[0].get('hid',''))==12 and bool(me[0].get('hname')),me)
     pc=[x for x in json.loads(r)['devices'] if x.get('hkind')=='pc']; check('the PC card is read',bool(pc) and pc[0]['hname']=='dld-Think' and pc[0]['hnet']=='lan',pc)
-    log(p.ev("openSheet('net');netRender();document.getElementById('netOut').innerText")); check('page says this phone',p.ev("[...document.querySelectorAll('.net-row')].some(r=>/this phone/.test(r.innerText)&&/House server on a phone/.test(r.innerText))")); p.ev("document.querySelector('.net-hs').scrollIntoView({block:'center'});1"); time.sleep(1); shot('house_block')
+    log(p.ev("openSheet('net');netRender();document.getElementById('netOut').innerText")); p.ev("camClose();1"); check('page says this phone',p.ev("[...document.querySelectorAll('.net-row')].some(r=>/this phone/.test(r.innerText)&&/House server on a phone/.test(r.innerText))")); p.ev("document.querySelector('.net-hs').scrollIntoView({block:'center'});1"); time.sleep(1); shot('house_block')
 except Exception:
     import traceback; log(traceback.format_exc()); shot('error')
 fd.kill()
