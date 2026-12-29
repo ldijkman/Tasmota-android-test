@@ -1632,7 +1632,7 @@ public class MainActivity extends Activity {
                             try { names(e.getKey(), o); } catch (Exception ignored) { }
                             byIp.put(e.getKey(), o);
                         }
-                        for (String k : new String[]{"stream", "cam", "server", "house"}) if (d.has(k) && !o.has(k)) o.put(k, d.get(k));
+                        for (String k : new String[]{"stream", "cam", "server", "house", "hid", "hkind", "hnet", "hname"}) if (d.has(k) && !o.has(k)) o.put(k, d.get(k));
                     }
                     List<JSONObject> list = new ArrayList<>(byIp.values());
                     Collections.sort(list, (a, b) -> lastPart(a.optString("ip")) - lastPart(b.optString("ip")));

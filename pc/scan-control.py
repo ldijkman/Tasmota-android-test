@@ -25,12 +25,12 @@ Free, no cloud, no account. https://ldijkman.github.io/Tasmota-android-test/
 """
 import argparse, base64, concurrent.futures as cf, hashlib, hmac, ipaddress, json, os, platform, re, secrets, shutil, socket
 import html as htmllib, struct, urllib.parse, zlib
-import datetime, math, sqlite3, uuid
+import datetime, glob, math, sqlite3, uuid
 import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowser
 import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.39'
+VERSION = '1.40'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -1792,6 +1792,84 @@ def look(ip):
     return o
 
 
+# 1.40: a house server says who it is (name, PC or phone, cable or Wi-Fi), so the scan shows a PC with two addresses once.
+# The id is new at every start: only good for "these two addresses are the same program", not to follow anybody.
+HOUSE_ID = secrets.token_hex(6)
+_nets = {'t': 0, 'v': {}}
+
+
+def nets_linux():
+    import fcntl
+    o = {}
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        for _, n in socket.if_nameindex():
+            try: ip = socket.inet_ntoa(fcntl.ioctl(s.fileno(), 0x8915, struct.pack('256s', n[:15].encode()))[20:24])   # SIOCGIFADDR
+            except OSError: continue
+            d = '/sys/class/net/' + n
+            o[ip] = 'wifi' if os.path.exists(d + '/wireless') or os.path.exists(d + '/phy80211') else 'lan' if os.path.exists(d + '/device') or glob.glob(d + '/brif/*/device') else ''
+    return o
+
+
+def nets_windows():
+    import ctypes as C
+    class Addr(C.Structure): pass
+    Addr._fields_ = [('next', C.POINTER(Addr)), ('ip', C.c_char * 16), ('mask', C.c_char * 16), ('ctx', C.c_uint32)]
+    class Ad(C.Structure): pass
+    Ad._fields_ = [('next', C.POINTER(Ad)), ('combo', C.c_uint32), ('name', C.c_char * 260), ('desc', C.c_char * 132), ('alen', C.c_uint), ('addr', C.c_ubyte * 8),
+                   ('index', C.c_uint32), ('type', C.c_uint), ('dhcp', C.c_uint), ('cur', C.POINTER(Addr)), ('ips', Addr)]   # the rest is not needed
+    n = C.c_uint32(0); f = C.windll.iphlpapi.GetAdaptersInfo
+    f(None, C.byref(n)); buf = C.create_string_buffer(max(n.value, 1) + 4096); n.value = len(buf)
+    if f(buf, C.byref(n)): return {}
+    o, a = {}, C.cast(buf, C.POINTER(Ad))
+    while a:
+        k = {6: 'lan', 71: 'wifi'}.get(a.contents.type, '')
+        if re.search(rb'(?i)tailscale|virtual|tap-|vpn', a.contents.desc): k = ''
+        q = C.pointer(a.contents.ips)
+        while q: o[q.contents.ip.decode('ascii', 'ignore')] = k; q = q.contents.next
+        a = a.contents.next
+    return o
+
+
+def nets_mac():
+    run = lambda *c: subprocess.run(c, capture_output=True, text=True, timeout=5).stdout
+    kind = {}
+    for port, dev in re.findall(r'Hardware Port: (.+)\nDevice: (\S+)', run('networksetup', '-listallhardwareports')):
+        kind[dev] = 'wifi' if re.search(r'Wi-?Fi|AirPort', port, re.I) else 'lan' if re.search(r'Ethernet|LAN', port) else ''
+    o, dev = {}, ''
+    for line in run('ifconfig').splitlines():
+        m = re.match(r'(\S+?):', line)
+        if m: dev = m.group(1)
+        m = re.match(r'\s+inet (\d+(?:\.\d+){3})', line)
+        if m: o[m.group(1)] = kind.get(dev, '')
+    return o
+
+
+def my_nets():
+    """this computer's own addresses -> wifi | lan | '' (not known); looked up at most twice a minute"""
+    if time.time() - _nets['t'] > 30:
+        try: _nets['v'] = {'Linux': nets_linux, 'Windows': nets_windows, 'Darwin': nets_mac}[platform.system()]()
+        except Exception: _nets['v'] = {}
+        _nets['v'].pop('0.0.0.0', None); _nets['t'] = time.time()
+    return _nets['v']
+
+
+def house_card(ip):
+    """goes along with /manifest.json (no PIN needed): name, PC or phone, and how this address is connected"""
+    return {'id': HOUSE_ID, 'kind': 'pc', 'name': socket.gethostname().split('.')[0][:60], 'net': my_nets().get(ip, ''), 'version': VERSION}
+
+
+def house_info(j):
+    """what a house server says about itself, checked: only known words, short names"""
+    h, o = j.get('house'), {}
+    if not isinstance(h, dict): return o
+    g = lambda k, n: h[k].strip()[:n] if isinstance(h.get(k), str) else ''
+    if re.match(r'^[0-9a-f]{12}$', g('id', 20)): o['hid'] = g('id', 20)
+    if g('kind', 9) in ('pc', 'phone'): o['hkind'] = g('kind', 9)
+    if g('net', 9) in ('lan', 'wifi'): o['hnet'] = g('net', 9)
+    if g('name', 60): o['hname'] = g('name', 60)
+    return o
+
+
 def doors(ip, cam=8080, house=8800):
     """Two more doors at every address: Camera Stream (8080) and our house server (8800). Same as Ports.java in the app.
     One address at a time, so it also works through Tailscale. An open port is not enough: the answer must be ours."""
@@ -1813,7 +1891,9 @@ def doors(ip, cam=8080, house=8800):
         o['server'] = 'CameraStream/%s' % j.get('version', '?')
         n = str(j.get('camera') or '').strip()[:60]
         if n: o['cam'] = n
-    if js(house, '/manifest.json').get('short_name') == 'Scan & Control': o['house'] = 'http://%s:%d/' % (ip, house)
+    j = js(house, '/manifest.json')
+    if j.get('short_name') == 'Scan & Control':
+        o['house'] = 'http://%s:%d/' % (ip, house); o.update(house_info(j))
     return ip, o
 
 
@@ -1908,6 +1988,7 @@ def do_netscan(rng):
             if srv: by_ip[ip].setdefault('server', srv)
     for ip, o in by_ip.items():
         if 'mac' not in o and ip in arp: o['mac'] = arp[ip]
+        if ip in my_nets(): o['self'] = True    # 1.40: this computer, also at its second address
     lst = sorted(by_ip.values(), key=lambda o: int(o['ip'].rsplit('.', 1)[1]))
     label = prefix + '0/24' if (a, b) == (1, 254) else prefix + str(a) if a == b else '%s%d–%d' % (prefix, a, b)
     return {'ok': True, 'body': json.dumps({'subnet': label, 'ms': int((time.time() - t0) * 1000), 'devices': lst})}
@@ -2721,7 +2802,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split('?')[0].split('#')[0]
-        if path == '/manifest.json': return self.send(200, MANIFEST, 'application/manifest+json')   # browsers fetch these without the PIN cookie
+        if path == '/manifest.json': return self.send(200, json.dumps(dict(json.loads(MANIFEST), house=house_card(self.connection.getsockname()[0]))), 'application/manifest+json')   # browsers fetch these without the PIN cookie
         if path in ('/icon-180.png', '/icon-192.png', '/icon-512.png'): return self.send(200, icon_png(int(path[6:9])), 'image/png')
         if path == '/favicon.ico': return self.send(200, icon_png(64), 'image/png')   # 1.28: browsers ask for it (was a 404 in the console)
         if path == '/sw.js': return self.send(200, SW_JS, 'text/javascript; charset=utf-8')

@@ -908,7 +908,9 @@
         {ip: SUBNET + '1', web: true, kind: 'web', title: 'Router', dns: 'router.lan', upnp: 'Home router', maker: 'Demo'},
         {ip: SUBNET + '23', web: false, kind: 'other', dns: 'galaxy-s21.lan'},
         {ip: HUEIP, web: true, kind: 'hue', name: 'Hue Bridge (demo)', model: 'BSB002', mac: 'EC:B5:FA:00:0D:E0', upnp: 'Philips hue (' + HUEIP + ')', umodel: 'Philips hue bridge 2015'},
-        {ip: SUBNET + '60', web: true, kind: 'web', title: 'Scan & Control', mdns: 'raspberrypi.local', dns: 'raspberrypi.lan', house: 'http://' + SUBNET + '60:8800/'},
+        {ip: SUBNET + '60', web: true, kind: 'web', title: 'Scan & Control', mdns: 'raspberrypi.local', dns: 'raspberrypi.lan', house: 'http://' + SUBNET + '60:8800/', hid: '5c0de0000001', hkind: 'pc', hname: 'raspberrypi', hnet: 'wifi'},
+        {ip: SUBNET + '61', web: false, kind: 'other', dns: 'raspberrypi.lan', house: 'http://' + SUBNET + '61:8800/', hid: '5c0de0000001', hkind: 'pc', hname: 'raspberrypi', hnet: 'lan'},   // 29.63: the same Pi, with a cable too
+        {ip: SUBNET + '62', web: false, kind: 'other', house: 'http://' + SUBNET + '62:8800/', hid: '5c0de0000002', hkind: 'phone', hname: 'Galaxy A40', hnet: 'wifi'},
         {ip: SUBNET + '70', web: true, kind: 'web', title: 'Printer status', upnp: 'Office printer'},
         {ip: SUBNET + '80', web: false, kind: 'other', upnp: 'Living room TV', umodel: 'Smart TV'},
         {ip: SUBNET + '141', web: true, kind: 'web', title: 'ESP32CAM-RTSP v1.0', mac: 'DC:DA:0C:18:E3:98'},   // 28.93: 📷 Add as camera

@@ -109,6 +109,10 @@ try:
     if ip.startswith('127.'):
         print('SKIP house server: no network address on this machine', flush=True)
     else:
+        code, body, _ = req(other + '/manifest.json')
+        h = json.loads(body).get('house') or {}
+        print('house server card:', h, flush=True)
+        check('says it is a PC, with its name and cable / Wi-Fi', code == 200 and h.get('kind') == 'pc' and len(h.get('id', '')) == 12 and h.get('name') and h.get('net') in ('lan', 'wifi'), h)
         code, page, _ = req(other + '/')
         check('other device gets the PIN page', code == 200 and 'Enter the PIN' in page, code)
         code, _, _ = req(other + '/api/wifi')
