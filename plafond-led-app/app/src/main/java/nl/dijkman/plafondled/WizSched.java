@@ -177,7 +177,7 @@ final class WizSched {
     }
 
     /** minute of the day for this slot, -1 = no sun time (no location / polar day) */
-    private static int minute(JSONObject t, int[] sun) {
+    static int minute(JSONObject t, int[] sun) {
         String s = t.optString("T", "00:00"); int sg = s.startsWith("-") ? -1 : 1; s = s.replaceFirst("^[+-]", "");
         String[] hm = s.split(":"); if (hm.length != 2) return -1;
         int off; try { off = Integer.parseInt(hm[0]) * 60 + Integer.parseInt(hm[1]); } catch (Exception e) { return -1; }

@@ -370,6 +370,12 @@ final class HouseServer {
             case "/api/lsc": case "/api/lscadd": case "/api/lscfind": case "/api/lscforget": case "/api/lsccfg":
                 try { reply(out, new Object[]{true, lsc(p, q, r.body)}); } catch (Exception e) { reply(out, new Object[]{false, Tuya.clean(e)}); }
                 return;
+            case "/api/rules":   // 29.57: rules (When / Then): what they did, and the values of now
+                try { reply(out, new Object[]{true, Rules.api(app, q.optBoolean("read")).toString()}); } catch (Exception e) { reply(out, new Object[]{false, e.toString()}); }
+                return;
+            case "/api/scene":
+                try { reply(out, new Object[]{true, Scenes.run(app, q.optString("id")).json().toString()}); } catch (Exception e) { reply(out, new Object[]{false, Scenes.msg(e)}); }
+                return;
             case "/api/ikeaforget": reply(out, new Object[]{true, ""}); return;   // the pairing stays on the server phone; forget it there
             case "/api/tsset": reply(out, new Object[]{true, ""}); return;   // Tailscale: switch it on the server phone itself
             case "/api/histcfg": Hist.setCfg(app, r.body); reply(out, new Object[]{true, ""}); return;   // 28.65: the devices the house log reads
@@ -476,7 +482,7 @@ final class HouseServer {
             date = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new java.util.Date(pi.lastUpdateTime));
         } catch (Exception ignored) { }
         JSONObject pc = new JSONObject();
-        pc.put("token", token); pc.put("version", "Phone " + ver); pc.put("date", date); pc.put("lan", true); pc.put("ikea", true); pc.put("hist", true); pc.put("wiz", true); pc.put("lsc", true); pc.put("tapo", true);   // 28.43: IKEA through this phone (the token stays here)
+        pc.put("token", token); pc.put("version", "Phone " + ver); pc.put("date", date); pc.put("lan", true); pc.put("ikea", true); pc.put("hist", true); pc.put("wiz", true); pc.put("lsc", true); pc.put("tapo", true); pc.put("rules", true);   // 28.43: IKEA through this phone (the token stays here)
         String mk = android.os.Build.MANUFACTURER == null ? "" : android.os.Build.MANUFACTURER, md = android.os.Build.MODEL == null ? "" : android.os.Build.MODEL;
         if (!md.toLowerCase(Locale.ROOT).startsWith(mk.toLowerCase(Locale.ROOT)) && !mk.isEmpty()) md = Character.toUpperCase(mk.charAt(0)) + mk.substring(1) + " " + md;
         pc.put("server", md.trim() + " · Android " + android.os.Build.VERSION.RELEASE);   // shown at the bottom of the page on the other devices

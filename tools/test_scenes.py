@@ -1,7 +1,7 @@
 """Scenes run by the house server (pc/scan-control.py, scene_run) must send the same as the app page (runScene).
-Both run here against the same pretend switches, hub, Bridge and lamps; the commands of each are compared per device.
+The phone's house server (Scenes.java) too, when there is a JDK. All run here against the same pretend switches, hub, Bridge and lamps; the commands of each are compared per device.
    python3 tools/test_scenes.py        (needs Playwright + Chrome; nothing leaves this PC)"""
-import datetime, importlib.util, json, os, re, sys, tempfile, threading, time, urllib.parse
+import datetime, importlib.util, json, os, re, shutil, sys, tempfile, threading, time, urllib.parse
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.environ['HOME'] = tempfile.mkdtemp(); sys.argv = ['scan-control.py']
 sp = importlib.util.spec_from_file_location('sc', R + '/pc/scan-control.py'); m = importlib.util.module_from_spec(sp); sys.dont_write_bytecode = True; sp.loader.exec_module(m)
 A = R + '/plafond-led-app/app/src/main/assets'; LOG = []; ok = bad = 0; DOWN = set()
@@ -137,6 +137,27 @@ with sync_playwright() as p:
     tok = pg.evaluate("async () => { const f = (h, b) => fetch('/api/scene', {method: 'POST', headers: h, body: JSON.stringify(b)}).then(async r => [r.status, await r.json()]), T = {'X-PC-Token': __PC.token}; return [await f(T, {id: 'mixed'}), await f({}, {id: 'mixed'}), await f(T, {id: 'nope'})]; }")
     chk('/api/scene works', tok[0][0] == 200 and tok[0][1]['ok'] and json.loads(tok[0][1]['body'])['done'] == 6, tok[0]); chk('/api/scene without the token: refused', tok[1][0] == 403, tok[1]); chk('unknown scene is said', not tok[2][1]['ok'] and 'no such scene' in tok[2][1]['body'], tok[2])
     chk('no errors on the page', not errs, errs); b.close()
+
+# ---- the phone's house server (Scenes.java) must send the same as the PC version ----
+JV = None
+if shutil.which('javac'):
+    sys.path.insert(0, R + '/tools/java'); import bench
+    UN = lambda i: {'lamp1': 1, 'plug1': 1}[i]
+    JV = bench.start({'http': lambda u, b: fake_http(u, b)[1], 'ikea': lambda ip, me, pa, b: fake_ikea(ip, me, pa, b)[1], 'wiz': fake_wiz, 'tapo': lambda ip, pr, j: fake_tapo(ip, pr, j)['body'], 'lsc': lambda ip, i, v, s, w: json.dumps(fake_lsc(ip, i, '', v, s))})
+    def jstore():
+        with m._slock: JV('store', v=dict(m._store))
+    EX = [sc('white only', on(WH), {k: {'w': 60} for k in WH}), sc('odd', {'hue:4': 'on', 'govee:1': 'on', '10.0.0.99': 'on'})]
+    for s in SCENES + EX:
+        setup(tas_scenes=SCENES + EX); l0 = json.dumps(LST); LOG.clear(); r = m.scene_run(s['id']); a = list(LOG); LST.clear(); LST.update(json.loads(l0)); jstore(); LOG.clear(); q = JV('scene', id=s['id']); b1 = list(LOG)
+        A1, B1 = norm(a), norm(b1); d = {k: (A1.get(k), B1.get(k)) for k in set(A1) | set(B1) if A1.get(k) != B1.get(k)}; chk('phone = PC: ' + s['name'], not d and (q.get('n'), q.get('done'), sorted(q.get('bad') or [])) == (r['n'], r['done'], sorted(r['bad'])), (d, q, r))
+    for nm, x in (('auto-off', dict(LAMP, ao=10)), ('asleep at 1 %', dict(LAMP, t={'2': {'E': 1, 'M': 0, 'T': '00:00', 'D': '0000000', 'A': 0}}, lk={'c': 0, 'b': 60, 't': 30})), ('asleep, colour', dict(LAMP, t={'2': {'E': 1, 'M': 0, 'T': '00:00', 'D': '0000000', 'A': 0}}, lk={'c': 1, 'b': 60, 'h': 120, 's': 80}))):
+        res = []
+        for go in (lambda: m.scene_run('x'), lambda: (jstore(), JV('scene', id='x'))):
+            setup(tas_lsc=[x], tas_scenes=[sc('x', on(['lsc:lamp1']))]); LST['10.0.0.71'].update({'21': 'white', '22': 10}); LOG.clear(); go(); res.append(list(LOG))
+        LST['10.0.0.71'].update({'21': 'white', '22': 500}); chk('phone = PC: LSC lamp ' + nm, res[0] and res[0] == res[1], res)
+    DOWN.update({'10.0.0.1', '10.0.0.50', '10.0.0.81', '10.0.0.71'}); setup(); r = m.scene_run('all on'); jstore(); q = JV('scene', id='all on'); DOWN.clear(); chk('phone = PC: switched off things are named', sorted(q['bad']) == sorted(r['bad']) and q['done'] == r['done'], (q, r))
+    now = datetime.datetime(2026, 12, 29, 22, 0, 0); chk('phone: Off time 22:30 = 1808 s', JV('offin', t=int(now.timestamp() * 1000), x={'t': {'2': {'E': 1, 'M': 0, 'T': '22:30', 'D': '1111111', 'A': 0}}})['s'] == 1808)
+    chk('phone: never a password in a message', 'geheim' not in JV('why', s='HTTP 401 http://x/cm?user=admin&password=geheim&cmnd=x')['s'] and JV('why', s='java.net.SocketTimeoutException: failed to connect to /10.0.0.1')['s'] == 'not reachable')
 
 # ---- only the house server ----
 setup(tas_scenes=SCENES + [sc('white only', on(WH), {k: {'w': 60} for k in WH})]); LOG.clear(); r = m.scene_run('white only'); L = norm(LOG)

@@ -59,10 +59,48 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   main.sw-drag{will-change:transform}
   /* 28.62: on a PC / tablet Tiles, Scenes and Heating use the same 520 px column as the list */
   @media (min-width:600px){
-    :is(#tileView,#scenesView,#thermoView) .tv-body,:is(#tileView,#scenesView,#thermoView) .tv-scenes{max-width:552px}
-    :is(#tileView,#scenesView,#thermoView) > .sv-head{padding-left:calc(50% - 268px);padding-right:calc(50% - 268px)}
+    :is(#tileView,#scenesView,#rulesView,#thermoView) .tv-body,:is(#tileView,#scenesView,#rulesView,#thermoView) .tv-scenes{max-width:552px}
+    :is(#tileView,#scenesView,#rulesView,#thermoView) > .sv-head{padding-left:calc(50% - 268px);padding-right:calc(50% - 268px)}
     #tvGfRow .gfsc{max-width:520px;margin-left:auto;margin-right:auto}
   }
+  /* 29.57 Rules (When / Then) */
+  .rl-bar{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;margin:4px 0 14px;font-weight:700;background:var(--card);border:1px solid var(--line)}
+  .rl-bar small{display:block;font-weight:500;font-size:.82rem;margin-top:3px;opacity:.9}
+  .rl-bar>span{flex:1;min-width:0}
+  .rl-bar.off{background:#b3261e;border-color:#b3261e;color:#fff}
+  .rl-bar button{flex:none;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:#fff;color:#8c1d18;font:inherit;font-weight:800}
+  .rul{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;cursor:pointer}
+  .rul>div{flex:1;min-width:0}
+  .rul.no>div{opacity:.6}
+  .rul .w{font-size:.92rem;color:var(--muted);overflow-wrap:anywhere}
+  .rul .t{font-size:1.05rem;font-weight:700;margin-top:2px;overflow-wrap:anywhere;color:var(--ink);text-transform:none;letter-spacing:0}
+  .rul .s{font-size:.8rem;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
+  .rul .s.bad{color:color-mix(in srgb,var(--err) 50%,var(--ink));font-weight:600}
+  @media (max-width:420px){body .fnav{gap:4px;right:63px}body .fnav-b{min-width:46px;padding:4px 3px 3px}}
+  .rl-sw{flex:none;width:52px;height:30px;border-radius:15px;border:0;padding:3px;background:var(--off);display:flex;justify-content:flex-start;align-items:center;margin:7px 0}
+  .rl-sw::after{content:"";width:24px;height:24px;border-radius:50%;background:#fff}
+  .rl-sw.on{background:var(--on);justify-content:flex-end}
+  .rl-new{width:100%;min-height:52px;font-size:1.02rem;font-weight:800;margin-top:4px}
+  .rl-h{margin:0 0 10px;font-size:1.05rem;font-weight:800}
+  .rl-row{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .rl-row>span.n{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
+  .rl-row select,.rl-row input[type=time],.rl-row input[type=number]{min-width:0;flex:1;min-height:46px;font-size:1rem}
+  .rl-row .seg3 button{min-height:44px;padding:0 14px;font-size:.9rem}
+  .rl-lk{flex:none;background:transparent;border:0;color:var(--on);font:inherit;font-size:.9rem;font-weight:700;padding:10px 4px;min-height:44px}
+  .rl-x{flex:none;width:44px;height:44px;border:0;background:transparent;color:var(--muted);font-size:1.1rem}
+  .rl-add{width:100%;min-height:46px;margin-top:10px;border:1px dashed var(--muted);border-radius:12px;background:transparent;color:var(--on);font:inherit;font-weight:700}
+  .rl-kind{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);font:inherit;text-align:left}
+  .rl-kind:last-child{border-bottom:0}
+  .rl-kind i{flex:none;width:30px;font-style:normal;font-size:1.35rem;text-align:center}
+  .rl-kind b{display:block}.rl-kind small{color:var(--muted);font-size:.84rem}
+  .rl-step{flex:none;width:54px;height:48px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:1.4rem;font-weight:700}
+  .rl-mid{flex:1;text-align:center;font-weight:800;font-size:1.15rem}.rl-mid small{display:block;font-weight:500;font-size:.84rem;color:var(--muted)}
+  .rl-days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}
+  .rl-days button{min-height:44px;padding:0;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:.82rem;font-weight:700}
+  .rl-days button.on{background:var(--on);border-color:var(--on);color:var(--on-ink)}
+  .rl-then{border-color:var(--on)}
+  .rl-foot{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+  .sctile .sc-bolt{color:var(--on);font-weight:700}
   .sw-arr{display:none}
   @media (hover:hover) and (pointer:fine){
     .sw-arr{display:flex;position:fixed;top:50%;z-index:8;width:44px;height:50vh;margin-top:-25vh;align-items:center;justify-content:center;border:.5px solid rgba(128,128,128,.15);border-radius:12px;background:transparent;color:var(--ink,#ddd);font:300 46px/1 system-ui,sans-serif;opacity:.35;cursor:pointer;transition:opacity .2s,border-color .2s}
@@ -1481,6 +1519,8 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
     <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></g></svg><small>Tiles</small></button>
   <button type="button" class="fnav-b" aria-label="Open Scenes" onclick="toggleMenu(false);openScenes()">
     <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.5,5.6L5,7L6.4,4.5L5,2L7.5,3.4L10,2L8.6,4.5L10,7L7.5,5.6M19.5,15.4L22,14L20.6,16.5L22,19L19.5,17.6L17,19L18.4,16.5L17,14L19.5,15.4M22,2L20.6,4.5L22,7L19.5,5.6L17,7L18.4,4.5L17,2L19.5,3.4L22,2M13.34,12.78L15.78,10.34L13.66,8.22L11.22,10.66L13.34,12.78M14.37,7.29L16.71,9.63C17.1,10 17.1,10.65 16.71,11.04L5.04,22.71C4.65,23.1 4,23.1 3.63,22.71L1.29,20.37C0.9,20 0.9,19.35 1.29,18.96L12.96,7.29C13.35,6.9 14,6.9 14.37,7.29Z"/></svg><small>Scenes</small></button>
+  <button type="button" class="fnav-b" aria-label="Open Rules" onclick="toggleMenu(false);openRules()">
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2L4.5 13.5H11L10 22L19.5 10H13L13 2Z"/></svg><small>Rules</small></button>
   <button type="button" class="fnav-b" id="fnTh" hidden aria-label="Open Thermostat" onclick="toggleMenu(false);openThermo()">
     <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15 13V5A3 3 0 0 0 9 5V13A5 5 0 1 0 15 13M12 4A1 1 0 0 1 13 5V8H11V5A1 1 0 0 1 12 4Z"/></svg><small>Heating</small></button>
 </div>
@@ -1680,6 +1720,31 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   </div>
 </div>
 
+<div class="schedview" id="rulesView" role="dialog" aria-modal="true" aria-label="Rules" hidden>
+  <div class="sv-head">
+    <button class="sv-back" aria-label="Back" onclick="closeRules()">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="sv-t"><div class="tv-title">Rules</div><div class="sv-sub">When this happens, then do that</div></div>
+    <button type="button" class="hd-jump" aria-label="Open Scenes" title="Scenes" onclick="closeRules();openScenes()">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.5,5.6L5,7L6.4,4.5L5,2L7.5,3.4L10,2L8.6,4.5L10,7L7.5,5.6M19.5,15.4L22,14L20.6,16.5L22,19L19.5,17.6L17,19L18.4,16.5L17,14L19.5,15.4M22,2L20.6,4.5L22,7L19.5,5.6L17,7L18.4,4.5L17,2L19.5,3.4L22,2M13.34,12.78L15.78,10.34L13.66,8.22L11.22,10.66L13.34,12.78M14.37,7.29L16.71,9.63C17.1,10 17.1,10.65 16.71,11.04L5.04,22.71C4.65,23.1 4,23.1 3.63,22.71L1.29,20.37C0.9,20 0.9,19.35 1.29,18.96L12.96,7.29C13.35,6.9 14,6.9 14.37,7.29Z"/></svg><small>Scenes</small></button>
+  </div>
+  <div class="tv-body" id="rulesBody"></div>
+</div>
+
+<div class="schedview" id="ruleView" role="dialog" aria-modal="true" aria-labelledby="rlTitle" hidden>
+  <div class="sv-head">
+    <button class="sv-back" aria-label="Back" onclick="closeRuleView()">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="sv-t"><div id="rlTitle">New rule</div><div class="sv-sub">Rule</div></div>
+  </div>
+  <div class="sv-body" id="ruleBody"></div>
+  <div class="sv-foot">
+    <div class="rl-foot"><button class="b-tog" type="button" onclick="ruleTest()">Test</button><button class="b-on" type="button" onclick="ruleSave()">Save rule</button></div>
+    <button class="b-del" id="rlDelete" type="button" style="width:100%;margin-top:10px" onclick="ruleDelete()">Delete rule</button>
+    <button class="b-tog" type="button" onclick="closeRuleView()" style="margin-top:10px">Back without saving</button>
+  </div>
+</div>
+
 <div class="schedview" id="thermoView" role="dialog" aria-modal="true" aria-label="Thermostat" hidden>
   <div class="sv-head">
     <button class="sv-back" aria-label="Back" onclick="closeThermo()">
@@ -1797,7 +1862,7 @@ function appCall(fn, args, timeout){
 /* 29.04: 📡 Request log. Every request this phone/browser sends to a device goes through appCall: keep the last 600
    (time, kind, address, how long, ok) so ☰ › 🧪 Experimental › Request log can show who is asked how often.
    Passwords, PINs, tokens and the Hue key are masked; bodies are never kept. Only in memory, gone after a restart. */
-const REQLOG = [], REQ_SKIP = /^(wifiInfo|tailscaleInfo|location|appInfo|houseStoreGet|houseStoreSet|backupSet|backupGet|hist|histCfg|keepScreenOn)$/;
+const REQLOG = [], REQ_SKIP = /^(wifiInfo|tailscaleInfo|location|appInfo|houseStoreGet|houseStoreSet|backupSet|backupGet|hist|histCfg|rules|keepScreenOn)$/;
 let reqPause = false, reqTimer = 0;
 function reqMask(u){
   return String(u).replace(/((?:password|pass|pw|pin|token|user|key)=)[^&#\s]*/gi, '$1•••').replace(/\/api\/([A-Za-z0-9_-]{16,})/, '/api/•••').replace(/\/\/[^/@\s]*@/, '//•••@');
@@ -3448,7 +3513,7 @@ function resetEnergyTotal(){
 // ---- Scènes: één tik zet meerdere schakelaars (aan / uit / laten), optioneel schema's pauzeren/hervatten ----
 // tas_scenes = [{id, name, icon, acts: {ip: 'on'|'off'}, others: bool (rest uit), timers: ''|'pause'|'resume'}]
 function loadScenes(){ try { return safeList(JSON.parse(localStorage.getItem('tas_scenes') || '[]')); } catch(e){ return []; } }
-function saveScenes(a){ try { localStorage.setItem('tas_scenes', JSON.stringify(a)); } catch(e){} renderScenes(); syncWidgets(); }
+function saveScenes(a){ try { localStorage.setItem('tas_scenes', JSON.stringify(a)); } catch(e){} rulesPush(); renderScenes(); syncWidgets(); }
 function renderScenes(){
   const row = document.getElementById('sceneRow'), tv = document.getElementById('tvSceneRow'); if (!row || !APP) return;
   row.style.display = 'none';   // hoofdscherm: scènes staan nu op een eigen scherm (knop "Scenes")
@@ -3466,7 +3531,8 @@ function renderScenes(){
   const tileOf = sc => { const n = Object.keys(sc.acts || {}).length;
     const sub = [n ? n + (n === 1 ? ' switch' : ' switches') : '', sc.others ? 'others off' : '',
       sc.timers === 'pause' ? 'pauses schedules' : sc.timers === 'resume' ? 'resumes schedules' : ''].filter(Boolean).join(' · ') || 'does nothing yet';
-    return `<button type="button" class="scbtn sctile${scC(sc)}" data-id="${sc.id}" aria-label="Run scene ${esc(sc.name)}"><span class="scdots" aria-hidden="true">${GRIP_SVG}</span>${iconSvg(sc.icon || 'house', 30)}<span>${esc(sc.name)}</span><span class="ss-sub">${sub}</span></button>`; };
+    const bolt = sceneBolt(sc.id);   // 29.57: a rule runs this scene
+    return `<button type="button" class="scbtn sctile${scC(sc)}" data-id="${sc.id}" aria-label="Run scene ${esc(sc.name)}"><span class="scdots" aria-hidden="true">${GRIP_SVG}</span>${iconSvg(sc.icon || 'house', 30)}<span>${esc(sc.name)}</span><span class="ss-sub">${bolt ? `<span class="sc-bolt">${esc(bolt)}</span><br>` : ''}${sub}</span></button>`; };
   // vaste plekken op een raster van 2 breed; lege plekken blijven leeg
   const P = scenePos(scs), last = scs.length ? Math.max(...scs.map(sc => P[sc.id])) : -1;
   let cells = Math.ceil((last + 1) / 2) * 2; if (ssArr) cells += 2;
@@ -3567,7 +3633,7 @@ async function runScene(id){
   await Promise.all(jobs.map(([d, act]) => {
     const fin = () => { devLive[d.ip].busy = false; };
     const lv = act === 'on' ? (sc.lv || {})[d.ip] : null;
-    if (lv && (lv.b != null || lv.c))   // 29.46: brightness % / colour (moods)
+    if (lv && (lv.b != null || lv.c || lv.w != null))   // 29.57: only a white tone too (was skipped); 29.46: brightness % / colour (moods)
       return Promise.resolve().then(() => sceneLight(d.ip, lv)).catch(() => bad.push(d.friendly || d.name || d.ip)).finally(fin);
     return SCENE_DIRECT.test(d.ip)
       ? Promise.resolve().then(() => { sceneDirect(d.ip, act === 'on'); }).catch(() => bad.push(d.friendly || d.ip)).finally(fin)
@@ -3592,6 +3658,176 @@ async function runScene(id){
   else sceneMsg('');
   if (timerDevs.length) setTimeout(refreshAllDevs, 500);
 }
+/* ---- 29.57 Rules (When / Then), run by the house server (scan-control.py "rules", Rules.java). Format: see scan-control.py.
+   tas_rules = [{id, on, ts, w: when, c: [only if], t: [then]}]; what each rule did comes from Tasmota.rules(read, id) ---- */
+function loadRules(){ try { return safeList(JSON.parse(localStorage.getItem('tas_rules') || '[]')).filter(r => r && r.id && r.w); } catch(e){ return []; } }
+function saveRules(a){ try { localStorage.setItem('tas_rules', JSON.stringify(a)); } catch(e){} rulesPush(); renderScenes(); rulesDraw(); }
+// the house server on this phone was switched on since the app started: its shared setup does not follow this page by itself yet
+function rulesPush(){ if (!window.__hsHook && window.Tasmota && window.Tasmota.houseStoreSet && !isPC() && (houseInfo() || {}).running) houseShare(false); }
+// who runs them? {ok, how: 'phone' | 'pc' | 'old' when nobody does}
+function ruleRunner(){
+  const P = window.__PC, T = window.Tasmota || {};
+  if (P) return !P.rules ? {ok: false, how: 'old'} : P.lan ? {ok: true, phone: /^Phone/.test(P.version || '')} : {ok: false, how: 'pc'};
+  if (T.houseInfo){ const h = houseInfo() || {}; return h.running ? {ok: true, phone: true} : {ok: false, how: 'phone', pin: h.pin}; }
+  return {ok: !!T.rules, how: 'old'};
+}
+let ruleSt = {st: {}, stop: {}, since: {}}, ruleVals = null, ruleValsBusy = false, ruleValsErr = '', ruleT = null;
+async function rulesAsk(read){ const r = await appCall('rules', [!!read], read ? 45000 : 9000); ruleSt = r; if (r.vals) ruleVals = r.vals; return r; }
+const RD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], r2 = v => String(v).padStart(2, '0'), rHM = m => r2(Math.floor(m / 60)) + ':' + r2(m % 60);
+function ruleDays(D){ D = D || '1111111'; if (D === '1111111') return 'every day'; if (D === '0111110') return 'Mon–Fri'; if (D === '1000001') return 'Sat + Sun';
+  return [1, 2, 3, 4, 5, 6, 0].filter(i => D[i] === '1').map(i => RD[i]).join(', ') || 'no day'; }
+const ruleOff = T => { const g = /^([+-]?)(\d+):(\d+)$/.exec(T || ''); return g ? (g[1] === '-' ? -1 : 1) * (+g[2] * 60 + +g[3]) : 0; };
+const ruleMin = m => m >= 60 && m % 60 === 0 ? m / 60 + (m === 60 ? ' hour' : ' hours') : m + ' min';
+function ruleWhen(w){   // plain text (esc when shown)
+  const m = +w.m || 0, fr = m ? ' for ' + ruleMin(m) : '';
+  if (w.k === 'time') return w.T + ', ' + ruleDays(w.D);
+  if (w.k === 'sun'){ const o = ruleOff(w.T), s = w.M === 1 ? 'sunrise' : 'sunset'; return (o ? ruleMin(Math.abs(o)) + (o > 0 ? ' after ' : ' before ') + s : 'At ' + s) + (w.D && w.D !== '1111111' ? ', ' + ruleDays(w.D) : ''); }
+  if (w.k === 'val') return `${w.n || 'Sensor'} is ${w.op === 'lt' ? 'below' : 'above'} ${w.v} ${w.u || ''}${fr}`;
+  if (w.k === 'sw') return m ? `${w.n || 'Switch'} is ${w.s}${fr}` : `${w.n || 'Switch'} goes ${w.s}`;
+  if (w.k === 'gone') return `${w.n || 'Device'} is gone${fr}`;
+  return 'Pick a When';
+}
+const ruleDev = k => { const m = tapoKey(k), x = m && tapoOf(m); return x ? tapoName(x) : linkName(k); };
+function ruleThen(t){ return (t || []).map(a => { if (a.s){ const s = loadScenes().find(x => x.id === a.s); return s ? 'Run scene ' + s.name : 'Scene is deleted'; }
+  return a.d ? `${ruleDev(a.d)} ${a.a === 'off' ? 'off' : 'on'}${a.a !== 'off' && +a.m ? ' for ' + ruleMin(+a.m) : ''}` : ''; }).filter(Boolean).join(' + ') || 'Nothing yet'; }
+function ruleIfs(c){ return (c || []).map(x => x.k === 'btw' ? `between ${x.a} and ${x.b}` : x.k === 'dark' ? 'when it is dark' : x.k === 'light' ? 'when it is light' : `when ${x.n || 'the switch'} is ${x.s}`).join(', '); }
+function ruleSun(d){ const ll = wizLL(), s = ll && sunRiseSet(`${d.getFullYear()}-${r2(d.getMonth() + 1)}-${r2(d.getDate())}`, ll[0], ll[1]); return s ? s.map(ms => { const x = new Date(ms); return x.getHours() * 60 + x.getMinutes(); }) : null; }
+// next time of a time / sun rule: {k: days from now, m: minute}
+function ruleNext(w, from){
+  if (w.k !== 'time' && w.k !== 'sun') return null; const now = new Date(), nm = now.getHours() * 60 + now.getMinutes();
+  for (let k = 0; k < 8; k++){ const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k, 12); if ((w.D || '1111111')[d.getDay()] !== '1') continue; let m;
+    if (w.k === 'time') m = ruleOff(w.T); else { const s = ruleSun(d); if (!s) return null; m = s[w.M === 1 ? 0 : 1] + ruleOff(w.T); }
+    if (m < 0 || m > 1439 || (k === 0 && m <= nm)) continue; return {k, m, d}; }
+  return null;
+}
+const ruleNextTxt = w => { const n = ruleNext(w); return n ? 'Next ' + (n.k === 0 ? '' : n.k === 1 ? 'tomorrow ' : RD[n.d.getDay()] + ' ') + rHM(n.m) : ''; };
+function ruleLast(t){ const d = new Date(t * 1000), n = new Date(), k = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5), h = r2(d.getHours()) + ':' + r2(d.getMinutes());
+  return (k === 0 ? 'Today ' : k === 1 ? 'Yesterday ' : `${d.getDate()}/${d.getMonth() + 1} `) + h; }
+function openRules(){ rulesPush(); rulesDraw(); const v = document.getElementById('rulesView'); v.hidden = false; v.scrollTop = 0; document.body.classList.add('noscroll');
+  const go = () => { if (v.hidden){ clearInterval(ruleT); ruleT = null; return; } if (document.hidden) return; if (ruleRunner().ok) rulesAsk().then(rulesDraw).catch(rulesDraw); else rulesDraw(); };
+  clearInterval(ruleT); ruleT = setInterval(go, 10000); go(); }
+function closeRules(){ const v = document.getElementById('rulesView'); if (v.hidden) return; v.hidden = true; clearInterval(ruleT); ruleT = null; document.body.classList.remove('noscroll'); }
+function ruleBar(){
+  const R = ruleRunner();
+  if (R.ok) return `<div class="rl-bar"><span>🏠 House server is on<small>All rules run, also when this app is closed.</small></span></div>`;
+  if (R.how === 'pc') return `<div class="rl-bar off" role="alert"><span>Rules are paused: house server is off<small>Stop this program and start it with <b>--lan</b> behind it.</small></span><button type="button" onclick="ruleLan()">How</button></div>`;
+  if (R.how === 'old') return `<div class="rl-bar off" role="alert"><span>Rules are paused<small>This house server is too old for rules. Get the newest version (PC 1.38, app 29.57).</small></span></div>`;
+  return `<div class="rl-bar off" role="alert"><span>Rules are paused: house server is off<small>Rules only run while the house server runs.</small></span><button type="button" onclick="ruleTurnOn()">Turn on</button></div>`;
+}
+function ruleLan(){ askConfirm(`<b>Turn on the house server on this PC</b><div class="hint" style="margin-top:8px">Close this window, stop the program in the terminal (Ctrl+C) and start it like this:</div><pre style="white-space:pre-wrap;margin:10px 0;padding:10px;border-radius:10px;background:var(--bg)">python3 scan-control.py --lan</pre><div class="hint">Windows: ScanControl.exe --lan</div>`, () => { try { navigator.clipboard.writeText('python3 scan-control.py --lan'); showToast('Copied', 2000); } catch(e){} }, 'Copy', false, 'Close'); }
+function ruleTurnOn(){
+  const h = houseInfo() || {}; if (!h.pin){ openSheet('house'); return; }   // needs a PIN first
+  let r; try { r = JSON.parse(window.Tasmota.houseSet(true, '')); } catch(e){ r = {err: 1}; }
+  if (r.err || !r.running) return openSheet('house');
+  if (!window.__hsHook) houseShare(true); houseBar(); showToast('✓ House server is on', 2500); rulesDraw(); if (!document.getElementById('scenesView').hidden) renderScenes();
+}
+function rulesDraw(){
+  const B = document.getElementById('rulesBody'), v = document.getElementById('rulesView'); if (!B || (v.hidden && B.innerHTML)) return;
+  const L = loadRules(), R = ruleRunner(), st = ruleSt.st || {};
+  B.innerHTML = ruleBar() + (L.length ? L.map(r => {
+    const S = st[r.id], stop = (ruleSt.stop || {})[r.id] === String(r.ts), since = (ruleSt.since || {})[r.id], nx = ruleNextTxt(r.w), ifs = ruleIfs(r.c);
+    const a = !r.on ? 'Switched off' : !R.ok ? 'Paused' : stop ? 'Stopped' : nx || (since ? 'Counting…' : S ? 'Waiting' : 'Waiting for the first time');
+    return `<div class="rul${r.on ? '' : ' no'}" data-id="${esc(r.id)}" role="button" tabindex="0" aria-label="Edit rule"><div><div class="w">When ${esc(ruleWhen(r.w))}${ifs ? '<br>Only ' + esc(ifs) : ''}</div><div class="t">${esc(ruleThen(r.t))}</div>
+      <div class="s${r.on && (stop || !R.ok) ? ' bad' : ''}">🏠 House server · ${a}</div>${S ? `<div class="s${S.ok === false ? ' bad' : ''}">${S.ok === false ? '⚠ ' : S.ok ? '✓ ' : ''}${ruleLast(S.t)}: ${esc(S.x)}</div>` : ''}</div>
+      <button type="button" class="rl-sw${r.on ? ' on' : ''}" role="switch" aria-checked="${!!r.on}" aria-label="Rule on or off"></button></div>`; }).join('')
+    : `<div class="ss-empty">No rules yet. A rule does something by itself, for example:<br><br>• 15 minutes after sunset: run scene Evening<br>• Washing machine below 5 W for 3 minutes: a lamp on<br>• Bathroom humidity above 70 %: fan on for 20 minutes</div>`)
+    + `<button type="button" class="b-on rl-new" onclick="editRule(null)">+ New rule</button><p class="hint" style="margin-top:14px">🏠 = the house server runs this rule, so it must be on. Sensors and power are read twice a minute. Not for heating or frost protection: a thermostat keeps working by itself in the device.</p>`;
+  B.querySelectorAll('.rul').forEach(c => { c.onclick = e => { const id = c.dataset.id; if (e.target.closest('.rl-sw')){ const l = loadRules(), r = l.find(x => x.id === id); if (r){ r.on = !r.on; r.ts = Date.now(); saveRules(l); } return; } editRule(id); };
+    c.onkeydown = e => { if (e.key === 'Enter' && e.target === c) editRule(c.dataset.id); }; });
+}
+// ---- make / change a rule ----
+let ruleD = null, rulePick = '';
+const RKINDS = [['time', '🕒', 'A time', 'Every day, or only on some days'], ['sun', '🌅', 'Sunrise or sunset', 'Also some minutes before or after'], ['val', '🌡️', 'A sensor', 'Temperature or humidity goes above or below'], ['w', '⚡', 'Power use', 'Washing machine ready, freezer stopped'],
+  ['sw', '💡', 'A switch or lamp', 'It goes on, goes off, or stays on too long'], ['gone', '📡', 'A device is gone', 'No answer for some minutes']];
+function editRule(id, scene){
+  const r = id && loadRules().find(x => x.id === id);
+  ruleD = r ? JSON.parse(JSON.stringify(r)) : {id: null, on: true, w: {k: ''}, c: [], t: scene ? [{s: scene}] : []}; ruleD.c = ruleD.c || []; ruleD.t = ruleD.t || []; rulePick = r ? '' : 'w';
+  document.getElementById('rlTitle').textContent = r ? 'Edit rule' : 'New rule'; document.getElementById('rlDelete').style.display = r ? '' : 'none'; ruleValsErr = '';
+  if (['val', 'sw', 'gone'].includes(ruleD.w.k)) ruleLoadVals(); ruleForm();
+  const v = document.getElementById('ruleView'); v.hidden = false; v.scrollTop = 0; document.body.classList.add('noscroll');
+}
+function closeRuleView(){ const v = document.getElementById('ruleView'); if (v.hidden) return; v.hidden = true; ruleD = null; if (![...document.querySelectorAll('.schedview')].some(x => !x.hidden)) document.body.classList.remove('noscroll'); if (sceneDraft) sceneRunBox(); }
+function ruleLoadVals(){ if (ruleValsBusy || !ruleRunner().ok) return; ruleValsBusy = true; ruleValsErr = ''; rulesAsk(true).catch(e => { ruleValsErr = String(e && e.message || e); }).finally(() => { ruleValsBusy = false; if (ruleD) ruleForm(); }); }
+const ruleValName = x => x[1] + (x[4] ? ' · ' + x[4] : ''), ruleKindOf = w => w.k === 'val' && w.u === 'W' ? 'w' : w.k;
+// the values that fit this kind of When, one <option> each; the saved one stays in the list when its device does not answer now
+function ruleOpts(f, cur, name, show){ const l = (ruleVals || []).filter(f), has = l.some(x => x[0] === cur);
+  return (cur && !has ? `<option value="${esc(cur)}" selected>${esc(name || cur)} (no answer now)</option>` : cur ? '' : '<option value="" selected>Choose…</option>') + l.map(x => `<option value="${esc(x[0])}"${x[0] === cur ? ' selected' : ''}>${esc(ruleValName(x))}${show ? ` · now ${show(x)}` : ''}</option>`).join(''); }
+const ruleSeg = (id, v, a) => `<div class="seg3" data-rs="${id}">${a.map(([k, t]) => `<button type="button" class="on${v === k ? ' sel' : ''}" data-v="${k}" aria-pressed="${v === k}">${t}</button>`).join('')}</div>`;
+const ruleMins = (id, v, a, zero) => `<select id="${id}" class="sel">${(a.includes(+v || 0) ? a : a.concat(+v)).map(m => `<option value="${m}"${m === (+v || 0) ? ' selected' : ''}>${m ? 'for ' + ruleMin(m) : zero}</option>`).join('')}</select>`;
+const ruleIsOn = x => x[2] === 'on' || /^on:/.test(x[2]);
+function ruleNeed(){ return !ruleRunner().ok ? `<div class="hint" style="margin-top:10px">The house server reads the devices, so it must be on to choose one.</div>${ruleBar()}` : ruleValsBusy || !ruleVals && !ruleValsErr ? '<div class="hint" style="margin-top:10px">Asking your devices…</div>' : ruleValsErr ? `<div class="hint" style="margin-top:10px;color:var(--err)">No answer from the house server: ${esc(ruleValsErr)}</div><button type="button" class="rl-add" onclick="ruleLoadVals();ruleForm()">Try again</button>` : ''; }
+function ruleForm(){
+  const D = ruleD, w = D.w, B = document.getElementById('ruleBody'), kind = ruleKindOf(w), K = RKINDS.find(k => k[0] === kind); if (!D) return;
+  const days = () => `<div class="rl-days">${[1, 2, 3, 4, 5, 6, 0].map(i => `<button type="button" data-day="${i}" class="${(w.D || '1111111')[i] === '1' ? 'on' : ''}" aria-pressed="${(w.D || '1111111')[i] === '1'}">${RD[i]}</button>`).join('')}</div>`;
+  let W = '';
+  if (rulePick === 'w' || !K) W = RKINDS.map(k => `<button type="button" class="rl-kind" data-kind="${k[0]}"><i aria-hidden="true">${k[1]}</i><span><b>${k[2]}</b><small>${k[3]}</small></span></button>`).join('');
+  else {
+    W = `<div class="rl-row" style="margin-top:0"><span class="n">${K[1]} ${K[2]}</span><button type="button" class="rl-lk" data-do="kind">Change</button></div>`;
+    if (kind === 'time') W += `<div class="rl-row"><input type="time" id="rlTime" value="${esc(w.T)}" aria-label="Time"></div>` + days();
+    if (kind === 'sun'){ const o = ruleOff(w.T), s = ruleSun(new Date()), at = s && s[w.M === 1 ? 0 : 1] + o;
+      W += `<div class="rl-row">${ruleSeg('sun', String(w.M), [['1', 'Sunrise'], ['2', 'Sunset']])}</div><div class="rl-row"><button type="button" class="rl-step" data-step="-5" aria-label="5 minutes earlier">−</button><span class="rl-mid">${o ? ruleMin(Math.abs(o)) + (o > 0 ? ' after' : ' before') : 'At ' + (w.M === 1 ? 'sunrise' : 'sunset')}<small>${s ? 'today at ' + rHM(at) : 'no location yet'}</small></span><button type="button" class="rl-step" data-step="5" aria-label="5 minutes later">+</button></div>${s ? '' : '<button type="button" class="rl-add" data-do="loc">📍 Use my location (stays at home)</button>'}` + days(); }
+    if (kind === 'val' || kind === 'w' || kind === 'sw' || kind === 'gone') W += ruleNeed();
+    if ((kind === 'val' || kind === 'w') && (ruleVals || w.key)){ const now = (ruleVals || []).find(x => x[0] === w.key);
+      W += `<div class="rl-row"><select id="rlKey" class="sel" aria-label="Sensor">${ruleOpts(kind === 'w' ? x => x[3] === 'W' : x => /°|%/.test(x[3]) && x[2] !== 'set', w.key, w.n, x => x[5] + ' ' + x[3])}</select></div>
+        <div class="rl-row">${ruleSeg('op', w.op, [['lt', 'is below'], ['gt', 'is above']])}<input type="number" id="rlV" step="any" inputmode="decimal" value="${esc(w.v)}" aria-label="Limit"><b>${esc(w.u || (now ? now[3] : ''))}</b></div><div class="rl-row">${ruleMins('rlM', w.m, [0, 1, 2, 3, 5, 10, 15, 30, 60], 'at once')}</div>
+        <div class="hint" style="margin-top:8px">It runs once, when the value goes ${w.op === 'lt' ? 'below' : 'above'} this. After that it waits until the value went back.</div>`; }
+    if (kind === 'sw' && (ruleVals || w.key)) W += `<div class="rl-row"><select id="rlKey" class="sel" aria-label="Switch">${ruleOpts(ruleIsOn, w.key, w.n, x => x[5] ? 'on' : 'off')}</select></div><div class="rl-row">${ruleSeg('s', w.s, [['on', 'On'], ['off', 'Off']])}${ruleMins('rlM', w.m, [0, 1, 5, 10, 15, 30, 60, 120, 240, 480], 'at once')}</div>`;
+    if (kind === 'gone' && (ruleVals || w.key)){ const seen = new Set(), one = x => { const d = x[0].slice(0, x[0].lastIndexOf('|')); if (seen.has(d)) return false; seen.add(d); return true; }; const cur = w.key; const L = (ruleVals || []).filter(one).map(x => [x[0].slice(0, x[0].lastIndexOf('|') + 1), x[1]]);
+      W += `<div class="rl-row"><select id="rlKey" class="sel" aria-label="Device">${cur ? L.some(x => x[0] === cur) ? '' : `<option value="${esc(cur)}" selected>${esc(w.n)} (no answer now)</option>` : '<option value="" selected>Choose…</option>'}${L.map(x => `<option value="${esc(x[0])}"${x[0] === cur ? ' selected' : ''}>${esc(x[1])}</option>`).join('')}</select></div><div class="rl-row">${ruleMins('rlM', w.m, [5, 10, 15, 30, 60, 180], 'at once')}</div>`; }
+  }
+  const C = D.c.map((c, i) => c.k === 'btw' ? `<div class="rl-row"><span>Between</span><input type="time" data-ca="${i}" value="${esc(c.a)}" aria-label="From"><input type="time" data-cb="${i}" value="${esc(c.b)}" aria-label="Until"><button type="button" class="rl-x" data-cx="${i}" aria-label="Remove">✕</button></div>`
+    : c.k === 'dev' ? `<div class="rl-row"><select class="sel" data-ck="${i}" aria-label="Switch">${ruleOpts(ruleIsOn, c.key, c.n)}</select>${ruleSeg('c' + i, c.s, [['on', 'on'], ['off', 'off']])}<button type="button" class="rl-x" data-cx="${i}" aria-label="Remove">✕</button></div>`
+    : `<div class="rl-row"><span class="n">${c.k === 'dark' ? '🌙 It is dark (sunset to sunrise)' : '☀️ It is light (sunrise to sunset)'}</span><button type="button" class="rl-x" data-cx="${i}" aria-label="Remove">✕</button></div>`).join('') + (D.c.some(c => c.k === 'dev') && !ruleVals ? ruleNeed() : '')
+    + (rulePick === 'c' ? `<div>${[['btw', '🕒', 'Between two times'], ['dark', '🌙', 'It is dark'], ['light', '☀️', 'It is light'], ['dev', '💡', 'A switch is on or off']].map(k => `<button type="button" class="rl-kind" data-chk="${k[0]}"><i aria-hidden="true">${k[1]}</i><b>${k[2]}</b></button>`).join('')}</div>` : D.c.length < 4 ? '<button type="button" class="rl-add" data-do="chk">+ Add a check</button>' : '');
+  const scs = loadScenes(), keys = keyList('').filter(k => !/^(snf|govee):/.test(k[0])).concat(tapoList().map(x => ['tapo:' + x.m, tapoName(x) + ' · TP-Link']));
+  const T = D.t.map((a, i) => { const v = a.s ? 's:' + a.s : a.d ? 'd:' + a.d : '', known = !v || (a.s ? scs.some(s => s.id === a.s) : keys.some(k => k[0] === a.d));
+    return `<div class="rl-row"><select class="sel" data-tk="${i}" aria-label="Scene or switch">${known ? '' : `<option value="${esc(v)}" selected>${a.s ? 'Scene is deleted' : esc(ruleDev(a.d))}</option>`}${v ? '' : '<option value="" selected>Choose…</option>'}<optgroup label="Run a scene">${scs.map(s => `<option value="s:${esc(s.id)}"${v === 's:' + s.id ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</optgroup><optgroup label="One switch or lamp">${keys.map(k => `<option value="d:${esc(k[0])}"${v === 'd:' + k[0] ? ' selected' : ''}>${esc(k[1])}</option>`).join('')}</optgroup></select><button type="button" class="rl-x" data-tx="${i}" aria-label="Remove">✕</button></div>`
+      + (a.d ? `<div class="rl-row">${ruleSeg('t' + i, a.a, [['on', 'On'], ['off', 'Off']])}${a.a === 'off' ? '' : ruleMins('rlTm' + i, a.m, [0, 1, 2, 5, 10, 15, 20, 30, 60, 120, 240], 'and leave it on')}</div>` : ''); }).join('')
+    + (D.t.length < 6 ? `<button type="button" class="rl-add" data-do="act">+ ${D.t.length ? 'Add another' : 'Add a scene or switch'}</button>` : '');
+  B.innerHTML = `<div class="card"><h2 class="rl-h">When</h2>${W}</div><div class="card"><h2 class="rl-h">Only if <span class="hint" style="font-weight:400">(not needed)</span></h2>${C}</div><div class="card rl-then"><h2 class="rl-h" style="color:var(--on)">Then</h2>${T}</div>
+    <div class="card"><b>🏠 Runs on the house server</b><div class="hint" style="margin-top:4px">It must be on at that moment.</div></div>`;
+  const re = () => { const y = document.getElementById('ruleView').scrollTop; ruleForm(); document.getElementById('ruleView').scrollTop = y; }, $ = id => document.getElementById(id), all = (s, f) => B.querySelectorAll(s).forEach(f);
+  all('[data-kind]', b => b.onclick = () => { const k = b.dataset.kind; rulePick = ''; if (k !== ruleKindOf(D.w)) D.w = k === 'time' ? {k, T: '22:30', D: '1111111'} : k === 'sun' ? {k, M: 2, T: '+00:00', D: '1111111'} : k === 'val' ? {k, key: '', op: 'gt', v: '', u: '', m: 0} : k === 'w' ? {k: 'val', key: '', op: 'lt', v: 5, u: 'W', m: 3} : k === 'sw' ? {k, key: '', s: 'on', m: 0} : {k, key: '', m: 10};
+    if (['val', 'sw', 'gone'].includes(D.w.k)) ruleLoadVals(); re(); });
+  all('[data-do]', b => b.onclick = async () => { const d = b.dataset.do; if (d === 'kind') rulePick = 'w'; if (d === 'chk') rulePick = 'c'; if (d === 'act') D.t.push({}); if (d === 'loc'){ b.textContent = 'Asking…'; wizLocTried = 0; if (!await wizLocate()) showToast('No location. Allow Location for this app or browser.', 4000); if (!ruleD) return; } re(); });
+  all('[data-chk]', b => b.onclick = () => { const k = b.dataset.chk; rulePick = ''; D.c.push(k === 'btw' ? {k, a: '07:00', b: '23:00'} : k === 'dev' ? {k, key: '', s: 'on', n: ''} : {k}); if (k === 'dev' && !ruleVals) ruleLoadVals(); re(); });
+  all('[data-day]', b => b.onclick = () => { const i = +b.dataset.day, s = (w.D || '1111111').split(''); s[i] = s[i] === '1' ? '0' : '1'; w.D = s.join(''); re(); });
+  all('[data-step]', b => b.onclick = () => { const o = Math.max(-240, Math.min(240, ruleOff(w.T) + +b.dataset.step)); w.T = (o < 0 ? '-' : '+') + rHM(Math.abs(o)); re(); });
+  all('[data-rs]', s => s.onclick = e => { const b = e.target.closest('button'), k = s.dataset.rs; if (!b) return; const v = b.dataset.v; if (k === 'sun') w.M = +v; else if (k === 'op') w.op = v; else if (k === 's') w.s = v; else if (k[0] === 'c') D.c[+k.slice(1)].s = v; else { D.t[+k.slice(1)].a = v; if (v === 'off') delete D.t[+k.slice(1)].m; } re(); });
+  if ($('rlTime')) $('rlTime').onchange = e => { if (e.target.value) w.T = e.target.value; };
+  if ($('rlV')) $('rlV').oninput = e => { w.v = e.target.value === '' ? '' : +String(e.target.value).replace(',', '.'); };
+  if ($('rlM')) $('rlM').onchange = e => { w.m = +e.target.value; };
+  if ($('rlKey')) $('rlKey').onchange = e => { const x = (ruleVals || []).find(y => y[0] === e.target.value || w.k === 'gone' && y[0].startsWith(e.target.value)); w.key = e.target.value; if (x){ w.n = w.k === 'gone' ? x[1] : ruleValName(x); if (w.k === 'val'){ w.u = x[3]; if (w.v === '') w.v = x[3] === '%' ? 70 : Math.round(x[5] + 2); } } re(); };
+  all('[data-ca]', i => i.onchange = () => { if (i.value) D.c[+i.dataset.ca].a = i.value; }); all('[data-cb]', i => i.onchange = () => { if (i.value) D.c[+i.dataset.cb].b = i.value; });
+  all('[data-ck]', i => i.onchange = () => { const x = (ruleVals || []).find(y => y[0] === i.value), c = D.c[+i.dataset.ck]; c.key = i.value; if (x) c.n = ruleValName(x); re(); });
+  all('[data-cx]', b => b.onclick = () => { D.c.splice(+b.dataset.cx, 1); re(); }); all('[data-tx]', b => b.onclick = () => { D.t.splice(+b.dataset.tx, 1); re(); });
+  all('[data-tk]', i => i.onchange = () => { const v = i.value, k = +i.dataset.tk; D.t[k] = v[0] === 's' ? {s: v.slice(2)} : v ? {d: v.slice(2), a: D.t[k].a || 'on', m: D.t[k].m || 0} : {}; re(); });
+  D.t.forEach((a, i) => { const s = $('rlTm' + i); if (s) s.onchange = () => { a.m = +s.value; }; });
+}
+function ruleTest(){   // the Then part now, from this page
+  const t = (ruleD.t || []).filter(a => a.s || a.d); if (!t.length) return showToast('Add a scene or a switch first', 2500);
+  t.forEach(a => { try { if (a.s) runScene(a.s); else if (SCENE_DIRECT.test(a.d)) sceneDirect(a.d, a.a !== 'off'); else keyPower(a.d, a.a !== 'off'); } catch(e){ showToast('Not reachable', 2500); } }); showToast('Doing the Then part now: ' + ruleThen(t), 3000);
+}
+async function ruleSave(){
+  const D = ruleD, w = D.w, bad = m => showToast(m, 3500); D.t = D.t.filter(a => a.s || a.d); D.c = D.c.filter(c => c.k !== 'dev' || c.key);
+  if (!w.k) return bad('Choose a When first'); if (!D.t.length){ ruleForm(); return bad('Add a scene or a switch under Then'); }
+  if ((w.k === 'time' || w.k === 'sun') && !/1/.test(w.D || '')) return bad('Choose at least one day'); if (['val', 'sw', 'gone'].includes(w.k) && !w.key) return bad('Choose a device first'); if (w.k === 'val' && (w.v === '' || isNaN(w.v))) return bad('Fill in a number');
+  if (w.k === 'sun' || D.c.some(c => c.k === 'dark' || c.k === 'light')){ const ll = wizLL() || await wizLocate(); if (!ll) bad('Saved, but sunset needs a location: open the rule and tap Use my location');
+    else if (!wizLoc()) try { localStorage.setItem('tas_wiz_loc', JSON.stringify({lat: ll[0], lon: ll[1]})); } catch(e){} }
+  D.ts = Date.now(); const L = loadRules(), i = L.findIndex(x => x.id === D.id); if (i >= 0) L[i] = D; else { D.id = 'r' + Date.now().toString(36); L.push(D); }
+  closeRuleView(); saveRules(L); if (ruleRunner().ok) showToast('✓ Rule saved', 2000); else showToast('Saved. It runs when the house server is on.', 3500); if (sceneDraft) sceneRunBox();
+}
+function ruleDelete(){ const D = ruleD; if (!D || !D.id) return; askConfirm(`Delete this rule?<br><span style="color:var(--muted)">${esc(ruleThen(D.t))}</span>`, () => { closeRuleView(); saveRules(loadRules().filter(x => x.id !== D.id)); if (sceneDraft) sceneRunBox(); }, 'Yes, delete'); }
+// ---- rules of a scene: ⚡ on its tile, "Run by itself" in its editor ----
+const rulesOfScene = id => loadRules().filter(r => (r.t || []).some(a => a.s === id));
+function sceneBolt(id){ const L = rulesOfScene(id).filter(r => r.on); if (!L.length) return ''; if (!ruleRunner().ok) return '⚡ paused';
+  const n = L.map(r => ruleNext(r.w)).filter(Boolean).sort((a, b) => a.k - b.k || a.m - b.m)[0]; return '⚡ ' + (n ? 'Next ' + (n.k === 0 ? '' : n.k === 1 ? 'tomorrow ' : RD[n.d.getDay()] + ' ') + rHM(n.m) : ruleWhen(L[0].w)); }
+function sceneRunBox(){ const B = document.getElementById('scRules'), D = sceneDraft; if (!B || !D) return;
+  if (!D.id){ B.innerHTML = '<div class="hint">Save the scene first. Then open it again to add a time, sunset or a sensor.</div>'; return; }
+  B.innerHTML = rulesOfScene(D.id).map(r => `<div class="rl-row"><span class="n">${esc(ruleWhen(r.w))}<small style="display:block;font-weight:400;color:var(--muted)">${esc([r.on ? ruleNextTxt(r.w) : 'Switched off', r.c && r.c.length ? 'only ' + ruleIfs(r.c) : ''].filter(Boolean).join(' · '))}</small></span><button type="button" class="rl-lk" data-r="${esc(r.id)}">Change</button></div>`).join('')
+    + `<button type="button" class="rl-add" onclick="editRule(null, sceneDraft.id)">+ Add a When</button><div class="hint" style="margin-top:8px">🏠 The house server must be on.</div>`;
+  B.querySelectorAll('[data-r]').forEach(b => b.onclick = () => editRule(b.dataset.r)); }
+
 function openScenes(){
   renderScenes();
   const v = document.getElementById('scenesView');
@@ -3686,6 +3922,7 @@ function renderSceneDraft(){
       </div>
       <button type="button" class="b-tog" style="width:100%;margin-top:12px" id="scCurrent">⟳ Use current state of all switches</button>
     </div>
+    <div class="card"><h2 class="rl-h">⚡ Run by itself</h2><div id="scRules"></div></div>
     <div class="card">
       <div class="t" style="margin-top:0">What each switch does <span style="opacity:.7">(– = leave as it is)</span></div>
       ${list || '<div class="hint">No switches saved yet.</div>'}
@@ -3700,6 +3937,7 @@ function renderSceneDraft(){
       </select>
       <div class="hint" style="margin-top:6px">Pausing keeps your schedules; they just don't switch until resumed.</div>
     </div>`;
+  sceneRunBox();
   const nm = document.getElementById('scName'); nm.value = D.name || '';
   nm.oninput = () => { D.name = nm.value; };
   document.getElementById('scTimers').value = D.timers || '';
@@ -3767,7 +4005,9 @@ function saveSceneDraft(){
 }
 function deleteSceneDraft(){
   const D = sceneDraft; if (!D || !D.id) return;
-  askConfirm(`Delete the scene <b>${esc(D.name || 'Scene')}</b>?<br><span style="color:var(--muted)">Your switches and schedules are not changed.</span>`, () => {
+  const rl = rulesOfScene(D.id).length;
+  askConfirm(`Delete the scene <b>${esc(D.name || 'Scene')}</b>?<br><span style="color:var(--muted)">Your switches and schedules are not changed.</span>${rl ? `<br><b>${rl === 1 ? '1 rule runs' : rl + ' rules run'} this scene.</b> ${rl === 1 ? 'It goes' : 'They go'} away too.` : ''}`, () => {
+    if (rl) saveRules(loadRules().map(r => { r.t = (r.t || []).filter(a => a.s !== D.id); return r; }).filter(r => r.t.length));
     saveScenes(loadScenes().filter(x => x.id !== D.id)); closeSceneView();
   });
 }
@@ -3923,6 +4163,8 @@ const MTIPS = [
   ['#burger', 'Menu: settings, add devices, Philips Hue, Network scan, share…'],
   ['.fnav-b[aria-label="Open Tiles"], .hd-jump[aria-label="Open Tiles"]', 'Tiles: big buttons for all your switches'],
   ['.fnav-b[aria-label="Open Scenes"], .hd-jump[aria-label="Open Scenes"]', 'Scenes: switch several devices with one tap'],
+  ['.fnav-b[aria-label="Open Rules"]', 'Rules: something happens by itself, at a time, at sunset or when a sensor says so'],
+  ['.rl-sw', 'Rule on or off'],
   ['#fnTh', 'Heating: your thermostats'],
   ['#scanBtn', 'Look for Tasmota and Shelly devices on your Wi-Fi'],
   ['.rangebtn', 'Which addresses to scan'],
@@ -4100,6 +4342,7 @@ window.__setupFile = () => { try { const t = Tasmota.pendingSetup(); if (t) gotS
 window.__openLink = () => { try {
   const h = window.Tasmota && Tasmota.pendingLink ? Tasmota.pendingLink() : ''; if (!h) return;
   if (h === 'scenes'){ if (typeof closeTiles === 'function') closeTiles(); openScenes(); }
+  else if (h === 'rules'){ closeTiles(); closeScenes(); openRules(); }
   else if (h === 'tiles'){ if (typeof closeScenes === 'function') closeScenes(); openTiles(); }
   else if (h === 'thermostat'){ closeTiles(); closeScenes(); openThermo(); }
   else if (h === 'history'){   // "Open History in the app" on the website: the chart of the only thermostat, else the Heating screen to choose
@@ -6518,8 +6761,8 @@ function closeThermo(){
 }
 
 /* ---- 28.33: swipe sideways between the main list, Tiles, Scenes and Heating ---- */
-const SW_VIEWS = {tiles: ['tileView', openTiles, closeTiles], scenes: ['scenesView', openScenes, closeScenes], heat: ['thermoView', openThermo, closeThermo]};
-function swPages(){ const p = ['main', 'tiles', 'scenes']; const t = document.getElementById('fnTh'); if (t && !t.hidden) p.push('heat'); return p; }
+const SW_VIEWS = {tiles: ['tileView', openTiles, closeTiles], scenes: ['scenesView', openScenes, closeScenes], rules: ['rulesView', openRules, closeRules], heat: ['thermoView', openThermo, closeThermo]};
+function swPages(){ const p = ['main', 'tiles', 'scenes', 'rules']; const t = document.getElementById('fnTh'); if (t && !t.hidden) p.push('heat'); return p; }
 function swNow(){
   const vis = id => { const e = document.getElementById(id); return e && !e.hidden; };
   if (!document.getElementById('menu').hidden || document.querySelector('.modal:not([hidden])')) return null;
@@ -6532,7 +6775,7 @@ function swNow(){
 function swDots(cur){
   let d = document.getElementById('swDots');
   if (!d){ d = document.createElement('div'); d.id = 'swDots'; document.body.appendChild(d); }
-  const P = swPages(), L = {main: 'List', tiles: 'Tiles', scenes: 'Scenes', heat: 'Heating'};
+  const P = swPages(), L = {main: 'List', tiles: 'Tiles', scenes: 'Scenes', rules: 'Rules', heat: 'Heating'};
   d.innerHTML = P.map(p => `<i class="${p === cur ? 'on' : ''}"></i>`).join('') + `<span>${L[cur]}</span>`;
   d.classList.add('show'); clearTimeout(d._t); d._t = setTimeout(() => d.classList.remove('show'), 1300);
 }
@@ -11617,6 +11860,7 @@ function houseToggle(on, pinOnly){
   if (r.err === 'pin') return houseRender('The PIN must be 4 to 8 digits.');
   if (r.err) return houseRender('Could not start the house server.');
   if (first) houseShare(true);
+  setTimeout(rulesDraw, 600); setTimeout(rulesDraw, 2500);   // 29.57: the bar on the Rules screen
   houseBar();
   houseRender(pinOnly && pin ? 'PIN saved. Other devices ask for the new PIN.' : (on && !r.running ? 'Could not start: is port 8800 in use?' : ''));
 }
@@ -11635,7 +11879,7 @@ function houseQrBig(b){
 function houseCopy(u){ try { navigator.clipboard.writeText(u); msg('Address copied'); } catch(e){ msg(u); } }
 // this phone's own setup and the house server's shared setup stay the same (same keys as the PC bridge)
 // 28.43: Philips Hue + IKEA settings shared too (tas_share_v = the store already knows them)
-const HS_SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto|wiz|wiz_loc|lsc|tapo)|hv_devs_(?!open$).+)$/.test(k);
+const HS_SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto|wiz|wiz_loc|lsc|tapo|rules)|hv_devs_(?!open$).+)$/.test(k);
 const HS_NEW2 = k => /^tas_(hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto)$/.test(k);
 function houseMine(){ const o = {}; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (HS_SHARE(k)) o[k] = localStorage.getItem(k); } return o; }
 function houseShare(all){ try { window.Tasmota.houseStoreSet(JSON.stringify(houseMine()), !!all); } catch(e){} }
@@ -11651,14 +11895,14 @@ function houseShare(all){ try { window.Tasmota.houseStoreSet(JSON.stringify(hous
     let changed = false; const m0 = houseMine();
     if (!('tas_share_v' in st)){ const add = {tas_share_v: '2'}; Object.keys(m0).forEach(k => { if (HS_NEW2(k) && !(k in st)) add[k] = m0[k]; });
       try { window.Tasmota.houseStoreSet(JSON.stringify(add), false); } catch(e){} Object.assign(st, add); }
-    for (const k of ['tas_wiz', 'tas_lsc']) if (k in m0 && !(k in st)){ const add = {[k]: m0[k]};   // 28.87: WiZ lamps, 29.36: LSC / Tuya, shared from the first device that has them
+    for (const k of ['tas_wiz', 'tas_lsc', 'tas_rules']) if (k in m0 && !(k in st)){ const add = {[k]: m0[k]};   // 28.87: WiZ lamps, 29.36: LSC / Tuya, shared from the first device that has them
       try { window.Tasmota.houseStoreSet(JSON.stringify(add), false); } catch(e){} Object.assign(st, add); }
     Object.keys(m0).forEach(k => { if (!(k in st)){ oRem.call(ls, k); changed = true; } });
     Object.keys(st).forEach(k => { if (HS_SHARE(k) && m0[k] !== st[k]){ oSet.call(ls, k, st[k]); changed = true; } });
     // changed on another device while this app was closed: start once more with the shared setup
     try { if (changed && !sessionStorage.getItem('hs_rl')){ sessionStorage.setItem('hs_rl', '1'); location.reload(); return; } sessionStorage.removeItem('hs_rl'); } catch(e){}
   }
-  let pend = {}, tmr = 0;
+  let pend = {}, tmr = 0; window.__hsHook = 1;   // from here on every change goes to the shared setup by itself
   const q = (k, v) => { pend[k] = v; clearTimeout(tmr); tmr = setTimeout(() => { const o = pend; pend = {}; try { window.Tasmota.houseStoreSet(JSON.stringify(o), false); } catch(e){} }, 400); };
   P.setItem = function(k, v){ oSet.call(this, k, v); if (this === ls && HS_SHARE(k)) q(k, String(v)); };
   P.removeItem = function(k){ oRem.call(this, k); if (this === ls && HS_SHARE(k)) q(k, null); };
@@ -11683,7 +11927,7 @@ function closeSheet(silent){
   document.getElementById('sheetBody').innerHTML = '';
   if (!silent) box.hidden = true;
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape'){ toggleMenu(false); if (!document.getElementById('sheetBox').hidden) closeSheet(); else if (!document.getElementById('editView').hidden) closeEditView(); else if (!document.getElementById('tileView').hidden) closeTiles(); else if (!document.getElementById('energyView').hidden) closeEnergyView(); else if (!document.getElementById('sceneView').hidden) closeSceneView(); else if (!document.getElementById('scenesView').hidden) closeScenes(); else if (!document.getElementById('todayView').hidden) closeToday(); else closeSchedView(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ toggleMenu(false); if (!document.getElementById('sheetBox').hidden) closeSheet(); else if (!document.getElementById('editView').hidden) closeEditView(); else if (!document.getElementById('tileView').hidden) closeTiles(); else if (!document.getElementById('energyView').hidden) closeEnergyView(); else if (!document.getElementById('ruleView').hidden) closeRuleView(); else if (!document.getElementById('sceneView').hidden) closeSceneView(); else if (!document.getElementById('rulesView').hidden) closeRules(); else if (!document.getElementById('scenesView').hidden) closeScenes(); else if (!document.getElementById('todayView').hidden) closeToday(); else closeSchedView(); } });
 // Terugknop van de telefoon: eerst popup/menu sluiten (true = afgehandeld)
 // ---- 28.92: cameras. An ESP32-CAM with Tasmota's webcam build (Status 2 version has "webcam") shows up by itself;
 // any other MJPEG stream can be added by URL (tas_cams = [{n, u}]). The picture is a plain <img>: no player, no cloud. ----
@@ -11905,7 +12149,9 @@ window.__back = () => {
   if (!document.getElementById('hlView').hidden){ closeHl(); return true; }
   if (!document.getElementById('histView').hidden){ closeHist(); return true; }
   if (!document.getElementById('thermoView').hidden){ closeThermo(); return true; }
+  if (!document.getElementById('ruleView').hidden){ closeRuleView(); return true; }
   if (!document.getElementById('sceneView').hidden){ closeSceneView(); return true; }
+  if (!document.getElementById('rulesView').hidden){ closeRules(); return true; }
   if (!document.getElementById('scenesView').hidden){ closeScenes(); return true; }
   if (!document.getElementById('todayView').hidden){ closeToday(); return true; }
   if (!document.getElementById('energyView').hidden){ closeEnergyView(); return true; }
@@ -12022,6 +12268,7 @@ function renameHosts(map){
     const M = linkModes(), M2 = {}; Object.keys(M).forEach(k => { M2[tr(k)] = M[k]; }); lsSet('tas_link_mode', JSON.stringify(M2)); } catch(e){}
   const scenes = loadScenes().map(sc => { if (sc.acts){ const a = {}; Object.keys(sc.acts).forEach(k => { a[tr(k)] = sc.acts[k]; }); sc.acts = a; } return sc; });
   try { localStorage.setItem('tas_scenes', JSON.stringify(scenes)); } catch(e){}
+  { const R = loadRules(); if (R.length){ R.forEach(r => (r.t || []).forEach(a => { if (a.d) a.d = tr(a.d); })); try { localStorage.setItem('tas_rules', JSON.stringify(R)); } catch(e){} } }   // 29.57
   const touched = new Set([...Object.keys(map), ...Object.values(map)]);
   [devLive, devSched, devPulse, devEnergy, relaysChecked].forEach(o => Object.keys(o).forEach(k => { if (touched.has(hostOf(k))) delete o[k]; }));
   const cur = ipEl.value.trim();
@@ -12736,7 +12983,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 <script>/* 28.37: the main screen's footer (GitHub, website, version, Check for update) also at the bottom of Tiles, Scenes and Heating.
    One footer only (its ids and update messages keep working): it moves into the open view and back to the main screen. */
 (function(){ var foot = document.querySelector('main > footer.foot'), home = foot && foot.parentNode; if (!foot) return;
-  var V = ['tileView', 'scenesView', 'thermoView'].map(function(id){ return document.getElementById(id); }).filter(Boolean);
+  var V = ['tileView', 'scenesView', 'rulesView', 'thermoView'].map(function(id){ return document.getElementById(id); }).filter(Boolean);
   var place = function(){ var open = V.filter(function(v){ return !v.hidden; }), v = open[open.length - 1];
     if (v) { if (foot.parentNode !== v) v.appendChild(foot); } else if (foot.parentNode !== home) home.appendChild(foot); };
   var mo = new MutationObserver(place); V.forEach(function(v){ mo.observe(v, {attributes: true, attributeFilter: ['hidden']}); }); place();
@@ -12747,7 +12994,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
   var ind = document.createElement('div'); ind.id = 'ptr'; ind.setAttribute('aria-hidden', 'true');
   ind.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>';
   document.body.appendChild(ind);
-  var VIEWS = ['tileView', 'scenesView', 'thermoView'];
+  var VIEWS = ['tileView', 'scenesView', 'rulesView', 'thermoView'];
   var scroller = function(t){
     var open = [].slice.call(document.querySelectorAll('.schedview')).filter(function(v){ return !v.hidden; });
     if (open.length) { var v = open[open.length - 1]; return VIEWS.indexOf(v.id) >= 0 && v.contains(t) ? v : null; }
@@ -12804,7 +13051,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.56';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.57';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();

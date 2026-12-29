@@ -42,6 +42,9 @@ python3 scan-control.py --lan
 - On Windows the firewall asks once: allow it on your **private** network.
 - Plain http on your home network: browsers on other devices don't allow location or "keep the screen on" there.
 
+### Rules: When / Then (since PC 1.38)
+With `--lan` this program also runs your rules, with no app open: the **Rules** screen after Scenes. For example: 15 minutes after sunset run the scene Evening; washing machine below 5 W for 3 minutes: a lamp on. Sensors and power are read twice a minute. Without `--lan` the rules are paused (red bar). What each rule did is kept in `~/.scan-control/rules-state.json`. Not for heating or frost protection.
+
 ### Run a scene without a screen (since PC 1.37)
 ```
 python3 scan-control.py --scene

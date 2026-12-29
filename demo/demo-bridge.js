@@ -685,6 +685,17 @@
       L('tas_wiz').forEach(x => { a['wiz:' + x.m] = 'on'; }); L('tas_tapo').forEach(x => { a['tapo:' + x.m] = 'on'; }); L('tas_govee').forEach(x => { a['govee:' + x.m] = 'on'; }); L('tas_lsc').forEach(x => { a['lsc:' + x.m] = 'on'; }); L('tas_snf').forEach(x => { a['snf:' + x.m] = 'on'; });
       localStorage.setItem('tas_scenes', JSON.stringify(sc)); }
     localStorage.setItem('tas_demo_sc2', '1'); } } catch (e) {}
+  // 29 Dec 2026 (29.57): rules. The demo plays the house server itself (demoRules): times and sunset run the scene here, sensors only show their value
+  try { if (!localStorage.getItem('tas_demo_rules')) {
+    const sc = JSON.parse(localStorage.getItem('tas_scenes') || '[]');
+    if (!sc.some(x => x.id === 'demo-evening')) sc.push({id: 'demo-evening', name: 'Evening', icon: 'sunset', acts: {'10.10.100.114': 'on', '10.10.100.131': 'on', 'hue:1': 'on', '10.10.100.115': 'off'}, lv: {'hue:1': {b: 40, c: '#ff9a3c'}}, others: false, timers: '', icolor: '#ff9a3c'});
+    localStorage.setItem('tas_scenes', JSON.stringify(sc));
+    localStorage.setItem('tas_rules', JSON.stringify([
+      {id: 'demo-r1', on: true, ts: 1, w: {k: 'sun', M: 2, T: '+00:15', D: '1111111'}, c: [], t: [{s: 'demo-evening'}]},
+      {id: 'demo-r2', on: true, ts: 1, w: {k: 'val', key: 'ikea:ik-9_1|w', n: 'Washing machine', op: 'lt', v: 5, u: 'W', m: 3}, c: [{k: 'btw', a: '07:00', b: '23:00'}], t: [{d: '10.10.100.131', a: 'on', m: 10}]},
+      {id: 'demo-r3', on: true, ts: 1, w: {k: 'time', T: '23:30', D: '1111111'}, c: [], t: [{s: 'demo-all-off'}]},
+      {id: 'demo-r4', on: false, ts: 1, w: {k: 'val', key: 'ikea:ik-5|h', n: 'Bedroom climate', op: 'gt', v: 70, u: '%', m: 0}, c: [], t: [{d: '10.10.100.115', a: 'on', m: 20}]}]));
+    localStorage.setItem('tas_demo_rules', '1'); } } catch (e) {}
   // 27 Dec 2026: the demo BILRESA (ik-8) runs scenes via this app: top press = All on, bottom press = All off
   try { if (!localStorage.getItem('tas_demo_ikeapx')) {
     localStorage.setItem('tas_ikea_px', JSON.stringify({'ik-8_1': {'ik-8_1|singlePress': {k: ['scene:demo-all-on']}, 'ik-8_2|singlePress': {k: ['scene:demo-all-off']}}}));
@@ -772,7 +783,15 @@
     }
     return JSON.stringify({step, from: fr, to, d});
   }
+  const DR = {st: {'demo-r2': {t: Math.floor(Date.now() / 1000) - 86400, ok: true, x: 'switched'}}, fired: {}};
+  setInterval(() => { try {   // the demo's house server: times and sunset
+    if (!window.loadRules || document.hidden) return; const now = new Date(), nm = now.getHours() * 60 + now.getMinutes();
+    loadRules().forEach(r => { if (!r.on || !['time', 'sun'].includes(r.w.k) || (r.w.D || '1111111')[now.getDay()] !== '1') return; const s = r.w.k === 'sun' ? ruleSun(now) : null, at = (r.w.k === 'sun' ? (s ? s[r.w.M === 1 ? 0 : 1] : NaN) : 0) + ruleOff(r.w.T);
+      if (at !== nm || DR.fired[r.id] === at || r.ts > now - now.getSeconds() * 1000 - 1000) return; DR.fired[r.id] = at; r.t.forEach(a => { if (a.s) runScene(a.s); else if (a.d) SCENE_DIRECT.test(a.d) ? sceneDirect(a.d, a.a !== 'off') : keyPower(a.d, a.a !== 'off'); });
+      DR.st[r.id] = {t: Math.floor(Date.now() / 1000), ok: true, x: ruleThen(r.t)}; rulesDraw(); }); } catch (e) {} }, 5000);
+  const demoRules = read => { const now = Math.floor(Date.now() / 1000), o = {on: true, loc: true, st: DR.st, stop: {}, since: {}}; if (read) o.vals = HL_SER.map(x => [hlKey(x), x[1], x[2], x[3], x[4], Math.round(x[5](now) * 10) / 10]).filter(x => x[3] !== 'kWh'); return o; };
   window.Tasmota = {
+    rules(read, id) { reply(id, true, JSON.stringify(demoRules(read)), read ? 900 : 60); },
     ikea(ip, method, path, body, id) {
       if (ip !== IKEAIP) return reply(id, false, 'java.net.SocketTimeoutException: failed to connect to /' + ip, 1500);
       const [c, t] = ikeaApi(method, path, body); reply(id, c < 400, c < 400 ? (t || '{}') : 'HTTP ' + c + ' ' + t);
@@ -829,7 +848,7 @@
     },
     pendingLink() {   // demo/#thermostat, #tiles, #scenes, #history: open that screen (like tasmotascan:// in the app)
       const h = (location.hash || '').slice(1).toLowerCase();
-      if (!['thermostat', 'tiles', 'scenes', 'history'].includes(h)) return '';
+      if (!['thermostat', 'tiles', 'scenes', 'rules', 'history'].includes(h)) return '';
       try { history.replaceState(null, '', location.pathname); } catch (e) {}
       return h;
     },

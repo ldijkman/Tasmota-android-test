@@ -30,7 +30,7 @@ import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowse
 import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.37'
+VERSION = '1.38'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -116,7 +116,7 @@ def prep_index(raw, first=False):
     # served over http://, the app would think it runs on the Termux mini-server: use the bridge instead
     html = html.replace("if (location.protocol === 'http:') return `/cm?", "if (!APP && location.protocol === 'http:') return `/cm?")
     boot = ('<script>window.__PC=%s</script><script src="/pc-bridge.js"></script>\n<script>'
-            % json.dumps({'token': TOKEN, 'version': 'PC ' + VERSION, 'date': APP_DATE or '?', 'lan': LAN, 'netscan': True, 'ikea': True, 'ikeaev': True, 'hist': True, 'wiz': True, 'lsc': True, 'tapo': True}))
+            % json.dumps({'token': TOKEN, 'version': 'PC ' + VERSION, 'date': APP_DATE or '?', 'lan': LAN, 'netscan': True, 'ikea': True, 'ikeaev': True, 'hist': True, 'wiz': True, 'lsc': True, 'tapo': True, 'rules': True}))
     html = html.replace('<script>', boot, 1)
     html = html.replace('<title>', '<title>PC %s · ' % VERSION, 1)
     # 1.18: the window title always starts with the version (the app sets the title to the device name later)
@@ -154,7 +154,7 @@ BRIDGE_JS = r"""
   if (PC.lan) {
     // House server: switches, groups, scenes and icons are shared by every device; view settings stay per device
     // 1.14: Philips Hue + IKEA settings shared too; tas_share_v marks a store that already knows them. 1.29: WiZ lamps (tas_wiz) too
-    const SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto|wiz|wiz_loc|lsc|tapo)|hv_devs_(?!open$).+)$/.test(k);
+    const SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto|wiz|wiz_loc|lsc|tapo|rules)|hv_devs_(?!open$).+)$/.test(k);
     const NEW2 = k => /^tas_(links|link_mode|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto)$/.test(k);
     const ls = window.localStorage, P = Storage.prototype, oSet = P.setItem, oRem = P.removeItem;
     let pend = {}, tmr = 0, wr = 0, busy = 0;
@@ -171,6 +171,7 @@ BRIDGE_JS = r"""
         if (PC.lsc && 'tas_lsc' in m0 && !('tas_lsc' in st)) add.tas_lsc = m0.tas_lsc;   // 1.35: LSC / Tuya
         if ('tas_wiz' in m0 && !('tas_wiz' in st)) add.tas_wiz = m0.tas_wiz;   // 1.29: WiZ lamps, shared from the first device that has them
         if ('tas_tapo' in m0 && !('tas_tapo' in st)) add.tas_tapo = m0.tas_tapo;   // 29.45: TP-Link Tapo / Kasa
+        if ('tas_rules' in m0 && !('tas_rules' in st)) add.tas_rules = m0.tas_rules;   // 1.38: rules
         if (Object.keys(add).length) { push(add); Object.assign(st, add); }
         Object.keys(m0).forEach(k => { if (!(k in st)) oRem.call(ls, k); });
         Object.keys(st).forEach(k => { if (SHARE(k)) oSet.call(ls, k, st[k]); });
@@ -246,7 +247,7 @@ BRIDGE_JS = r"""
     openWifi() {}, fixName() {},
     pendingLink() {
       const h = (location.hash || '').slice(1).toLowerCase();
-      if (!['thermostat', 'tiles', 'scenes', 'history'].includes(h)) return '';
+      if (!['thermostat', 'tiles', 'scenes', 'rules', 'history'].includes(h)) return '';
       try { history.replaceState(null, '', location.pathname); } catch (e) {}
       return h;
     },
@@ -270,6 +271,8 @@ BRIDGE_JS = r"""
     },
     histCfg(json) { fetch('/api/histcfg', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: String(json) }).catch(() => {}); }
   });
+  // PC 1.38 / app 29.57: rules (When / Then) that this house server runs: what they did, and the values of now
+  if (PC.rules) window.Tasmota.rules = (read, id) => api('/api/rules', { read: !!read }, id);
   // ☰ › Network scan: only where the server can do it (the PC version, since 1.12; not the phone's house server yet)
   if (PC.netscan) window.Tasmota.netScan = (range, id) => api('/api/netscan', { range }, id);
   // IKEA DIRIGERA hub (PC 1.13): https :8443, the hub's certificate pinned at pairing, the token stays in the Python program
@@ -2786,6 +2789,7 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == '/api/wiz': r = wiz_request(str(q.get('ip', '')), str(q.get('json') or ''))
         elif self.path == '/api/wizfind': r = wiz_find()
         elif self.path == '/api/wizcfg': wiz_cfg_set(q); r = {'ok': True, 'body': ''}
+        elif self.path == '/api/rules': r = {'ok': True, 'body': json.dumps(rules_api(bool(q.get('read'))))}
         elif self.path == '/api/wizauto': wiz_auto_set(q.get('m'), q.get('ip'), q.get('end')); r = {'ok': True, 'body': ''}
         elif self.path == '/api/wizhas': r = {'ok': True, 'body': 'yes' if wiz_has_key() else 'no'}
         elif self.path == '/api/wizkey': r = {'ok': True, 'body': wiz_key_set(str(q.get('text') or ''))}
@@ -3334,7 +3338,7 @@ def scene_run(ident, keep=True):
 def _scene_run(sc, keep):
     acts = sc.get('acts') if isinstance(sc.get('acts'), dict) else {}; lvs = sc.get('lv') if isinstance(sc.get('lv'), dict) else {}
     tm = {'pause': 0, 'resume': 1}.get(sc.get('timers')); jobs, bad, why, skipped = {}, [], {}, []   # jobs: one list per box that has to answer (never two questions at once to one switch)
-    n = [0]; failed = [0]; paused = set()
+    n = [0]; failed = [0]; paused = set(); twice = {}
 
     def want(key):
         a = acts.get(key) or ('off' if sc.get('others') else None); return None if a not in ('on', 'off') else a == 'on'
@@ -3389,16 +3393,267 @@ def _scene_run(sc, keep):
             except Exception as e:
                 with _SCENE_L: failed[0] += one   # two lamps with the same name count as two
                 if name not in bad: bad.append(name)
+                elif one: twice[name] = twice.get(name, 1) + 1
                 why.setdefault(name, str(e) or type(e).__name__)
     if jobs:
         with cf.ThreadPoolExecutor(min(24, len(jobs))) as ex: list(ex.map(box, list(jobs.values())))
-    return {'name': str(sc.get('name') or ''), 'n': n[0], 'done': n[0] - failed[0], 'bad': bad, 'why': why, 'skipped': skipped}
+    return {'name': str(sc.get('name') or ''), 'n': n[0], 'done': n[0] - failed[0], 'bad': bad, 'why': why, 'skipped': skipped, 'twice': twice}
+
+
+# ---------- rules: When / Then (PC 1.38; same as Rules.java on a phone house server) ----------
+# tas_rules (shared, saved by the page): [{id, on, ts: ms when saved or switched on, w: when, c: [only if], t: [then]}]
+#   when: {k:'time', T:'18:30', D:'1111111'} (Sunday first) · {k:'sun', M: 1 sunrise | 2 sunset, T:'+00:15', D}
+#         {k:'val', key:'<device>|<metric>', op:'lt'|'gt', v, u: unit, m: minutes} · {k:'sw', key, s:'on'|'off', m} · {k:'gone', key, m}
+#   only if: {k:'btw', a:'07:00', b:'23:00'} · {k:'dark'} · {k:'light'} · {k:'dev', key, s:'on'|'off'}     then: {s: scene id} · {d: switch key, a:'on'|'off', m: off again after N minutes}
+# A value, switch or gone rule runs once when it becomes true, and again only after it went back (no flapping, nothing at start-up).
+RULEF = os.path.join(CACHE, 'rules-state.json')
+_R = {'st': {}, 'fired': {}, 'off': {}, 'edge': {}, 'runs': {}, 'stop': {}, 'again': {}}   # st: what each rule did last · off: {switch: when it goes off} · edge: only in memory
+_RL = threading.Lock()
+
+
+def rules_load():
+    try:
+        with open(RULEF, encoding='utf-8') as f: d = json.load(f)
+        for k in ('st', 'fired', 'off'):
+            if isinstance(d.get(k), dict): _R[k] = d[k]
+    except Exception: pass
+
+
+def _rules_save():
+    with _RL: d = {k: dict(_R[k]) for k in ('st', 'fired', 'off')}
+    _jsave(RULEF, d)
+
+
+def rule_list(): return [r for r in _st_json('tas_rules', []) if isinstance(r, dict) and r.get('id') and isinstance(r.get('w'), dict)]
+
+
+def why_text(e):
+    """Network errors in plain words"""
+    s = re.sub(r'(password=)[^&\s]*|(/api/)[\w-]{20,}', lambda m: (m.group(1) or m.group(2)) + '…', str(e))
+    return 'not reachable' if re.search(r'no route|timed out|timeout|refused|unreachable|name or service|getaddrinfo|resolution|no answer|not reachable|reset by peer|host is down|WinError 100[56]\d|Errno 11[0-3]\b', s, re.I) else s[:80]
+
+
+def _rule_loc():
+    for k in ('tas_wiz_loc', 'tas_hue'):
+        L = _st_json(k, {})
+        try: return float(L['lat']), float(L['lon'])
+        except Exception: pass
+    return None
+
+
+def _rule_sun(day):
+    ll = _rule_loc()
+    try: return sun_minutes(day, *ll) if ll else None
+    except Exception: return None
+
+
+def rule_read(need=None):
+    """The values now, asked straight from the devices: {'<device>|<metric>': (name, metric, unit, label, value)}. need = device keys (None = every device)."""
+    out = {}; jobs = []; dev = lambda k: need is None or k in need; anyp = lambda p: need is None or any(x.startswith(p) for x in need)
+
+    def put(dk, n, rows):
+        for m, u, l, v in rows:
+            v = _num(v)
+            if v is not None: out[dk + '|' + m] = (n, m, u, l, v)
+    for d in (_H['cfg'] or {}).get('devs') or []:
+        if dev(d['k']): jobs.append(lambda d=d: put(d['k'], d['n'], hist_read_dev(d)))
+    ik = str((_H['cfg'] or {}).get('ikea') or _st_json('tas_ikea', {}).get('ip') or '')
+    if ik and anyp('ikea:') and (IKEA.get(ik) or {}).get('tok'):
+        jobs.append(lambda: [put(r[0], r[1], [r[2:]]) for r in hist_read_ikea(ik) if dev(r[0])])
+    H = _st_json('tas_hue', {})
+    if H.get('ip') and H.get('key') and anyp('hue:'):
+        def hue():
+            for i, l in _get_ok(_hue_url(H, '/lights')).items():
+                if dev('hue:' + i) and (l.get('state') or {}).get('reachable') is not False: put('hue:' + i, str(l.get('name') or 'Lamp ' + i), [('on', 'on', '', bool(l['state'].get('on')))])
+        jobs.append(hue)
+
+    def wiz(x):
+        r = json.loads(wiz_send_to(str(x['m']).lower(), str(x['ip']), {'method': 'getPilot', 'params': {}}) or '{}').get('result') or {}
+        if 'state' in r: put('wiz:' + str(x['m']), str(x.get('n') or 'WiZ lamp'), [('on', 'on', '', r['state'])])
+
+    def tapo(x):
+        ask = lambda o: json.loads((lambda r: r['body'] if r['ok'] else '{}')(tapo_request(str(x['ip']), str(x.get('p') or 'klap'), json.dumps(o))) or '{}'); rows = []
+        if x.get('f') == 'kasa':
+            r = ask({'system': {'get_sysinfo': {}}, 'emeter': {'get_realtime': {}}}); I = (r.get('system') or {}).get('get_sysinfo') or {}; E = (r.get('emeter') or {}).get('get_realtime') or {}
+            on = I.get('relay_state', (I.get('light_state') or {}).get('on_off')); w = None if E.get('err_code') else E['power_mw'] / 1000 if 'power_mw' in E else E.get('power')
+        else:
+            on = (ask({'method': 'get_device_info'}).get('result') or {}).get('device_on'); w = None
+            if on is not None and x.get('k') == 'plug' and x.get('e') is not False:
+                w = _num((ask({'method': 'get_energy_usage'}).get('result') or {}).get('current_power')); w = None if w is None else w / 1000
+        if on is not None: rows.append(('on', 'on', '', bool(on)))
+        if w is not None: rows.append(('w', 'W', '', w))
+        put('tapo:' + str(x['m']), str(x.get('n') or x.get('mod') or 'TP-Link'), rows)
+
+    def lsc(x):
+        C = x.get('c') or {}; P = next((k for k in C if (C[k] or {}).get('c') == 'cur_power'), None); sw = [str(k) for k in x.get('sw') or []]
+        D = lsc_talk(str(x['ip']), str(x['m']), lsc_key(str(x['m'])), str(x.get('v') or ''), None, [int(P)] if P else None, ','.join(sw + ([P] if P else [])))['dps']; rows = []
+        if any(k in D for k in sw): rows.append(('on', 'on', '', any(D.get(k) for k in sw)))
+        if P and _num(D.get(P)) is not None: rows.append(('w', 'W', '', _num(D[P]) / 10 ** int(C[P].get('s') or 0)))
+        put('lsc:' + str(x['m']), str(x.get('n') or 'LSC'), rows)
+    for k, p, f in (('tas_wiz', 'wiz:', wiz), ('tas_tapo', 'tapo:', tapo), ('tas_lsc', 'lsc:', lsc)):
+        for x in _st_json(k, []):
+            if isinstance(x, dict) and x.get('m') and x.get('ip') and dev(p + str(x['m'])): jobs.append(lambda f=f, x=x: f(x))
+
+    def one(j):
+        try: j()
+        except Exception: pass
+    if jobs:
+        with cf.ThreadPoolExecutor(min(16, len(jobs))) as ex: list(ex.map(one, jobs))
+    return out
+
+
+def _rdev(key): return str(key or '').rsplit('|', 1)[0]
+
+
+def _rule_hys(u, v): return .3 if '°' in str(u) else 2 if u == '%' else max(1, abs(v) * .05) if u == 'W' else 0
+
+
+def rule_edge(r, rows, now):
+    """True once, when a value / switch / gone rule becomes true (and stayed so for its minutes)"""
+    w = r['w']; key = str(w.get('key') or ''); row = rows.get(key); m = _num(w.get('m')) or 0; k = w.get('k')
+    if k == 'gone':
+        seen = any(x.startswith(_rdev(key) + '|') for x in rows)
+        if not seen and not rows: return False   # nothing answers at all: this PC has no network, not a device that is gone
+        cond, back = not seen, seen
+    elif row is None: return False   # no answer: wait for the next one
+    elif k == 'sw': cond = (row[4] > .5) == (w.get('s') != 'off'); back = not cond
+    else:
+        v, lim = row[4], _num(w.get('v'))
+        if lim is None: return False
+        h = _rule_hys(w.get('u'), lim); up = w.get('op') != 'lt'; cond = v > lim if up else v < lim; back = v <= lim - h if up else v >= lim + h
+    sig = json.dumps(w, sort_keys=True) + '|' + str(r.get('ts')); E = _R['edge'].get(r['id'])
+    if not E or E['sig'] != sig: E = _R['edge'][r['id']] = {'sig': sig, 'arm': False, 'since': 0}
+    if back: E['arm'] = True; E['since'] = 0
+    elif not cond: E['since'] = 0
+    elif E['arm']:
+        E['since'] = E['since'] or now
+        if now - E['since'] >= m * 60 - 1: E['arm'] = False; E['since'] = 0; return True
+    return False
+
+
+def rule_stopped(r, now, rows=None):
+    """'' when the rule may run now, else why not (its 'only if' checks)"""
+    nm = now.hour * 60 + now.minute; hm = lambda s: int(str(s).split(':')[0]) * 60 + int(str(s).split(':')[1])
+    for c in r.get('c') or []:
+        k = c.get('k')
+        if k == 'btw':
+            a, b = hm(c['a']), hm(c['b'])
+            if a != b and not (a <= nm < b if a < b else nm >= a or nm < b): return 'not between %s and %s' % (c['a'], c['b'])
+        elif k in ('dark', 'light'):
+            s = _rule_sun(now.date())
+            if not s: return 'no location for sunset'
+            if (nm < s[0] or nm >= s[1]) != (k == 'dark'): return 'it is not dark' if k == 'dark' else 'it is dark'
+        elif k == 'dev':
+            key = str(c.get('key') or ''); v = (rows or {}).get(key) or rule_read({_rdev(key)}).get(key)
+            if not v: return '%s does not answer' % (c.get('n') or 'the switch')
+            if (v[4] > .5) != (c.get('s') != 'off'): return '%s is %s' % (v[0], 'on' if v[4] > .5 else 'off')
+    return ''
+
+
+def rule_do(r):
+    """The Then part: scenes first, then the single switches -> (all done, text)"""
+    ok, tx, acts = True, [], {}
+    for t in r.get('t') or []:
+        if t.get('s'):
+            try: x = scene_run(t['s']); ok = ok and not x['bad']; tx.append('%s: %d of %d done%s' % (x['name'], x['done'], x['n'], ' · not reachable: ' + ', '.join(x['bad'][:4]) if x['bad'] else ''))
+            except KeyError: ok = False; tx.append('that scene is deleted')
+            except Exception as e: ok = False; tx.append(why_text(e))
+        elif t.get('d'): acts[str(t['d'])] = 'off' if t.get('a') == 'off' else 'on'
+    if acts:
+        x = _scene_run({'id': 'rule', 'name': '', 'acts': acts}, True); ok = ok and x['n'] > 0 and not x['bad']
+        tx.append('not done: ' + ', '.join('%s (%s)' % (b, why_text(x['why'].get(b, ''))) for b in x['bad']) if x['bad'] else 'switched' if x['n'] else 'that switch is not saved any more')
+        end = lambda t: int(time.time() + (_num(t.get('m')) or 0) * 60)
+        with _RL:
+            for t in r.get('t') or []:
+                if t.get('d'):
+                    if t.get('a') != 'off' and _num(t.get('m')): _R['off'][str(t['d'])] = end(t)
+                    else: _R['off'].pop(str(t['d']), None)
+    return ok, ' · '.join(tx) or 'nothing to do'
+
+
+def rule_fire(r, rows=None):
+    i, now = r['id'], datetime.datetime.now(); t = time.time()
+    try: why = rule_stopped(r, now, rows)
+    except Exception as e: why = why_text(e)
+    if why: ok, tx = None, 'Not run: ' + why
+    else:
+        with _RL: L = _R['runs'][i] = [x for x in _R['runs'].get(i, []) if t - x < 600] + [t]
+        if len(L) > 10:   # two rules that keep switching each other
+            _R['stop'][i] = str(r.get('ts')); ok, tx = False, 'Stopped: it ran 10 times in 10 minutes. Switch it off and on again.'
+        else:
+            try: ok, tx = rule_do(r)
+            except Exception as e: ok, tx = False, why_text(e)
+    with _RL: _R['st'][i] = {'t': int(t), 'ok': ok, 'x': tx[:300]}
+    _rules_save(); print('Rule %s: %s' % (str(r.get('n') or i)[:60], tx[:300]))
+
+
+def _rule_go(r, rows=None): threading.Thread(target=rule_fire, args=(r, rows), daemon=True, name='rule').start()
+
+
+def rules_clock(now=None):
+    """Times, sunrise / sunset and "off again after": every 15 seconds"""
+    now = now or datetime.datetime.now(); nm = now.hour * 60 + now.minute; dow = (now.weekday() + 1) % 7; day = now.strftime('%Y-%m-%d'); sun = None; ids = set()
+    for r in rule_list():
+        ids.add(r['id']); w = r['w']
+        if not r.get('on') or w.get('k') not in ('time', 'sun') or _R['stop'].get(r['id']) == str(r.get('ts')) or str(w.get('D') or '1111111')[dow:dow + 1] != '1': continue
+        if w['k'] == 'sun': sun = sun or _rule_sun(now.date())
+        at = wiz_slot_min(dict(w, M=w.get('M') if w['k'] == 'sun' else 0), sun)
+        if at < 0 or not at <= nm < at + 3: continue   # its minute, or up to 2 min late
+        ts = r.get('ts') if isinstance(r.get('ts'), (int, float)) else 0; key = '%s|%d' % (day, at)
+        if ts / 1000 > now.replace(hour=0, minute=0, second=0, microsecond=0).timestamp() + at * 60 + 59: continue   # made after that moment
+        if _R['fired'].get(r['id']) == key: continue
+        with _RL: _R['fired'][r['id']] = key
+        _rule_go(r)
+    with _RL:
+        due = [k for k, v in _R['off'].items() if time.time() >= v]
+        for k in due: del _R['off'][k]
+        for k in ('st', 'fired'):   # rules that were deleted
+            for i in [i for i in _R[k] if i not in ids]: del _R[k][i]
+    if due:
+        _rules_save(); x = _scene_run({'id': 'rule', 'name': '', 'acts': {k: 'off' for k in due}}, True)
+        with _RL:
+            for k in due:
+                n = _R['again'].pop(k, 0) + 1
+                if x['bad'] and n <= 5 and k not in _R['off']: _R['again'][k] = n; _R['off'][k] = int(time.time()) + 60   # no answer: again in a minute, 5 times
+        _rules_save()
+
+
+def rules_watch(now=None):
+    """Sensors, watts, switches and devices that are gone: every 30 seconds, only the devices that rules look at"""
+    R = [r for r in rule_list() if r.get('on') and r['w'].get('k') in ('val', 'sw', 'gone') and r['w'].get('key') and _R['stop'].get(r['id']) != str(r.get('ts'))]
+    if not R: return
+    need = {_rdev(r['w']['key']) for r in R}
+    if any(r['w']['k'] == 'gone' for r in R): need |= {d['k'] for d in ((_H['cfg'] or {}).get('devs') or [])[:4]}   # does anything answer at all?
+    rows = rule_read(need); t = now or time.time()
+    for r in R:
+        if rule_edge(r, rows, t): _rule_go(r, rows)
+
+
+def rules_loop():
+    if not LAN: return
+    def watch():
+        while True:
+            t = time.time()
+            try: rules_watch()
+            except Exception as e: print('Rules:', why_text(e))
+            time.sleep(max(5, 30 - (time.time() - t)))
+    threading.Thread(target=watch, daemon=True, name='rules-watch').start()
+    while True:
+        try: rules_clock()
+        except Exception as e: print('Rules:', why_text(e))
+        time.sleep(15 - time.time() % 15 + .1)
+
+
+def rules_api(read=False):
+    with _RL: o = {'on': LAN, 'st': dict(_R['st']), 'stop': dict(_R['stop']), 'since': {i: int(e['since']) for i, e in _R['edge'].items() if e['since']}, 'loc': bool(_rule_loc())}
+    if read: o['vals'] = [[k, n, m, u, l, round(v, 2)] for k, (n, m, u, l, v) in sorted(rule_read().items(), key=lambda x: (x[1][0].lower(), x[0]))]
+    return o
 
 
 def scene_text(r):
     """One line for the terminal"""
     t = 'Scene %s: %d of %d done' % (r['name'], r['done'], r['n']) if r['n'] else 'Scene %s: nothing to switch' % r['name']
-    if r['bad']: t += ' · not done: ' + ', '.join('%s (%s)' % (b, re.sub(r'(password=)[^&\s]*|(/api/)[\w-]{20,}', lambda m: (m.group(1) or m.group(2)) + '…', r['why'].get(b, ''))[:80]) for b in r['bad'])
+    if r['bad']: t += ' · not done: ' + ', '.join('%s%s (%s)' % (b, ' ×%d' % r['twice'][b] if b in r['twice'] else '', why_text(r['why'].get(b, ''))) for b in r['bad'])
     if r['skipped']: t += ' · left alone: ' + ', '.join(r['skipped'])
     return t
 
@@ -3479,6 +3734,7 @@ def main():
         print('%s (you run %s) · %s' % (badge, VERSION, how))
     threading.Thread(target=hist_loop, daemon=True, name='house-log').start()
     threading.Thread(target=wiz_loop, daemon=True, name='wiz-sched').start()   # 1.30
+    rules_load(); threading.Thread(target=rules_loop, daemon=True, name='rules').start()   # 1.38: When / Then, only as house server (--lan)
     if not ART: print('Tailscale: ' + ts_line(a.port, False))
     if ts_hijack():   # 1.22: say what is wrong and how to fix it
         print(('\033[1;97;101m ⚠ Tailscale \033[0m' if ansi_ok() else '*** Tailscale ***') + ' sends your home network (switches) into the tunnel, so no switch answers.')

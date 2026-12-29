@@ -117,7 +117,7 @@ final class Hist {
             prefs(c).edit().putString("cfg", out.toString()).apply();
         } catch (Exception ignored) { }
     }
-    private static JSONObject cfg(Context c) {
+    static JSONObject cfg(Context c) {
         try { return new JSONObject(prefs(c).getString("cfg", "{}")); } catch (Exception e) { return new JSONObject(); }
     }
 
@@ -206,7 +206,7 @@ final class Hist {
     private static final Pattern POWER = Pattern.compile("POWER(\\d*)");
 
     /** The values of one saved switch: {metric, unit, label, value} */
-    private static List<Object[]> readDev(Context c, JSONObject d) throws Exception {
+    static List<Object[]> readDev(Context c, JSONObject d) throws Exception {
         String h = d.optString("h");
         List<Object[]> out = new ArrayList<>();
         Map<String, String> names = new HashMap<>();
@@ -322,7 +322,7 @@ final class Hist {
         out.add(new Object[]{"ikea:" + d.optString("id"), name.length() > 60 ? name.substring(0, 60) : name, m, u, l, x});
     }
     /** IKEA hub: lamps and plugs on/off, plug watts + kWh (electricalSensor), TIMMERFLOTTE temperature + humidity */
-    private static List<Object[]> readIkea(Context c, String ip) throws Exception {
+    static List<Object[]> readIkea(Context c, String ip) throws Exception {
         String[] r = Ikea.request(c, ip, "GET", "/v1/devices", null);
         if (Integer.parseInt(r[0]) >= 400) throw new Exception("HTTP " + r[0]);
         JSONArray lst = new JSONArray(r[1] == null || r[1].isEmpty() ? "[]" : r[1]);

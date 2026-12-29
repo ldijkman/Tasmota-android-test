@@ -1547,6 +1547,8 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   
   <h4>29 December</h4>
   <ul>
+    <li>⚡ Live demo: the new <a href="/Tasmota-android-test/demo/#rules">Rules screen</a> (When / Then), with four example rules.</li>
+    <li>💻 <a href="/Tasmota-android-test/nerd.html#pc-version">PC version 1.38</a>: runs the rules as house server (start it with <code>--lan</code>).</li>
     <li>💻 <a href="/Tasmota-android-test/nerd.html#pc-version">PC version 1.37</a>: the house server on a PC or Raspberry Pi can run a scene by itself, no app open: <code>python3 scan-control.py --scene "Evening"</code>. Handy at a set time with cron.</li>
   </ul>
   <h4>28 December</h4>
@@ -1726,6 +1728,13 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   <p class="tp"><b>lubèrth@scan-control</b>:<i>~</i>$ cat app-changes.txt</p>
   <p class="chg-app openapp" hidden><a href="intent://open#Intent;scheme=tasmotascan;package=nl.dijkman.plafondled;S.browser_fallback_url=https%3A%2F%2Fgithub.com%2Fldijkman%2FTasmota-android-test%2Freleases%2Flatest%2Fdownload%2FPlafondLED.apk;end">📱 Ouvrir l’app</a></p>
   <p class="chg-yt"><a href="https://youtu.be/G8GUp2YWL64" target="_blank" rel="noopener" data-yt="G8GUp2YWL64">Purple Rain</a></p>
+  <h4>29 December <span>· 29.57</span></h4>
+  <ul>
+    <li>⚡ <b>Rules</b>: a new screen after Scenes. When this happens, then do that, by itself: a time, sunset, a sensor, power use (washing machine ready), a switch that stays on too long, a device that is gone. Then: run a scene, or switch one lamp, also "off again after 20 minutes". <a href="/Tasmota-android-test/demo/#rules">Try it in the live demo</a>.</li>
+    <li>🏠 The house server runs the rules, also when the app is closed: a PC or Raspberry Pi (version 1.38, with --lan), or an old Android phone. A red bar shows when it is off.</li>
+    <li>🎬 Scenes: ⚡ with the next time on the tile, and "Run by itself" in the scene editor. A lamp with only the white slider is now set too.</li>
+    <li>Tested with pretend devices and on Android 14 and 9; testers with real sensors wanted.</li>
+  </ul>
   <h4>28 December <span>· 29.56</span></h4>
   <ul>
     <li>🎨 The <b>Brands</b> dropdown now follows your theme (card colour, text and accent) instead of always being dark — so it looks right on light and coloured themes too.</li>
