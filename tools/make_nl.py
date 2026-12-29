@@ -960,6 +960,8 @@ T = [
 ('<b>How it works</b><small>Every screen, card and menu item, with pictures and videos</small>', '<b>Zo werkt het</b><small>Elk scherm, elke kaart en elk menu-item, met foto’s en video’s</small>'),
 ('>📖 How it works</a>', '>📖 Zo werkt het</a>'),
 ('>📖 How it works: every screen, card and menu item, with pictures and videos</a></li>', '>📖 Zo werkt het: elk scherm, elke kaart en elk menu-item, met foto’s en video’s</a></li>'),
+('<h4>I do not need your data</h4>', '<h4>Ik heb jouw gegevens niet nodig</h4>'),
+('<p>I have enough trouble remembering my own data, passwords, logins.</p>', '<p>Ik heb al genoeg moeite om mijn eigen gegevens, wachtwoorden en logins te onthouden.</p>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

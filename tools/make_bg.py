@@ -1124,6 +1124,8 @@ T = [
 ('<b>How it works</b><small>Every screen, card and menu item, with pictures and videos</small>', '<b>Как работи</b><small>Всеки екран, карта и елемент от менюто, със снимки и видео</small>'),
 ('>📖 How it works</a>', '>📖 Как работи</a>'),
 ('>📖 How it works: every screen, card and menu item, with pictures and videos</a></li>', '>📖 Как работи: всеки екран, карта и елемент от менюто, със снимки и видео</a></li>'),
+('<h4>I do not need your data</h4>', '<h4>Не ми трябват вашите данни</h4>'),
+('<p>I have enough trouble remembering my own data, passwords, logins.</p>', '<p>И без това ми е трудно да помня собствените си данни, пароли и потребителски имена.</p>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

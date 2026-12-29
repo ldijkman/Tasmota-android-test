@@ -935,6 +935,8 @@ T = [
 ('<b>How it works</b><small>Every screen, card and menu item, with pictures and videos</small>', '<b>Jak to działa</b><small>Każdy ekran, karta i pozycja menu, ze zdjęciami i filmami</small>'),
 ('>📖 How it works</a>', '>📖 Jak to działa</a>'),
 ('>📖 How it works: every screen, card and menu item, with pictures and videos</a></li>', '>📖 Jak to działa: każdy ekran, karta i pozycja menu, ze zdjęciami i filmami</a></li>'),
+('<h4>I do not need your data</h4>', '<h4>Nie potrzebuję twoich danych</h4>'),
+('<p>I have enough trouble remembering my own data, passwords, logins.</p>', '<p>Mam dość kłopotu z zapamiętaniem własnych danych, haseł i loginów.</p>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
