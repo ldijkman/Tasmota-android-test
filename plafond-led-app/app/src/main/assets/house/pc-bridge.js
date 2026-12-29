@@ -19,10 +19,10 @@
   const wifiGo = () => { if (wifiB) return; wifiB = true; wifiT = Date.now(); bgGet('/api/wifi', x => wifi = x, () => wifiB = false); };
   const tsGo = () => { if (tsB) return; tsB = true; tsT = Date.now(); bgGet('/api/ts', x => ts = x, () => tsB = false); };
   wifiGo(); tsGo();
+  const SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto|wiz|wiz_loc|lsc|tapo|rules)|hv_devs_(?!open$).+)$/.test(k);
   if (PC.lan) {
     // House server: switches, groups, scenes and icons are shared by every device; view settings stay per device
     // 1.14: Philips Hue + IKEA settings shared too; tas_share_v marks a store that already knows them. 1.29: WiZ lamps (tas_wiz) too
-    const SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto|wiz|wiz_loc|lsc|tapo|rules)|hv_devs_(?!open$).+)$/.test(k);
     const NEW2 = k => /^tas_(links|link_mode|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto)$/.test(k);
     const ls = window.localStorage, P = Storage.prototype, oSet = P.setItem, oRem = P.removeItem;
     let pend = {}, tmr = 0, wr = 0, busy = 0;
@@ -92,6 +92,64 @@
         document.body.appendChild(d);
       };
       document.body.appendChild(b);
+    });
+  }
+  // PC 1.41: switch the house server on or off here, no --lan needed. Only on the PC itself; the program remembers it.
+  if (PC.houseset && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) {
+    const ask = o => fetch('/api/house', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify(o || {}) }).then(r => r.json()).then(j => { if (!j.ok) throw new Error(j.body); return JSON.parse(j.body); });
+    const nDev = o => { try { return JSON.parse(o.tas_devs || '[]').length; } catch (e) { return 0; } }, devs = n => n + (n === 1 ? ' switch' : ' switches');
+    const mineNow = () => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (SHARE(k)) o[k] = localStorage.getItem(k); } o.tas_share_v = '2'; return o; };
+    const css = () => { if (document.getElementById('pcHsCss')) return; const st = document.createElement('style'); st.id = 'pcHsCss';
+      st.textContent = '#pcHsBtn{position:fixed;right:14px;bottom:14px;z-index:9000;display:flex;border-radius:22px;background:#f0a630;box-shadow:0 6px 18px rgba(0,0,0,.45)}#pcHsBtn button{border:0;background:none;color:#111;font:800 15px system-ui,sans-serif;padding:10px 4px 10px 16px;cursor:pointer;border-radius:22px}#pcHsBtn button+button{padding:10px 14px 10px 8px;font-size:17px;line-height:1}'
+        + 'body:has(#pcHsBtn) #detFab{bottom:72px}body:has(.modal:not([hidden])) #pcHsBtn{display:none}'
+        + '#pcHs{border:0;padding:20px;border-radius:18px;background:#fff;color:#111;max-width:400px;width:calc(100vw - 28px);max-height:calc(100dvh - 28px);box-sizing:border-box;overflow:auto;font:16px/1.45 system-ui,sans-serif}#pcHs::backdrop{background:rgba(5,10,20,.75)}'
+        + '#pcHs h2{margin:0 0 8px;font:800 20px/1.25 system-ui,sans-serif;color:#111}#pcHs p{margin:0 0 12px}#pcHs ul{margin:0 0 14px;padding-left:20px}#pcHs small{color:#444;font-size:14px}'
+        + '#pcHs label{display:block;font-weight:700;margin:0 0 4px}#pcHs input[type=password]{width:100%;box-sizing:border-box;font:700 22px system-ui;letter-spacing:.3em;padding:10px 12px;border:2px solid #767676;border-radius:12px;background:#fff;color:#111}'
+        + '#pcHs fieldset{border:1px solid #999;border-radius:12px;margin:14px 0;padding:8px 12px}#pcHs fieldset label{font-weight:400;padding:6px 0;margin:0}#pcHs legend{font-weight:700;padding:0 4px}#pcHs [role=alert]{color:#b00020;font-weight:700;min-height:1.4em;margin:8px 0}'
+        + '#pcHs .r{display:flex;gap:10px;flex-wrap:wrap}#pcHs .r button{flex:1 1 auto;min-height:44px;border:2px solid #f0a630;border-radius:14px;padding:8px 16px;background:#f0a630;color:#111;font:800 16px system-ui,sans-serif;cursor:pointer}#pcHs .r .s{background:#fff;border-color:#767676}#pcHs button:focus-visible,#pcHs input:focus-visible,#pcHsBtn button:focus-visible{outline:3px solid #1a5fb4;outline-offset:2px}#pcHs button:disabled{opacity:.55}';
+      document.head.appendChild(st); };
+    const back = async on => {   // the program opens its door again (all addresses / only this PC): wait for it, then load the page again
+      for (let i = 0; i < 40; i++) { await new Promise(r => setTimeout(r, 300)); try { if ((await ask({})).on === on) { if (on) try { sessionStorage.setItem('pc_hs_qr', '1'); } catch (e) {} location.reload(); return; } } catch (e) {} }
+      throw new Error('The program does not answer. Look in its window, or start it again.'); };
+    window.pcHouse = async () => {
+      css(); const old = document.getElementById('pcHs'); if (old) old.remove();
+      const d = document.createElement('dialog'); d.id = 'pcHs'; d.setAttribute('aria-labelledby', 'pcHsT'); d.addEventListener('close', () => d.remove());
+      let h; try { h = await ask({}); } catch (e) { h = null; }
+      if (!h) { d.innerHTML = '<h2 id="pcHsT">House server</h2><p>The program does not answer. Is its window still open?</p><div class="r"><button type="button" class="s" data-x>Close</button></div>'; }
+      else {
+        const m = mineNow(), n = nDev(m), clash = !h.on && h.store && Object.keys(Object.assign({}, m, h.store.keys)).some(k => k !== 'tas_share_v' && (m[k] == null ? '' : String(m[k])) !== (h.store.keys[k] == null ? '' : h.store.keys[k]));
+        d.innerHTML = '<form><h2 id="pcHsT">' + (h.on ? '🏠 House server is on' : '🏠 Turn on house server') + '</h2>'
+          + (h.on ? '<p>Phones, an iPad and other PCs at home can open this app' + (h.addr.length ? ':<br><b id="pcHsA" style="overflow-wrap:anywhere"></b>' : '.') + '</p>'
+            : '<p>Then this PC works for the whole house:</p><ul><li>phones, an iPad and other PCs open the same app in their browser,</li><li>your rules run, also when the app is closed on your phone.</li></ul>')
+          + '<label for="pcHsP">' + (h.pin ? 'New PIN (4 to 8 digits), or leave empty to keep the old one' : 'Choose a PIN (4 to 8 digits)') + '</label><input id="pcHsP" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"' + (h.pin ? '' : ' required') + '>'
+          + '<p style="margin-top:6px"><small>Each device asks for it once. Only on your own network or Tailscale.' + (h.pin ? ' After a new PIN every device asks again.' : '') + '</small></p>'
+          + (clash ? '<fieldset><legend>There is an older shared setup. Which one do you want?</legend><label><input type="radio" name="w" value="mine" checked> The one on this screen (' + devs(n) + ')</label><label><input type="radio" name="w" value="old"> The shared one of ' + String(h.store.date).replace(/[^\d: -]/g, '') + ' (' + devs(+h.store.n || 0) + ')</label></fieldset>' : '')
+          + (h.on ? (h.arg ? '<p><small>You started it with --lan: then it is on at every start, also after Turn off here.</small></p>' : '')
+            : '<p><small>Keep the program running: closing its window stops the house server. At the next start it is on by itself.' + (/Win/.test(navigator.platform) ? ' Does Windows ask about the firewall? Choose Allow, for private networks.' : '') + '</small></p>')
+          + '<p role="alert"></p><div class="r">' + (h.on ? '<button type="submit">Save new PIN</button><button type="button" class="s" data-off>Turn off</button>' : '<button type="submit">Turn on</button>') + '<button type="button" class="s" data-x>' + (h.on ? 'Close' : 'Cancel') + '</button></div></form>';
+        if (h.on && h.addr.length) d.querySelector('#pcHsA').textContent = h.addr.join('  ');
+        const err = t => { d.querySelector('[role=alert]').textContent = t; }, lock = on => d.querySelectorAll('button').forEach(b => b.disabled = on);
+        const run = async (o, on, txt) => { err(txt); lock(true); try { await ask(o); if (on === h.on) { err('✓ PIN saved. Every device asks for the new PIN.'); lock(false); d.querySelector('#pcHsP').value = ''; } else await back(on); } catch (e) { err(String(e.message || e)); lock(false); } };
+        d.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const pin = d.querySelector('#pcHsP').value.trim(), w = (d.querySelector('[name=w]:checked') || {}).value;
+          if (pin ? !/^\d{4,8}$/.test(pin) : (h.on || !h.pin)) return err('The PIN must be 4 to 8 digits.');
+          run(Object.assign({ on: true, pin }, h.on || w === 'old' ? {} : { set: mineNow() }), true, h.on ? 'Saving…' : 'Turning on…'); });
+        const off = d.querySelector('[data-off]'); if (off) off.onclick = () => run({ on: false }, false, 'Turning off…');
+      }
+      d.querySelector('[data-x]').onclick = () => d.close();
+      document.body.appendChild(d); d.showModal(); const f = d.querySelector('#pcHsP') || d.querySelector('[data-x]'); f.focus(); setTimeout(() => { if (d.open && !d.contains(document.activeElement)) f.focus(); }, 150);
+    };
+    addEventListener('DOMContentLoaded', () => {
+      css();
+      const mi = document.getElementById('mHouse');   // ☰ › House server
+      if (mi) { mi.hidden = false; mi.lastChild.textContent = ' House server on this PC'; mi.onclick = () => { try { window.toggleMenu(false); } catch (e) {} window.pcHouse(); }; }
+      let hide = ''; try { hide = localStorage.getItem('pc_house_hide') || ''; } catch (e) {}
+      if (!PC.lan && !hide) {
+        const b = document.createElement('div'); b.id = 'pcHsBtn'; b.innerHTML = '<button type="button">🏠 Turn on house server</button><button type="button" aria-label="Hide this button. It stays in the menu." title="Hide. It stays in the ☰ menu.">×</button>';
+        b.firstChild.onclick = window.pcHouse; b.lastChild.onclick = () => { try { localStorage.setItem('pc_house_hide', '1'); } catch (e) {} b.remove(); if (window.showToast) window.showToast('Hidden. You find it in ☰ › House server on this PC.', 5000); };
+        document.body.appendChild(b);
+      }
+      let qr = ''; try { qr = sessionStorage.getItem('pc_hs_qr'); sessionStorage.removeItem('pc_hs_qr'); } catch (e) {}
+      if (PC.lan && qr) setTimeout(() => { const b = document.getElementById('pcQrBtn'); if (b) b.click(); }, 1200);
     });
   }
   window.Tasmota = {
