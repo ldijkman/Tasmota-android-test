@@ -405,11 +405,11 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   /* schema's alleen in het volledige schema-scherm, niet op de hoofdpagina */
   .apptitle{font-size:1.45rem;font-weight:800;letter-spacing:-.01em;margin:50px 0 14px;padding-right:0;line-height:1.25;min-height:46px;display:flex;align-items:center;gap:.3em}
   /* in de bovenbalk links: klein en grijs, op twee regels */
-  body:has(.topbar:not([hidden])) .apptitle{position:fixed;z-index:8;left:max(16px, env(safe-area-inset-left, 0px));top:env(safe-area-inset-top, 0px);height:58px;min-height:0;margin:0;
-    flex-direction:column;align-items:flex-start;justify-content:center;gap:0;font-size:.82rem;font-weight:700;line-height:1.2;color:var(--muted);pointer-events:none}
+  body:has(.topbar:not([hidden])) .apptitle{position:fixed;z-index:8;left:max(16px, env(safe-area-inset-left, 0px));top:env(safe-area-inset-top, 0px);height:52px;width:64px;min-height:0;margin:0;
+    flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:15px;font-weight:700;line-height:15px;color:var(--muted);pointer-events:none}   /* 29.60: Scan / & / Control, as high as the buttons beside it */
   /* same without :has() for old browsers (Android 4–6 via the house server) */
-  body.tb-on .apptitle{position:fixed;z-index:8;left:16px;top:0;left:max(16px, env(safe-area-inset-left, 0px));top:env(safe-area-inset-top, 0px);height:58px;min-height:0;margin:0;
-    flex-direction:column;align-items:flex-start;justify-content:center;gap:0;font-size:.82rem;font-weight:700;line-height:1.2;color:var(--muted);pointer-events:none}
+  body.tb-on .apptitle{position:fixed;z-index:8;left:16px;top:0;left:max(16px, env(safe-area-inset-left, 0px));top:env(safe-area-inset-top, 0px);height:52px;width:64px;min-height:0;margin:0;
+    flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:15px;font-weight:700;line-height:15px;color:var(--muted);pointer-events:none}   /* 29.60: Scan / & / Control, as high as the buttons beside it */
   body:has(.topbar:not([hidden])) main{padding-top:calc(env(safe-area-inset-top, 0px) + 64px)}
   /* same without :has() for old browsers (Android 4–6 via the house server) */
   body.tb-on main{padding-top:calc(env(safe-area-inset-top, 0px) + 64px)}
@@ -1265,7 +1265,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
 .pwwrap{position:relative;display:block}.pwwrap>input{width:100%;padding-right:46px;box-sizing:border-box}
 .pweye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;color:inherit;opacity:.7;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 .pweye:active{opacity:1}
-.apptitle.reloadable{pointer-events:auto!important;cursor:pointer}.apptitle .rl{display:inline-block;font-size:.9em;opacity:.7;margin-left:.15em}.apptitle.spin .rl{animation:rlspin .8s linear infinite;opacity:1;color:#f5a524}@keyframes rlspin{to{transform:rotate(360deg)}}
+.apptitle.reloadable{pointer-events:auto!important;cursor:pointer}.apptitle .amp{position:relative}.apptitle .rl{position:absolute;left:100%;top:0;font-size:.8em;opacity:.7;margin-left:.35em}.apptitle.spin .rl{animation:rlspin .8s linear infinite;opacity:1;color:#f5a524}@keyframes rlspin{to{transform:rotate(360deg)}}
 .gfrow{margin:0 0 10px}.gfsc{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding:1px 0}.gfsc::-webkit-scrollbar{display:none}.gfsc .gfc{flex:none;white-space:nowrap}.gfsc.more{-webkit-mask-image:linear-gradient(to right,#000 82%,transparent);mask-image:linear-gradient(to right,#000 82%,transparent)}.gfsc.drag{cursor:grabbing}.gfhint{display:block;margin-top:4px}.gfrow[hidden]{display:none}
 .gfc{border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:.85em;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .gfc.on{background:#f5a524;border-color:#f5a524;color:#111;font-weight:600}.gfc .n{opacity:.65;margin-left:4px;font-size:.9em}
@@ -1295,7 +1295,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
 </head>
 <body>
 <main>
-  <div class="apptitle" role="heading" aria-level="1"><span>Tasmota &amp; Shelly</span> <span>Scan &amp; Control</span></div>
+  <div class="apptitle" role="heading" aria-level="1"><span>Scan</span> <span class="amp">&amp;</span> <span>Control</span></div>
   <div id="msgMain" class="msgbox"></div>
   <!-- Oude kop + bedieningskaart van het actieve apparaat: verborgen, de app-logica gebruikt ze nog -->
   <div id="activeTop" hidden>
@@ -10147,7 +10147,7 @@ async function tapoFind(quiet){
   if (!tapoOk() || tapoBusy) return; const W0 = tapoWifi(), pre = W0.p, P = quiet ? (pre ? [pre] : []) : [...new Set([pre, ...W0.nets.slice(0, 1)])].filter(Boolean);   // also where your devices are (works through Tailscale or a second router)
   if (!P.length){ tapoMsg = 'No Wi-Fi address: type the device address below.'; return tapoRender(); }
   tapoBusy = true; tapoFindAt = Date.now(); if (!quiet){ tapoMsg = 'Searching ' + P.map(q => esc(q) + '1–254').join(' and ') + ' for TP-Link devices… (up to 40 s)'; tapoRender(); }
-  try { const L = []; for (const q of P){ const r = await appCall('tapoFind', [q], 60000); ((r && r.devs) || []).forEach(f => { if (f && !L.some(g => g.ip === f.ip)) L.push(f); }); }
+  try { const L = []; for (const q of P){ const r = await appCall('tapoFind', [q], 60000); ((r && r.devs) || []).forEach(f => { if (f && !/\.255$/.test(f.ip) && !L.some(g => g.ip === f.ip)) L.push(f); }); }   // .255 = the whole network: through Tailscale an answer seems to come from there
     const ok = L.filter(f => f.auth && !TAPO_NOT.test(f.typ || (f.info || {}).type || '')), n = tapoMerge(L); if (!quiet){ tapoSeen = L; if (!L.length) tapoNoAt = Date.now(); }
     if (!quiet) tapoMsg = ok.length ? `✅ Found ${ok.length} TP-Link ${ok.length === 1 ? 'device' : 'devices'}${n ? ` (${n} new)` : ''}` + tapoAuthNote(L)
       : L.length ? 'Found TP-Link devices, but none that our app can use now.' + tapoAuthNote(L)
@@ -12995,7 +12995,7 @@ setInterval(()=>{ if(canRead) send('Power').then(r=>r&&r.POWER&&showPower(r.POWE
 // Android app = ask every switch again right now (device cards up to date)
 (function(){ const t = document.querySelector('.apptitle'); if (!t) return; const pc = isPC();
   t.classList.add('reloadable'); t.title = pc ? 'Tap to reload' : 'Tap to update all switches'; t.setAttribute('role', 'button');
-  const sp = t.querySelectorAll('span'); if (sp.length) sp[sp.length - 1].insertAdjacentHTML('beforeend', ' <span class="rl" aria-hidden="true">⟳</span>');
+  const sp = t.querySelectorAll('span'); if (sp.length) sp[1].insertAdjacentHTML('beforeend', '<span class="rl" aria-hidden="true">⟳</span>');
   t.onclick = async () => {
     if (pc) return location.reload();
     if (t.classList.contains('spin')) return;
