@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- eWeLink sends you back here after its login, with a one-time code (valid for about 30 seconds) in the address.
+     This page only hands that code to our app on this phone. No visitor count here, and nothing is saved or sent anywhere. -->
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eWeLink login · Tasmota &amp; Shelly Scan &amp; Control</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0e1525;color:#e8e4da;
+    font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}
+  main{max-width:420px;padding:32px 22px}
+  h1{font-size:1.5rem;margin:0 0 6px;color:#fff}
+  p{margin:10px 0;color:#a3abbd}
+  .go{display:block;margin:24px 0 12px;padding:18px;border-radius:16px;background:#3ddc84;color:#0b1a10;font-weight:800;font-size:1.2rem;text-decoration:none}
+  a.alt{color:#f0a630;font-weight:700}
+  .small{font-size:.88rem}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>eWeLink login for Sonoff</h1>
+  <p id="txt">This page is used by our free Android app. After you log in at eWeLink, it brings you back to the app. There is nothing to do here.</p>
+  <a class="go" id="go" href="#" hidden>Back to the app</a>
+  <p class="small">This page saves nothing and sends nothing to us.</p>
+  <p class="small"><a class="alt" href="nerd.html#sonoff-ewelink">Sonoff with eWeLink in our app</a> · <a class="alt" href="./">Website</a></p>
+</main>
+<script>
+  const q = new URLSearchParams(location.search), txt = document.getElementById('txt'), go = document.getElementById('go');
+  const ok = (k, re) => { const v = q.get(k) || ''; return re.test(v) ? v : ''; };
+  const code = ok('code', /^[\w-]{8,128}$/), region = ok('region', /^[a-z]{2}$/), state = ok('state', /^[\w-]{1,64}$/);
+  if (location.search) history.replaceState(null, '', location.pathname);   // the code does not stay in the address bar or the history
+  if (code && /android/i.test(navigator.userAgent)) {
+    const p = new URLSearchParams({code, region, state});
+    go.href = 'intent://ewelink?' + p + '#Intent;scheme=tasmotascan;package=nl.dijkman.plafondled;end';
+    go.hidden = false; txt.textContent = 'Logged in. Did the app not open? Tap the button quickly: the login is only valid for about 30 seconds.';
+    location.href = go.href;
+  } else if (code) txt.textContent = 'Logged in, but this is not the phone with our app. Start the login in the app on your Android phone.';
+  else if (q.has('error') || q.has('code')) txt.textContent = 'The eWeLink login did not work. Go back to the app and try again.';
+</script>
+</body>
+</html>
