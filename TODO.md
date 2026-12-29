@@ -2,6 +2,10 @@
 
 Ideas we talked about and want to build later. Nothing here is in the app yet.
 
+## Maybe (ideas, not decided)
+
+- [ ] **Small "?" on each app screen** (Lubèrth, 29 Dec 2026: "make a maybe todo"): opens the right topic of the [How it works](https://ldijkman.github.io/Tasmota-android-test/manual.html) page, for example Rules → `manual.html#rules`. Needs an app release. First as a test version, only after his yes.
+
 ## ⚡ Rules (When / Then) + scenes that run by themselves — plan 29 Dec 2026
 - Lubèrth's idea after "what could Home Assistant do that is useful for us". Mockup (8 screens, dark + amber, private to his Claude account): https://claude.ai/artifact/6a2k7PjdaWYSxy7LnaZfxy. **DONE in app 29.57 + PC 1.38 (29 Dec 2026)**, except step 4.
 - **New screen "Rules" after Scenes** (his choice): List → Tiles → Scenes → Rules → Heating (`SW_VIEWS`, `swPages`, a `.fnav-b` button). Suggested: show the button only with a rule or a house server, else only in ☰.
