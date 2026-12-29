@@ -30,7 +30,7 @@ import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowse
 import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.40'
+VERSION = '1.41'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -39,8 +39,9 @@ HERE = os.path.dirname(os.path.abspath(sys.argv[0]))
 CACHE = os.path.join(os.path.expanduser('~'), '.scan-control')
 FILES = {}                                  # name -> bytes
 LOCAL = ''                                  # --local DIR
-LAN = False                                 # --lan: the house server
+LAN = False                                 # the house server: --lan, or switched on in the app window (1.41, remembered in lan.json)
 APP_DATE = ''
+RAW_PAGE = b''
 
 
 # ---------- the app files ----------
@@ -109,14 +110,16 @@ def load_app():
 
 def prep_index(raw, first=False):
     """the app page with the PC bridge, title keeper and web-app tags (also for screens that arrive later)"""
+    global RAW_PAGE
     html = raw.decode('utf-8', 'replace')
     if 'window.Tasmota' not in html or 'Scan' not in html:
         if not first: raise ValueError('not the app')
         sys.exit('The app file is not the Scan & Control app. Delete the folder %s and start again.' % CACHE)
+    RAW_PAGE = raw   # 1.41: made again when the house server is switched on or off
     # served over http://, the app would think it runs on the Termux mini-server: use the bridge instead
     html = html.replace("if (location.protocol === 'http:') return `/cm?", "if (!APP && location.protocol === 'http:') return `/cm?")
     boot = ('<script>window.__PC=%s</script><script src="/pc-bridge.js"></script>\n<script>'
-            % json.dumps({'token': TOKEN, 'version': 'PC ' + VERSION, 'date': APP_DATE or '?', 'lan': LAN, 'netscan': True, 'ikea': True, 'ikeaev': True, 'hist': True, 'wiz': True, 'lsc': True, 'tapo': True, 'rules': True}))
+            % json.dumps({'token': TOKEN, 'version': 'PC ' + VERSION, 'date': APP_DATE or '?', 'lan': LAN, 'netscan': True, 'ikea': True, 'ikeaev': True, 'hist': True, 'wiz': True, 'lsc': True, 'tapo': True, 'rules': True, 'houseset': True}))
     html = html.replace('<script>', boot, 1)
     html = html.replace('<title>', '<title>PC %s · ' % VERSION, 1)
     # 1.18: the window title always starts with the version (the app sets the title to the device name later)
@@ -151,10 +154,10 @@ BRIDGE_JS = r"""
   const wifiGo = () => { if (wifiB) return; wifiB = true; wifiT = Date.now(); bgGet('/api/wifi', x => wifi = x, () => wifiB = false); };
   const tsGo = () => { if (tsB) return; tsB = true; tsT = Date.now(); bgGet('/api/ts', x => ts = x, () => tsB = false); };
   wifiGo(); tsGo();
+  const SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto|wiz|wiz_loc|lsc|tapo|rules)|hv_devs_(?!open$).+)$/.test(k);
   if (PC.lan) {
     // House server: switches, groups, scenes and icons are shared by every device; view settings stay per device
     // 1.14: Philips Hue + IKEA settings shared too; tas_share_v marks a store that already knows them. 1.29: WiZ lamps (tas_wiz) too
-    const SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto|wiz|wiz_loc|lsc|tapo|rules)|hv_devs_(?!open$).+)$/.test(k);
     const NEW2 = k => /^tas_(links|link_mode|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto)$/.test(k);
     const ls = window.localStorage, P = Storage.prototype, oSet = P.setItem, oRem = P.removeItem;
     let pend = {}, tmr = 0, wr = 0, busy = 0;
@@ -224,6 +227,64 @@ BRIDGE_JS = r"""
         document.body.appendChild(d);
       };
       document.body.appendChild(b);
+    });
+  }
+  // PC 1.41: switch the house server on or off here, no --lan needed. Only on the PC itself; the program remembers it.
+  if (PC.houseset && /^(127\.0\.0\.1|localhost)$/.test(location.hostname)) {
+    const ask = o => fetch('/api/house', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify(o || {}) }).then(r => r.json()).then(j => { if (!j.ok) throw new Error(j.body); return JSON.parse(j.body); });
+    const nDev = o => { try { return JSON.parse(o.tas_devs || '[]').length; } catch (e) { return 0; } }, devs = n => n + (n === 1 ? ' switch' : ' switches');
+    const mineNow = () => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (SHARE(k)) o[k] = localStorage.getItem(k); } o.tas_share_v = '2'; return o; };
+    const css = () => { if (document.getElementById('pcHsCss')) return; const st = document.createElement('style'); st.id = 'pcHsCss';
+      st.textContent = '#pcHsBtn{position:fixed;right:14px;bottom:14px;z-index:9000;display:flex;border-radius:22px;background:#f0a630;box-shadow:0 6px 18px rgba(0,0,0,.45)}#pcHsBtn button{border:0;background:none;color:#111;font:800 15px system-ui,sans-serif;padding:10px 4px 10px 16px;cursor:pointer;border-radius:22px}#pcHsBtn button+button{padding:10px 14px 10px 8px;font-size:17px;line-height:1}'
+        + 'body:has(#pcHsBtn) #detFab{bottom:72px}body:has(.modal:not([hidden])) #pcHsBtn{display:none}'
+        + '#pcHs{border:0;padding:20px;border-radius:18px;background:#fff;color:#111;max-width:400px;width:calc(100vw - 28px);max-height:calc(100dvh - 28px);box-sizing:border-box;overflow:auto;font:16px/1.45 system-ui,sans-serif}#pcHs::backdrop{background:rgba(5,10,20,.75)}'
+        + '#pcHs h2{margin:0 0 8px;font:800 20px/1.25 system-ui,sans-serif;color:#111}#pcHs p{margin:0 0 12px}#pcHs ul{margin:0 0 14px;padding-left:20px}#pcHs small{color:#444;font-size:14px}'
+        + '#pcHs label{display:block;font-weight:700;margin:0 0 4px}#pcHs input[type=password]{width:100%;box-sizing:border-box;font:700 22px system-ui;letter-spacing:.3em;padding:10px 12px;border:2px solid #767676;border-radius:12px;background:#fff;color:#111}'
+        + '#pcHs fieldset{border:1px solid #999;border-radius:12px;margin:14px 0;padding:8px 12px}#pcHs fieldset label{font-weight:400;padding:6px 0;margin:0}#pcHs legend{font-weight:700;padding:0 4px}#pcHs [role=alert]{color:#b00020;font-weight:700;min-height:1.4em;margin:8px 0}'
+        + '#pcHs .r{display:flex;gap:10px;flex-wrap:wrap}#pcHs .r button{flex:1 1 auto;min-height:44px;border:2px solid #f0a630;border-radius:14px;padding:8px 16px;background:#f0a630;color:#111;font:800 16px system-ui,sans-serif;cursor:pointer}#pcHs .r .s{background:#fff;border-color:#767676}#pcHs button:focus-visible,#pcHs input:focus-visible,#pcHsBtn button:focus-visible{outline:3px solid #1a5fb4;outline-offset:2px}#pcHs button:disabled{opacity:.55}';
+      document.head.appendChild(st); };
+    const back = async on => {   // the program opens its door again (all addresses / only this PC): wait for it, then load the page again
+      for (let i = 0; i < 40; i++) { await new Promise(r => setTimeout(r, 300)); try { if ((await ask({})).on === on) { if (on) try { sessionStorage.setItem('pc_hs_qr', '1'); } catch (e) {} location.reload(); return; } } catch (e) {} }
+      throw new Error('The program does not answer. Look in its window, or start it again.'); };
+    window.pcHouse = async () => {
+      css(); const old = document.getElementById('pcHs'); if (old) old.remove();
+      const d = document.createElement('dialog'); d.id = 'pcHs'; d.setAttribute('aria-labelledby', 'pcHsT'); d.addEventListener('close', () => d.remove());
+      let h; try { h = await ask({}); } catch (e) { h = null; }
+      if (!h) { d.innerHTML = '<h2 id="pcHsT">House server</h2><p>The program does not answer. Is its window still open?</p><div class="r"><button type="button" class="s" data-x>Close</button></div>'; }
+      else {
+        const m = mineNow(), n = nDev(m), clash = !h.on && h.store && Object.keys(Object.assign({}, m, h.store.keys)).some(k => k !== 'tas_share_v' && (m[k] == null ? '' : String(m[k])) !== (h.store.keys[k] == null ? '' : h.store.keys[k]));
+        d.innerHTML = '<form><h2 id="pcHsT">' + (h.on ? '🏠 House server is on' : '🏠 Turn on house server') + '</h2>'
+          + (h.on ? '<p>Phones, an iPad and other PCs at home can open this app' + (h.addr.length ? ':<br><b id="pcHsA" style="overflow-wrap:anywhere"></b>' : '.') + '</p>'
+            : '<p>Then this PC works for the whole house:</p><ul><li>phones, an iPad and other PCs open the same app in their browser,</li><li>your rules run, also when the app is closed on your phone.</li></ul>')
+          + '<label for="pcHsP">' + (h.pin ? 'New PIN (4 to 8 digits), or leave empty to keep the old one' : 'Choose a PIN (4 to 8 digits)') + '</label><input id="pcHsP" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"' + (h.pin ? '' : ' required') + '>'
+          + '<p style="margin-top:6px"><small>Each device asks for it once. Only on your own network or Tailscale.' + (h.pin ? ' After a new PIN every device asks again.' : '') + '</small></p>'
+          + (clash ? '<fieldset><legend>There is an older shared setup. Which one do you want?</legend><label><input type="radio" name="w" value="mine" checked> The one on this screen (' + devs(n) + ')</label><label><input type="radio" name="w" value="old"> The shared one of ' + String(h.store.date).replace(/[^\d: -]/g, '') + ' (' + devs(+h.store.n || 0) + ')</label></fieldset>' : '')
+          + (h.on ? (h.arg ? '<p><small>You started it with --lan: then it is on at every start, also after Turn off here.</small></p>' : '')
+            : '<p><small>Keep the program running: closing its window stops the house server. At the next start it is on by itself.' + (/Win/.test(navigator.platform) ? ' Does Windows ask about the firewall? Choose Allow, for private networks.' : '') + '</small></p>')
+          + '<p role="alert"></p><div class="r">' + (h.on ? '<button type="submit">Save new PIN</button><button type="button" class="s" data-off>Turn off</button>' : '<button type="submit">Turn on</button>') + '<button type="button" class="s" data-x>' + (h.on ? 'Close' : 'Cancel') + '</button></div></form>';
+        if (h.on && h.addr.length) d.querySelector('#pcHsA').textContent = h.addr.join('  ');
+        const err = t => { d.querySelector('[role=alert]').textContent = t; }, lock = on => d.querySelectorAll('button').forEach(b => b.disabled = on);
+        const run = async (o, on, txt) => { err(txt); lock(true); try { await ask(o); if (on === h.on) { err('✓ PIN saved. Every device asks for the new PIN.'); lock(false); d.querySelector('#pcHsP').value = ''; } else await back(on); } catch (e) { err(String(e.message || e)); lock(false); } };
+        d.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const pin = d.querySelector('#pcHsP').value.trim(), w = (d.querySelector('[name=w]:checked') || {}).value;
+          if (pin ? !/^\d{4,8}$/.test(pin) : (h.on || !h.pin)) return err('The PIN must be 4 to 8 digits.');
+          run(Object.assign({ on: true, pin }, h.on || w === 'old' ? {} : { set: mineNow() }), true, h.on ? 'Saving…' : 'Turning on…'); });
+        const off = d.querySelector('[data-off]'); if (off) off.onclick = () => run({ on: false }, false, 'Turning off…');
+      }
+      d.querySelector('[data-x]').onclick = () => d.close();
+      document.body.appendChild(d); d.showModal(); const f = d.querySelector('#pcHsP') || d.querySelector('[data-x]'); f.focus(); setTimeout(() => { if (d.open && !d.contains(document.activeElement)) f.focus(); }, 150);
+    };
+    addEventListener('DOMContentLoaded', () => {
+      css();
+      const mi = document.getElementById('mHouse');   // ☰ › House server
+      if (mi) { mi.hidden = false; mi.lastChild.textContent = ' House server on this PC'; mi.onclick = () => { try { window.toggleMenu(false); } catch (e) {} window.pcHouse(); }; }
+      let hide = ''; try { hide = localStorage.getItem('pc_house_hide') || ''; } catch (e) {}
+      if (!PC.lan && !hide) {
+        const b = document.createElement('div'); b.id = 'pcHsBtn'; b.innerHTML = '<button type="button">🏠 Turn on house server</button><button type="button" aria-label="Hide this button. It stays in the menu." title="Hide. It stays in the ☰ menu.">×</button>';
+        b.firstChild.onclick = window.pcHouse; b.lastChild.onclick = () => { try { localStorage.setItem('pc_house_hide', '1'); } catch (e) {} b.remove(); if (window.showToast) window.showToast('Hidden. You find it in ☰ › House server on this PC.', 5000); };
+        document.body.appendChild(b);
+      }
+      let qr = ''; try { qr = sessionStorage.getItem('pc_hs_qr'); sessionStorage.removeItem('pc_hs_qr'); } catch (e) {}
+      if (PC.lan && qr) setTimeout(() => { const b = document.getElementById('pcQrBtn'); if (b) b.click(); }, 1200);
     });
   }
   window.Tasmota = {
@@ -2429,22 +2490,113 @@ _store, _slock, _fails = {}, threading.Lock(), {}
 def _h(x): return hashlib.sha256(x.encode('utf-8')).hexdigest()
 
 
-def lan_load(pin_arg):
-    global _lan, _store
-    os.makedirs(CACHE, exist_ok=True)
-    try: _lan.update(json.load(open(LANF)))
+def lan_read():
+    """what lan.json remembers: PIN, devices, and 'on' = switched on in the app window (1.41)"""
+    try:
+        d = json.load(open(LANF))
+        if isinstance(d, dict): _lan.update(d)
     except Exception: pass
-    try: _store = json.load(open(STOREF))
+
+
+def store_load():
+    global _store
+    try: _store = json.load(open(STOREF, encoding='utf-8'))
     except Exception: _store = {}
+    if not isinstance(_store, dict): _store = {}
+
+
+def pin_set(pin):
+    _lan['salt'] = secrets.token_hex(16); _lan['pin'] = _h(_lan['salt'] + pin); _lan['sessions'] = []   # new PIN: every device asks again
+
+
+def lan_load(pin_arg):
+    os.makedirs(CACHE, exist_ok=True)
+    lan_read(); store_load()
     pin = pin_arg
     while not pin and not _lan['pin']:
         try: pin = input('Choose a PIN (4 to 8 digits) for the other devices at home: ').strip()
         except EOFError: sys.exit('Start it with --pin 1234 to choose a PIN.')
-        if not re.fullmatch(r'\d{4,8}', pin): print('  4 to 8 digits, please.'); pin = ''
+        if not re.fullmatch(r'[0-9]{4,8}', pin): print('  4 to 8 digits, please.'); pin = ''
     if pin:
-        if not re.fullmatch(r'\d{4,8}', pin): sys.exit('The PIN must be 4 to 8 digits.')
-        _lan['salt'] = secrets.token_hex(16); _lan['pin'] = _h(_lan['salt'] + pin); _lan['sessions'] = []   # new PIN: every device asks again
+        if not re.fullmatch(r'[0-9]{4,8}', pin): sys.exit('The PIN must be 4 to 8 digits.')
+        pin_set(pin)
     lan_save()
+
+
+# 1.41: the house server on or off while the program runs. serve() opens the door again: all addresses, or only this PC.
+_srv = {'s': None, 'port': 8800, 'arg': False, 'again': False}
+_hlock = threading.Lock()
+
+
+def house_state():
+    o = {'on': LAN, 'pin': bool(_lan['pin']), 'arg': _srv['arg'], 'addr': [u.split()[0] for u in lan_addresses(_srv['port'])] if LAN else [], 'store': None}
+    if not LAN:
+        try:
+            with open(STOREF, encoding='utf-8') as f: d = json.load(f)
+            if d: o['store'] = {'n': len(json.loads(d.get('tas_devs') or '[]')), 'date': time.strftime('%Y-%m-%d %H:%M', time.localtime(os.path.getmtime(STOREF))), 'keys': d}
+        except Exception: pass
+    return o
+
+
+def house_set(q):
+    """q: {on, pin, set: the setup on this PC's screen}. Remembered for the next start."""
+    global LAN
+    on, pin = q.get('on'), str(q.get('pin') or '').strip()
+    if on is None: return house_state()
+    with _hlock:
+        if _srv['again']: raise ValueError('Busy, try again in a moment.')
+        if pin and not re.fullmatch(r'[0-9]{4,8}', pin): raise ValueError('The PIN must be 4 to 8 digits.')
+        if on and not pin and not _lan['pin']: raise ValueError('Choose a PIN first.')
+        os.makedirs(CACHE, exist_ok=True)
+        if on and pin: pin_set(pin)
+        if on and not LAN:
+            new = q.get('set')
+            with _slock:
+                store_load()
+                if isinstance(new, dict) and new:
+                    if _store:
+                        try: shutil.copyfile(STOREF, STOREF + '.old')      # the older shared setup is kept once
+                        except Exception: pass
+                    _store.clear(); _store.update({str(k): str(v) for k, v in new.items() if v is not None}); store_save()
+            with _RL: _R['edge'].clear()    # like a fresh start: a sensor rule waits until something changes
+        _lan['on'] = bool(on); lan_save()
+        if bool(on) != LAN:
+            LAN = bool(on); FILES['index.html'] = prep_index(RAW_PAGE)
+            if _srv['s']: _srv['again'] = True; threading.Timer(0.3, _srv['s'].shutdown).start()    # after this answer is sent
+    return house_state()
+
+
+def house_print(port):
+    print('House server is on. On a phone, tablet or other PC at home, open:')
+    for u in lan_addresses(port): print('   ', u)
+    print('  and enter the PIN once. Change the PIN: in the app window, ☰ › House server on this PC, or --pin 1234 (every device then asks again).')
+    try:
+        if os.name == 'nt': os.system('')          # lets the Windows console show colours
+        print('\n  Or scan this with the phone camera:\n')
+        print(qr_terminal(lan_addresses(port)[0]))
+        print('\n  (The app window on this PC has the same code: the 📱 button.)')
+    except Exception as e:
+        print('  (QR code not available: %s)' % e)
+
+
+def serve(srv):
+    global LAN
+    while True:
+        _srv['s'] = srv
+        srv.serve_forever(0.2)
+        if not _srv['again']: return
+        srv.server_close(); port, srv = _srv['port'], None
+        for i in range(25):
+            try: srv = ThreadingHTTPServer(('0.0.0.0' if LAN else '127.0.0.1', port), Handler); break
+            except OSError as e: err = e; time.sleep(0.2)
+        if not srv:
+            if not LAN: raise err
+            print('Could not turn on the house server:', err)
+            LAN = _lan['on'] = False; lan_save(); FILES['index.html'] = prep_index(RAW_PAGE)
+            srv = ThreadingHTTPServer(('127.0.0.1', port), Handler)
+        if LAN: house_print(port)
+        else: print('House server is off: only this PC can open the app, rules are paused.')
+        _srv['again'] = False
 
 
 def lan_save():
@@ -2922,6 +3074,10 @@ class Handler(BaseHTTPRequestHandler):
             AUTH.clear(); AUTH.update({str(k): str(v) for k, v in q.items() if v}); auth_save()
             r = {'ok': True, 'body': ''}
         elif self.path == '/api/tsset': r = ts_set(bool(q.get('on')))
+        elif self.path == '/api/house':   # 1.41: on, off, PIN: only from this PC's own page
+            if not self.local(): return self.send(403, '{"ok":false,"body":"this PC only"}')
+            try: r = {'ok': True, 'body': json.dumps(house_set(q))}
+            except Exception as e: r = {'ok': False, 'body': str(e)}
         elif self.path == '/api/histcfg': hist_cfg_set(q); r = {'ok': True, 'body': ''}
         elif self.path == '/api/scene' and LAN:   # run a scene here, all brands, without a page
             try: x = scene_run(str(q.get('id') or '')); print(scene_text(x)); x.pop('why'); r = {'ok': True, 'body': json.dumps(x)}
@@ -3744,16 +3900,17 @@ def rules_watch(now=None):
 
 
 def rules_loop():
-    if not LAN: return
     def watch():
         while True:
             t = time.time()
-            try: rules_watch()
+            try:
+                if LAN: rules_watch()
             except Exception as e: print('Rules:', why_text(e))
             time.sleep(max(5, 30 - (time.time() - t)))
     threading.Thread(target=watch, daemon=True, name='rules-watch').start()
     while True:
-        try: rules_clock()
+        try:
+            if LAN: rules_clock()     # 1.41: the house server can be switched on later
         except Exception as e: print('Rules:', why_text(e))
         time.sleep(15 - time.time() % 15 + .1)
 
@@ -3811,7 +3968,8 @@ def main():
     global LOCAL, LAN
     if a.scene is not None: sys.exit(scene_cli(a.scene))
     LOCAL = a.local or ''
-    LAN = a.lan
+    lan_read(); LAN = a.lan or bool(_lan.get('on') and _lan['pin'])   # 1.41: switched on in the app window = on at every start
+    _srv.update(port=a.port, arg=a.lan)
     ver = ('\033[%s30;102m PC %s \033[0m' % (BOLD, VERSION)) if ansi_ok() else 'PC ' + VERSION   # 1.18: the version in Android green, easy to spot
     ART = art_ok()   # 1.20: big start screen (K2); plain lines when there are no colours (Windows 7/8, a service log, NO_COLOR)
     if not ART: print('Shelly & Tasmota Scan & Control · %s · GPL-3.0 · Dirk Lubèrth Dijkman, with Claude' % ver)
@@ -3829,7 +3987,7 @@ def main():
     if ART:
         info = [('PC version', ver), ('Screens', ('\033[%s30;103m %s \033[0m \033[90m%s\033[0m' % (BOLD, scr, APP_DATE)) if scr else APP_DATE),
                 ('This PC', url),
-                ('Phones', ('%s  \033[90mPIN once\033[0m' % lan_addresses(a.port)[0]) if LAN else '\033[90mstart with --lan to use it on phones too\033[0m'),
+                ('Phones', ('%s  \033[90mPIN once\033[0m' % lan_addresses(a.port)[0]) if LAN else '\033[90mclick "Turn on house server" in the app, or start with --lan\033[0m'),
                 ('Tailscale', ts_line(a.port, True)),   # 1.21: away from home (phone with the Tailscale app)
                 ('House log', 'every minute' if _H['on'] else 'switched off'),
                 ('Stop', '\033[90mCtrl+C or close this window\033[0m')]
@@ -3854,20 +4012,10 @@ def main():
         print(('\033[1;97;101m ⚠ Tailscale \033[0m' if ansi_ok() else '*** Tailscale ***') + ' sends your home network (switches) into the tunnel, so no switch answers.')
         print('   Fix: sudo tailscale set --accept-routes=false   (not needed on a PC at home)')
     if not ART: print('House log: every device once a minute, kept in %s (☰ › House log)%s' % (HISTDB, '' if _H['on'] else ' · switched off'))
-    if LAN:
-        print('House server is on. On a phone, tablet or other PC at home, open:')
-        for u in lan_addresses(a.port): print('   ', u)
-        print('  and enter the PIN once. Change the PIN: --pin 1234 (every device then asks again).')
-        try:
-            if os.name == 'nt': os.system('')          # lets the Windows console show colours
-            print('\n  Or scan this with the phone camera:\n')
-            print(qr_terminal(lan_addresses(a.port)[0]))
-            print('\n  (The app window on this PC has the same code: the 📱 button.)')
-        except Exception as e:
-            print('  (QR code not available: %s)' % e)
+    if LAN: house_print(a.port)
     if not a.no_open: threading.Timer(0.6, lambda: (webbrowser.open if a.browser else open_window)(url)).start()
     try:
-        srv.serve_forever()
+        serve(srv)
     except KeyboardInterrupt:
         print('Stopped.')
 

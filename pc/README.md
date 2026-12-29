@@ -27,10 +27,14 @@ Options: `--browser` (normal browser tab), `--no-open`, `--port 8801`.
 ## LSC Smart Connect (Action) and Tuya plugs and lamps (PC 1.35, new)
 ☰ › LSC / Tuya: paste your User Code, scan the QR code with the LSC Smart Connect, Tuya Smart or Smart Life app, then Add. After that it works over your own Wi-Fi, without the cloud. Your login and the keys stay on this PC (`~/.scan-control/tuya.json`). Cameras: Android app only. Tested with pretend devices so far: please tell us how it goes with real ones.
 
-## House server: every device at home, iPhone and iPad too (PC 1.4, new)
+## House server: every device at home, iPhone and iPad too
+**In the app window (since PC 1.41):** click **🏠 Turn on house server** and choose a PIN. It is remembered: at the next start the house server is on again, also on Windows with a double-click. Change the PIN or turn it off: ☰ › House server on this PC.
+
+**Or in the terminal**, as before:
 ```
 python3 scan-control.py --lan
 ```
+With `--lan` it is on for this start only.
 - The first time it asks for a **PIN** (4 to 8 digits). Change it later with `--pin 1234` (every device then asks again).
 - Phone can't reach it on Linux? The firewall may block it: `sudo ufw allow 8800/tcp`
 - It shows a **QR code** in the terminal, and the app window on the PC gets a **📱 Open on phone** button with the same code: scan it with the phone camera, no typing.
@@ -43,7 +47,7 @@ python3 scan-control.py --lan
 - Plain http on your home network: browsers on other devices don't allow location or "keep the screen on" there.
 
 ### Rules: When / Then (since PC 1.38)
-With `--lan` this program also runs your rules, with no app open: the **Rules** screen after Scenes. For example: 15 minutes after sunset run the scene Evening; washing machine below 5 W for 3 minutes: a lamp on. Sensors and power are read twice a minute. Without `--lan` the rules are paused (red bar). What each rule did is kept in `~/.scan-control/rules-state.json`. Not for heating or frost protection.
+As house server this program also runs your rules, with no app open: the **Rules** screen after Scenes. For example: 15 minutes after sunset run the scene Evening; washing machine below 5 W for 3 minutes: a lamp on. Sensors and power are read twice a minute. While the house server is off the rules are paused (red bar). What each rule did is kept in `~/.scan-control/rules-state.json`. Not for heating or frost protection.
 
 ### Run a scene without a screen (since PC 1.37)
 ```

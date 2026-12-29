@@ -3712,6 +3712,7 @@ function closeRules(){ const v = document.getElementById('rulesView'); if (v.hid
 function ruleBar(){
   const R = ruleRunner();
   if (R.ok) return `<div class="rl-bar"><span>🏠 House server is on<small>All rules run, also when this app is closed.</small></span></div>`;
+  if (R.how === 'pc' && window.pcHouse) return `<div class="rl-bar off" role="alert"><span>Rules are paused: house server is off<small>Rules only run while the house server runs.</small></span><button type="button" onclick="pcHouse()">Turn on</button></div>`;   // PC 1.41
   if (R.how === 'pc') return `<div class="rl-bar off" role="alert"><span>Rules are paused: house server is off<small>Stop this program and start it with <b>--lan</b> behind it.</small></span><button type="button" onclick="ruleLan()">How</button></div>`;
   if (R.how === 'old') return `<div class="rl-bar off" role="alert"><span>Rules are paused<small>This house server is too old for rules. Get the newest version (PC 1.38, app 29.57).</small></span></div>`;
   return `<div class="rl-bar off" role="alert"><span>Rules are paused: house server is off<small>Rules only run while the house server runs.</small></span><button type="button" onclick="ruleTurnOn()">Turn on</button></div>`;

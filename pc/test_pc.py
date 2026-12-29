@@ -136,5 +136,70 @@ finally:
     try: p.wait(10)
     except Exception: p.kill()
 
+# ---------- 3. house server switched on in the app window (1.41), no --lan ----------
+P = 8813
+
+
+def page_token():
+    page = req('http://127.0.0.1:%d/' % P)[1]; m = re.search(r'"token":\s*"([^"]+)"', page)
+    return (m.group(1) if m else ''), '"lan": true' in page
+
+
+def house(q, tok, base=None, **h):
+    code, body, _ = req((base or 'http://127.0.0.1:%d' % P) + '/api/house', data=json.dumps(q).encode(), headers=dict({'X-PC-Token': tok, 'Content-Type': 'application/json'}, **h))
+    return code, json.loads(body or '{}')
+
+
+def other_page():   # what another device sees: '' = no connection
+    try: return req('http://%s:%d/' % (local_ip(), P))[1]
+    except Exception: return ''
+
+
+def wait(f, n=40):
+    for _ in range(n):
+        try:
+            if f(): return True
+        except Exception: pass
+        time.sleep(0.5)
+    return False
+
+
+p = start([], P)
+try:
+    tok, lan = page_token()
+    check('started without --lan: only this PC', not lan and other_page() == '')
+    check('a bad PIN is refused', house({'on': True, 'pin': '12'}, tok)[1].get('ok') is False)
+    check('no token: refused', house({'on': True, 'pin': '2468'}, 'x')[0] == 403 and other_page() == '')
+    code, j = house({'on': True, 'pin': '2468', 'set': {'tas_name': 'from the button'}}, tok)
+    check('Turn on is accepted', j.get('ok') is True, j)
+    if not local_ip().startswith('127.'):
+        check('another device now gets the PIN page', wait(lambda: 'Enter the PIN' in other_page()))
+        check('the page on this PC knows it', wait(lambda: page_token()[1]))
+        code, _, hd = req('http://%s:%d/login' % (local_ip(), P), data=b'pin=2468', headers={'Content-Type': 'application/x-www-form-urlencoded'}, method='POST', follow=False)
+        ck = (hd.get('Set-Cookie') or hd.get('set-cookie') or '').split(';')[0]; check('the new PIN works', code == 303 and ck.startswith('sc_lan='), code)
+        check('another device cannot switch it off', house({'on': False}, tok, 'http://%s:%d' % (local_ip(), P), Cookie=ck)[0] == 403)
+        check('the setup of this PC is shared', json.loads(req('http://%s:%d/api/store' % (local_ip(), P), headers={'X-PC-Token': tok, 'Cookie': ck})[1]).get('tas_name') == 'from the button')
+finally:
+    p.terminate()
+    try: p.wait(10)
+    except Exception: p.kill()
+p = start([], P)
+try:
+    tok, lan = page_token()
+    check('next start without --lan: still on', lan)
+    if not local_ip().startswith('127.'): check('and other devices get in', 'Enter the PIN' in other_page())
+    check('Turn off is accepted', house({'on': False}, tok)[1].get('ok') is True)
+    check('other devices cannot connect any more', wait(lambda: not page_token()[1] and other_page() == ''))
+finally:
+    p.terminate()
+    try: p.wait(10)
+    except Exception: p.kill()
+p = start([], P)
+try: check('next start: still off', not page_token()[1] and other_page() == '')
+finally:
+    p.terminate()
+    try: p.wait(10)
+    except Exception: p.kill()
+
 print('\n%d of %d checks passed' % (sum(OK), len(OK)))
 sys.exit(0 if OK and all(OK) else 1)
