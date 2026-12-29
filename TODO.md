@@ -2,6 +2,21 @@
 
 Ideas we talked about and want to build later. Nothing here is in the app yet.
 
+## ⚡ Rules (When / Then) + scenes that run by themselves — plan 29 Dec 2026
+- Lubèrth's idea after "what could Home Assistant do that is useful for us". Mockup (8 screens, dark + amber, private to his Claude account): https://claude.ai/artifact/6a2k7PjdaWYSxy7LnaZfxy. Nothing built yet.
+- **New screen "Rules" after Scenes** (his choice): List → Tiles → Scenes → Rules → Heating (`SW_VIEWS`, `swPages`, a `.fnav-b` button). Suggested: show the button only with a rule or a house server, else only in ☰.
+- A rule = When (sensor, watts, time, sun, switch, coming home, device gone) + Only if (optional) + Then (scene first, or one device) + Only between (hours).
+- **Labels (his choice):** 🏠 House server (must be on) / 📟 In the device (always works).
+- **Red bar (his choice)** "Rules are paused: house server is off" + Turn on. No PIN set yet = open the House server screen; another phone or PC can't start it: say where to do it.
+- **Scenes:** scene editor gets "Run by itself" (new rule with that scene filled in); ⚡ on the scene tile + next time; deleting a scene warns "N rules use this scene".
+- **Build order:**
+  1. The house server learns to run a scene itself, all brands, with brightness / white / colour (now only the page's `runScene` can): Java (`HouseService`) and Python (`pc/scan-control.py`). Pays off twice: IKEA buttons could run scenes without the app open.
+  2. Rules with time + sun → scene (like `WizSched`, `wiz_loop`).
+  3. Sensor + watts (the House log already reads them once a minute, so a rule can be up to a minute late).
+  4. Later: 📟 rules in Tasmota / Shelly / Hue Bridge / IKEA hub, coming home, messages, holiday mode.
+- **Watch out:** a rule fires again only after the value went back past the limit (no flapping); two house servers = pick one that runs the rules; never for heating or frost protection (the thermostat stays in the device).
+- Test: live demo first, on a branch, then his P115 (watts) → a lamp. Release only after his yes. `pc/**` on any branch publishes the PC release: keep that part local until the yes.
+
 ## 🌡️ Smarter on/off thermostat (TPI/PID) — idea 28 Dec 2026
 - Our thermostat now is plain on-below / off-above (hysteresis). Make it **modulate the relay in time** instead: shorter on-pulses as it nears the target, like Nest/Tado do on a dumb relay (TPI = time-proportional-and-integral, or a simple PID duty cycle).
 - Result: less overshoot, the boiler cycles less. Works on the **existing Shelly / Tasmota relay — no OpenTherm board, no custom build**. 🟢
