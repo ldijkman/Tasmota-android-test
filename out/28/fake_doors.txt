@@ -1,8 +1,11 @@
-8080 /status
-8080 /status
+8080 8080 /status
+/status
 8800 /manifest.json
 8800 /manifest.json
 8080 /status
 8080 /status
 8800 /manifest.json
 8800 /manifest.json
+8080 /stream
+8080 /snapshot?t=1798582551260
+8080 /stream

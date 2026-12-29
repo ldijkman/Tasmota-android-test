@@ -1,19 +1,19 @@
-22:07:26 Performing Streamed Install
+22:14:34 Performing Streamed Install
 Success
 
-22:07:45 4 s {"subnet":"10.0.2.1–20","ms":3825,"devices":[{"ip":"10.0.2.2","web":false,"kind":"other","stream":"http://10.0.2.2:8080/stream","cam":"Garden","server":"CameraStream/2.38","house":"http://10.0.2.2:8800/"},{"ip":"10.0.2.3","web":false,"kind":"other","stream":"http://10.0.2.3:8080/stream","cam":"Garden","server":"CameraStream/2.38","house":"http://10.0.2.3:8800/"},{"ip":"10.0.2.15","web":false,"kind":"other"}]}
-22:07:45 OK   scan finds camera + house server {'ip': '10.0.2.2', 'web': False, 'kind': 'other', 'stream': 'http://10.0.2.2:8080/stream', 'cam': 'Garden', 'server': 'CameraStream/2.38', 'house': 'http://10.0.2.2:8800/'}
-22:07:58 whole range 12147 ms, 3
-22:07:58 OK   pinCan 
-22:08:06 OK   Android asks, icon added (camera) 
-22:08:16 OK   icon added (house) 
-22:09:00 FAIL tap the camera icon, app was open 
-22:09:05 FAIL live camera shows undefined undefined
-22:09:40 FAIL tap the camera icon, app was closed 
-22:10:24 Traceback (most recent call last):
-  File "/home/runner/work/Tasmota-android-test/Tasmota-android-test/emu/pin.py", line 44, in <module>
-    check('tap the camera icon, app was closed',tap('Garden')); time.sleep(14); p=page(); r=p.ev("(document.querySelector('#camView .cam-h b')||{}).textContent+' '+(document.querySelector('#camView .cam-img')||{}).naturalWidth"); check('live camera after a cold start',r=='📷 Garden 320',r); shot('cam_cold')
-                                                                                            ^^^^
-AttributeError: 'NoneType' object has no attribute 'ev'
-
-22:10:24 crashes: 0
+22:14:52 4 s {"subnet":"10.0.2.1–20","ms":3820,"devices":[{"ip":"10.0.2.2","web":false,"kind":"other","dns":"ip-10-0-2-2.us-west-2.compute.internal","stream":"http://10.0.2.2:8080/stream","cam":"Garden","server":"CameraStream/2.38","house":"http://10.0.2.2:8800/"},{"ip":"10.0.2.3","web":false,"kind":"other","dns":"ip-10-0-2-3.us-west-2.compute.internal","stream":"http://10.0.2.3:8080/stream","cam":"Garden","server":"CameraStream/2.38","house":"http://10.0.2.3:8800/"},{"ip":"10.0.2.15","web":false,"kind":"other","dns":"ip-10-0-2-15.us-west-2.compute.internal"}]}
+22:14:52 OK   scan finds camera + house server {'ip': '10.0.2.2', 'web': False, 'kind': 'other', 'dns': 'ip-10-0-2-2.us-west-2.compute.internal', 'stream': 'http://10.0.2.2:8080/stream', 'cam': 'Garden', 'server': 'CameraStream/2.38', 'house': 'http://10.0.2.2:8800/'}
+22:15:04 whole range 12025 ms, 3
+22:15:04 OK   pinCan 
+22:15:10 OK   Android asks, icon added (camera) 
+22:15:19 OK   icon added (house) 
+22:15:31 OK   tap the camera icon, app was open 
+22:15:36 OK   live camera shows 📷 Garden 320
+22:15:50 OK   tap the camera icon, app was closed 
+22:16:04 OK   live camera after a cold start 📷 Garden 320
+22:16:10 OK   tap the house icon 
+22:16:18 mResumedActivity: ActivityRecord{deceb6e u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity t11}
+22:16:18 OK   a browser opens it ('mResumedActivity: ActivityRecord{deceb6e u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity t11}', 0)
+22:16:23 OK   a link with an unknown camera opens nothing strange 
+22:16:23 OK   bad house address refused 
+22:16:23 crashes: 0
