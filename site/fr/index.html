@@ -1163,6 +1163,7 @@ document.addEventListener('click', e => { if (!e.target.closest('#topBar')) tbCl
     <h2 id="vid-h">Voyez comment ça marche.</h2>
     <p class="lead" style="margin-top:14px">Une vidéo vaut mieux que mille mots. Courtes vidéos commentées (en anglais), filmées dans la démo en direct.</p>
     <div class="vgrid">
+      <button class="vcard" data-v="../shelly-tasmota-rules.mp4" data-app="1" data-guide="/Tasmota-android-test/demo/#rules" data-gt="🎮 Try Rules in the live demo"><span class="fr"><img src="../img/poster-rules.jpg" alt="" loading="lazy" width="432" height="540"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></span></span><b>Nouveau : Règles, votre maison le fait toute seule</b><span class="len">3 min</span></button>
       <button class="vcard" data-v="../shelly-tasmota-scenes-moods.mp4" data-app="1" data-guide="/Tasmota-android-test/demo/#scenes" data-gt="🎮 Try scenes in the live demo"><span class="fr"><img src="../img/poster-scenes-moods.jpg" alt="" loading="lazy" width="432" height="540"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></span></span><b>Nouveau : Scènes avec ambiances + un bouton IKEA lance une scène</b><span class="len">1 min</span></button>
       <button class="vcard" data-v="../shelly-tasmota-tapo.mp4" data-app="1" data-guide="/Tasmota-android-test/nerd.html#tapo" data-gt="🔌 TP-Link Tapo : toutes les étapes et infos"><span class="fr"><img src="../img/poster-tapo.jpg" alt="" loading="lazy" width="432" height="540"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></span></span><b>Prises TP-Link Tapo dans notre appli : mode d’emploi</b><span class="len">3.5 min</span></button>
       <button class="vcard" data-v="../shelly-tasmota-lsc-action.mp4" data-app="1" data-guide="/Tasmota-android-test/nerd.html#lsc-tuya" data-gt="🔌 LSC / Tuya : toutes les étapes et infos"><span class="fr"><img src="../img/poster-lsc-howto.jpg" alt="" loading="lazy" width="432" height="540"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></span></span><b>LSC Smart Connect (Action) dans notre appli : mode d’emploi</b><span class="len">4 min</span></button>
@@ -1547,6 +1548,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   
   <h4>29 December</h4>
   <ul>
+    <li>🎬 New video: <a href="/Tasmota-android-test/#video-shelly-tasmota-rules">Rules, your house does it by itself</a> (2:45).</li>
     <li>⚡ Live demo: the new <a href="/Tasmota-android-test/demo/#rules">Rules screen</a> (When / Then), with four example rules.</li>
     <li>💻 <a href="/Tasmota-android-test/nerd.html#pc-version">PC version 1.38</a>: runs the rules as house server (start it with <code>--lan</code>).</li>
     <li>💻 <a href="/Tasmota-android-test/nerd.html#pc-version">PC version 1.37</a>: the house server on a PC or Raspberry Pi can run a scene by itself, no app open: <code>python3 scan-control.py --scene "Evening"</code>. Handy at a set time with cron.</li>

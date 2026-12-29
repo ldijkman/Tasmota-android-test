@@ -953,6 +953,7 @@ T = [
 ('data-gt="🔌 TP-Link Tapo section: all steps and info"', 'data-gt="🔌 TP-Link Tapo: alle stappen en info"'),
     ('<p class="diy-note">💡 Don\'t want to flash? Since app 29.42 a Sonoff also works with its own eWeLink firmware (test). <a href="/Tasmota-android-test/nerd.html#sonoff-ewelink">How to, step by step</a></p>', '<p class="diy-note">💡 Niet flashen? Sinds app 29.42 werkt een Sonoff ook met zijn eigen eWeLink-firmware (test). <a href="/Tasmota-android-test/nerd.html#sonoff-ewelink">Zo doe je dat, stap voor stap</a></p>'),
     ('>🔘 Sonoff without flashing (eWeLink)</a></li>', '>🔘 Sonoff zonder flashen (eWeLink)</a></li>'),
+    ('<b>New: Rules, your house does it by itself</b>', '<b>Nieuw: Regels, je huis doet het vanzelf</b>'),
     ('<b>New: Scenes with moods + an IKEA button runs a scene</b>', '<b>Nieuw: Scènes met sferen + een IKEA-knop start een scène</b>'),
 ("<br>Can't afford it?<br><a", '<br>Kun je het niet missen?<br><a'),
 (">Spread the word</a>,<br>that's worth gold too ✨", '>Vertel het verder</a>,<br>dat is ook goud waard ✨'),

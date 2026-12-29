@@ -26,7 +26,9 @@ OWN = {  # words not in the dictionaries (or said our way)
     'mood': 'mˈud', 'moods': 'mˈudz',
     'samsung': 'sˈæmsʌŋ', 'encrypted': 'ɛnkɹˈɪptᵻd', "loo-bairt's": 'lˈubɛɹts', 'wav': 'wˈæv', 'babies': 'bˈAbiz', 'listeners': 'lˈɪsᵊnəɹz', 'videos': 'vˈɪdiˌOz', 'qr': 'kjˌuˈɑɹ', 'zigbee': 'zˈɪɡbi',
 }
-SESS = rt.InferenceSession(K + 'kokoro-v1.0.int8.onnx', providers=['CPUExecutionProvider'])
+import os
+# full.onnx = kokoro-v1.0.onnx of the same release (310 MB): cleaner sound than the small int8 one
+SESS = rt.InferenceSession(K + ('full.onnx' if os.path.exists(K + 'full.onnx') else 'kokoro-v1.0.int8.onnx'), providers=['CPUExecutionProvider'])
 INS = {i.name: i for i in SESS.get_inputs()}
 TOK = 'input_ids' if 'input_ids' in INS else 'tokens'
 VOICE = np.load(K + 'voices-v1.0.bin')['af_heart']
