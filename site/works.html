@@ -187,6 +187,10 @@ ol.do{margin:0;padding-left:1.3em}ol.do li{margin:0 0 9px;padding-left:4px}
 .pq{display:flex;gap:14px;align-items:flex-start}.pq p{flex:1;min-width:0}.qb{flex:none;border:0;padding:6px 6px 3px;border-radius:12px;background:#fff;color:#14203a;font:inherit;font-size:12px;line-height:1.3;text-align:center;cursor:pointer}.qb img,#qd img{display:block;image-rendering:pixelated}.qb span{display:block}
 #qd{border:0;padding:0;margin:auto;background:#fff;color:#14203a;border-radius:18px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;text-align:center}#qd::backdrop{background:rgba(4,8,16,.85)}#qd .in{padding:8px 8px 18px}#qd .qh{display:flex;align-items:center;gap:10px;text-align:left}#qd .qh b{flex:1;padding-left:12px;font-size:1.1rem}#qd .qh button{width:44px;height:44px;border:0;border-radius:10px;background:#e6eaf3;color:#14203a;font-size:1.6rem;line-height:1;cursor:pointer}
 #qd img{height:auto;margin:0 auto}#qd p{margin:0 auto;padding:0 12px;max-width:440px}#qd a{color:#0b57d0}
+.pcb{display:flex;flex-direction:column;gap:6px;margin:0 0 16px;max-width:66ch}.pcb span,.pch{color:var(--mut);font-size:16px;line-height:1.4}
+.pcb pre{margin:2px 0;padding:10px 12px;background:var(--card2);border:1px solid var(--line);border-radius:10px;font:14px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.pcb .pcn{white-space:nowrap;color:inherit;font-size:inherit}
+.pcy{align-self:flex-start;min-height:44px;padding:8px 16px;border:2px solid var(--amber);border-radius:12px;background:none;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.pcy:hover{background:var(--amber);color:var(--onA)}.pch{margin:0 0 14px;max-width:66ch}
 .vers .btns{margin:auto 0 0;padding-top:8px}
 .tbl{overflow-x:auto;margin-bottom:46px}
 table{border-collapse:collapse;width:100%}
@@ -422,9 +426,9 @@ const VER = [
  ['phone','Android app','t','Tested, used every day','Android 7 and newer. Smaller than one photo. Knows all brands, has home screen widgets, and can be the house server.',[['Download the APK',APK],['Video: install and first scan','./#video-tasmota-install']],['img/qr-sc-apk.png',APK,98]],
  ['pc','Windows 10 and 11','p','Starts on Windows 11, testers with real switches wanted','64-bit version, for almost every PC with Windows 10 or 11. One file, ScanControl.exe, no installation. Is your Windows 32-bit? Take the Windows 7 and 8.1 version.',[['Download .exe',REL + 'ScanControl.exe'],['Help','nerd.html#pc-version']]],
  ['pc','Windows 7 and 8.1','t','Tested on an old laptop','32-bit version for old PCs. Needs Chrome 109 or newer.',[['Download .exe',REL + 'ScanControl-win7-32bit.exe'],['Help','nerd.html#pc-version']]],
- ['pc','Linux','t','Tested on Linux Mint','One Python file. Start it with: python3 scan-control.py',[['Download .py',REL + 'scan-control.py'],['Help','nerd.html#pc-version']]],
- ['pc','Mac','p','Passes an automatic test, testers wanted','The same Python file as Linux: python3 scan-control.py',[['Download .py',REL + 'scan-control.py'],['Help','nerd.html#pc-version']]],
- ['pi','Raspberry Pi','t','Tested on a Raspberry Pi 400','Always on, a few watts: the best house server. Start it with --lan',[['Download .py',REL + 'scan-control.py'],['How to','nerd.html#raspberry-pi']]],
+ ['pc','Linux','t','Tested on Linux Mint','One Python file. The first line downloads it, the second starts it.',[['Help','nerd.html#pc-version']],null,null,'linux'],
+ ['pc','Mac','p','Passes an automatic test, testers wanted','The same Python file as Linux. The first line downloads it, the second starts it.',[['Help','nerd.html#pc-version']],null,null,'mac'],
+ ['pi','Raspberry Pi','t','Tested on a Raspberry Pi 400','Always on, a few watts: the best house server.',[['How to, step by step','nerd.html#raspberry-pi']],null,null,'pi'],
  ['pad','iPhone and iPad','t','Tested on an iPad 5th generation','In the browser, through a house server at home. Then Add to Home Screen. An iPad 2 is too old: it is in the <a href="#museum">waste museum</a>.',[['How to','nerd.html#pc-house-server'],['Video: iPhone and iPad, explained','./#video-shelly-tasmota-iphone-ipad-explained']]],
  ['house','House server on a phone','t','Tested','An old Android phone runs the App for the whole house. Others open it in their browser, with a PIN.',[['Video: house server on the phone','./#video-shelly-tasmota-house-server-on-phone'],['How it works','nerd.html#house-server-flow']]],
  ['pc','Live demo','t','Works in every browser','Try the App now, with pretend devices. Nothing to install.',[['Open the demo','demo/']]],
@@ -476,7 +480,7 @@ function one(b){
   <h2 class="sub">${M.length} ${M.length === 1 ? 'model' : 'models'}${n ? `, ${n} tested` : ''}</h2>${b.mT ? `<p>${esc(b.mT)}</p>` : ''}<ul class="mods" style="margin-bottom:22px">${M.map(m => row(m)).join('')}</ul>
   <a class="back end" href="#brands">← All devices</a>`;
 }
-$('vers').innerHTML = VER.map(([d, n, st, t, p, L, Q, img]) => `<li><div class="hd">${d === 'pi' ? '<img src="img/brand/raspberrypi.png" alt="">' : pic(d)}<div><h3>${n}</h3><span class="st ${st}">${st === 't' ? '✓' : '🧪'} ${t}</span></div></div>${Q ? `<div class="pq"><p>${p}</p><button type="button" class="qb" data-n="${n}" data-u="${Q[1]}" aria-label="${n}: larger QR code of the newest download"><img src="${Q[0]}" alt="" width="${Q[2]}" height="${Q[2]}"><span>tap: larger</span></button></div>` : `<p>${p}</p>`}${vcards(L)}${btns(L)}${img ? `<figure class="shot" style="margin-top:18px"><img src="img/${img[0]}" alt="${esc(img[1])}" loading="lazy"><figcaption>${esc(img[1])}</figcaption></figure>` : ''}</li>`).join('');
+$('vers').innerHTML = VER.map(([d, n, st, t, p, L, Q, img, os]) => `<li><div class="hd">${d === 'pi' ? '<img src="img/brand/raspberrypi.png" alt="">' : pic(d)}<div><h3>${n}</h3><span class="st ${st}">${st === 't' ? '✓' : '🧪'} ${t}</span></div></div>${Q ? `<div class="pq"><p>${p}</p><button type="button" class="qb" data-n="${n}" data-u="${Q[1]}" aria-label="${n}: larger QR code of the newest download"><img src="${Q[0]}" alt="" width="${Q[2]}" height="${Q[2]}"><span>tap: larger</span></button></div>` : `<p>${p}</p>`}${os ? `<div class="pcc" data-os="${os}"></div>` : ''}${vcards(L)}${btns(L)}${img ? `<figure class="shot" style="margin-top:18px"><img src="img/${img[0]}" alt="${esc(img[1])}" loading="lazy"><figcaption>${esc(img[1])}</figcaption></figure>` : ''}</li>`).join('');
 $('mx').innerHTML = B.filter(b => b.v).map(b => `<tr><td><a href="#${b.id}">${esc(b.n)}</a></td>${VN.map(([k, t]) => { const m = vmark(b, k); return m === 'y' ? '<td class="y">✓</td>' : m === 'q' ? '<td class="q" aria-label="works, not tested on a real device yet">?</td>' : '<td class="no" aria-label="not yet">✕</td>'; }).join('')}</tr>`).join('');
 
 let pos = 0, was = 'p-list';
@@ -542,6 +546,7 @@ draw(); route();
 }
 </script>
 <script data-goatcounter="https://tasmota-scan-control.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="copycmd.js" defer></script>
 <script src="/Tasmota-android-test/feedback.js" defer></script>
 </body>
 </html>
