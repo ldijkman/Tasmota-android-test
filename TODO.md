@@ -6,6 +6,14 @@ Ideas we talked about and want to build later. Nothing here is in the app yet.
 
 - [ ] **Small "?" on each app screen** (Lubèrth, 29 Dec 2026: "make a maybe todo"): opens the right topic of the [How it works](https://ldijkman.github.io/Tasmota-android-test/manual.html) page, for example Rules → `manual.html#rules`. Needs an app release. First as a test version, only after his yes.
 
+- [ ] **eWeLink login in the app, for everybody** (Lubèrth, 29 Dec 2026: "put it on todo"): people with a Sonoff on its original firmware log in on eWeLink's own page and need no PC program any more.
+  - Needs a small helper on the internet (for example a free Cloudflare Worker) that keeps our App Secret. Not in the app, also not encrypted (the app would need the key too), and not as a GitHub secret (only the build robot can use those).
+  - The helper makes the signed login link and swaps the code for a login pass. It stores nothing and never sees a password. The app gets the Sonoff keys straight from eWeLink.
+  - Lubèrth: Cloudflare account, new Worker, paste the code, type App ID + App Secret there as secrets (never in chat), give Claude the Worker address.
+  - Claude: write the Worker, then the login in the app as a test version on a branch. The page `site/ewelink.html` (redirect URL) is there already.
+  - First thing to learn: does our free account give the device keys (`devicekey`)? If not, stop.
+  - App ID valid until 29 Dec 2027. Until then: `site/sonoff-key.py` once on a PC, or Tasmota.
+
 ## ⚡ Rules (When / Then) + scenes that run by themselves — plan 29 Dec 2026
 - Lubèrth's idea after "what could Home Assistant do that is useful for us". Mockup (8 screens, dark + amber, private to his Claude account): https://claude.ai/artifact/6a2k7PjdaWYSxy7LnaZfxy. **DONE in app 29.57 + PC 1.38 (29 Dec 2026)**, except step 4.
 - **New screen "Rules" after Scenes** (his choice): List → Tiles → Scenes → Rules → Heating (`SW_VIEWS`, `swPages`, a `.fnav-b` button). Suggested: show the button only with a rule or a house server, else only in ☰.
