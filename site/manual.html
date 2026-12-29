@@ -169,6 +169,15 @@ ol.do{margin:0;padding-left:1.3em}ol.do li{margin:0 0 9px;padding-left:4px}
 .vdh{display:flex;align-items:center;gap:12px;padding:6px 6px 6px 16px;contain:inline-size}.vdh b{flex:1;font-size:.95rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vdh button{width:44px;height:44px;flex:none;border:0;border-radius:10px;background:var(--card2);color:var(--ink);font-size:1.6rem;line-height:1;cursor:pointer}
 #vd video{display:block;background:#000;min-width:min(300px,calc(100vw - 16px));max-width:100%;max-height:calc(100vh - 76px);max-height:calc(100dvh - 76px);margin:0 auto}#vd p{margin:0;padding:10px 16px}
 .say.note{white-space:pre-line;background:var(--noteBg);color:var(--noteInk)}
+.say.note a{color:inherit;font-weight:800}
+/* the waste museum: things in a frame, with a brass name plate */
+.mus{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:26px;list-style:none;margin:6px 0 26px;padding:0;max-width:860px}
+.mus>li{display:flex;flex-direction:column;align-items:center}
+.mus .fr{width:100%;box-sizing:border-box;border:14px solid #8a6424;border-radius:4px;background:radial-gradient(circle at 50% 12%,#fff6dc,#d9c9a0 75%);display:flex;justify-content:center;padding:22px;box-shadow:inset 0 0 0 3px #d9ab52,0 10px 26px rgba(0,0,0,.35)}
+.mus .fr svg{height:190px;width:auto}
+.mus .pl{box-sizing:border-box;width:calc(100% - 28px);margin-top:16px;padding:14px 18px;border-radius:6px;background:linear-gradient(160deg,#f3d58c,#d0a245);color:#2b1d02;text-align:center}
+.mus .pl h2{margin:2px 0 6px;font-size:1.3rem;color:inherit}.mus .pl small{font-weight:700}.mus .pl p{margin:6px 0 0;color:inherit}.mus .pl a{color:inherit;font-weight:700}
+.musl{margin:26px 0 0}
 .say{background:#c62828;color:#fff;font-weight:600;border-radius:14px;padding:14px 18px;margin:18px 0 0}
 .vers{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px;list-style:none;margin:0;padding:0 0 10px}
 .vers>li{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px}
