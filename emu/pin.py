@@ -21,6 +21,9 @@ def page():
     for _ in range(15):
         try: return Page()
         except Exception: time.sleep(2)
+def addit(): return tap('add automatically',4) or tap('add to home screen')
+def swipe():
+    w,h=map(int,re.findall(r'(\d+)x(\d+)',adb('shell','wm','size'))[-1]); adb('shell','input','swipe',str(int(w*.9)),str(h//2),str(int(w*.1)),str(h//2),'200'); time.sleep(3)
 def home(): adb('shell','input','keyevent','3'); time.sleep(3)
 try:
     log(adb('install','-r','app.apk'))
@@ -34,16 +37,16 @@ try:
     while not r and time.time()-t<200: time.sleep(1); r=p.ev('__r')
     log('whole range',r)
     check('pinCan',p.ev('Tasmota.pinCan()') is True); p.ev("openSheet('net');camAddUrl('Garden','http://10.0.2.2:8080/stream');netRender();1"); time.sleep(1); p.ev("[...document.querySelectorAll('.net-btn')].find(b=>/Home screen/.test(b.textContent)).scrollIntoView({block:'center'});1"); time.sleep(1); shot('scan')
-    p.ev("pinCamIp('10.0.2.2');1"); time.sleep(3); shot('ask_cam'); check('Android asks, icon added (camera)',tap('add automatically|add|add to home screen')); time.sleep(4)
-    p=page(); p.ev("pinHouse('10.0.2.2');1"); time.sleep(1); p.ev("document.getElementById('askIn').value='House Pi';document.getElementById('confirmYes').click();1"); time.sleep(3); shot('ask_house'); check('icon added (house)',tap('add automatically|add|add to home screen')); time.sleep(4)
+    p.ev("pinCamIp('10.0.2.2');1"); time.sleep(3); shot('ask_cam'); check('Android asks, icon added (camera)',addit()); time.sleep(4)
+    p=page(); p.ev("pinHouse('10.0.2.2');1"); time.sleep(1); p.ev("document.getElementById('askIn').value='House Pi';document.getElementById('confirmYes').click();1"); time.sleep(3); shot('ask_house'); check('icon added (house)',addit()); time.sleep(4)
     home(); time.sleep(2); shot('home'); 
-    if not find('Garden',8): adb('shell','input','swipe','900','1000','100','1000','200'); time.sleep(3); shot('home2')
+    if not find('Garden',8): swipe(); shot('home2')
     check('tap the camera icon, app was open',tap('Garden')); time.sleep(5); p=page(); r=p.ev("(document.querySelector('#camView .cam-h b')||{}).textContent+' '+(document.querySelector('#camView .cam-img')||{}).naturalWidth"); check('live camera shows',r=='📷 Garden 320',r); shot('cam_warm')
     adb('shell','am','force-stop',PK); home()
-    if not find('Garden',6): adb('shell','input','swipe','900','1000','100','1000','200'); time.sleep(3)
+    if not find('Garden',6): swipe()
     check('tap the camera icon, app was closed',tap('Garden')); time.sleep(14); p=page(); r=p.ev("(document.querySelector('#camView .cam-h b')||{}).textContent+' '+(document.querySelector('#camView .cam-img')||{}).naturalWidth"); check('live camera after a cold start',r=='📷 Garden 320',r); shot('cam_cold')
     home()
-    if not find('House Pi',6): adb('shell','input','swipe','900','1000','100','1000','200'); time.sleep(3)
+    if not find('House Pi',6): swipe()
     n=said().count('8800 /\n'); check('tap the house icon',tap('House Pi')); time.sleep(8); log(top()); shot('house'); check('a browser opens it',PK not in top(),(top(),said().count('8800 /\n')-n))
     adb('shell','am','start','-a','android.intent.action.VIEW','-d',"'tasmotascan://cam?u=http%3A%2F%2F1.2.3.4%2Fx&n=Nope'"); time.sleep(5); p=page(); check('a link with an unknown camera opens nothing strange',p.ev("document.querySelector('#camView .cam-h b').textContent+camCustom().length")=='📷 Cameras1'); 
     check('bad house address refused',p.ev("Tasmota.pinHome('house','x','http://evil.example/')") is False)
