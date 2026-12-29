@@ -2805,6 +2805,9 @@ class Handler(BaseHTTPRequestHandler):
             r = {'ok': True, 'body': ''}
         elif self.path == '/api/tsset': r = ts_set(bool(q.get('on')))
         elif self.path == '/api/histcfg': hist_cfg_set(q); r = {'ok': True, 'body': ''}
+        elif self.path == '/api/scene' and LAN:   # run a scene here, all brands, without a page
+            try: x = scene_run(str(q.get('id') or '')); print(scene_text(x)); x.pop('why'); r = {'ok': True, 'body': json.dumps(x)}
+            except Exception as e: r = {'ok': False, 'body': str(e.args[0] if e.args else e)}
         elif self.path == '/api/store' and LAN:
             with _slock:
                 if q.get('all'): _store.clear()
@@ -3067,6 +3070,352 @@ def tapo_find(prefix):
     return {'ok': True, 'body': json.dumps({'devs': devs})}
 
 
+# ---------- scenes run by the house server itself (Rules step 1; does the same as runScene / sceneLight in the app page) ----------
+# Everything comes out of the shared setup (_store, the tas_… keys the app pages save there), so no page has to be open.
+# A scene: {id, name, acts: {key: 'on'|'off'}, lv: {key: {b: 1-100 %, c: '#rrggbb', w: warmth 0-100}}, others: switch the rest off, timers: ''|'pause'|'resume'}
+# Keys: '<host>' or '<host>#<relay>' (Tasmota, Shelly, OpenBeken), hue:<lamp>, ikea:<id>, wiz:<mac>, tapo:<mac>, lsc:<id>.
+# govee: and snf: (Sonoff with eWeLink firmware) only exist in the Android app: named in 'skipped'.
+_SH_NS = {'switch': 'Switch', 'cct': 'CCT', 'rgbcct': 'RGBCCT', 'rgb': 'RGB', 'rgbw': 'RGBW', 'light': 'Light'}
+_SCENE_BUSY = set()
+_SCENE_L = threading.Lock()
+
+
+def _st_json(k, d):
+    with _slock: v = _store.get(k)
+    try: r = json.loads(v) if v else d
+    except Exception: return d
+    return r if isinstance(r, type(d)) else d
+
+
+def scene_list(): return [s for s in _st_json('tas_scenes', []) if isinstance(s, dict) and s.get('id')]
+
+
+def _jround(v): return math.floor(float(v) + .5)   # like Math.round in the page (Python rounds .5 to even)
+def _clamp(v, a, b): return max(a, min(b, v))
+
+
+def _hsl(c):
+    """'#rrggbb' -> hue 0-360, saturation %, like hexToHsl in the page"""
+    r, g, b = _rgb(c); r, g, b = r / 255, g / 255, b / 255; mx, mn = max(r, g, b), min(r, g, b); l = (mx + mn) / 2; h = s = 0
+    if mx != mn:
+        d = mx - mn; s = d / (2 - mx - mn) if l > .5 else d / (mx + mn)
+        h = 60 * ((g - b) / d + (6 if g < b else 0) if mx == r else (b - r) / d + 2 if mx == g else (r - g) / d + 4)
+    return _jround(h), _jround(s * 100)
+
+
+def _rgb(c): return [int(c[i:i + 2], 16) for i in (1, 3, 5)]
+
+
+def _hsv_rgb(h, s, v):
+    s /= 100; v /= 100
+    def f(n): k = (n + h / 60) % 6; return _jround((v - v * s * max(0, min(k, 4 - k, 1))) * 255)
+    return [f(5), f(3), f(1)]
+
+
+def _scene_lv(lv):
+    """Brightness / colour / white of one lamp, checked: {} when there is nothing to set. K = kelvin, 6500 (cool) .. 2200 (warm)."""
+    o = {}
+    if not isinstance(lv, dict): return o
+    b, w = _num(lv.get('b')), _num(lv.get('w'))
+    if b is not None: o['b'] = _clamp(_jround(b), 1, 100)
+    if re.fullmatch(r'#[0-9a-fA-F]{6}', str(lv.get('c') or '')): o['rgb'] = _rgb(lv['c']); o['h'], o['s'] = _hsl(lv['c'])
+    elif w is not None: o['w'] = _clamp(w, 0, 100); o['K'] = _jround(6500 - o['w'] / 100 * 4300)
+    return o
+
+
+def _get_ok(url, body=None):
+    r = do_get(url, body)
+    if not r['ok']: raise RuntimeError(r['body'])
+    try: return json.loads(r['body'] or '{}')
+    except Exception: return {}
+
+
+def _sh_rpc(h, m, **p):
+    return _get_ok('http://%s/rpc/%s%s' % (h, m, '?' + '&'.join('%s=%s' % (k, urllib.parse.quote(json.dumps(v, separators=(',', ':')), safe='')) for k, v in p.items()) if p else ''))
+
+
+def _scene_switch(d, on, L):
+    """A saved Tasmota, OpenBeken or Shelly"""
+    key = str(d['ip']); h, _, rel = key.partition('#'); mired = _clamp(_jround(1e6 / L['K']), 153, 500) if 'K' in L else None
+    if d.get('kind') == 'shelly':
+        c = d.get('comp') or 'switch'; lamp = c in _SH_NS and c != 'switch'; k = _clamp(_jround(1e6 / mired), 2700, 6500) if mired else None
+        if int(d.get('gen') or 1) < 2:
+            if c != 'g1light': _get_ok('http://%s/relay/0?turn=%s' % (h, 'on' if on else 'off')); return
+            q = ['turn=' + ('on' if on else 'off')]
+            if on and 'b' in L: q.append('brightness=%d' % L['b'])
+            elif on and 'rgb' in L: q.append('brightness=100')
+            if on and k: q.append('temp=%d' % k)
+            _get_ok('http://%s/light/0?%s' % (h, '&'.join(q))); return
+        p = {'id': 0, 'on': bool(on)}
+        if on and lamp:
+            if 'rgb' in L:
+                p['brightness'] = L.get('b', 100)
+                if c in ('rgb', 'rgbw', 'rgbcct'): p['rgb'] = _hsv_rgb(L['h'], L['s'], 100)
+                if c == 'rgbcct': p['mode'] = 'rgb'
+            else:
+                if 'b' in L: p['brightness'] = L['b']
+                if k and c in ('cct', 'rgbcct'): p['ct'] = k
+                if k and c == 'rgbcct': p['mode'] = 'cct'
+        _sh_rpc(h, _SH_NS.get(c, 'Switch') + '.Set', **p); return
+    if not on or not L: cmds = ['Power%s %s' % (rel if rel not in ('', '1') else '', 'ON' if on else 'OFF')]
+    elif 'rgb' in L: cmds = ['HSBColor %d,%d,%d' % (L['h'], L['s'], L.get('b', 100))]
+    else: cmds = (['Dimmer %d' % L['b']] if 'b' in L else []) + (['CT %d' % mired] if mired else [])
+    for x in cmds: _tas_cmd(d, x)
+
+
+def _tas_cmd(d, cmd):
+    pw = str(d.get('pw') or '') or str(_store.get('tas_pw') or '')
+    r = _get_ok('http://%s/cm?%scmnd=%s' % (str(d['ip']).split('#')[0], 'user=admin&password=%s&' % urllib.parse.quote(pw, safe='') if pw else '', urllib.parse.quote(cmd, safe='')))
+    if isinstance(r, dict) and (r.get('WARNING') or r.get('Command') in ('Unknown', 'Error')): raise RuntimeError(str(r.get('WARNING') or 'does not know ' + cmd.split()[0]))
+
+
+def _scene_timers(d, on):
+    """Pause / resume the schedules inside a Tasmota or a Shelly Gen2+ (the schedules themselves stay there)"""
+    if d.get('kind') != 'shelly': _tas_cmd(d, 'Timers %d' % on); return
+    h = str(d['ip']).split('#')[0]
+    _sh_rpc(h, 'KVS.Set', key='tsc_on', value='1' if on else '0')
+    it = _sh_rpc(h, 'KVS.GetMany', match='tsc_t*').get('items') or {}
+    for v in ([x.get('value') for x in it] if isinstance(it, list) else [(x or {}).get('value') for x in it.values()]):
+        v = str(v or ''); f = v.split('|')   # "E|M|T|D|A|job[|B]", older ones are JSON
+        try:
+            if v[:1] in '{\\': o = json.loads(re.sub(r'\\+"', '"', v)); f = [str(int(o.get('E') or 0)), '', '', str(o.get('D') or ''), '', '' if o.get('j') is None else str(o['j'])]
+            if f[5] != '': _sh_rpc(h, 'Schedule.Update', id=int(f[5]), enable=bool(on and f[0] == '1' and '1' in f[3]))
+        except (IndexError, ValueError): pass
+
+
+def _hue_url(H, path): return 'http://%s/api/%s%s' % (H['ip'], H['key'], path)
+
+
+def _scene_hue(H, i, lamp, on, L):
+    st = lamp.get('state') or {}
+    if st.get('reachable') is False: raise RuntimeError('not reachable')
+    p = {'on': bool(on)}
+    if on and L:
+        if 'b' in L: p['bri'] = max(1, _jround(L['b'] / 100 * 254))
+        if 'rgb' in L: p['hue'] = min(65535, _jround(L['h'] / 360 * 65535)); p['sat'] = _jround(L['s'] / 100 * 254)
+        elif 'K' in L:
+            r = ((lamp.get('capabilities') or {}).get('control') or {}).get('ct') or {}
+            p['ct'] = _clamp(_jround(1e6 / L['K']), int(r.get('min') or 153), int(r.get('max') or 500))
+    r = _get_ok('put:' + _hue_url(H, '/lights/%s/state' % i), json.dumps(p))
+    e = next((x['error'] for x in r if isinstance(x, dict) and x.get('error')), None) if isinstance(r, list) else None
+    if e: raise RuntimeError(str(e.get('description') or 'the Bridge refused it'))
+
+
+def _scene_ikea(hub, i, on, L):
+    parts = [{'isOn': bool(on)}]
+    if on:
+        if 'b' in L: parts.append({'lightLevel': L['b']})
+        if 'rgb' in L: parts.append({'colorHue': L['h'], 'colorSaturation': 1 if L['s'] >= 100 else L['s'] / 100})
+        elif 'K' in L: parts.append({'colorTemperature': L['K']})
+    for a in parts:   # one request per kind: the hub refuses them together
+        r = ikea_request(hub, 'PATCH', '/v1/devices/' + urllib.parse.quote(i, safe=''), json.dumps([{'attributes': a}]))
+        if not r['ok']: raise RuntimeError(r['body'])
+
+
+def _scene_wiz(x, on, L):
+    p = {'state': bool(on)}
+    if on:
+        if 'b' in L: p['dimming'] = max(10, L['b'])
+        if 'rgb' in L: p['r'], p['g'], p['b'] = L['rgb']
+        elif 'K' in L: p['temp'] = L['K']
+    a = wiz_send_to(str(x['m']).lower(), str(x['ip']), {'method': 'setPilot', 'params': p})
+    if a is None: raise RuntimeError('no answer')
+    r = json.loads(a)
+    if r.get('error') or (r.get('result') or {}).get('success') is False: raise RuntimeError(str((r.get('error') or {}).get('message') or 'refused'))
+
+
+def _scene_tapo(x, on, L):
+    on = bool(on); a = {}
+    if on:
+        if 'b' in L: a['brightness'] = L['b']
+        if 'rgb' in L: a.update(hue=L['h'], saturation=L['s'], color_temp=0)
+        elif 'K' in L: a['color_temp'] = L['K']
+    if x.get('f') == 'kasa':
+        if x.get('k') == 'plug': o = {'system': {'set_relay_state': {'state': int(on)}}}
+        elif re.match(r'HS220|KS220|KS230|ES20M|KP405', str(x.get('mod') or ''), re.I):
+            o = {'system': {'set_relay_state': {'state': int(on)}}}
+            if 'brightness' in a: o['smartlife.iot.dimmer'] = {'set_brightness': {'brightness': a['brightness']}}
+        else: o = {'smartlife.iot.smartbulb.lightingservice': {'transition_light_state': dict(a, on_off=int(on), transition_period=0)}}
+    else: o = {'method': 'set_device_info', 'params': dict(a, device_on=on)}
+    r = tapo_request(str(x['ip']), str(x.get('p') or 'klap'), json.dumps(o))
+    if not r['ok']: raise RuntimeError(r['body'])
+
+    def err(v):   # Tapo: error_code on top, Kasa: err_code inside each part of the answer
+        if not isinstance(v, dict): return 0
+        return v.get('error_code') or v.get('err_code') or next((e for e in map(err, v.values()) if e), 0)
+    e = err(json.loads(r['body'] or '{}'))
+    if e: raise RuntimeError('TP-Link error %s' % e)
+
+
+def _scene_lsc(x, on, L):
+    i, ip, ver, C = str(x['m']), str(x['ip']), str(x.get('v') or ''), x.get('c') or {}
+    dp = lambda rx: next((k for k in C if re.search(rx, str((C[k] or {}).get('c') or ''))), None)
+    B, T, CO, W, CD = dp(r'^bright_value(_v2|_1)?$'), dp(r'^temp_value(_v2)?$'), dp(r'^colou?r_data(_v2)?$'), dp(r'^work_mode$'), dp(r'^countdown(_1)?$')
+    new = int(dp(r'^switch_led$') or 0) >= 20 or int(dp(r'^bright_value') or 0) >= 20; mx, mn = (1000, 10) if new else (255, 25)
+    out = {str(k): bool(on) for k in x.get('sw') or []}; key = lsc_key(i); lamp = B or CO
+    if not out: raise RuntimeError('no switch known: add it again')
+    now = {}
+    if on and lamp and (x.get('t') or L and not ('b' in L and ('rgb' in L or 'K' in L))):
+        now = lsc_talk(ip, i, key, ver, None, None, ','.join(k for k in (B, CO, W) if k))['dps']   # what does it show now?
+    hx = lambda v, n: format(max(0, _jround(v)), '0%dx' % n)
+
+    def hsv():
+        v = str(now.get(CO) or ''); v = v[6:] if len(v) == 14 else v
+        try:
+            if len(v) == 12: return int(v[:4], 16) % 360, _jround(int(v[4:8], 16) / 10), _jround(int(v[8:], 16) / 10)
+            if len(v) == 8: return int(v[:4], 16) % 360, _jround(int(v[4:6], 16) / 2.55), _jround(int(v[6:], 16) / 2.55)
+        except ValueError: pass
+        return 0, 100, 100
+    col = bool(CO) and now.get(W) == 'colour'
+    bri = _clamp(hsv()[2] if col else _jround((_num(now.get(B)) or mx) / mx * 100), 1, 100)
+
+    def colour(h, s, v): out[CO] = (hx(h, 4) + hx(s * 10, 4) + hx(v * 10, 4)) if new else ''.join('%02x' % q for q in _hsv_rgb(h, s, v)) + hx(h, 4) + hx(s * 2.55, 2) + hx(v * 2.55, 2)
+
+    def white(b, t):
+        if W and B: out[W] = 'white'
+        if B: out[B] = max(mn, _jround(b / 100 * mx))
+        if T and t is not None: out[T] = _jround(t / 100 * mx)
+    if on and lamp:
+        lk = x.get('lk') or {}
+        if CO and 'rgb' in L:
+            colour(L['h'], L['s'], L.get('b', bri))
+            if W: out[W] = 'colour'
+        elif 'K' in L: white(L.get('b', bri), 100 - _jround(L['w']))
+        elif 'b' in L and col: colour(hsv()[0], hsv()[1], L['b'])
+        elif 'b' in L: white(L['b'], None)
+        elif x.get('t') and bri <= 1 and (_num(lk.get('b')) or 0) > 1:   # after its own Off time it sleeps at 1 %: back to how it looked
+            if CO and lk.get('c'):
+                colour(_num(lk.get('h')) or 0, _num(lk.get('s')) or 0, lk['b'])
+                if W: out[W] = 'colour'
+            else: white(lk['b'], _num(lk.get('t')))
+        if CD:   # goes along with "on": auto-off, or its next Off time (a lamp switched on by hand would stay on)
+            a = int(_num(x.get('ao')) or 0) * 60; t = _lsc_off_in(x); s = min(a, t) if a and t else a or t
+            if s: out[CD] = s
+    elif not on and lamp and CD and (x.get('ao') or x.get('t') or x.get('cd')): out[CD] = 0   # our countdown stops with it (a Tuya countdown can also switch it on again)
+    try: lsc_talk(ip, i, key, ver, out)
+    except Exception:
+        f = lsc_locate(i, key, ip.rsplit('.', 1)[0] + '.')   # a new address from the router?
+        if f['ip'] == ip: raise
+        lsc_talk(f['ip'], i, key, f.get('v') or ver, out)
+
+
+def _lsc_off_in(x, now=None):
+    """Seconds until the next Off time of an LSC / Tuya lamp (0 = none in the next 24 hours), like lscOffIn in the page"""
+    if x.get('ton') is False or not isinstance(x.get('t'), dict): return 0
+    now = now or datetime.datetime.now(); sec = now.hour * 3600 + now.minute * 60 + now.second; dow = (now.weekday() + 1) % 7; best = 0
+    for v in x['t'].values():
+        if not isinstance(v, dict) or v.get('A') != 0 or v.get('E') == 0: continue
+        sun = None
+        if v.get('M'):
+            loc = _st_json('tas_wiz_loc', {})
+            try: sun = sun_minutes(now.date(), float(loc['lat']), float(loc['lon']))
+            except Exception: continue
+        q = wiz_slot_min(v, sun)
+        if q < 0: continue
+        s, day = q * 60 - sec, dow
+        if s <= 0: s += 86400; day = (day + 1) % 7
+        s += 8
+        if str(v.get('D') or '')[day:day + 1] == '1' and s <= 86400 and (not best or s < best): best = s
+    return best
+
+
+def scene_run(ident, keep=True):
+    """Run a scene by its id or its name -> {name, n, done, bad: [names], why: {name: reason}, skipped: [text]}. keep = this program stays on (WiZ auto-off)."""
+    S = scene_list(); sc = next((s for s in S if str(s['id']) == str(ident)), None) or next((s for s in S if str(s.get('name') or '').strip().lower() == str(ident).strip().lower()), None)
+    if not sc: raise KeyError('no such scene')
+    with _SCENE_L:
+        if sc['id'] in _SCENE_BUSY: raise RuntimeError('this scene is already running')
+        _SCENE_BUSY.add(sc['id'])
+    try: return _scene_run(sc, keep)
+    finally:
+        with _SCENE_L: _SCENE_BUSY.discard(sc['id'])
+
+
+def _scene_run(sc, keep):
+    acts = sc.get('acts') if isinstance(sc.get('acts'), dict) else {}; lvs = sc.get('lv') if isinstance(sc.get('lv'), dict) else {}
+    tm = {'pause': 0, 'resume': 1}.get(sc.get('timers')); jobs, bad, why, skipped = {}, [], {}, []   # jobs: one list per box that has to answer (never two questions at once to one switch)
+    n = [0]; failed = [0]; paused = set()
+
+    def want(key):
+        a = acts.get(key) or ('off' if sc.get('others') else None); return None if a not in ('on', 'off') else a == 'on'
+
+    def add(box, name, key, f):
+        on = want(key)
+        if on is None: return
+        L = _scene_lv(lvs.get(key)) if on else {}; n[0] += 1
+        jobs.setdefault(box, []).append((name, 1, lambda: f(on, L)))
+    any_of = lambda p: bool(sc.get('others')) or any(str(k).startswith(p) and v in ('on', 'off') for k, v in acts.items())
+    for d in _st_json('tas_devs', []):
+        if not isinstance(d, dict) or not d.get('ip') or not re.fullmatch(r'[\w.:-]+(#\d+)?', str(d['ip'])): continue
+        name = str(d.get('friendly') or d.get('name') or d['ip']); box = str(d['ip']).split('#')[0]
+        add(box, name, d['ip'], lambda on, L, d=d: _scene_switch(d, on, L))
+        if tm is not None and want(d['ip']) is not None:
+            if d.get('obk') or d.get('kind') == 'shelly' and int(d.get('gen') or 1) < 2: skipped.append('schedules of ' + name)
+            elif box not in paused: paused.add(box); jobs.setdefault(box, []).append((name, 0, lambda d=d: _scene_timers(d, tm)))
+    H = _st_json('tas_hue', {})
+    if H.get('ip') and H.get('key') and any_of('hue:'):
+        try:
+            G = _get_ok(_hue_url(H, '/lights'))
+            if not isinstance(G, dict): raise RuntimeError('the Bridge does not know this app any more')
+            for i, l in G.items(): add('hue', str(l.get('name') or 'Lamp ' + i), 'hue:' + i, lambda on, L, i=i, l=l: _scene_hue(H, i, l, on, L))
+            if tm is not None and any(want('hue:' + i) is not None for i in G): skipped.append('schedules of Philips Hue')
+        except Exception as e: n[0] += 1; failed[0] += 1; bad.append('Philips Hue Bridge'); why['Philips Hue Bridge'] = str(e)
+    hub = str(_st_json('tas_ikea', {}).get('ip') or '')
+    if hub and any_of('ikea:'):
+        try:
+            r = ikea_request(hub, 'GET', '/v1/devices', None)
+            if not r['ok']: raise RuntimeError(r['body'])
+            G = [d for d in json.loads(r['body']) if isinstance(d, dict) and d.get('id') and (d.get('type') == 'light' or d.get('deviceType') in ('light', 'outlet')) and not d.get('isHidden')]
+            for d in G: add('ikea', str((d.get('attributes') or {}).get('customName') or (d.get('attributes') or {}).get('model') or 'IKEA'), 'ikea:' + d['id'], lambda on, L, d=d: _scene_ikea(hub, d['id'], on, L))
+            if tm is not None and any(want('ikea:' + d['id']) is not None for d in G): skipped.append('schedules of IKEA')
+        except Exception as e: n[0] += 1; failed[0] += 1; bad.append('IKEA hub'); why['IKEA hub'] = str(e)
+
+    def wiz(x):
+        def f(on, L):
+            _scene_wiz(x, on, L); ao = int(_num(x.get('ao')) or 0)
+            if keep: wiz_auto_set(x['m'], x['ip'], int(time.time() * 1000) + ao * 60000 if on and ao else 0)
+            elif on and ao: skipped.append('auto-off of ' + str(x.get('n') or 'WiZ lamp'))
+        return f
+    for k, p, f, nm in (('tas_wiz', 'wiz:', wiz, 'WiZ lamp'), ('tas_tapo', 'tapo:', lambda x: lambda on, L: _scene_tapo(x, on, L), 'TP-Link'), ('tas_lsc', 'lsc:', lambda x: lambda on, L: _scene_lsc(x, on, L), 'LSC / Tuya')):
+        for x in _st_json(k, []):
+            if isinstance(x, dict) and x.get('m') and x.get('ip'): add(p + str(x['m']), str(x.get('n') or x.get('mod') or nm), p + str(x['m']), f(x))
+    for p, nm in (('govee:', 'Govee'), ('snf:', 'Sonoff (eWeLink)')):
+        c = sum(1 for k, v in acts.items() if str(k).startswith(p) and v in ('on', 'off'))
+        if c: skipped.append('%d %s (only in the Android app)' % (c, nm))
+
+    def box(L):
+        for name, one, f in L:
+            try: f()
+            except Exception as e:
+                with _SCENE_L: failed[0] += one   # two lamps with the same name count as two
+                if name not in bad: bad.append(name)
+                why.setdefault(name, str(e) or type(e).__name__)
+    if jobs:
+        with cf.ThreadPoolExecutor(min(24, len(jobs))) as ex: list(ex.map(box, list(jobs.values())))
+    return {'name': str(sc.get('name') or ''), 'n': n[0], 'done': n[0] - failed[0], 'bad': bad, 'why': why, 'skipped': skipped}
+
+
+def scene_text(r):
+    """One line for the terminal"""
+    t = 'Scene %s: %d of %d done' % (r['name'], r['done'], r['n']) if r['n'] else 'Scene %s: nothing to switch' % r['name']
+    if r['bad']: t += ' · not done: ' + ', '.join('%s (%s)' % (b, re.sub(r'(password=)[^&\s]*|(/api/)[\w-]{20,}', lambda m: (m.group(1) or m.group(2)) + '…', r['why'].get(b, ''))[:80]) for b in r['bad'])
+    if r['skipped']: t += ' · left alone: ' + ', '.join(r['skipped'])
+    return t
+
+
+def scene_cli(name):
+    """--scene "Evening": run one scene and stop. --scene alone: the list. Uses the setup that the house server (--lan) keeps."""
+    global _store
+    try:
+        with open(STOREF, encoding='utf-8') as f: _store = json.load(f)
+    except Exception: sys.exit('No shared setup yet: start once with --lan and open the app.')
+    if not name:
+        S = scene_list(); print('Scenes: ' + ', '.join(str(s.get('name') or s['id']) for s in S) if S else 'No scenes yet. Make one in the app.'); return 0
+    try: r = scene_run(name, keep=False)
+    except KeyError: sys.exit('No scene called "%s". Try --scene for the list.' % name)
+    print(scene_text(r)); return 1 if r['bad'] else 0
+
+
 def main():
     # 1.24: when the output is not a UTF-8 terminal (Windows log file, pipe, Task Scheduler), a character like ☰ crashed the start; now it prints as ?
     for st in (sys.stdout, sys.stderr):
@@ -3081,6 +3430,7 @@ def main():
     ap.add_argument('--local', metavar='DIR', help='use index.html from this folder instead of GitHub (testing)')
     ap.add_argument('--lan', action='store_true', help='house server: every phone, tablet or PC at home can open the app (with a PIN)')
     ap.add_argument('--pin', metavar='PIN', help='with --lan: set a new PIN (4 to 8 digits)')
+    ap.add_argument('--scene', metavar='NAME', nargs='?', const='', help='run one scene of the house server and stop (without a name: show the list)')
     a = ap.parse_args()
     ikea_load()   # IKEA hub pairing (token + certificate fingerprint)
     wiz_load()    # 1.29: WiZ signing key
@@ -3090,6 +3440,7 @@ def main():
     auth_load()   # device passwords from last time (Shelly login), so the page needs no reload after a restart
     hist_load()   # 1.17: house log settings and the devices to read
     global LOCAL, LAN
+    if a.scene is not None: sys.exit(scene_cli(a.scene))
     LOCAL = a.local or ''
     LAN = a.lan
     ver = ('\033[%s30;102m PC %s \033[0m' % (BOLD, VERSION)) if ansi_ok() else 'PC ' + VERSION   # 1.18: the version in Android green, easy to spot
