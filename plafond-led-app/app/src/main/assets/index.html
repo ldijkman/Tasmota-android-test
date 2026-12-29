@@ -3704,7 +3704,7 @@ const ruleNextTxt = w => { const n = ruleNext(w); return n ? 'Next ' + (n.k === 
 function ruleLast(t){ const d = new Date(t * 1000), n = new Date(), k = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5), h = r2(d.getHours()) + ':' + r2(d.getMinutes());
   return (k === 0 ? 'Today ' : k === 1 ? 'Yesterday ' : `${d.getDate()}/${d.getMonth() + 1} `) + h; }
 function openRules(){ rulesPush(); rulesDraw(); const v = document.getElementById('rulesView'); v.hidden = false; v.scrollTop = 0; document.body.classList.add('noscroll');
-  const go = () => { if (v.hidden){ clearInterval(ruleT); ruleT = null; return; } if (ruleRunner().ok && !document.hidden) rulesAsk().then(rulesDraw).catch(() => {}); };
+  const go = () => { if (v.hidden){ clearInterval(ruleT); ruleT = null; return; } if (document.hidden) return; if (ruleRunner().ok) rulesAsk().then(rulesDraw).catch(rulesDraw); else rulesDraw(); };
   clearInterval(ruleT); ruleT = setInterval(go, 10000); go(); }
 function closeRules(){ const v = document.getElementById('rulesView'); if (v.hidden) return; v.hidden = true; clearInterval(ruleT); ruleT = null; document.body.classList.remove('noscroll'); }
 function ruleBar(){
@@ -11860,6 +11860,7 @@ function houseToggle(on, pinOnly){
   if (r.err === 'pin') return houseRender('The PIN must be 4 to 8 digits.');
   if (r.err) return houseRender('Could not start the house server.');
   if (first) houseShare(true);
+  setTimeout(rulesDraw, 600); setTimeout(rulesDraw, 2500);   // 29.57: the bar on the Rules screen
   houseBar();
   houseRender(pinOnly && pin ? 'PIN saved. Other devices ask for the new PIN.' : (on && !r.running ? 'Could not start: is port 8800 in use?' : ''));
 }
