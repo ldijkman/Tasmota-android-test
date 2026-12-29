@@ -2,7 +2,9 @@
 8800 /manifest.json
 8080 /status
 8800 /manifest.json
-8080 /snapshot?t=1798582488497
+8080 /snapshot?t=1798585656461
 8080 /stream
-8080 /snapshot?t=1798582573977
+8080 /snapshot?t=1798585739992
 8080 /stream
+8080 /status
+8800 /manifest.json

@@ -1,19 +1,50 @@
-22:14:44 Performing Streamed Install
+23:07:33 Performing Streamed Install
 Success
 
-22:15:04 4 s {"subnet":"10.0.2.1–20","ms":3829,"devices":[{"ip":"10.0.2.2","web":false,"kind":"other","dns":"ip-10-0-2-2.us-west-2.compute.internal","stream":"http://10.0.2.2:8080/stream","cam":"Garden","server":"CameraStream/2.38","house":"http://10.0.2.2:8800/"},{"ip":"10.0.2.3","web":false,"kind":"other","dns":"ip-10-0-2-3.us-west-2.compute.internal"},{"ip":"10.0.2.15","web":false,"kind":"other","dns":"ip-10-0-2-15.us-west-2.compute.internal"},{"ip":"10.0.2.16","web":false,"kind":"other","dns":"ip-10-0-2-16.us-west-2.compute.internal","mdns":"Android.local"}]}
-22:15:04 OK   scan finds camera + house server {'ip': '10.0.2.2', 'web': False, 'kind': 'other', 'dns': 'ip-10-0-2-2.us-west-2.compute.internal', 'stream': 'http://10.0.2.2:8080/stream', 'cam': 'Garden', 'server': 'CameraStream/2.38', 'house': 'http://10.0.2.2:8800/'}
-22:15:16 whole range 11359 ms, 4
-22:15:16 OK   pinCan 
-22:15:31 OK   Android asks, icon added (camera) 
-22:15:47 OK   icon added (house) 
-22:16:00 OK   tap the camera icon, app was open 
-22:16:05 OK   live camera shows 📷 Garden 320
-22:16:13 OK   tap the camera icon, app was closed 
-22:16:27 OK   live camera after a cold start 📷 Garden 320
-22:16:34 OK   tap the house icon 
-22:16:42 topResumedActivity=ActivityRecord{544377f u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity t12}
-22:16:42 OK   a browser opens it ('topResumedActivity=ActivityRecord{544377f u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity t12}', 0)
-22:16:47 OK   a link with an unknown camera opens nothing strange 
-22:16:47 OK   bad house address refused 
-22:16:47 crashes: 0
+23:07:51 4 s {"subnet":"10.0.2.1–20","ms":3827,"devices":[{"ip":"10.0.2.2","web":false,"kind":"other","stream":"http://10.0.2.2:8080/stream","cam":"Garden","server":"CameraStream/2.38","house":"http://10.0.2.2:8800/","hid":"0123456789ab","hkind":"pc","hnet":"lan","hname":"dld-Think"},{"ip":"10.0.2.3","web":false,"kind":"other"},{"ip":"10.0.2.15","web":false,"kind":"other"},{"ip":"10.0.2.16","web":false,"kind":"other","mdns":"Android.local"}]}
+23:07:51 OK   scan finds camera + house server {'ip': '10.0.2.2', 'web': False, 'kind': 'other', 'stream': 'http://10.0.2.2:8080/stream', 'cam': 'Garden', 'server': 'CameraStream/2.38', 'house': 'http://10.0.2.2:8800/', 'hid': '0123456789ab', 'hkind': 'pc', 'hnet': 'lan', 'hname': 'dld-Think'}
+23:08:03 whole range 11142 ms, 4
+23:08:03 OK   pinCan 
+23:08:17 OK   Android asks, icon added (camera) 
+23:08:33 OK   icon added (house) 
+23:08:47 OK   tap the camera icon, app was open 
+23:08:52 OK   live camera shows 📷 Garden 320
+23:08:59 OK   tap the camera icon, app was closed 
+23:09:13 OK   live camera after a cold start 📷 Garden 320
+23:09:20 OK   tap the house icon 
+23:09:28 topResumedActivity=ActivityRecord{7b27a7e u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity t12}
+23:09:28 OK   a browser opens it ('topResumedActivity=ActivityRecord{7b27a7e u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity t12}', 0)
+23:09:33 OK   a link with an unknown camera opens nothing strange 
+23:09:33 OK   bad house address refused 
+23:09:38 houseSet {"on":true,"running":true,"pin":true,"urls":["http:\/\/10.0.2.15:8800","http:\/\/10.0.2.16:8800"],"port":8800}
+23:09:42 {"subnet":"10.0.2.1–20","ms":3806,"devices":[{"ip":"10.0.2.2","web":false,"kind":"other","stream":"http://10.0.2.2:8080/stream","cam":"Garden","server":"CameraStream/2.38","house":"http://10.0.2.2:8800/","hid":"0123456789ab","hkind":"pc","hnet":"lan","hname":"dld-Think"},{"ip":"10.0.2.3","web":false,"kind":"other"},{"ip":"10.0.2.15","web":false,"kind":"other","house":"http://10.0.2.15:8800/","hid":"52920bd16b15","hkind":"phone","hnet":"lan","hname":"sdk_gphone64_x86_64"},{"ip":"10.0.2.16","web":false,"kind":"other","mdns":"Android.local","house":"http://10.0.2.16:8800/","hid":"52920bd16b15","hkind":"phone","hnet":"wifi","hname":"sdk_gphone64_x86_64"}]}
+23:09:42 OK   own house server found, with name and kind [{'ip': '10.0.2.15', 'web': False, 'kind': 'other', 'house': 'http://10.0.2.15:8800/', 'hid': '52920bd16b15', 'hkind': 'phone', 'hnet': 'lan', 'hname': 'sdk_gphone64_x86_64'}, {'ip': '10.0.2.16', 'web': False, 'kind': 'other', 'mdns': 'Android.local', 'house': 'http://10.0.2.16:8800/', 'hid': '52920bd16b15', 'hkind': 'phone', 'hnet': 'wifi', 'hname': 'sdk_gphone64_x86_64'}]
+23:09:42 OK   the PC card is read [{'ip': '10.0.2.2', 'web': False, 'kind': 'other', 'stream': 'http://10.0.2.2:8080/stream', 'cam': 'Garden', 'server': 'CameraStream/2.38', 'house': 'http://10.0.2.2:8800/', 'hid': '0123456789ab', 'hkind': 'pc', 'hnet': 'lan', 'hname': 'dld-Think'}]
+23:09:42 3 devices in 10.0.2.1–20 · 4 s 📋 Copy list
+
+10.0.2.2
+Device
+dld-Think
+CameraStream/2.38
+✓ in your cameras 📌 Home screen
+🏠 House server on a PC
+🔌 Cable
+Open
+10.0.2.2:8800
+📌 Home screen
+10.0.2.15
+Device this phone
+sdk_gphone64_x86_64
+🏠 House server on a phone
+🔌 Cable
+Open
+10.0.2.15:8800
+📶 Wi-Fi
+Open
+10.0.2.16:8800
+📌 Home screen
+▸ 1 more without a name (answer, but no web page or name)
+
+Tap an address to open its web page. Not every device answers: a computer with a firewall or a sleeping phone can be missing.
+23:09:42 OK   page says this phone 
+23:09:43 crashes: 0
