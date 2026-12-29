@@ -799,6 +799,7 @@ T = [
 ('>📖 How it works: every screen, card and menu item, with pictures and videos</a></li>', '>📖 Comment ça marche: chaque écran, carte et élément du menu, avec images et vidéos</a></li>'),
 ('<h4>I do not need your data</h4>', '<h4>Je n’ai pas besoin de vos données</h4>'),
 ('<p>I have enough trouble remembering my own data, passwords, logins.</p>', '<p>J’ai déjà assez de mal à me souvenir de mes propres données, mots de passe et identifiants.</p>'),
+    ('<b>New: Find your house server with Network scan</b>', '<b>Nouveau : trouvez le serveur de la maison avec le scan du réseau</b>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

@@ -939,6 +939,7 @@ T = [
 ('>📖 How it works: every screen, card and menu item, with pictures and videos</a></li>', '>📖 Cómo funciona: cada pantalla, tarjeta y opción del menú, con imágenes y vídeos</a></li>'),
 ('<h4>I do not need your data</h4>', '<h4>No necesito tus datos</h4>'),
 ('<p>I have enough trouble remembering my own data, passwords, logins.</p>', '<p>Ya me cuesta bastante recordar mis propios datos, contraseñas y accesos.</p>'),
+    ('<b>New: Find your house server with Network scan</b>', '<b>Nuevo: encuentra el servidor de casa con el escaneo de red</b>'),
 ]
 
 

@@ -1092,6 +1092,7 @@ T = [
 ('>📖 How it works: every screen, card and menu item, with pictures and videos</a></li>', '>📖 Как это работает: каждый экран, карточка и пункт меню, с картинками и видео</a></li>'),
 ('<h4>I do not need your data</h4>', '<h4>Мне не нужны ваши данные</h4>'),
 ('<p>I have enough trouble remembering my own data, passwords, logins.</p>', '<p>Мне и так трудно помнить собственные данные, пароли и логины.</p>'),
+    ('<b>New: Find your house server with Network scan</b>', '<b>Новое: найдите домашний сервер сканированием сети</b>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
