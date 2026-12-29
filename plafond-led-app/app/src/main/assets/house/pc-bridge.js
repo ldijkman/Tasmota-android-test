@@ -22,7 +22,7 @@
   if (PC.lan) {
     // House server: switches, groups, scenes and icons are shared by every device; view settings stay per device
     // 1.14: Philips Hue + IKEA settings shared too; tas_share_v marks a store that already knows them. 1.29: WiZ lamps (tas_wiz) too
-    const SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto|wiz|wiz_loc|lsc)|hv_devs_(?!open$).+)$/.test(k);
+    const SHARE = k => /^(tas_(devs|devs_ordered|groups|my_icons|pw|scenes|kwh_price|range|name|ip|show_off|thlock|links|link_mode|share_v|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto|wiz|wiz_loc|lsc|tapo|rules)|hv_devs_(?!open$).+)$/.test(k);
     const NEW2 = k => /^tas_(links|link_mode|hue|hue_meta|hue_order|hue_auto|ikea|ikea_meta|ikea_order|ikea_auto)$/.test(k);
     const ls = window.localStorage, P = Storage.prototype, oSet = P.setItem, oRem = P.removeItem;
     let pend = {}, tmr = 0, wr = 0, busy = 0;
@@ -38,6 +38,8 @@
         if (!('tas_share_v' in st)) { Object.keys(m0).forEach(k => { if (NEW2(k) && !(k in st)) add[k] = m0[k]; }); add.tas_share_v = '2'; }
         if (PC.lsc && 'tas_lsc' in m0 && !('tas_lsc' in st)) add.tas_lsc = m0.tas_lsc;   // 1.35: LSC / Tuya
         if ('tas_wiz' in m0 && !('tas_wiz' in st)) add.tas_wiz = m0.tas_wiz;   // 1.29: WiZ lamps, shared from the first device that has them
+        if ('tas_tapo' in m0 && !('tas_tapo' in st)) add.tas_tapo = m0.tas_tapo;   // 29.45: TP-Link Tapo / Kasa
+        if ('tas_rules' in m0 && !('tas_rules' in st)) add.tas_rules = m0.tas_rules;   // 1.38: rules
         if (Object.keys(add).length) { push(add); Object.assign(st, add); }
         Object.keys(m0).forEach(k => { if (!(k in st)) oRem.call(ls, k); });
         Object.keys(st).forEach(k => { if (SHARE(k)) oSet.call(ls, k, st[k]); });
@@ -113,7 +115,7 @@
     openWifi() {}, fixName() {},
     pendingLink() {
       const h = (location.hash || '').slice(1).toLowerCase();
-      if (!['thermostat', 'tiles', 'scenes', 'history'].includes(h)) return '';
+      if (!['thermostat', 'tiles', 'scenes', 'rules', 'history'].includes(h)) return '';
       try { history.replaceState(null, '', location.pathname); } catch (e) {}
       return h;
     },
@@ -137,6 +139,8 @@
     },
     histCfg(json) { fetch('/api/histcfg', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: String(json) }).catch(() => {}); }
   });
+  // PC 1.38 / app 29.57: rules (When / Then) that this house server runs: what they did, and the values of now
+  if (PC.rules) window.Tasmota.rules = (read, id) => api('/api/rules', { read: !!read }, id);
   // ☰ › Network scan: only where the server can do it (the PC version, since 1.12; not the phone's house server yet)
   if (PC.netscan) window.Tasmota.netScan = (range, id) => api('/api/netscan', { range }, id);
   // IKEA DIRIGERA hub (PC 1.13): https :8443, the hub's certificate pinned at pairing, the token stays in the Python program
@@ -168,6 +172,21 @@
       wizAuto(m, ip, end) { fetch('/api/wizauto', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ m, ip, end: +end || 0 }) }).catch(() => {}); },
       wizKeyUrl(url, id) { fetch('/api/wizkeyurl', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ url }) })
         .then(r => r.json()).then(j => { try { if (JSON.parse(j.body).r === 'ok') wk = true; } catch (e) {} reply(id, !!j.ok, j.body); }).catch(e => reply(id, false, 'PC program not reachable: ' + e)); }
+    });
+  }
+  // app 29.45: TP-Link Tapo / Kasa through this server. The TP-Link account stays in the server program, never in the page
+  if (PC.tapo) {
+    let tk = false;   // is an account saved? (the page never sees it)
+    fetch('/api/tapoacctset', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: '{}' }).then(r => r.json()).then(j => { tk = j.body === 'yes'; if (tk && window.tapoRender) window.tapoRender(); }).catch(() => {});
+    Object.assign(window.Tasmota, {
+      tapo(ip, proto, json, id) { api('/api/tapo', { ip, proto, json }, id); },
+      tapoFind(prefix, id) { api('/api/tapofind', { prefix }, id); },
+      tapoProbe(ip, id) { api('/api/tapoprobe', { ip }, id); },
+      tapoAcctSet() { return tk; },
+      tapoAcct(email, pw) {   // a tap on Save account: one short synchronous call is fine here
+        try { const x = new XMLHttpRequest(); x.open('POST', '/api/tapoacct', false); x.setRequestHeader('Content-Type', 'application/json'); x.setRequestHeader('X-PC-Token', T);
+          x.send(JSON.stringify({ email: String(email || ''), pw: String(pw || '') })); const b = JSON.parse(x.responseText).body; if (b === 'ok') tk = true; if (b === 'removed') tk = false; return b; } catch (e) { return 'bad'; }
+      }
     });
   }
   // PC 1.35 / app 29.36: LSC Smart Connect / Tuya plugs and lamps, local (tcp 6668). The login and the device keys stay in the program, never in the page

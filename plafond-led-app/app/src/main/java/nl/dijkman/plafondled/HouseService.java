@@ -65,6 +65,7 @@ public class HouseService extends Service {
         } catch (Exception ignored) { }
         if (ok) Hist.start(this);   // 28.65: the house log, once a minute
         if (ok) WizSched.start(this);   // 28.88: WiZ schedules + auto-off
+        if (ok) Rules.start(this);      // 29.57: rules (When / Then)
         if (!ok) stopSelf();
         return START_STICKY;
     }
@@ -72,6 +73,7 @@ public class HouseService extends Service {
     @Override public void onDestroy() {
         Hist.stop();
         WizSched.stop();
+        Rules.stop();
         HouseServer.stop();
         try { if (wake != null && wake.isHeld()) wake.release(); } catch (Exception ignored) { }
         try { if (wifi != null && wifi.isHeld()) wifi.release(); } catch (Exception ignored) { }

@@ -805,6 +805,13 @@ public class MainActivity extends Activity {
                 try { callback(id, true, Hist.api(MainActivity.this, path)); } catch (Exception e) { callback(id, false, String.valueOf(e.getMessage())); }
             }).start();
         }
+        /** 29.57 Tasmota.rules(read, id): rules (When / Then) that the house server on this phone runs: {on, st, …, vals} (Rules.java) */
+        @JavascriptInterface
+        public void rules(final boolean read, final String id) {
+            new Thread(() -> {
+                try { callback(id, true, Rules.api(MainActivity.this, read).toString()); } catch (Exception e) { callback(id, false, String.valueOf(e.getMessage())); }
+            }).start();
+        }
         /** Tasmota.histCfg(json): the devices the house log reads (the app sends it when its list changes) */
         @JavascriptInterface
         public void histCfg(String json) { if (json != null && json.length() < 200_000) Hist.setCfg(MainActivity.this, json); }

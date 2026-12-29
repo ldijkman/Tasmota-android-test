@@ -355,10 +355,26 @@ final class HouseServer {
             case "/api/wizkeyurl":
                 try { reply(out, new Object[]{true, new JSONObject().put("r", Wiz.keyFromUrl(app, q.optString("url"))).toString()}); } catch (Exception e) { reply(out, new Object[]{false, e.toString()}); }
                 return;
+            // 29.45: TP-Link Tapo / Kasa through this phone; the TP-Link account stays in this phone's prefs, other devices only get the answers
+            case "/api/tapo":
+                try { reply(out, new Object[]{true, Tapo.request(app, q.optString("ip"), q.optString("proto"), q.optString("json", "{}"))}); } catch (Exception e) { reply(out, new Object[]{false, e.getMessage() == null ? e.toString() : e.getMessage()}); }
+                return;
+            case "/api/tapofind":
+                try { reply(out, new Object[]{true, "{\"devs\":" + Tapo.find(app, q.optString("prefix")) + "}"}); } catch (Exception e) { reply(out, new Object[]{false, e.toString()}); }
+                return;
+            case "/api/tapoprobe": { org.json.JSONObject to = Tapo.one(app, q.optString("ip")); reply(out, new Object[]{true, "{\"dev\":" + (to == null ? "null" : to.toString()) + "}"}); return; }
+            case "/api/tapoacct": reply(out, new Object[]{true, Tapo.setCreds(app, q.optString("email"), q.optString("pw"))}); return;
+            case "/api/tapoacctset": reply(out, new Object[]{true, Tapo.hasCreds(app) ? "yes" : "no"}); return;
             // 29.36: LSC / Tuya plugs and lamps through this phone; the Tuya login and the device keys stay here
             case "/api/tuyahas": case "/api/tuyastart": case "/api/tuyacheck": case "/api/tuyacams": case "/api/tuyaout":
             case "/api/lsc": case "/api/lscadd": case "/api/lscfind": case "/api/lscforget": case "/api/lsccfg":
                 try { reply(out, new Object[]{true, lsc(p, q, r.body)}); } catch (Exception e) { reply(out, new Object[]{false, Tuya.clean(e)}); }
+                return;
+            case "/api/rules":   // 29.57: rules (When / Then): what they did, and the values of now
+                try { reply(out, new Object[]{true, Rules.api(app, q.optBoolean("read")).toString()}); } catch (Exception e) { reply(out, new Object[]{false, e.toString()}); }
+                return;
+            case "/api/scene":
+                try { reply(out, new Object[]{true, Scenes.run(app, q.optString("id")).json().toString()}); } catch (Exception e) { reply(out, new Object[]{false, Scenes.msg(e)}); }
                 return;
             case "/api/ikeaforget": reply(out, new Object[]{true, ""}); return;   // the pairing stays on the server phone; forget it there
             case "/api/tsset": reply(out, new Object[]{true, ""}); return;   // Tailscale: switch it on the server phone itself
@@ -466,7 +482,7 @@ final class HouseServer {
             date = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new java.util.Date(pi.lastUpdateTime));
         } catch (Exception ignored) { }
         JSONObject pc = new JSONObject();
-        pc.put("token", token); pc.put("version", "Phone " + ver); pc.put("date", date); pc.put("lan", true); pc.put("ikea", true); pc.put("hist", true); pc.put("wiz", true); pc.put("lsc", true);   // 28.43: IKEA through this phone (the token stays here)
+        pc.put("token", token); pc.put("version", "Phone " + ver); pc.put("date", date); pc.put("lan", true); pc.put("ikea", true); pc.put("hist", true); pc.put("wiz", true); pc.put("lsc", true); pc.put("tapo", true); pc.put("rules", true);   // 28.43: IKEA through this phone (the token stays here)
         String mk = android.os.Build.MANUFACTURER == null ? "" : android.os.Build.MANUFACTURER, md = android.os.Build.MODEL == null ? "" : android.os.Build.MODEL;
         if (!md.toLowerCase(Locale.ROOT).startsWith(mk.toLowerCase(Locale.ROOT)) && !mk.isEmpty()) md = Character.toUpperCase(mk.charAt(0)) + mk.substring(1) + " " + md;
         pc.put("server", md.trim() + " · Android " + android.os.Build.VERSION.RELEASE);   // shown at the bottom of the page on the other devices
