@@ -79,7 +79,7 @@ arts = '\n'.join(article(t, TOPICS[i - 1] if i else None, TOPICS[i + 1] if i + 1
 for h in re.findall(r'href="#([\w-]+)"', arts):
     if h not in by and h != 'all': bad.append('link #' + h)
 style = re.search(r'<style>\n(.*?)</style>', W, re.S).group(1)
-share = re.search(r'<button class="shbtn".*?</button>\n<div id="shToast" role="status"></div>', W, re.S).group(0)
+share = re.search(r'<button class="shbtn thbtn".*?</button>\n<div id="shToast" role="status"></div>', W, re.S).group(0)
 terms = W[W.index('let tw = null;'):W.index('draw(); route();')].replace("addEventListener('click', e => { const a = e.target.closest('#chg li", "addEventListener('click', e => { const a = e.target.closest('#chg li")
 fill = {'STYLE': style, 'SHARE': share, 'TERMS': terms, 'SECS': secs, 'ARTS': arts, 'N': str(len(TOPICS)), 'KINDS': '<button type="button" data-k="" aria-pressed="true">All <i>%d</i></button>' % len(TOPICS) + ''.join(f'<button type="button" data-k="{k}" aria-pressed="false">{n} <i>{sum(t["sec"] == k for t in TOPICS)}</i></button>' for k, n, _ in SECTIONS)}
 page = open(R + '/tools/manual/manual.html', encoding='utf-8').read()
