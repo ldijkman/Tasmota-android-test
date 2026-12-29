@@ -1284,6 +1284,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
 .net-name{font-weight:700;margin-top:4px;overflow-wrap:anywhere}
 .net-main .kb{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.02em;padding:1px 7px;border-radius:6px;border:1px solid var(--line);color:var(--muted)}
 .net-btn{padding:5px 12px;font-size:.85rem;margin-top:6px}
+.net-hs{margin-top:6px}.net-hl{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 8px;margin-top:6px;font-size:.88rem;line-height:1.35}.net-hl .net-btn{margin-top:0;flex:none}.net-ha{flex:1 0 100%;font-family:ui-monospace,monospace;font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}
 .hd-kv{border-collapse:collapse;width:100%;font-size:.88rem}.hd-kv th{text-align:left;color:var(--muted);font-weight:600;padding:3px 10px 3px 0;white-space:nowrap;vertical-align:top}.hd-kv td{padding:3px 0;word-break:break-all}
 .hd-scroll{overflow-x:auto}.hd-t{border-collapse:collapse;font-size:.82rem;min-width:100%}.hd-t th{text-align:left;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);padding:4px 8px 4px 0;white-space:nowrap}.hd-t td{padding:4px 8px 4px 0;border-bottom:1px solid var(--line);white-space:nowrap}
 .hd-raw{font-size:.72rem;max-height:50vh;overflow:auto;background:var(--card2,rgba(127,127,127,.1));padding:8px;border-radius:8px;white-space:pre}
@@ -8548,28 +8549,39 @@ async function netScan(){
   clearInterval(netTick); netBusy = 0; netRender();
 }
 const NET_KIND = {tasmota: ['Tasmota', '#f0a630'], shelly: ['Shelly', '#38bdf8'], hue: ['Philips Hue Bridge', '#a78bfa'], web: ['Web page', '#9ca3af'], other: ['Device', '#9ca3af']};
-const netName = d => d.name || d.cam || d.upnp || d.title || d.mdns || d.dns || '';
+const netName = d => d.name || d.hname || d.cam || d.upnp || d.title || d.mdns || d.dns || '';
 let netFoldOpen = false;
+const NET_HK = {pc: '🏠 House server on a PC', phone: '🏠 House server on a phone'}, NET_HN = {lan: '🔌 Cable', wifi: '📶 Wi-Fi'};   // 29.63
+const netHouseOk = d => !!d.house && /^http:\/\/[\d.]+:\d+\/$/.test(d.house);
+function netTwins(L){ const t = {}; L.forEach(d => { if (netHouseOk(d) && d.hid) (t[d.hid] = t[d.hid] || []).push(d); });
+  Object.values(t).forEach(a => a.sort((x, y) => (y.hnet === 'lan') - (x.hnet === 'lan'))); return t; }
+const netSelf = d => !!d.self;   // the PC version knows its own addresses, the app only its Wi-Fi address (netOut)
+const netSelfTxt = () => { const P = window.__PC; return !P ? 'this phone' : /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? 'this PC' : 'the server of this page'; };
 function netOut(){
   if (netErr) return `<p class="adn-err">${esc(netErr)}</p>`;
   if (!netLast) return '';
   const L = netLast.devices || [], mine = new Set(loadDevs().map(d => hostOf(d.ip))), me = netMyIp();
+  L.forEach(d => { if (d.ip && d.ip === me) d.self = true; });
   // answers without a web page and without any name: folded into one row at the bottom (closed at the start)
   const named = d => d.kind !== 'other' || !!d.stream || !!d.house || !!netName(d), rest = L.filter(d => !named(d));
   const fold = rest.length ? `<details class="net-fold"${netFoldOpen ? ' open' : ''} ontoggle="netFoldOpen = this.open"><summary><span class="tri">▸</span> ${rest.length} more without a name <span style="font-weight:400">(answer, but no web page or name)</span></summary>
-      <div class="hint" style="margin:6px 0 0">${rest.map(d => esc(d.ip) + (d.ip === me ? ' (this phone)' : '')).join(' · ')}</div></details>` : '';
-  const rows = L.filter(named).map(d => {
+      <div class="hint" style="margin:6px 0 0">${rest.map(d => esc(d.ip) + (netSelf(d) ? ` (${netSelfTxt()})` : '')).join(' · ')}</div></details>` : '';
+  const twin = netTwins(L);   // 29.63: a house server with two addresses (cable + Wi-Fi) = one block
+  const rows = L.filter(d => named(d) && !(d.hid && twin[d.hid] && twin[d.hid][0] !== d)).map(d => {
+    const H = d.hid ? twin[d.hid] : netHouseOk(d) ? [d] : [];
     const k = NET_KIND[d.kind] || NET_KIND.other, ip = String(d.ip || ''), name = netName(d), sid = esc(ip);
     const more = [d.model, d.umodel && d.umodel !== d.model ? d.umodel : '', d.maker, d.upnp, d.title, d.mdns, d.dns, d.mac ? 'MAC ' + d.mac : '', d.server, d.https ? 'https' : '']
-      .filter((x, i, a) => x && x !== name && a.indexOf(x) === i);
+      .filter((x, i, a) => x && x !== name && a.indexOf(x) === i && !(d.hname && (x === d.mdns || x === d.dns) && String(x).split('.')[0].toLowerCase() === d.hname.toLowerCase()));
     const act = d.kind === 'hue' ? (HUE.ip === ip ? '<span class="net-ok">✓ your Hue Bridge</span>' : `<button type="button" class="b-tog net-btn" onclick="netUseHue('${sid}')">Use this Bridge</button>`)
       : d.kind === 'tasmota' || d.kind === 'shelly' ? (mine.has(ip) ? '<span class="net-ok">✓ in your list</span>' : `<button type="button" class="b-tog net-btn" onclick="netAdd('${sid}', this)">+ Add to my list</button>`)
       : netIsCam(d) ? (camCustom().some(c => hostOf(c.u.replace(/^https?:\/\//i, '').split(/[\/:]/)[0]) === ip) ? '<span class="net-ok">✓ in your cameras</span>' + (pinCan() ? ` <button type="button" class="b-tog net-btn" onclick="pinCamIp('${sid}')">📌 Home screen</button>` : '') : `<button type="button" class="b-tog net-btn" onclick="netAddCam('${sid}')">📷 Add as camera</button>`) : '';
-    const hs = d.house && /^http:\/\/[\d.]+:\d+\/$/.test(d.house) ? `<div style="margin-top:4px">🏠 House server <button type="button" class="b-tog net-btn" onclick="netOpenHouse('${sid}')">Open ${esc(d.house.slice(7, -1))}</button>${pinCan() ? ` <button type="button" class="b-tog net-btn" onclick="pinHouse('${sid}')">📌 Home screen</button>` : ''}</div>` : '';   // 29.62
+    const hs = H.length ? `<div class="net-hs"><b>${NET_HK[d.hkind] || '🏠 House server'}</b>${H.map(x => `<div class="net-hl"><span>${NET_HN[x.hnet] || 'Address'}</span><button type="button" class="b-tog net-btn" aria-label="Open ${esc(x.house.slice(7, -1))}" onclick="netOpenHouse('${esc(x.ip)}')">Open</button><span class="net-ha">${esc(x.house.slice(7, -1))}</span></div>`).join('')}
+      ${pinCan() ? `<button type="button" class="b-tog net-btn" onclick="pinHouse('${esc(H[0].ip)}')">📌 Home screen</button>` : ''}</div>` : '';   // 29.62; the icon opens the first address: the cable when there is one
     return `<div class="net-row"><a class="net-ip" href="http://${sid}/"${d.web ? '' : ' aria-disabled="true"'} onclick="return netOpen(event, '${sid}', ${!!d.web})">${sid}</a>
-      <div class="net-main"><span class="kb" style="border-color:${k[1]};color:${k[1]}">${k[0]}${d.protected ? ' 🔒' : ''}</span>${ip === me ? ' <span class="kb">this phone</span>' : ''}
+      <div class="net-main"><span class="kb" style="border-color:${k[1]};color:${k[1]}">${k[0]}${d.protected ? ' 🔒' : ''}</span>${H.some(netSelf) || netSelf(d) ? ` <span class="kb">${netSelfTxt()}</span>` : ''}
       <div class="net-name">${esc(name || '–')}</div>${more.length ? `<div class="hint">${more.map(esc).join(' · ')}</div>` : ''}${act}${hs}</div></div>`; }).join('');
-  return `<p class="hint" style="margin-top:12px">${L.length} device${L.length === 1 ? '' : 's'} in ${esc(netLast.subnet || '')} · ${Math.max(1, Math.round((netLast.ms || 0) / 1000))} s
+  const nD = L.length - Object.values(twin).reduce((n, t) => n + t.length - 1, 0);
+  return `<p class="hint" style="margin-top:12px">${nD} device${nD === 1 ? '' : 's'} in ${esc(netLast.subnet || '')} · ${Math.max(1, Math.round((netLast.ms || 0) / 1000))} s
       ${L.length ? `<button type="button" class="b-tog net-btn" style="margin:0 0 0 8px" onclick="netCopy(this)">📋 Copy list</button>` : ''}</p>
     ${rows || (rest.length ? '' : '<p>Nothing answered in this range. Is it the right range?</p>')}${fold}
     ${L.length ? '<p class="hint">Tap an address to open its web page. Not every device answers: a computer with a firewall or a sleeping phone can be missing.</p>' : ''}`;
@@ -8591,7 +8603,7 @@ async function netAdd(ip, btn){   // a Tasmota or Shelly from the list: same det
   } catch(e){ if (btn){ btn.disabled = false; btn.textContent = 'Not added: try again'; } }
 }
 function netCopy(btn){
-  const t = ((netLast && netLast.devices) || []).map(d => [d.ip, (NET_KIND[d.kind] || NET_KIND.other)[0], netName(d)].filter(Boolean).join('  ')).join('\n');
+  const t = ((netLast && netLast.devices) || []).map(d => [d.ip, (NET_KIND[d.kind] || NET_KIND.other)[0], netName(d), d.house ? (NET_HK[d.hkind] || '🏠 House server').slice(3) + (d.hnet ? ' (' + NET_HN[d.hnet].slice(3) + ')' : '') : ''].filter(Boolean).join('  ')).join('\n');
   const ok = () => { if (btn) btn.textContent = '✓ Copied'; };
   try { navigator.clipboard.writeText(t).then(ok, () => {}); } catch(e){}
 }
@@ -11970,7 +11982,7 @@ function pinCam(k){ const c = camList().find(x => x.k === k); if (c) pinDo('cam'
 function pinCamIp(ip){ const c = camList().find(x => x.i != null && camHostIs(x.u, ip)); if (c) pinDo('cam', c.n, c.u); }
 const camHostIs = (u, ip) => hostOf(String(u).replace(/^https?:\/\//i, '').split(/[\/:]/)[0]) === ip;
 function pinHouse(ip){ const d = ((netLast && netLast.devices) || []).find(x => x.ip === ip); if (!d || !d.house) return;
-  const h = String(d.mdns || d.dns || '').split('.')[0]; askName('Name under the icon', h && !/^\d+$/.test(h) ? 'House ' + h.slice(0, 30) : 'House server', v => pinDo('house', v, d.house)); }
+  const h = d.hname || String(d.mdns || d.dns || '').split('.')[0]; askName('Name under the icon', h && !/^\d+$/.test(h) ? 'House ' + h.slice(0, 30) : 'House server', v => pinDo('house', v, d.house)); }
 function pinOpenCam(o){   // the icon was tapped: the camera with that address, else the one with that name (it got a new address)
   const L = camList(), c = L.find(x => x.u === o.u) || L.find(x => x.n === o.n);
   if (c) camOpen(c.k); else { camOpen(); showToast('📷 This camera is not in your list any more. Add it again, or remove the icon.', 6000); }
@@ -13093,7 +13105,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.61';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.63';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();

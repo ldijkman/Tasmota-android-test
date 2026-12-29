@@ -14,5 +14,5 @@ def cam(s):
     if s.path.startswith('/snap'): return out(s,J,'image/jpeg')
     s.send_response(200); s.send_header('Content-Type','multipart/x-mixed-replace; boundary=B'); s.end_headers()
     while 1: s.wfile.write(b'--B\r\nContent-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n'%len(J)+J+b'\r\n'); time.sleep(.3)
-def house(s): out(s,open('plafond-led-app/app/src/main/assets/house/manifest.json','rb').read() if s.path=='/manifest.json' else b'<title>PIN page</title><h1>PIN page of the house server</h1>','application/json' if s.path=='/manifest.json' else 'text/html')
+def house(s): out(s,json.dumps(dict(json.load(open('plafond-led-app/app/src/main/assets/house/manifest.json')),house={'id':'0123456789ab','kind':'pc','name':'dld-Think','net':'lan'})).encode() if s.path=='/manifest.json' else b'<title>PIN page</title><h1>PIN page of the house server</h1>','application/json' if s.path=='/manifest.json' else 'text/html')
 srv(8080,cam); srv(8800,house); time.sleep(9999)
