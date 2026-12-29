@@ -1,0 +1,37 @@
+05:41:13 Performing Streamed Install
+Success
+
+05:41:37 OK   house server off: red bar Rules are paused: house server is off
+Rules only run while the house server runs.
+Turn on
+No rules yet. A rule does something by itself, for example:
+
+• 15 minutes after sunset: run scene Evening
+• Washing machine below 5 W for 3 minutes: a lamp on
+• Bathroom humidity above 70 %: fan on for 20 minutes
++ New rule
+🏠 = the house server runs this rule, so it must be on. Sensors and power are read twice a minute. Not for heating or frost protection: a thermostat keeps working by itself in the device.
+
+
+05:41:39 OK   no PIN yet: the House server screen opens 
+05:41:41 OK   on: the bar says so 🏠 House server is on
+All rules run, also when this app is closed.
+No rules yet. A rule does something by itself, for example:
+
+• 15 minutes after sunset: run scene Evening
+• Washing machine below 5 W for 3 minutes: a lamp on
+• Bathroom humidity above 70 %: fan on for 20 minutes
++ New rule
+🏠 = the house server runs this rule, so it must be on. Sensors and power are read twice a minute. Not for heating or frost protection: a thermostat keeps working by itself in the device.
+
+
+05:41:43 rule at 05:43 now 341 41 (app in the background)
+05:43:04 FAIL the scene runs at its minute, brightness and white (['Dimmer 30', 'CT 327'], 343, 3, 343)
+05:43:07 OK   the page gets what it did {"on":true,"loc":true,"st":{"r1":{"t":1798522980,"ok":true,"x":"Evening: 1 of 1 done"}},"stop":{},"since":{}}
+05:43:08 OK   watts and switches for the list {"on":true,"loc":true,"st":{"r1":{"t":1798522980,"ok":true,"x":"Evening: 1 of 1 done"}},"stop":{},"since":{},"vals":[["aabbccddee01|kwh","Washer","kwh","kWh","",1],["aabbccddee01|on:1","Washer","on:1","on","",0],["aabbccddee01|w","Washer","w","W","",300],["aabbccddee02|on:1","Desk lamp","on:1","on","",1]]}
+05:44:13 OK   washing: nothing yet []
+05:45:39 OK   ready for a minute: lamp on [('Power ON', 86)]
+05:46:45 OK   and off again a minute later [('Power ON', 86), ('Power OFF', 152)]
+05:46:52 OK   back button closes the screens 
+05:46:53 FAIL off again: red bar 
+05:46:53 crashes: 0
