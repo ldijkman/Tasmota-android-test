@@ -8,13 +8,13 @@ def T(n,c,x=''):
     print('OK ' if c else 'BAD',n,x if not c else '')
 A='5c628b112295'; B='5c628b112296'; L='5c628b112297'
 with sync_playwright() as p:
-    b=p.chromium.launch(); c=b.new_context(viewport={'width':360,'height':780},device_scale_factor=2,timezone_id='Europe/Amsterdam'); pg=c.new_page(); er=[]; pg.on('pageerror',lambda e:er.append(str(e)))
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']); c=b.new_context(viewport={'width':360,'height':780},device_scale_factor=2,timezone_id='Europe/Amsterdam'); pg=c.new_page(); er=[]; pg.on('pageerror',lambda e:er.append(str(e)))
     pg.goto('file:///tmp/demo/index.html'); pg.wait_for_timeout(4500); E=pg.evaluate
     E("""()=>{ window.Q=[]; window.fail=null; const t=Tasmota.tapo.bind(Tasmota); Tasmota.tapo=(ip,pr,j,id)=>{ const q=JSON.parse(j); Q.push(q.method); if(fail&&fail(q,ip)) return t('1.2.3.4',pr,j,id); t(ip,pr,j,id); };
       window.ask=(m,q,pr)=>tapoAsk(tapoOf(m),q,pr); window.rules=async m=>(await tapoRules(tapoOf(m))).map(r=>[r.id,r.enable?1:0,r.s_type,r.s_type=='normal'?r.s_min:r.time_offset,r.week_day,r.desired_states.on?1:0].join(' ')); }""")
     pg.wait_for_function("devSched['tapo:%s']&&devSched['tapo:%s']"%(A,B),timeout=20000); pg.wait_for_timeout(400)
     card=lambda m: pg.inner_text(f'[data-tapo="{m}"]').replace('\n',' ')
-    T('card shows the next time','next:' in card(A) and 'next:' in card(B),card(A)+card(B)); T('lamp: no schedules yet','Schedules' not in card(L) and 'next' not in card(L))
+    T('card shows the next time','next:' in card(A) and 'next:' in card(B),card(A)+card(B)); T('lamp: next time too','next:' in card(L),card(L))
     T('sunset time worked out',E(f"devSched['tapo:{B}'].set")>900,E(f"devSched['tapo:{B}'].set"))
     T('Today view has them',E("dayEvents(0).concat(dayEvents(1),dayEvents(2)).some(e=>e.ip==='tapo:%s')"%B))
     def openS(m): E(f"openSchedView('tapo:{m}')"); pg.wait_for_function("schedIp===devNow()&&!document.getElementById('schedView').hidden",timeout=9000); pg.wait_for_timeout(900)
