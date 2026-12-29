@@ -42,6 +42,16 @@ python3 scan-control.py --lan
 - On Windows the firewall asks once: allow it on your **private** network.
 - Plain http on your home network: browsers on other devices don't allow location or "keep the screen on" there.
 
+### Run a scene without a screen (since PC 1.37)
+```
+python3 scan-control.py --scene
+python3 scan-control.py --scene "Evening"
+```
+The first line shows your scenes, the second runs one and stops. It uses the setup that the house server (`--lan`) keeps on this PC, so use that first. All brands except Govee and Sonoff with eWeLink firmware (Android app only). Handy with cron on a Raspberry Pi, for example every day at 23:30:
+```
+30 23 * * * python3 /home/pi/scan-control.py --scene "All off"
+```
+
 ## Away from home (Tailscale)
 The PC must reach your switches: at home that works by itself. Away from home it works through [Tailscale](https://tailscale.com), with a phone or tablet at home as subnet router (see the [Tailscale guide](../tailscale.md)).
 

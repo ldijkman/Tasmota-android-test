@@ -111,7 +111,8 @@ def norm(L):   # per device, in the order sent; same command sent twice counts a
         g = o.setdefault(str(x[0]), []); v = [x[1], dict((a, b[0]) if isinstance(b, list) else (a, b) for a, b in (x[2].items() if isinstance(x[2], dict) else x[2]))] if len(x) == 3 and not isinstance(x[2], str) else list(x[1:])
         if g and len(v) == 2 and g[-1][0] == v[0] and (str(v[0]).endswith('.Set') and v[0] != 'KVS.Set' or str(v[0]).startswith('/light')): g[-1][1].update(v[1])   # Shelly lamp: the page sends brightness and white one after the other, the server in one go
         else: g.append(v)
-    return {k: [json.dumps(v, sort_keys=True) for v in g] for k, g in o.items()}
+    two = lambda g: sorted(g) if g and all(re.match(r'\["Power', x) for x in g) else g   # the page switches both relays of one box at the same moment: any order
+    return {k: two([json.dumps(v, sort_keys=True) for v in g]) for k, g in o.items()}
 
 
 def same(n, a, b):

@@ -30,7 +30,7 @@ import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowse
 import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.36'
+VERSION = '1.37'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -3070,7 +3070,7 @@ def tapo_find(prefix):
     return {'ok': True, 'body': json.dumps({'devs': devs})}
 
 
-# ---------- scenes run by the house server itself (Rules step 1; does the same as runScene / sceneLight in the app page) ----------
+# ---------- scenes run by the house server itself (PC 1.37, Rules step 1; does the same as runScene / sceneLight in the app page) ----------
 # Everything comes out of the shared setup (_store, the tas_… keys the app pages save there), so no page has to be open.
 # A scene: {id, name, acts: {key: 'on'|'off'}, lv: {key: {b: 1-100 %, c: '#rrggbb', w: warmth 0-100}}, others: switch the rest off, timers: ''|'pause'|'resume'}
 # Keys: '<host>' or '<host>#<relay>' (Tasmota, Shelly, OpenBeken), hue:<lamp>, ikea:<id>, wiz:<mac>, tapo:<mac>, lsc:<id>.

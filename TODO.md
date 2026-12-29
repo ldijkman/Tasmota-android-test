@@ -10,7 +10,7 @@ Ideas we talked about and want to build later. Nothing here is in the app yet.
 - **Red bar (his choice)** "Rules are paused: house server is off" + Turn on. No PIN set yet = open the House server screen; another phone or PC can't start it: say where to do it.
 - **Scenes:** scene editor gets "Run by itself" (new rule with that scene filled in); ⚡ on the scene tile + next time; deleting a scene warns "N rules use this scene".
 - **Build order:**
-  1. The house server learns to run a scene itself, all brands, with brightness / white / colour (now only the page's `runScene` can): Java (`HouseService`) and Python (`pc/scan-control.py`). Pays off twice: IKEA buttons could run scenes without the app open.
+  1. ✅ PC DONE in PC 1.37 (`scene_run`, 29 Dec 2026); the phone (Java) still to do. The house server learns to run a scene itself, all brands, with brightness / white / colour (now only the page's `runScene` can): Java (`HouseService`) and Python (`pc/scan-control.py`). Pays off twice: IKEA buttons could run scenes without the app open.
   2. Rules with time + sun → scene (like `WizSched`, `wiz_loop`).
   3. Sensor + watts (the House log already reads them once a minute, so a rule can be up to a minute late).
   4. Later: 📟 rules in Tasmota / Shelly / Hue Bridge / IKEA hub, coming home, messages, holiday mode.
