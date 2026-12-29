@@ -116,6 +116,10 @@ public class MainActivity extends Activity {
         if (u != null && "tasmotascan".equals(u.getScheme())) {
             String h = String.valueOf(u.getHost()).toLowerCase(java.util.Locale.ROOT);
             if (!h.matches("[a-z]{1,20}")) h = "open";
+            if (h.equals("cam")) try {   // 29.62: icon on the home screen; the page only opens a camera that is in its own list
+                String cu = u.getQueryParameter("u"), cn = u.getQueryParameter("n");
+                h = "cam:" + new JSONObject().put("u", cu == null ? "" : cu).put("n", cn == null ? "" : cn);
+            } catch (Exception e) { h = "open"; }
             pendingLink = h;
             final String js = "window.__openLink && window.__openLink()";
             if (web != null) web.post(() -> web.evaluateJavascript(js, null));
@@ -857,6 +861,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String pendingSetup() { String t = pendingSetup; pendingSetup = null; return t == null ? "" : t; }
 
+        /** 29.62 Tasmota.pinCan(): can this phone put an icon on its home screen for us (Android 8+) */
+        @JavascriptInterface
+        public boolean pinCan() { return Pin.can(MainActivity.this); }
+        /** Tasmota.pinHome("cam" | "house", name, address): Android shows its own question; false = not possible */
+        @JavascriptInterface
+        public boolean pinHome(String kind, String name, String url) { return Pin.add(MainActivity.this, kind, name, url); }
         /** Tasmota.pendingLink(): scherm uit een website-link (open, scenes, tiles), eenmalig */
         @JavascriptInterface
         public String pendingLink() { String t = pendingLink; pendingLink = null; return t == null ? "" : t; }
@@ -1562,12 +1572,12 @@ public class MainActivity extends Activity {
         /**
          * Tasmota.netScan(range, id): every device that answers in a range (☰ › Network scan), with what it is and its names.
          * {subnet, ms, devices:[{ip, web, kind: tasmota|shelly|hue|web|other, name, model, title, server, https, mac, protected,
-         *  dns, mdns, upnp, maker, umodel}]}. Only home network ranges; never sends a password.
+         *  dns, mdns, upnp, maker, umodel, stream, cam, house}]}. Only home network ranges; never sends a password.
          */
         @JavascriptInterface
         public void netScan(final String range, final String id) {
             new Thread(() -> {
-                ExecutorService pool = Executors.newFixedThreadPool(64);
+                ExecutorService pool = Executors.newFixedThreadPool(64), pool2 = Executors.newFixedThreadPool(48);
                 try {
                     final int[] fr = {1, 254};
                     final String prefix = rangePrefix(range, fr);
@@ -1580,6 +1590,8 @@ public class MainActivity extends Activity {
                     ss.start();
                     List<Future<JSONObject>> jobs = new ArrayList<>();
                     for (int i = fr[0]; i <= fr[1]; i++) { final String ip = prefix + i; jobs.add(pool.submit(() -> look(ip))); }
+                    final java.util.Map<String, Future<JSONObject>> doors = new java.util.LinkedHashMap<>();   // 29.62: Camera Stream (8080) and house server (8800), beside the normal sweep
+                    for (int i = fr[0]; i <= fr[1]; i++) { final String ip = prefix + i; doors.put(ip, pool2.submit(() -> Ports.look(ip))); }
                     final java.util.Map<String, JSONObject> byIp = new java.util.concurrent.ConcurrentHashMap<>();
                     for (Future<JSONObject> f : jobs) {
                         try { JSONObject o = f.get(40, TimeUnit.SECONDS); if (o != null) byIp.put(o.getString("ip"), o); } catch (Exception ignored) { }
@@ -1610,6 +1622,18 @@ public class MainActivity extends Activity {
                         o.put("stream", e.getValue()[0]);
                         if (!o.has("server") && !e.getValue()[1].isEmpty()) o.put("server", e.getValue()[1]);
                     }
+                    for (java.util.Map.Entry<String, Future<JSONObject>> e : doors.entrySet()) {
+                        JSONObject d = null;
+                        try { d = e.getValue().get(40, TimeUnit.SECONDS); } catch (Exception ignored) { }
+                        if (d == null) continue;
+                        JSONObject o = byIp.get(e.getKey());
+                        if (o == null) {
+                            o = new JSONObject().put("ip", e.getKey()).put("web", false).put("kind", "other");
+                            try { names(e.getKey(), o); } catch (Exception ignored) { }
+                            byIp.put(e.getKey(), o);
+                        }
+                        for (String k : new String[]{"stream", "cam", "server", "house"}) if (d.has(k) && !o.has(k)) o.put(k, d.get(k));
+                    }
                     List<JSONObject> list = new ArrayList<>(byIp.values());
                     Collections.sort(list, (a, b) -> lastPart(a.optString("ip")) - lastPart(b.optString("ip")));
                     JSONArray out = new JSONArray();
@@ -1625,6 +1649,7 @@ public class MainActivity extends Activity {
                     callback(id, false, e.toString());
                 } finally {
                     pool.shutdownNow();
+                    pool2.shutdownNow();
                 }
             }).start();
         }

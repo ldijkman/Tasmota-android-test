@@ -97,7 +97,8 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   .rl-mid{flex:1;text-align:center;font-weight:800;font-size:1.15rem}.rl-mid small{display:block;font-weight:500;font-size:.84rem;color:var(--muted)}
   .rl-days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:12px}
   .rl-days button{min-height:44px;padding:0;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:.82rem;font-weight:700}
-  .rl-days button.on{background:var(--on);border-color:var(--on);color:var(--on-ink)}
+  .rl-days button.on{background:#e8a317;border-color:#e8a317;color:#3a2700}   /* always amber, in every theme (Lubèrth, 29 Dec) */
+  .rl-h2{display:flex;align-items:center;gap:8px}.rl-h2 .rl-lk{margin:-10px 0 -10px auto}
   .rl-then{border-color:var(--on)}
   .rl-foot{display:grid;grid-template-columns:1fr 2fr;gap:10px}
   .sctile .sc-bolt{color:var(--on);font-weight:700}
@@ -404,11 +405,11 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   /* schema's alleen in het volledige schema-scherm, niet op de hoofdpagina */
   .apptitle{font-size:1.45rem;font-weight:800;letter-spacing:-.01em;margin:50px 0 14px;padding-right:0;line-height:1.25;min-height:46px;display:flex;align-items:center;gap:.3em}
   /* in de bovenbalk links: klein en grijs, op twee regels */
-  body:has(.topbar:not([hidden])) .apptitle{position:fixed;z-index:8;left:max(16px, env(safe-area-inset-left, 0px));top:env(safe-area-inset-top, 0px);height:58px;min-height:0;margin:0;
-    flex-direction:column;align-items:flex-start;justify-content:center;gap:0;font-size:.82rem;font-weight:700;line-height:1.2;color:var(--muted);pointer-events:none}
+  body:has(.topbar:not([hidden])) .apptitle{position:fixed;z-index:8;left:max(16px, env(safe-area-inset-left, 0px));top:env(safe-area-inset-top, 0px);height:52px;width:64px;min-height:0;margin:0;
+    flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:15px;font-weight:700;line-height:15px;color:var(--muted);pointer-events:none}   /* 29.60: Scan / & / Control, as high as the buttons beside it */
   /* same without :has() for old browsers (Android 4–6 via the house server) */
-  body.tb-on .apptitle{position:fixed;z-index:8;left:16px;top:0;left:max(16px, env(safe-area-inset-left, 0px));top:env(safe-area-inset-top, 0px);height:58px;min-height:0;margin:0;
-    flex-direction:column;align-items:flex-start;justify-content:center;gap:0;font-size:.82rem;font-weight:700;line-height:1.2;color:var(--muted);pointer-events:none}
+  body.tb-on .apptitle{position:fixed;z-index:8;left:16px;top:0;left:max(16px, env(safe-area-inset-left, 0px));top:env(safe-area-inset-top, 0px);height:52px;width:64px;min-height:0;margin:0;
+    flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:15px;font-weight:700;line-height:15px;color:var(--muted);pointer-events:none}   /* 29.60: Scan / & / Control, as high as the buttons beside it */
   body:has(.topbar:not([hidden])) main{padding-top:calc(env(safe-area-inset-top, 0px) + 64px)}
   /* same without :has() for old browsers (Android 4–6 via the house server) */
   body.tb-on main{padding-top:calc(env(safe-area-inset-top, 0px) + 64px)}
@@ -1264,7 +1265,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
 .pwwrap{position:relative;display:block}.pwwrap>input{width:100%;padding-right:46px;box-sizing:border-box}
 .pweye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;color:inherit;opacity:.7;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 .pweye:active{opacity:1}
-.apptitle.reloadable{pointer-events:auto!important;cursor:pointer}.apptitle .rl{display:inline-block;font-size:.9em;opacity:.7;margin-left:.15em}.apptitle.spin .rl{animation:rlspin .8s linear infinite;opacity:1;color:#f5a524}@keyframes rlspin{to{transform:rotate(360deg)}}
+.apptitle.reloadable{pointer-events:auto!important;cursor:pointer}.apptitle .amp{position:relative}.apptitle .rl{position:absolute;left:100%;top:0;font-size:.8em;opacity:.7;margin-left:.35em}.apptitle.spin .rl{animation:rlspin .8s linear infinite;opacity:1;color:#f5a524}@keyframes rlspin{to{transform:rotate(360deg)}}
 .gfrow{margin:0 0 10px}.gfsc{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding:1px 0}.gfsc::-webkit-scrollbar{display:none}.gfsc .gfc{flex:none;white-space:nowrap}.gfsc.more{-webkit-mask-image:linear-gradient(to right,#000 82%,transparent);mask-image:linear-gradient(to right,#000 82%,transparent)}.gfsc.drag{cursor:grabbing}.gfhint{display:block;margin-top:4px}.gfrow[hidden]{display:none}
 .gfc{border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:.85em;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .gfc.on{background:#f5a524;border-color:#f5a524;color:#111;font-weight:600}.gfc .n{opacity:.65;margin-left:4px;font-size:.9em}
@@ -1294,7 +1295,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
 </head>
 <body>
 <main>
-  <div class="apptitle" role="heading" aria-level="1"><span>Tasmota &amp; Shelly</span> <span>Scan &amp; Control</span></div>
+  <div class="apptitle" role="heading" aria-level="1"><span>Scan</span> <span class="amp">&amp;</span> <span>Control</span></div>
   <div id="msgMain" class="msgbox"></div>
   <!-- Oude kop + bedieningskaart van het actieve apparaat: verborgen, de app-logica gebruikt ze nog -->
   <div id="activeTop" hidden>
@@ -3784,12 +3785,12 @@ function ruleForm(){
     return `<div class="rl-row"><select class="sel" data-tk="${i}" aria-label="Scene or switch">${known ? '' : `<option value="${esc(v)}" selected>${a.s ? 'Scene is deleted' : esc(ruleDev(a.d))}</option>`}${v ? '' : '<option value="" selected>Choose…</option>'}<optgroup label="Run a scene">${scs.map(s => `<option value="s:${esc(s.id)}"${v === 's:' + s.id ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</optgroup><optgroup label="One switch or lamp">${keys.map(k => `<option value="d:${esc(k[0])}"${v === 'd:' + k[0] ? ' selected' : ''}>${esc(k[1])}</option>`).join('')}</optgroup></select><button type="button" class="rl-x" data-tx="${i}" aria-label="Remove">✕</button></div>`
       + (a.d ? `<div class="rl-row">${ruleSeg('t' + i, a.a, [['on', 'On'], ['off', 'Off']])}${a.a === 'off' ? '' : ruleMins('rlTm' + i, a.m, [0, 1, 2, 5, 10, 15, 20, 30, 60, 120, 240], 'and leave it on')}</div>` : ''); }).join('')
     + (D.t.length < 6 ? `<button type="button" class="rl-add" data-do="act">+ ${D.t.length ? 'Add another' : 'Add a scene or switch'}</button>` : '');
-  B.innerHTML = `<div class="card"><h2 class="rl-h">When</h2>${W}</div><div class="card"><h2 class="rl-h">Only if <span class="hint" style="font-weight:400">(not needed)</span></h2>${C}</div><div class="card rl-then"><h2 class="rl-h" style="color:var(--on)">Then</h2>${T}</div>
+  B.innerHTML = `<div class="card"><h2 class="rl-h rl-h2">When${rulePick === 'w' && K ? `<button type="button" class="rl-lk" data-do="close">✕ Close</button>` : ''}</h2>${W}</div><div class="card"><h2 class="rl-h rl-h2">Only if ${rulePick === 'c' ? `<button type="button" class="rl-lk" data-do="close">✕ Close</button>` : '<span class="hint" style="font-weight:400">(not needed)</span>'}</h2>${C}</div><div class="card rl-then"><h2 class="rl-h" style="color:var(--on)">Then</h2>${T}</div>
     <div class="card"><b>🏠 Runs on the house server</b><div class="hint" style="margin-top:4px">It must be on at that moment.</div></div>`;
   const re = () => { const y = document.getElementById('ruleView').scrollTop; ruleForm(); document.getElementById('ruleView').scrollTop = y; }, $ = id => document.getElementById(id), all = (s, f) => B.querySelectorAll(s).forEach(f);
   all('[data-kind]', b => b.onclick = () => { const k = b.dataset.kind; rulePick = ''; if (k !== ruleKindOf(D.w)) D.w = k === 'time' ? {k, T: '22:30', D: '1111111'} : k === 'sun' ? {k, M: 2, T: '+00:00', D: '1111111'} : k === 'val' ? {k, key: '', op: 'gt', v: '', u: '', m: 0} : k === 'w' ? {k: 'val', key: '', op: 'lt', v: 5, u: 'W', m: 3} : k === 'sw' ? {k, key: '', s: 'on', m: 0} : {k, key: '', m: 10};
     if (['val', 'sw', 'gone'].includes(D.w.k)) ruleLoadVals(); re(); });
-  all('[data-do]', b => b.onclick = async () => { const d = b.dataset.do; if (d === 'kind') rulePick = 'w'; if (d === 'chk') rulePick = 'c'; if (d === 'act') D.t.push({}); if (d === 'loc'){ b.textContent = 'Asking…'; wizLocTried = 0; if (!await wizLocate()) showToast('No location. Allow Location for this app or browser.', 4000); if (!ruleD) return; } re(); });
+  all('[data-do]', b => b.onclick = async () => { const d = b.dataset.do; if (d === 'close') rulePick = ''; if (d === 'kind') rulePick = 'w'; if (d === 'chk') rulePick = 'c'; if (d === 'act') D.t.push({}); if (d === 'loc'){ b.textContent = 'Asking…'; wizLocTried = 0; if (!await wizLocate()) showToast('No location. Allow Location for this app or browser.', 4000); if (!ruleD) return; } re(); });
   all('[data-chk]', b => b.onclick = () => { const k = b.dataset.chk; rulePick = ''; D.c.push(k === 'btw' ? {k, a: '07:00', b: '23:00'} : k === 'dev' ? {k, key: '', s: 'on', n: ''} : {k}); if (k === 'dev' && !ruleVals) ruleLoadVals(); re(); });
   all('[data-day]', b => b.onclick = () => { const i = +b.dataset.day, s = (w.D || '1111111').split(''); s[i] = s[i] === '1' ? '0' : '1'; w.D = s.join(''); re(); });
   all('[data-step]', b => b.onclick = () => { const o = Math.max(-240, Math.min(240, ruleOff(w.T) + +b.dataset.step)); w.T = (o < 0 ? '-' : '+') + rHM(Math.abs(o)); re(); });
@@ -4341,6 +4342,7 @@ window.__setupFile = () => { try { const t = Tasmota.pendingSetup(); if (t) gotS
 // geopend vanaf de website (tasmotascan://scenes, ://tiles, ://open)
 window.__openLink = () => { try {
   const h = window.Tasmota && Tasmota.pendingLink ? Tasmota.pendingLink() : ''; if (!h) return;
+  if (h.startsWith('cam:')) return pinOpenCam(JSON.parse(h.slice(4)));   // 29.62
   if (h === 'scenes'){ if (typeof closeTiles === 'function') closeTiles(); openScenes(); }
   else if (h === 'rules'){ closeTiles(); closeScenes(); openRules(); }
   else if (h === 'tiles'){ if (typeof closeScenes === 'function') closeScenes(); openTiles(); }
@@ -8521,7 +8523,7 @@ function netRender(){
   const B = document.getElementById('netBox'); if (!B) return;
   let cur = ''; try { cur = localStorage.getItem('tas_net_range') || ''; } catch(e){}
   const R = netRanges(), known = R.some(([v]) => v === cur);
-  B.innerHTML = `<p class="hint" style="margin-top:0">Shows every device that answers in a range: switches, Hue Bridge, router, printer, TV, phones and computers. Names come from the device itself or from your router.</p>
+  B.innerHTML = `<p class="hint" style="margin-top:0">Shows every device that answers in a range: switches, Hue Bridge, router, printer, TV, phones and computers. Also old phones with Camera Stream (port 8080) and our house server (port 8800). Names come from the device itself or from your router.</p>
     <p style="margin:0 0 8px"><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-network-scan" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🎬 Video: Network scan (2 min)</a></p>
     ${netRouterHtml()}
     <label for="netRange" class="hint">Range</label>
@@ -8546,14 +8548,14 @@ async function netScan(){
   clearInterval(netTick); netBusy = 0; netRender();
 }
 const NET_KIND = {tasmota: ['Tasmota', '#f0a630'], shelly: ['Shelly', '#38bdf8'], hue: ['Philips Hue Bridge', '#a78bfa'], web: ['Web page', '#9ca3af'], other: ['Device', '#9ca3af']};
-const netName = d => d.name || d.upnp || d.title || d.mdns || d.dns || '';
+const netName = d => d.name || d.cam || d.upnp || d.title || d.mdns || d.dns || '';
 let netFoldOpen = false;
 function netOut(){
   if (netErr) return `<p class="adn-err">${esc(netErr)}</p>`;
   if (!netLast) return '';
   const L = netLast.devices || [], mine = new Set(loadDevs().map(d => hostOf(d.ip))), me = netMyIp();
   // answers without a web page and without any name: folded into one row at the bottom (closed at the start)
-  const named = d => d.kind !== 'other' || !!netName(d), rest = L.filter(d => !named(d));
+  const named = d => d.kind !== 'other' || !!d.stream || !!d.house || !!netName(d), rest = L.filter(d => !named(d));
   const fold = rest.length ? `<details class="net-fold"${netFoldOpen ? ' open' : ''} ontoggle="netFoldOpen = this.open"><summary><span class="tri">▸</span> ${rest.length} more without a name <span style="font-weight:400">(answer, but no web page or name)</span></summary>
       <div class="hint" style="margin:6px 0 0">${rest.map(d => esc(d.ip) + (d.ip === me ? ' (this phone)' : '')).join(' · ')}</div></details>` : '';
   const rows = L.filter(named).map(d => {
@@ -8562,10 +8564,11 @@ function netOut(){
       .filter((x, i, a) => x && x !== name && a.indexOf(x) === i);
     const act = d.kind === 'hue' ? (HUE.ip === ip ? '<span class="net-ok">✓ your Hue Bridge</span>' : `<button type="button" class="b-tog net-btn" onclick="netUseHue('${sid}')">Use this Bridge</button>`)
       : d.kind === 'tasmota' || d.kind === 'shelly' ? (mine.has(ip) ? '<span class="net-ok">✓ in your list</span>' : `<button type="button" class="b-tog net-btn" onclick="netAdd('${sid}', this)">+ Add to my list</button>`)
-      : netIsCam(d) ? (camCustom().some(c => hostOf(c.u.replace(/^https?:\/\//i, '').split(/[\/:]/)[0]) === ip) ? '<span class="net-ok">✓ in your cameras</span>' : `<button type="button" class="b-tog net-btn" onclick="netAddCam('${sid}')">📷 Add as camera</button>`) : '';
+      : netIsCam(d) ? (camCustom().some(c => hostOf(c.u.replace(/^https?:\/\//i, '').split(/[\/:]/)[0]) === ip) ? '<span class="net-ok">✓ in your cameras</span>' + (pinCan() ? ` <button type="button" class="b-tog net-btn" onclick="pinCamIp('${sid}')">📌 Home screen</button>` : '') : `<button type="button" class="b-tog net-btn" onclick="netAddCam('${sid}')">📷 Add as camera</button>`) : '';
+    const hs = d.house && /^http:\/\/[\d.]+:\d+\/$/.test(d.house) ? `<div style="margin-top:4px">🏠 House server <button type="button" class="b-tog net-btn" onclick="netOpenHouse('${sid}')">Open ${esc(d.house.slice(7, -1))}</button>${pinCan() ? ` <button type="button" class="b-tog net-btn" onclick="pinHouse('${sid}')">📌 Home screen</button>` : ''}</div>` : '';   // 29.62
     return `<div class="net-row"><a class="net-ip" href="http://${sid}/"${d.web ? '' : ' aria-disabled="true"'} onclick="return netOpen(event, '${sid}', ${!!d.web})">${sid}</a>
       <div class="net-main"><span class="kb" style="border-color:${k[1]};color:${k[1]}">${k[0]}${d.protected ? ' 🔒' : ''}</span>${ip === me ? ' <span class="kb">this phone</span>' : ''}
-      <div class="net-name">${esc(name || '–')}</div>${more.length ? `<div class="hint">${more.map(esc).join(' · ')}</div>` : ''}${act}</div></div>`; }).join('');
+      <div class="net-name">${esc(name || '–')}</div>${more.length ? `<div class="hint">${more.map(esc).join(' · ')}</div>` : ''}${act}${hs}</div></div>`; }).join('');
   return `<p class="hint" style="margin-top:12px">${L.length} device${L.length === 1 ? '' : 's'} in ${esc(netLast.subnet || '')} · ${Math.max(1, Math.round((netLast.ms || 0) / 1000))} s
       ${L.length ? `<button type="button" class="b-tog net-btn" style="margin:0 0 0 8px" onclick="netCopy(this)">📋 Copy list</button>` : ''}</p>
     ${rows || (rest.length ? '' : '<p>Nothing answered in this range. Is it the right range?</p>')}${fold}
@@ -8573,6 +8576,8 @@ function netOut(){
 }
 function netOpen(ev, ip, web){ ev.preventDefault(); if (!web) return false;
   const u = 'http://' + ip + '/'; if (APP && window.Tasmota.openUrl) window.Tasmota.openUrl(u); else window.open(u, '_blank', 'noopener'); return false; }
+function netOpenHouse(ip){ const d = ((netLast && netLast.devices) || []).find(x => x.ip === ip); if (!d || !d.house) return;
+  if (APP && window.Tasmota.openUrl) window.Tasmota.openUrl(d.house); else window.open(d.house, '_blank', 'noopener'); }
 function netUseHue(ip){ if (HUE.ip !== ip) HUE = {ip}; hueSave(); hueLights = null; hueMsg = ''; openSheet('hue'); }
 async function netAdd(ip, btn){   // a Tasmota or Shelly from the list: same details as the normal scan
   if (btn){ btn.disabled = true; btn.textContent = 'Adding…'; }
@@ -10146,7 +10151,7 @@ async function tapoFind(quiet){
   if (!tapoOk() || tapoBusy) return; const W0 = tapoWifi(), pre = W0.p, P = quiet ? (pre ? [pre] : []) : [...new Set([pre, ...W0.nets.slice(0, 1)])].filter(Boolean);   // also where your devices are (works through Tailscale or a second router)
   if (!P.length){ tapoMsg = 'No Wi-Fi address: type the device address below.'; return tapoRender(); }
   tapoBusy = true; tapoFindAt = Date.now(); if (!quiet){ tapoMsg = 'Searching ' + P.map(q => esc(q) + '1–254').join(' and ') + ' for TP-Link devices… (up to 40 s)'; tapoRender(); }
-  try { const L = []; for (const q of P){ const r = await appCall('tapoFind', [q], 60000); ((r && r.devs) || []).forEach(f => { if (f && !L.some(g => g.ip === f.ip)) L.push(f); }); }
+  try { const L = []; for (const q of P){ const r = await appCall('tapoFind', [q], 60000); ((r && r.devs) || []).forEach(f => { if (f && !/\.255$/.test(f.ip) && !L.some(g => g.ip === f.ip)) L.push(f); }); }   // .255 = the whole network: through Tailscale an answer seems to come from there
     const ok = L.filter(f => f.auth && !TAPO_NOT.test(f.typ || (f.info || {}).type || '')), n = tapoMerge(L); if (!quiet){ tapoSeen = L; if (!L.length) tapoNoAt = Date.now(); }
     if (!quiet) tapoMsg = ok.length ? `✅ Found ${ok.length} TP-Link ${ok.length === 1 ? 'device' : 'devices'}${n ? ` (${n} new)` : ''}` + tapoAuthNote(L)
       : L.length ? 'Found TP-Link devices, but none that our app can use now.' + tapoAuthNote(L)
@@ -10177,12 +10182,14 @@ async function tapoLoad(){
   await Promise.all(L.map(async x => {
     try {
       if (tapoPend[x.m] || tapoQ[x.m]) return;
-      let I, W = null, kwh = null;
+      let I, W = null, kwh = null, cd = null;
       if (x.f === 'kasa'){
         const r = await tapoCall(x, {system: {get_sysinfo: {}}, emeter: {get_realtime: {}}}); I = ((r || {}).system || {}).get_sysinfo; if (!I) throw new Error('no answer');
         const E = ((r || {}).emeter || {}).get_realtime; if (E && E.err_code === 0) W = E.power_mw != null ? E.power_mw / 1000 : E.power;
       } else {
         const r = await tapoCall(x, {method: 'get_device_info'}); if (!r || r.error_code !== 0) throw new Error('error ' + (r && r.error_code)); I = r.result || {};
+        if (tapoLamp(x) && (x.ao || x.ci)) try { const c = await tapoCdRule(x); cd = c && c.desired_states && c.desired_states.on === false ? {left: +c.remain, at: Date.now()} : null;
+          if (x.ci && (!c || !I.device_on)){ if (c) await tapoAsk(x, 'remove_countdown_rules', {remove_all: true}); cd = null; tapoUpd(x.m, {ci: 0}); } } catch(_){}   // switched off somewhere else: our countdown stops, so it can not end the next time too early
         if (x.k === 'plug' && x.e !== false){
           try { const e = await tapoCall(x, {method: 'get_energy_usage'});
             if (e && e.error_code === 0 && e.result){ W = (+e.result.current_power || 0) / 1000; kwh = (+e.result.today_energy || 0) / 1000; if (!x.e) tapoUpd(x.m, {e: true}); }
@@ -10190,12 +10197,12 @@ async function tapoLoad(){
         }
       }
       if (tapoPend[x.m] || tapoQ[x.m]) return;
-      tapoSt[x.m] = {ok: true, I, W, kwh, at: Date.now()};
+      tapoSt[x.m] = {ok: true, I, W, kwh, cd, at: Date.now()};
       const w = wifiNow(); if (w.ssid && w.ssid !== x.w && netPrefixOf(w.ip) === netPrefixOf(x.ip)) tapoUpd(x.m, {w: w.ssid});   // the name of their Wi-Fi, for "Switch Wi-Fi"
     } catch(e){ const s = tapoSt[x.m] || {}; s.miss = (s.miss || 0) + 1; s.no = Date.now(); s.err = String(e && e.message || e); if (s.miss >= 2) s.ok = false; tapoSt[x.m] = s; }
   }));
   if (L.some(x => !tapoUp(x.m)) && Date.now() - tapoFindAt > 300000) tapoFind(true);   // a device that got a new address from the router
-  const sig = JSON.stringify(tapoSt, (k, v) => k === 'at' || k === 'no' || k === 'rssi' || k === 'on_time' || k === 'time_diff' || k === 'auto_off_remain_time' || k === 'local_time' ? undefined : v);
+  const sig = JSON.stringify(tapoSt, (k, v) => k === 'at' || k === 'no' || k === 'rssi' || k === 'on_time' || k === 'time_diff' || k === 'auto_off_remain_time' || k === 'left' || k === 'local_time' ? undefined : v);
   if (sig !== tapoSig){ tapoSig = sig; tapoCardsUpdate(); if (document.getElementById('tapoBox')) tapoRender(); if (tapoLtId && document.getElementById('ltBig')) tapoLtBig(); }
 }
 function tapoTick(){ if (!tapoCount()) return; if (Date.now() - tapoAt > 15000){ tapoAt = Date.now(); setTimeout(tapoLoad, 0); setTimeout(tapoSchedTick, 1500); } }
@@ -10206,11 +10213,14 @@ function tapoTick(){ if (!tapoCount()) return; if (Date.now() - tapoAt > 15000){
    days and "active"; x.sp = {schedule: [on id, off id]} keeps their place. Anything else (once, a lone On or Off, more than 8) stays untouched. ---- */
 function tapoKey(ip){ const m = /^tapo:([0-9a-f]{12})$/.exec(String(ip || '')); return m ? m[1] : null; }
 const tapoPlug = x => !!x && x.f === 'tapo' && x.k === 'plug';
-const tapoDevList = () => tapoCount() ? tapoList().filter(tapoPlug).map(x => ({ip: 'tapo:' + x.m, friendly: tapoName(x), icon: tapoIconOf(x), oncolor: okColor(x.oc) ? x.oc : '', group: x.g || '', tapo: 1})) : [];
-const TAPO_EC = {'-1802': 'the plug is full (32 times)', '-1803': 'the plug refuses two times at the same moment', '-1002': 'this plug does not know schedules'};
+// 29.59 bulbs too: the same rules with more in desired_states (format from python-kasa's recordings of real bulbs: {auto, brightness, color_temp, hue, on, saturation}).
+// Auto-off of a bulb = its countdown (one rule, add_countdown_rule), started by this app each time it switches the bulb on; x.ao minutes, x.ci = our countdown runs
+const tapoLamp = x => !!x && x.f === 'tapo' && x.k !== 'plug', tapoSch = x => !!x && x.f === 'tapo', tapoIt = x => tapoLamp(x) ? 'lamp' : 'plug';
+const tapoDevList = () => tapoCount() ? tapoList().filter(tapoSch).map(x => ({ip: 'tapo:' + x.m, friendly: tapoName(x), icon: tapoIconOf(x), oncolor: okColor(x.oc) ? x.oc : '', group: x.g || '', tapo: 1})) : [];
+const TAPO_EC = {'-1802': 'the plug is full (32 times)', '-1803': 'the plug refuses two times at the same moment', '-1002': 'this plug does not know this'};
 async function tapoAsk(x, method, params){
   const r = await tapoCall(x, params ? {method, params} : {method}), c = r ? +r.error_code || 0 : 1;
-  if (c){ const e = new Error(!r ? 'no answer' : TAPO_EC[c] || 'the plug says error ' + c); e.code = c; throw e; } return r.result || {};
+  if (c){ const e = new Error(!r ? 'no answer' : (TAPO_EC[c] || 'the plug says error ' + c).replace('plug', tapoIt(x))); e.code = c; throw e; } return r.result || {};
 }
 async function tapoRules(x){ const out = []; let sum = 0;
   for (let i = 0; i < 8; i++){ const r = await tapoAsk(x, 'get_schedule_rules', {start_index: out.length}), l = r.rule_list || []; out.push(...l); sum = +r.sum || 0; if (!l.length || out.length >= sum) break; }
@@ -10218,7 +10228,7 @@ async function tapoRules(x){ const out = []; let sum = 0;
 const tapoOnR = r => { const d = r.desired_states; return d && typeof d.on === 'boolean' ? d.on : null; };
 // one rule as {E, M, o: minute or offset, D: days (bits), A}; null = not one of ours
 function tapoNm(r){ const M = {normal: 0, sunrise: 1, sunset: 2}[r.s_type], on = tapoOnR(r), D = r.week_day & 127;
-  return M == null || on == null || r.mode !== 'repeat' || !D || (r.e_action && r.e_action !== 'none') ? null : {E: r.enable ? 1 : 0, M, o: M ? +r.time_offset || 0 : +r.s_min || 0, D, A: on ? 1 : 0}; }
+  return M == null || on == null || r.mode !== 'repeat' || !D || (r.e_action && r.e_action !== 'none') ? null : {E: r.enable ? 1 : 0, M, o: M ? +r.time_offset || 0 : +r.s_min || 0, D, A: on ? 1 : 0, B: on ? Math.round(+r.desired_states.brightness || 0) : 0}; }
 function tapoPairs(x, rules){   // {P: {schedule: {on, off}}, X: rules that are no on/off pair}
   const N = new Map(); rules.forEach(r => { const n = tapoNm(r); if (n) N.set(r, n); });
   const fit = (a, b) => a && b && N.has(a) && N.has(b) && N.get(a).A === 1 && N.get(b).A === 0 && N.get(a).D === N.get(b).D && N.get(a).E === N.get(b).E;
@@ -10234,13 +10244,22 @@ async function tapoRead(m){
   const rules = await tapoRules(x); x = tapoOf(m) || x; const R = tapoPairs(x, rules), sp = {}; Object.keys(R.P).forEach(k => { sp[k] = [R.P[k].on.id, R.P[k].off.id]; });
   if (JSON.stringify(sp) !== JSON.stringify(x.sp || {})) tapoUpd(m, {sp}); R.rules = rules; R.at = Date.now(); return tapoRd[m] = R; }
 function tapoTas(r, n){ const v = r && tapoNm(r);   // like a Tasmota timer
-  return v ? {Enable: v.E, Mode: v.M, Time: v.M ? (v.o < 0 ? '-' : '') + tapoHm(Math.abs(v.o)) : tapoHm(v.o), Window: 0, Days: [0, 1, 2, 3, 4, 5, 6].map(i => v.D >> i & 1).join(''), Repeat: 1, Output: 1, Action: v.A}
+  return v ? {Enable: v.E, Mode: v.M, Time: v.M ? (v.o < 0 ? '-' : '') + tapoHm(Math.abs(v.o)) : tapoHm(v.o), Window: 0, Days: [0, 1, 2, 3, 4, 5, 6].map(i => v.D >> i & 1).join(''), Repeat: 1, Output: 1, Action: v.A, ...(v.B ? {Bri: v.B} : {})}
     : {Enable: 0, Mode: 0, Time: '00:00', Window: 0, Days: '0000000', Repeat: 1, Output: 1, Action: n % 2 ? 1 : 0}; }
-function tapoRaw(v, old){   // a rule for the plug; old = change this one
+// what a bulb must do at an On time: the brightness, in the colour or white of the rule itself (made in the Tapo app) or of the lamp now. Several spellings: the next one when the bulb refuses
+function tapoStates(x, v, old){
+  const O = (old && tapoOnR(old) === !!v.A && old.desired_states) || {}, t = O.transition_period != null ? {transition_period: O.transition_period} : {};
+  if (!v.A || !tapoLamp(x)) return [Object.assign({on: !!v.A}, t)];
+  const I = tapoI(x.m), C = O.brightness != null ? O : I, w = +C.color_temp > 0, c = x.k === 'rgb' ? {color_temp: w ? +C.color_temp : 0, hue: w ? 0 : +C.hue || 0, saturation: w ? 0 : C.saturation == null ? 100 : +C.saturation} : x.k === 'tw' && w ? {color_temp: +C.color_temp} : {};
+  const all = b => Object.assign({on: true, brightness: b}, c, t); if (x.k === 'rgb' && !w && !c.hue && !c.saturation){ c.color_temp = 2700; }
+  return v.B ? [Object.assign({auto: false}, all(v.B)), all(v.B), {on: true, brightness: v.B}] : [Object.assign({on: true}, t), Object.assign({auto: false}, all(tapoBriOf(x, I)))]; }
+async function tapoPut(x, method, v, old){ const L = tapoStates(x, v, old);
+  for (let i = 0; ; i++) try { return await tapoAsk(x, method, tapoRaw(v, old, L[i])); } catch(e){ if (i + 1 >= L.length || !e.code || e.code === 1 || [-1002, -1802, -1803].includes(e.code)) throw e; } }
+function tapoRaw(v, old, st){   // a rule for the plug or bulb; old = change this one
   const d = new Date(), sun = !!v.M, o = Object.assign({day: d.getDate(), month: d.getMonth() + 1, year: d.getFullYear()}, old || {}, {enable: !!v.E, mode: 'repeat', week_day: v.D, s_type: ['normal', 'sunrise', 'sunset'][v.M],
-    s_min: sun ? (old && old.s_type !== 'normal' && +old.s_min) || 0 : v.o, time_offset: sun ? v.o : 0, e_type: 'normal', e_min: 0, e_action: 'none', desired_states: {on: !!v.A}});
+    s_min: sun ? (old && old.s_type !== 'normal' && +old.s_min) || 0 : v.o, time_offset: sun ? v.o : 0, e_type: 'normal', e_min: 0, e_action: 'none', desired_states: st || {on: !!v.A}});
   if (!old) delete o.id; return o; }
-const tapoSame = (a, b) => !!a && !!b && ['E', 'M', 'o', 'D', 'A'].every(k => a[k] === b[k]);
+const tapoSame = (a, b, any) => !!a && !!b && ['E', 'M', 'o', 'D', 'A'].every(k => a[k] === b[k]) && (any && !b.B || (a.B || 0) === (b.B || 0));   // any: "keep the brightness" is also fine when the bulb wrote one
 async function tapoFlush(m){   // write all changed times in one go
   clearTimeout(tapoWT[m]); const W = tapoWant[m]; delete tapoWant[m]; let x = tapoOf(m); if (!W || !x) return;
   const {P, rules} = await tapoRead(m), del = [], edit = [], add = [], want = {};
@@ -10251,13 +10270,13 @@ async function tapoFlush(m){   // write all changed times in one go
     [[a, c && c.on], [b, c && c.off]].forEach(([v, old]) => { if (!old) add.push({k, v}); else if (!tapoSame(tapoNm(old), v)) edit.push({k, v, old}); }); }
   const ids = {}, drop = l => l.length ? tapoAsk(x, 'remove_schedule_rules', {remove_all: false, rule_list: l.map(id => ({id}))}) : 0;
   const run = async (l, f) => { for (let n = -1; l.length && l.length !== n;){ n = l.length; const later = []; for (const q of l){ try { await f(q); } catch(e){ if (e.code !== -1803) throw e; q.e = e; later.push(q); } } l = later; } return l; };   // -1803: another time is still in the way, try again after it
-  const addOne = async q => { const r = await tapoAsk(x, 'add_schedule_rule', tapoRaw(q.v)); (ids[q.k] = ids[q.k] || {})[q.v.A] = r.id; };
+  const addOne = async q => { const r = await tapoPut(x, 'add_schedule_rule', q.v, null); (ids[q.k] = ids[q.k] || {})[q.v.A] = r.id; };
   const no = l => { const q = l[0], e = new Error('schedule ' + q.k + ': ' + q.e.message); e.code = q.e.code; return e; };
   await drop(del);
-  const stuck = await run(edit, q => tapoAsk(x, 'edit_schedule_rule', tapoRaw(q.v, q.old)));
+  const stuck = await run(edit, q => tapoPut(x, 'edit_schedule_rule', q.v, q.old));
   if (stuck.length){   // two times that change places: take them out, then put them back
     await drop(stuck.map(q => q.old.id)); const bad = await run(stuck, addOne);
-    if (bad.length){ for (const q of bad) try { await tapoAsk(x, 'add_schedule_rule', tapoRaw(tapoNm(q.old))); } catch(e){} throw no(bad); } }
+    if (bad.length){ for (const q of bad) try { await tapoAsk(x, 'add_schedule_rule', tapoRaw(tapoNm(q.old), null, q.old.desired_states)); } catch(e){} throw no(bad); } }
   try { const bad = await run(add, addOne); if (bad.length) throw no(bad); }
   catch(e){   // never leave an On without its Off
     const half = add.filter(q => { const i = ids[q.k] || {}; return i[1] == null || i[0] == null; }).map(q => (ids[q.k] || {})[q.v.A]).filter(Boolean); try { await drop(half); } catch(_){} throw e; }
@@ -10265,8 +10284,8 @@ async function tapoFlush(m){   // write all changed times in one go
   let now = await tapoRules(x); const old = new Set(rules.map(q => q.id)), sp = {}, taken = new Set(), dbl = [];
   for (const k of Object.keys(P)) if (!del.includes(P[k].on.id)) sp[k] = [P[k].on.id, P[k].off.id];
   for (const k of Object.keys(want)) sp[k] = want[k].map((v, j) => { const i = (ids[k] || {})[v.A], c = P[k] && (j ? P[k].off : P[k].on), id = i || (c && !stuck.some(q => q.old === c) ? c.id : null);
-    const f = now.find(q => q.id === id && tapoSame(tapoNm(q), v)) || now.find(q => !old.has(q.id) && !taken.has(q.id) && tapoSame(tapoNm(q), v)); if (!f) throw new Error('schedule ' + k + ': the plug did not keep it'); taken.add(f.id); return f.id; });
-  now.forEach(q => { const v = tapoNm(q); if (!old.has(q.id) && !taken.has(q.id) && v && Object.values(want).some(p => p.some(w => tapoSame(w, v)))) dbl.push(q.id); });   // a repeated message can add the same time twice
+    const f = now.find(q => q.id === id && tapoSame(tapoNm(q), v, 1)) || now.find(q => !old.has(q.id) && !taken.has(q.id) && tapoSame(tapoNm(q), v, 1)); if (!f) throw new Error('schedule ' + k + ': the ' + tapoIt(x) + ' did not keep it'); taken.add(f.id); return f.id; });
+  now.forEach(q => { const v = tapoNm(q); if (!old.has(q.id) && !taken.has(q.id) && v && Object.values(want).some(p => p.some(w => tapoSame(v, w, 1)))) dbl.push(q.id); });   // a repeated message can add the same time twice
   if (dbl.length) try { await drop(dbl); } catch(e){}
   tapoUpd(m, {sp}); await tapoRead(m);
 }
@@ -10282,12 +10301,12 @@ function tapoCmdUrl(m, cmd){
 async function tapoSched({m, a}){
   const x = tapoOf(m); if (!x) throw new Error('TP-Link device not found');
   if (a.pw != null){ if (a.pw){ const on = a.pw === 'toggle' ? !tapoIsOn(m) : a.pw === 'on'; tapoSet(m, {on}, true); return {POWER: on ? 'ON' : 'OFF'}; } if (!tapoUp(m)) await tapoLoad(); return {POWER: tapoIsOn(m) ? 'ON' : 'OFF'}; }
-  if (!tapoPlug(x)) throw new Error('not supported on this TP-Link device yet');
+  if (!tapoSch(x)) throw new Error('not supported on this TP-Link device yet');
   if (a.list){ const {P} = await tapoRead(m), out = {Timers: 'ON'}; for (let k = 1; k <= 8; k++){ out['Timer' + (2 * k - 1)] = tapoTas(P[k] && P[k].on, 1); out['Timer' + 2 * k] = tapoTas(P[k] && P[k].off, 0); }
     if (devNow() === 'tapo:' + m && !document.getElementById('schedView').hidden) showSchedFor(); return out; }
   if (a.n){ const t = a.t || {}, M = [1, 2].includes(+t.Mode) ? +t.Mode : 0, h = /^([+-]?)(\d{1,2}):(\d\d)$/.exec(String(t.Time || '').trim()) || [0, '', 0, 0];
     const o = +h[2] * 60 + +h[3], D = [...String(t.Days || '')].slice(0, 7).reduce((b, c, i) => b | (c !== '0' && c !== '-' ? 1 << i : 0), 0);
-    (tapoWant[m] = tapoWant[m] || {})[a.n] = {E: +t.Enable ? 1 : 0, M, o: M && h[1] === '-' && o ? -o : o, D, A: a.n % 2};
+    (tapoWant[m] = tapoWant[m] || {})[a.n] = {E: +t.Enable ? 1 : 0, M, o: M && h[1] === '-' && o ? -o : o, D, A: a.n % 2, B: a.n % 2 && tapoLamp(x) ? Math.max(0, Math.min(100, Math.round(+t.Bri || 0))) : 0};
     clearTimeout(tapoWT[m]); tapoWT[m] = setTimeout(() => tapoFlush(m).catch(e => showToast(esc(tapoName(x)) + ': ' + esc(e.message), 6000)), 4000); return {['Timer' + a.n]: t}; }
   if (a.all){ await tapoFlush(m); return {Timers: 'ON'}; }
   if (a.tim){   // the plug's own clock
@@ -10299,26 +10318,35 @@ async function tapoSched({m, a}){
     return {StatusTIM: tim}; }
   throw new Error('not supported on TP-Link');
 }
-function tapoRuleTxt(r){ const on = tapoOnR(r), o = +r.time_offset || 0; return `${on == null ? 'something' : on ? 'on' : 'off'} ${r.s_type === 'normal' ? 'at ' + tapoHm(+r.s_min || 0) : `at ${r.s_type}${o ? ` ${o < 0 ? '−' : '+'}${Math.abs(o)} min` : ''}`}${r.mode === 'once' ? ' (once)' : ''}${r.enable ? '' : ' (not active)'}`; }
+function tapoRuleTxt(r){ const on = tapoOnR(r), o = +r.time_offset || 0, b = on && +r.desired_states.brightness; return `${on == null ? 'something' : on ? 'on' : 'off'}${b ? ' ' + b + ' %' : ''} ${r.s_type === 'normal' ? 'at ' + tapoHm(+r.s_min || 0) : `at ${r.s_type}${o ? ` ${o < 0 ? '−' : '+'}${Math.abs(o)} min` : ''}`}${r.mode === 'once' ? ' (once)' : ''}${r.enable ? '' : ' (not active)'}`; }
 function tapoWhere(x){   // the line under Schedules
   const R = tapoRd[(x || {}).m], X = R ? R.X : [], n = R ? Object.values(R.P).flatMap(p => [p.on, p.off]).some(q => q.s_type !== 'normal') : false;
-  return `🔌 Kept in the plug itself: they also run with your phone off and without internet.${n && tapoI(x.m).has_set_location_info === false ? ' ⚠ Sunrise and sunset need your home location: set it in the Tapo app.' : ''}`
-    + (X.length ? ` Also in this plug, from the Tapo app: ${X.slice(0, 6).map(tapoRuleTxt).join(', ')}${X.length > 6 ? ' …' : ''}. This app leaves ${X.length === 1 ? 'it' : 'them'} alone (no on/off pair on the same days).` : ''); }
+  return `${tapoLamp(x) ? '💡 Kept in the lamp itself: they also run with your phone off and without internet. Only when the lamp has power. With a brightness at On it comes on in the colour that it has when you save.' : '🔌 Kept in the plug itself: they also run with your phone off and without internet.'}${n && tapoI(x.m).has_set_location_info === false ? ' ⚠ Sunrise and sunset need your home location: set it in the Tapo app.' : ''}`
+    + (X.length ? ` Also in this ${tapoIt(x)}, from the Tapo app: ${X.slice(0, 6).map(tapoRuleTxt).join(', ')}${X.length > 6 ? ' …' : ''}. This app leaves ${X.length === 1 ? 'it' : 'them'} alone (no on/off pair on the same days).` : ''); }
 const tapoSF = {};
-function tapoSchedTick(){ tapoList().filter(tapoPlug).forEach(x => { const k = 'tapo:' + x.m, S = devSched[k]; if (!tapoUp(x.m) || tapoSF[k] || (S && Date.now() - S.fetched < 5 * 60e3)) return; tapoSF[k] = 1;
-  Promise.all([fetchSched(k), tapoAoRead(x.m).catch(() => {})]).finally(() => { delete tapoSF[k]; if (!devSched[k]) devSched[k] = {timers: [], glob: true, t0: Date.now(), at: Date.now(), fetched: Date.now()}; tapoCardsUpdate(); }); }); }
+function tapoSchedTick(){ tapoList().filter(tapoSch).forEach(x => { const k = 'tapo:' + x.m, S = devSched[k]; if (!tapoUp(x.m) || tapoSF[k] || (S && Date.now() - S.fetched < 5 * 60e3)) return; tapoSF[k] = 1;
+  Promise.all([fetchSched(k), tapoPlug(x) ? tapoAoRead(x.m).catch(() => {}) : 0]).finally(() => { delete tapoSF[k]; if (!devSched[k]) devSched[k] = {timers: [], glob: true, t0: Date.now(), at: Date.now(), fetched: Date.now()}; tapoCardsUpdate(); }); }); }
 // auto-off = the plug's own setting; it counts itself (auto_off_remain_time in get_device_info)
 async function tapoAoRead(m){ const x = tapoOf(m), r = await tapoAsk(x, 'get_auto_off_config', {start_index: 0}), ao = r.enable ? +r.delay_min || 0 : 0; if ((x.ao || 0) !== ao) tapoUpd(m, {ao}); return ao; }
-const tapoLeft = m => { const I = tapoI(m), v = I.auto_off_status === 'on' && tapoIsOn(m) ? +I.auto_off_remain_time || 0 : 0; return v > 0 ? Math.max(1, v - (Date.now() - ((tapoSt[m] || {}).at || Date.now())) / 1000) : 0; };
+const tapoCdRule = async x => { const r = await tapoAsk(x, 'get_countdown_rules', {start_index: 0}); return (r.rule_list || []).find(q => q.enable && +q.remain > 0) || null; };
+async function tapoCd(m, min){   // start (min) or stop (0) the countdown to off in the bulb
+  const x = tapoOf(m); if (!x) return null; await tapoAsk(x, 'remove_countdown_rules', {remove_all: true}); let c = null;
+  if (min){ try { await tapoAsk(x, 'add_countdown_rule', {enable: true, delay: min * 60, desired_states: {on: false}}); } catch(e){ if (!await tapoCdRule(x)) throw e; }
+    c = await tapoCdRule(x); if (!c) throw new Error('the lamp did not start its countdown'); }
+  if (tapoSt[m]) tapoSt[m].cd = c && {left: +c.remain, at: Date.now()}; if (!!x.ci !== !!c) tapoUpd(m, {ci: c ? 1 : 0}); return c; }
+const tapoCdGo = m => { const x = tapoOf(m), on = tapoIsOn(m); if (!tapoLamp(x) || (!x.ci && !(on && x.ao))) return; tapoCd(m, on ? +x.ao || 0 : 0).then(tapoCardsUpdate, e => { if (on) showToast(esc(tapoName(x)) + ': auto-off did not start: ' + esc(e.message), 6000); }); };
+const tapoLeft = m => { const c = (tapoSt[m] || {}).cd; if (tapoLamp(tapoOf(m))) return c && tapoIsOn(m) ? Math.max(1, c.left - (Date.now() - c.at) / 1000) : 0; const I = tapoI(m), v = I.auto_off_status === 'on' && tapoIsOn(m) ? +I.auto_off_remain_time || 0 : 0; return v > 0 ? Math.max(1, v - (Date.now() - ((tapoSt[m] || {}).at || Date.now())) / 1000) : 0; };
 setInterval(() => document.querySelectorAll('.tcd').forEach(el => { const l = tapoLeft(el.dataset.m); if (l) el.textContent = mmss(l); if (l === 1 && Date.now() - tapoAt > 4000) tapoAt = 0; }), 1000);
 function tapoAoShow(m){ const B = document.getElementById('tapoAo'); if (!B || tapoLtId !== m) return;
+  if (tapoLamp(tapoOf(m))){ B.innerHTML = aoSelHtml(+tapoOf(m).ao || 0, 'ltAo', `tapoAoSet('${esc(m)}',aoSelMin('ltAo'))`) + '<div class="hint" style="margin-top:6px">⚠️ Only works when you switch it on with this app (card or scene here). Not with schedules, rules, the Tapo app, a wall switch, Google or Alexa. After that the lamp counts itself, also with your phone off. It uses the one timer of the lamp, so a Timer from the Tapo app is replaced.</div>'; return; }
   tapoAoRead(m).then(ao => { if (tapoLtId !== m || !document.getElementById('tapoAo')) return; document.getElementById('tapoAo').innerHTML = aoSelHtml(ao, 'ltAo', `tapoAoSet('${esc(m)}',aoSelMin('ltAo'))`) + '<div class="hint" style="margin-top:6px">🔌 The plug counts itself, also with this app closed.</div>'; },
     e => { const b = document.getElementById('tapoAo'); if (b && tapoLtId === m) b.innerHTML = `<div class="hint">Could not read it: ${esc(e.message)}</div>`; }); }
 async function tapoAoSet(m, min){ const x = tapoOf(m); if (!x) return;
+  if (tapoLamp(x)){ tapoUpd(m, {ao: min || 0}); try { if (tapoIsOn(m) ? min || x.ci : x.ci) await tapoCd(m, tapoIsOn(m) ? min || 0 : 0); showToast(min ? '✓ Auto-off after ' + ikeaMin(min) : '✓ Auto-off is off', 3000); } catch(e){ showToast(esc(tapoName(x)) + ': ' + esc(e.message), 5000); } tapoCardsUpdate(); return; }
   try { await tapoAsk(x, 'set_auto_off_config', min ? {enable: true, delay_min: min} : {enable: false, delay_min: x.ao || 120}); const ao = await tapoAoRead(m); showToast(ao === (min || 0) ? (ao ? '✓ Auto-off after ' + ikeaMin(ao) : '✓ Auto-off is off') : 'The plug did not take it', 3000); tapoAt = 0; tapoTick(); }
   catch(e){ showToast(esc(tapoName(x)) + ': ' + esc(e.message), 5000); } tapoCardsUpdate(); }
 // sending: at most every 250 ms per device, one message with what changed
-const tapoPend = {}, tapoT = {}, tapoSent = {}, tapoQ = {};
+const tapoPend = {}, tapoT = {}, tapoSent = {}, tapoQ = {}, tapoCdW = {};   // tapoCdW: switched on or off here, so start or stop its auto-off
 function tapoMsgFor(x, a){
   if (x.f === 'kasa'){
     if (x.k === 'plug') return {system: {set_relay_state: {state: a.on ? 1 : 0}}};
@@ -10334,15 +10362,16 @@ async function tapoSend(m){
   const a = tapoPend[m]; delete tapoPend[m]; clearTimeout(tapoT[m]); tapoT[m] = null; if (!a) return;
   if (tapoQ[m]){ tapoPend[m] = Object.assign(a, tapoPend[m]); return; }
   const x = tapoOf(m); if (!x) return; tapoSent[m] = Date.now(); tapoQ[m] = true;
-  try { const r = await tapoCall(x, tapoMsgFor(x, a)); const e = tapoErr(r); if (e) showToast(esc(tapoName(x)) + ': ' + e, 6000); }
+  try { const r = await tapoCall(x, tapoMsgFor(x, a)); const e = tapoErr(r); if (e) showToast(esc(tapoName(x)) + ': ' + e, 6000); else if (tapoCdW[m]){ delete tapoCdW[m]; tapoCdGo(m); } }
   catch(e){ showToast(esc(tapoName(x)) + ': ' + esc(String(e && e.message || e)), 6000); }
   tapoQ[m] = false; if (tapoPend[m]) tapoSend(m); else tapoAt = Date.now() - 13000;   // read back in about 2 s
 }
 function tapoSet(m, a, now){   // a = {on, bri, ct (Kelvin), hue, sat}
-  const x = tapoOf(m); if (!x) return; const s = tapoSt[m] = tapoSt[m] || {ok: true, I: {}}, I = s.I = s.I || {};
+  const x = tapoOf(m); if (!x) return; const s = tapoSt[m] = tapoSt[m] || {ok: true, I: {}}, I = s.I = s.I || {}, was = tapoIsOn(m);
   if (a.on == null) a = Object.assign({on: true}, a);   // sliding a dark lamp switches it on
   if (x.f === 'kasa'){ if (I.light_state) Object.assign(I.light_state, {on_off: a.on ? 1 : 0}, a.bri != null ? {brightness: a.bri} : {}); else I.relay_state = a.on ? 1 : 0; if (a.bri != null && !I.light_state) I.brightness = a.bri; }
   else { I.device_on = !!a.on; if (a.bri != null) I.brightness = a.bri; if (a.ct){ I.color_temp = a.ct; } if (a.hue != null){ I.hue = a.hue; I.saturation = a.sat; I.color_temp = 0; } }
+  if (tapoLamp(x) && was !== !!a.on) tapoCdW[m] = 1;
   const Q = tapoPend[m] || {}; if (a.ct) { delete Q.hue; delete Q.sat; } if (a.hue != null) delete Q.ct;
   tapoPend[m] = Object.assign(Q, a);
   const wait = now ? 0 : Math.max(0, 250 - (Date.now() - (tapoSent[m] || 0)));
@@ -10373,7 +10402,7 @@ const tapoWTxt = w => (w >= 100 ? Math.round(w) : Math.round(w * 10) / 10).toLoc
 function tapoCard(m, grip){
   const x = tapoOf(m); if (!x) return '';
   const I = tapoI(m), S = tapoSt[m] || {}, off = !tapoUp(m), on = !off && tapoOnOf(x, I), sid = esc(m), name = tapoName(x);
-  const dim = x.k !== 'plug' && !off, pct = tapoBriOf(x, I), oc = tapoOc(x), au = tapoPlug(x) ? +x.ao || 0 : 0, left = au ? tapoLeft(m) : 0;
+  const dim = x.k !== 'plug' && !off, pct = tapoBriOf(x, I), oc = tapoOc(x), au = tapoSch(x) ? +x.ao || 0 : 0, left = au ? tapoLeft(m) : 0;
   return `<div class="dev tapo-dev${off ? ' gone' : ''}${dim ? ' dimmable' : ''}" data-tapo="${sid}">
     ${grip ? `<div class="grip" aria-label="Drag to move" onpointerdown="startDrag(event,this)" onclick="event.stopPropagation()">${GRIP_SVG}</div>` : ''}
     <button class="ed" aria-label="Edit" onclick="event.stopPropagation();tapoLightOpen('${sid}')">${PEN_SVG}</button>
@@ -10384,7 +10413,7 @@ function tapoCard(m, grip){
     ${dim ? `<div class="brow${on ? '' : ' off'}" onclick="event.stopPropagation()" onpointerdown="event.stopPropagation()">${SUN_SVG}
       <input type="range" min="1" max="100" value="${pct}" aria-label="Brightness"${on ? '' : ' disabled'} oninput="tapoBri('${sid}', this)">
       <button type="button" onclick="tapoLightOpen('${sid}')" aria-label="Brightness ${pct}%, open light settings">${oc ? `<i style="background:${oc}"></i>` : ''}${pct}%${TUNE_SVG}</button></div>` : ''}
-    ${tapoPlug(x) ? `<button class="sch" onclick="event.stopPropagation();openSchedView('tapo:${sid}')" aria-label="Schedules for ${esc(name)}">${HUE_CLOCK}<span>${esc(nextLabel('tapo:' + m)) || 'Schedules'}</span></button>` : ''}
+    ${tapoSch(x) ? `<button class="sch" onclick="event.stopPropagation();openSchedView('tapo:${sid}')" aria-label="Schedules for ${esc(name)}">${HUE_CLOCK}<span>${esc(nextLabel('tapo:' + m)) || 'Schedules'}</span></button>` : ''}
     ${au && !off ? `<div class="pls${left ? '' : ' pset'}" role="button" tabindex="0" onclick="event.stopPropagation();tapoLightOpen('${sid}')"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${HOURGLASS}"/></svg>${left ? `off in <span class="tcd" data-m="${sid}">${mmss(left)}</span>` : 'auto-off ' + ikeaMin(au)}</div>` : ''}
     ${!off && S.W != null ? `<div class="hint en-ln">${BOLT} ${tapoWTxt(S.W)}${S.kwh != null ? ' · ' + (Math.round(S.kwh * 100) / 100).toLocaleString('en') + ' kWh today' : ''}</div>` : ''}
   </div>`;
@@ -10408,7 +10437,7 @@ function tapoLtHtml(m){
       <div class="csw">${LT_COLORS.map(([h, sat]) => `<button type="button" style="background:${hsvHex(h, sat, 100)}" aria-label="Colour"
         onclick="lightCur(${h},${sat});tapoSet('${sid}',{on:true,hue:${h},sat:${sat}},true)"></button>`).join('')}</div>` : ''}
     ${k === 'rgb' || k === 'tw' ? `<h4>Presets</h4><div class="pre">${LT_PRESETS.map(([n, dim, mm, c]) => `<button type="button" onclick="tapoPreset('${sid}',${dim},${mm})"><i style="background:${c}"></i>${n}</button>`).join('')}</div>` : ''}
-    ${tapoPlug(x) ? `<button type="button" class="b-tog" onclick="closeSheet();openSchedView('tapo:${sid}')">🕒 Schedules</button><h4>Auto-off</h4><div id="tapoAo"><div class="hint">Reading the plug…</div></div>` : ''}
+    ${tapoSch(x) ? `<button type="button" class="b-tog" style="margin-top:14px" onclick="closeSheet();openSchedView('tapo:${sid}')">🕒 Schedules</button><h4>Auto-off</h4><div id="tapoAo"><div class="hint">Reading the plug…</div></div>` : ''}
     <h4>Name</h4><div class="hs-pin"><input id="tapoName" maxlength="40" style="letter-spacing:normal;text-align:left" value="${esc(tapoName(x))}" aria-label="Name">
       <button type="button" class="b-tog" onclick="tapoRename('${sid}')">Save name</button></div>
     <p class="hint">The name is saved on the device too, so the ${tapoBrand(x)} app shows it.</p>
@@ -10456,8 +10485,8 @@ function tapoTestCopy(){ try { navigator.clipboard.writeText(tapoTestTxt).then((
 // ☰ › TP-Link Tapo
 const TAPO_WARN = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b><br>TP-Link <span style="font-weight:800">Tapo</span> (and <span style="font-weight:800">Kasa</span>) plugs and lamps are on your Wi-Fi themselves: no hub.
   Set them up with the Tapo app first. This app then talks to them directly on your home Wi-Fi with the same TP-Link account (email + password): no cloud.<br>
-  <span style="font-weight:800">First, in the Tapo app:</span> Me › Third-Party Services › <span style="font-weight:800">Third-Party Compatibility</span> on (newer firmware, from about 1.4, blocks other apps without it). And <span style="font-weight:800">do not update the firmware</span> of a plug that works.<br>
-  Now: on/off, brightness, colour, white, watts, Scenes. Tapo plugs also schedules and auto-off, kept in the plug itself. Not yet: Tiles, linked cards, schedules for lamps and for Kasa.</div>`;
+  <span style="font-weight:800">First, in the Tapo app:</span> Me › Third-Party Services › <span style="font-weight:800">Third-Party Compatibility</span> on (newer firmware, from about 1.4, blocks other apps without it). Updated the firmware? <span style="font-weight:800">Check that it is still on</span>: an update can switch it off.<br>
+  Now: on/off, brightness, colour, white, watts, Scenes. Tapo plugs and lamps also schedules (kept in the device itself) and auto-off. Not yet: Tiles, linked cards, schedules for Kasa.</div>`;
 function tapoAcctHtml(){
   const on = !!(window.Tasmota && Tasmota.tapoAcctSet && Tasmota.tapoAcctSet());
   return `<div class="hs-pin" style="margin-top:14px;display:block"><label>🔑 TP-Link account ${on ? '<span style="color:#2fd02a">· saved ✓</span>' : ''}</label>
@@ -11664,7 +11693,7 @@ function openSheet(which){
     const x = tapoOf(tapoLtId);
     document.getElementById('sheetTitle').textContent = x ? tapoName(x) : 'TP-Link';
     if (tapoTestTxt && !tapoTestTxt.includes((x || {}).ip || '§')) tapoTestTxt = '';
-    body.innerHTML = x ? tapoLtHtml(tapoLtId) : ''; if (x && tapoPlug(x)) tapoAoShow(tapoLtId);
+    body.innerHTML = x ? tapoLtHtml(tapoLtId) : ''; if (x && tapoSch(x)) tapoAoShow(tapoLtId);
     tapoLtBig();
   } else if (which === 'wizlight'){
     const x = wizOf(wizLtId);
@@ -11933,6 +11962,19 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape'){ toggleMenu(
 // any other MJPEG stream can be added by URL (tas_cams = [{n, u}]). The picture is a plain <img>: no player, no cloud. ----
 function camIsTas(ip){ const f = devInfo[ip] && devInfo[ip].fw; return !!(f && /webcam/i.test(f.full || '')); }
 function camCustom(){ try { const a = JSON.parse(localStorage.getItem('tas_cams') || '[]'); return Array.isArray(a) ? a.filter(x => x && /^(https?:\/\/|tuya:[\w-]+$)/i.test(x.u || '')) : []; } catch(e){ return []; } }
+/* ---- 29.62: an icon on the Android home screen for a camera (opens it in this app) or a house server (opens in the browser). Pin.java */
+let pinCanC = null;
+function pinCan(){ if (pinCanC == null) try { pinCanC = !!(window.Tasmota && Tasmota.pinCan && Tasmota.pinCan()); } catch(e){ pinCanC = false; } return pinCanC; }
+function pinDo(kind, n, u){ let ok = false; try { ok = Tasmota.pinHome(kind, n, u); } catch(e){} if (!ok) showToast('⚠ This phone did not take the icon'); }
+function pinCam(k){ const c = camList().find(x => x.k === k); if (c) pinDo('cam', c.n, c.u); }
+function pinCamIp(ip){ const c = camList().find(x => x.i != null && camHostIs(x.u, ip)); if (c) pinDo('cam', c.n, c.u); }
+const camHostIs = (u, ip) => hostOf(String(u).replace(/^https?:\/\//i, '').split(/[\/:]/)[0]) === ip;
+function pinHouse(ip){ const d = ((netLast && netLast.devices) || []).find(x => x.ip === ip); if (!d || !d.house) return;
+  const h = String(d.mdns || d.dns || '').split('.')[0]; askName('Name under the icon', h && !/^\d+$/.test(h) ? 'House ' + h.slice(0, 30) : 'House server', v => pinDo('house', v, d.house)); }
+function pinOpenCam(o){   // the icon was tapped: the camera with that address, else the one with that name (it got a new address)
+  const L = camList(), c = L.find(x => x.u === o.u) || L.find(x => x.n === o.n);
+  if (c) camOpen(c.k); else { camOpen(); showToast('📷 This camera is not in your list any more. Add it again, or remove the icon.', 6000); }
+}
 function camList(){
   const out = [];
   loadDevs().forEach(d => { if (d.kind === 'shelly' || !camIsTas(d.ip)) return; const h = hostOf(d.ip);
@@ -11976,13 +12018,13 @@ function camAddUrl(n, u){ const a = camCustom(); if (a.some(c => c.u === u)) ret
 function camRen(i){ const a = camCustom(); if (!a[i]) return; askName('Camera name', a[i].n, v => { a[i].n = safeTxt(v).slice(0, 40); try { localStorage.setItem('tas_cams', JSON.stringify(a)); } catch(e){} camOpen('cam:' + i); renderDevs(); }); }
 function netIsCam(d){ return !!d.stream || /esp32-?cam|camera|webcam/i.test([d.title, d.model, d.upnp, d.server].filter(Boolean).join(' ')) && d.kind !== 'tasmota'; }
 function netCamUrl(d){ return d && /^http:\/\//i.test(d.stream || '') ? d.stream : `http://${d.ip}/stream`; }   // 29.05: Camera Stream tells its own address (SSDP X-Stream-Location)
-function netAddCam(ip, nm){ const d = ((netLast && netLast.devices) || []).find(x => x.ip === ip) || {ip}; askName('Name for this camera', nm || 'Camera', v => { const ok = camAddUrl(v, netCamUrl(d)); showToast(ok ? '📷 Camera added: on your list, in Tiles and ☰ › Cameras' : 'Already in your cameras'); renderDevs(); netRender(); }); }
+function netAddCam(ip, nm){ const d = ((netLast && netLast.devices) || []).find(x => x.ip === ip) || {ip}; askName('Name for this camera', nm || d.cam || 'Camera', v => { const ok = camAddUrl(v, netCamUrl(d)); showToast(ok ? '📷 Camera added: on your list, in Tiles and ☰ › Cameras' : 'Already in your cameras'); renderDevs(); netRender(); }); }
 let camFindBusy = 0, camFindRes = null, camFindErr = '', camFindT = null;
 function camFoundHtml(){
   if (camFindBusy) return `<p class="hint" style="margin:8px 0">🔎 Looking for cameras on your network… ${Math.round((Date.now() - camFindBusy) / 1000)} s (takes about a minute)</p>`;
   if (camFindErr) return `<p class="hint" style="margin:8px 0;color:#f99;opacity:1">${esc(camFindErr)}</p>`;
   if (!camFindRes) return '';
-  if (!camFindRes.length) return '<p class="hint" style="margin:8px 0">No cameras found on this network. Is the camera on and on the same Wi-Fi? You can also add it by its address below.</p>';
+  if (!camFindRes.length) return '<p class="hint" style="margin:8px 0">No cameras found on this network. Is the camera on and on the same Wi-Fi? Away from home: switch on Tailscale, and a device at home (like a Pi) must pass on your home network. You can also add it by its address below.</p>';
   const have = new Set(camCustom().map(c => c.u.replace(/^https?:\/\//i, '').split(/[\/:]/)[0]));
   return camFindRes.map(d => { const ip = String(d.ip || ''), n = netName(d) || (d.stream ? 'Camera Stream (old phone)' : 'Camera'), sid = esc(ip);
     return `<div class="cam-fr"><div><b>${esc(n)}</b><span>${d.stream ? esc(d.stream.replace(/^http:\/\//i, '')) : sid}${d.mac ? ' · ' + esc(d.mac) : ''}</span></div>${have.has(ip) ? '<span class="ok">✓ added</span>' : `<button type="button" onclick="camFoundAdd('${sid}')">📷 Add</button>`}</div>`; }).join('');
@@ -11999,7 +12041,7 @@ async function camFind(){   // the same scan as ☰ › Network scan, then only 
   clearInterval(camFindT); camFindBusy = 0; camFoundDraw();
 }
 function camFoundAdd(ip){ const d = (camFindRes || []).find(x => x.ip === ip);
-  askName('Name for this camera', d && d.stream ? 'Old phone camera' : 'Camera', v => { camAddUrl(v, netCamUrl(d || {ip})); renderDevs(); camOpen(); }); }
+  askName('Name for this camera', d && d.cam ? d.cam : d && d.stream ? 'Old phone camera' : 'Camera', v => { camAddUrl(v, netCamUrl(d || {ip})); renderDevs(); camOpen(); }); }
 /* ---------- 29.27: LSC Smart Connect / Tuya cameras (test). Through Tuya's cloud, like Home Assistant's Tuya integration (Tuya.java):
    log in once with a User Code + QR code, then a camera is saved as {n, u: 'tuya:<id>'} in tas_cams. Live = a temporary HLS address
    in a <video>; if this phone's WebView can't play it, Android's own player opens. The address is never saved. */
@@ -12105,7 +12147,7 @@ function camOpen(k){
   if (!document.body.classList.contains('noscroll')){ document.body.classList.add('noscroll'); o.dataset.ns = '1'; }   // 29.02: one scroll bar (the page behind stops scrolling)
   o.innerHTML = `<div class="cam-h"><b>📷 ${one ? esc(one.n) : 'Cameras'}</b>${one && all.length > 1 ? '<button type="button" onclick="camOpen()">All cameras</button>' : ''}<button type="button" class="cam-x" aria-label="Close" onclick="camClose()">✕</button></div>
     <div class="cam-g">${show.map(c => `<figure class="cam-f"><div class="cam-p" onclick="${one ? 'camFull(this)' : `camOpen('${esc(c.k)}')`}">${camTuyaId(c) ? tuyaView(c, one) : `<img class="cam-img" alt="${esc(c.n)}, live" src="${esc(c.u)}" onerror="this.closest('.cam-f').classList.add('err')">`}<span class="cam-err">No picture. Is the camera on, and can this device reach ${esc(c.u.replace(/^https?:\/\//i, '').split('/')[0])}?</span></div>
-      <figcaption>${esc(c.n)}${c.s ? ` · <a href="#" onclick="event.preventDefault();camSnap('${esc(c.k)}')">📸 Snapshot</a>` : ''}${camTuyaId(c) ? `${one ? ' · <a href="#" id="tuSnd" onclick="event.preventDefault();tuyaSound()">🔇 Sound is off</a>' : ''} · <a href="#" onclick="event.preventDefault();tuyaTest('${camTuyaId(c)}')">🧪 Test</a>` : ` · <a href="#" onclick="event.preventDefault();camSetup('${esc(c.k)}')">⚙️ Setup</a>`}${one ? ' · <a href="#" onclick="event.preventDefault();camFull(this.closest(\'.cam-f\').firstElementChild)">⛶ Full screen</a>' : ''}${c.i != null ? ` · <a href="#" onclick="event.preventDefault();camRen(${c.i})">✏️ Rename</a> · <a href="#" onclick="event.preventDefault();camDel(${c.i})">🗑 Remove</a>` : ''}</figcaption></figure>`).join('')}</div>
+      <figcaption>${esc(c.n)}${c.s ? ` · <a href="#" onclick="event.preventDefault();camSnap('${esc(c.k)}')">📸 Snapshot</a>` : ''}${camTuyaId(c) ? `${one ? ' · <a href="#" id="tuSnd" onclick="event.preventDefault();tuyaSound()">🔇 Sound is off</a>' : ''} · <a href="#" onclick="event.preventDefault();tuyaTest('${camTuyaId(c)}')">🧪 Test</a>` : ` · <a href="#" onclick="event.preventDefault();camSetup('${esc(c.k)}')">⚙️ Setup</a>`}${one ? ' · <a href="#" onclick="event.preventDefault();camFull(this.closest(\'.cam-f\').firstElementChild)">⛶ Full screen</a>' : ''}${pinCan() ? ` · <a href="#" onclick="event.preventDefault();pinCam('${esc(c.k)}')">📌 Home screen</a>` : ''}${c.i != null ? ` · <a href="#" onclick="event.preventDefault();camRen(${c.i})">✏️ Rename</a> · <a href="#" onclick="event.preventDefault();camDel(${c.i})">🗑 Remove</a>` : ''}</figcaption></figure>`).join('')}</div>
     ${show.length ? '' : '<p class="hint" style="font-size:.9rem;opacity:.9">No cameras yet. An ESP32-CAM with Tasmota\'s <b>webcam</b> firmware shows up here by itself after a scan, with a 📷 line on its card.</p>'}
     ${one ? '' : `<div class="cam-find"><button type="button" id="camFindB" onclick="camFind()">🔎 Find cameras on the network</button><div id="camFound">${camFoundHtml()}</div></div>`}
     ${one ? '' : `<details class="cam-add"><summary>➕ Add a camera by its address</summary>
@@ -12464,7 +12506,7 @@ function showSchedFor(){
   showPulseNote(ip);
   if (APP && ip && !hl) fetchPulse(ip).then(() => { if (devNow() === ip) showPulseNote(ip); });   // 29.44: a late answer of the device before (his thermostat) put its box in the screen of the next one
   setupRelaySelects(ip);
-  const ikd = ikeaKey(ip) && (ikeaDevs || {})[ikeaKey(ip)], shd = !ikeaKey(ip) && !hueKey(ip) && loadDevs().find(x => x.ip === ip), ikl = !!(ikd && (ikd.attributes || {}).lightLevel != null) || !!(wizKey(ip) && wizOf(wizKey(ip)) && wizKind(wizOf(wizKey(ip)).mod) !== 'plug') || !!(lscKey(ip) && lscOf(lscKey(ip)) && lscLamp(lscOf(lscKey(ip))).b)   // 28.88: WiZ lamps too
+  const ikd = ikeaKey(ip) && (ikeaDevs || {})[ikeaKey(ip)], shd = !ikeaKey(ip) && !hueKey(ip) && loadDevs().find(x => x.ip === ip), ikl = !!(ikd && (ikd.attributes || {}).lightLevel != null) || !!(wizKey(ip) && wizOf(wizKey(ip)) && wizKind(wizOf(wizKey(ip)).mod) !== 'plug') || !!(lscKey(ip) && lscOf(lscKey(ip)) && lscLamp(lscOf(lscKey(ip))).b) || !!(tapoKey(ip) && tapoLamp(tapoOf(tapoKey(ip))))   // 28.88: WiZ lamps too, 29.59: Tapo bulbs
     || !!(shd && shd.kind === 'shelly' && (shd.gen || 1) >= 2 && SHELLY_LAMP(shd.comp) && shd.comp !== 'g1light');   // 28.69: IKEA lamps (28.72: and Shelly Gen2+ lamps) get a brightness per On time
   SCHEDS.forEach(i => { const r = document.getElementById('brirow' + i); if (r) r.hidden = !ikl; });
   const note = document.getElementById('schedRelayNote');
@@ -12774,7 +12816,7 @@ function applyTimers(r){
     if (a){ setSlot('on'+n, a); document.getElementById('en'+n).checked = !!a.Enable; schedState(n);
       [...String(a.Days)].forEach((c,i)=>{ const el=document.getElementById(`d${n}_${i}`); if(el) el.checked = c!=='0' && c!=='-'; }); }
     if (b){ setSlot('off'+n, b); }
-    const bs = document.getElementById('bri'+n); if (bs) bs.value = a && +a.Bri ? String(+a.Bri) : '';
+    const bs = document.getElementById('bri'+n); if (bs){ const b = a && +a.Bri ? String(+a.Bri) : ''; if (b && ![...bs.options].some(o => o.value === b)) bs.add(new Option(b + ' %', b)); bs.value = b; }   // 29.59: a brightness from another app (37 %) stays as it is
     if (!a){ document.getElementById('en'+n).checked = false; schedState(n); }   // timer niet gemeld: niet actief tonen
     // relais: actief schema = zijn eigen Output; ongebruikt schema = het relais waarvoor je de schema's opende
     const o = document.getElementById('out'+n);
@@ -12970,7 +13012,7 @@ setInterval(()=>{ if(canRead) send('Power').then(r=>r&&r.POWER&&showPower(r.POWE
 // Android app = ask every switch again right now (device cards up to date)
 (function(){ const t = document.querySelector('.apptitle'); if (!t) return; const pc = isPC();
   t.classList.add('reloadable'); t.title = pc ? 'Tap to reload' : 'Tap to update all switches'; t.setAttribute('role', 'button');
-  const sp = t.querySelectorAll('span'); if (sp.length) sp[sp.length - 1].insertAdjacentHTML('beforeend', ' <span class="rl" aria-hidden="true">⟳</span>');
+  const sp = t.querySelectorAll('span'); if (sp.length) sp[1].insertAdjacentHTML('beforeend', '<span class="rl" aria-hidden="true">⟳</span>');
   t.onclick = async () => {
     if (pc) return location.reload();
     if (t.classList.contains('spin')) return;
@@ -13051,7 +13093,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.56';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.61';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();
