@@ -1,0 +1,8 @@
+8080 /status
+8080 /status
+8800 /manifest.json
+8800 /manifest.json
+8080 /status
+8080 /status
+8800 /manifest.json
+8800 /manifest.json

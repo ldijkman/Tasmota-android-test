@@ -1,0 +1,19 @@
+22:07:26 Performing Streamed Install
+Success
+
+22:07:45 4 s {"subnet":"10.0.2.1–20","ms":3825,"devices":[{"ip":"10.0.2.2","web":false,"kind":"other","stream":"http://10.0.2.2:8080/stream","cam":"Garden","server":"CameraStream/2.38","house":"http://10.0.2.2:8800/"},{"ip":"10.0.2.3","web":false,"kind":"other","stream":"http://10.0.2.3:8080/stream","cam":"Garden","server":"CameraStream/2.38","house":"http://10.0.2.3:8800/"},{"ip":"10.0.2.15","web":false,"kind":"other"}]}
+22:07:45 OK   scan finds camera + house server {'ip': '10.0.2.2', 'web': False, 'kind': 'other', 'stream': 'http://10.0.2.2:8080/stream', 'cam': 'Garden', 'server': 'CameraStream/2.38', 'house': 'http://10.0.2.2:8800/'}
+22:07:58 whole range 12147 ms, 3
+22:07:58 OK   pinCan 
+22:08:06 OK   Android asks, icon added (camera) 
+22:08:16 OK   icon added (house) 
+22:09:00 FAIL tap the camera icon, app was open 
+22:09:05 FAIL live camera shows undefined undefined
+22:09:40 FAIL tap the camera icon, app was closed 
+22:10:24 Traceback (most recent call last):
+  File "/home/runner/work/Tasmota-android-test/Tasmota-android-test/emu/pin.py", line 44, in <module>
+    check('tap the camera icon, app was closed',tap('Garden')); time.sleep(14); p=page(); r=p.ev("(document.querySelector('#camView .cam-h b')||{}).textContent+' '+(document.querySelector('#camView .cam-img')||{}).naturalWidth"); check('live camera after a cold start',r=='📷 Garden 320',r); shot('cam_cold')
+                                                                                            ^^^^
+AttributeError: 'NoneType' object has no attribute 'ev'
+
+22:10:24 crashes: 0
