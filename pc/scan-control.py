@@ -30,7 +30,7 @@ import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowse
 import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.38'
+VERSION = '1.39'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -1792,6 +1792,31 @@ def look(ip):
     return o
 
 
+def doors(ip, cam=8080, house=8800):
+    """Two more doors at every address: Camera Stream (8080) and our house server (8800). Same as Ports.java in the app.
+    One address at a time, so it also works through Tailscale. An open port is not enough: the answer must be ours."""
+    def js(port, path):
+        try:
+            with socket.create_connection((ip, port), timeout=1.2): pass
+            c = httpclient.HTTPConnection(ip, port, timeout=2.5)
+            try:
+                c.request('GET', path)
+                r = c.getresponse()
+                j = json.loads(r.read(16384).decode('utf-8')) if r.status == 200 else None
+                return j if isinstance(j, dict) else {}
+            finally: c.close()
+        except Exception:
+            return {}
+    o, j = {}, js(cam, '/status')
+    if j.get('name') == 'Camera Stream':
+        o['stream'] = 'http://%s:%d/stream' % (ip, cam)
+        o['server'] = 'CameraStream/%s' % j.get('version', '?')
+        n = str(j.get('camera') or '').strip()[:60]
+        if n: o['cam'] = n
+    if js(house, '/manifest.json').get('short_name') == 'Scan & Control': o['house'] = 'http://%s:%d/' % (ip, house)
+    return ip, o
+
+
 def ssdp(prefix, a, b, loc, cam=None):
     """UPnP devices (TV, printer, router, Hue Bridge …) answer an SSDP search with the address of their description"""
     try:
@@ -1858,7 +1883,8 @@ def do_netscan(rng):
     t0 = time.time()
     loc, cam = {}, {}
     ss = threading.Thread(target=ssdp, args=(prefix, a, b, loc, cam), daemon=True); ss.start()
-    with cf.ThreadPoolExecutor(64) as pool:
+    with cf.ThreadPoolExecutor(64) as pool, cf.ThreadPoolExecutor(48) as pool2:
+        dj = [pool2.submit(doors, prefix + str(i)) for i in range(a, b + 1)]    # Camera Stream and house server, beside the normal sweep
         by_ip = {o['ip']: o for o in pool.map(look, [prefix + str(i) for i in range(a, b + 1)]) if o}
         ss.join(6)
         arp = arp_table()
@@ -1866,6 +1892,13 @@ def do_netscan(rng):
         for ip in dict.fromkeys(extra):    # answered the UPnP search, or this PC talked to it: there too, with its names
             o = by_ip[ip] = {'ip': ip, 'web': False, 'kind': 'other'}
             pool.submit(names, ip, o)
+        found = [f.result() for f in dj]
+        for ip, d in found:
+            if d and ip not in by_ip:
+                o = by_ip[ip] = {'ip': ip, 'web': False, 'kind': 'other'}
+                pool.submit(names, ip, o)
+    for ip, d in found:
+        for k, v in d.items(): by_ip[ip].setdefault(k, v)
     with cf.ThreadPoolExecutor(16) as pool:
         for ip, url in loc.items():
             if ip in by_ip: pool.submit(upnp, url, by_ip[ip])

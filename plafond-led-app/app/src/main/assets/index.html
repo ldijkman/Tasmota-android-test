@@ -4342,6 +4342,7 @@ window.__setupFile = () => { try { const t = Tasmota.pendingSetup(); if (t) gotS
 // geopend vanaf de website (tasmotascan://scenes, ://tiles, ://open)
 window.__openLink = () => { try {
   const h = window.Tasmota && Tasmota.pendingLink ? Tasmota.pendingLink() : ''; if (!h) return;
+  if (h.startsWith('cam:')) return pinOpenCam(JSON.parse(h.slice(4)));   // 29.62
   if (h === 'scenes'){ if (typeof closeTiles === 'function') closeTiles(); openScenes(); }
   else if (h === 'rules'){ closeTiles(); closeScenes(); openRules(); }
   else if (h === 'tiles'){ if (typeof closeScenes === 'function') closeScenes(); openTiles(); }
@@ -8522,7 +8523,7 @@ function netRender(){
   const B = document.getElementById('netBox'); if (!B) return;
   let cur = ''; try { cur = localStorage.getItem('tas_net_range') || ''; } catch(e){}
   const R = netRanges(), known = R.some(([v]) => v === cur);
-  B.innerHTML = `<p class="hint" style="margin-top:0">Shows every device that answers in a range: switches, Hue Bridge, router, printer, TV, phones and computers. Names come from the device itself or from your router.</p>
+  B.innerHTML = `<p class="hint" style="margin-top:0">Shows every device that answers in a range: switches, Hue Bridge, router, printer, TV, phones and computers. Also old phones with Camera Stream (port 8080) and our house server (port 8800). Names come from the device itself or from your router.</p>
     <p style="margin:0 0 8px"><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-network-scan" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🎬 Video: Network scan (2 min)</a></p>
     ${netRouterHtml()}
     <label for="netRange" class="hint">Range</label>
@@ -8547,14 +8548,14 @@ async function netScan(){
   clearInterval(netTick); netBusy = 0; netRender();
 }
 const NET_KIND = {tasmota: ['Tasmota', '#f0a630'], shelly: ['Shelly', '#38bdf8'], hue: ['Philips Hue Bridge', '#a78bfa'], web: ['Web page', '#9ca3af'], other: ['Device', '#9ca3af']};
-const netName = d => d.name || d.upnp || d.title || d.mdns || d.dns || '';
+const netName = d => d.name || d.cam || d.upnp || d.title || d.mdns || d.dns || '';
 let netFoldOpen = false;
 function netOut(){
   if (netErr) return `<p class="adn-err">${esc(netErr)}</p>`;
   if (!netLast) return '';
   const L = netLast.devices || [], mine = new Set(loadDevs().map(d => hostOf(d.ip))), me = netMyIp();
   // answers without a web page and without any name: folded into one row at the bottom (closed at the start)
-  const named = d => d.kind !== 'other' || !!netName(d), rest = L.filter(d => !named(d));
+  const named = d => d.kind !== 'other' || !!d.stream || !!d.house || !!netName(d), rest = L.filter(d => !named(d));
   const fold = rest.length ? `<details class="net-fold"${netFoldOpen ? ' open' : ''} ontoggle="netFoldOpen = this.open"><summary><span class="tri">▸</span> ${rest.length} more without a name <span style="font-weight:400">(answer, but no web page or name)</span></summary>
       <div class="hint" style="margin:6px 0 0">${rest.map(d => esc(d.ip) + (d.ip === me ? ' (this phone)' : '')).join(' · ')}</div></details>` : '';
   const rows = L.filter(named).map(d => {
@@ -8563,10 +8564,11 @@ function netOut(){
       .filter((x, i, a) => x && x !== name && a.indexOf(x) === i);
     const act = d.kind === 'hue' ? (HUE.ip === ip ? '<span class="net-ok">✓ your Hue Bridge</span>' : `<button type="button" class="b-tog net-btn" onclick="netUseHue('${sid}')">Use this Bridge</button>`)
       : d.kind === 'tasmota' || d.kind === 'shelly' ? (mine.has(ip) ? '<span class="net-ok">✓ in your list</span>' : `<button type="button" class="b-tog net-btn" onclick="netAdd('${sid}', this)">+ Add to my list</button>`)
-      : netIsCam(d) ? (camCustom().some(c => hostOf(c.u.replace(/^https?:\/\//i, '').split(/[\/:]/)[0]) === ip) ? '<span class="net-ok">✓ in your cameras</span>' : `<button type="button" class="b-tog net-btn" onclick="netAddCam('${sid}')">📷 Add as camera</button>`) : '';
+      : netIsCam(d) ? (camCustom().some(c => hostOf(c.u.replace(/^https?:\/\//i, '').split(/[\/:]/)[0]) === ip) ? '<span class="net-ok">✓ in your cameras</span>' + (pinCan() ? ` <button type="button" class="b-tog net-btn" onclick="pinCamIp('${sid}')">📌 Home screen</button>` : '') : `<button type="button" class="b-tog net-btn" onclick="netAddCam('${sid}')">📷 Add as camera</button>`) : '';
+    const hs = d.house && /^http:\/\/[\d.]+:\d+\/$/.test(d.house) ? `<div style="margin-top:4px">🏠 House server <button type="button" class="b-tog net-btn" onclick="netOpenHouse('${sid}')">Open ${esc(d.house.slice(7, -1))}</button>${pinCan() ? ` <button type="button" class="b-tog net-btn" onclick="pinHouse('${sid}')">📌 Home screen</button>` : ''}</div>` : '';   // 29.62
     return `<div class="net-row"><a class="net-ip" href="http://${sid}/"${d.web ? '' : ' aria-disabled="true"'} onclick="return netOpen(event, '${sid}', ${!!d.web})">${sid}</a>
       <div class="net-main"><span class="kb" style="border-color:${k[1]};color:${k[1]}">${k[0]}${d.protected ? ' 🔒' : ''}</span>${ip === me ? ' <span class="kb">this phone</span>' : ''}
-      <div class="net-name">${esc(name || '–')}</div>${more.length ? `<div class="hint">${more.map(esc).join(' · ')}</div>` : ''}${act}</div></div>`; }).join('');
+      <div class="net-name">${esc(name || '–')}</div>${more.length ? `<div class="hint">${more.map(esc).join(' · ')}</div>` : ''}${act}${hs}</div></div>`; }).join('');
   return `<p class="hint" style="margin-top:12px">${L.length} device${L.length === 1 ? '' : 's'} in ${esc(netLast.subnet || '')} · ${Math.max(1, Math.round((netLast.ms || 0) / 1000))} s
       ${L.length ? `<button type="button" class="b-tog net-btn" style="margin:0 0 0 8px" onclick="netCopy(this)">📋 Copy list</button>` : ''}</p>
     ${rows || (rest.length ? '' : '<p>Nothing answered in this range. Is it the right range?</p>')}${fold}
@@ -8574,6 +8576,8 @@ function netOut(){
 }
 function netOpen(ev, ip, web){ ev.preventDefault(); if (!web) return false;
   const u = 'http://' + ip + '/'; if (APP && window.Tasmota.openUrl) window.Tasmota.openUrl(u); else window.open(u, '_blank', 'noopener'); return false; }
+function netOpenHouse(ip){ const d = ((netLast && netLast.devices) || []).find(x => x.ip === ip); if (!d || !d.house) return;
+  if (APP && window.Tasmota.openUrl) window.Tasmota.openUrl(d.house); else window.open(d.house, '_blank', 'noopener'); }
 function netUseHue(ip){ if (HUE.ip !== ip) HUE = {ip}; hueSave(); hueLights = null; hueMsg = ''; openSheet('hue'); }
 async function netAdd(ip, btn){   // a Tasmota or Shelly from the list: same details as the normal scan
   if (btn){ btn.disabled = true; btn.textContent = 'Adding…'; }
@@ -11958,6 +11962,19 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape'){ toggleMenu(
 // any other MJPEG stream can be added by URL (tas_cams = [{n, u}]). The picture is a plain <img>: no player, no cloud. ----
 function camIsTas(ip){ const f = devInfo[ip] && devInfo[ip].fw; return !!(f && /webcam/i.test(f.full || '')); }
 function camCustom(){ try { const a = JSON.parse(localStorage.getItem('tas_cams') || '[]'); return Array.isArray(a) ? a.filter(x => x && /^(https?:\/\/|tuya:[\w-]+$)/i.test(x.u || '')) : []; } catch(e){ return []; } }
+/* ---- 29.62: an icon on the Android home screen for a camera (opens it in this app) or a house server (opens in the browser). Pin.java */
+let pinCanC = null;
+function pinCan(){ if (pinCanC == null) try { pinCanC = !!(window.Tasmota && Tasmota.pinCan && Tasmota.pinCan()); } catch(e){ pinCanC = false; } return pinCanC; }
+function pinDo(kind, n, u){ let ok = false; try { ok = Tasmota.pinHome(kind, n, u); } catch(e){} if (!ok) showToast('⚠ This phone did not take the icon'); }
+function pinCam(k){ const c = camList().find(x => x.k === k); if (c) pinDo('cam', c.n, c.u); }
+function pinCamIp(ip){ const c = camList().find(x => x.i != null && camHostIs(x.u, ip)); if (c) pinDo('cam', c.n, c.u); }
+const camHostIs = (u, ip) => hostOf(String(u).replace(/^https?:\/\//i, '').split(/[\/:]/)[0]) === ip;
+function pinHouse(ip){ const d = ((netLast && netLast.devices) || []).find(x => x.ip === ip); if (!d || !d.house) return;
+  const h = String(d.mdns || d.dns || '').split('.')[0]; askName('Name under the icon', h && !/^\d+$/.test(h) ? 'House ' + h.slice(0, 30) : 'House server', v => pinDo('house', v, d.house)); }
+function pinOpenCam(o){   // the icon was tapped: the camera with that address, else the one with that name (it got a new address)
+  const L = camList(), c = L.find(x => x.u === o.u) || L.find(x => x.n === o.n);
+  if (c) camOpen(c.k); else { camOpen(); showToast('📷 This camera is not in your list any more. Add it again, or remove the icon.', 6000); }
+}
 function camList(){
   const out = [];
   loadDevs().forEach(d => { if (d.kind === 'shelly' || !camIsTas(d.ip)) return; const h = hostOf(d.ip);
@@ -12001,13 +12018,13 @@ function camAddUrl(n, u){ const a = camCustom(); if (a.some(c => c.u === u)) ret
 function camRen(i){ const a = camCustom(); if (!a[i]) return; askName('Camera name', a[i].n, v => { a[i].n = safeTxt(v).slice(0, 40); try { localStorage.setItem('tas_cams', JSON.stringify(a)); } catch(e){} camOpen('cam:' + i); renderDevs(); }); }
 function netIsCam(d){ return !!d.stream || /esp32-?cam|camera|webcam/i.test([d.title, d.model, d.upnp, d.server].filter(Boolean).join(' ')) && d.kind !== 'tasmota'; }
 function netCamUrl(d){ return d && /^http:\/\//i.test(d.stream || '') ? d.stream : `http://${d.ip}/stream`; }   // 29.05: Camera Stream tells its own address (SSDP X-Stream-Location)
-function netAddCam(ip, nm){ const d = ((netLast && netLast.devices) || []).find(x => x.ip === ip) || {ip}; askName('Name for this camera', nm || 'Camera', v => { const ok = camAddUrl(v, netCamUrl(d)); showToast(ok ? '📷 Camera added: on your list, in Tiles and ☰ › Cameras' : 'Already in your cameras'); renderDevs(); netRender(); }); }
+function netAddCam(ip, nm){ const d = ((netLast && netLast.devices) || []).find(x => x.ip === ip) || {ip}; askName('Name for this camera', nm || d.cam || 'Camera', v => { const ok = camAddUrl(v, netCamUrl(d)); showToast(ok ? '📷 Camera added: on your list, in Tiles and ☰ › Cameras' : 'Already in your cameras'); renderDevs(); netRender(); }); }
 let camFindBusy = 0, camFindRes = null, camFindErr = '', camFindT = null;
 function camFoundHtml(){
   if (camFindBusy) return `<p class="hint" style="margin:8px 0">🔎 Looking for cameras on your network… ${Math.round((Date.now() - camFindBusy) / 1000)} s (takes about a minute)</p>`;
   if (camFindErr) return `<p class="hint" style="margin:8px 0;color:#f99;opacity:1">${esc(camFindErr)}</p>`;
   if (!camFindRes) return '';
-  if (!camFindRes.length) return '<p class="hint" style="margin:8px 0">No cameras found on this network. Is the camera on and on the same Wi-Fi? You can also add it by its address below.</p>';
+  if (!camFindRes.length) return '<p class="hint" style="margin:8px 0">No cameras found on this network. Is the camera on and on the same Wi-Fi? Away from home: switch on Tailscale, and a device at home (like a Pi) must pass on your home network. You can also add it by its address below.</p>';
   const have = new Set(camCustom().map(c => c.u.replace(/^https?:\/\//i, '').split(/[\/:]/)[0]));
   return camFindRes.map(d => { const ip = String(d.ip || ''), n = netName(d) || (d.stream ? 'Camera Stream (old phone)' : 'Camera'), sid = esc(ip);
     return `<div class="cam-fr"><div><b>${esc(n)}</b><span>${d.stream ? esc(d.stream.replace(/^http:\/\//i, '')) : sid}${d.mac ? ' · ' + esc(d.mac) : ''}</span></div>${have.has(ip) ? '<span class="ok">✓ added</span>' : `<button type="button" onclick="camFoundAdd('${sid}')">📷 Add</button>`}</div>`; }).join('');
@@ -12024,7 +12041,7 @@ async function camFind(){   // the same scan as ☰ › Network scan, then only 
   clearInterval(camFindT); camFindBusy = 0; camFoundDraw();
 }
 function camFoundAdd(ip){ const d = (camFindRes || []).find(x => x.ip === ip);
-  askName('Name for this camera', d && d.stream ? 'Old phone camera' : 'Camera', v => { camAddUrl(v, netCamUrl(d || {ip})); renderDevs(); camOpen(); }); }
+  askName('Name for this camera', d && d.cam ? d.cam : d && d.stream ? 'Old phone camera' : 'Camera', v => { camAddUrl(v, netCamUrl(d || {ip})); renderDevs(); camOpen(); }); }
 /* ---------- 29.27: LSC Smart Connect / Tuya cameras (test). Through Tuya's cloud, like Home Assistant's Tuya integration (Tuya.java):
    log in once with a User Code + QR code, then a camera is saved as {n, u: 'tuya:<id>'} in tas_cams. Live = a temporary HLS address
    in a <video>; if this phone's WebView can't play it, Android's own player opens. The address is never saved. */
@@ -12130,7 +12147,7 @@ function camOpen(k){
   if (!document.body.classList.contains('noscroll')){ document.body.classList.add('noscroll'); o.dataset.ns = '1'; }   // 29.02: one scroll bar (the page behind stops scrolling)
   o.innerHTML = `<div class="cam-h"><b>📷 ${one ? esc(one.n) : 'Cameras'}</b>${one && all.length > 1 ? '<button type="button" onclick="camOpen()">All cameras</button>' : ''}<button type="button" class="cam-x" aria-label="Close" onclick="camClose()">✕</button></div>
     <div class="cam-g">${show.map(c => `<figure class="cam-f"><div class="cam-p" onclick="${one ? 'camFull(this)' : `camOpen('${esc(c.k)}')`}">${camTuyaId(c) ? tuyaView(c, one) : `<img class="cam-img" alt="${esc(c.n)}, live" src="${esc(c.u)}" onerror="this.closest('.cam-f').classList.add('err')">`}<span class="cam-err">No picture. Is the camera on, and can this device reach ${esc(c.u.replace(/^https?:\/\//i, '').split('/')[0])}?</span></div>
-      <figcaption>${esc(c.n)}${c.s ? ` · <a href="#" onclick="event.preventDefault();camSnap('${esc(c.k)}')">📸 Snapshot</a>` : ''}${camTuyaId(c) ? `${one ? ' · <a href="#" id="tuSnd" onclick="event.preventDefault();tuyaSound()">🔇 Sound is off</a>' : ''} · <a href="#" onclick="event.preventDefault();tuyaTest('${camTuyaId(c)}')">🧪 Test</a>` : ` · <a href="#" onclick="event.preventDefault();camSetup('${esc(c.k)}')">⚙️ Setup</a>`}${one ? ' · <a href="#" onclick="event.preventDefault();camFull(this.closest(\'.cam-f\').firstElementChild)">⛶ Full screen</a>' : ''}${c.i != null ? ` · <a href="#" onclick="event.preventDefault();camRen(${c.i})">✏️ Rename</a> · <a href="#" onclick="event.preventDefault();camDel(${c.i})">🗑 Remove</a>` : ''}</figcaption></figure>`).join('')}</div>
+      <figcaption>${esc(c.n)}${c.s ? ` · <a href="#" onclick="event.preventDefault();camSnap('${esc(c.k)}')">📸 Snapshot</a>` : ''}${camTuyaId(c) ? `${one ? ' · <a href="#" id="tuSnd" onclick="event.preventDefault();tuyaSound()">🔇 Sound is off</a>' : ''} · <a href="#" onclick="event.preventDefault();tuyaTest('${camTuyaId(c)}')">🧪 Test</a>` : ` · <a href="#" onclick="event.preventDefault();camSetup('${esc(c.k)}')">⚙️ Setup</a>`}${one ? ' · <a href="#" onclick="event.preventDefault();camFull(this.closest(\'.cam-f\').firstElementChild)">⛶ Full screen</a>' : ''}${pinCan() ? ` · <a href="#" onclick="event.preventDefault();pinCam('${esc(c.k)}')">📌 Home screen</a>` : ''}${c.i != null ? ` · <a href="#" onclick="event.preventDefault();camRen(${c.i})">✏️ Rename</a> · <a href="#" onclick="event.preventDefault();camDel(${c.i})">🗑 Remove</a>` : ''}</figcaption></figure>`).join('')}</div>
     ${show.length ? '' : '<p class="hint" style="font-size:.9rem;opacity:.9">No cameras yet. An ESP32-CAM with Tasmota\'s <b>webcam</b> firmware shows up here by itself after a scan, with a 📷 line on its card.</p>'}
     ${one ? '' : `<div class="cam-find"><button type="button" id="camFindB" onclick="camFind()">🔎 Find cameras on the network</button><div id="camFound">${camFoundHtml()}</div></div>`}
     ${one ? '' : `<details class="cam-add"><summary>➕ Add a camera by its address</summary>
@@ -13076,7 +13093,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.61';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.62';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();

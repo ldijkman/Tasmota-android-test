@@ -867,6 +867,8 @@
       if (d.obk && u.pathname.startsWith('/api/lfs/')) { const f = d.files[decodeURIComponent(u.pathname.slice(9))]; return f == null ? reply(id, false, 'HTTP 404') : reply(id, true, f); }
       reply(id, true, JSON.stringify(command(d, u.searchParams.get('cmnd') || '')));
     },
+    pinCan() { return true; },   // 29.62: 📌 icon on the Android home screen
+    pinHome(kind, n) { demoNote('In the Android app this puts an icon "' + n + '" on your home screen. Android asks you first.'); return true; },
     pendingLink() {   // demo/#thermostat, #tiles, #scenes, #history: open that screen (like tasmotascan:// in the app)
       const h = (location.hash || '').slice(1).toLowerCase();
       if (!['thermostat', 'tiles', 'scenes', 'rules', 'history'].includes(h)) return '';
@@ -906,11 +908,11 @@
         {ip: SUBNET + '1', web: true, kind: 'web', title: 'Router', dns: 'router.lan', upnp: 'Home router', maker: 'Demo'},
         {ip: SUBNET + '23', web: false, kind: 'other', dns: 'galaxy-s21.lan'},
         {ip: HUEIP, web: true, kind: 'hue', name: 'Hue Bridge (demo)', model: 'BSB002', mac: 'EC:B5:FA:00:0D:E0', upnp: 'Philips hue (' + HUEIP + ')', umodel: 'Philips hue bridge 2015'},
-        {ip: SUBNET + '60', web: true, kind: 'web', title: 'Scan & Control', mdns: 'raspberrypi.local', dns: 'raspberrypi.lan'},
+        {ip: SUBNET + '60', web: true, kind: 'web', title: 'Scan & Control', mdns: 'raspberrypi.local', dns: 'raspberrypi.lan', house: 'http://' + SUBNET + '60:8800/'},
         {ip: SUBNET + '70', web: true, kind: 'web', title: 'Printer status', upnp: 'Office printer'},
         {ip: SUBNET + '80', web: false, kind: 'other', upnp: 'Living room TV', umodel: 'Smart TV'},
         {ip: SUBNET + '141', web: true, kind: 'web', title: 'ESP32CAM-RTSP v1.0', mac: 'DC:DA:0C:18:E3:98'},   // 28.93: 📷 Add as camera
-        {ip: SUBNET + '118', web: false, kind: 'other', dns: 'old-phone.lan', stream: 'http://' + SUBNET + '118:8080/stream', server: 'CameraStream/2.5'}];   // 29.05: found via SSDP
+        {ip: SUBNET + '118', web: false, kind: 'other', dns: 'old-phone.lan', stream: 'http://' + SUBNET + '118:8080/stream', server: 'CameraStream/2.38', cam: 'Garden'}];   // 29.05: found via SSDP
       const list = extra.concat(
         Object.keys(devices).map(ip => { const d = devices[ip]; return d.protected ? {ip, web: true, kind: 'tasmota', protected: true} : {ip, web: true, kind: 'tasmota', name: d.friendly || d.name, model: d.name}; }),
         Object.keys(shellies).map(ip => { const sh = shellies[ip]; return {ip, web: true, kind: 'shelly', name: sh.name || sh.app, model: sh.app + ' · Gen' + sh.gen, mac: sh.mac.replace(/(..)(?!$)/g, '$1:')}; }))
