@@ -1744,12 +1744,12 @@ Rule1 1</pre>
       <p>New in PC 1.4. Tested on Linux and on an Android phone in Chrome, with real switches; iPhone and iPad not yet. A PC or Raspberry Pi that is always on runs the PC version for the whole house. Every phone, tablet or laptop then opens the app in its browser: <b>also iPhone and iPad</b>, and old devices.</p>
       <p>✅ Tested on an iPad 5th gen (iPadOS 16.7) on 6 December 2026, through the house server on an Android phone: everything works. The iPad 2 (iOS 9.3.5) is too old and went to Lubèrth’s computer museum.</p>
       <ul>
-        <li><b>New in PC 1.41:</b> click <b>🏠 Turn on house server</b> in the app window and choose a PIN. It is remembered for the next start, so nobody needs <code>--lan</code>, on Windows too. Change the PIN or turn it off in ☰ › House server on this PC.</li>
+        <li><b>New in PC 1.41:</b> click <b>🏠 Turn on house server</b> in the app window and choose a PIN. It is remembered for the next start, so nobody needs <code>--lan</code>, on Windows too. Change the PIN or turn it off in ☰ › House server.</li>
         <li>Or start it with <code>python3 scan-control.py --lan</code>, that still works: it asks for a PIN once and shows the address to open, e.g. <code>http://192.168.1.20:8800</code>. On an iPhone: Share › Add to Home Screen.</li>
         <li>📷 Or scan the <b>QR code</b> with the phone camera: it is in the terminal, and behind the 📱 Open on phone button in the app window on the PC.</li>
         <li>📲 <b>Its own app icon</b> (PC 1.6): on iPhone and iPad tap Share › Add to Home Screen, and it opens full screen. Android Chrome: ⋮ › Add to Home screen; for a real full-screen app first open <code>chrome://flags</code>, add the address under "Insecure origins treated as secure", and then ⋮ › Install app.</li>
         <li>One shared setup: change a switch on the iPad, and the phone sees it too.</li>
-        <li>📱 <b>No PC?</b> Since app 27.58 an Android phone can be the house server: ☰ → House server on this phone. <b>Use a phone without a SIM card</b> for a wall panel or house server. Safer: nobody at the wall can read your texts, login codes (2FA) or WhatsApp, or make calls, and the phone is not reachable from the mobile network. It also wakes up less, saves battery and never uses mobile data: Wi-Fi is all it needs. Sign out of your Google account too, or use a spare one.</li>
+        <li>📱 <b>No PC?</b> Since app 27.58 an Android phone can be the house server: ☰ → House server. <b>Use a phone without a SIM card</b> for a wall panel or house server. Safer: nobody at the wall can read your texts, login codes (2FA) or WhatsApp, or make calls, and the phone is not reachable from the mobile network. It also wakes up less, saves battery and never uses mobile data: Wi-Fi is all it needs. Sign out of your Google account too, or use a spare one.</li>
         <li>A PIN for every new device; only your home network.</li>
         <li>Away from home: the Tailscale app on the phone, and the PC address. No phone as subnet router needed.</li>
         <li>Only while that PC or Pi is on. No widgets or vibration; the thermostat beep works while the app is open.</li>
@@ -2291,7 +2291,7 @@ on_picture_save curl -s -F "pic=@%f" "http://127.0.0.1:8800/api/motion?cam=%$"</
       <p><b>How to, with an old phone</b> (app 28.65 or newer):</p>
       <ol>
         <li>Put Scan &amp; Control on the old phone and add your switches (or use ☰ › Share setup from your own phone).</li>
-        <li>On the old phone: ☰ › <b>House server on this phone</b> › choose a PIN › switch it on. Leave it on the charger.</li>
+        <li>On the old phone: ☰ › <b>House server</b> › choose a PIN › switch it on. Leave it on the charger.</li>
         <li>That's it. Every minute it now writes everything down.</li>
         <li>Look at it: ☰ › <b>📈 House log</b>.</li>
         <li>On your own phone: ☰ › 📈 House log › fill in the address of the old phone (its House server screen shows it, like 192.168.1.23) and the PIN › <b>Connect</b>. Only once.</li>
