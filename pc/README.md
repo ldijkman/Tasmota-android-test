@@ -35,6 +35,19 @@ Options: `--browser` (normal browser tab), `--no-open`, `--port 8801`.
 python3 scan-control.py --lan
 ```
 With `--lan` it is on for this start only.
+
+### Start by itself after a restart (PC 1.43)
+
+Tick **Start by itself after a restart** in ☰ › House server. It starts when you log in, without a window. Or in a terminal:
+
+```
+python3 scan-control.py --autostart on
+python3 scan-control.py --autostart        # is it on, and what was written
+python3 scan-control.py --stop             # stop the one that runs without a window
+python3 scan-control.py --autostart off
+```
+
+Linux: `~/.config/autostart/scan-control.desktop` · Windows: `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` · Mac: `~/Library/LaunchAgents/nl.dijkman.scancontrol.plist` · Raspberry Pi: a systemd service. The text goes to `~/.scan-control/log.txt`. Everything explained: https://ldijkman.github.io/Tasmota-android-test/works.html#autostart
 - The first time it asks for a **PIN** (4 to 8 digits). Change it later with `--pin 1234` (every device then asks again).
 - Phone can't reach it on Linux? The firewall may block it: `sudo ufw allow 8800/tcp`
 - It shows a **QR code** in the terminal, and the app window on the PC gets a **📱 Open on phone** button with the same code: scan it with the phone camera, no typing.

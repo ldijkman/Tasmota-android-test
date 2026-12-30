@@ -193,6 +193,10 @@ ol.do{margin:0;padding-left:1.3em}ol.do li{margin:0 0 9px;padding-left:4px}
 .pcy{align-self:flex-start;min-height:44px;padding:8px 16px;border:2px solid var(--amber);border-radius:12px;background:none;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}.pcy:hover{background:var(--amber);color:var(--onA)}.pch{margin:0 0 14px;max-width:66ch}
 .vers .btns{margin:auto 0 0;padding-top:8px}
 .tbl{overflow-x:auto;margin-bottom:46px}
+.auw{max-width:760px}.auw p,.auw li{line-height:1.55}.aus,.aul{margin:0 0 18px;padding-left:24px}.aus li,.aul li,.aub li{margin:0 0 9px}.aut{margin-bottom:26px}.aut td,.aut th{text-align:left;font-weight:400;overflow-wrap:anywhere}.aut thead th,.aut tbody th a{font-weight:700}.aut tbody th a{white-space:nowrap;overflow-wrap:normal}
+.auw code{font:.92em ui-monospace,monospace;overflow-wrap:anywhere}.aufg{margin:0 0 26px}.aufg img{width:100%;height:auto;border-radius:12px}.aufg figcaption{color:var(--mut);margin-top:6px}
+.au{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:0 0 12px;scroll-margin-top:120px}.au summary{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:56px;padding:8px 16px;cursor:pointer;font-size:1.1rem;list-style:none}.au summary::-webkit-details-marker{display:none}.au summary svg{width:32px;height:36px;flex:none}.au summary b{flex:1 1 150px}.au summary::after{content:'▾';color:var(--mut)}.au[open] summary::after{content:'▴'}.aub{padding:4px 16px 12px}.aub .pcb{max-width:none}
+.aun{padding:12px 16px;border:2px solid var(--amber);border-radius:12px}
 table{border-collapse:collapse;width:100%}
 th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:center}
 th:first-child,td:first-child{text-align:left}
@@ -288,8 +292,75 @@ footer p.credit{font-size:10.5px;line-height:1.5;color:var(--mut);opacity:.8}
   <a class="back end" href="#brands">← All devices</a>
 </section>
 
+<section id="p-auto" class="w" hidden>
+  <a class="back" href="#versions">← App versions</a>
+  <div class="top"><h1 tabindex="-1">🔌 House server: start by itself</h1><p>The power was off, or the PC did an update and restarted. With one tick the house server comes back without you: phones and tablets connect again, and your rules go on.</p></div>
+  <div class="auw">
+  <h2 class="sub">Do this once</h2>
+  <ol class="aus"><li>Open ☰ › <b>House server</b> on the phone or PC that runs it.</li><li>Tick <b>Start by itself after a restart</b>.</li><li>Restart the phone or PC once, to see that it works.</li></ol>
+  <figure class="aufg"><img src="img/autostart.png" width="1120" height="760" loading="lazy" alt="The tick box Start by itself after a restart, on an Android phone and on a PC"><figcaption>The same tick on a phone and on a PC. From App 29.67 and PC 1.43.</figcaption></figure>
+  <h2 class="sub">When does it start?</h2>
+  <div class="tbl aut"><table><thead><tr><th scope="col">On</th><th scope="col">It starts</th><th scope="col">What the tick uses</th></tr></thead><tbody>
+  <tr><th scope="row"><a href="#auto-android">Android</a></th><td>after you unlock the phone once</td><td>Android’s own “the phone has started” message</td></tr>
+  <tr><th scope="row"><a href="#auto-linux">Linux</a></th><td>when you log in</td><td>a file in <code>~/.config/autostart</code></td></tr>
+  <tr><th scope="row"><a href="#auto-windows">Windows</a></th><td>when you log in</td><td>the Run list in the registry</td></tr>
+  <tr><th scope="row"><a href="#auto-mac">Mac</a></th><td>when you log in</td><td>a file in <code>~/Library/LaunchAgents</code></td></tr>
+  <tr><th scope="row"><a href="#auto-pi">Raspberry Pi</a></th><td>at power-on, nobody has to log in</td><td>a <code>systemd</code> service, one copy and paste</td></tr>
+  </tbody></table></div>
+  <h2 class="sub">What happens after a restart?</h2>
+  <ol class="aus"><li>The system starts our program with the hidden option <code>--auto</code>. That means: no window.</li><li>The program looks if the house server is <b>on</b>. Did you turn it off? Then it stops at once.</li><li>It opens the door for your phones on port 8800, with your old PIN. Every device stays logged in.</li><li>Is the internet slow or not there yet? It uses the saved screens, and gets the new ones later.</li><li>The clock of your rules runs again. Times it missed while the power was off are <b>not</b> done later.</li></ol>
+  <p>Do you start Scan &amp; Control yourself after that? Then you get the window of the server that already runs, not a second one.</p>
+  <h2 class="sub">All commands, for each system</h2>
+  <p>You do not need these when you use the tick. They are here to look, to repair, or to do it by hand.</p>
+<details class="au" id="auto-android"><summary><svg aria-hidden="true"><use href="#d-phone"/></svg><b>Android</b><span class="st t">@AND</span></summary><div class="aub"><p>In the App: ☰ › <b>House server on this phone</b> › tick <b>Start by itself after a restart</b>. There is no command.</p>
+<ul><li><b>How:</b> Android tells our App “the phone has started” (<code>BOOT_COMPLETED</code>). The App then starts its house server, with the small notification “House server on”. The App itself does not open.</li>
+<li><b>Unlock once:</b> Android keeps your data closed until the first unlock after a restart. So a phone with a PIN or pattern waits for you. A wall phone or old phone without a screen lock starts by itself completely.</li>
+<li><b>Battery:</b> tap <b>Open battery settings</b> under the tick, then Battery › <b>Unrestricted</b>. Else Android may stop the server after some hours. On a Samsung, also look that the App is not in “Sleeping apps”.</li>
+<li><b>After an update of the App</b> the house server comes back by itself, also without the tick.</li>
+<li><b>Force stop</b> in Android’s settings switches this off until you open the App again.</li></ul></div></details><details class="au" id="auto-linux"><summary><svg aria-hidden="true"><use href="#d-pc"/></svg><b>Linux (Mint, Ubuntu)</b><span class="st t">@LIN</span></summary><div class="aub"><p>The tick writes one small file. You find it in Mint’s menu under <b>Startup Applications</b> as “Scan &amp; Control house server”. No administrator password needed.</p><div class="pcb"><span>Switch it on. Do this in the folder where scan-control.py is. The house server needs a PIN first.</span><pre tabindex="0">python3 scan-control.py --autostart on</pre><button type="button" class="pcy cpb" aria-label="Copy: autostart on">📋 Copy</button></div><div class="pcb"><span>Is it on? This shows it, with the file that was written.</span><pre tabindex="0">python3 scan-control.py --autostart</pre><button type="button" class="pcy cpb" aria-label="Copy: show autostart">📋 Copy</button></div><div class="pcb"><span>This is in the file <code>~/.config/autostart/scan-control.desktop</code>:</span><pre tabindex="0">[Desktop Entry]
+Type=Application
+Name=Scan &amp; Control house server
+Exec="/usr/bin/python3" "/home/you/scan-control.py" "--auto"
+Terminal=false
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=5</pre></div><div class="pcb"><span>Stop the one that runs without a window (until the next login):</span><pre tabindex="0">python3 scan-control.py --stop</pre><button type="button" class="pcy cpb" aria-label="Copy: stop">📋 Copy</button></div><div class="pcb"><span>What did it say? Its text goes here:</span><pre tabindex="0">cat ~/.scan-control/log.txt</pre><button type="button" class="pcy cpb" aria-label="Copy: show the log">📋 Copy</button></div><div class="pcb"><span>Not by itself any more:</span><pre tabindex="0">python3 scan-control.py --autostart off</pre><button type="button" class="pcy cpb" aria-label="Copy: autostart off">📋 Copy</button></div><div class="pcb"><span>Never sleep, on Linux Mint Cinnamon (or: menu › Power Management › Suspend when inactive: Never):</span><pre tabindex="0">gsettings set org.cinnamon.settings-daemon.plugins.power sleep-inactive-ac-timeout 0</pre><button type="button" class="pcy cpb" aria-label="Copy: never sleep">📋 Copy</button></div></div></details><details class="au" id="auto-windows"><summary><svg aria-hidden="true"><use href="#d-pc"/></svg><b>Windows 7, 8, 10 and 11</b><span class="st p">@WIN</span></summary><div class="aub"><p>The tick puts one line in the list of programs that Windows starts when you log in. You find it in <b>Task Manager › Startup</b> and can switch it off there too. No administrator needed. At the login a black window can flash for a moment.</p><p>For the commands, open PowerShell in the folder of ScanControl.exe: hold Shift, right-click in the folder, <b>Open PowerShell window here</b> or <b>Open in Terminal</b>.</p><div class="pcb"><span>Switch it on:</span><pre tabindex="0">.\ScanControl.exe --autostart on</pre><button type="button" class="pcy cpb" aria-label="Copy: autostart on">📋 Copy</button></div><div class="pcb"><span>Is it on?</span><pre tabindex="0">.\ScanControl.exe --autostart</pre><button type="button" class="pcy cpb" aria-label="Copy: show autostart">📋 Copy</button></div><div class="pcb"><span>The same, asked from Windows itself. Our line is called “Scan &amp; Control house server” and ends with <code>--auto</code>:</span><pre tabindex="0">reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Run"</pre><button type="button" class="pcy cpb" aria-label="Copy: ask the registry">📋 Copy</button></div><div class="pcb"><span>Stop the one that runs without a window:</span><pre tabindex="0">.\ScanControl.exe --stop</pre><button type="button" class="pcy cpb" aria-label="Copy: stop">📋 Copy</button></div><div class="pcb"><span>What did it say?</span><pre tabindex="0">type $HOME\.scan-control\log.txt</pre><button type="button" class="pcy cpb" aria-label="Copy: show the log">📋 Copy</button></div><div class="pcb"><span>Not by itself any more:</span><pre tabindex="0">.\ScanControl.exe --autostart off</pre><button type="button" class="pcy cpb" aria-label="Copy: autostart off">📋 Copy</button></div><div class="pcb"><span>Never sleep while it is on the power cable:</span><pre tabindex="0">powercfg /change standby-timeout-ac 0</pre><button type="button" class="pcy cpb" aria-label="Copy: never sleep">📋 Copy</button></div><p>Do you use the Python file on Windows? Then type <code>python scan-control.py</code> instead of <code>.\ScanControl.exe</code>.</p></div></details><details class="au" id="auto-mac"><summary><svg aria-hidden="true"><use href="#d-pc"/></svg><b>Mac</b><span class="st p">@MAC</span></summary><div class="aub"><p>The tick writes one small file for <code>launchd</code>, the part of macOS that starts programs. macOS shows a message that something was added, and you find it in <b>System Settings › General › Login Items</b>. No administrator needed.</p><div class="pcb"><span>Switch it on:</span><pre tabindex="0">python3 scan-control.py --autostart on</pre><button type="button" class="pcy cpb" aria-label="Copy: autostart on">📋 Copy</button></div><div class="pcb"><span>Look at the file:</span><pre tabindex="0">cat ~/Library/LaunchAgents/nl.dijkman.scancontrol.plist</pre><button type="button" class="pcy cpb" aria-label="Copy: show the file">📋 Copy</button></div><div class="pcb"><span>Did macOS start it?</span><pre tabindex="0">launchctl list | grep scancontrol</pre><button type="button" class="pcy cpb" aria-label="Copy: ask launchd">📋 Copy</button></div><div class="pcb"><span>Stop the one that runs without a window:</span><pre tabindex="0">python3 scan-control.py --stop</pre><button type="button" class="pcy cpb" aria-label="Copy: stop">📋 Copy</button></div><div class="pcb"><span>What did it say?</span><pre tabindex="0">cat ~/.scan-control/log.txt</pre><button type="button" class="pcy cpb" aria-label="Copy: show the log">📋 Copy</button></div><div class="pcb"><span>Not by itself any more:</span><pre tabindex="0">python3 scan-control.py --autostart off</pre><button type="button" class="pcy cpb" aria-label="Copy: autostart off">📋 Copy</button></div><div class="pcb"><span>Never sleep on the power cable (asks your password):</span><pre tabindex="0">sudo pmset -c sleep 0</pre><button type="button" class="pcy cpb" aria-label="Copy: never sleep">📋 Copy</button></div><div class="pcb"><span>A desktop Mac: switch on again after a power cut:</span><pre tabindex="0">sudo pmset -a autorestart 1</pre><button type="button" class="pcy cpb" aria-label="Copy: restart after a power cut">📋 Copy</button></div><p>macOS does not let programs that start by themselves read Downloads, Documents and Desktop. Is scan-control.py there? Then the tick uses a copy in <code>~/.scan-control</code>, and keeps that copy up to date.</p></div></details><details class="au" id="auto-pi"><summary><svg aria-hidden="true"><use href="#d-pi"/></svg><b>Raspberry Pi, or any Linux without a screen</b><span class="st p">@PI</span></summary><div class="aub"><p>A Pi has nobody who logs in. So here we use a <b>service</b>: Linux starts it at power-on, waits for the network, and starts it again within 10 seconds if it ever stops.</p><p><b>1.</b> Start it once by hand to choose a PIN. Stop it with Ctrl + C when it runs.</p><div class="pcb"><pre tabindex="0">wget -O ~/scan-control.py https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py
+python3 ~/scan-control.py --lan --no-open</pre><button type="button" class="pcy cpb" aria-label="Copy: download and first start">📋 Copy</button></div><div class="pcb"><span><b>2.</b> Make the service. Paste all of it at once:</span><pre tabindex="0" id="svcCmd">sudo tee /etc/systemd/system/scan-control.service &gt;/dev/null &lt;&lt;EOF
+[Unit]
+Description=Shelly and Tasmota Scan and Control house server
+After=network-online.target
+Wants=network-online.target
+[Service]
+User=$USER
+WorkingDirectory=$HOME
+ExecStart=/usr/bin/python3 $HOME/scan-control.py --lan --no-open
+Restart=always
+RestartSec=10
+[Install]
+WantedBy=multi-user.target
+EOF
+sudo systemctl daemon-reload
+sudo systemctl enable --now scan-control</pre><button type="button" class="pcy cpb" aria-label="Copy: make the service">📋 Copy</button></div><div class="pcb"><span>Does it run? Look for the green “active (running)”. Press Q to go back.</span><pre tabindex="0">systemctl status scan-control</pre><button type="button" class="pcy cpb" aria-label="Copy: status">📋 Copy</button></div><div class="pcb"><span>What did it say? The last 50 lines:</span><pre tabindex="0">journalctl -u scan-control -n 50 --no-pager</pre><button type="button" class="pcy cpb" aria-label="Copy: show the log">📋 Copy</button></div><div class="pcb"><span>Update to the newest version:</span><pre tabindex="0">wget -O ~/scan-control.py https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py
+sudo systemctl restart scan-control</pre><button type="button" class="pcy cpb" aria-label="Copy: update">📋 Copy</button></div><div class="pcb"><span>Stop it until the next start of the Pi:</span><pre tabindex="0">sudo systemctl stop scan-control</pre><button type="button" class="pcy cpb" aria-label="Copy: stop">📋 Copy</button></div><div class="pcb"><span>Take the service away. Your setup stays:</span><pre tabindex="0">sudo systemctl disable --now scan-control
+sudo rm /etc/systemd/system/scan-control.service</pre><button type="button" class="pcy cpb" aria-label="Copy: remove the service">📋 Copy</button></div><h3>What do the lines mean?</h3><div class="tbl aut"><table><tbody>
+<tr><th scope="row"><code>After=network-online.target</code></th><td>wait until the network is there</td></tr>
+<tr><th scope="row"><code>User=$USER</code></th><td>run as you, not as administrator</td></tr>
+<tr><th scope="row"><code>ExecStart=…</code></th><td>the command: house server on (<code>--lan</code>), no window (<code>--no-open</code>)</td></tr>
+<tr><th scope="row"><code>Restart=always</code></th><td>stopped by an error? Start again</td></tr>
+<tr><th scope="row"><code>WantedBy=multi-user.target</code></th><td>do this at every power-on</td></tr>
+<tr><th scope="row"><code>enable --now</code></th><td>from now on at every start, and also right now</td></tr></tbody></table></div></div></details>
+  <h2 class="sub">After a power cut</h2>
+  <ul class="aul"><li><b>Raspberry Pi:</b> starts when the power is back.</li><li><b>PC:</b> most PCs stay off. In the BIOS, look for “Restore on AC Power Loss” or “After Power Failure” and choose <b>Power On</b>. A laptop just goes on with its battery.</li><li><b>Old phone:</b> its battery bridges the power cut. It only starts again when it was completely empty, and then somebody must switch it on.</li></ul>
+  <p class="aun"><b>A PC that sleeps is not a house server.</b> Phones get no answer and rules do not run. Switch sleep off. The screen may go dark, that is fine.</p>
+  <h2 class="sub">It does not start?</h2>
+  <ul class="aul"><li>Is the house server itself <b>on</b> in ☰ › House server? Only then the tick does something.</li><li>PC: did you log in after the restart?</li><li>Did you move or delete the program? Start it once from its new place. It corrects the autostart by itself.</li><li>New version of the PC program? Just start it. It stops the older one and takes its place, also for the next restart. This works from PC 1.43 on; close an older one yourself first.</li><li>Look in the log, see the commands above. Still stuck? <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">Ask on GitHub</a> and paste the log. It can show addresses in your home, but no passwords.</li></ul>
+  <h2 class="sub">Is it safe?</h2>
+  <p>Nothing changes: only devices with your PIN get in, only on your own network or Tailscale. The program runs as you, not as administrator. Take the tick away, and the file or the line in the list is gone.</p>
+  </div>
+  <a class="back end" href="#versions">← App versions</a>
+</section>
+
 <section id="p-ver" class="w" hidden>
-  <div class="top"><h1>All versions of the App</h1><p>The same screens everywhere. The Android app can do the most. All free, no account, no ads.</p></div>
+  <div class="top"><h1>All versions of the App</h1><p>The same screens everywhere. The Android app can do the most. All free, no account, no ads.</p><p><a class="btn vb" href="#autostart">🔌 House server: start by itself</a></p></div>
   <div class="grid"><div class="kinds" id="kinds2" role="group" aria-label="App versions and kind of device"></div><div>
   <ul class="vers" id="vers"></ul>
   <h2 class="sub">Which brand works in which version</h2>
@@ -424,13 +495,13 @@ const B = [
 ];
 const VER = [
  ['phone','Android app','t','Tested, used every day','Android 7 and newer. Smaller than one photo. Knows all brands, has home screen widgets, and can be the house server.',[['Download the APK',APK],['Video: install and first scan','./#video-tasmota-install']],['img/qr-sc-apk.png',APK,98]],
- ['pc','Windows 10 and 11','p','Starts on Windows 11, testers with real switches wanted','64-bit version, for almost every PC with Windows 10 or 11. One file, ScanControl.exe, no installation. For your phones and rules: click 🏠 Turn on house server in the app. Is your Windows 32-bit? Take the Windows 7 and 8.1 version.',[['Download .exe',REL + 'ScanControl.exe'],['Help','nerd.html#pc-version']]],
+ ['pc','Windows 10 and 11','p','Starts on Windows 11, testers with real switches wanted','64-bit version, for almost every PC with Windows 10 or 11. One file, ScanControl.exe, no installation. For your phones and rules: click 🏠 Turn on house server in the app. Is your Windows 32-bit? Take the Windows 7 and 8.1 version.',[['Download .exe',REL + 'ScanControl.exe'],['Start by itself','#auto-windows'],['Help','nerd.html#pc-version']]],
  ['pc','Windows 7 and 8.1','t','Tested on an old laptop','32-bit version for old PCs. Needs Chrome 109 or newer.',[['Download .exe',REL + 'ScanControl-win7-32bit.exe'],['Help','nerd.html#pc-version']]],
- ['pc','Linux','t','Tested on Linux Mint','One Python file. The first line downloads it, the second starts it.',[['Help','nerd.html#pc-version']],null,null,'linux'],
- ['pc','Mac','p','Passes an automatic test, testers wanted','The same Python file as Linux. The first line downloads it, the second starts it.',[['Help','nerd.html#pc-version']],null,null,'mac'],
- ['pi','Raspberry Pi','t','Tested on a Raspberry Pi 400','Always on, a few watts: the best house server.',[['How to, step by step','nerd.html#raspberry-pi']],null,null,'pi'],
+ ['pc','Linux','t','Tested on Linux Mint','One Python file. The first line downloads it, the second starts it.',[['Start by itself','#auto-linux'],['Help','nerd.html#pc-version']],null,null,'linux'],
+ ['pc','Mac','p','Passes an automatic test, testers wanted','The same Python file as Linux. The first line downloads it, the second starts it.',[['Start by itself','#auto-mac'],['Help','nerd.html#pc-version']],null,null,'mac'],
+ ['pi','Raspberry Pi','t','Tested on a Raspberry Pi 400','Always on, a few watts: the best house server.',[['How to, step by step','nerd.html#raspberry-pi'],['Start by itself','#auto-pi']],null,null,'pi'],
  ['pad','iPhone and iPad','t','Tested on an iPad 5th generation','In the browser, through a house server at home. Then Add to Home Screen. An iPad 2 is too old: it is in the <a href="#museum">waste museum</a>.',[['How to','nerd.html#pc-house-server'],['Video: iPhone and iPad, explained','./#video-shelly-tasmota-iphone-ipad-explained']]],
- ['house','House server on a phone','t','Tested','An old Android phone runs the App for the whole house. Others open it in their browser, with a PIN.',[['Video: house server on the phone','./#video-shelly-tasmota-house-server-on-phone'],['How it works','nerd.html#house-server-flow']]],
+ ['house','House server on a phone','t','Tested','An old Android phone runs the App for the whole house. Others open it in their browser, with a PIN.',[['Video: house server on the phone','./#video-shelly-tasmota-house-server-on-phone'],['Start by itself','#auto-android'],['How it works','nerd.html#house-server-flow']]],
  ['pc','Live demo','t','Works in every browser','Try the App now, with pretend devices. Nothing to install.',[['Open the demo','demo/']]],
  ['phone','Camera Stream','t','Tested on old phones','Our second app: an old phone from Android 2.3 becomes a camera and, as a by-product, a baby camera with talk back and lullabies.',[['Download page','https://ldijkman.github.io/camerastream/']],['img/qr-cs-apk.png','https://github.com/ldijkman/camerastream/releases/latest/download/CameraStream.apk',86]],
  ['pc','Camera Stream Viewer (PC)','p','New — not tested on a real pc/phone yet','Watch a baby camera on a Windows, Mac or Linux computer: live picture, listen, talk back, cry alert, camera-gone alarm and lullabies. Windows: one .exe, no install. Mac / Linux: one Python file. Needs Chrome, Edge or Chromium for listen and talk.',[['Windows 64-bit .exe','https://github.com/ldijkman/camerastream/releases/download/viewer/CameraStreamViewer.exe'],['Old / 32-bit Windows .exe','https://github.com/ldijkman/camerastream/releases/download/viewer/CameraStreamViewer-32bit.exe'],['Mac / Linux: copy-paste command','https://ldijkman.github.io/camerastream/#pc']], null, ['camera-viewer-linux.jpg','Camera Stream Viewer running on Linux Mint: live picture, listen, talk back, cry alert and lullaby']]
@@ -485,12 +556,13 @@ $('mx').innerHTML = B.filter(b => b.v).map(b => `<tr><td><a href="#${b.id}">${es
 
 let pos = 0, was = 'p-list';
 function route(){
-  const h = decodeURIComponent(location.hash.slice(1)), b = B.find(x => x.id === h), p = b ? 'p-one' : h === 'versions' ? 'p-ver' : h === 'museum' ? 'p-mus' : 'p-list';
+  const h = decodeURIComponent(location.hash.slice(1)), b = B.find(x => x.id === h), p = b ? 'p-one' : h === 'versions' ? 'p-ver' : h === 'museum' ? 'p-mus' : /^auto(start|-\w+)$/.test(h) ? 'p-auto' : 'p-list';
   if (b) one(b);
-  for (const i of ['p-list', 'p-one', 'p-ver', 'p-mus']) $(i).hidden = i !== p;
+  for (const i of ['p-list', 'p-one', 'p-ver', 'p-mus', 'p-auto']) $(i).hidden = i !== p;
   $('tab-b').toggleAttribute('aria-current', p !== 'p-ver'); $('tab-v').toggleAttribute('aria-current', p === 'p-ver');
-  document.title = (b ? b.n + ': what works' : p === 'p-ver' ? 'All versions of the App' : p === 'p-mus' ? 'Lubèrth’s waste museum' : 'What works?') + ' · Scan & Control';
+  document.title = (b ? b.n + ': what works' : p === 'p-ver' ? 'All versions of the App' : p === 'p-mus' ? 'Lubèrth’s waste museum' : p === 'p-auto' ? 'House server: start by itself' : 'What works?') + ' · Scan & Control';
   scrollTo(0, p === 'p-list' && was === 'p-one' ? pos : 0); was = p;
+  const d = /^auto-/.test(h) && $(h); if (d) { d.open = true; d.scrollIntoView(); }
 }
 addEventListener('click', e => { if (!$('p-list').hidden && e.target.closest('#cards a, #found a')) pos = scrollY; }, true);
 // videos play here, on top of the page. Ctrl / middle click still opens the main page
@@ -515,6 +587,9 @@ qd.addEventListener('click', e => { if (e.target === qd || e.target === $('qdI')
 qd.addEventListener('close', () => { if ((history.state || {}).vd) history.back(); });
 addEventListener('popstate', () => { if (vd.open) vd.close(); if (qd.open) qd.close(); });
 addEventListener('hashchange', route);
+addEventListener('click', e => { const b = e.target.closest('.cpb'); if (!b) return; const pre = b.parentNode.querySelector('pre'), say = t => { b.textContent = t; setTimeout(() => b.textContent = '📋 Copy', 2500); };
+  const no = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); say('Selected: copy it yourself'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(pre.textContent).then(() => say('✓ Copied'), no); else no(); });
 for (const i of ['kinds', 'kinds2']) $(i).addEventListener('click', e => { const x = e.target.closest('button'); if (!x) return; S.k = x.dataset.k; draw(); if (i === 'kinds2') location.hash = 'brands'; else $('kinds').querySelector('[aria-pressed=true]').focus({preventScroll:true}); });
 $('fv').addEventListener('change', e => { S.v = e.target.value; draw(); });
 $('ft').addEventListener('change', e => { S.t = e.target.value; draw(); });
