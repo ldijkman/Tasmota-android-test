@@ -2044,7 +2044,9 @@ function showWifi(){
                 : !w.loc ? 'Show network name? Turn on Location on the phone (tap).' : '';
   // Ander netwerk dan vorige keer: Tasmota-status opnieuw ophalen en oude scanresultaten weg
   const key = (w.ssid||'') + '|' + (w.ip||'');
-  if (lastWifi !== null && key !== lastWifi){
+  if (!w.ssid && !w.ip) return;   // 29.66: not known (yet): the PC version answers a moment after the start
+  const [s0, i0] = (lastWifi || '|').split('|'), same = i0 === (w.ip||'') && (!s0 || !w.ssid);   // only the name came later
+  if (lastWifi !== null && key !== lastWifi && !same){
     scanNote = 'Different wifi network — scan again to see what is reachable here.'; renderDevs();
     refresh().then(syncTime);
   }
@@ -7480,7 +7482,7 @@ async function saveDevEdit(ip, before, icon, oncolor){
 function removeDev(ip){
   const d = loadDevs().find(x => x.ip === ip), name = d && (d.friendly || d.name);
   askConfirm(`Are you sure you want to remove <b>${esc(name || ip)}</b>${name ? ` <span style="color:var(--muted)">(${ip})</span>` : ''}?`, () => {
-    saveDevs(loadDevs().filter(x => x.ip !== ip)); scanNote = ''; renderDevs();
+    saveDevs(loadDevs().filter(x => x.ip !== ip)); scanNote = ''; renderDevs(); if (devNow() === ip) clearReachMsg();
   });
 }
 // Locatie van de telefoon als Latitude/Longitude in Tasmota zetten (voor zonsopkomst/-ondergang)
@@ -12880,12 +12882,20 @@ async function saveNames(){
   } catch(e){ m.style.color='var(--err)'; m.textContent = 'Save failed: switch not reachable.'; }
 }
 
+// 29.66: the switch that was open last can be gone (card removed, address unknown, or nothing saved yet): then no red line about it
+function worthAsking(ip){
+  if (!document.getElementById('schedView').hidden) return true;
+  if (!ip || isLost(ip)) return false;
+  const L = loadDevs(); if (L.length) return L.some(d => d.ip === ip);
+  try { return !!localStorage.getItem('tas_ip'); } catch(e){ return false; }
+}
 async function refresh(){
   const ip = devNow();
   const ipA = document.getElementById('ipLabel');
   ipA.textContent = ipEl.value.trim();
   ipA.href = 'http://' + ipEl.value.trim() + '/';
   showSchedFor();
+  if (!worthAsking(ip)){ showPower(null); clearReachMsg(); return; }
   try {
     const r = await send('Power'); if (devNow() !== ip) return;
     showPower(r && r.POWER ? r.POWER : null);
@@ -13124,7 +13134,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.65';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.66';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();
