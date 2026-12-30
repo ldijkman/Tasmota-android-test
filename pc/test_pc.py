@@ -208,8 +208,12 @@ RUNKEY = r'Software\Microsoft\Windows\CurrentVersion\Run'
 
 
 def cli(*a):
-    r = subprocess.run(CMD + list(a) + ['--port', str(P)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, timeout=120, env=dict(os.environ, DISPLAY=os.environ.get('DISPLAY', ':0')))
-    out = r.stdout.decode('utf-8', 'replace'); print('$', ' '.join(a), '->', r.returncode, '\n' + out, flush=True); return r.returncode, out
+    with tempfile.TemporaryFile() as f:   # a file, not a pipe: a program that goes on would keep the pipe open
+        r = subprocess.Popen(CMD + list(a) + ['--port', str(P)], stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=dict(os.environ, DISPLAY=os.environ.get('DISPLAY', ':0')))
+        try: code = r.wait(90)
+        except subprocess.TimeoutExpired: code = 'still running'; r.kill()
+        f.seek(0); out = f.read().decode('utf-8', 'replace')
+    print('$', ' '.join(a), '->', code, '\n' + out, flush=True); return code, out
 
 
 def entry():

@@ -2785,6 +2785,15 @@ def house_print(port):
         print('  (QR code not available: %s)' % e)
 
 
+class Door(ThreadingHTTPServer):
+    """1.43: on Windows two programs could open the same port (Python asks for that), so a second start did not see the first one, and rules ran twice"""
+    if os.name == 'nt': allow_reuse_address = False
+
+    def server_bind(self):
+        if os.name == 'nt': self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
 def serve(srv):
     global LAN
     while True:
@@ -2793,13 +2802,13 @@ def serve(srv):
         if _srv.get('quit') or not _srv['again']: return
         srv.server_close(); port, srv = _srv['port'], None
         for i in range(25):
-            try: srv = ThreadingHTTPServer(('0.0.0.0' if LAN else '127.0.0.1', port), Handler); break
+            try: srv = Door(('0.0.0.0' if LAN else '127.0.0.1', port), Handler); break
             except OSError as e: err = e; time.sleep(0.2)
         if not srv:
             if not LAN: raise err
             print('Could not turn on the house server:', err)
             LAN = _lan['on'] = False; lan_save(); FILES['index.html'] = prep_index(RAW_PAGE)
-            srv = ThreadingHTTPServer(('127.0.0.1', port), Handler)
+            srv = Door(('127.0.0.1', port), Handler)
         if LAN: house_print(port)
         else: print('House server is off: only this PC can open the app, rules are paused.')
         _srv['again'] = False
@@ -4201,7 +4210,7 @@ def main():
     if LAN: lan_load((a.pin or '').strip())
     url = 'http://127.0.0.1:%d/' % a.port
     try:
-        srv = ThreadingHTTPServer(('0.0.0.0' if LAN else '127.0.0.1', a.port), Handler)
+        srv = Door(('0.0.0.0' if LAN else '127.0.0.1', a.port), Handler)
     except OSError:
         srv = None; v = run_version(a.port); num = lambda t: tuple(int(x) for x in re.findall(r'\d+', t))
         if v not in ('', '?') and num(VERSION) > num(v) and sys.platform.startswith('linux') and os.path.lexists(AUTO_SVC):
@@ -4210,7 +4219,7 @@ def main():
             print('PC %s is running, this is PC %s: taking over.' % (v, VERSION))
             if run_stop(a.port):
                 for i in range(20):
-                    try: srv = ThreadingHTTPServer(('0.0.0.0' if LAN else '127.0.0.1', a.port), Handler); break
+                    try: srv = Door(('0.0.0.0' if LAN else '127.0.0.1', a.port), Handler); break
                     except OSError: time.sleep(0.25)
             if not srv: print('That did not work. Stop the older one first (close its window), then start this one again.')
     if not srv:
