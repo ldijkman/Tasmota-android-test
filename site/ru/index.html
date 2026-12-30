@@ -1554,6 +1554,10 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   <div class="chg-body">
   <p class="tp"><b>lubèrth@scan-control</b>:<i>~</i>$ cat website-changes.txt</p>
   
+  <h4>31 December</h4>
+  <ul>
+    <li>🎆 <a href="/Tasmota-android-test/">Fireworks with sound</a>: tap 🔇 Sound at the bottom. Every hiss, bang and crackle belongs to a rocket that you see, left and right too.</li>
+  </ul>
   <h4>30 December</h4>
   <ul>
     <li>🔎 <a href="/Tasmota-android-test/works.html">What works?</a>: a button House server autostart, and the search finds it too (type autostart, restart or house server).</li>
@@ -3487,8 +3491,9 @@ document.querySelectorAll('.yago').forEach(e => { e.textContent = new Date().get
 <canvas id="fw" aria-hidden="true"></canvas>
 <style>#fw{position:fixed;inset:0;width:100%;height:100%;z-index:58;pointer-events:none;display:none}
 #fwNote{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:59;display:none;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(10,16,30,.85);border:1.5px solid var(--amber);color:var(--amber);font-weight:800;font-size:.95rem;white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.45)}
+#fwNote #fwSnd{color:var(--amber);border:1.5px solid var(--amber);border-radius:999px;font-size:.9rem;font-weight:800;padding:3px 10px}@media (max-width:420px){#fwNote{font-size:.82rem;padding:8px 10px;gap:6px}}
 #fwNote button{background:none;border:0;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:0 2px}</style>
-<div id="fwNote" role="status"><span id="fwTxt"></span><button type="button" aria-label="Stop the fireworks" onclick="fwStop()">×</button></div>
+<div id="fwNote" role="status"><span id="fwTxt"></span><button type="button" id="fwSnd" aria-label="Sound of the fireworks" aria-pressed="false" title="Sound on">🔇 Sound</button><button type="button" aria-label="Stop the fireworks" onclick="fwStop()">×</button></div>
 <script>/* Fireworks on 31 December and 1 January, every year (visitor's date). Tap anywhere for an extra rocket. */
 (() => {
   const d = new Date(), m = d.getMonth(), day = d.getDate();
@@ -3496,34 +3501,52 @@ document.querySelectorAll('.yago').forEach(e => { e.textContent = new Date().get
   if (!on || window.__fx === false || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const cv = document.getElementById('fw'), cx = cv.getContext('2d'), note = document.getElementById('fwNote');
   const yr = m === 11 ? d.getFullYear() + 1 : d.getFullYear();
-  document.getElementById('fwTxt').textContent = (m === 0 && day === 1 ? '🎆 Happy ' + yr + '!' : '🎆 Happy New Year ' + yr + '!') + ' Tap for more';
+  document.getElementById('fwTxt').textContent = (m === 0 && day === 1 ? '🎆 Happy ' + yr + '!' : '🎆 Happy New Year ' + yr + '!') + (innerWidth > 420 ? ' Tap for more' : '');
   cv.style.display = 'block'; note.style.display = 'flex';
   const COLS = ['#ff4d4d', '#ffd23a', '#4da6ff', '#2fd02a', '#ff5ad1', '#ffffff', '#f0a630', '#3ddc84'];
   let W, H, dpr, rockets = [], sparks = [], run = true, last = 0, next = 0;
   const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); };
   size(); addEventListener('resize', size);
   const rnd = (a, b) => a + Math.random() * (b - a);
-  const launch = (x, ty) => rockets.push({x: x ?? rnd(W * .15, W * .85), y: H + 10, tx: 0, ty: ty ?? rnd(H * .12, H * .45), vy: -rnd(9, 13), c: COLS[Math.floor(Math.random() * COLS.length)]});
-  const burst = (x, y, c) => { const n = Math.round(rnd(45, 80)), two = Math.random() < .35, c2 = COLS[Math.floor(Math.random() * COLS.length)];
+  const launch = (x, ty) => { const r = {x: x ?? rnd(W * .15, W * .85), y: H + 10, tx: 0, ty: ty ?? rnd(H * .12, H * .45), vy: -rnd(9, 13), c: COLS[Math.floor(Math.random() * COLS.length)], wh: Math.random() < .4 ? rnd(750, 1250) : 0}; rockets.push(r); climb(r); };
+  const burst = (x, y, c) => { const n = Math.round(rnd(45, 80)), two = Math.random() < .35, c2 = COLS[Math.floor(Math.random() * COLS.length)]; bang(x, y, n);
     for (let i = 0; i < n; i++){ const a = Math.PI * 2 * i / n, s = rnd(2, 5.5);
-      sparks.push({x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rnd(55, 85), age: 0, c: two && i % 2 ? c2 : c}); } };
+      sparks.push({x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rnd(55, 85), age: 0, c: two && i % 2 ? c2 : c, cr: two}); } };
+  /* 31 Dec 2026: sound that belongs to the picture (Lubèrth). Off until a tap on 🔊 (browsers ask for that). Every sound is started by the thing that is drawn, in the same frame:
+     a rocket hisses (some whistle) as long as it climbs, a burst bangs as hard as it is big, a crackling spark clicks when it flashes; left and right as on the screen. No sound files. */
+  let AC = null, out, nz, snd = false; const sb = document.getElementById('fwSnd');
+  const loud = () => snd && AC && AC.state === 'running' && window.__fx !== false && !document.querySelector('#player[open]');
+  const pan = (x, to) => { if (!AC.createStereoPanner) return to; const p = AC.createStereoPanner(); p.pan.value = Math.max(-.8, Math.min(.8, x / W * 1.6 - .8)); p.connect(to); return p; };
+  const noise = (type, f, q) => { const s = AC.createBufferSource(), b = AC.createBiquadFilter(); s.buffer = nz; s.loop = true; b.type = type; b.frequency.value = f; b.Q.value = q; s.connect(b); s.start(0, Math.random()); return [s, b]; };
+  const climb = r => { if (!loud()) return; const g = AC.createGain(), [s, b] = noise('bandpass', 1500, .8), T = AC.currentTime; g.gain.value = 0; g.connect(pan(r.x, out)); b.connect(g); r.s = {g, b, src: [s]};
+    if (r.wh){ const o = AC.createOscillator(), og = AC.createGain(); o.frequency.value = r.wh; og.gain.value = .32; o.connect(og); og.connect(g); o.start(); r.s.o = o; r.s.src.push(o); } };
+  const fly = r => { const T = AC.currentTime, up = 1 - r.y / H, v = Math.min(1, -r.vy / 11); r.s.g.gain.setTargetAtTime(loud() ? .05 + .09 * v : 0, T, .03); r.s.b.frequency.setTargetAtTime(700 + 1700 * v, T, .04); if (r.s.o) r.s.o.frequency.setTargetAtTime(r.wh * (1 + up * 1.1), T, .03); };
+  const hush = r => { if (!r.s) return; const T = AC.currentTime; r.s.g.gain.cancelScheduledValues(T); r.s.g.gain.setTargetAtTime(0, T, .012); r.s.src.forEach(x => x.stop(T + .1)); r.s = null; };
+  const bang = (x, y, n) => { if (!loud()) return; const T = AC.currentTime, big = (n - 45) / 35, to = pan(x, out), len = .55 + .5 * big;
+    const o = AC.createOscillator(), og = AC.createGain(); o.frequency.setValueAtTime(170 - 40 * big, T); o.frequency.exponentialRampToValueAtTime(38, T + .35); og.gain.setValueAtTime(.7 + .3 * big, T); og.gain.exponentialRampToValueAtTime(.001, T + len); o.connect(og); og.connect(to); o.start(T); o.stop(T + len);
+    const [s, b] = noise('lowpass', 2600, .5), g = AC.createGain(); b.frequency.setValueAtTime(3800 - 1200 * big, T); b.frequency.exponentialRampToValueAtTime(160, T + len); g.gain.setValueAtTime(.55 + .35 * big, T); g.gain.exponentialRampToValueAtTime(.12, T + .09); g.gain.exponentialRampToValueAtTime(.001, T + len * 1.5); b.connect(g); g.connect(to); s.stop(T + len * 1.5); };
+  let tick = 0; const click = x => { if (!loud() || AC.currentTime - tick < .012) return; const T = tick = AC.currentTime, [s, b] = noise('bandpass', rnd(2200, 5200), 1.2), g = AC.createGain(); g.gain.setValueAtTime(rnd(.12, .3), T); g.gain.exponentialRampToValueAtTime(.001, T + .035); b.connect(g); g.connect(pan(x, out)); s.stop(T + .04); };
+  sb.onclick = () => { if (!AC){ const C = window.AudioContext || window.webkitAudioContext; if (!C){ sb.remove(); return; } AC = new C(); out = AC.createGain(); out.gain.value = .55; const c = AC.createDynamicsCompressor(); out.connect(c); c.connect(AC.destination);
+      nz = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const a = nz.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; }
+    snd = !snd; if (snd) AC.resume(); else rockets.forEach(hush); sb.textContent = snd ? '🔊' : '🔇'; sb.setAttribute('aria-pressed', snd); sb.title = snd ? 'Sound off' : 'Sound on'; };
+  document.addEventListener('visibilitychange', () => { if (AC) document.hidden || !snd ? AC.suspend() : AC.resume(); });
   const frame = t => {
     if (!run) return;
     const dt = Math.min(2, (t - last) / 16.7 || 1); last = t;
     cx.globalCompositeOperation = 'destination-out'; cx.fillStyle = 'rgba(0,0,0,.22)'; cx.fillRect(0, 0, W, H);
     cx.globalCompositeOperation = 'lighter';
     if (t > next && rockets.length < 4){ launch(); next = t + rnd(500, 1300); }
-    rockets = rockets.filter(r => { r.y += r.vy * dt; r.vy += .12 * dt;
+    rockets = rockets.filter(r => { r.y += r.vy * dt; r.vy += .12 * dt; if (r.s) fly(r); else climb(r);
       cx.fillStyle = r.c; cx.beginPath(); cx.arc(r.x, r.y, 2.2, 0, 7); cx.fill();
-      if (r.y <= r.ty || r.vy >= 0){ burst(r.x, r.y, r.c); return false; } return true; });
+      if (r.y <= r.ty || r.vy >= 0){ hush(r); burst(r.x, r.y, r.c); return false; } return true; });
     sparks = sparks.filter(s => { s.age += dt; s.vx *= .985; s.vy = s.vy * .985 + .06 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
       const k = 1 - s.age / s.life; if (k <= 0) return false;
-      cx.globalAlpha = k; cx.fillStyle = s.c; cx.beginPath(); cx.arc(s.x, s.y, 1.8 * k + .6, 0, 7); cx.fill(); cx.globalAlpha = 1; return true; });
+      cx.globalAlpha = k; cx.fillStyle = s.c; cx.beginPath(); cx.arc(s.x, s.y, 1.8 * k + .6, 0, 7); cx.fill(); if (s.cr && k < .65 && Math.random() < .013 * dt){ cx.globalAlpha = 1; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(s.x, s.y, 3.4, 0, 7); cx.fill(); click(s.x); } cx.globalAlpha = 1; return true; });
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
   addEventListener('pointerdown', e => { if (run && !e.target.closest('a,button,input,select,textarea,dialog,#topBar')) launch(e.clientX, e.clientY); }, {passive: true});
-  window.fwStop = () => { run = false; cv.remove(); note.remove(); };
+  window.fwStop = () => { run = false; if (AC) AC.close(); cv.remove(); note.remove(); };
 })();
 </script>
 <script>/* live demo always opens in a new tab or window (10 Dec 2026) */document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;try{var u=new URL(a.getAttribute("href"),location.href);if(/\/demo\/(index\.html)?$/.test(u.pathname)&&!/\/demo\//.test(location.pathname)){e.preventDefault();window.open(u.href,"_blank","noopener");}}catch(x){}},true);</script>
