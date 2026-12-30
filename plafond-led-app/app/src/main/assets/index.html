@@ -8117,7 +8117,7 @@ async function hueSenLoad(){
   try { const r = await appCall('get', [hueUrl(`/${HUE.key}/sensors`)], 9000); if (hueErr(r)) return; const a = hueSenOf(r); if (JSON.stringify(a) !== JSON.stringify(hueSens)){ hueSens = a; hueCardsUpdate(); } } catch(e){}
 }
 const hueSenCards = () => HUE.key ? hueSens.map(x => `<div class="dev" data-hue-s="${esc(x.id)}"${x.off ? ' style="opacity:.55"' : ''}>
-    <div class="dfn"><b>${esc(x.n)}</b><span class="kb">Hue</span></div>
+    <div class="dfn"><b>${esc(x.n)}</b><span class="kb">Philips Hue</span></div>
     <div class="hint"><span class="dn">${esc(x.mod)}${x.bat != null || x.off ? ' · ' : ''}</span>${x.bat != null ? `<span class="bat" style="white-space:nowrap${x.bat < 20 ? ';color:var(--err);font-weight:700' : ''}">🔋 ${Math.round(x.bat)}&nbsp;%${x.off ? ' · ' : ''}</span>` : ''}${x.off ? '<span class="nt">not reachable</span>' : ''}</div>
     ${x.off ? '' : `<div class="ikea-clim" style="font-size:clamp(1.05rem,5.2vw,1.35rem);margin:8px 0 2px;color:var(--ink);display:flex;flex-wrap:wrap;column-gap:.9em;row-gap:2px;margin-right:-48px">${motVals([['motion', !!x.v]], x.lux)}${x.t != null ? `<span style="white-space:nowrap">🌡️ <b>${x.t.toFixed(1)}</b>&nbsp;°C</span>` : ''}</div>`}
     ${ikeaSeenTxt({lastSeen: x.at}, true)}
