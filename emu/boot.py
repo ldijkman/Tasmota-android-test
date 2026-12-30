@@ -1,4 +1,4 @@
-# 29.67: the house server starts by itself after a restart of the phone, without opening the app, and passes switches on
+# 29.67 b: the house server starts by itself after a restart of the phone, without opening the app, and passes switches on
 exec(open('emu/tuya.py').read().split("ST=\"(()=>")[0].replace("log.txt","boot.txt"))
 import re,http.server,threading,urllib.parse,http.cookiejar
 class F(http.server.BaseHTTPRequestHandler):   # a pretend Tasmota on the computer: 10.0.2.2:8097
@@ -44,7 +44,7 @@ try:
     p.ev("Tasmota.houseBattery();1"); time.sleep(4); shot('battery'); adb('shell','input','keyevent','4'); time.sleep(2)
     reboot(); w=wait(120); check('after a restart: runs by itself, seconds:',w is not None,w); log('app screen open:',act(),'pid',adb('shell','pidof',PK).strip())
     g,s,wi=switch(); check('another device switches, app not opened',json.loads(g)=={'ok':True,'body':'{"POWER":"ON"}'},g); check('and scans',json.loads(s)['ok'] and '10.0.2.2' in s,s[:300]); log('wifi',wi)
-    adb('shell','cmd','statusbar','expand-notifications'); time.sleep(3); shot('note'); adb('shell','cmd','statusbar','collapse'); log(re.findall(r'android.text=String \((http[^)]*|Waiting[^)]*)',adb('shell','dumpsys','notification','--noredact')))
+    adb('shell','cmd','statusbar','expand-notifications'); time.sleep(4); shot('note'); adb('shell','cmd','statusbar','collapse'); log(re.findall(r'android.text=String \((http[^)]*|Waiting[^)]*)',adb('shell','dumpsys','notification','--noredact')))
     adb('shell','am','start','-W','-n',PK+'/.MainActivity'); time.sleep(12); p=page(); check('app opens on the server that runs',json.loads(p.ev('Tasmota.houseInfo()'))['running'] is True); check('green house',p.ev("!document.getElementById('hsBdg').hidden"))
     adb('shell','input','keyevent','3'); log(adb('install','-r','app.apk')); w=wait(60); check('after an update of the app: runs again',w is not None,w)
     adb('shell','am','start','-W','-n',PK+'/.MainActivity'); time.sleep(12); p=page(); p.ev("Tasmota.houseSet(false,'');1"); time.sleep(3); check('turned off',not up())
