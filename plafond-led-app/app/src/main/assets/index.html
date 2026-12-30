@@ -366,6 +366,11 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   .menu button{display:flex;align-items:center;gap:10px;width:100%;padding:12px;background:transparent;color:var(--ink);font-weight:600;text-align:left;border-radius:8px}
   .menu button:active{background:var(--line)}
   .menu svg{color:var(--muted)}
+  /* 29.64: House server = first item with its state, and a green house on the ☰ button while it runs */
+  .menu #mHouse{border:1.5px solid var(--line);border-radius:12px;margin:2px 0 6px}.menu #mHouse.on{border-color:#1f9d57;background:rgba(31,157,87,.13)}
+  .menu .hs-w{opacity:.65;font-weight:400;font-size:.8em}.menu .hs-st{margin-left:auto;font-size:.78rem;font-weight:800;line-height:1;white-space:nowrap;padding:6px 10px;border-radius:12px;color:var(--muted);border:1px solid var(--line)}.menu #mHouse.on .hs-st{background:#1a7f45;border-color:#1a7f45;color:#fff}
+  .hs-bdg{position:absolute;top:-4px;right:-9px;width:23px;height:23px;border-radius:50%;background:#1a7f45;border:2px solid #fff;font:11px/19px system-ui,sans-serif;text-align:center;pointer-events:none}@media (max-width:345px){.menu .hs-w{display:none}}
+  .hs-bdg[hidden],body:has(#modeTag.off) .hs-bdg{display:none}
   .sheet{z-index:9;align-items:flex-start}
   .sheet .modal-card{max-width:520px;margin-top:calc(env(safe-area-inset-top, 0px) + 8px)}
   .sheet-head{display:flex;align-items:center;justify-content:space-between;margin:-4px 0 8px}
@@ -1528,9 +1533,12 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
 </div>
 <button class="burger" id="burger" aria-label="Menu" aria-haspopup="true" aria-expanded="false" onclick="toggleMenu()">
   <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
-</button>
+<span class="hs-bdg" id="hsBdg" aria-hidden="true" hidden>🏠</span></button>
 <div class="menu" id="menu" role="menu" hidden>
   <div class="mn-head"><b>Menu</b><button type="button" class="mn-x" onclick="toggleMenu(false)" aria-label="Close menu">✕</button></div>
+  <button role="menuitem" id="mHouse" onclick="openSheet('house')" hidden>
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg>
+    House server <span class="hs-w">this phone</span><span class="hs-st" id="mHouseSt"></span></button>
   <div class="thm"><div class="tl">Theme <span id="thmName">Auto</span></div><span class="sg" id="thmSeg" role="group" aria-label="Theme">
     <span class="sgr"><button type="button" data-t="" title="Auto (follows the phone)" aria-label="Auto, follows the phone" style="--b:#f4f2ee;--c:#141414;--o:#e8a317"></button><button type="button" data-t="light" title="Light" aria-label="Light" style="--b:#f4f2ee;--c:#ffffff;--o:#e8a317"></button><button type="button" data-t="dark" title="Dark" aria-label="Dark" style="--b:#141414;--c:#1f1f1f;--o:#e8a317"></button><button type="button" data-t="blue" title="Blue" aria-label="Blue" style="--b:#0d1626;--c:#16233a;--o:#e8a317"></button><button type="button" data-t="black" title="Black (OLED)" aria-label="Black, for OLED screens" style="--b:#000;--c:#0e0e0e;--o:#e8a317"></button><button type="button" data-t="forest" title="Forest" aria-label="Forest" style="--b:#0f1a14;--c:#18281f;--o:#e8b84a"></button><button type="button" data-t="warm" title="Night warm" aria-label="Night warm" style="--b:#1a1410;--c:#261d17;--o:#d9822b"></button></span><span class="sgr"><button type="button" data-t="neon" title="Neon" aria-label="Neon" style="--b:#07070f;--c:#11112a;--o:#00e5ff"></button><button type="button" data-t="sunset" title="Sunset" aria-label="Sunset" style="--b:#1b0e2d;--c:#2a1645;--o:#ff7a3d"></button><button type="button" data-t="ocean" title="Ocean" aria-label="Ocean" style="--b:#031922;--c:#072a38;--o:#2ef2c5"></button><button type="button" data-t="android" title="Android green" aria-label="Android green" style="--b:#07100a;--c:#0f1d14;--o:#3ddc84"></button><button type="button" data-t="galaxy" title="Galaxy" aria-label="Galaxy" style="--b:#110a22;--c:#1c1237;--o:#c77dff"></button><button type="button" data-t="candy" title="Candy (light)" aria-label="Candy, light" style="--b:#fff0f6;--c:#ffffff;--o:#ff2d87"></button></span><span class="sgr"><button type="button" data-t="silver" title="Silver (light)" aria-label="Silver, light" style="--o:#4f6884;background:linear-gradient(135deg,#ffffff,#aeb6bf 48%,#d7dce2 52%,#f4f6f8)"></button><button type="button" data-t="gold" title="Gold" aria-label="Gold" style="--o:#ffc83d;background:linear-gradient(135deg,#fff0a8,#e0aa22 45%,#8a6510 55%,#f2cf5e)"></button><button type="button" data-t="chrome" title="Chrome" aria-label="Chrome" style="--o:#e6edf5;background:linear-gradient(135deg,#fafcff,#8c96a1 47%,#2b3036 53%,#c9d1da)"></button><button type="button" data-t="red" title="Red" aria-label="Red" style="--b:#14040a;--c:#24080f;--o:#ff3b4e"></button><button type="button" data-t="electric" title="Electric blue" aria-label="Electric blue" style="--b:#030c22;--c:#08183d;--o:#2f8cff"></button><button type="button" data-t="yellow" title="Yellow" aria-label="Yellow" style="--b:#0f0e05;--c:#1b1a08;--o:#ffe600"></button><button type="button" data-t="my" id="myThmBtn" title="My colours (pick your own)" aria-label="My colours, pick your own" style="--o:#e8a317;background:conic-gradient(#ff3b4e,#ffe600,#3ddc84,#00e5ff,#2f8cff,#c77dff,#ff3b4e)"></button></span></span>
     <div id="myEd" hidden></div></div>
@@ -1590,9 +1598,6 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   <button role="menuitem" id="mExp" onclick="openSheet('exp')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 15h9"/></svg>
     Experimental <span style="color:#c58cff;font-weight:400;font-size:.72em;margin-left:4px">try at your own risk</span></button>
-  <button role="menuitem" id="mHouse" onclick="openSheet('house')" hidden>
-    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg>
-    House server on this phone</button>
   <button role="menuitem" onclick="openSheet('share')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></g></svg>
     Share setup <span style="color:#4ea8ff;font-weight:400;font-size:.72em;margin-left:4px">(same Wi-Fi)</span></button>
@@ -2039,7 +2044,9 @@ function showWifi(){
                 : !w.loc ? 'Show network name? Turn on Location on the phone (tap).' : '';
   // Ander netwerk dan vorige keer: Tasmota-status opnieuw ophalen en oude scanresultaten weg
   const key = (w.ssid||'') + '|' + (w.ip||'');
-  if (lastWifi !== null && key !== lastWifi){
+  if (!w.ssid && !w.ip) return;   // 29.66: not known (yet): the PC version answers a moment after the start
+  const [s0, i0] = (lastWifi || '|').split('|'), same = i0 === (w.ip||'') && (!s0 || !w.ssid);   // only the name came later
+  if (lastWifi !== null && key !== lastWifi && !same){
     scanNote = 'Different wifi network — scan again to see what is reachable here.'; renderDevs();
     refresh().then(syncTime);
   }
@@ -3712,6 +3719,7 @@ function closeRules(){ const v = document.getElementById('rulesView'); if (v.hid
 function ruleBar(){
   const R = ruleRunner();
   if (R.ok) return `<div class="rl-bar"><span>🏠 House server is on<small>All rules run, also when this app is closed.</small></span></div>`;
+  if (R.how === 'pc' && window.pcHouse) return `<div class="rl-bar off" role="alert"><span>Rules are paused: house server is off<small>Rules only run while the house server runs.</small></span><button type="button" onclick="pcHouse()">Turn on</button></div>`;   // PC 1.41
   if (R.how === 'pc') return `<div class="rl-bar off" role="alert"><span>Rules are paused: house server is off<small>Stop this program and start it with <b>--lan</b> behind it.</small></span><button type="button" onclick="ruleLan()">How</button></div>`;
   if (R.how === 'old') return `<div class="rl-bar off" role="alert"><span>Rules are paused<small>This house server is too old for rules. Get the newest version (PC 1.38, app 29.57).</small></span></div>`;
   return `<div class="rl-bar off" role="alert"><span>Rules are paused: house server is off<small>Rules only run while the house server runs.</small></span><button type="button" onclick="ruleTurnOn()">Turn on</button></div>`;
@@ -7474,7 +7482,7 @@ async function saveDevEdit(ip, before, icon, oncolor){
 function removeDev(ip){
   const d = loadDevs().find(x => x.ip === ip), name = d && (d.friendly || d.name);
   askConfirm(`Are you sure you want to remove <b>${esc(name || ip)}</b>${name ? ` <span style="color:var(--muted)">(${ip})</span>` : ''}?`, () => {
-    saveDevs(loadDevs().filter(x => x.ip !== ip)); scanNote = ''; renderDevs();
+    saveDevs(loadDevs().filter(x => x.ip !== ip)); scanNote = ''; renderDevs(); if (devNow() === ip) clearReachMsg();
   });
 }
 // Locatie van de telefoon als Latitude/Longitude in Tasmota zetten (voor zonsopkomst/-ondergang)
@@ -7633,7 +7641,7 @@ function toggleMenu(force){
   const open = force !== undefined ? force : m.hidden;
   m.hidden = !open; b.setAttribute('aria-expanded', open);
   if (open){ const c = m.querySelector('.mn-close'); if (c && m.lastElementChild !== c) m.appendChild(c); }   // Close stays the last item (also after items added later)
-  if (open) showHome();
+  if (open){ showHome(); houseState(); }
 }
 document.addEventListener('click', e => {
   if (!e.target.closest('#menu') && !e.target.closest('#burger')) toggleMenu(false);
@@ -9847,7 +9855,7 @@ function wizRunner(){
 function wizRunNote(){
   const r = wizRunner();
   return r ? `WiZ lamps have no clock we can set, so ${r} switches them at these times, while it runs. Sunrise and sunset use this phone's location.`
-    : 'WiZ lamps have no clock we can set: the house server switches them. Turn on ☰ › House server on this phone (or use the PC version), else these schedules don\'t run.';
+    : 'WiZ lamps have no clock we can set: the house server switches them. Turn on ☰ › House server (or use the PC version), else these schedules don\'t run.';
 }
 // the schedules + auto-off times go to the house server (Tasmota.wizCfg / wizAuto); it switches the lamps
 let wizCfgT = null;
@@ -9897,7 +9905,7 @@ function wizEdit(m){
     <div class="hint" style="margin-top:6px">A = automatic: the colour the lamp has now${plug ? ' (amber for a plug)' : ''}</div>
     <div class="oc-prev"><span>Preview when on</span><span id="ocPrev" style="flex:none"></span></div>
     <label class="t" for="edPulse" style="margin-top:14px">Auto-off <span style="opacity:.7">(after the app switches it on, the house server switches it off again)</span></label>
-    ${aoSelHtml(wizAutoMin(m))}<div class="hint" style="margin-top:6px">⚠️ Only when you switch it on with this app (card, tile, scene). Not with the WiZ app, a remote or a wall switch. ${wizRunner() ? 'Runs on ' + wizRunner() + '.' : 'Needs the house server: ☰ › House server on this phone, or the PC version.'}</div>
+    ${aoSelHtml(wizAutoMin(m))}<div class="hint" style="margin-top:6px">⚠️ Only when you switch it on with this app (card, tile, scene). Not with the WiZ app, a remote or a wall switch. ${wizRunner() ? 'Runs on ' + wizRunner() + '.' : 'Needs the house server: ☰ › House server, or the PC version.'}</div>
     ${plug ? '' : `<div id="wizFade" style="margin-top:14px"><label class="t">Fade in / fade out <span style="opacity:.7">(how slowly the lamp goes on and off)</span></label><div class="hint">Reading the lamp…</div></div>
     <button type="button" class="b-tog" style="margin-top:12px" onclick="closeEditView();wizLightOpen('${esc(m)}')">💡 Brightness, white and colour…</button>`}
     <div class="hint" id="edMsg"></div>
@@ -11164,16 +11172,16 @@ function lscSoon(x){   // an On time in the lamp that is too close: the fade sho
   return ''; }
 const lscFadeTxt = x => { const f = lscFade(x) * 5; return f ? `On: starts ${f} minutes before, fully on at the set time. Off: almost off at the set time, fully off ${f} minutes later. Switched on in this app? Then it goes off within seconds of the Off time.` : 'No fade (a try: check that your lamp really switches).'; };
 function lscProblem(x){ if (!x) return ''; const W = lscPlan(x).where, h = Object.keys(W).filter(n => W[n] === 'house');
-  return h.length && !lscRunner() ? `Schedule ${lscNos(h)} does not fit in the device and needs the house server: ${window.__PC ? 'update it to PC 1.35 or app 29.36' : 'turn on ☰ › House server on this phone'}.` : x.dw ? 'Not in the device yet: it is written when the device answers.' : lscSoon(x); }
+  return h.length && !lscRunner() ? `Schedule ${lscNos(h)} does not fit in the device and needs the house server: ${window.__PC ? 'update it to PC 1.35 or app 29.36' : 'turn on ☰ › House server'}.` : x.dw ? 'Not in the device yet: it is written when the device answers.' : lscSoon(x); }
 function lscWhere(x){   // the line under Schedules
   if (!x) return ''; const rd = lscRd[x.m] || {}; return (rd.err && lscTk(x).length ? '⚠ No answer now: these are the times saved in this app. ' : '') + lscWhere0(x) + lscExtraTxt(x);
 }
 function lscWhere0(x){
   const P = lscPlan(x), n = Object.keys(P.where), d = n.filter(i => P.where[i] === 'dev'), h = n.filter(i => P.where[i] === 'house'), w = lscLamp(x).b || lscLamp(x).c ? 'lamp' : 'plug';
-  if (!n.length) return !P.can ? `This ${w} can't keep times itself: ${window.__PC ? lscSrv() + ' switches it, while it runs' : 'the house server switches it (☰ › House server on this phone)'}.` : x.keep === 'house' ? `${lscSrv()[0].toUpperCase() + lscSrv().slice(1)} switches it (✎ Edit to change that).`
+  if (!n.length) return !P.can ? `This ${w} can't keep times itself: ${window.__PC ? lscSrv() + ' switches it, while it runs' : 'the house server switches it (☰ › House server)'}.` : x.keep === 'house' ? `${lscSrv()[0].toUpperCase() + lscSrv().slice(1)} switches it (✎ Edit to change that).`
     : `Kept in the ${w} itself (test): it switches with your phone off.${w === 'lamp' ? ' ' + lscFadeTxt(x) : ''} ${w === 'lamp' ? 'Wake-up and sleep' : 'Cycle Time'} timers of the LSC / Tuya app show here too.`;
   return [d.length ? `🔌 Schedule ${lscNos(d)}: in the ${w} itself${x.dw ? ' (not written yet)' : x.dc ? ` (${x.dc})` : ''}.${P.fade || P.nof ? ' ' + lscFadeTxt(x) : ''}${P.night ? ' Past midnight: it goes off the next day.' : ''}${P.sun ? ' Sunrise / sunset: the app writes the new time each day that you open it.' : ''}` : '',
-    h.length ? `🏠 Schedule ${lscNos(h)}: ${lscSrv()}${lscRunner() ? '' : ' (OFF now: turn on ☰ › House server on this phone, else it does not run)'}.` : ''].filter(Boolean).join(' ');
+    h.length ? `🏠 Schedule ${lscNos(h)}: ${lscSrv()}${lscRunner() ? '' : ' (OFF now: turn on ☰ › House server, else it does not run)'}.` : ''].filter(Boolean).join(' ');
 }
 // ---- Edit
 function lscEdit(m){
@@ -11359,7 +11367,7 @@ function snfSchedTick(){ if (!snfPushed){ snfPushed = true; snfCfgPush(); }
     if ((!S || Date.now() - S.fetched > 5 * 60e3) && !snfSF[k]){ snfSF[k] = 1;
       fetchSched(k).finally(() => { delete snfSF[k]; if (!devSched[k]) devSched[k] = {timers: [], glob: true, t0: Date.now(), at: Date.now(), fetched: Date.now()}; snfCardsUpdate(); }); } }); }
 const SNF_OWN = 'Times that you set in the eWeLink app are separate: they keep running too, and they do not show here.';
-const snfWhere = () => (snfRunner() ? '🏠 The house server on this phone switches the Sonoff at these times, so this phone must stay on and at home. ' : '⚠ These times need the house server: turn on ☰ › House server on this phone, else they do not run. ') + SNF_OWN;
+const snfWhere = () => (snfRunner() ? '🏠 The house server on this phone switches the Sonoff at these times, so this phone must stay on and at home. ' : '⚠ These times need the house server: turn on ☰ › House server, else they do not run. ') + SNF_OWN;
 // ---- Edit
 function snfEdit(m){
   const x = snfOf(m); if (!x) return; let icon = snfIconOf(x), oc = okColor(x.oc) ? x.oc.toLowerCase() : ''; const up = snfUp(m), can = up && snfAoCan(x), ms = up ? snfAoMs(x) : 0, m0 = ms ? Math.min(60, Math.max(1, Math.round(ms / 60000))) : 0;
@@ -11886,13 +11894,21 @@ function houseRender(msgTxt){
     <div class="hs-pin"><label for="hsPin">${h.pin ? 'New PIN (optional)' : 'Choose a PIN (4 to 8 digits)'}</label>
       <input id="hsPin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="${h.pin ? '••••' : '1234'}">
       ${h.pin ? '<button type="button" class="b-tog" onclick="houseToggle(document.getElementById(\'hsOn\').checked, true)">Save PIN</button>' : ''}</div>
+    ${'auto' in h && h.pin ? `<label class="lt-tog"><span>Start by itself after a restart<small>When the phone has restarted and you unlocked it once. No need to open the app.</small></span>
+      <input type="checkbox" id="hsAuto" ${h.auto ? 'checked' : ''} onchange="houseAuto(this.checked)"></label>
+      ${h.bat ? '<p class="hint" style="margin-top:0">🔋 Battery: Unrestricted ✓ Android does not stop it.</p>' : '<p class="hint" style="margin-top:0">🔋 Android may stop it to save battery. <button type="button" class="b-tog" onclick="window.Tasmota.houseBattery()">Open battery settings</button><br>Then tap Battery › <b>Unrestricted</b>.</p>'}` : ''}
     ${h.running && urls ? `<p class="adn-chk-h" style="margin-top:14px">Open on the other device</p>${urls}` : ''}
     ${msgTxt ? `<p class="adn-err">${msgTxt}</p>` : ''}
     <p class="hint">📈 While it runs, the house server also keeps the <b>house log</b>: temperatures, power and on/off of every device, once a minute. <a href="#" onclick="event.preventDefault();closeSheet();openHl()">Open the house log</a></p>
-    <p class="hint">Only devices with the PIN get in, and only on your own network (or Tailscale). Android may stop it to save battery: allow the app to run in the background (Settings → Apps → Scan &amp; Control → Battery → Unrestricted).</p>
+    <p class="hint">Only devices with the PIN get in, and only on your own network (or Tailscale).${'auto' in h && h.pin ? '' : ' Android may stop it to save battery: allow the app to run in the background (Settings → Apps → Scan &amp; Control → Battery → Unrestricted).'}</p>
     <p class="hint">💡 <b>Use a phone without a SIM card</b> for a wall panel or house server. Safer: nobody at the wall can read your texts, login codes (2FA) or WhatsApp, or make calls, and the phone is not reachable from the mobile network. It also wakes up less, saves battery and never uses mobile data: Wi-Fi is all it needs. Sign out of your Google account too, or use a spare one.</p>`;
 }
-function houseToggle(on, pinOnly){
+function houseAuto(on){ try { window.Tasmota.houseAuto(!!on); } catch(e){} houseRender(); showToast(on ? 'The house server starts by itself after a restart' : 'It does not start by itself any more', 3000); }   // 29.67
+document.addEventListener('visibilitychange', () => { if (!document.hidden && document.getElementById('hsAuto') && document.activeElement !== document.getElementById('hsPin')) houseRender(); });   // back from Android's battery page
+function houseToggle(on, pinOnly, sure){
+  if (!on && !sure && (houseInfo() || {}).running){   // 29.65: say what stops, then ask
+    houseRender(); return askConfirm('<b>Turn off the house server?</b><br><br>Other phones, tablets and PCs lose the connection. Your rules, the house log and the times of lamps that cannot keep them (WiZ, Sonoff) stop.<br><br><small>Your switches, scenes, rules and PIN stay saved.</small>', () => houseToggle(false, false, true), 'Yes, turn off', true, 'No, keep it on');
+  }
   const pin = (document.getElementById('hsPin') || {}).value || '';
   if (pin && !/^\d{4,8}$/.test(pin)) return houseRender('The PIN must be 4 to 8 digits.');
   const first = on && !(houseInfo() || {}).running;
@@ -11905,14 +11921,24 @@ function houseToggle(on, pinOnly){
   houseBar();
   houseRender(pinOnly && pin ? 'PIN saved. Other devices ask for the new PIN.' : (on && !r.running ? 'Could not start: is port 8800 in use?' : ''));
 }
+// 29.64: House server at the top of ☰ with ● ON / ○ off, and the green house on ☰ (this phone or this PC runs it; not on a page that another device serves)
+function houseState(){
+  const P = window.__PC, m = document.getElementById('mHouse'), B = document.getElementById('hsBdg'), g = document.getElementById('burger'); if (!m || !B) return;
+  const pc = !!(P && P.houseset && window.pcHouse), pcOn = !!(P && P.lan && /^(127\.0\.0\.1|localhost)$/.test(location.hostname));
+  const on = pcOn || (!P && !isPC() && !!(window.Tasmota && window.Tasmota.houseInfo) && !!(houseInfo() || {}).running);
+  if (pc){ [...m.childNodes].forEach(x => { if (x.nodeType === 3 && x.textContent.trim()) x.textContent = ' House server '; }); if (!document.getElementById('mHouseSt')) m.insertAdjacentHTML('beforeend', '<span class="hs-st" id="mHouseSt"></span>'); m.querySelector('.hs-w').textContent = 'this PC'; }
+  m.classList.toggle('on', on); const t = document.getElementById('mHouseSt'); if (t) t.textContent = on ? '● ON' : '○ off';
+  B.hidden = !on; if (g) g.setAttribute('aria-label', on ? 'Menu. House server is on' : 'Menu');
+}
 function houseBar(){
+  setTimeout(houseState, 0);
   const b = document.getElementById('hsBar'); if (!b) return;
   const h = (window.Tasmota && window.Tasmota.houseInfo && !isPC()) ? houseInfo() : null, on = !!(h && h.running);
   b.hidden = !on; document.body.classList.toggle('hs-on', on);
   const u = on && (h.urls || [])[0]; document.getElementById('hsBarUrl').textContent = u ? ' · ' + u.split('  ')[0].replace(/^https?:\/\//, '') : '';
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) houseBar(); });
-setTimeout(houseBar, 0);
+setTimeout(houseBar, 0); document.addEventListener('DOMContentLoaded', () => setTimeout(houseState, 0));
 function houseQrBig(b){
   const d = document.createElement('div'); d.className = 'hs-qrbig'; d.innerHTML = b.innerHTML + '<p>Scan with the camera of the other phone or iPad</p>';
   d.onclick = () => d.remove(); document.body.appendChild(d);
@@ -12792,7 +12818,7 @@ async function doSaveTimers(){
     const hk = ipEl.value.trim();
     if (APP && ikeaKey(hk)){ fetchSched(hk).then(() => ikeaCardsUpdate()); syncTime(); }
     else if (APP && lscKey(hk)){ fetchSched(hk).then(() => lscCardsUpdate()); syncTime(); showSchedFor(); const w = lscProblem(lscOf(lscKey(hk))); if (w) msg('Saved. ⚠ ' + w, 'err'); }
-    else if (APP && snfKey(hk)){ fetchSched(hk).then(() => snfCardsUpdate()); syncTime(); showSchedFor(); if (!snfRunner()) msg('Saved. ⚠ These times need the house server: turn on ☰ › House server on this phone.', 'err'); }
+    else if (APP && snfKey(hk)){ fetchSched(hk).then(() => snfCardsUpdate()); syncTime(); showSchedFor(); if (!snfRunner()) msg('Saved. ⚠ These times need the house server: turn on ☰ › House server.', 'err'); }
     else if (APP && tapoKey(hk)){ fetchSched(hk).then(() => tapoCardsUpdate()); syncTime(); showSchedFor(); }
     else if (APP && wizKey(hk)){ fetchSched(hk).then(() => wizCardsUpdate()); syncTime(); if (!wizRunner()) msg('Saved. ⚠ ' + wizRunNote(), 'err'); }
     else if (APP && hueKey(hk)){ fetchSched(hk).then(() => hueCardsUpdate(true)); syncTime();
@@ -12861,12 +12887,20 @@ async function saveNames(){
   } catch(e){ m.style.color='var(--err)'; m.textContent = 'Save failed: switch not reachable.'; }
 }
 
+// 29.66: the switch that was open last can be gone (card removed, address unknown, or nothing saved yet): then no red line about it
+function worthAsking(ip){
+  if (!document.getElementById('schedView').hidden) return true;
+  if (!ip || isLost(ip)) return false;
+  const L = loadDevs(); if (L.length) return L.some(d => d.ip === ip);
+  try { return !!localStorage.getItem('tas_ip'); } catch(e){ return false; }
+}
 async function refresh(){
   const ip = devNow();
   const ipA = document.getElementById('ipLabel');
   ipA.textContent = ipEl.value.trim();
   ipA.href = 'http://' + ipEl.value.trim() + '/';
   showSchedFor();
+  if (!worthAsking(ip)){ showPower(null); clearReachMsg(); return; }
   try {
     const r = await send('Power'); if (devNow() !== ip) return;
     showPower(r && r.POWER ? r.POWER : null);
@@ -13105,14 +13139,14 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.63';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.67';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();
     if (info.version === 'demo') { t = '🎮 Live demo · simulated switches'; c = 'demo'; }
     else if (P && /^Phone/.test(P.version || '')) { t = '🏠 House server on a phone' + (P.server ? ' · ' + P.server : ''); c = 'house'; }
     else if (P && P.lan && !/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) { t = '🏠 House server on a PC' + (/^PC \d/.test(P.version || '') ? ' ' + P.version.slice(3) : '') + ' · screens ' + SCREENS; c = 'house'; }
-    else if (P) { t = '💻 PC version' + (/^PC \d/.test(P.version || '') ? ' ' + P.version.slice(3) : '') + ' · screens ' + SCREENS + (P.lan ? ' · house server on' : ''); c = 'pc'; }
+    else if (P) { t = (/^PC \d/.test(P.version || '') ? '💻 ' + P.version : '💻 PC version') + ' · screens ' + SCREENS; c = 'pc'; }
     else if (window.Tasmota) { t = '📱 Android app'; c = 'app'; }
     else { t = '🌐 Browser'; c = 'web'; }
   } catch(e){ return; }

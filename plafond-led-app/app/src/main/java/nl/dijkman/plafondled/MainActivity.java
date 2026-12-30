@@ -382,11 +382,6 @@ public class MainActivity extends Activity {
     }
 
     private void callback(String id, boolean ok, String body) {
-        if (id != null && id.startsWith("hs:")) {   // an answer for the house server, not for this page
-            Ble.Done d = hsWait.remove(id);
-            if (d != null) d.done(ok, body);
-            return;
-        }
         final String b64 = Base64.encodeToString(body.getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
         final String js = "window.__tasCb && window.__tasCb('" + id.replace("'", "") + "'," + ok + ",'" + b64 + "')";
         web.post(() -> web.evaluateJavascript(js, null));
@@ -437,23 +432,55 @@ public class MainActivity extends Activity {
         try { return java.net.URLEncoder.encode(s == null ? "" : s, "UTF-8"); } catch (Exception e) { return ""; }
     }
 
+    static String tsJson(android.content.Context c) {
+        JSONObject o = new JSONObject();
+        try {
+            boolean inst;
+            try { c.getPackageManager().getPackageInfo(TS_PKG, 0); inst = true; } catch (Exception e) { inst = false; }
+            o.put("installed", inst);
+            String ip = "";
+            java.util.Enumeration<java.net.NetworkInterface> en = java.net.NetworkInterface.getNetworkInterfaces();
+            while (en != null && en.hasMoreElements() && ip.isEmpty()) {
+                java.net.NetworkInterface ni = en.nextElement();
+                String n = ni.getName();
+                if (n == null || !(n.startsWith("tun") || n.startsWith("tailscale")) || !ni.isUp()) continue;
+                java.util.Enumeration<java.net.InetAddress> ad = ni.getInetAddresses();
+                while (ad.hasMoreElements()) {
+                    java.net.InetAddress a = ad.nextElement();
+                    byte[] b = a.getAddress();
+                    // 100.64.0.0/10: het adresbereik van Tailscale
+                    if (b.length == 4 && (b[0] & 0xff) == 100 && (b[1] & 0xc0) == 64) { ip = a.getHostAddress(); break; }
+                }
+            }
+            o.put("on", !ip.isEmpty());
+            o.put("ip", ip);
+        } catch (Exception ignored) { }
+        return o.toString();
+    }
+
+    static String wifiJson(android.content.Context ctx) {
+        try {
+            String[] c = WifiWidget.current(ctx);
+            JSONObject o = new JSONObject();
+            o.put("ssid", c[0] == null ? "" : c[0]);
+            o.put("ip", c[1]);
+            o.put("status", c[2]);
+            o.put("perm", ctx.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)
+                    == android.content.pm.PackageManager.PERMISSION_GRANTED);
+            boolean loc = true;
+            if (android.os.Build.VERSION.SDK_INT >= 28) {
+                android.location.LocationManager lm = ctx.getSystemService(android.location.LocationManager.class);
+                loc = lm != null && lm.isLocationEnabled();
+            }
+            o.put("loc", loc);
+            return o.toString();
+        } catch (Exception e) { return "{}"; }
+    }
+
     // ---- House server on this phone (HouseServer + HouseService) ----
     private Bridge bridge;
-    private final java.util.Map<String, Ble.Done> hsWait = new java.util.concurrent.ConcurrentHashMap<>();
-    private final java.util.concurrent.atomic.AtomicLong hsN = new java.util.concurrent.atomic.AtomicLong();
     private void houseApi() {
-        HouseServer.api = new HouseServer.Api() {
-            @Override public void call(String what, String[] a, Ble.Done d) {
-                String id = "hs:" + hsN.incrementAndGet();
-                hsWait.put(id, d);
-                if (what.equals("get")) bridge.get(a[0], id);
-                else if (what.equals("post")) bridge.post(a[0], a[1], id);
-                else { bridge.scanHints(a.length > 1 ? a[1] : ""); bridge.scanRange(a[0], id); }
-            }
-            @Override public String wifi() { try { return bridge.wifiInfo(); } catch (Exception e) { return "{}"; } }
-            @Override public String ts() { try { return bridge.tailscaleInfo(); } catch (Exception e) { return "{}"; } }
-            @Override public void setAuth(String json) { Auth.setAll(MainActivity.this, json); }
-        };
+        HouseApi.install(this);   // 29.67: works without this screen too (after a restart of the phone)
         if (HouseServer.wanted(this) && HouseServer.hasPin(this) && !HouseServer.running()) {
             try { HouseService.start(this); } catch (Exception ignored) { }
         }
@@ -463,6 +490,9 @@ public class MainActivity extends Activity {
             org.json.JSONObject o = new org.json.JSONObject();
             o.put("on", HouseServer.wanted(this)); o.put("running", HouseServer.running()); o.put("pin", HouseServer.hasPin(this));
             o.put("urls", new org.json.JSONArray(HouseServer.urls())); o.put("port", HouseServer.PORT);
+            o.put("auto", HouseServer.auto(this));   // 29.67: start by itself after a restart of the phone
+            android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+            o.put("bat", pm != null && pm.isIgnoringBatteryOptimizations(getPackageName()));   // true = Android does not stop it to save battery
             return o.toString();
         } catch (Exception e) { return "{}"; }
     }
@@ -488,6 +518,15 @@ public class MainActivity extends Activity {
                 HouseServer.stop();
             }
             return houseInfoJson();
+        }
+
+        /** 29.67: Tasmota.houseAuto(on): the house server starts by itself after a restart of the phone. Returns houseInfo. */
+        @JavascriptInterface
+        public String houseAuto(boolean on) { HouseServer.setAuto(MainActivity.this, on); return houseInfoJson(); }
+        /** Tasmota.houseBattery(): Android's page of this app (Battery › Unrestricted) */
+        @JavascriptInterface
+        public void houseBattery() {
+            web.post(() -> { try { startActivity(new android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + getPackageName()))); } catch (Exception ignored) { } });
         }
 
         /** 28.44: Tasmota.backupSet(json) / backupGet(): a copy of the app's setup in Android's own storage (survives a broken WebView storage) */
@@ -992,31 +1031,7 @@ public class MainActivity extends Activity {
         /** Tasmota.tailscaleInfo(): {"installed":bool, "on":bool, "ip":"100.x.y.z"}.
          *  "on" = er is een VPN-tunnel met een Tailscale-adres (100.64.0.0/10) op dit toestel. */
         @JavascriptInterface
-        public String tailscaleInfo() {
-            JSONObject o = new JSONObject();
-            try {
-                boolean inst;
-                try { getPackageManager().getPackageInfo(TS_PKG, 0); inst = true; } catch (Exception e) { inst = false; }
-                o.put("installed", inst);
-                String ip = "";
-                java.util.Enumeration<java.net.NetworkInterface> en = java.net.NetworkInterface.getNetworkInterfaces();
-                while (en != null && en.hasMoreElements() && ip.isEmpty()) {
-                    java.net.NetworkInterface ni = en.nextElement();
-                    String n = ni.getName();
-                    if (n == null || !(n.startsWith("tun") || n.startsWith("tailscale")) || !ni.isUp()) continue;
-                    java.util.Enumeration<java.net.InetAddress> ad = ni.getInetAddresses();
-                    while (ad.hasMoreElements()) {
-                        java.net.InetAddress a = ad.nextElement();
-                        byte[] b = a.getAddress();
-                        // 100.64.0.0/10: het adresbereik van Tailscale
-                        if (b.length == 4 && (b[0] & 0xff) == 100 && (b[1] & 0xc0) == 64) { ip = a.getHostAddress(); break; }
-                    }
-                }
-                o.put("on", !ip.isEmpty());
-                o.put("ip", ip);
-            } catch (Exception ignored) { }
-            return o.toString();
-        }
+        public String tailscaleInfo() { return tsJson(MainActivity.this); }
 
         /** Tasmota.tailscale(on): Tailscale verbinden of verbreken (opdracht aan de Tailscale-app) */
         @JavascriptInterface
@@ -1042,24 +1057,7 @@ public class MainActivity extends Activity {
 
         /** Tasmota.wifiInfo(): {"ssid":..., "ip":..., "status":"ok|off|none|noname", "perm":bool, "loc":bool} */
         @JavascriptInterface
-        public String wifiInfo() {
-            try {
-                String[] c = WifiWidget.current(MainActivity.this);
-                JSONObject o = new JSONObject();
-                o.put("ssid", c[0] == null ? "" : c[0]);
-                o.put("ip", c[1]);
-                o.put("status", c[2]);
-                o.put("perm", checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)
-                        == android.content.pm.PackageManager.PERMISSION_GRANTED);
-                boolean loc = true;
-                if (android.os.Build.VERSION.SDK_INT >= 28) {
-                    android.location.LocationManager lm = getSystemService(android.location.LocationManager.class);
-                    loc = lm != null && lm.isLocationEnabled();
-                }
-                o.put("loc", loc);
-                return o.toString();
-            } catch (Exception e) { return "{}"; }
-        }
+        public String wifiInfo() { return wifiJson(MainActivity.this); }
 
         /**
          * Tasmota.location(id): huidige locatie van de telefoon -> {"lat","lon","acc"}.
@@ -1210,9 +1208,7 @@ public class MainActivity extends Activity {
         /** Tasmota.scanHints("ip1,ip2"): opgeslagen apparaten, krijgen bij een scan meer geduld */
         @JavascriptInterface
         public void scanHints(String csv) {
-            java.util.Set<String> h = new java.util.HashSet<>();
-            if (csv != null) for (String ip : csv.split(",")) if (!ip.trim().isEmpty()) h.add(ip.trim());
-            scanHints = h;
+            setScanHints(csv);
         }
 
         /** Tasmota.scan(id): zoekt Tasmota-apparaten in het eigen /24-netwerk */
@@ -1229,62 +1225,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void scanRange(final String range, final String id) {
             new Thread(() -> {
-                try {
-                    String prefix; int from = 1, to = 254;
-                    String r = range == null ? "" : range.trim().toLowerCase();
-                    if (r.isEmpty() || r.equals("auto")) {
-                        prefix = localPrefix();
-                    } else {
-                        java.util.regex.Matcher m = java.util.regex.Pattern
-                                .compile("^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})(?:\\.(?:x|\\*|0/24|(\\d{1,3})(?:\\s*-\\s*(\\d{1,3}))?))?(?:/24)?$")
-                                .matcher(r);
-                        if (!m.matches()) { callback(id, false, "Invalid range: " + range); return; }
-                        for (int g = 1; g <= 3; g++)
-                            if (Integer.parseInt(m.group(g)) > 255) { callback(id, false, "Invalid range: " + range); return; }
-                        prefix = m.group(1) + "." + m.group(2) + "." + m.group(3) + ".";
-                        if (m.group(4) != null) {
-                            from = Integer.parseInt(m.group(4));
-                            to = m.group(5) != null ? Integer.parseInt(m.group(5)) : from;
-                            if (from < 1 || to > 254 || from > to) { callback(id, false, "Invalid range: " + range); return; }
-                        }
-                    }
-                    JSONObject res = new JSONObject();
-                    JSONArray found = new JSONArray();
-                    String label = prefix == null ? "" :
-                            (from == 1 && to == 254) ? prefix + "0/24" :
-                            from == to ? prefix + from : prefix + from + "–" + to;
-                    res.put("subnet", label);
-                    if (prefix != null) {
-                        // Ronde 1: alle adressen tegelijk (64 threads). Adressen die niet op tijd
-                        // antwoorden (Tasmota in wifi-slaapstand reageert soms traag) krijgen een
-                        // tweede, rustigere ronde met meer geduld.
-                        List<String> slow = new ArrayList<>();
-                        for (int pass = 1; pass <= 2; pass++) {
-                            List<String> ips = new ArrayList<>();
-                            if (pass == 1) for (int i = from; i <= to; i++) ips.add(prefix + i);
-                            else ips.addAll(slow);
-                            if (ips.isEmpty()) break;
-                            final int connectMs = pass == 1 ? 1500 : 3000, readMs = pass == 1 ? 3000 : 5000;
-                            ExecutorService pool = Executors.newFixedThreadPool(pass == 1 ? 64 : 24);
-                            List<Future<Object>> jobs = new ArrayList<>();
-                            for (final String ip : ips) jobs.add(pool.submit(() -> probe(ip, connectMs, readMs)));
-                            slow = new ArrayList<>();
-                            for (int k = 0; k < jobs.size(); k++) {
-                                try {
-                                    Object o = jobs.get(k).get();
-                                    if (o instanceof JSONObject) found.put(o);
-                                    else if (o == SLOW) slow.add(ips.get(k));
-                                } catch (Exception ignored) { }
-                            }
-                            pool.shutdown();
-                            pool.awaitTermination(5, TimeUnit.SECONDS);
-                        }
-                    }
-                    res.put("devices", found);
-                    callback(id, true, res.toString());
-                } catch (Exception e) {
-                    callback(id, false, e.toString());
-                }
+                try { callback(id, true, scanJson(range)); }
+                catch (IllegalArgumentException e) { callback(id, false, e.getMessage()); }
+                catch (Exception e) { callback(id, false, e.toString()); }
             }).start();
         }
 
@@ -1709,6 +1652,62 @@ public class MainActivity extends Activity {
             done[0] = true; lm.removeUpdates(ll);
             if (fallback != null) sendLocation(id, fallback); else callback(id, false, "timeout");
         }, 20000);
+    }
+
+    /** A scan of a range ("" / "auto" = own Wi-Fi): {"subnet", "devices": [...]}. Static: the house server (HouseApi) uses it without a screen. */
+    static String scanJson(String range) throws Exception {
+        String prefix; int from = 1, to = 254;
+        String r = range == null ? "" : range.trim().toLowerCase();
+        if (r.isEmpty() || r.equals("auto")) {
+            prefix = localPrefix();
+        } else {
+            java.util.regex.Matcher m = java.util.regex.Pattern
+                    .compile("^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})(?:\\.(?:x|\\*|0/24|(\\d{1,3})(?:\\s*-\\s*(\\d{1,3}))?))?(?:/24)?$")
+                    .matcher(r);
+            if (!m.matches()) throw new IllegalArgumentException("Invalid range: " + range);
+            for (int g = 1; g <= 3; g++)
+                if (Integer.parseInt(m.group(g)) > 255) throw new IllegalArgumentException("Invalid range: " + range);
+            prefix = m.group(1) + "." + m.group(2) + "." + m.group(3) + ".";
+            if (m.group(4) != null) {
+                from = Integer.parseInt(m.group(4));
+                to = m.group(5) != null ? Integer.parseInt(m.group(5)) : from;
+                if (from < 1 || to > 254 || from > to) throw new IllegalArgumentException("Invalid range: " + range);
+            }
+        }
+        JSONObject res = new JSONObject();
+        JSONArray found = new JSONArray();
+        String label = prefix == null ? "" :
+                (from == 1 && to == 254) ? prefix + "0/24" :
+                from == to ? prefix + from : prefix + from + "–" + to;
+        res.put("subnet", label);
+        if (prefix != null) {
+            // Ronde 1: alle adressen tegelijk (64 threads). Adressen die niet op tijd
+            // antwoorden (Tasmota in wifi-slaapstand reageert soms traag) krijgen een
+            // tweede, rustigere ronde met meer geduld.
+            List<String> slow = new ArrayList<>();
+            for (int pass = 1; pass <= 2; pass++) {
+                List<String> ips = new ArrayList<>();
+                if (pass == 1) for (int i = from; i <= to; i++) ips.add(prefix + i);
+                else ips.addAll(slow);
+                if (ips.isEmpty()) break;
+                final int connectMs = pass == 1 ? 1500 : 3000, readMs = pass == 1 ? 3000 : 5000;
+                ExecutorService pool = Executors.newFixedThreadPool(pass == 1 ? 64 : 24);
+                List<Future<Object>> jobs = new ArrayList<>();
+                for (final String ip : ips) jobs.add(pool.submit(() -> probe(ip, connectMs, readMs)));
+                slow = new ArrayList<>();
+                for (int k = 0; k < jobs.size(); k++) {
+                    try {
+                        Object o = jobs.get(k).get();
+                        if (o instanceof JSONObject) found.put(o);
+                        else if (o == SLOW) slow.add(ips.get(k));
+                    } catch (Exception ignored) { }
+                }
+                pool.shutdown();
+                pool.awaitTermination(5, TimeUnit.SECONDS);
+            }
+        }
+        res.put("devices", found);
+        return res.toString();
     }
 
     private static final Object SLOW = new Object();
@@ -2145,6 +2144,11 @@ public class MainActivity extends Activity {
 
     /** IP's van opgeslagen apparaten: die krijgen bij scannen een tweede kans */
     private static volatile java.util.Set<String> scanHints = new java.util.HashSet<>();
+    static void setScanHints(String csv) {
+        java.util.Set<String> h = new java.util.HashSet<>();
+        if (csv != null) for (String ip : csv.split(",")) if (!ip.trim().isEmpty()) h.add(ip.trim());
+        scanHints = h;
+    }
 
     /** Eerste drie delen van het wifi-IP van de telefoon, bv. "10.10.100." */
     private static String localPrefix() throws Exception {
@@ -2163,7 +2167,7 @@ public class MainActivity extends Activity {
     }
 
     /** Geeft {statuscode, body} terug; vraagt een schakelaar om in te loggen (Shelly met wachtwoord), dan met het wachtwoord */
-    private static String[] httpGet(String url, int connectMs, int readMs) throws Exception {
+    static String[] httpGet(String url, int connectMs, int readMs) throws Exception {
         return Auth.request(url, null, connectMs, readMs, Auth.pwFor(null, Auth.hostOf(url)));
     }
 
@@ -2173,7 +2177,7 @@ public class MainActivity extends Activity {
         return Auth.requestRaw(url, null, connectMs, readMs, Home.allow(h) ? Auth.pwFor(null, h) : null);
     }
 
-    private static String[] httpPost(String url, String body, int connectMs, int readMs) throws Exception {
+    static String[] httpPost(String url, String body, int connectMs, int readMs) throws Exception {
         return Auth.request(url, body, connectMs, readMs, Auth.pwFor(null, Auth.hostOf(url)));
     }
 

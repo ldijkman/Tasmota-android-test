@@ -43,7 +43,7 @@ import java.util.concurrent.TimeUnit;
  * Other phones, iPads and PCs on the home Wi-Fi open http://<this phone>:8800, enter the PIN once,
  * and get the app in their browser. The bridge, PIN page and web-app files come from assets/house/
  * (copied from the PC version by tools/make_house.py), so both behave the same.
- * The switches are reached through this app (HouseServer.api, set by MainActivity).
+ * The switches are reached through this app (HouseServer.api = HouseApi, also without an open screen).
  */
 final class HouseServer {
     static final int PORT = 8800;
@@ -70,6 +70,9 @@ final class HouseServer {
 
     static boolean wanted(Context c) { return prefs(c).getBoolean("on", false); }
     static void setWanted(Context c, boolean on) { prefs(c).edit().putBoolean("on", on).apply(); }
+    /** 29.67: start by itself after a restart of the phone (BootReceiver) */
+    static boolean auto(Context c) { return prefs(c).getBoolean("auto", false); }
+    static void setAuto(Context c, boolean on) { prefs(c).edit().putBoolean("auto", on).apply(); }
     static boolean running() { ServerSocket s = server; return s != null && !s.isClosed(); }
 
     // ---------- PIN and sessions ----------

@@ -27,28 +27,48 @@ public class HouseService extends Service {
         Intent i = new Intent(c, HouseService.class);
         if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
     }
+    /** 29.67: after a restart of the phone or an update of the app: on again when it was on */
+    static void again(Context c) {
+        try { if (HouseServer.wanted(c) && HouseServer.hasPin(c) && !HouseServer.running()) start(c); } catch (Exception ignored) { }
+    }
     static void stop(Context c) { c.stopService(new Intent(c, HouseService.class)); }
 
     @Override public IBinder onBind(Intent i) { return null; }
 
+    private final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+    private String shown = "";
+    /** After a restart the Wi-Fi comes later than the server: put the address in the notification when it is there */
+    private final Runnable look = new Runnable() { @Override public void run() {
+        List<String> u = HouseServer.urls(); String t = u.isEmpty() ? "" : u.get(0);
+        if (HouseServer.running() && !t.equals(shown)) try { ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(7, note(true)); } catch (Exception ignored) { }
+        main.postDelayed(this, t.isEmpty() ? 5000 : 60000);
+    } };
+
     @SuppressWarnings("deprecation")
-    @Override public int onStartCommand(Intent intent, int flags, int startId) {
-        Home.init(this);
-        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        if (Build.VERSION.SDK_INT >= 26 && nm != null && nm.getNotificationChannel(CH) == null)
-            nm.createNotificationChannel(new NotificationChannel(CH, "House server", NotificationManager.IMPORTANCE_LOW));
-        boolean ok = HouseServer.start(this);
+    private Notification note(boolean ok) {
         List<String> u = HouseServer.urls();
+        shown = u.isEmpty() ? "" : u.get(0);
         String text = ok ? (u.isEmpty() ? "Waiting for Wi-Fi" : u.get(0)) : "Could not start (port 8800 in use?)";
         Intent open = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent pi = PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CH) : new Notification.Builder(this);
-        Notification n = b.setSmallIcon(R.drawable.ic_launcher)
+        return b.setSmallIcon(R.drawable.ic_launcher)
                 .setContentTitle("House server on")
                 .setContentText(text)
                 .setContentIntent(pi)
                 .setOngoing(true)
                 .build();
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        Home.init(this);
+        HouseApi.install(this);   // 29.67: the switches answer other phones, also when this app was not opened yet
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (Build.VERSION.SDK_INT >= 26 && nm != null && nm.getNotificationChannel(CH) == null)
+            nm.createNotificationChannel(new NotificationChannel(CH, "House server", NotificationManager.IMPORTANCE_LOW));
+        boolean ok = HouseServer.start(this);
+        Notification n = note(ok);
         if (Build.VERSION.SDK_INT >= 34) startForeground(7, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         else startForeground(7, n);
         try {
@@ -66,11 +86,13 @@ public class HouseService extends Service {
         if (ok) Hist.start(this);   // 28.65: the house log, once a minute
         if (ok) WizSched.start(this);   // 28.88: WiZ schedules + auto-off
         if (ok) Rules.start(this);      // 29.57: rules (When / Then)
+        main.removeCallbacks(look); if (ok) main.postDelayed(look, 5000);
         if (!ok) stopSelf();
         return START_STICKY;
     }
 
     @Override public void onDestroy() {
+        main.removeCallbacks(look);
         Hist.stop();
         WizSched.stop();
         Rules.stop();
