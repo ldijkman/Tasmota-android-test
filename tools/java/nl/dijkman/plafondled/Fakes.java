@@ -4,7 +4,7 @@ import org.json.*;
 import java.util.*;
 /** The other parts of the app that Scenes.java and Rules.java use, for the tests on a PC. SceneT.ask goes to the pretend devices in Python. */
 final class Auth { static String[] request(String u, String b, int c, int r, String pw) { return null; } static String pwFor(Context c, String h) { return ""; } static String hostOf(String u) { return ""; } }
-final class Ikea { static String[] request(Context c, String ip, String m, String p, String b) { return null; } static boolean paired(Context c, String ip) { return true; } }
+final class Ikea { static String[] request(Context c, String ip, String m, String p, String b) { return null; } static boolean paired(Context c, String ip) { return true; } interface Go { boolean go(); } interface Msg { void msg(String t); } static void ws(Context c, String ip, Go g, Msg m) { } }
 final class Wiz { static void load(Context c) { } static String request(String ip, String j) { return null; } static JSONArray find(int ms) { return new JSONArray(); } }
 final class Tapo { static String request(Context c, String ip, String p, String j) { return null; } }
 final class TuyaLan { static JSONObject talk(String ip, String i, String k, String v, JSONObject s, JSONArray f, String w) { return null; } static String key(Context c, String i) { return ""; } static JSONObject locate(String i, String k, String p) { return null; } }

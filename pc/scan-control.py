@@ -32,7 +32,7 @@ import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowse
 import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.43'
+VERSION = '1.44'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -3892,6 +3892,7 @@ def _scene_run(sc, keep):
 
 # ---------- rules: When / Then (PC 1.38; same as Rules.java on a phone house server) ----------
 # tas_rules (shared, saved by the page): [{id, on, ts: ms when saved or switched on, w: when, c: [only if], t: [then]}]
+# {k:'sw'} is also for sensors (1.44): key '…|motion', '…|open', '…|leak' (on = motion, open, water).
 #   when: {k:'time', T:'18:30', D:'1111111'} (Sunday first) · {k:'sun', M: 1 sunrise | 2 sunset, T:'+00:15', D}
 #         {k:'val', key:'<device>|<metric>', op:'lt'|'gt', v, u: unit, m: minutes} · {k:'sw', key, s:'on'|'off', m} · {k:'gone', key, m}
 #   only if: {k:'btw', a:'07:00', b:'23:00'} · {k:'dark'} · {k:'light'} · {k:'dev', key, s:'on'|'off'}     then: {s: scene id} · {d: switch key, a:'on'|'off', m: off again after N minutes}
@@ -3937,6 +3938,129 @@ def _rule_sun(day):
     except Exception: return None
 
 
+# ---------- 1.44: motion, door and water sensors of the IKEA hub and the Hue Bridge ----------
+# Values: '<device>|motion' (1 = motion), '|open' (1 = door or window open), '|leak' (1 = water). Rules see them as a switch: {k:'sw', key, s, m}.
+# IKEA: motionSensor / occupancySensor isDetected, openCloseSensor isOpen, waterSensor waterLeakDetected; MYGGSPRAY = two devices with one relationId (light + occupancy).
+# Hue (v1 API): ZLLPresence state.presence; its light and temperature are separate sensors with the same uniqueid in front.
+FAST = ('motion', 'open', 'leak')
+
+
+def ikea_sense(lst):
+    """[(device key, name, metric, unit, label, value)] out of GET /v1/devices"""
+    out = []; lst = [d for d in lst or [] if isinstance(d, dict)]; A = lambda d: d.get('attributes') or {}
+    lux = {d['relationId']: A(d)['illuminance'] for d in lst if d.get('relationId') and _num(A(d).get('illuminance')) is not None}
+    for d in lst:
+        a = A(d)
+        if d.get('isReachable') is False or d.get('type') == 'light' or d.get('deviceType') in ('light', 'outlet'): continue
+        n = str(a.get('customName') or a.get('model') or d.get('id'))[:60]; k = 'ikea:' + str(d.get('id')); got = False
+        for f, m in (('isDetected', 'motion'), ('isOpen', 'open'), ('waterLeakDetected', 'leak')):
+            if isinstance(a.get(f), bool): out.append((k, n, m, m, '', a[f])); got = True
+        l = a.get('illuminance') if a.get('illuminance') is not None else lux.get(d.get('relationId'))
+        if got and _num(l) is not None: out.append((k, n, 'lux', 'lx', '', l))
+    return out
+
+
+def hue_sense(S):
+    """the same out of GET /sensors: {id: sensor}"""
+    out = []; S = {i: x for i, x in (S or {}).items() if isinstance(x, dict)}; mac = lambda x: str(x.get('uniqueid') or '')[:23]
+    for i, x in S.items():
+        if x.get('type') != 'ZLLPresence' or (x.get('config') or {}).get('reachable') is False: continue
+        k, n, v = 'hue:s' + i, str(x.get('name') or 'Motion sensor ' + i)[:60], (x.get('state') or {}).get('presence')
+        if v is not None: out.append((k, n, 'motion', 'motion', '', bool(v)))
+        for y in S.values():
+            if not mac(x) or mac(y) != mac(x): continue
+            z = y.get('state') or {}
+            if y.get('type') == 'ZLLTemperature' and _num(z.get('temperature')) is not None: out.append((k, n, 't', '°C', '', z['temperature'] / 100))
+            if y.get('type') == 'ZLLLightLevel' and _num(z.get('lightlevel')) is not None: out.append((k, n, 'lux', 'lx', '', round(10 ** ((z['lightlevel'] - 1) / 10000))))
+    return out
+
+
+def _ikea_ip(): ik = str((_H['cfg'] or {}).get('ikea') or _st_json('tas_ikea', {}).get('ip') or ''); return ik if ik and (IKEA.get(ik) or {}).get('tok') else ''
+
+
+def _ikea_devs(ip):
+    r = ikea_request(ip, 'GET', '/v1/devices', None)
+    if not r.get('ok'): raise RuntimeError(str(r.get('body'))[:120])
+    return json.loads(r['body'] or '[]')
+
+
+def _rows(l): return {k + '|' + m: (n, m, u, t, float(v)) for k, n, m, u, t, v in l}
+
+
+_F = {'rows': {}, 'ev': {}, 'ikea': 0.0, 'ws': '', 'since': 0.0, 'n': 0}     # the sensors now, when the hub told us, last full reading, websocket
+_FL = threading.RLock()
+
+
+def fast_rules(): return [r for r in rule_list() if r.get('on') and r['w'].get('k') == 'sw' and str(r['w'].get('key') or '').rsplit('|', 1)[-1] in FAST and _R['stop'].get(r['id']) != str(r.get('ts'))]
+
+
+def sense_feed(rows, now=None, t0=None, gone=()):
+    """New values: run the rules that became true. t0: when this reading was asked (an event that came later wins); gone: does not answer any more."""
+    now = now or time.time()
+    with _FL:
+        rows = {k: v for k, v in rows.items() if t0 is None or _F['ev'].get(k, 0) <= t0}
+        for k in gone: _F['rows'].pop(k, None)
+        _F['rows'].update(rows); go = [r for r in fast_rules() if r['w']['key'] in rows and rule_edge(r, _F['rows'], now)]
+        for r in go: _rule_go(r, dict(_F['rows']))
+    return go
+
+
+def sense_event(t):
+    """a text of the IKEA hub: {type: deviceStateChanged, data: {id, attributes: {isDetected: true}}} (only what changed)"""
+    if '"deviceStateChanged"' not in t: return
+    d = json.loads(t).get('data') or {}; a = d.get('attributes') or {}; rows = {}
+    for f, m in (('isDetected', 'motion'), ('isOpen', 'open'), ('waterLeakDetected', 'leak')):
+        if isinstance(a.get(f), bool):
+            k = 'ikea:%s|%s' % (d.get('id'), m); old = _F['rows'].get(k)
+            rows[k] = (old[0] if old else 'Sensor', m, m, '', float(a[f])); _F['ev'][k] = time.time()
+    if rows: sense_feed(rows)
+
+
+def _sense_ws(ip):
+    """keep the hub's websocket open while a rule needs it"""
+    wait = 2; need = lambda: LAN and _F['ws'] == ip and _ikea_ip() == ip and any(r['w']['key'].startswith('ikea:') for r in fast_rules())
+    while need():
+        _F['since'] = t = time.time()
+        try: ikea_ws(ip, sense_event, lambda: not need())
+        except Exception: pass
+        _F['since'] = 0.0
+        if time.time() - t > 60: wait = 2
+        time.sleep(wait); wait = min(wait * 2, 60)
+    with _FL:
+        if _F['ws'] == ip: _F['ws'] = ''
+
+
+def sense_tick(now=None, ws=True):
+    """every second, only when a rule looks at such a sensor. Hue: asks the Bridge. IKEA: the hub tells us; every 30 s all of them again (every 3 s when the websocket is not there)."""
+    R = fast_rules()
+    if not R: _F['rows'].clear(); return False
+    t = now or time.time(); keys = {str(r['w']['key']) for r in R}; H = _st_json('tas_hue', {}); hue = sorted({k.split('|')[0][5:] for k in keys if k.startswith('hue:s')})
+    if hue and H.get('ip') and H.get('key'):
+        t0 = time.time()
+        try: rows = _rows(hue_sense({hue[0]: _get_ok(_hue_url(H, '/sensors/' + hue[0]))} if len(hue) == 1 else _get_ok(_hue_url(H, '/sensors')))); _F['hue'] = 0; sense_feed(rows, t, t0, [k for k in _F['rows'] if k.startswith('hue:') and k not in rows])
+        except Exception:
+            _F['hue'] = _F.get('hue', 0) + 1
+            if _F['hue'] > 20: sense_feed({}, t, gone=[k for k in _F['rows'] if k.startswith('hue:')])
+    ip = _ikea_ip() if any(k.startswith('ikea:') for k in keys) else ''
+    if ip:
+        if ws and _F['ws'] != ip: _F['ws'] = ip; threading.Thread(target=_sense_ws, args=(ip,), daemon=True, name='ikea-sensors').start()
+        up = _F['since'] and time.time() - _F['since'] > 3
+        if t - _F['ikea'] >= (30 if up else 3):
+            _F['ikea'] = t; t0 = time.time()
+            try: rows = _rows(ikea_sense(_ikea_devs(ip))); _F['n'] = 0; sense_feed(rows, t, t0, [k for k in _F['rows'] if k.startswith('ikea:') and k not in rows])
+            except Exception:
+                _F['n'] += 1
+                if _F['n'] > 3: sense_feed({}, t, gone=[k for k in _F['rows'] if k.startswith('ikea:')])
+    with _FL: sense_feed(dict(_F['rows']), t)    # "no motion for 5 minutes": the time goes on without news
+    with _RL:   # still motion: the lamp stays on, its minutes start again
+        for r in R:
+            v = _F['rows'].get(r['w']['key'])
+            if r['w'].get('s') == 'off' or not v or v[4] <= .5: continue
+            for a in r.get('t') or []:
+                if a.get('d') and a.get('a') != 'off' and _num(a.get('m')) and str(a['d']) in _R['off']: _R['off'][str(a['d'])] = max(_R['off'][str(a['d'])], int(t + _num(a['m']) * 60))
+    return True
+
+
 def rule_read(need=None):
     """The values now, asked straight from the devices: {'<device>|<metric>': (name, metric, unit, label, value)}. need = device keys (None = every device)."""
     out = {}; jobs = []; dev = lambda k: need is None or k in need; anyp = lambda p: need is None or any(x.startswith(p) for x in need)
@@ -3950,8 +4074,11 @@ def rule_read(need=None):
     ik = str((_H['cfg'] or {}).get('ikea') or _st_json('tas_ikea', {}).get('ip') or '')
     if ik and anyp('ikea:') and (IKEA.get(ik) or {}).get('tok'):
         jobs.append(lambda: [put(r[0], r[1], [r[2:]]) for r in hist_read_ikea(ik) if dev(r[0])])
+        jobs.append(lambda: [put(r[0], r[1], [r[2:]]) for r in ikea_sense(_ikea_devs(ik)) if dev(r[0])])   # 1.44
     H = _st_json('tas_hue', {})
     if H.get('ip') and H.get('key') and anyp('hue:'):
+        if anyp('hue:s'): jobs.append(lambda: [put(r[0], r[1], [r[2:]]) for r in hue_sense(_get_ok(_hue_url(H, '/sensors'))) if dev(r[0])])
+
         def hue():
             for i, l in _get_ok(_hue_url(H, '/lights')).items():
                 if dev('hue:' + i) and (l.get('state') or {}).get('reachable') is not False: put('hue:' + i, str(l.get('name') or 'Lamp ' + i), [('on', 'on', '', bool(l['state'].get('on')))])
@@ -3995,7 +4122,7 @@ def rule_read(need=None):
 def _rdev(key): return str(key or '').rsplit('|', 1)[0]
 
 
-def _rule_hys(u, v): return .3 if '°' in str(u) else 2 if u == '%' else max(1, abs(v) * .05) if u == 'W' else 0
+def _rule_hys(u, v): return .3 if '°' in str(u) else 2 if u == '%' else max(1, abs(v) * .05) if u == 'W' else max(1, abs(v) * .1) if u == 'lx' else 0
 
 
 def rule_edge(r, rows, now):
@@ -4068,8 +4195,9 @@ def rule_fire(r, rows=None):
     if why: ok, tx = None, 'Not run: ' + why
     else:
         with _RL: L = _R['runs'][i] = [x for x in _R['runs'].get(i, []) if t - x < 600] + [t]
-        if len(L) > 10:   # two rules that keep switching each other
-            _R['stop'][i] = str(r.get('ts')); ok, tx = False, 'Stopped: it ran 10 times in 10 minutes. Switch it off and on again.'
+        top = 60 if str(r['w'].get('key') or '').rsplit('|', 1)[-1] in FAST else 10   # people walk by more often
+        if len(L) > top:   # two rules that keep switching each other
+            _R['stop'][i] = str(r.get('ts')); ok, tx = False, 'Stopped: it ran ' + str(top) + ' times in 10 minutes. Switch it off and on again.'
         else:
             try: ok, tx = rule_do(r)
             except Exception as e: ok, tx = False, why_text(e)
@@ -4110,7 +4238,7 @@ def rules_clock(now=None):
 
 def rules_watch(now=None):
     """Sensors, watts, switches and devices that are gone: every 30 seconds, only the devices that rules look at"""
-    R = [r for r in rule_list() if r.get('on') and r['w'].get('k') in ('val', 'sw', 'gone') and r['w'].get('key') and _R['stop'].get(r['id']) != str(r.get('ts'))]
+    R = [r for r in rule_list() if r.get('on') and r['w'].get('k') in ('val', 'sw', 'gone') and r['w'].get('key') and _R['stop'].get(r['id']) != str(r.get('ts')) and not (r['w']['k'] == 'sw' and str(r['w']['key']).rsplit('|', 1)[-1] in FAST)]
     if not R: return
     need = {_rdev(r['w']['key']) for r in R}
     if any(r['w']['k'] == 'gone' for r in R): need |= {d['k'] for d in ((_H['cfg'] or {}).get('devs') or [])[:4]}   # does anything answer at all?
@@ -4127,6 +4255,13 @@ def rules_loop():
                 if LAN: rules_watch()
             except Exception as e: print('Rules:', why_text(e))
             time.sleep(max(5, 30 - (time.time() - t)))
+    def fast():
+        while True:
+            t = time.time(); on = False
+            try: on = bool(LAN) and sense_tick()
+            except Exception as e: print('Rules:', why_text(e))
+            time.sleep(max(.2, (1 if on else 5) - (time.time() - t)))
+    threading.Thread(target=fast, daemon=True, name='rules-sensors').start()   # 1.44: motion, doors, water: at once
     threading.Thread(target=watch, daemon=True, name='rules-watch').start()
     while True:
         try:

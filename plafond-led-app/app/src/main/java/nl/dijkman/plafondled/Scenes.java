@@ -97,7 +97,7 @@ final class Scenes {
     }
 
     // ---------- Tasmota, OpenBeken, Shelly ----------
-    private static String text(Context c, String url, String body) throws Exception {
+    static String text(Context c, String url, String body) throws Exception {
         if (!HouseServer.allowed(url) || url.replaceFirst("^put:", "").startsWith("https:")) throw new Exception("Blocked: only addresses in your own network");
         String[] r = NET.http(c, url, body);
         if (Integer.parseInt(r[0]) >= 400) throw new Exception("HTTP " + r[0]);

@@ -497,10 +497,15 @@
   const hueS = {'1': {name: 'SC 1 t1 1|0|07:00|0111110|1', description: 'Scan & Control', command: {address: '/api/demo-key/lights/1/state', method: 'PUT', body: {on: true}}, localtime: 'W124/T07:00:00', status: 'enabled'},
     '2': {name: 'SC 3 t2 1|0|23:30|1111111|0', description: 'Scan & Control', command: {address: '/api/demo-key/lights/3/state', method: 'PUT', body: {on: false}}, localtime: 'W127/T23:30:00', status: 'enabled'}};
   hueSchN = 2;
+  // 29.68: made-up people: 25 s of motion in every 90 s
+  const demoMo = o => (Date.now() / 1000 + o) % 90 < 25, demoMoAt = o => { const p = (Date.now() / 1000 + o) % 90; return Date.now() - (p < 25 ? p : p - 25) * 1000; };
   const DL = '/sensors/1/state/daylight', hueR = {
     '1': {name: 'SC 1 t2 1|1|00:30|0111110|0', status: 'enabled', conditions: [{address: DL, operator: 'eq', value: 'true'}, {address: DL, operator: 'dx'}, {address: '/config/localtime', operator: 'in', value: 'W124/T00:00:00/T23:59:59'}], actions: [{address: '/lights/1/state', method: 'PUT', body: {on: false}}]},
     '2': {name: 'SC 3 t1 1|2|-00:15|1111111|1', status: 'enabled', conditions: [{address: DL, operator: 'eq', value: 'false'}, {address: DL, operator: 'ddx', value: 'PT00:15:00'}], actions: [{address: '/lights/3/state', method: 'PUT', body: {on: true}}]}};
-  const hueSen = {'1': {name: 'Daylight', type: 'Daylight', modelid: 'PHDL00', manufacturername: 'Signify Netherlands B.V.', state: {daylight: true, lastupdated: 'none'}, config: {on: true, configured: true, sunriseoffset: 30, sunsetoffset: -30}}};
+  const hueSen = {'1': {name: 'Daylight', type: 'Daylight', modelid: 'PHDL00', manufacturername: 'Signify Netherlands B.V.', state: {daylight: true, lastupdated: 'none'}, config: {on: true, configured: true, sunriseoffset: 30, sunsetoffset: -30}},
+    // 29.68: a Hue motion sensor = 3 sensors with one uniqueid
+    '5': {name: 'Stairs', type: 'ZLLPresence', modelid: 'SML003', productname: 'Hue motion sensor', uniqueid: '00:17:88:01:0b:cd:ef:01-02-0406', state: {get presence() { return demoMo(40); }, get lastupdated() { return new Date(demoMoAt(40)).toISOString().slice(0, 19); }}, config: {on: true, battery: 91, reachable: true}},
+    '6': {name: 'Stairs light', type: 'ZLLLightLevel', uniqueid: '00:17:88:01:0b:cd:ef:01-02-0400', state: {lightlevel: 12300}}, '7': {name: 'Stairs temperature', type: 'ZLLTemperature', uniqueid: '00:17:88:01:0b:cd:ef:01-02-0402', state: {temperature: 1890}}};
   const hueNow = () => { const d = new Date(); return {localtime: new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19), UTC: d.toISOString().slice(0, 19)}; };
   const hueOk = (kind, id, b) => Object.keys(b).map(k => ({success: {[`/${kind}/${id}/${k}`]: b[k]}}));
   function hueApi(method, u, body) {
@@ -686,6 +691,11 @@
     // 28.71: the real TIMMERFLOTTE shows up as 2 devices with the same name (temperature + humidity); the app makes one card of them
     {id: 'ik-5b', type: 'sensor', deviceType: 'environmentSensor', isReachable: true, lastSeen: new Date(Date.now() - 4 * 60000).toISOString(), capabilities: {canSend: [], canReceive: ['customName']},
       attributes: Object.assign(ikA('Bedroom climate', 'TIMMERFLOTTE temp/hmd sensor', {}), {currentRH: 54, batteryPercentage: 87})},
+    // 29.68: MYGGSPRAY = a motion device + a light sensor; a door sensor; a water sensor
+    {id: 'ik-10_1', relationId: 'ik-10', type: 'sensor', deviceType: 'lightSensor', isReachable: true, capabilities: {canSend: [], canReceive: []}, attributes: Object.assign(ikA('Hall', 'MYGGSPRAY wrlss mtn sensor', {}), {illuminance: 12})},
+    {id: 'ik-10_2', relationId: 'ik-10', type: 'sensor', deviceType: 'occupancySensor', isReachable: true, get lastSeen() { return new Date(demoMoAt(0)).toISOString(); }, capabilities: {canSend: [], canReceive: ['customName']}, attributes: Object.assign(ikA('Hall', 'MYGGSPRAY wrlss mtn sensor', {}), {isDetected: false, batteryPercentage: 96})},
+    {id: 'ik-11', type: 'sensor', deviceType: 'openCloseSensor', isReachable: true, lastSeen: new Date(Date.now() - 50 * 60000).toISOString(), capabilities: {canSend: [], canReceive: ['customName']}, attributes: Object.assign(ikA('Front door', 'MYGGBETT door/window sensor', {}), {isOpen: false, batteryPercentage: 88})},
+    {id: 'ik-12', type: 'sensor', deviceType: 'waterSensor', isReachable: true, lastSeen: new Date(Date.now() - 80 * 60000).toISOString(), capabilities: {canSend: [], canReceive: ['customName']}, attributes: Object.assign(ikA('Under the sink', 'KLIPPBOK water leak sensor', {}), {waterLeakDetected: false, batteryPercentage: 93})},
     {id: 'ik-6', type: 'controller', deviceType: 'shortcutController', isReachable: true, lastSeen: new Date(Date.now() - 20 * 60000).toISOString(), capabilities: {canSend: ['isOn'], canReceive: ['customName']},
       attributes: Object.assign(ikA('Door button', 'SOMRIG shortcut button', {}), {batteryPercentage: 92})},
     {id: 'ik-8_1', relationId: 'ik-8', type: 'controller', deviceType: 'genericSwitch', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'controlModeLight', 'controlModeShortcutController']},
@@ -717,6 +727,9 @@
       {id: 'demo-r3', on: true, ts: 1, w: {k: 'time', T: '23:30', D: '1111111'}, c: [], t: [{s: 'demo-all-off'}]},
       {id: 'demo-r4', on: false, ts: 1, w: {k: 'val', key: 'ikea:ik-5|h', n: 'Bedroom climate', op: 'gt', v: 70, u: '%', m: 0}, c: [], t: [{d: '10.10.100.115', a: 'on', m: 20}]}]));
     localStorage.setItem('tas_demo_rules', '1'); } } catch (e) {}
+  try { if (!localStorage.getItem('tas_demo_rules_mo')) { const l = JSON.parse(localStorage.getItem('tas_rules') || '[]');   // 29.68
+    l.splice(1, 0, {id: 'demo-r5', on: false, ts: 1, w: {k: 'sw', key: 'ikea:ik-10_2|motion', n: 'Hall', s: 'on', m: 0}, c: [], t: [{d: 'hue:2', a: 'on', m: 1}]});
+    localStorage.setItem('tas_rules', JSON.stringify(l)); localStorage.setItem('tas_demo_rules_mo', '1'); } } catch (e) {}
   // 27 Dec 2026: the demo BILRESA (ik-8) runs scenes via this app: top press = All on, bottom press = All off
   try { if (!localStorage.getItem('tas_demo_ikeapx')) {
     localStorage.setItem('tas_ikea_px', JSON.stringify({'ik-8_1': {'ik-8_1|singlePress': {k: ['scene:demo-all-on']}, 'ik-8_2|singlePress': {k: ['scene:demo-all-off']}}}));
@@ -739,6 +752,7 @@
         if (o && e) { const E = e.attributes, now = Date.now(), w = o.attributes.isOn ? Math.round(380 + Math.random() * 140) : 0;
           E.totalEnergyConsumed = +(E.totalEnergyConsumed + (E.currentActivePower || 0) * ((now - (e._t || now)) / 3600e6) / 1000).toFixed(3); e._t = now;
           E.currentActivePower = w; E.currentVoltage = 229 + Math.round(Math.random() * 3); E.currentAmps = +(w / 230).toFixed(2); } }
+      { const h = ikeaD.find(x => x.id === 'ik-10_2'); if (h) h.attributes.isDetected = demoMo(0); }
       return [200, JSON.stringify(ikeaD)]; }
     if (path === '/v1/scenes' && method === 'GET') return [200, JSON.stringify(ikeaSc)];
     if (path === '/v1/scenes' && method === 'POST') { const o = Object.assign({id: 'sc-' + (++ikeaScN)}, JSON.parse(body || '{}')); ikeaSc.push(o); return [201, JSON.stringify({id: o.id})]; }
@@ -810,7 +824,16 @@
     loadRules().forEach(r => { if (!r.on || !['time', 'sun'].includes(r.w.k) || (r.w.D || '1111111')[now.getDay()] !== '1') return; const s = r.w.k === 'sun' ? ruleSun(now) : null, at = (r.w.k === 'sun' ? (s ? s[r.w.M === 1 ? 0 : 1] : NaN) : 0) + ruleOff(r.w.T);
       if (at !== nm || DR.fired[r.id] === at || r.ts > now - now.getSeconds() * 1000 - 1000) return; DR.fired[r.id] = at; r.t.forEach(a => { if (a.s) runScene(a.s); else if (a.d) SCENE_DIRECT.test(a.d) ? sceneDirect(a.d, a.a !== 'off') : keyPower(a.d, a.a !== 'off'); });
       DR.st[r.id] = {t: Math.floor(Date.now() / 1000), ok: true, x: ruleThen(r.t)}; rulesDraw(); }); } catch (e) {} }, 5000);
-  const demoRules = read => { const now = Math.floor(Date.now() / 1000), o = {on: true, loc: true, st: DR.st, stop: {}, since: {}}; if (read) o.vals = HL_SER.map(x => [hlKey(x), x[1], x[2], x[3], x[4], Math.round(x[5](now) * 10) / 10]).filter(x => x[3] !== 'kWh'); return o; };
+  const DMOT = () => [['ikea:ik-10_2|motion', 'Hall', 'motion', 'motion', '', demoMo(0) ? 1 : 0], ['ikea:ik-10_2|lux', 'Hall', 'lux', 'lx', '', 12], ['ikea:ik-11|open', 'Front door', 'open', 'open', '', 0], ['ikea:ik-12|leak', 'Under the sink', 'leak', 'leak', '', 0],
+    ['hue:s5|motion', 'Stairs', 'motion', 'motion', '', demoMo(40) ? 1 : 0], ['hue:s5|t', 'Stairs', 't', '°C', '', 18.9], ['hue:s5|lux', 'Stairs', 'lux', 'lx', '', 17]];
+  DR.edge = {}; DR.off = {};
+  setInterval(() => { try {   // motion rules of the demo ("only if" is not looked at)
+    if (!window.loadRules || document.hidden) return; const now = Date.now(), V = {}; DMOT().forEach(x => V[x[0]] = x[5]); const sw = (d, on) => { if (SCENE_DIRECT.test(d)) sceneDirect(d, on); else keyPower(d, on); };
+    loadRules().forEach(r => { if (!r.on || r.w.k !== 'sw' || V[r.w.key] == null) return; const c = !!V[r.w.key] === (r.w.s !== 'off'), E = DR.edge[r.id] = DR.edge[r.id] || {}, T = r.t || [];
+      if (!c) { E.arm = 1; E.t = 0; } else { E.t = E.t || now; if (r.w.s !== 'off') T.forEach(a => { if (DR.off[a.d]) DR.off[a.d] = Math.max(DR.off[a.d], now + a.m * 60000); }); }
+      if (c && E.arm && now - E.t >= (+r.w.m || 0) * 60000) { E.arm = 0; T.forEach(a => { if (a.s) runScene(a.s); else if (a.d) { sw(a.d, a.a !== 'off'); if (a.a !== 'off' && +a.m) DR.off[a.d] = now + a.m * 60000; } }); DR.st[r.id] = {t: Math.floor(now / 1000), ok: true, x: 'switched'}; rulesDraw(); } });
+    Object.keys(DR.off).forEach(d => { if (now >= DR.off[d]) { delete DR.off[d]; sw(d, false); } }); } catch (e) {} }, 1000);
+  const demoRules = read => { const now = Math.floor(Date.now() / 1000), o = {on: true, loc: true, st: DR.st, stop: {}, since: {}}; if (read) o.vals = HL_SER.map(x => [hlKey(x), x[1], x[2], x[3], x[4], Math.round(x[5](now) * 10) / 10]).filter(x => x[3] !== 'kWh').concat(DMOT()); return o; };
   window.Tasmota = {
     rules(read, id) { reply(id, true, JSON.stringify(demoRules(read)), read ? 900 : 60); },
     ikea(ip, method, path, body, id) {

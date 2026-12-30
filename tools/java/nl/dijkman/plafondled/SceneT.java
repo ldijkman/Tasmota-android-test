@@ -25,7 +25,7 @@ public class SceneT {
         case "store": HouseServer.STORE = q.getJSONObject("v").toString(); break; case "cfg": Hist.CFG = q.getJSONObject("v"); break;
         case "scene": r = Scenes.run(C, q.getString("id")).json(); break; case "reset": Rules.reset(); Context.P.clear(); break; case "reload": Rules.reset(); break;
         case "tick": { Calendar k = Calendar.getInstance(); k.setTimeInMillis(q.optLong("t")); Rules.tick(C, k); r.put("off", new JSONObject(C.getSharedPreferences("rules", 0).getString("off", "{}"))); break; }
-        case "look": Rules.look(C, q.optDouble("t", 0)); break; case "api": r = Rules.api(C, q.optBoolean("read")); break;
+        case "look": Rules.look(C, q.optDouble("t", 0)); break; case "sense": Rules.sense(C, q.optDouble("t", 0), false); r.put("off", new JSONObject(C.getSharedPreferences("rules", 0).getString("off", "{}"))); { java.lang.reflect.Field f = Rules.class.getDeclaredField("off"); f.setAccessible(true); r.put("off", f.get(null)); } break; case "event": Rules.event(C, q.getString("v")); break; case "api": r = Rules.api(C, q.optBoolean("read")); break;
         case "offnow": { java.lang.reflect.Field f = Rules.class.getDeclaredField("off"); f.setAccessible(true); JSONObject o = (JSONObject) f.get(null); for (Iterator<String> i = o.keys(); i.hasNext(); ) o.put(i.next(), 1); break; }
         case "offin": r.put("s", Scenes.lscOffIn(new JSONObject(), q.getJSONObject("x"), at(q.optLong("t")))); break;
         case "why": r.put("s", Scenes.why(q.optString("s"))); break;
