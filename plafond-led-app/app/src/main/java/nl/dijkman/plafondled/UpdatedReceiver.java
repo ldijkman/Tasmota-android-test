@@ -16,6 +16,7 @@ public class UpdatedReceiver extends BroadcastReceiver {
         // redraw the widgets, so their taps carry the secret of this version (see Sec)
         try { DeviceWidget.updateAll(ctx); GroupWidget.updateAll(ctx); SceneWidget.updateAll(ctx); TailscaleWidget.updateAll(ctx); }
         catch (Exception ignored) { }
+        HouseService.again(ctx);   // 29.67: the house server was on: on again after the update
         // alleen als de update vanuit de app gestart is (niet bij een handmatige installatie)
         if (!ctx.getSharedPreferences("update", Context.MODE_PRIVATE).getBoolean("pending", false)) return;
         ctx.getSharedPreferences("update", Context.MODE_PRIVATE).edit().putBoolean("pending", false).apply();

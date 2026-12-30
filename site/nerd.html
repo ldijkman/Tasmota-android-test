@@ -2394,7 +2394,7 @@ sudo tailscale up --advertise-routes=192.168.1.0/24" data-msg="✓ Copied. Paste
 python3 scan-control.py --lan --no-open</pre>
       <p class="tth-copy"><button type="button" class="aiask" data-p="wget -O scan-control.py https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/scan-control.py
 python3 scan-control.py --lan --no-open" data-msg="✓ Copied. Paste it in the terminal of the Pi.">📋 Copy</button></p>
-      <p><b>5. Start by itself</b> after every power cut:</p>
+      <p><b>5. Start by itself</b> after every power cut (<a href="works.html#auto-pi">what each line means, and how to look, stop or remove it</a>):</p>
       <pre class="tth-code">sudo tee /etc/systemd/system/scan-control.service &gt;/dev/null &lt;&lt;EOF
 [Unit]
 Description=Shelly and Tasmota Scan and Control house server
@@ -2431,7 +2431,7 @@ sudo systemctl enable --now scan-control" data-msg="✓ Copied. Paste it in the 
         <li><b>Update:</b> the newest app screen loads each time it starts: <code>sudo systemctl restart scan-control</code>. A new PC version: the <code>wget</code> line of step 4 again, then restart.</li>
         <li>Is something else using port 8800? Add <code>--port 8801</code> after <code>--lan</code>.</li>
       </ul>
-      <p class="tth-note">✅ The house server part is tested on my Raspberry Pi (19 Dec 2026, PC 1.31, see the picture above). The Tailscale server part and the systemd service are not tested on a Pi yet. Tried them? Tell me in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.</p>
+      <p class="tth-note">✅ The house server part is tested on my Raspberry Pi (19 Dec 2026, PC 1.31, see the picture above). The systemd service passes a test on a Linux computer of GitHub (PC 1.43). That service and the Tailscale server part are not tested on a Pi yet. Tried them? Tell me in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions" target="_blank" rel="noopener">GitHub Discussions</a>.</p>
     </div>
   </div>
 </section>

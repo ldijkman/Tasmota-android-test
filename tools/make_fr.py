@@ -800,6 +800,8 @@ T = [
 ('<h4>I do not need your data</h4>', '<h4>Je n’ai pas besoin de vos données</h4>'),
 ('<p>I have enough trouble remembering my own data, passwords, logins.</p>', '<p>J’ai déjà assez de mal à me souvenir de mes propres données, mots de passe et identifiants.</p>'),
     ('<b>New: Find your house server with Network scan</b>', '<b>Nouveau : trouvez le serveur de la maison avec le scan du réseau</b>'),
+    ('<b>New: House server, starts by itself after a restart</b>', '<b>Nouveau : le serveur de la maison démarre tout seul après un redémarrage</b>'),
+    ('data-gt="🔌 Start by itself: all commands"', 'data-gt="🔌 Démarrage automatique : toutes les commandes"'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

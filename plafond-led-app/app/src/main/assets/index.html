@@ -11894,12 +11894,17 @@ function houseRender(msgTxt){
     <div class="hs-pin"><label for="hsPin">${h.pin ? 'New PIN (optional)' : 'Choose a PIN (4 to 8 digits)'}</label>
       <input id="hsPin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="${h.pin ? '••••' : '1234'}">
       ${h.pin ? '<button type="button" class="b-tog" onclick="houseToggle(document.getElementById(\'hsOn\').checked, true)">Save PIN</button>' : ''}</div>
+    ${'auto' in h && h.pin ? `<label class="lt-tog"><span>Start by itself after a restart<small>When the phone has restarted and you unlocked it once. No need to open the app.</small></span>
+      <input type="checkbox" id="hsAuto" ${h.auto ? 'checked' : ''} onchange="houseAuto(this.checked)"></label>
+      ${h.bat ? '<p class="hint" style="margin-top:0">🔋 Battery: Unrestricted ✓ Android does not stop it.</p>' : '<p class="hint" style="margin-top:0">🔋 Android may stop it to save battery. <button type="button" class="b-tog" onclick="window.Tasmota.houseBattery()">Open battery settings</button><br>Then tap Battery › <b>Unrestricted</b>.</p>'}` : ''}
     ${h.running && urls ? `<p class="adn-chk-h" style="margin-top:14px">Open on the other device</p>${urls}` : ''}
     ${msgTxt ? `<p class="adn-err">${msgTxt}</p>` : ''}
     <p class="hint">📈 While it runs, the house server also keeps the <b>house log</b>: temperatures, power and on/off of every device, once a minute. <a href="#" onclick="event.preventDefault();closeSheet();openHl()">Open the house log</a></p>
-    <p class="hint">Only devices with the PIN get in, and only on your own network (or Tailscale). Android may stop it to save battery: allow the app to run in the background (Settings → Apps → Scan &amp; Control → Battery → Unrestricted).</p>
+    <p class="hint">Only devices with the PIN get in, and only on your own network (or Tailscale).${'auto' in h && h.pin ? '' : ' Android may stop it to save battery: allow the app to run in the background (Settings → Apps → Scan &amp; Control → Battery → Unrestricted).'}</p>
     <p class="hint">💡 <b>Use a phone without a SIM card</b> for a wall panel or house server. Safer: nobody at the wall can read your texts, login codes (2FA) or WhatsApp, or make calls, and the phone is not reachable from the mobile network. It also wakes up less, saves battery and never uses mobile data: Wi-Fi is all it needs. Sign out of your Google account too, or use a spare one.</p>`;
 }
+function houseAuto(on){ try { window.Tasmota.houseAuto(!!on); } catch(e){} houseRender(); showToast(on ? 'The house server starts by itself after a restart' : 'It does not start by itself any more', 3000); }   // 29.67
+document.addEventListener('visibilitychange', () => { if (!document.hidden && document.getElementById('hsAuto') && document.activeElement !== document.getElementById('hsPin')) houseRender(); });   // back from Android's battery page
 function houseToggle(on, pinOnly, sure){
   if (!on && !sure && (houseInfo() || {}).running){   // 29.65: say what stops, then ask
     houseRender(); return askConfirm('<b>Turn off the house server?</b><br><br>Other phones, tablets and PCs lose the connection. Your rules, the house log and the times of lamps that cannot keep them (WiZ, Sonoff) stop.<br><br><small>Your switches, scenes, rules and PIN stay saved.</small>', () => houseToggle(false, false, true), 'Yes, turn off', true, 'No, keep it on');
@@ -13134,7 +13139,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.66';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.67';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();

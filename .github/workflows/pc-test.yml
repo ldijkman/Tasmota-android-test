@@ -27,6 +27,25 @@ jobs:
           python-version: '3.12'
       - name: Test
         run: python pc/test_pc.py python pc/scan-control.py
+      # 1.43: the service of the Raspberry Pi (works.html › Start by itself), with the same commands as on the page
+      - name: The systemd service (Raspberry Pi), Linux only
+        if: runner.os == 'Linux'
+        run: |
+          rm -rf ~/.scan-control; cp pc/scan-control.py ~/scan-control.py
+          (timeout 15 python3 ~/scan-control.py --lan --pin 1234 --no-open || true) >/dev/null
+          python3 - <<'PY'
+          import html, re
+          t = open('tools/works/works.html', encoding='utf-8').read()
+          m = re.search(r'<pre[^>]*id="svcCmd"[^>]*>(.*?)</pre>', t, re.S)
+          open('/tmp/svc.sh', 'w').write(html.unescape(re.sub(r'<[^>]+>', '', m.group(1))) + '\n')
+          PY
+          cat /tmp/svc.sh; bash -e /tmp/svc.sh
+          for i in $(seq 40); do curl -fsS http://127.0.0.1:8800/manifest.json && break; sleep 1; done; echo
+          curl -fsS http://127.0.0.1:8800/ | grep -c '"lan": true'
+          python3 ~/scan-control.py --autostart | tee /tmp/a.txt; grep -q 'systemd service' /tmp/a.txt
+          sudo systemctl kill -s KILL scan-control; sleep 20; curl -fsS http://127.0.0.1:8800/manifest.json; echo ' <- up again after a crash'
+          systemctl is-enabled scan-control; journalctl -u scan-control --no-pager | head -20
+          sudo systemctl disable --now scan-control
       # Windows only: start the program the normal way (it opens its app window in Edge/Chrome) and take a picture of the screen
       - name: Screenshot of the app window on Windows
         if: runner.os == 'Windows'

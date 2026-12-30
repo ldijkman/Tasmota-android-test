@@ -20,7 +20,7 @@ Ideas we talked about and want to build later. Nothing here is in the app yet.
 
 - [ ] **1. Messages**: Then = "send me a message" (washing machine done, freezer too warm, device gone). First: a mockup. To decide: how it gets to the phone without a cloud (the Android app asks the house server, also in the background? away from home through Tailscale). Not on iPhone / iPad without extra work.
 - [ ] **2. Holiday mode**: lamps go on and off as if somebody is home, run by the house server.
-- [ ] **3. Motion sensors (Hue + IKEA) as "When" in Rules.** **Waiting for the sensors: Lubèrth orders them first** (advice: one of each: Hue indoor motion sensor; IKEA MYGGSPRAY (Matter, add with the IKEA app, no batteries in the box) or the older VALLHORN; maybe a door / window sensor too).
+- [ ] **3. Motion sensors (Hue + IKEA) as "When" in Rules.** **IKEA only for now: the Hue sensor is too expensive for him (30 Dec 2026, 20:14). Don't build Hue motion without a tester.** **Waiting for the IKEA sensor: Lubèrth orders it first** (advice: one of each: Hue indoor motion sensor; IKEA MYGGSPRAY (Matter, add with the IKEA app, no batteries in the box) or the older VALLHORN; maybe a door / window sensor too).
   - He adds them in the Hue / IKEA app, then sends the text of ☰ › Philips Hue › Show Bridge data and the hub data of ☰ › IKEA. Learn the real fields from that.
   - Must react at once: `rules_watch` / `Rules.java` read only every 30 s. IKEA: the hub's event stream (already used for the buttons, but by the app / this PC's page: the house server itself must listen). Hue: event stream of the Bridge (API v2, https), not used by us yet.
   - Needs: "motion" and "no motion for N minutes", Only if = dark, off again after N minutes.

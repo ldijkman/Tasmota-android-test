@@ -747,6 +747,8 @@ T = [
 ('<h4>I do not need your data</h4>', '<h4>Jag behöver inte dina uppgifter</h4>'),
 ('<p>I have enough trouble remembering my own data, passwords, logins.</p>', '<p>Jag har nog svårt att komma ihåg mina egna uppgifter, lösenord och inloggningar.</p>'),
     ('<b>New: Find your house server with Network scan</b>', '<b>Nytt: Hitta husservern med nätverksskanning</b>'),
+    ('<b>New: House server, starts by itself after a restart</b>', '<b>Nytt: Husservern startar av sig själv efter en omstart</b>'),
+    ('data-gt="🔌 Start by itself: all commands"', 'data-gt="🔌 Starta av sig själv: alla kommandon"'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

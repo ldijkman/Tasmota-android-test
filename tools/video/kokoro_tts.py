@@ -20,6 +20,7 @@ OWN = {  # words not in the dictionaries (or said our way)
     'schedules': 'skˈɛʤˌulz', 'minutes': 'mˈɪnəts', 'discussions': 'dəskˈʌʃənz',
     'cameras': 'kˈæməɹəz', 'carries': 'kˈɛɹiz', 'characters': 'kˈɛɹəktəɹz', 'denied': 'dənˈId', 'opens': 'ˈOpᵊnz',
     'recorders': 'ɹəkˈɔɹdəɹz', 'resets': 'ɹisˈɛts', 'wanted': 'wˈɑntᵻd', 'dialout': 'dˈIᵊlˌWt', 'gigahertz': 'ɡˈɪɡəhˌɜɹts',
+    'opened': 'ˈOpᵊnd', 'autostart': 'ˈɔtOstˌɑɹt', 'commands': 'kəmˈændz', 'pcs': 'pˌisˈiz', 'start-up': 'stˈɑɹtˌʌp', 'switches': 'swˈɪʧᵻz', 'sleeps': 'slˈips', 'starts': 'stˈɑɹts',
     'tuya': 'tˈujə', 'rene': 'ɹənˈA', 'zeldenthuis': 'zˈɛldᵊnthˌWs',
     'devices': 'dəvˈIsᵻz', 'apps': 'ˈæps', 'gets': 'ɡˈɛts', 'makes': 'mˈAks', 'releases': 'ɹəlˈisᵻz',
     'kilobytes': 'kˈɪləbˌIts', 'sasha': 'sˈɑʃə', 'kotlyar': 'kˈɑtljɑɹ',

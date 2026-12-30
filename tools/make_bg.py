@@ -1125,6 +1125,8 @@ T = [
 ('<h4>I do not need your data</h4>', '<h4>Не ми трябват вашите данни</h4>'),
 ('<p>I have enough trouble remembering my own data, passwords, logins.</p>', '<p>И без това ми е трудно да помня собствените си данни, пароли и потребителски имена.</p>'),
     ('<b>New: Find your house server with Network scan</b>', '<b>Ново: намерете домашния сървър със сканиране на мрежата</b>'),
+    ('<b>New: House server, starts by itself after a restart</b>', '<b>Ново: домашният сървър тръгва сам след рестарт</b>'),
+    ('data-gt="🔌 Start by itself: all commands"', 'data-gt="🔌 Автоматичен старт: всички команди"'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
