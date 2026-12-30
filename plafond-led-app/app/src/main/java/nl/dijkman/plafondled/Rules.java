@@ -20,6 +20,7 @@ import java.util.TreeMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 29.57 Rules (When / Then), run by the house server on this phone (HouseService); the same as the rules part of pc/scan-control.py, where the format is explained.
@@ -28,7 +29,7 @@ import java.util.concurrent.TimeUnit;
  */
 final class Rules {
     private static final Object L = new Object();
-    private static volatile Thread clock, watch;
+    private static volatile Thread clock, watch, fast;
     private static JSONObject st, fired, off;            // what each rule did last / the time it ran for / {switch: when it goes off again (s)}
     private static final Map<String, Object[]> EDGE = new HashMap<>();   // id -> {signature, armed, since}
     private static final Map<String, List<Long>> RUNS = new HashMap<>();
@@ -40,7 +41,7 @@ final class Rules {
     private static JSONObject js(String s) { try { return new JSONObject(s); } catch (Exception e) { return new JSONObject(); } }
     static void load(Context c) { synchronized (L) { if (st != null) return; SharedPreferences p = prefs(c); st = js(p.getString("st", "{}")); fired = js(p.getString("fired", "{}")); off = js(p.getString("off", "{}")); } }
     private static void save(Context c) { synchronized (L) { prefs(c).edit().putString("st", st.toString()).putString("fired", fired.toString()).putString("off", off.toString()).apply(); } }
-    static void reset() { synchronized (L) { st = null; EDGE.clear(); RUNS.clear(); STOP.clear(); AGAIN.clear(); } }
+    static void reset() { synchronized (L) { st = null; EDGE.clear(); RUNS.clear(); STOP.clear(); AGAIN.clear(); NOW.clear(); EV.clear(); ikeaAt = 0; ikeaBad = hueBad = 0; } }
 
     static synchronized void start(Context c0) {
         if (clock != null) return;
@@ -49,9 +50,11 @@ final class Rules {
             try { Thread.sleep(15100 - System.currentTimeMillis() % 15000); } catch (InterruptedException e) { break; } } }, "rules");
         watch = new Thread(() -> { while (watch == Thread.currentThread()) { long t = System.currentTimeMillis(); try { look(c, t / 1000.0); } catch (Throwable ignored) { }
             try { Thread.sleep(Math.max(5000, 30000 - (System.currentTimeMillis() - t))); } catch (InterruptedException e) { break; } } }, "rules-watch");
-        clock.setDaemon(true); watch.setDaemon(true); clock.start(); watch.start();
+        fast = new Thread(() -> { while (fast == Thread.currentThread()) { long t = System.currentTimeMillis(); boolean on = false; try { on = sense(c, t / 1000.0, true); } catch (Throwable ignored) { }
+            try { Thread.sleep(Math.max(200, (on ? 1000 : 5000) - (System.currentTimeMillis() - t))); } catch (InterruptedException e) { break; } } }, "rules-sensors");   // 29.68: motion, doors, water: at once
+        clock.setDaemon(true); watch.setDaemon(true); fast.setDaemon(true); clock.start(); watch.start(); fast.start();
     }
-    static synchronized void stop() { Thread a = clock, b = watch; clock = watch = null; if (a != null) a.interrupt(); if (b != null) b.interrupt(); }
+    static synchronized void stop() { Thread[] l = {clock, watch, fast}; clock = watch = fast = null; hangUp(); for (Thread a : l) if (a != null) a.interrupt(); }
 
     static List<JSONObject> list(JSONObject store) {
         List<JSONObject> o = new ArrayList<>(); JSONArray a = Scenes.arr(store, "tas_rules");
@@ -82,7 +85,9 @@ final class Rules {
         }
         String ik = Scenes.str(cfg, "ikea"); if (ik.isEmpty()) ik = Scenes.str(Scenes.obj(store, "tas_ikea"), "ip"); final String hub = ik;
         if (!hub.isEmpty() && any(need, "ikea:") && Ikea.paired(c, hub)) jobs.add(() -> { for (Object[] r : Hist.readIkea(c, hub)) if (need == null || need.contains((String) r[0])) out.put((String) r[0], (String) r[1], (String) r[2], (String) r[3], (String) r[4], r[5]); });
+        if (!hub.isEmpty() && any(need, "ikea:") && Ikea.paired(c, hub)) jobs.add(() -> sort(ikeaSense(Scenes.ikeaDevs(c, hub)), need, out));   // 29.68
         final JSONObject H = Scenes.obj(store, "tas_hue");
+        if (!Scenes.str(H, "ip").isEmpty() && !Scenes.str(H, "key").isEmpty() && any(need, "hue:s")) jobs.add(() -> sort(hueSense(new JSONObject(Scenes.text(c, Scenes.hueUrl(H, "/sensors"), null))), need, out));
         if (!Scenes.str(H, "ip").isEmpty() && !Scenes.str(H, "key").isEmpty() && any(need, "hue:")) jobs.add(() -> {
             JSONObject G = Scenes.hueLights(c, H);
             for (Iterator<String> i = G.keys(); i.hasNext(); ) { String k = i.next(); JSONObject l = G.optJSONObject(k), s = l == null ? null : l.optJSONObject("state");
@@ -130,8 +135,86 @@ final class Rules {
         Double w = P == null ? null : Scenes.num(D.opt(P)); if (w != null) out.put(dk, nm(x, "LSC"), "w", "W", "", w / Math.pow(10, o(C, P).optInt("s")));
     }
 
+    // ---------- 29.68: motion, door and water sensors of the IKEA hub and the Hue Bridge (the same as in pc/scan-control.py) ----------
+    private static final String[][] IK = {{"isDetected", "motion"}, {"isOpen", "open"}, {"waterLeakDetected", "leak"}};
+    private static final Map<String, Object[]> NOW = new ConcurrentHashMap<>(); private static final Map<String, Double> EV = new ConcurrentHashMap<>();   // the sensors now / when the hub told us
+    private static final Object FL = new Object(); private static double ikeaAt; private static int ikeaBad, hueBad; private static volatile String wsHub = ""; private static volatile Thread ws; private static volatile double wsSince;
+
+    private static boolean isFast(JSONObject r) { JSONObject w = r.optJSONObject("w"); return "sw".equals(w.optString("k")) && w.optString("key").matches(".*\\|(motion|open|leak)"); }
+    private static List<JSONObject> fastRules(JSONObject store) { List<JSONObject> o = new ArrayList<>(); for (JSONObject r : list(store)) if (on(r) && isFast(r) && !halted(r)) o.add(r); return o; }
+    private static void sort(Rows in, Set<String> need, Rows out) { for (Map.Entry<String, Object[]> e : in.m.entrySet()) if (need == null || need.contains(dev(e.getKey()))) out.m.put(e.getKey(), e.getValue()); }
+
+    static Rows ikeaSense(JSONArray l) {
+        Rows out = new Rows(); Map<String, Object> lux = new HashMap<>();
+        for (int i = 0; i < l.length(); i++) { JSONObject d = l.optJSONObject(i); if (d != null && !Scenes.str(d, "relationId").isEmpty() && Scenes.num(o(d, "attributes").opt("illuminance")) != null) lux.put(d.optString("relationId"), o(d, "attributes").opt("illuminance")); }
+        for (int i = 0; i < l.length(); i++) {
+            JSONObject d = l.optJSONObject(i); if (d == null || !d.optBoolean("isReachable", true) || "light".equals(d.optString("type")) || d.optString("deviceType").matches("light|outlet")) continue;
+            JSONObject a = o(d, "attributes"); String n = Scenes.str(a, "customName", "model"), k = "ikea:" + d.optString("id"); if (n.isEmpty()) n = d.optString("id"); if (n.length() > 60) n = n.substring(0, 60); boolean got = false;
+            for (String[] f : IK) if (a.opt(f[0]) instanceof Boolean) { out.put(k, n, f[1], f[1], "", a.optBoolean(f[0])); got = true; }
+            Object x = Scenes.num(a.opt("illuminance")) != null ? a.opt("illuminance") : lux.get(d.optString("relationId")); if (got && x != null) out.put(k, n, "lux", "lx", "", x);   // MYGGSPRAY = two devices with one relationId
+        }
+        return out;
+    }
+    private static String mac(JSONObject x) { String u = Scenes.str(x, "uniqueid"); return u.length() > 23 ? u.substring(0, 23) : u; }
+    static Rows hueSense(JSONObject S) {
+        Rows out = new Rows();
+        for (Iterator<String> i = S.keys(); i.hasNext(); ) {
+            String id = i.next(); JSONObject x = S.optJSONObject(id); if (x == null || !"ZLLPresence".equals(x.optString("type")) || !o(x, "config").optBoolean("reachable", true)) continue;
+            String k = "hue:s" + id, n = x.optString("name", "Motion sensor " + id); Object v = o(x, "state").opt("presence"); if (n.length() > 60) n = n.substring(0, 60);
+            if (v instanceof Boolean) out.put(k, n, "motion", "motion", "", v);
+            for (Iterator<String> j = S.keys(); j.hasNext(); ) {
+                JSONObject y = S.optJSONObject(j.next()); if (y == null || mac(x).isEmpty() || !mac(x).equals(mac(y))) continue; Double t = Scenes.num(o(y, "state").opt("temperature")), b = Scenes.num(o(y, "state").opt("lightlevel"));
+                if ("ZLLTemperature".equals(y.optString("type")) && t != null) out.put(k, n, "t", "°C", "", t / 100);
+                if ("ZLLLightLevel".equals(y.optString("type")) && b != null) out.put(k, n, "lux", "lx", "", (double) Math.round(Math.pow(10, (b - 1) / 10000)));
+            }
+        }
+        return out;
+    }
+    /** new values: run the rules that became true. t0 = when this reading was asked (an event that came later wins); all = "hue:" / "ikea:" when rows holds every sensor of that box */
+    private static void feed(Context c, JSONObject store, Map<String, Object[]> rows, double now, double t0, String all) {
+        synchronized (FL) {
+            if (all != null) for (String k : new ArrayList<>(NOW.keySet())) if (k.startsWith(all) && !rows.containsKey(k)) NOW.remove(k);
+            Set<String> fresh = new HashSet<>(); for (Map.Entry<String, Object[]> e : rows.entrySet()) { Double x = EV.get(e.getKey()); if (t0 > 0 && x != null && x > t0) continue; NOW.put(e.getKey(), e.getValue()); fresh.add(e.getKey()); }
+            for (JSONObject r : fastRules(store)) try { if (fresh.contains(r.optJSONObject("w").optString("key")) && edge(r, NOW, now)) go(c, store, r, Calendar.getInstance(), new HashMap<>(NOW)); } catch (Exception ignored) { }
+        }
+    }
+    /** a text of the IKEA hub: {type: deviceStateChanged, data: {id, attributes: {isDetected: true}}} (only what changed) */
+    static void event(Context c, String t) {
+        if (!t.contains("\"deviceStateChanged\"")) return; JSONObject d = o(js(t), "data"), a = o(d, "attributes"); Map<String, Object[]> rows = new HashMap<>(); double now = System.currentTimeMillis() / 1000.0;
+        for (String[] f : IK) if (a.opt(f[0]) instanceof Boolean) { String k = "ikea:" + d.optString("id") + "|" + f[1]; Object[] old = NOW.get(k); rows.put(k, new Object[]{old == null ? "Sensor" : old[0], f[1], f[1], "", a.optBoolean(f[0]) ? 1.0 : 0.0}); EV.put(k, now); }
+        if (!rows.isEmpty()) feed(c, Scenes.store(c), rows, now, 0, null);
+    }
+    private static String hub(Context c, JSONObject store) { String ip = Scenes.str(Hist.cfg(c), "ikea"); if (ip.isEmpty()) ip = Scenes.str(Scenes.obj(store, "tas_ikea"), "ip"); return !ip.isEmpty() && Ikea.paired(c, ip) ? ip : ""; }
+    private static void socket(final Context c, final String ip) {
+        wsHub = ip; Thread t = new Thread(() -> { long wait = 2000; final Thread me = Thread.currentThread();
+            while (ws == me) { long t0 = System.currentTimeMillis(); wsSince = t0 / 1000.0; try { Ikea.ws(c, ip, () -> ws == me, x -> { try { event(c, x); } catch (Throwable ignored) { } }); } catch (Throwable ignored) { }
+                if (ws != me) break; wsSince = 0; if (System.currentTimeMillis() - t0 > 60000) wait = 2000; try { Thread.sleep(wait); } catch (InterruptedException e) { break; } wait = Math.min(wait * 2, 60000); }
+        }, "ikea-sensors"); t.setDaemon(true); ws = t; t.start();
+    }
+    private static void hangUp() { ws = null; wsHub = ""; wsSince = 0; }
+    /** every second, only when a rule looks at such a sensor. Hue: asks the Bridge. IKEA: the hub tells us; all of them again every 30 s (every 3 s without the websocket) */
+    static boolean sense(Context c, double now, boolean live) {
+        load(c); JSONObject store = Scenes.store(c); List<JSONObject> R = fastRules(store); if (R.isEmpty()) { NOW.clear(); hangUp(); return false; }
+        Set<String> hue = new HashSet<>(); boolean ikea = false; for (JSONObject r : R) { String k = r.optJSONObject("w").optString("key"); if (k.startsWith("hue:s")) hue.add(dev(k).substring(5)); ikea |= k.startsWith("ikea:"); }
+        JSONObject H = Scenes.obj(store, "tas_hue"); double t0 = System.currentTimeMillis() / 1000.0;
+        if (!hue.isEmpty() && !Scenes.str(H, "ip").isEmpty() && !Scenes.str(H, "key").isEmpty()) try {
+            String one = hue.size() == 1 ? hue.iterator().next() : ""; JSONObject g = new JSONObject(Scenes.text(c, Scenes.hueUrl(H, "/sensors" + (one.isEmpty() ? "" : "/" + one)), null));
+            Rows q = hueSense(one.isEmpty() ? g : new JSONObject().put(one, g)); hueBad = 0; feed(c, store, q.m, now, t0, "hue:");
+        } catch (Exception e) { if (++hueBad > 20) feed(c, store, new HashMap<>(), now, 0, "hue:"); }
+        String ip = ikea ? hub(c, store) : ""; if (ip.isEmpty()) hangUp();
+        else {
+            if (live && !wsHub.equals(ip)) socket(c, ip);
+            if (now - ikeaAt >= (wsSince > 0 && t0 - wsSince > 3 ? 30 : 3)) { ikeaAt = now; t0 = System.currentTimeMillis() / 1000.0;
+                try { Rows q = ikeaSense(Scenes.ikeaDevs(c, ip)); ikeaBad = 0; feed(c, store, q.m, now, t0, "ikea:"); } catch (Exception e) { if (++ikeaBad > 3) feed(c, store, new HashMap<>(), now, 0, "ikea:"); } }
+        }
+        feed(c, store, new HashMap<>(NOW), now, 0, null);   // "no motion for 5 minutes": the time goes on without news
+        synchronized (L) { for (JSONObject r : R) { JSONObject w = r.optJSONObject("w"); Object[] v = NOW.get(w.optString("key")); JSONArray l = r.optJSONArray("t"); if ("off".equals(w.optString("s")) || v == null || (Double) v[4] <= .5 || l == null) continue;   // still motion: the lamp stays on, its minutes start again
+            for (int i = 0; i < l.length(); i++) { JSONObject a = l.optJSONObject(i); Double m = a == null ? null : Scenes.num(a.opt("m")); String d = a == null ? "" : a.optString("d"); if (m != null && m > 0 && !"off".equals(a.optString("a")) && off.has(d)) try { off.put(d, Math.max(off.optLong(d), (long) (now + m * 60))); } catch (Exception ignored) { } } } }
+        return true;
+    }
+
     // ---------- may it run, does it run ----------
-    private static double hys(String u, double v) { return u.contains("°") ? .3 : u.equals("%") ? 2 : u.equals("W") ? Math.max(1, Math.abs(v) * .05) : 0; }
+    private static double hys(String u, double v) { return u.contains("°") ? .3 : u.equals("%") ? 2 : u.equals("W") ? Math.max(1, Math.abs(v) * .05) : u.equals("lx") ? Math.max(1, Math.abs(v) * .1) : 0; }
     static boolean edge(JSONObject r, Map<String, Object[]> rows, double now) {
         JSONObject w = r.optJSONObject("w"); String key = w.optString("key"), k = w.optString("k"), id = r.optString("id"); Object[] row = rows.get(key); Double m = Scenes.num(w.opt("m")); boolean cond, back;
         if (k.equals("gone")) {
@@ -195,7 +278,8 @@ final class Rules {
         if (!tx.isEmpty()) { ok = null; tx = "Not run: " + tx; }
         else {
             int n; synchronized (L) { List<Long> q = RUNS.get(id); if (q == null) RUNS.put(id, q = new ArrayList<>()); for (Iterator<Long> i = q.iterator(); i.hasNext(); ) if (t - i.next() >= 600) i.remove(); q.add(t); n = q.size(); }
-            if (n > 10) { synchronized (L) { STOP.put(id, String.valueOf(r.opt("ts"))); } ok = false; tx = "Stopped: it ran 10 times in 10 minutes. Switch it off and on again."; }   // two rules that keep switching each other
+            int top = isFast(r) ? 60 : 10;   // people walk by more often
+            if (n > top) { synchronized (L) { STOP.put(id, String.valueOf(r.opt("ts"))); } ok = false; tx = "Stopped: it ran " + top + " times in 10 minutes. Switch it off and on again."; }   // two rules that keep switching each other
             else try { Object[] a = act(c, store, r); ok = (Boolean) a[0]; tx = (String) a[1]; } catch (Exception e) { ok = false; tx = Scenes.why(Scenes.msg(e)); }
         }
         synchronized (L) { try { st.put(id, new JSONObject().put("t", t).put("ok", ok == null ? JSONObject.NULL : ok).put("x", tx.length() > 300 ? tx.substring(0, 300) : tx)); } catch (Exception ignored) { } }
@@ -236,7 +320,7 @@ final class Rules {
     /** Sensors, watts, switches and devices that are gone */
     static void look(Context c, double now) {
         load(c); JSONObject store = Scenes.store(c); List<JSONObject> R = new ArrayList<>(); Set<String> need = new HashSet<>(); boolean gone = false;
-        for (JSONObject r : list(store)) { JSONObject w = r.optJSONObject("w"); if (!on(r) || !w.optString("k").matches("val|sw|gone") || Scenes.str(w, "key").isEmpty() || halted(r)) continue; R.add(r); need.add(dev(w.optString("key"))); gone |= w.optString("k").equals("gone"); }
+        for (JSONObject r : list(store)) { JSONObject w = r.optJSONObject("w"); if (!on(r) || !w.optString("k").matches("val|sw|gone") || Scenes.str(w, "key").isEmpty() || halted(r) || isFast(r)) continue; R.add(r); need.add(dev(w.optString("key"))); gone |= w.optString("k").equals("gone"); }
         if (R.isEmpty()) return;
         JSONArray devs = Hist.cfg(c).optJSONArray("devs"); for (int i = 0; gone && devs != null && i < 4 && i < devs.length(); i++) need.add(devs.optJSONObject(i).optString("k"));   // does anything answer at all?
         Map<String, Object[]> rows = read(c, store, need);

@@ -26,7 +26,7 @@ m._rule_go = lambda r, rows=None: m.rule_fire(r, rows); ST = lambda: m._R['st'];
 m._H['cfg'] = {'devs': [{'k': 'aa', 'h': '10.0.0.1', 't': 't', 'g': 1, 'n': 'Washer', 'th': 0, 'rl': []}, {'k': 'bb', 'h': '10.0.0.2', 't': 't', 'g': 1, 'n': 'Lamp', 'th': 0, 'rl': []}], 'ikea': ''}
 if JAVA:
     sys.path.insert(0, R + '/tools/java'); import bench
-    J = bench.start({'http': lambda u, b: m.http(u, b)[1], 'dev': lambda d: json.dumps(m.hist_read_dev(json.loads(d))), 'tapo': lambda ip, p, j: m.tapo_request(ip, p, j)['body'], 'wiz': lambda ip, j: m.wiz_send(ip, j), 'lsc': lambda ip, i, v, s, w: json.dumps(m.lsc_talk(ip, i, ''))})
+    J = bench.start({'http': lambda u, b: m.http(u, b)[1], 'ikea': lambda ip, me, p, b=None: m.ikea_request(ip, me, p, b)['body'], 'dev': lambda d: json.dumps(m.hist_read_dev(json.loads(d))), 'tapo': lambda ip, p, j: m.tapo_request(ip, p, j)['body'], 'wiz': lambda ip, j: m.wiz_send(ip, j), 'lsc': lambda ip, i, v, s, w: json.dumps(m.lsc_talk(ip, i, ''))})
     J('cfg', v=m._H['cfg']); KEEP = {}
     def jst(do, **k):
         with m._slock: J('store', v=dict(m._store))
@@ -99,6 +99,65 @@ setup(odd)
 try: m.rules_clock(D(18, 30)); m.rules_watch(1); chk('odd rules do no harm, the good one runs', len(LOG) == 1, LOG)
 except Exception as e: chk('odd rules do no harm', 0, repr(e))
 setup([]); v = m.rules_api(True)['vals']; chk('values for the page', ['aa|w', 'Washer', 'w', 'W', '', 1] in [x[:5] + [round(x[5])] for x in v] or any(x[0] == 'aa|w' for x in v), v)
+# 1.44: motion, door and water sensors: pretend IKEA hub + Hue Bridge
+SEN = {'mo': False, 'open': False, 'leak': False, 'hue': False}; ASKED = []; XBAD = set()
+IKD = lambda: [{'id': 'oc_1', 'type': 'sensor', 'deviceType': 'lightSensor', 'relationId': 'oc', 'isReachable': True, 'attributes': {'customName': 'Hall', 'illuminance': 40}}, {'id': 'oc_2', 'type': 'sensor', 'deviceType': 'occupancySensor', 'relationId': 'oc', 'isReachable': True, 'attributes': {'customName': 'Hall', 'isDetected': SEN['mo'], 'batteryPercentage': 90}},
+               {'id': 'd1', 'type': 'sensor', 'deviceType': 'openCloseSensor', 'isReachable': True, 'attributes': {'customName': 'Front door', 'isOpen': SEN['open']}}, {'id': 'w1', 'type': 'sensor', 'deviceType': 'waterSensor', 'isReachable': True, 'attributes': {'model': 'KLIPPBOK', 'waterLeakDetected': SEN['leak']}},
+               {'id': 'gone', 'type': 'sensor', 'deviceType': 'motionSensor', 'isReachable': False, 'attributes': {'customName': 'Shed', 'isDetected': True}}, {'id': 'l1', 'type': 'light', 'deviceType': 'light', 'attributes': {'isOn': True}}]
+U = '00:17:88:01:02:03:04:05'
+HUS = lambda: {'1': {'name': 'Daylight', 'type': 'Daylight', 'state': {'daylight': False}}, '5': {'name': 'Stairs', 'type': 'ZLLPresence', 'uniqueid': U + '-02-0406', 'state': {'presence': SEN['hue']}, 'config': {'reachable': True, 'battery': 80}}, '6': {'name': 'x', 'type': 'ZLLLightLevel', 'uniqueid': U + '-02-0400', 'state': {'lightlevel': 10001}}, '7': {'name': 'y', 'type': 'ZLLTemperature', 'uniqueid': U + '-02-0402', 'state': {'temperature': 2150}}, '9': {'name': 'CLIP', 'type': 'CLIPPresence', 'state': {'presence': True}}}
+_http, _ik = m.http, getattr(m, 'ikea_request')
+
+
+def http2(url, body=None, *a, **k):
+    if '/api/k/' in url:
+        ASKED.append(url)
+        if 'hue' in XBAD: raise OSError(113, 'No route to host')
+        i = url.split('/sensors')[1][1:] if '/sensors' in url else ''; return 200, json.dumps(HUS()[i] if i else HUS() if '/sensors' in url else {})
+    return _http(url, body, *a, **k)
+
+
+def ik2(ip, method, path, body=None, *a, **k):
+    if 'ikea' in XBAD: raise OSError(113, 'No route to host')
+    return {'ok': True, 'body': json.dumps(IKD())}
+
+
+m.http, m.ikea_request = http2, ik2; m.IKEA['10.0.0.50'] = {'tok': 'x', 'pin': 'y'}; BOX = dict(tas_ikea={'ip': '10.0.0.50'}, tas_hue={'ip': '10.0.0.51', 'key': 'k'})
+if JAVA: SENSE = lambda t: KEEP.update(off=jst('sense', t=t)['off']); EVENT = lambda t: jst('event', v=t); OFFS = lambda: KEEP['off']
+else: SENSE = lambda t: m.sense_tick(t, False); EVENT = m.sense_event; OFFS = OFF
+
+
+def sset(rules):
+    setup(rules, **BOX); SEN.update({k: False for k in SEN}); XBAD.clear(); ASKED.clear()
+    if not JAVA: m._F.update(rows={}, ev={}, ikea=0.0, n=0, hue=0)
+
+
+t0 = time.time(); EV = lambda i, **a: EVENT(json.dumps({'type': 'deviceStateChanged', 'data': {'id': i, 'attributes': a}}))
+setup([], **BOX); v = {x[0]: x for x in m.rules_api(True)['vals']}
+chk('values: IKEA motion, light, door, water', v['ikea:oc_2|motion'][1:] == ['Hall', 'motion', 'motion', '', 0] and v['ikea:oc_2|lux'][5] == 40 and v['ikea:d1|open'][5] == 0 and v['ikea:w1|leak'][1] == 'KLIPPBOK' and not any(k.startswith(('ikea:gone', 'ikea:oc_1')) for k in v), v)
+chk('values: Hue motion, temperature, light; no made-up sensors', v['hue:s5|motion'][1:] == ['Stairs', 'motion', 'motion', '', 0] and v['hue:s5|t'][5] == 21.5 and v['hue:s5|lux'][5] == 10 and 'hue:s9|motion' not in v, v)
+LAMP = [{'d': '10.0.0.2', 'a': 'on', 'm': 5}]; MO = lambda key, **k: RU(dict({'k': 'sw', 'key': key, 's': 'on', 'm': 0}, **k), LAMP)
+sset([]); SENSE(t0); chk('no motion rule: asks nothing', not ASKED)
+sset([MO('hue:s5|motion')]); SENSE(t0); SEN['hue'] = True; SENSE(t0 + 1); SENSE(t0 + 2); chk('Hue motion: the lamp goes on once', LOG == [('10.0.0.2', 'Power ON')], (LOG, ST())); chk('only this one sensor is asked', ASKED and all(u.endswith('/sensors/5') for u in ASKED), ASKED)
+a = OFFS()['10.0.0.2']; SENSE(t0 + 200); b = OFFS()['10.0.0.2']; SEN['hue'] = False; SENSE(t0 + 260); c = OFFS()['10.0.0.2']; chk('still motion: its 5 minutes start again; no motion: they run', abs(b - (t0 + 500)) < 3 and c == b and b > a, (a - t0, b - t0, c - t0))
+SEN['hue'] = True; SENSE(t0 + 300); chk('motion again: on again, new 5 minutes', len(LOG) == 2 and OFFS()['10.0.0.2'] >= t0 + 598, (LOG, OFFS()))
+n = len(LOG); m.rules_watch(t0 + 330); chk('the slow loop leaves it alone', len(LOG) == n)
+sset([MO('hue:s5|motion')]); SEN['hue'] = True; [SENSE(t0 + i) for i in range(5)]; chk('motion at the start: waits for the next time', not LOG, LOG)
+sset([MO('ikea:oc_2|motion')]); SENSE(t0); EV('oc_2', isDetected=True); chk('IKEA event: on at once', LOG == [('10.0.0.2', 'Power ON')], (LOG, ST())); EV('oc_2', batteryPercentage=80); EV('l1', isOn=False); EV('oc_2', isDetected=False); EV('oc_2', isDetected=True); chk('every event counts, also a short one', len(LOG) == 2, LOG)
+sset([MO('ikea:oc_2|motion')]); SENSE(t0); SEN['mo'] = True; SENSE(t0 + 1); a = len(LOG); SENSE(t0 + 4); chk('without events: read again within seconds', a == 0 and len(LOG) == 1, (a, LOG))
+sset([MO('ikea:d1|open', m=10)]); SENSE(t0); SEN['open'] = True; [SENSE(t0 + i) for i in range(5, 600, 5)]; a = len(LOG); SENSE(t0 + 610); chk('door open for 10 minutes', a == 0 and len(LOG) == 1, (a, LOG))
+sset([MO('ikea:oc_2|motion', s='off', m=5)]); SENSE(t0); SEN['mo'] = True; SENSE(t0 + 10); SEN['mo'] = False; SENSE(t0 + 20); [SENSE(t0 + i) for i in range(30, 300, 30)]; a = len(LOG); SENSE(t0 + 325); chk('no motion for 5 minutes', a == 0 and len(LOG) == 1, (a, LOG))
+sset([MO('ikea:w1|leak')]); SENSE(t0); SEN['leak'] = True; SENSE(t0 + 4); chk('water', len(LOG) == 1, LOG)
+sset([MO('hue:s5|motion')]); SENSE(t0); XBAD.update(('hue', 'ikea'))
+try: [SENSE(t0 + i) for i in range(1, 30)]; XBAD.clear(); SENSE(t0 + 40); SEN['hue'] = True; SENSE(t0 + 41); chk('Bridge gone and back: works again', len(LOG) == 1, LOG)
+except Exception as e: chk('Bridge gone and back', 0, repr(e))
+sset([dict(MO('hue:s5|motion'), c=[{'k': 'dev', 'key': 'bb|on:1', 's': 'off', 'n': 'Lamp'}])]); ON['10.0.0.2'] = True; SENSE(t0); SEN['hue'] = True; SENSE(t0 + 1); chk('only if the lamp is off: not run, says why', not LOG and 'Lamp is on' in ST()['r1']['x'], ST())
+sset([MO('hue:s5|motion')])
+for i in range(12): SEN['hue'] = i % 2 == 1; SENSE(t0 + i)
+for i in range(30): SEN['hue'] = i % 2 == 1; SENSE(t0 + 12 + i)
+chk('people walk by 21 times: it keeps going', len(LOG) == 21 and 'Stopped' not in json.dumps(ST()), (len(LOG), ST()))
+setup([RU({'k': 'val', 'key': 'hue:s5|lux', 'op': 'gt', 'v': 5, 'u': 'lx', 'm': 0})], **BOX); m.rules_watch(1); chk('light level as a value: no crash', not LOG)
+m.http, m.ikea_request = _http, _ik
 # Tapo, Kasa, WiZ, Hue, LSC values
 m.TAPO.update(u='a', p='b'); m.TUYA['keys'] = {'p1': 'k' * 16}
 m.tapo_request = lambda ip, p, js: {'ok': True, 'body': json.dumps({'system': {'get_sysinfo': {'relay_state': 1}}, 'emeter': {'get_realtime': {'err_code': 0, 'power_mw': 7300}}} if 'sysinfo' in js else {'error_code': 0, 'result': {'current_power': 4700}} if 'energy' in js else {'error_code': 0, 'result': {'device_on': True}})}
