@@ -1,29 +1,25 @@
-18:56:26 Performing Streamed Install
+19:26:25 Performing Streamed Install
 Success
 
-18:56:43 OK   no PIN yet: no tick box 
-18:56:48 {"on":true,"running":true,"pin":true,"urls":["http:\/\/10.0.2.15:8800","http:\/\/10.0.2.16:8800"],"port":8800,"auto":false,"bat":false}
-18:56:48 OK   tick box, off 
-18:56:48 FAIL server runs 
-18:56:48 FAIL Traceback (most recent call last):
-  File "/home/runner/work/Tasmota-android-test/Tasmota-android-test/emu/boot.py", line 40, in <module>
-    log('with the app open',switch())
-                            ~~~~~~^^
-  File "/home/runner/work/Tasmota-android-test/Tasmota-android-test/emu/boot.py", line 30, in switch
-    o=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); h=o.open(B+'/login',data=b'pin=4321',timeout=15).read().decode(); tok=re.search(r'"token":\s*"([^"]+)"',h).group(1)
-                                                                                                     ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3.14/urllib/request.py", line 493, in open
-    response = meth(req, response)
-  File "/usr/lib/python3.14/urllib/request.py", line 602, in http_response
-    response = self.parent.error(
-        'http', request, response, code, msg, hdrs)
-  File "/usr/lib/python3.14/urllib/request.py", line 531, in error
-    return self._call_chain(*args)
-           ~~~~~~~~~~~~~~~~^^^^^^^
-  File "/usr/lib/python3.14/urllib/request.py", line 464, in _call_chain
-    result = func(*args)
-  File "/usr/lib/python3.14/urllib/request.py", line 611, in http_error_default
-    raise HTTPError(req.full_url, code, msg, hdrs, fp)
-urllib.error.HTTPError: HTTP Error 403: Forbidden
+19:26:43 OK   no PIN yet: no tick box 
+19:26:48 {"on":true,"running":true,"pin":true,"urls":["http:\/\/10.0.2.15:8800","http:\/\/10.0.2.16:8800"],"port":8800,"auto":false,"bat":false}
+19:26:48 OK   tick box, off 
+19:26:49 OK   server runs 
+19:26:50 with the app open ('{"ok":true,"body":"{\\"POWER\\":\\"ON\\"}"}', '{"ok":true,"body":"{\\"subnet\\":\\"10.0.2.2–3\\",\\"devices\\":[]}"}', '{"ssid":"AndroidWifi","ip":"10.0.2.16","status":"ok","perm":true,"loc":true}')
+19:28:12 OK   without the tick: not after a restart None
+19:28:28 OK   tick saved {'on': True, 'running': True, 'pin': True, 'urls': ['http://10.0.2.15:8800', 'http://10.0.2.16:8800'], 'port': 8800, 'auto': True, 'bat': False}
+19:29:22 OK   after a restart: runs by itself, seconds: 12
+19:29:22 app screen open: False pid 3467
+19:29:24 OK   another device switches, app not opened {"ok":true,"body":"{\"POWER\":\"ON\"}"}
+19:29:24 OK   and scans {"ok":true,"body":"{\"subnet\":\"10.0.2.2–3\",\"devices\":[]}"}
+19:29:24 wifi {"ssid":"","ip":"10.0.2.16","status":"noname","perm":true,"loc":true}
+19:29:27 []
+19:29:41 OK   app opens on the server that runs 
+19:29:41 OK   green house 
+19:29:43 Performing Streamed Install
+Success
 
-18:56:48 12-30 18:56:46.623  1512  2409 I AiAiCaptions: Enable com.google.android.apps.miphone.aiai.captions.CaptionsForegroundService
+19:29:46 OK   after an update of the app: runs again 3
+19:30:02 OK   turned off 
+19:31:24 OK   turned off, tick still there: stays off after a restart None
+19:31:24 
