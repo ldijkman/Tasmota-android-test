@@ -2257,7 +2257,7 @@ const BRANDS = [['tasmota','Tasmota','#f0a630'],['shelly','Shelly','#38bdf8'],['
 function brandCounts(){ const c = {}; loadDevs().forEach(d => { const k = shellyOf(d.ip) ? 'shelly' : obkOf(d.ip) ? 'openbeken' : 'tasmota'; c[k] = (c[k] || 0) + 1; });
   c.hue = hueCount(); c.ikea = ikeaCount(); c.wiz = wizCount(); c.tplink = tapoCount(); c.govee = goveeCount(); c.lsc = lscCount(); c.sonoff = snfCount(); c.camera = camCustom().length; return c; }
 function cardBrand(el){ const d = el.dataset;
-  if (d.hue != null) return 'hue'; if (d.ikea != null) return 'ikea'; if (d.wiz != null) return 'wiz'; if (d.tapo != null) return 'tplink';
+  if (d.hue != null || d.hueS != null) return 'hue'; if (d.ikea != null) return 'ikea'; if (d.wiz != null) return 'wiz'; if (d.tapo != null) return 'tplink';
   if (d.govee != null) return 'govee'; if (d.lsc != null) return 'lsc'; if (d.snf != null) return 'sonoff'; if (d.cam != null) return 'camera';
   if (d.ip != null) return shellyOf(d.ip) ? 'shelly' : obkOf(d.ip) ? 'openbeken' : 'tasmota'; return ''; }
 function brandHideGet(){ try { return new Set(JSON.parse(localStorage.getItem('tas_brand_hide') || '[]')); } catch(e){ return new Set(); } }
@@ -2301,7 +2301,7 @@ function brandOnly(k){ const h = new Set(brandPresent().map(b => b[0]).filter(x 
 function brandAll(){ const h = brandHideGet(); brandHideSet(h.size === 0 ? new Set(brandPresent().map(b => b[0])) : new Set()); renderDevs(); }
 function applyBrandFilter(onAll){ const list = document.getElementById('scanList'); if (!list) return;
   const hide = onAll ? brandHideGet() : new Set(), any = hide.size > 0;
-  list.querySelectorAll('[data-ip],[data-hue],[data-ikea],[data-wiz],[data-tapo],[data-govee],[data-lsc],[data-snf],[data-cam]').forEach(el => {
+  list.querySelectorAll('[data-ip],[data-hue],[data-hue-s],[data-ikea],[data-wiz],[data-tapo],[data-govee],[data-lsc],[data-snf],[data-cam]').forEach(el => {
     if (!el.classList.contains('dev') && !el.classList.contains('cam-dev')) return;
     const b = cardBrand(el); el.classList.toggle('br-off', any && !!b && hide.has(b)); });
   list.querySelectorAll('.grp').forEach(g => { const vis = [...g.querySelectorAll('.dev,.cam-dev')].some(el => !el.classList.contains('br-off')); g.classList.toggle('br-empty', any && !vis); });
@@ -2358,6 +2358,7 @@ function renderDevs(){
   html += `<div class="zone loose${lh}${loose.length || hueLoose.length || ikeaLoose.length || wizLoose.length || tapoLoose.length || goveeLoose.length || lscLoose.length || snfLoose.length || camLoose.length ? '' : ' empty'}" data-group="">${hueMerge(loose.map(d => devCard(d, cur, grip)), hueLoose, ikeaLoose, wizLoose, camLoose, tapoLoose, goveeLoose, lscLoose, snfLoose)}
     ${groups.length ? '<div class="zone-empty">Drag here to take out of a group</div>' : ''}</div>`;
 
+  html += `<div class="hue-sens${lh}">${hueSenCards()}</div>`;   // 29.68
   html += `<button class="b-tog addgrp" onclick="newGroup()">+ New group</button>`;
   list.innerHTML = html;
   brandRender(gfSel === null); applyBrandFilter(gfSel === null);
@@ -3687,11 +3688,17 @@ function ruleDays(D){ D = D || '1111111'; if (D === '1111111') return 'every day
   return [1, 2, 3, 4, 5, 6, 0].filter(i => D[i] === '1').map(i => RD[i]).join(', ') || 'no day'; }
 const ruleOff = T => { const g = /^([+-]?)(\d+):(\d+)$/.exec(T || ''); return g ? (g[1] === '-' ? -1 : 1) * (+g[2] * 60 + +g[3]) : 0; };
 const ruleMin = m => m >= 60 && m % 60 === 0 ? m / 60 + (m === 60 ? ' hour' : ' hours') : m + ' min';
+// 29.68: motion, door and water sensors (IKEA hub, Hue Bridge): kept as {k: 'sw', key: '…|motion' | '…|open' | '…|leak', s: 'on' = motion / open / water}
+const RMOT = /\|(motion|open|leak)$/, MOT = {motion: ['🚶', 'motion', 'no motion', 'Motion', 'No motion'], open: ['🚪', 'open', 'closed', 'Open', 'Closed'], leak: ['💦', 'water!', 'dry', 'Water', 'Dry']}, ruleMot = k => (RMOT.exec(k || '') || [])[1] || '';
 function ruleWhen(w){   // plain text (esc when shown)
   const m = +w.m || 0, fr = m ? ' for ' + ruleMin(m) : '';
   if (w.k === 'time') return w.T + ', ' + ruleDays(w.D);
   if (w.k === 'sun'){ const o = ruleOff(w.T), s = w.M === 1 ? 'sunrise' : 'sunset'; return (o ? ruleMin(Math.abs(o)) + (o > 0 ? ' after ' : ' before ') + s : 'At ' + s) + (w.D && w.D !== '1111111' ? ', ' + ruleDays(w.D) : ''); }
   if (w.k === 'val') return `${w.n || 'Sensor'} is ${w.op === 'lt' ? 'below' : 'above'} ${w.v} ${w.u || ''}${fr}`;
+  const mo = w.k === 'sw' && ruleMot(w.key), on = w.s !== 'off', nm = w.n || 'the sensor';
+  if (mo === 'motion') return on ? `Motion: ${nm}${fr}` : m ? `No motion${fr}: ${nm}` : `Motion stops: ${nm}`;
+  if (mo === 'open') return m ? `${nm} is ${on ? 'open' : 'closed'}${fr}` : `${nm} ${on ? 'opens' : 'closes'}`;
+  if (mo === 'leak') return on ? `Water at ${nm}${fr}` : m ? `${nm} is dry${fr}` : `${nm} is dry again`;
   if (w.k === 'sw') return m ? `${w.n || 'Switch'} is ${w.s}${fr}` : `${w.n || 'Switch'} goes ${w.s}`;
   if (w.k === 'gone') return `${w.n || 'Device'} is gone${fr}`;
   return 'Pick a When';
@@ -3740,14 +3747,14 @@ function rulesDraw(){
     return `<div class="rul${r.on ? '' : ' no'}" data-id="${esc(r.id)}" role="button" tabindex="0" aria-label="Edit rule"><div><div class="w">When ${esc(ruleWhen(r.w))}${ifs ? '<br>Only ' + esc(ifs) : ''}</div><div class="t">${esc(ruleThen(r.t))}</div>
       <div class="s${r.on && (stop || !R.ok) ? ' bad' : ''}">🏠 House server · ${a}</div>${S ? `<div class="s${S.ok === false ? ' bad' : ''}">${S.ok === false ? '⚠ ' : S.ok ? '✓ ' : ''}${ruleLast(S.t)}: ${esc(S.x)}</div>` : ''}</div>
       <button type="button" class="rl-sw${r.on ? ' on' : ''}" role="switch" aria-checked="${!!r.on}" aria-label="Rule on or off"></button></div>`; }).join('')
-    : `<div class="ss-empty">No rules yet. A rule does something by itself, for example:<br><br>• 15 minutes after sunset: run scene Evening<br>• Washing machine below 5 W for 3 minutes: a lamp on<br>• Bathroom humidity above 70 %: fan on for 20 minutes</div>`)
-    + `<button type="button" class="b-on rl-new" onclick="editRule(null)">+ New rule</button><p class="hint" style="margin-top:14px">🏠 = the house server runs this rule, so it must be on. Sensors and power are read twice a minute. Not for heating or frost protection: a thermostat keeps working by itself in the device.</p>`;
+    : `<div class="ss-empty">No rules yet. A rule does something by itself, for example:<br><br>• 15 minutes after sunset: run scene Evening<br>• Washing machine below 5 W for 3 minutes: a lamp on<br>• Bathroom humidity above 70 %: fan on for 20 minutes<br>• Motion in the hall when it is dark: lamp on for 5 minutes</div>`)
+    + `<button type="button" class="b-on rl-new" onclick="editRule(null)">+ New rule</button><p class="hint" style="margin-top:14px">🏠 = the house server runs this rule, so it must be on. Sensors and power are read twice a minute; motion, doors and water at once. Not for heating or frost protection: a thermostat keeps working by itself in the device.</p>`;
   B.querySelectorAll('.rul').forEach(c => { c.onclick = e => { const id = c.dataset.id; if (e.target.closest('.rl-sw')){ const l = loadRules(), r = l.find(x => x.id === id); if (r){ r.on = !r.on; r.ts = Date.now(); saveRules(l); } return; } editRule(id); };
     c.onkeydown = e => { if (e.key === 'Enter' && e.target === c) editRule(c.dataset.id); }; });
 }
 // ---- make / change a rule ----
 let ruleD = null, rulePick = '';
-const RKINDS = [['time', '🕒', 'A time', 'Every day, or only on some days'], ['sun', '🌅', 'Sunrise or sunset', 'Also some minutes before or after'], ['val', '🌡️', 'A sensor', 'Temperature or humidity goes above or below'], ['w', '⚡', 'Power use', 'Washing machine ready, freezer stopped'],
+const RKINDS = [['time', '🕒', 'A time', 'Every day, or only on some days'], ['sun', '🌅', 'Sunrise or sunset', 'Also some minutes before or after'], ['mot', '🚶', 'Motion, a door or water', 'A motion sensor sees somebody, a door opens'], ['val', '🌡️', 'A sensor', 'Temperature, humidity or light goes above or below'], ['w', '⚡', 'Power use', 'Washing machine ready, freezer stopped'],
   ['sw', '💡', 'A switch or lamp', 'It goes on, goes off, or stays on too long'], ['gone', '📡', 'A device is gone', 'No answer for some minutes']];
 function editRule(id, scene){
   const r = id && loadRules().find(x => x.id === id);
@@ -3758,7 +3765,7 @@ function editRule(id, scene){
 }
 function closeRuleView(){ const v = document.getElementById('ruleView'); if (v.hidden) return; v.hidden = true; ruleD = null; if (![...document.querySelectorAll('.schedview')].some(x => !x.hidden)) document.body.classList.remove('noscroll'); if (sceneDraft) sceneRunBox(); }
 function ruleLoadVals(){ if (ruleValsBusy || !ruleRunner().ok) return; ruleValsBusy = true; ruleValsErr = ''; rulesAsk(true).catch(e => { ruleValsErr = String(e && e.message || e); }).finally(() => { ruleValsBusy = false; if (ruleD) ruleForm(); }); }
-const ruleValName = x => x[1] + (x[4] ? ' · ' + x[4] : ''), ruleKindOf = w => w.k === 'val' && w.u === 'W' ? 'w' : w.k;
+const ruleValName = x => x[1] + (x[4] ? ' · ' + x[4] : ''), ruleKindOf = w => w.k === 'val' && w.u === 'W' ? 'w' : w.k === 'sw' && (w.mot || ruleMot(w.key)) ? 'mot' : w.k;
 // the values that fit this kind of When, one <option> each; the saved one stays in the list when its device does not answer now
 function ruleOpts(f, cur, name, show){ const l = (ruleVals || []).filter(f), has = l.some(x => x[0] === cur);
   return (cur && !has ? `<option value="${esc(cur)}" selected>${esc(name || cur)} (no answer now)</option>` : cur ? '' : '<option value="" selected>Choose…</option>') + l.map(x => `<option value="${esc(x[0])}"${x[0] === cur ? ' selected' : ''}>${esc(ruleValName(x))}${show ? ` · now ${show(x)}` : ''}</option>`).join(''); }
@@ -3776,12 +3783,16 @@ function ruleForm(){
     if (kind === 'time') W += `<div class="rl-row"><input type="time" id="rlTime" value="${esc(w.T)}" aria-label="Time"></div>` + days();
     if (kind === 'sun'){ const o = ruleOff(w.T), s = ruleSun(new Date()), at = s && s[w.M === 1 ? 0 : 1] + o;
       W += `<div class="rl-row">${ruleSeg('sun', String(w.M), [['1', 'Sunrise'], ['2', 'Sunset']])}</div><div class="rl-row"><button type="button" class="rl-step" data-step="-5" aria-label="5 minutes earlier">−</button><span class="rl-mid">${o ? ruleMin(Math.abs(o)) + (o > 0 ? ' after' : ' before') : 'At ' + (w.M === 1 ? 'sunrise' : 'sunset')}<small>${s ? 'today at ' + rHM(at) : 'no location yet'}</small></span><button type="button" class="rl-step" data-step="5" aria-label="5 minutes later">+</button></div>${s ? '' : '<button type="button" class="rl-add" data-do="loc">📍 Use my location (stays at home)</button>'}` + days(); }
-    if (kind === 'val' || kind === 'w' || kind === 'sw' || kind === 'gone') W += ruleNeed();
+    if (kind === 'val' || kind === 'w' || kind === 'sw' || kind === 'mot' || kind === 'gone') W += ruleNeed();
     if ((kind === 'val' || kind === 'w') && (ruleVals || w.key)){ const now = (ruleVals || []).find(x => x[0] === w.key);
-      W += `<div class="rl-row"><select id="rlKey" class="sel" aria-label="Sensor">${ruleOpts(kind === 'w' ? x => x[3] === 'W' : x => /°|%/.test(x[3]) && x[2] !== 'set', w.key, w.n, x => x[5] + ' ' + x[3])}</select></div>
+      W += `<div class="rl-row"><select id="rlKey" class="sel" aria-label="Sensor">${ruleOpts(kind === 'w' ? x => x[3] === 'W' : x => /°|%|lx/.test(x[3]) && x[2] !== 'set', w.key, w.n, x => x[5] + ' ' + x[3])}</select></div>
         <div class="rl-row">${ruleSeg('op', w.op, [['lt', 'is below'], ['gt', 'is above']])}<input type="number" id="rlV" step="any" inputmode="decimal" value="${esc(w.v)}" aria-label="Limit"><b>${esc(w.u || (now ? now[3] : ''))}</b></div><div class="rl-row">${ruleMins('rlM', w.m, [0, 1, 2, 3, 5, 10, 15, 30, 60], 'at once')}</div>
         <div class="hint" style="margin-top:8px">It runs once, when the value goes ${w.op === 'lt' ? 'below' : 'above'} this. After that it waits until the value went back.</div>`; }
     if (kind === 'sw' && (ruleVals || w.key)) W += `<div class="rl-row"><select id="rlKey" class="sel" aria-label="Switch">${ruleOpts(ruleIsOn, w.key, w.n, x => x[5] ? 'on' : 'off')}</select></div><div class="rl-row">${ruleSeg('s', w.s, [['on', 'On'], ['off', 'Off']])}${ruleMins('rlM', w.m, [0, 1, 5, 10, 15, 30, 60, 120, 240, 480], 'at once')}</div>`;
+    if (kind === 'mot' && (ruleVals || w.key)){ const mo = ruleMot(w.key) || 'motion', M = MOT[mo], any = w.key || (ruleVals || []).some(x => MOT[x[2]]);
+      W += !any ? `<div class="hint" style="margin-top:10px"><b>No motion, door or water sensor found.</b><br>Add the sensor first in the Philips Hue app (to your Hue Bridge) or in the IKEA app (to your DIRIGERA hub), then come back. The house server must be PC 1.44, app 29.68 or newer.</div><button type="button" class="rl-add" onclick="ruleLoadVals();ruleForm()">Look again</button>`
+        : `<div class="rl-row"><select id="rlKey" class="sel" aria-label="Sensor">${ruleOpts(x => MOT[x[2]], w.key, w.n, x => MOT[x[2]][x[5] ? 1 : 2])}</select></div><div class="rl-row">${ruleSeg('s', w.s, [['on', M[3]], ['off', M[4]]])}${ruleMins('rlM', w.m, [0, 1, 2, 5, 10, 15, 30, 60], 'at once')}</div>
+          <div class="hint" style="margin-top:8px">${mo === 'motion' && w.s !== 'off' ? 'A lamp under Then with “for 5 min” stays on as long as there is motion: every motion starts its minutes again.' : ''} 🧪 New, please test. Not a burglar alarm${mo === 'leak' ? ' and not a sure water alarm' : ''}.</div>`; }
     if (kind === 'gone' && (ruleVals || w.key)){ const seen = new Set(), one = x => { const d = x[0].slice(0, x[0].lastIndexOf('|')); if (seen.has(d)) return false; seen.add(d); return true; }; const cur = w.key; const L = (ruleVals || []).filter(one).map(x => [x[0].slice(0, x[0].lastIndexOf('|') + 1), x[1]]);
       W += `<div class="rl-row"><select id="rlKey" class="sel" aria-label="Device">${cur ? L.some(x => x[0] === cur) ? '' : `<option value="${esc(cur)}" selected>${esc(w.n)} (no answer now)</option>` : '<option value="" selected>Choose…</option>'}${L.map(x => `<option value="${esc(x[0])}"${x[0] === cur ? ' selected' : ''}>${esc(x[1])}</option>`).join('')}</select></div><div class="rl-row">${ruleMins('rlM', w.m, [5, 10, 15, 30, 60, 180], 'at once')}</div>`; }
   }
@@ -3797,7 +3808,7 @@ function ruleForm(){
   B.innerHTML = `<div class="card"><h2 class="rl-h rl-h2">When${rulePick === 'w' && K ? `<button type="button" class="rl-lk" data-do="close">✕ Close</button>` : ''}</h2>${W}</div><div class="card"><h2 class="rl-h rl-h2">Only if ${rulePick === 'c' ? `<button type="button" class="rl-lk" data-do="close">✕ Close</button>` : '<span class="hint" style="font-weight:400">(not needed)</span>'}</h2>${C}</div><div class="card rl-then"><h2 class="rl-h" style="color:var(--on)">Then</h2>${T}</div>
     <div class="card"><b>🏠 Runs on the house server</b><div class="hint" style="margin-top:4px">It must be on at that moment.</div></div>`;
   const re = () => { const y = document.getElementById('ruleView').scrollTop; ruleForm(); document.getElementById('ruleView').scrollTop = y; }, $ = id => document.getElementById(id), all = (s, f) => B.querySelectorAll(s).forEach(f);
-  all('[data-kind]', b => b.onclick = () => { const k = b.dataset.kind; rulePick = ''; if (k !== ruleKindOf(D.w)) D.w = k === 'time' ? {k, T: '22:30', D: '1111111'} : k === 'sun' ? {k, M: 2, T: '+00:00', D: '1111111'} : k === 'val' ? {k, key: '', op: 'gt', v: '', u: '', m: 0} : k === 'w' ? {k: 'val', key: '', op: 'lt', v: 5, u: 'W', m: 3} : k === 'sw' ? {k, key: '', s: 'on', m: 0} : {k, key: '', m: 10};
+  all('[data-kind]', b => b.onclick = () => { const k = b.dataset.kind; rulePick = ''; if (k !== ruleKindOf(D.w)) D.w = k === 'time' ? {k, T: '22:30', D: '1111111'} : k === 'sun' ? {k, M: 2, T: '+00:00', D: '1111111'} : k === 'val' ? {k, key: '', op: 'gt', v: '', u: '', m: 0} : k === 'w' ? {k: 'val', key: '', op: 'lt', v: 5, u: 'W', m: 3} : k === 'mot' ? {k: 'sw', mot: 1, key: '', s: 'on', m: 0} : k === 'sw' ? {k, key: '', s: 'on', m: 0} : {k, key: '', m: 10};
     if (['val', 'sw', 'gone'].includes(D.w.k)) ruleLoadVals(); re(); });
   all('[data-do]', b => b.onclick = async () => { const d = b.dataset.do; if (d === 'close') rulePick = ''; if (d === 'kind') rulePick = 'w'; if (d === 'chk') rulePick = 'c'; if (d === 'act') D.t.push({}); if (d === 'loc'){ b.textContent = 'Asking…'; wizLocTried = 0; if (!await wizLocate()) showToast('No location. Allow Location for this app or browser.', 4000); if (!ruleD) return; } re(); });
   all('[data-chk]', b => b.onclick = () => { const k = b.dataset.chk; rulePick = ''; D.c.push(k === 'btw' ? {k, a: '07:00', b: '23:00'} : k === 'dev' ? {k, key: '', s: 'on', n: ''} : {k}); if (k === 'dev' && !ruleVals) ruleLoadVals(); re(); });
@@ -3807,11 +3818,11 @@ function ruleForm(){
   if ($('rlTime')) $('rlTime').onchange = e => { if (e.target.value) w.T = e.target.value; };
   if ($('rlV')) $('rlV').oninput = e => { w.v = e.target.value === '' ? '' : +String(e.target.value).replace(',', '.'); };
   if ($('rlM')) $('rlM').onchange = e => { w.m = +e.target.value; };
-  if ($('rlKey')) $('rlKey').onchange = e => { const x = (ruleVals || []).find(y => y[0] === e.target.value || w.k === 'gone' && y[0].startsWith(e.target.value)); w.key = e.target.value; if (x){ w.n = w.k === 'gone' ? x[1] : ruleValName(x); if (w.k === 'val'){ w.u = x[3]; if (w.v === '') w.v = x[3] === '%' ? 70 : Math.round(x[5] + 2); } } re(); };
+  if ($('rlKey')) $('rlKey').onchange = e => { const x = (ruleVals || []).find(y => y[0] === e.target.value || w.k === 'gone' && y[0].startsWith(e.target.value)); w.key = e.target.value; if (x){ w.n = w.k === 'gone' ? x[1] : ruleValName(x); if (w.k === 'val'){ w.u = x[3]; if (w.v === '') w.v = x[3] === '%' ? 70 : x[3] === 'lx' ? 20 : Math.round(x[5] + 2); } } re(); };
   all('[data-ca]', i => i.onchange = () => { if (i.value) D.c[+i.dataset.ca].a = i.value; }); all('[data-cb]', i => i.onchange = () => { if (i.value) D.c[+i.dataset.cb].b = i.value; });
   all('[data-ck]', i => i.onchange = () => { const x = (ruleVals || []).find(y => y[0] === i.value), c = D.c[+i.dataset.ck]; c.key = i.value; if (x) c.n = ruleValName(x); re(); });
   all('[data-cx]', b => b.onclick = () => { D.c.splice(+b.dataset.cx, 1); re(); }); all('[data-tx]', b => b.onclick = () => { D.t.splice(+b.dataset.tx, 1); re(); });
-  all('[data-tk]', i => i.onchange = () => { const v = i.value, k = +i.dataset.tk; D.t[k] = v[0] === 's' ? {s: v.slice(2)} : v ? {d: v.slice(2), a: D.t[k].a || 'on', m: D.t[k].m || 0} : {}; re(); });
+  all('[data-tk]', i => i.onchange = () => { const v = i.value, k = +i.dataset.tk; D.t[k] = v[0] === 's' ? {s: v.slice(2)} : v ? {d: v.slice(2), a: D.t[k].a || 'on', m: D.t[k].m != null ? D.t[k].m : ruleKindOf(w) === 'mot' && w.s !== 'off' && /^(motion)?$/.test(ruleMot(w.key)) ? 5 : 0} : {}; re(); });
   D.t.forEach((a, i) => { const s = $('rlTm' + i); if (s) s.onchange = () => { a.m = +s.value; }; });
 }
 function ruleTest(){   // the Then part now, from this page
@@ -4778,6 +4789,7 @@ const ICONS = {
  socket:['Socket','O','M7.5,10.5A1.5,1.5 0 0,1 9,12A1.5,1.5 0 0,1 7.5,13.5C6.66,13.5 6,12.83 6,12A1.5,1.5 0 0,1 7.5,10.5M16.5,10.5A1.5,1.5 0 0,1 18,12A1.5,1.5 0 0,1 16.5,13.5A1.5,1.5 0 0,1 15,12A1.5,1.5 0 0,1 16.5,10.5M4.22,2H19.78C21,2 22,3 22,4.22V19.78A2.22,2.22 0 0,1 19.78,22H4.22C3,22 2,21 2,19.78V4.22A2.22,2.22 0 0,1 4.22,2M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4Z'],
  power:['Power','O','M16.56,5.44L15.11,6.89C16.84,7.94 18,9.83 18,12A6,6 0 0,1 12,18A6,6 0 0,1 6,12C6,9.83 7.16,7.94 8.88,6.88L7.44,5.44C5.36,6.88 4,9.28 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12C20,9.28 18.64,6.88 16.56,5.44M13,3H11V13H13'],
  switch:['Switch','O','M17,7H7A5,5 0 0,0 2,12A5,5 0 0,0 7,17H17A5,5 0 0,0 22,12A5,5 0 0,0 17,7M17,15A3,3 0 0,1 14,12A3,3 0 0,1 17,9A3,3 0 0,1 20,12A3,3 0 0,1 17,15Z'],
+ motion:['Motion (walking)','O','M14.12,10H19V8.2H15.38L13.38,4.87C13.08,4.37 12.54,4.03 11.92,4.03C11.74,4.03 11.58,4.06 11.42,4.11L6,5.8V11H7.8V7.33L9.91,6.67L6,22H7.8L10.67,13.89L13,17V22H14.8V15.59L12.31,11.05L13.04,8.18M14,3.8C15,3.8 15.8,3 15.8,2C15.8,1 15,0.2 14,0.2C13,0.2 12.2,1 12.2,2C12.2,3 13,3.8 14,3.8Z'],
  remote:['Remote (2 buttons)','O','M16 2H8C6.9 2 6 2.9 6 4V20C6 21.1 6.9 22 8 22H16C17.1 22 18 21.1 18 20V4C18 2.9 17.1 2 16 2M16 20H8V4H16V20ZM9.5 5.5H14.5V11H9.5ZM9.5 13H14.5V18.5H9.5Z'],
  house:['Room','O','M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z'],
  sofa:['Sofa','O','M12.5 7C12.5 5.89 13.39 5 14.5 5H18C19.1 5 20 5.9 20 7V9.16C18.84 9.57 18 10.67 18 11.97V14H12.5V7M6 11.96V14H11.5V7C11.5 5.89 10.61 5 9.5 5H6C4.9 5 4 5.9 4 7V9.15C5.16 9.56 6 10.67 6 11.96M20.66 10.03C19.68 10.19 19 11.12 19 12.12V15H5V12C5 10.9 4.11 10 3 10S1 10.9 1 12V17C1 18.1 1.9 19 3 19V21H5V19H19V21H21V19C22.1 19 23 18.1 23 17V12C23 10.79 21.91 9.82 20.66 10.03Z'],
@@ -8095,6 +8107,21 @@ async function huePair(){
   } catch(e){ hueMsg = 'The Bridge is not answering.'; }
   hueRender();
 }
+// 29.68: Hue motion sensors: [{id, n, mod, v motion, t °C, lux, bat, off, at}]; the light and temperature are separate sensors with the same uniqueid in front. Read only, no groups yet
+let hueSens = [], hueSenAt = 0;
+function hueSenOf(S){ S = S && typeof S === 'object' ? S : {}; const mac = x => String(x.uniqueid || '').slice(0, 23), all = Object.values(S), by = (x, t, k) => { const y = all.find(z => z && z.type === t && mac(z) && mac(z) === mac(x)), v = y && (y.state || {})[k]; return v == null ? null : +v; };
+  return Object.keys(S).filter(i => S[i] && S[i].type === 'ZLLPresence').map(i => { const x = S[i], c = x.config || {}, s = x.state || {}, t = by(x, 'ZLLTemperature', 'temperature'), l = by(x, 'ZLLLightLevel', 'lightlevel');
+    return {id: i, n: x.name || 'Motion sensor', mod: x.productname || x.modelid || '', v: s.presence, t: t == null ? null : t / 100, lux: l == null ? null : Math.round(10 ** ((l - 1) / 10000)), bat: c.battery == null ? null : +c.battery, off: c.reachable === false, at: s.lastupdated && s.lastupdated !== 'none' ? s.lastupdated + 'Z' : ''}; }); }
+async function hueSenLoad(){
+  if (Date.now() - hueSenAt < (hueSens.length ? 14000 : 300000)) return; hueSenAt = Date.now();   // no sensor: look again every 5 min
+  try { const r = await appCall('get', [hueUrl(`/${HUE.key}/sensors`)], 9000); if (hueErr(r)) return; const a = hueSenOf(r); if (JSON.stringify(a) !== JSON.stringify(hueSens)){ hueSens = a; hueCardsUpdate(); } } catch(e){}
+}
+const hueSenCards = () => HUE.key ? hueSens.map(x => `<div class="dev" data-hue-s="${esc(x.id)}"${x.off ? ' style="opacity:.55"' : ''}>
+    <div class="dfn"><b>${esc(x.n)}</b><span class="kb">Hue</span></div>
+    <div class="hint"><span class="dn">${esc(x.mod)}${x.bat != null || x.off ? ' · ' : ''}</span>${x.bat != null ? `<span class="bat" style="white-space:nowrap${x.bat < 20 ? ';color:var(--err);font-weight:700' : ''}">🔋 ${Math.round(x.bat)}&nbsp;%${x.off ? ' · ' : ''}</span>` : ''}${x.off ? '<span class="nt">not reachable</span>' : ''}</div>
+    ${x.off ? '' : `<div class="ikea-clim" style="font-size:clamp(1.05rem,5.2vw,1.35rem);margin:8px 0 2px;color:var(--ink);display:flex;flex-wrap:wrap;column-gap:.9em;row-gap:2px;margin-right:-48px">${motVals([['motion', !!x.v]], x.lux)}${x.t != null ? `<span style="white-space:nowrap">🌡️ <b>${x.t.toFixed(1)}</b>&nbsp;°C</span>` : ''}</div>`}
+    ${ikeaSeenTxt({lastSeen: x.at}, true)}
+  </div>`).join('') : '';
 async function hueLoad(quiet){
   if (hueGone) return;   // 29.03: no Bridge at that address (hueCheck tries again)
   try {
@@ -8103,7 +8130,7 @@ async function hueLoad(quiet){
     else if (hueGone) return;
     else { hueLights = r || {}; hueMsg = ''; }
   } catch(e){ if (!quiet || !hueLights) hueLights = {}; hueMsg = 'The Bridge is not answering.'; hueCheck(); }
-  hueAt = Date.now();
+  hueAt = Date.now(); if (!hueMsg) hueSenLoad();
   const sig = JSON.stringify(hueLights) + hueMsg;   // nothing changed: leave the cards alone (no redraw under a finger)
   if (!quiet || sig !== hueSig){ hueSig = sig; hueRender(true); hueCardsUpdate(); }
 }
@@ -8860,13 +8887,15 @@ async function ikeaLoad(quiet){
     // 28.71: a TIMMERFLOTTE = a temperature device + a humidity device (same relationId, or same name + model and each only one of the two): one card
     const cl = {}, has = (A, a, b) => A[a] != null || A[b] != null;
     Object.keys(m).sort().forEach(id => { const d = m[id]; if (!ikeaIsClim(d)) return; const A = d.attributes || {};
-      const k = d.relationId ? 'r:' + d.relationId : A.customName ? 'n:' + A.customName + '|' + (A.model || '') : ''; if (!k) return;
+      const k = d.relationId ? 'r:' + d.relationId : ikeaIsMot(d) ? '' : A.customName ? 'n:' + A.customName + '|' + (A.model || '') : ''; if (!k) return;
       const f = cl[k]; if (!f){ cl[k] = d; return; }
       const FA = f.attributes || {}, ft = has(FA, 'currentTemperature', 'temperature'), fh = has(FA, 'currentRH', 'humidity'), dt = has(A, 'currentTemperature', 'temperature'), dh = has(A, 'currentRH', 'humidity');
       if (!d.relationId && ((ft && dt) || (fh && dh))) return;   // same name, but really two sensors
       f.attributes = Object.assign({}, A, FA); ['currentTemperature', 'temperature', 'currentRH', 'humidity', 'batteryPercentage'].forEach(x => { if (FA[x] == null && A[x] != null) f.attributes[x] = A[x]; });
       if (d.lastSeen && (!f.lastSeen || d.lastSeen > f.lastSeen)) f.lastSeen = d.lastSeen;
       (f._parts = f._parts || [f.id]).push(id); delete m[id]; });
+    // 29.68: MYGGSPRAY = a motion device + a light sensor with one relationId
+    (Array.isArray(r) ? r : []).forEach(e => { const l = e && (e.attributes || {}).illuminance; if (l == null || !e.relationId || m[e.id]) return; const o = Object.values(m).find(x => x.relationId === e.relationId && ikeaIsMot(x)); if (o && (o.attributes || {}).illuminance == null) o.attributes = Object.assign({}, o.attributes, {illuminance: l}); });
     ikeaLinks = {};   // button id -> names of the lamps / plugs it is linked to (remoteLinks, made in the IKEA app)
     (Array.isArray(r) ? r : []).forEach(d => (d.remoteLinks || []).forEach(b => { (ikeaLinks[b] = ikeaLinks[b] || []).push(ikeaName(d)); }));
     // 28.64: energy plugs (GRILLPLATS, TOFSMYGGA) = an outlet + an electricalSensor device with the same relationId (watts, volts, amps, kWh)
@@ -8903,8 +8932,12 @@ function ikeaCtrlTxt(d){
   return ikeaCanShortcut(d) ? 'Not set up yet: tap' : 'Remote: linked in the IKEA app';
 }
 const ikeaIsSensor = d => ikeaIsCtrl(d) || ikeaIsClim(d);
+// 29.68: motion (VALLHORN, MYGGSPRAY), door / window (PARASOLL, MYGGBETT) and water sensors (BADRING, KLIPPBOK): [[metric, now], …]
+const ikeaMots = d => { const A = (d || {}).attributes || {}; return [['motion', A.isDetected], ['open', A.isOpen], ['leak', A.waterLeakDetected]].filter(x => typeof x[1] === 'boolean'); };
+const motTxt = (m, v) => `${MOT[m][0]} ${m === 'leak' && v ? 'Water!' : MOT[m][v ? 3 : 4]}`, luxTxt = v => v == null ? '' : `☀️ ${Math.round(v)} lx`;
+const ikeaIsMot = d => !!d && !/^(light|outlet|gateway)$/.test(d.deviceType || '') && !/^(light|blinds)$/.test(d.type || '') && !ikeaIsCtrl(d) && (/motionSensor|occupancySensor|openCloseSensor|waterSensor/i.test(d.deviceType || '') || ikeaMots(d).length > 0);
 const ikeaIsClim = d => !!d && d.deviceType !== 'outlet' && !(d.type === 'light' || d.deviceType === 'light') && d.deviceType !== 'gateway'
-  && (/environmentSensor|temperature|humidity|climate/i.test((d.deviceType || '') + ' ' + (d.type || '')) || (d.attributes || {}).currentTemperature != null || (d.attributes || {}).currentRH != null);
+  && (/environmentSensor|temperature|humidity|climate/i.test((d.deviceType || '') + ' ' + (d.type || '')) || (d.attributes || {}).currentTemperature != null || (d.attributes || {}).currentRH != null || ikeaIsMot(d));
 const ikeaNum = v => v == null || v === '' || isNaN(+v) ? null : +v;
 function ikeaClimate(A){   // {t °C, h %, bat %}; Matter-style hundredths are scaled down
   let t = ikeaNum(A.currentTemperature != null ? A.currentTemperature : A.temperature), h = ikeaNum(A.currentRH != null ? A.currentRH : A.humidity);
@@ -8985,7 +9018,7 @@ function ikeaRow(id){
   if (ikeaIsSensor(d)){ const C = ikeaClimate(A);
     return `<div class="hue-l" style="border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;${off ? 'opacity:.55' : ''}">
       <div class="lt-tog" style="margin:0"><span>${esc(ikeaName(d))}<small>${esc(A.model || '')}${off ? ' · not reachable' : ''}</small></span>
-      <span>${C.t != null ? '🌡️ ' + C.t.toFixed(1) + ' °C' : ''}${C.h != null ? ' · 💧 ' + Math.round(C.h) + ' %' : ''}</span></div></div>`; }
+      <span>${C.t != null ? '🌡️ ' + C.t.toFixed(1) + ' °C' : ''}${C.h != null ? ' · 💧 ' + Math.round(C.h) + ' %' : ''}${ikeaMots(d).map(x => motTxt(...x)).join(' · ')}</span></div></div>`; }
   return `<div class="hue-l" style="border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;${off ? 'opacity:.55' : ''}">
     <label class="lt-tog" style="margin:0"><span>${esc(ikeaName(d))}<small>${esc(A.model || '')}${off ? ' · not reachable' : ''}</small></span>
     <input type="checkbox" ${A.isOn ? 'checked' : ''} onchange="ikeaSet('${sid}', {isOn: this.checked}, true)"></label>
@@ -9160,8 +9193,8 @@ function ikeaSensorList(){
 }
 function ikeaSensorTile(d){
   const x = (ikeaDevs || {})[d.sid] || {}, A = x.attributes || {}, off = x.isReachable === false, C = ikeaClimate(A);
-  const val = [C.t != null ? `🌡️ ${C.t.toFixed(1)} °C` : '', C.h != null ? `💧 ${Math.round(C.h)} %` : ''].filter(Boolean);
-  return `<div class="tile ikea-stile${off ? ' offline' : ''}" data-ikea-s="${esc(d.sid)}" role="group" aria-label="${esc(d.friendly)} ${esc(val.join(' ').replace(/[^\d.,°C% ]/g, ''))}">
+  const val = ikeaMots(x).map(y => motTxt(...y)).concat(C.t != null ? `🌡️ ${C.t.toFixed(1)} °C` : '', C.h != null ? `💧 ${Math.round(C.h)} %` : '', luxTxt(A.illuminance)).filter(Boolean);
+  return `<div class="tile ikea-stile${off ? ' offline' : ''}" data-ikea-s="${esc(d.sid)}" role="group" aria-label="${esc(d.friendly)} ${esc(val.join(' ').replace(/[^\w.,°% ]/g, ''))}">
     <span class="t-top"><span class="t-ico">${iconSvg(d.icon)}</span><span class="t-st">${off ? 'not reachable' : C.bat != null ? `🔋 ${Math.round(C.bat)} %` : 'Sensor'}</span></span>
     <span class="t-name">${esc(d.friendly)}</span>
     ${off ? '' : `<span class="t-sn t-clim">${val.length ? val.map(v => `<span>${v}</span>`).join('') : 'no reading yet'}</span>`}
@@ -9171,7 +9204,7 @@ function ikeaDevList(){
   return ikeaCount() ? ikeaOrdered().filter(id => ikeaDevs[id] && !ikeaIsSensor(ikeaDevs[id])).map(id => { const M = ikeaMetaOf(id);
     return {ip: 'ikea:' + id, friendly: ikeaName(ikeaDevs[id]), icon: ikeaIconOf(id), oncolor: okColor(M.oc) ? M.oc : '', group: M.group || '', ikea: 1}; }) : [];
 }
-function ikeaIconOf(id){ const M = ikeaMetaOf(id), d = (ikeaDevs || {})[id] || {}; return M.icon && ICONS[M.icon] ? M.icon : ikeaIsLight(d) ? 'bulb' : ikeaIsCtrl(d) ? 'remote' : ikeaIsSensor(d) ? 'thermostat' : 'plug'; }
+function ikeaIconOf(id){ const M = ikeaMetaOf(id), d = (ikeaDevs || {})[id] || {}; return M.icon && ICONS[M.icon] ? M.icon : ikeaIsLight(d) ? 'bulb' : ikeaIsCtrl(d) ? 'remote' : ikeaIsMot(d) ? 'motion' : ikeaIsSensor(d) ? 'thermostat' : 'plug'; }
 function ikeaOc(id){ const M = ikeaMetaOf(id), d = (ikeaDevs || {})[id] || {}; if (okColor(M.oc)) return M.oc; if (M.plain || !ikeaIsLight(d)) return ''; return ikeaCss(d.attributes || {}); }
 function ikeaMetaSet(id, m){ const a = ikeaMetaAll(); a[id] = Object.assign({}, a[id], m); if (!ICONS[a[id].icon]) delete a[id].icon; if (!okColor(a[id].oc)) delete a[id].oc;
   try { localStorage.setItem('tas_ikea_meta', JSON.stringify(a)); } catch(e){} }
@@ -9370,18 +9403,19 @@ function ikeaCard(id, grip){
   ${ikeaEnLine(id)}
   </div>`;
 }
+const motVals = (l, lux) => l.map(([m, v]) => `<span style="white-space:nowrap${v ? ';color:' + (m === 'leak' ? 'var(--err)' : 'var(--on)') : ''}">${MOT[m][0]} <b>${m === 'leak' && v ? 'Water!' : MOT[m][v ? 3 : 4]}</b></span>`).join('') + (lux != null ? `<span style="white-space:nowrap">☀️ <b>${Math.round(lux)}</b>&nbsp;lx</span>` : '');
 function ikeaSensorCard(id, grip){
   if (ikeaIsCtrl(ikeaDevs[id])) return ikeaCtrlCard(id, grip);
   const d = ikeaDevs[id], A = d.attributes || {}, off = d.isReachable === false, sid = esc(id), name = ikeaName(d), C = ikeaClimate(A);
   // 28.78: a value never breaks from its unit ("38" and "%" on two lines on a narrow phone); the humidity moves to the next line as a whole
-  const val = [C.t != null ? `<span style="white-space:nowrap">🌡️ <b>${C.t.toFixed(1)}</b>&nbsp;°C</span>` : '', C.h != null ? `<span style="white-space:nowrap">💧 <b>${Math.round(C.h)}</b>&nbsp;%</span>` : ''].filter(Boolean).join('');
+  const val = motVals(ikeaMots(d), A.illuminance) + [C.t != null ? `<span style="white-space:nowrap">🌡️ <b>${C.t.toFixed(1)}</b>&nbsp;°C</span>` : '', C.h != null ? `<span style="white-space:nowrap">💧 <b>${Math.round(C.h)}</b>&nbsp;%</span>` : ''].filter(Boolean).join('');
   return `<div class="dev ikea-dev${off ? ' gone' : ''}" data-ikea="${sid}">
     ${grip ? `<div class="grip" aria-label="Drag to move" onpointerdown="startDrag(event,this)" onclick="event.stopPropagation()">${GRIP_SVG}</div>` : ''}
     <button class="ed" aria-label="Edit" onclick="event.stopPropagation();ikeaEdit('${sid}')">${PEN_SVG}</button>
     <div class="dfn"><b>${esc(name)}</b><span class="kb">IKEA</span></div>
     <div class="hint"><span class="dn">${esc(A.model || '')}${C.bat != null || off ? ' · ' : ''}</span>${C.bat != null ? `<span class="bat"${C.bat < 20 ? ' style="color:var(--err);font-weight:700;white-space:nowrap"' : ' style="white-space:nowrap"'}>🔋 ${Math.round(C.bat)}&nbsp;%${off ? ' · ' : ''}</span>` : ''}${off ? '<span class="nt">not reachable</span>' : ''}</div>
     ${off ? '' : `<div class="ikea-clim" style="font-size:clamp(1.05rem,5.2vw,1.35rem);margin:8px 0 2px;color:var(--ink);display:flex;flex-wrap:wrap;column-gap:.9em;row-gap:2px;margin-right:-48px">${val || '<span class="hint">no reading yet</span>'}</div>`}
-    ${ikeaSeenTxt(d)}
+    ${ikeaSeenTxt(d, ikeaIsMot(d))}
   </div>`;
 }
 // 28.49: remote / button card + ☰ › IKEA › Button actions (hub scenes with a controller trigger; they run on the hub, also with the phone off)
