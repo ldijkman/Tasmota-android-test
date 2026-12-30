@@ -1,25 +1,27 @@
-19:26:25 Performing Streamed Install
+19:40:37 Performing Streamed Install
 Success
 
-19:26:43 OK   no PIN yet: no tick box 
-19:26:48 {"on":true,"running":true,"pin":true,"urls":["http:\/\/10.0.2.15:8800","http:\/\/10.0.2.16:8800"],"port":8800,"auto":false,"bat":false}
-19:26:48 OK   tick box, off 
-19:26:49 OK   server runs 
-19:26:50 with the app open ('{"ok":true,"body":"{\\"POWER\\":\\"ON\\"}"}', '{"ok":true,"body":"{\\"subnet\\":\\"10.0.2.2–3\\",\\"devices\\":[]}"}', '{"ssid":"AndroidWifi","ip":"10.0.2.16","status":"ok","perm":true,"loc":true}')
-19:28:12 OK   without the tick: not after a restart None
-19:28:28 OK   tick saved {'on': True, 'running': True, 'pin': True, 'urls': ['http://10.0.2.15:8800', 'http://10.0.2.16:8800'], 'port': 8800, 'auto': True, 'bat': False}
-19:29:22 OK   after a restart: runs by itself, seconds: 12
-19:29:22 app screen open: False pid 3467
-19:29:24 OK   another device switches, app not opened {"ok":true,"body":"{\"POWER\":\"ON\"}"}
-19:29:24 OK   and scans {"ok":true,"body":"{\"subnet\":\"10.0.2.2–3\",\"devices\":[]}"}
-19:29:24 wifi {"ssid":"","ip":"10.0.2.16","status":"noname","perm":true,"loc":true}
-19:29:27 []
-19:29:41 OK   app opens on the server that runs 
-19:29:41 OK   green house 
-19:29:43 Performing Streamed Install
+19:40:53 OK   no PIN yet: no tick box 
+19:40:59 {"on":true,"running":true,"pin":true,"urls":["http:\/\/10.0.2.15:8800","http:\/\/10.0.2.16:8800"],"port":8800,"auto":false,"bat":false}
+19:40:59 OK   tick box, off 
+19:40:59 OK   server runs 
+19:41:00 with the app open ('{"ok":true,"body":"{\\"POWER\\":\\"ON\\"}"}', '{"ok":true,"body":"{\\"subnet\\":\\"10.0.2.2–3\\",\\"devices\\":[]}"}', '{"ssid":"AndroidWifi","ip":"10.0.2.16","status":"ok","perm":true,"loc":true}')
+19:42:19 OK   without the tick: not after a restart None
+19:42:34 OK   tick saved {'on': True, 'running': True, 'pin': True, 'urls': ['http://10.0.2.15:8800', 'http://10.0.2.16:8800'], 'port': 8800, 'auto': True, 'bat': False}
+19:43:18 OK   after a restart: runs by itself, seconds: 6
+19:43:18 app screen open: False pid 3440
+19:43:20 OK   another device switches, app not opened {"ok":true,"body":"{\"POWER\":\"ON\"}"}
+19:43:20 OK   and scans {"ok":true,"body":"{\"subnet\":\"10.0.2.2–3\",\"devices\":[]}"}
+19:43:20 wifi {"ssid":"","ip":"10.0.2.16","status":"noname","perm":true,"loc":true}
+19:43:24 ['http://10.0.2.15:8800']
+19:43:37 OK   app opens on the server that runs 
+19:43:37 OK   green house 
+19:43:38 Performing Streamed Install
 Success
 
-19:29:46 OK   after an update of the app: runs again 3
-19:30:02 OK   turned off 
-19:31:24 OK   turned off, tick still there: stays off after a restart None
-19:31:24 
+19:43:41 OK   after an update of the app: runs again 3
+19:43:56 OK   turned off 
+19:45:15 OK   turned off, tick still there: stays off after a restart None
+19:45:15 12-30 19:44:26.432   511  2150 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.apps.messaging; callingUid: 10129; uidState: BFGS; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:PROC_STATE_BFGS; tempAllowListReason:<d238253 android.intent.action.BOOT_COMPLETED/u0,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-30 19:44:26.439   511  1503 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService
+12-30 19:44:26.549  1391  2237 I AiAiCaptions: Would enable com.google.android.apps.miphone.aiai.captions.CaptionsForegroundService but already enabled
