@@ -1,25 +1,25 @@
-19:26:26 Performing Streamed Install
+19:40:38 Performing Streamed Install
 Success
 
-19:26:40 OK   no PIN yet: no tick box 
-19:26:46 {"on":true,"running":true,"pin":true,"urls":["http:\/\/192.168.232.2:8800","http:\/\/192.168.200.2:8800"],"port":8800,"auto":false,"bat":false}
-19:26:46 OK   tick box, off 
-19:26:46 OK   server runs 
-19:26:46 with the app open ('{"ok":true,"body":"{\\"POWER\\":\\"ON\\"}"}', '{"ok":true,"body":"{\\"subnet\\":\\"10.0.2.2–3\\",\\"devices\\":[]}"}', '{"ssid":"AndroidWifi","ip":"192.168.232.2","status":"ok","perm":true,"loc":true}')
-19:28:08 OK   without the tick: not after a restart None
-19:28:22 OK   tick saved {'on': True, 'running': True, 'pin': True, 'urls': ['http://192.168.232.2:8800', 'http://192.168.200.2:8800'], 'port': 8800, 'auto': True, 'bat': False}
-19:29:04 OK   after a restart: runs by itself, seconds: 0
-19:29:04 app screen open: False pid 3855
-19:29:04 OK   another device switches, app not opened {"ok":true,"body":"{\"POWER\":\"ON\"}"}
-19:29:04 OK   and scans {"ok":true,"body":"{\"subnet\":\"10.0.2.2–3\",\"devices\":[]}"}
-19:29:04 wifi {"ssid":"AndroidWifi","ip":"192.168.232.2","status":"ok","perm":true,"loc":true}
-19:29:07 ['http://192.168.232.2:8800']
-19:29:20 OK   app opens on the server that runs 
-19:29:20 OK   green house 
-19:29:20 Performing Streamed Install
+19:40:53 OK   no PIN yet: no tick box 
+19:40:59 {"on":true,"running":true,"pin":true,"urls":["http:\/\/192.168.232.2:8800","http:\/\/192.168.200.2:8800"],"port":8800,"auto":false,"bat":false}
+19:40:59 OK   tick box, off 
+19:41:00 OK   server runs 
+19:41:00 with the app open ('{"ok":true,"body":"{\\"POWER\\":\\"ON\\"}"}', '{"ok":true,"body":"{\\"subnet\\":\\"10.0.2.2–3\\",\\"devices\\":[]}"}', '{"ssid":"AndroidWifi","ip":"192.168.232.2","status":"ok","perm":true,"loc":true}')
+19:42:22 OK   without the tick: not after a restart None
+19:42:37 OK   tick saved {'on': True, 'running': True, 'pin': True, 'urls': ['http://192.168.232.2:8800', 'http://192.168.200.2:8800'], 'port': 8800, 'auto': True, 'bat': False}
+19:43:21 OK   after a restart: runs by itself, seconds: 3
+19:43:21 app screen open: False pid 3885
+19:43:21 OK   another device switches, app not opened {"ok":true,"body":"{\"POWER\":\"ON\"}"}
+19:43:21 OK   and scans {"ok":true,"body":"{\"subnet\":\"10.0.2.2–3\",\"devices\":[]}"}
+19:43:21 wifi {"ssid":"AndroidWifi","ip":"192.168.232.2","status":"ok","perm":true,"loc":true}
+19:43:25 ['http://192.168.232.2:8800']
+19:43:38 OK   app opens on the server that runs 
+19:43:38 OK   green house 
+19:43:39 Performing Streamed Install
 Success
 
-19:29:24 OK   after an update of the app: runs again 3
-19:29:39 OK   turned off 
-19:31:01 OK   turned off, tick still there: stays off after a restart None
-19:31:01 
+19:43:42 OK   after an update of the app: runs again 3
+19:43:58 OK   turned off 
+19:45:19 OK   turned off, tick still there: stays off after a restart None
+19:45:19 
