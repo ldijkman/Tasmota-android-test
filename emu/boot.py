@@ -12,7 +12,7 @@ def page():
         except Exception: time.sleep(2)
 def up():
     adb('forward','tcp:8805','tcp:8800')
-    try: return 'Enter the PIN' in urllib.request.urlopen(B+'/',timeout=5).read().decode()
+    try: return 'pc-bridge.js' in urllib.request.urlopen(B+'/',timeout=5).read().decode()
     except Exception: return False
 def wait(n):
     t=time.time()
@@ -27,7 +27,7 @@ def reboot():
         time.sleep(3)
     time.sleep(5)
 def switch():
-    o=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); h=o.open(B+'/login',data=b'pin=4321',timeout=15).read().decode(); tok=re.search(r'"token":\s*"([^"]+)"',h).group(1)
+    o=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())); h=o.open(B+'/',timeout=15).read().decode(); tok=re.search(r'"token":\s*"([^"]+)"',h).group(1)
     call=lambda p,d: o.open(urllib.request.Request(B+p,data=json.dumps(d).encode(),headers={'X-PC-Token':tok,'Content-Type':'application/json'}),timeout=60).read().decode()
     return call('/api/get',{'url':'http://10.0.2.2:8097/cm?cmnd=Power'}), call('/api/scan',{'range':'10.0.2.2-3','hints':''}), o.open(urllib.request.Request(B+'/api/wifi',headers={'X-PC-Token':tok}),timeout=15).read().decode()
 act=lambda: 'MainActivity' in adb('shell','dumpsys','activity','activities').split('Resumed')[-1][:300] or bool(re.search(r'Hist.*MainActivity',adb('shell','dumpsys','activity','activities')))
