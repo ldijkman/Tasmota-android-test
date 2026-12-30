@@ -18,6 +18,8 @@ the commands to them. Only the Python standard library is used: nothing to insta
     python3 scan-control.py            opens the app in your browser
     python3 scan-control.py --no-open  only starts it (open http://127.0.0.1:8800 yourself)
     python3 scan-control.py --port 8801
+    python3 scan-control.py --autostart on    the house server starts by itself when you log in (off = not any more)
+    python3 scan-control.py --stop            stops the program that runs in the background
 
 The app itself (index.html) comes from GitHub and is kept in a cache folder, so you
 always get the newest version; without internet the cached copy is used.
@@ -30,7 +32,7 @@ import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowse
 import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.42'
+VERSION = '1.43'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -241,11 +243,17 @@ BRIDGE_JS = r"""
         + '#pcHs h2{margin:0 0 8px;font:800 20px/1.25 system-ui,sans-serif;color:#111}#pcHs p{margin:0 0 12px}#pcHs ul{margin:0 0 14px;padding-left:20px}#pcHs small{color:#444;font-size:14px}'
         + '#pcHs label{display:block;font-weight:700;margin:0 0 4px}#pcHs input[type=password]{width:100%;box-sizing:border-box;font:700 22px system-ui;letter-spacing:.3em;padding:10px 12px;border:2px solid #767676;border-radius:12px;background:#fff;color:#111}'
         + '#pcHs fieldset{border:1px solid #999;border-radius:12px;margin:14px 0;padding:8px 12px}#pcHs fieldset label{font-weight:400;padding:6px 0;margin:0}#pcHs legend{font-weight:700;padding:0 4px}#pcHs [role=alert]{color:#b00020;font-weight:700;min-height:1.4em;margin:8px 0}'
-        + '#pcHs .r{display:flex;gap:10px;flex-wrap:wrap}#pcHs .r button{flex:1 1 auto;min-height:44px;border:2px solid #f0a630;border-radius:14px;padding:8px 16px;background:#f0a630;color:#111;font:800 16px system-ui,sans-serif;cursor:pointer}#pcHs .r .s{background:#fff;border-color:#767676}#pcHs button:focus-visible,#pcHs input:focus-visible,#pcHsBtn button:focus-visible{outline:3px solid #1a5fb4;outline-offset:2px}#pcHs button:disabled{opacity:.55}';
+        + '#pcHs label.ck{display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;cursor:pointer}#pcHs label.ck input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:#b36b00}#pcHs .hn{margin:0 0 12px 32px}#pcHs .r{display:flex;gap:10px;flex-wrap:wrap}#pcHs .r button{flex:1 1 auto;min-height:44px;border:2px solid #f0a630;border-radius:14px;padding:8px 16px;background:#f0a630;color:#111;font:800 16px system-ui,sans-serif;cursor:pointer}#pcHs .r .s{background:#fff;border-color:#767676}#pcHs button:focus-visible,#pcHs input:focus-visible,#pcHsBtn button:focus-visible{outline:3px solid #1a5fb4;outline-offset:2px}#pcHs button:disabled{opacity:.55}#pcHs .lk{border:0;background:none;color:#0b57a4;text-decoration:underline;font:inherit;cursor:pointer;padding:6px 2px}#pcHs a{color:#0b57a4}';
       document.head.appendChild(st); };
     const back = async on => {   // the program opens its door again (all addresses / only this PC): wait for it, then load the page again
       for (let i = 0; i < 40; i++) { await new Promise(r => setTimeout(r, 300)); try { if ((await ask({})).on === on) { if (on) try { sessionStorage.setItem('pc_hs_qr', '1'); } catch (e) {} location.reload(); return; } } catch (e) {} }
       throw new Error('The program does not answer. Look in its window, or start it again.'); };
+    // 1.43: start by itself after a restart of the PC
+    const autoBox = h => { const A = h.auto; if (!A) return '';
+      if (A.svc) return '<p>✓ <b>Starts by itself</b> at power-on <small>(the service <code>scan-control</code>)</small></p>';
+      return '<label class="ck"><input type="checkbox" id="pcHsAu"' + (A.on ? ' checked' : '') + '> Start by itself after a restart</label><p class="hn"><small>When you log in, without a window. '
+        + (A.os === 'win' ? 'You also see it in Task Manager › Startup.' : A.os === 'mac' ? 'You also see it in System Settings › General › Login Items.' : 'You also see it in Startup Applications.')
+        + ' A PC that sleeps is no house server: switch sleep off.</small></p>'; };
     window.pcHouse = async () => {
       css(); const old = document.getElementById('pcHs'); if (old) old.remove();
       const d = document.createElement('dialog'); d.id = 'pcHs'; d.setAttribute('aria-labelledby', 'pcHsT'); d.addEventListener('close', () => d.remove());
@@ -259,15 +267,22 @@ BRIDGE_JS = r"""
           + '<label for="pcHsP">' + (h.pin ? 'New PIN (4 to 8 digits), or leave empty to keep the old one' : 'Choose a PIN (4 to 8 digits)') + '</label><input id="pcHsP" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"' + (h.pin ? '' : ' required') + '>'
           + '<p style="margin-top:6px"><small>Each device asks for it once. Only on your own network or Tailscale.' + (h.pin ? ' After a new PIN every device asks again.' : '') + '</small></p>'
           + (clash ? '<fieldset><legend>There is an older shared setup. Which one do you want?</legend><label><input type="radio" name="w" value="mine" checked> The one on this screen (' + devs(n) + ')</label><label><input type="radio" name="w" value="old"> The shared one of ' + String(h.store.date).replace(/[^\d: -]/g, '') + ' (' + devs(+h.store.n || 0) + ')</label></fieldset>' : '')
+          + autoBox(h)
           + (h.on ? (h.arg ? '<p><small>You started it with --lan: then it is on at every start, also after Turn off here.</small></p>' : '')
-            : '<p><small>Keep the program running: closing its window stops the house server. At the next start it is on by itself.' + (/Win/.test(navigator.platform) ? ' Does Windows ask about the firewall? Choose Allow, for private networks.' : '') + '</small></p>')
+              + (h.new ? '<p>⬆️ <b>New: PC ' + String(h.new).replace(/[^\d.]/g, '') + '</b>. <a href="https://github.com/ldijkman/Tasmota-android-test/releases/tag/pc" target="_blank" rel="noopener">Download it</a> and start it: it takes the place of this one.</p>' : '')
+              + (h.back ? '<p><small>It runs without a window. <button type="button" class="lk" data-quit>Stop the program</button></small></p>' : '')
+            : '<p><small>Keep the program running: closing its window stops the house server.' + (/Win/.test(navigator.platform) ? ' Does Windows ask about the firewall? Choose Allow, for private networks.' : '') + '</small></p>')
           + '<p role="alert"></p><div class="r">' + (h.on ? '<button type="submit">Save new PIN</button><button type="button" class="s" data-off>Turn off</button>' : '<button type="submit">Turn on</button>') + '<button type="button" class="s" data-x>' + (h.on ? 'Close' : 'Cancel') + '</button></div></form>';
         if (h.on && h.addr.length) d.querySelector('#pcHsA').textContent = h.addr.join('  ');
         const err = t => { d.querySelector('[role=alert]').textContent = t; }, lock = on => d.querySelectorAll('button').forEach(b => b.disabled = on);
         const run = async (o, on, txt) => { err(txt); lock(true); try { await ask(o); if (on === h.on) { err('✓ PIN saved. Every device asks for the new PIN.'); lock(false); d.querySelector('#pcHsP').value = ''; } else await back(on); } catch (e) { err(String(e.message || e)); lock(false); } };
         d.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const pin = d.querySelector('#pcHsP').value.trim(), w = (d.querySelector('[name=w]:checked') || {}).value;
           if (pin ? !/^\d{4,8}$/.test(pin) : (h.on || !h.pin)) return err('The PIN must be 4 to 8 digits.');
-          run(Object.assign({ on: true, pin }, h.on || w === 'old' ? {} : { set: mineNow() }), true, h.on ? 'Saving…' : 'Turning on…'); });
+          run(Object.assign({ on: true, pin }, au && !h.on ? { auto: au.checked } : {}, h.on || w === 'old' ? {} : { set: mineNow() }), true, h.on ? 'Saving…' : 'Turning on…'); });
+        const au = d.querySelector('#pcHsAu'); if (au && h.on) au.onchange = async () => {   // house server on: saved at once
+          au.disabled = true; try { const j = await ask({ auto: au.checked }); au.checked = j.auto.on; err(au.checked ? '✓ Saved. It starts by itself when you log in.' : '✓ Saved. It does not start by itself any more.'); } catch (e) { au.checked = !au.checked; err(String(e.message || e)); } au.disabled = false; };
+        const qt = d.querySelector('[data-quit]'); if (qt) qt.onclick = async () => { qt.disabled = true; try { await fetch('/api/quit', { method: 'POST', headers: { 'X-PC-Token': T } }); } catch (e) {}
+          d.innerHTML = '<h2 id="pcHsT">The program is stopped</h2><p>Other phones, tablets and PCs lose the connection, and your rules stop. Start Scan &amp; Control again to go on' + (h.auto && h.auto.on ? '; after a restart of the PC it starts by itself.' : '.') + '</p>'; };
         const off = d.querySelector('[data-off]'); if (off) off.onclick = () => {   // 1.42: say what stops, then ask
           const f = d.querySelector('form'), q = document.createElement('div'); q.id = 'pcHsQ'; f.hidden = true;
           q.innerHTML = '<h2 id="pcHsQT">Turn off the house server?</h2><p>Other phones, tablets and PCs <b>lose the connection</b>, and your <b>rules stop</b>.</p><p><small>Your switches, scenes, rules and PIN stay saved.</small></p><div class="r"><button type="button" data-no>No, keep it on</button><button type="button" class="s" data-yes>Yes, turn off</button></div>';
@@ -2528,13 +2543,194 @@ def lan_load(pin_arg):
     lan_save()
 
 
+# ---------- 1.43: start by itself after a restart of the PC ----------
+# Linux: ~/.config/autostart/scan-control.desktop (Mint: Startup Applications) · Windows: HKCU\...\Run (Task Manager > Startup)
+# Mac: ~/Library/LaunchAgents/nl.dijkman.scancontrol.plist · Raspberry Pi without a screen: the systemd service scan-control
+# No administrator needed. The command is this program with --auto: no window, output in ~/.scan-control/log.txt,
+# and it stops at once when the house server is switched off.
+AUTO_NAME = 'Scan & Control house server'
+AUTO_LINUX = os.path.join(os.environ.get('XDG_CONFIG_HOME') or os.path.join(os.path.expanduser('~'), '.config'), 'autostart', 'scan-control.desktop')
+AUTO_MAC = os.path.join(os.path.expanduser('~'), 'Library', 'LaunchAgents', 'nl.dijkman.scancontrol.plist')
+AUTO_WIN = r'Software\Microsoft\Windows\CurrentVersion\Run'
+AUTO_WINOK = r'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run'
+AUTO_SVC = '/etc/systemd/system/multi-user.target.wants/scan-control.service'
+RUNF = os.path.join(CACHE, 'run.json')      # which one runs now, and the key to ask it to stop (only this user can read it)
+LOGF = os.path.join(CACHE, 'log.txt')
+QUIT = secrets.token_urlsafe(24)
+BACK = False                                # started by itself, without a window
+NEWPC = ''                                  # a newer PC version is out
+
+
+def auto_cmd(copy=False):
+    """the command that starts this program by itself"""
+    if getattr(sys, 'frozen', False): c = [sys.executable]
+    else:
+        me = os.path.abspath(__file__); py = sys.executable or shutil.which('python3') or 'python3'
+        if os.name == 'nt' and os.path.isfile(os.path.join(os.path.dirname(py), 'pythonw.exe')): py = os.path.join(os.path.dirname(py), 'pythonw.exe')
+        if sys.platform == 'darwin' and any(me.startswith(os.path.join(os.path.expanduser('~'), d) + os.sep) for d in ('Downloads', 'Documents', 'Desktop')):
+            to = os.path.join(CACHE, 'scan-control.py')   # macOS keeps programs that start by themselves out of these folders: use a copy
+            if copy: os.makedirs(CACHE, exist_ok=True); shutil.copyfile(me, to)
+            me = to
+        c = [py, me]
+    return c + ['--auto'] + (['--port', str(_srv['port'])] if _srv['port'] != 8800 else [])
+
+
+def _desktop_exec(cmd):
+    """Exec= line of a .desktop file: quoted as the freedesktop rules want it"""
+    return ' '.join('"' + re.sub(r'(["`$\\])', r'\\\1', x).replace('\\', '\\\\').replace('%', '%%') + '"' for x in cmd)
+
+
+def auto_text(cmd):
+    """what goes into the autostart file (Linux, Mac) or registry value (Windows)"""
+    if os.name == 'nt': return subprocess.list2cmdline(cmd)
+    if sys.platform == 'darwin':
+        return ('<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n'
+                '<plist version="1.0">\n<dict>\n  <key>Label</key><string>nl.dijkman.scancontrol</string>\n  <key>ProgramArguments</key>\n  <array>\n%s  </array>\n'
+                '  <key>RunAtLoad</key><true/>\n  <key>ProcessType</key><string>Interactive</string>\n</dict>\n</plist>\n') % ''.join('    <string>%s</string>\n' % htmllib.escape(x, quote=False) for x in cmd)
+    return ('[Desktop Entry]\nType=Application\nName=%s\nComment=Phones and tablets at home open the app on this PC, rules keep running\nExec=%s\nTerminal=false\n'
+            'X-GNOME-Autostart-enabled=true\nX-GNOME-Autostart-Delay=5\n') % (AUTO_NAME, _desktop_exec(cmd))
+
+
+def _auto_read():
+    """(on, text) as it is now"""
+    if os.name == 'nt':
+        import winreg
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, AUTO_WIN) as k: t = winreg.QueryValueEx(k, AUTO_NAME)[0]
+        except OSError: return False, ''
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, AUTO_WINOK) as k: ok = not (bytes(winreg.QueryValueEx(k, AUTO_NAME)[0])[:1] or b'\2')[0] & 1   # odd = switched off in Task Manager
+        except OSError: ok = True
+        return ok, t
+    try:
+        with open(AUTO_MAC if sys.platform == 'darwin' else AUTO_LINUX, encoding='utf-8') as f: t = f.read()
+    except OSError: return False, ''
+    return not re.search(r'^(Hidden=true|X-GNOME-Autostart-enabled=false)', t, re.M | re.I), t
+
+
+def auto_state():
+    """on: starts by itself. svc: the systemd service does it (Raspberry Pi), then the tick box is not needed"""
+    svc = sys.platform.startswith('linux') and os.path.lexists(AUTO_SVC)
+    try: on = _auto_read()[0]
+    except Exception: on = False
+    return {'on': on or svc, 'svc': svc, 'os': 'win' if os.name == 'nt' else 'mac' if sys.platform == 'darwin' else 'linux'}
+
+
+def auto_set(on):
+    if os.name == 'nt':
+        import winreg
+        if on:
+            t = auto_text(auto_cmd())
+            if len(t) > 260: raise ValueError('The path of this program is too long for Windows. Put it in a shorter folder.')
+            with winreg.CreateKey(winreg.HKEY_CURRENT_USER, AUTO_WIN) as k: winreg.SetValueEx(k, AUTO_NAME, 0, winreg.REG_SZ, t)
+        for key in ([] if on else [AUTO_WIN]) + [AUTO_WINOK]:
+            try:
+                with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key, 0, winreg.KEY_SET_VALUE) as k: winreg.DeleteValue(k, AUTO_NAME)
+            except OSError: pass
+        return
+    f = AUTO_MAC if sys.platform == 'darwin' else AUTO_LINUX
+    if on:
+        t = auto_text(auto_cmd(True)); os.makedirs(os.path.dirname(f), exist_ok=True)
+        with open(f + '.tmp', 'w', encoding='utf-8') as h: h.write(t)
+        os.replace(f + '.tmp', f)
+    else:
+        try: os.remove(f)
+        except FileNotFoundError: pass
+
+
+def auto_fix():
+    """a newer copy of the program in another folder: start that one by itself from now on"""
+    try:
+        on, t = _auto_read()
+        if on and (t != auto_text(auto_cmd()) or sys.platform == 'darwin'): auto_set(True)
+    except Exception as e: print('Start by itself:', e)
+
+
+def go_back():
+    """--auto: no window. Windows: start again without a console; the output goes to log.txt"""
+    global BACK
+    BACK = True
+    if os.name == 'nt' and not os.environ.get('SC_BACK') and os.path.basename(sys.executable).lower() != 'pythonw.exe':
+        env = dict(os.environ, SC_BACK='1', PYINSTALLER_RESET_ENVIRONMENT='1'); env.pop('_MEIPASS2', None)
+        me = [sys.executable] + ([] if getattr(sys, 'frozen', False) else [os.path.abspath(__file__)]) + sys.argv[1:]
+        subprocess.Popen(me, env=env, creationflags=0x08000000 | 0x00000200, close_fds=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)   # CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
+        sys.exit(0)
+    os.environ.pop('SC_BACK', None)
+    if os.environ.get('INVOCATION_ID') and os.path.lexists(AUTO_SVC): return    # systemd keeps the log itself
+    os.makedirs(CACHE, exist_ok=True)
+    sys.stdout = sys.stderr = open(LOGF, 'w', encoding='utf-8', errors='replace', buffering=1)
+    if os.name != 'nt': os.chmod(LOGF, 0o600)
+    print(time.strftime('%Y-%m-%d %H:%M:%S'), 'started by itself · PC', VERSION)
+
+
+def run_note():
+    """run.json: this one runs now"""
+    try:
+        os.makedirs(CACHE, exist_ok=True)
+        fd = os.open(RUNF, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, 'w') as f: json.dump({'pid': os.getpid(), 'port': _srv['port'], 'version': VERSION, 'key': QUIT}, f)
+        if os.name != 'nt': os.chmod(RUNF, 0o600)
+    except Exception as e: print('Could not save', RUNF, e)
+
+
+def run_version(port):
+    """the version that answers on this port: '' = nothing, '?' = something else"""
+    try:
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open('http://127.0.0.1:%d/manifest.json' % port, timeout=3) as r: return str((json.loads(r.read()).get('house') or {}).get('version') or '?')
+    except urllib.error.HTTPError: return '?'
+    except ValueError: return '?'
+    except Exception: return ''
+
+
+def run_stop(port):
+    """ask the running one to stop; True = stopped"""
+    try:
+        with open(RUNF) as f: d = json.load(f)
+        if d.get('port') != port: return False
+        rq = urllib.request.Request('http://127.0.0.1:%d/api/quit' % port, data=b'{}', headers={'X-Quit': str(d.get('key')), 'Content-Type': 'application/json'})
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(rq, timeout=5) as r: r.read()
+    except Exception: return False
+    for i in range(50):
+        time.sleep(0.2)
+        try:
+            with socket.create_connection(('127.0.0.1', port), 1): pass
+        except OSError: return True
+    return False
+
+
+def fresh_loop():
+    """without a window nobody starts it again every day: twice a day the newest app screens, and is there a newer PC version?"""
+    global NEWPC
+    while True:
+        time.sleep(12 * 3600)
+        if not LOCAL:
+            for name in APP_FILES: _late_app(name, os.path.join(CACHE, name))
+            NEWPC = newer_pc() or NEWPC
+
+
+def auto_cli(what, port):
+    """--autostart on | off | (nothing: how is it now)"""
+    _srv['port'] = port; lan_read()
+    if what == 'on':
+        if not _lan['pin']: sys.exit('First turn on the house server once (choose a PIN): start with --lan, or use the button in the app window.')
+        if sys.platform.startswith('linux') and not (os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY')):
+            sys.exit('No desktop here (a Raspberry Pi without a screen, or ssh): use the service instead, it starts at power-on.\nThe commands: https://ldijkman.github.io/Tasmota-android-test/works.html#autostart')
+        auto_set(True); _lan['on'] = True; lan_save()
+    elif what == 'off': auto_set(False)
+    elif what: sys.exit('Use --autostart on or --autostart off.')
+    a = auto_state(); t = _auto_read()[1]
+    print('Start by itself: %s' % ('ON (the systemd service scan-control)' if a['svc'] else 'ON, when you log in' if a['on'] else 'off'))
+    if a['on'] and t: print({'win': 'Registry HKCU\\' + AUTO_WIN + ' › ' + AUTO_NAME, 'mac': AUTO_MAC, 'linux': AUTO_LINUX}[a['os']] + '\n' + t)
+    return 0
+
+
 # 1.41: the house server on or off while the program runs. serve() opens the door again: all addresses, or only this PC.
 _srv = {'s': None, 'port': 8800, 'arg': False, 'again': False}
 _hlock = threading.Lock()
 
 
 def house_state():
-    o = {'on': LAN, 'pin': bool(_lan['pin']), 'arg': _srv['arg'], 'addr': [u.split()[0] for u in lan_addresses(_srv['port'])] if LAN else [], 'store': None}
+    o = {'on': LAN, 'pin': bool(_lan['pin']), 'arg': _srv['arg'], 'addr': [u.split()[0] for u in lan_addresses(_srv['port'])] if LAN else [], 'store': None, 'auto': auto_state(), 'back': BACK, 'new': NEWPC}
     if not LAN:
         try:
             with open(STOREF, encoding='utf-8') as f: d = json.load(f)
@@ -2547,7 +2743,11 @@ def house_set(q):
     """q: {on, pin, set: the setup on this PC's screen}. Remembered for the next start."""
     global LAN
     on, pin = q.get('on'), str(q.get('pin') or '').strip()
-    if on is None: return house_state()
+    if on is None:
+        if 'auto' in q:   # 1.43: the tick box "Start by itself"
+            if q['auto'] and LAN and not _lan.get('on'): _lan['on'] = True; lan_save()   # started with --lan: remember it, --auto needs it
+            auto_set(bool(q['auto']))
+        return house_state()
     with _hlock:
         if _srv['again']: raise ValueError('Busy, try again in a moment.')
         if pin and not re.fullmatch(r'[0-9]{4,8}', pin): raise ValueError('The PIN must be 4 to 8 digits.')
@@ -2565,6 +2765,7 @@ def house_set(q):
                     _store.clear(); _store.update({str(k): str(v) for k, v in new.items() if v is not None}); store_save()
             with _RL: _R['edge'].clear()    # like a fresh start: a sensor rule waits until something changes
         _lan['on'] = bool(on); lan_save()
+        if 'auto' in q: auto_set(bool(q['auto']))
         if bool(on) != LAN:
             LAN = bool(on); FILES['index.html'] = prep_index(RAW_PAGE)
             if _srv['s']: _srv['again'] = True; threading.Timer(0.3, _srv['s'].shutdown).start()    # after this answer is sent
@@ -2589,7 +2790,7 @@ def serve(srv):
     while True:
         _srv['s'] = srv
         srv.serve_forever(0.2)
-        if not _srv['again']: return
+        if _srv.get('quit') or not _srv['again']: return
         srv.server_close(); port, srv = _srv['port'], None
         for i in range(25):
             try: srv = ThreadingHTTPServer(('0.0.0.0' if LAN else '127.0.0.1', port), Handler); break
@@ -3034,6 +3235,11 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         if self.path == '/login' and LAN and not self.local(): return self.login()
+        if self.path == '/api/quit':   # 1.43: --stop, or a newer version takes over: only this PC, with the key out of run.json or the page's own token
+            if not self.local() or not self.okhost() or not (hmac.compare_digest(self.headers.get('X-Quit') or '', QUIT) or hmac.compare_digest(self.headers.get('X-PC-Token') or '', TOKEN)): return self.send(403, '{"ok":false,"body":"forbidden"}')
+            _srv['quit'] = True
+            if _srv['s']: threading.Timer(0.3, _srv['s'].shutdown).start()
+            return self.send(200, '{"ok":true,"body":""}')
         if not self.okhost() or self.headers.get('X-PC-Token') != TOKEN: return self.send(403, '{"ok":false,"body":"forbidden"}')
         try:
             n = int(self.headers.get('Content-Length') or 0)
@@ -3953,7 +4159,7 @@ def main():
         try: st.reconfigure(errors='replace')
         except Exception: pass
     # 1.32: everything printed starts 4 spaces in from the left edge of the terminal window (Lubèrth: lines stuck to the edge)
-    if sys.stdout.isatty(): sys.stdout = Indent(sys.stdout)
+    if sys.stdout and sys.stdout.isatty(): sys.stdout = Indent(sys.stdout)
     ap = argparse.ArgumentParser(description='Shelly & Tasmota Scan & Control for the PC')
     ap.add_argument('--port', type=int, default=8800)
     ap.add_argument('--no-open', action='store_true', help='do not open a browser window')
@@ -3962,7 +4168,21 @@ def main():
     ap.add_argument('--lan', action='store_true', help='house server: every phone, tablet or PC at home can open the app (with a PIN)')
     ap.add_argument('--pin', metavar='PIN', help='with --lan: set a new PIN (4 to 8 digits)')
     ap.add_argument('--scene', metavar='NAME', nargs='?', const='', help='run one scene of the house server and stop (without a name: show the list)')
+    ap.add_argument('--autostart', metavar='on|off', nargs='?', const='', help='start the house server by itself when you log in (without on or off: show how it is now)')
+    ap.add_argument('--stop', action='store_true', help='stop the program that runs in the background')
+    ap.add_argument('--auto', action='store_true', help=argparse.SUPPRESS)   # what the autostart uses: no window, only as house server
     a = ap.parse_args()
+    if a.autostart is not None: sys.exit(auto_cli(a.autostart, a.port))
+    if a.stop:
+        v = run_version(a.port)
+        if not v: print('Nothing runs on port %d.' % a.port); return
+        if sys.platform.startswith('linux') and os.path.lexists(AUTO_SVC): sys.exit('The service runs it. Stop it with: sudo systemctl stop scan-control')
+        if run_stop(a.port): print('Stopped.'); return
+        sys.exit('Could not stop it (PC %s). Close its own window, or end it in the task manager.' % v)
+    if a.auto:
+        a.no_open = True; lan_read()
+        if not (a.lan or (_lan.get('on') and _lan['pin'])): return     # the house server was switched off: nothing to do
+        go_back()
     ikea_load()   # IKEA hub pairing (token + certificate fingerprint)
     wiz_load()    # 1.29: WiZ signing key
     tapo_load()   # 29.45: TP-Link Tapo / Kasa account
@@ -3970,7 +4190,7 @@ def main():
     wiz_sched_load()   # 1.30: WiZ schedules + auto-off
     auth_load()   # device passwords from last time (Shelly login), so the page needs no reload after a restart
     hist_load()   # 1.17: house log settings and the devices to read
-    global LOCAL, LAN
+    global LOCAL, LAN, NEWPC
     if a.scene is not None: sys.exit(scene_cli(a.scene))
     LOCAL = a.local or ''
     lan_read(); LAN = a.lan or bool(_lan.get('on') and _lan['pin'])   # 1.41: switched on in the app window = on at every start
@@ -3983,10 +4203,22 @@ def main():
     try:
         srv = ThreadingHTTPServer(('0.0.0.0' if LAN else '127.0.0.1', a.port), Handler)
     except OSError:
-        print('Already running (port %d is in use): opening it.' % a.port)
+        srv = None; v = run_version(a.port); num = lambda t: tuple(int(x) for x in re.findall(r'\d+', t))
+        if v not in ('', '?') and num(VERSION) > num(v) and sys.platform.startswith('linux') and os.path.lexists(AUTO_SVC):
+            print('The service runs PC %s, this is PC %s. Put this file in its place, then: sudo systemctl restart scan-control' % (v, VERSION))
+        elif v not in ('', '?') and num(VERSION) > num(v):   # 1.43: an older one runs in the background: take its place
+            print('PC %s is running, this is PC %s: taking over.' % (v, VERSION))
+            if run_stop(a.port):
+                for i in range(20):
+                    try: srv = ThreadingHTTPServer(('0.0.0.0' if LAN else '127.0.0.1', a.port), Handler); break
+                    except OSError: time.sleep(0.25)
+            if not srv: print('That did not work. Stop the older one first (close its window), then start this one again.')
+    if not srv:
+        print('Already running (port %d is in use)%s' % (a.port, '.' if a.no_open else ': opening it.'))
         if not a.no_open: (webbrowser.open if a.browser else open_window)(url)
         return
-    load_app()
+    load_app(); run_note()
+    if not LOCAL: auto_fix()
     m = re.search(rb"const SCREENS = '([0-9.]+)'", FILES.get('index.html') or b'')   # 1.19: which app screens came from GitHub, highlighted like the PC version
     scr = m.group(1).decode() if m else ''
     if ART:
@@ -3995,13 +4227,14 @@ def main():
                 ('Phones', ('%s  \033[90mPIN once\033[0m' % lan_addresses(a.port)[0]) if LAN else '\033[90mclick "Turn on house server" in the app, or start with --lan\033[0m'),
                 ('Tailscale', ts_line(a.port, True)),   # 1.21: away from home (phone with the Tailscale app)
                 ('House log', 'every minute' if _H['on'] else 'switched off'),
+                ('By itself', 'after a restart, when you log in' if auto_state()['on'] else '\033[90moff: tick it in the app, ☰ › House server\033[0m'),
                 ('Stop', '\033[90mCtrl+C or close this window\033[0m')]
         try: art_banner(info)
         except Exception: ART = False
     if not ART:
         if scr: scr = (('\033[%s30;103m screens %s \033[0m' % (BOLD, scr)) if ansi_ok() else 'screens ' + scr) + ' (%s)' % APP_DATE
         print('App: %s · open %s · stop with Ctrl+C or by closing this window' % (scr or APP_DATE, url))
-    nv = newer_pc()   # 1.20: tell when a newer PC version is out (no automatic update)
+    nv = NEWPC = newer_pc()   # 1.20: tell when a newer PC version is out (no automatic update)
     if nv:
         badge = ('\033[1;97;101m New: PC %s \033[0m' % nv) if ansi_ok() else '*** New: PC %s ***' % nv
         if getattr(sys, 'frozen', False): how = 'download it: https://github.com/ldijkman/Tasmota-android-test/releases/tag/pc'
@@ -4009,6 +4242,7 @@ def main():
         elif os.name == 'nt': how = 'download it: ' + PC_URL + 'scan-control.py'
         else: how = 'get it: wget -O scan-control.py ' + PC_URL + 'scan-control.py'
         print('%s (you run %s) · %s' % (badge, VERSION, how))
+    threading.Thread(target=fresh_loop, daemon=True, name='fresh').start()   # 1.43
     threading.Thread(target=hist_loop, daemon=True, name='house-log').start()
     threading.Thread(target=wiz_loop, daemon=True, name='wiz-sched').start()   # 1.30
     rules_load(); threading.Thread(target=rules_loop, daemon=True, name='rules').start()   # 1.38: When / Then, only as house server (--lan)
@@ -4021,8 +4255,8 @@ def main():
     if not a.no_open: threading.Timer(0.6, lambda: (webbrowser.open if a.browser else open_window)(url)).start()
     try:
         serve(srv)
-    except KeyboardInterrupt:
-        print('Stopped.')
+    except KeyboardInterrupt: pass
+    print('Stopped.')
 
 
 if __name__ == '__main__':

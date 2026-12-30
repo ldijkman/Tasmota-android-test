@@ -106,11 +106,17 @@
         + '#pcHs h2{margin:0 0 8px;font:800 20px/1.25 system-ui,sans-serif;color:#111}#pcHs p{margin:0 0 12px}#pcHs ul{margin:0 0 14px;padding-left:20px}#pcHs small{color:#444;font-size:14px}'
         + '#pcHs label{display:block;font-weight:700;margin:0 0 4px}#pcHs input[type=password]{width:100%;box-sizing:border-box;font:700 22px system-ui;letter-spacing:.3em;padding:10px 12px;border:2px solid #767676;border-radius:12px;background:#fff;color:#111}'
         + '#pcHs fieldset{border:1px solid #999;border-radius:12px;margin:14px 0;padding:8px 12px}#pcHs fieldset label{font-weight:400;padding:6px 0;margin:0}#pcHs legend{font-weight:700;padding:0 4px}#pcHs [role=alert]{color:#b00020;font-weight:700;min-height:1.4em;margin:8px 0}'
-        + '#pcHs .r{display:flex;gap:10px;flex-wrap:wrap}#pcHs .r button{flex:1 1 auto;min-height:44px;border:2px solid #f0a630;border-radius:14px;padding:8px 16px;background:#f0a630;color:#111;font:800 16px system-ui,sans-serif;cursor:pointer}#pcHs .r .s{background:#fff;border-color:#767676}#pcHs button:focus-visible,#pcHs input:focus-visible,#pcHsBtn button:focus-visible{outline:3px solid #1a5fb4;outline-offset:2px}#pcHs button:disabled{opacity:.55}';
+        + '#pcHs label.ck{display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;cursor:pointer}#pcHs label.ck input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:#b36b00}#pcHs .hn{margin:0 0 12px 32px}#pcHs .r{display:flex;gap:10px;flex-wrap:wrap}#pcHs .r button{flex:1 1 auto;min-height:44px;border:2px solid #f0a630;border-radius:14px;padding:8px 16px;background:#f0a630;color:#111;font:800 16px system-ui,sans-serif;cursor:pointer}#pcHs .r .s{background:#fff;border-color:#767676}#pcHs button:focus-visible,#pcHs input:focus-visible,#pcHsBtn button:focus-visible{outline:3px solid #1a5fb4;outline-offset:2px}#pcHs button:disabled{opacity:.55}#pcHs .lk{border:0;background:none;color:#0b57a4;text-decoration:underline;font:inherit;cursor:pointer;padding:6px 2px}#pcHs a{color:#0b57a4}';
       document.head.appendChild(st); };
     const back = async on => {   // the program opens its door again (all addresses / only this PC): wait for it, then load the page again
       for (let i = 0; i < 40; i++) { await new Promise(r => setTimeout(r, 300)); try { if ((await ask({})).on === on) { if (on) try { sessionStorage.setItem('pc_hs_qr', '1'); } catch (e) {} location.reload(); return; } } catch (e) {} }
       throw new Error('The program does not answer. Look in its window, or start it again.'); };
+    // 1.43: start by itself after a restart of the PC
+    const autoBox = h => { const A = h.auto; if (!A) return '';
+      if (A.svc) return '<p>✓ <b>Starts by itself</b> at power-on <small>(the service <code>scan-control</code>)</small></p>';
+      return '<label class="ck"><input type="checkbox" id="pcHsAu"' + (A.on ? ' checked' : '') + '> Start by itself after a restart</label><p class="hn"><small>When you log in, without a window. '
+        + (A.os === 'win' ? 'You also see it in Task Manager › Startup.' : A.os === 'mac' ? 'You also see it in System Settings › General › Login Items.' : 'You also see it in Startup Applications.')
+        + ' A PC that sleeps is no house server: switch sleep off.</small></p>'; };
     window.pcHouse = async () => {
       css(); const old = document.getElementById('pcHs'); if (old) old.remove();
       const d = document.createElement('dialog'); d.id = 'pcHs'; d.setAttribute('aria-labelledby', 'pcHsT'); d.addEventListener('close', () => d.remove());
@@ -124,15 +130,22 @@
           + '<label for="pcHsP">' + (h.pin ? 'New PIN (4 to 8 digits), or leave empty to keep the old one' : 'Choose a PIN (4 to 8 digits)') + '</label><input id="pcHsP" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"' + (h.pin ? '' : ' required') + '>'
           + '<p style="margin-top:6px"><small>Each device asks for it once. Only on your own network or Tailscale.' + (h.pin ? ' After a new PIN every device asks again.' : '') + '</small></p>'
           + (clash ? '<fieldset><legend>There is an older shared setup. Which one do you want?</legend><label><input type="radio" name="w" value="mine" checked> The one on this screen (' + devs(n) + ')</label><label><input type="radio" name="w" value="old"> The shared one of ' + String(h.store.date).replace(/[^\d: -]/g, '') + ' (' + devs(+h.store.n || 0) + ')</label></fieldset>' : '')
+          + autoBox(h)
           + (h.on ? (h.arg ? '<p><small>You started it with --lan: then it is on at every start, also after Turn off here.</small></p>' : '')
-            : '<p><small>Keep the program running: closing its window stops the house server. At the next start it is on by itself.' + (/Win/.test(navigator.platform) ? ' Does Windows ask about the firewall? Choose Allow, for private networks.' : '') + '</small></p>')
+              + (h.new ? '<p>⬆️ <b>New: PC ' + String(h.new).replace(/[^\d.]/g, '') + '</b>. <a href="https://github.com/ldijkman/Tasmota-android-test/releases/tag/pc" target="_blank" rel="noopener">Download it</a> and start it: it takes the place of this one.</p>' : '')
+              + (h.back ? '<p><small>It runs without a window. <button type="button" class="lk" data-quit>Stop the program</button></small></p>' : '')
+            : '<p><small>Keep the program running: closing its window stops the house server.' + (/Win/.test(navigator.platform) ? ' Does Windows ask about the firewall? Choose Allow, for private networks.' : '') + '</small></p>')
           + '<p role="alert"></p><div class="r">' + (h.on ? '<button type="submit">Save new PIN</button><button type="button" class="s" data-off>Turn off</button>' : '<button type="submit">Turn on</button>') + '<button type="button" class="s" data-x>' + (h.on ? 'Close' : 'Cancel') + '</button></div></form>';
         if (h.on && h.addr.length) d.querySelector('#pcHsA').textContent = h.addr.join('  ');
         const err = t => { d.querySelector('[role=alert]').textContent = t; }, lock = on => d.querySelectorAll('button').forEach(b => b.disabled = on);
         const run = async (o, on, txt) => { err(txt); lock(true); try { await ask(o); if (on === h.on) { err('✓ PIN saved. Every device asks for the new PIN.'); lock(false); d.querySelector('#pcHsP').value = ''; } else await back(on); } catch (e) { err(String(e.message || e)); lock(false); } };
         d.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const pin = d.querySelector('#pcHsP').value.trim(), w = (d.querySelector('[name=w]:checked') || {}).value;
           if (pin ? !/^\d{4,8}$/.test(pin) : (h.on || !h.pin)) return err('The PIN must be 4 to 8 digits.');
-          run(Object.assign({ on: true, pin }, h.on || w === 'old' ? {} : { set: mineNow() }), true, h.on ? 'Saving…' : 'Turning on…'); });
+          run(Object.assign({ on: true, pin }, au && !h.on ? { auto: au.checked } : {}, h.on || w === 'old' ? {} : { set: mineNow() }), true, h.on ? 'Saving…' : 'Turning on…'); });
+        const au = d.querySelector('#pcHsAu'); if (au && h.on) au.onchange = async () => {   // house server on: saved at once
+          au.disabled = true; try { const j = await ask({ auto: au.checked }); au.checked = j.auto.on; err(au.checked ? '✓ Saved. It starts by itself when you log in.' : '✓ Saved. It does not start by itself any more.'); } catch (e) { au.checked = !au.checked; err(String(e.message || e)); } au.disabled = false; };
+        const qt = d.querySelector('[data-quit]'); if (qt) qt.onclick = async () => { qt.disabled = true; try { await fetch('/api/quit', { method: 'POST', headers: { 'X-PC-Token': T } }); } catch (e) {}
+          d.innerHTML = '<h2 id="pcHsT">The program is stopped</h2><p>Other phones, tablets and PCs lose the connection, and your rules stop. Start Scan &amp; Control again to go on' + (h.auto && h.auto.on ? '; after a restart of the PC it starts by itself.' : '.') + '</p>'; };
         const off = d.querySelector('[data-off]'); if (off) off.onclick = () => {   // 1.42: say what stops, then ask
           const f = d.querySelector('form'), q = document.createElement('div'); q.id = 'pcHsQ'; f.hidden = true;
           q.innerHTML = '<h2 id="pcHsQT">Turn off the house server?</h2><p>Other phones, tablets and PCs <b>lose the connection</b>, and your <b>rules stop</b>.</p><p><small>Your switches, scenes, rules and PIN stay saved.</small></p><div class="r"><button type="button" data-no>No, keep it on</button><button type="button" class="s" data-yes>Yes, turn off</button></div>';

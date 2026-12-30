@@ -201,5 +201,82 @@ finally:
     try: p.wait(10)
     except Exception: p.kill()
 
+# ---------- 4. start by itself after a restart (1.43) ----------
+P = 8814
+AUTO = {'win32': None, 'darwin': '~/Library/LaunchAgents/nl.dijkman.scancontrol.plist'}.get(sys.platform, '~/.config/autostart/scan-control.desktop')
+RUNKEY = r'Software\Microsoft\Windows\CurrentVersion\Run'
+
+
+def cli(*a):
+    r = subprocess.run(CMD + list(a) + ['--port', str(P)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, timeout=120, env=dict(os.environ, DISPLAY=os.environ.get('DISPLAY', ':0')))
+    out = r.stdout.decode('utf-8', 'replace'); print('$', ' '.join(a), '->', r.returncode, '\n' + out, flush=True); return r.returncode, out
+
+
+def entry():
+    """what the system starts: the command as the system itself reads it"""
+    if AUTO is None:
+        import winreg
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUNKEY) as k: return winreg.QueryValueEx(k, 'Scan & Control house server')[0]
+        except OSError: return None
+    f = os.path.expanduser(AUTO)
+    if not os.path.exists(f): return None
+    if sys.platform == 'darwin':
+        import plistlib
+        with open(f, 'rb') as h: return plistlib.load(h)['ProgramArguments']
+    import shlex
+    ex = re.search(r'^Exec=(.*)$', open(f, encoding='utf-8').read(), re.M).group(1)
+    return [x.replace('\\$', '$').replace('\\`', '`') for x in shlex.split(ex.replace('\\\\', '\\').replace('%%', '%'))]
+
+
+def like_login():
+    """start it the way the system does after a login"""
+    if sys.platform == 'darwin':
+        r = subprocess.run(['launchctl', 'bootstrap', 'gui/%d' % os.getuid(), os.path.expanduser(AUTO)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT); print('launchctl', r.returncode, r.stdout.decode(), flush=True)
+        if r.returncode == 0: return
+    e = entry(); print('start:', e, flush=True)
+    subprocess.Popen(e, cwd=tempfile.gettempdir(), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def up():
+    try: return req('http://127.0.0.1:%d/' % P)[0] == 200
+    except Exception: return False
+
+
+p = start(['--lan', '--pin', '1357'], P)
+try:
+    tok, lan = page_token()
+    st = json.loads(house({}, tok)[1]['body'])['auto']; check('starts by itself: off at first', st['on'] is False and entry() is None, st)
+    j = house({'auto': True}, tok)[1]; st = json.loads(j['body'])['auto'] if j.get('ok') else j
+    check('tick box on: the system knows it', st.get('on') is True and entry() is not None, st)
+    check('the page says so again', json.loads(house({}, tok)[1]['body'])['auto']['on'] is True)
+    check('stop needs a key', req('http://127.0.0.1:%d/api/quit' % P, data=b'{}')[0] == 403 and up())
+    code, out = cli('--stop'); check('--stop stops the running one', 'Stopped' in out and wait(lambda: p.poll() is not None, 40) and not up(), out)
+finally:
+    p.terminate()
+    try: p.wait(10)
+    except Exception: p.kill()
+like_login()
+check('after a login it runs by itself', wait(up, 120))
+if up():
+    tok, lan = page_token(); check('as house server, with the PIN of before', lan and (local_ip().startswith('127.') or 'Enter the PIN' in other_page()))
+    h = json.loads(house({}, tok)[1]['body']); check('and it knows it has no window', h.get('back') is True, h)
+    logf = os.path.expanduser('~/.scan-control/log.txt'); check('its text goes to log.txt', os.path.exists(logf) and 'started by itself' in open(logf, encoding='utf-8').read())
+    code, out = cli('--no-open'); check('a second start sees the first one', 'Already running' in out and up(), out)
+    code, out = cli('--autostart'); check('--autostart shows it', 'ON' in out, out)
+    check('Turn off, house server', house({'on': False}, tok)[1].get('ok') is True and wait(lambda: not page_token()[1]))
+    cli('--stop'); check('stopped', not up())
+    like_login(); time.sleep(15); check('house server is off: nothing starts at the next login', not up())
+code, out = cli('--autostart', 'on'); check('--autostart on', 'ON' in out and entry() is not None, out)
+like_login(); check('runs by itself again', wait(up, 120))
+if CMD[0].lower().startswith('python') and up():   # a newer version takes the place of the one that runs
+    new = os.path.join(tempfile.mkdtemp(), "it's 100% new & $ome.py"); t = open(CMD[-1], encoding='utf-8').read()
+    open(new, 'w', encoding='utf-8').write(re.sub(r"^VERSION = '[\d.]+'", "VERSION = '99.1'", t, flags=re.M)); old, CMD[-1] = CMD[-1], new
+    q = start([], P); card = lambda: json.loads(req('http://127.0.0.1:%d/manifest.json' % P)[1])['house']['version']
+    check('a newer version takes over', wait(lambda: card() == '99.1'))
+    check('and starts by itself from now on', new in str(entry()) or os.path.basename(new) in str(entry()) or sys.platform == 'darwin', entry())
+    cli('--stop'); like_login(); check('also with odd characters in its name', wait(lambda: card() == '99.1', 120)); CMD[-1] = old
+cli('--stop'); code, out = cli('--autostart', 'off'); check('--autostart off', 'off' in out and entry() is None, out)
+
 print('\n%d of %d checks passed' % (sum(OK), len(OK)))
 sys.exit(0 if OK and all(OK) else 1)
