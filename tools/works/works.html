@@ -299,6 +299,7 @@ footer p.credit{font-size:10.5px;line-height:1.5;color:var(--mut);opacity:.8}
   <h2 class="sub">Do this once</h2>
   <ol class="aus"><li>Open ☰ › <b>House server</b> on the phone or PC that runs it.</li><li>Tick <b>Start by itself after a restart</b>.</li><li>Restart the phone or PC once, to see that it works.</li></ol>
   <figure class="aufg"><img src="img/autostart.png" width="1120" height="760" loading="lazy" alt="The tick box Start by itself after a restart, on an Android phone and on a PC"><figcaption>The same tick on a phone and on a PC. From App 29.67 and PC 1.43.</figcaption></figure>
+  <div id="auV"></div>
   <h2 class="sub">When does it start?</h2>
   <div class="tbl aut"><table><thead><tr><th scope="col">On</th><th scope="col">It starts</th><th scope="col">What the tick uses</th></tr></thead><tbody>
   <tr><th scope="row"><a href="#auto-android">Android</a></th><td>after you unlock the phone once</td><td>Android’s own “the phone has started” message</td></tr>
@@ -587,6 +588,7 @@ qd.addEventListener('click', e => { if (e.target === qd || e.target === $('qdI')
 qd.addEventListener('close', () => { if ((history.state || {}).vd) history.back(); });
 addEventListener('popstate', () => { if (vd.open) vd.close(); if (qd.open) qd.close(); });
 addEventListener('hashchange', route);
+$('auV').innerHTML = vcards([['Video: House server, starts by itself','./#video-shelly-tasmota-house-server-autostart']]);
 addEventListener('click', e => { const b = e.target.closest('.cpb'); if (!b) return; const pre = b.parentNode.querySelector('pre'), say = t => { b.textContent = t; setTimeout(() => b.textContent = '📋 Copy', 2500); };
   const no = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); say('Selected: copy it yourself'); };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(pre.textContent).then(() => say('✓ Copied'), no); else no(); });

@@ -940,6 +940,8 @@ T = [
 ('<h4>I do not need your data</h4>', '<h4>No necesito tus datos</h4>'),
 ('<p>I have enough trouble remembering my own data, passwords, logins.</p>', '<p>Ya me cuesta bastante recordar mis propios datos, contraseñas y accesos.</p>'),
     ('<b>New: Find your house server with Network scan</b>', '<b>Nuevo: encuentra el servidor de casa con el escaneo de red</b>'),
+    ('<b>New: House server, starts by itself after a restart</b>', '<b>Nuevo: el servidor de casa arranca solo después de un reinicio</b>'),
+    ('data-gt="🔌 Start by itself: all commands"', 'data-gt="🔌 Arranque automático: todos los comandos"'),
 ]
 
 

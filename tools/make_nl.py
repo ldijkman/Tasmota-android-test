@@ -962,6 +962,8 @@ T = [
 ('<h4>I do not need your data</h4>', '<h4>Ik heb jouw gegevens niet nodig</h4>'),
 ('<p>I have enough trouble remembering my own data, passwords, logins.</p>', '<p>Ik heb al genoeg moeite om mijn eigen gegevens, wachtwoorden en logins te onthouden.</p>'),
     ('<b>New: Find your house server with Network scan</b>', '<b>Nieuw: Vind je huisserver met de netwerkscan</b>'),
+    ('<b>New: House server, starts by itself after a restart</b>', '<b>Nieuw: Huisserver start vanzelf na een herstart</b>'),
+    ('data-gt="🔌 Start by itself: all commands"', 'data-gt="🔌 Vanzelf starten: alle commando’s"'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
