@@ -126,8 +126,10 @@ h2.sub{font-size:24px;margin:30px 0 12px}
 .joke{margin:14px 0 0;padding:10px 14px;border-left:3px solid var(--amber);background:var(--aSoft);border-radius:8px;font-size:15px;color:var(--mut);font-style:italic}
 @media (max-width:560px){.ld a{padding-bottom:2px}.ld span{display:block}}
 .btn.vb{background:#3ddc84;color:#06210f;height:46px;padding:0 16px 0 12px;gap:8px;flex:none;white-space:nowrap}.btn.vb svg{width:26px;height:26px;flex:none}
+.btn.vb.au1{background:#7cc4ff;color:#04203a;padding:0 14px}
+.pgh{display:block;background:var(--card);border:2px solid #3ddc84;border-radius:14px;padding:14px 16px;margin:0 0 14px;color:inherit;text-decoration:none}.pgh b{display:block;font-size:1.1rem}.pgh span{color:var(--muted);opacity:.85}
 .btn.vb.mb{background:linear-gradient(160deg,#f3d58c,#d0a245);color:#2b1d02;padding:0 14px}
-@media (max-width:760px){.btn.vb{flex:1 1 40%;justify-content:center}}
+@media (max-width:760px){.btn.vb{flex:1 1 40%;justify-content:center}.btn.vb.au1{flex:1 1 100%}}
 .btn.b2{background:var(--card2);color:var(--ink)}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
 .flashbox{border:2px solid #e5484d;border-radius:12px;padding:14px;margin:18px 0 0}
@@ -256,7 +258,7 @@ footer p.credit{font-size:10.5px;line-height:1.5;color:var(--mut);opacity:.8}
     <p class="joke">🦕 Battle-tested on my 17-year-old Linksys WRT54G2 from 2008 — Wireless-G, 54 Mbps on a good day. If my smart home survives on this fossil (after begging it for more DHCP slots 🙏), yours will be just fine. 😅</p>
     <div class="find" role="search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15.500 15.500 6 6"/></svg>
-      <input id="q" type="search" autocomplete="off" placeholder="Brand or model, like P110" aria-label="Search a brand or model">
+      <input id="q" type="search" autocomplete="off" placeholder="Brand or model, like P110" aria-label="Search a brand, a model or autostart">
       <button type="button" id="qx" aria-label="Clear the search" hidden>×</button>
     </div>
   </div>
@@ -264,11 +266,12 @@ footer p.credit{font-size:10.5px;line-height:1.5;color:var(--mut);opacity:.8}
     <div class="kinds" id="kinds" role="group" aria-label="App versions and kind of device"></div>
     <div>
       <div class="sel">
-        <a class="btn vb" href="#versions" id="vb"></a><a class="btn vb mb" href="#museum">🏛️ Waste museum</a>
+        <a class="btn vb" href="#versions" id="vb"></a><a class="btn vb mb" href="#museum">🏛️ Waste museum</a><a class="btn vb au1" href="#autostart">🏠 House server autostart</a>
         <select id="fv" aria-label="App version"><option value="">All app versions</option><option value="a">Android app</option><option value="p">PC and Raspberry Pi</option><option value="h">iPhone, iPad (house server)</option></select>
         <select id="ft" aria-label="Tested"><option value="">Tested or not</option><option value="t">Tested on a real device</option><option value="p">Testers wanted</option></select>
         <output id="cnt" aria-live="polite"></output>
       </div>
+      <div id="pages"></div>
       <ul class="cards" id="cards"></ul>
       <div id="found"></div>
       <div class="none" id="none" hidden><p style="margin-top:0">Nothing found. Does your device have other firmware, or is it a new brand? Ask on GitHub, and tell the exact model.</p><div class="btns"><button type="button" id="reset">Show everything</button><a class="btn b2" href="https://github.com/ldijkman/Tasmota-android-test/discussions">Ask on GitHub</a></div></div>
@@ -407,12 +410,12 @@ const B = [
   img:['shelly-1-gen3.jpg','Shelly 1 Gen3'], l:[['All Shelly devices with photos','nerd.html#shelly-products'],['The 30 euro thermostat','./#thermostat-kit'],['Video: add and use a Shelly','./#video-shelly-how-to'],['Shelly app','https://www.shelly.com/pages/shelly-app?Scan&Control']]},
  {id:'hue', n:'Philips Hue', k:['bulb','strip','plug'], d:['bulb','hub','plug'], v:'aph', st:'t', s:'Needs the Hue Bridge. No Hue account',
   about:'The lamps talk Zigbee to the Hue Bridge, and the App talks to the Bridge.',
-  can:[['y','On and off, groups, scenes'],['y','Brightness, white and colour'],['y','Schedules','kept in the Bridge, with sunrise and sunset'],['y','Auto-off'],['y','Add new lamps','also other Zigbee brands'],['no','Tiles','not yet'],['m','Hue motion sensors','new in app 29.68 and PC 1.44, <b>please test</b>: motion turns lamps of every brand on, in Rules'],['no','Hue buttons','not yet']],
+  can:[['y','On and off, groups, scenes'],['y','Brightness, white and colour'],['y','Schedules','kept in the Bridge, with sunrise and sunset'],['y','Auto-off'],['y','Add new lamps','also other Zigbee brands'],['no','Tiles','not yet'],['m','Hue motion sensors','new in app 29.68 and PC 1.44, please test: motion turns lamps of every brand on, in Rules'],['no','Hue buttons','not yet']],
   go:['☰ › Philips Hue › Find Hue Bridge.','Press the round button on the Bridge and tap Pair.','Your lamps are cards now.'],
   img:['hue-cards.jpg','Hue lamps in the App'], l:[['Hue on the nerd page','nerd.html#philips-hue'],['Video: Philips Hue in the App','./#video-shelly-tasmota-philips-hue'],['Hue app','https://www.philips-hue.com/?Scan&Control']]},
  {id:'ikea', n:'IKEA Home smart', k:['bulb','plug','sens','remote'], d:['bulb','hub','remote'], v:'aph', st:'t', s:'Needs the DIRIGERA hub',
   about:'KAJPLATS bulbs, GRILLPLATS plugs, sensors and buttons, through the DIRIGERA hub. The App uses the hub’s unofficial local connection, so a hub update could break it.',
-  can:[['y','On and off, groups, scenes, tiles'],['y','Brightness, white and colour'],['y','Schedules','kept in the hub'],['y','Auto-off'],['y','Temperature and humidity','TIMMERFLOTTE'],['m','Motion, door and water sensors','new in app 29.68 and PC 1.44, <b>please test</b>: MYGGSPRAY, VALLHORN, MYGGBETT, PARASOLL, KLIPPBOK, BADRING'],['y','Buttons','BILRESA can switch your Tasmota, Shelly and Hue too, while the App runs'],['m','Add new devices','do that once in the IKEA app']],
+  can:[['y','On and off, groups, scenes, tiles'],['y','Brightness, white and colour'],['y','Schedules','kept in the hub'],['y','Auto-off'],['y','Temperature and humidity','TIMMERFLOTTE'],['m','Motion, door and water sensors','new in app 29.68 and PC 1.44, please test: MYGGSPRAY, VALLHORN, MYGGBETT, PARASOLL, KLIPPBOK, BADRING'],['y','Buttons','BILRESA can switch your Tasmota, Shelly and Hue too, while the App runs'],['m','Add new devices','do that once in the IKEA app']],
   go:['Add your lamps to the hub with the IKEA app, once.','☰ › IKEA DIRIGERA › Find DIRIGERA hub.','Tap Pair and press the button under the hub.'],
   img:['ikea-cards.jpg','IKEA bulbs and a plug in the App'], l:[['IKEA on the nerd page','nerd.html#ikea'],['Video: IKEA lamps and plugs','./#video-shelly-tasmota-ikea'],['Video: an IKEA button switches everything','./#video-shelly-tasmota-ikea-buttons'],['IKEA Home smart app','https://apps.apple.com/app/ikea-home-smart/id1633226273']]},
  {id:'lsc', n:'LSC Smart Connect / Tuya', k:['plug','bulb','cam'], d:['plug','bulb','cam'], v:'aph', st:'t', s:'The Wi-Fi plugs and lamps from Action, and 89 other brands with Tuya inside',
@@ -529,6 +532,11 @@ const hit = (s, q) => q.split(' ').every(w => norm(s).includes(w)) || tight(s).i
 const pass = b => (!S.k || b.k.includes(S.k)) && (!S.v || b.v.includes(S.v)) && (!S.t || b.st === S.t);
 
 const dutch = b => b.nl ? `<span class="nlf"><i></i>${esc(b.nl)}</span>` : '';
+// pages that the search finds too: title, text, address, words (every word that you type must start one of them)
+const PAGES = [['🏠 House server: start by itself','After a restart or a power cut. Android, Linux, Windows, Mac and Raspberry Pi, with the commands.','#autostart','autostart auto start starts startup boot reboot restart house server houseserver home by itself power cut systemd service raspberry pi login'],
+ ['📱 All versions of the App','Android, Windows, Linux, Mac, Raspberry Pi, iPhone and iPad: download and start commands.','#versions','app versions apk download install android windows linux mint ubuntu mac raspberry pi iphone ipad house server houseserver lan pc'],
+ ['🏛️ Waste museum','Bad buys, so you don’t have to.','#museum','waste museum miskoop bad buy']];
+const pagesFor = q => q.replace(/ /g, '').length < 3 && q !== 'pi' ? [] : PAGES.filter(p => q.split(' ').every(w => p[3].split(' ').some(x => x.startsWith(w))));
 function draw(){
   $('vb').innerHTML = pic('phone') + 'App versions';
   const q = norm(S.q), base = B.filter(b => (!S.v || b.v.includes(S.v)) && (!S.t || b.st === S.t));
@@ -537,9 +545,10 @@ function draw(){
   const found = q ? B.filter(pass).flatMap(b => mods(b).filter(m => hit(m[0], q) || hit(b.n + ' ' + m[0], q) && !hit(b.n, q)).map(m => [m, b]).concat((b.also || []).filter(x => hit(x[0], q)).map(x => [[x[0], b.alsoW || 'lamps with WiZ inside', 's', x[1]], b]))) : [];
   $('cards').innerHTML = list.map(b => `<li><a href="#${b.id}"><span class="pic${LOGO[b.id] ? ' logo' : ''}">${face(b)}${dutch(b)}</span><span class="tx"><h3>${esc(b.n)}</h3><p>${esc(b.s)}</p>${dutch(b)}<span class="st ${ST[b.st][0]}">${ST[b.st][1]}</span>${b.v ? `<span class="on">${VN.map(([k, n]) => { const m = vmark(b, k); return `<span${m === 'y' ? '' : ' class="' + (m === 'q' ? 'q' : 'no') + '"'}${m === 'q' ? ' title="works, not tested on a real device yet"' : ''}>${n}${m === 'q' ? ' ?' : ''}</span>`; }).join('')}</span>` : ''}</span></a></li>`).join('');
   $('found').innerHTML = found.length ? `<h2 class="sub">${found.length} ${found.length === 1 ? 'model' : 'models'} with “${esc(S.q.trim())}”</h2><ul class="mods">${found.slice(0, 60).map(([m, b]) => row(m, b)).join('')}</ul>${found.length > 60 ? '<p>Showing the first 60. Type more letters.</p>' : ''}` : '';
-  $('none').hidden = !!(list.length || found.length);
+  const pg = q ? pagesFor(q) : []; $('pages').innerHTML = pg.map(p => `<a class="pgh" href="${p[2]}"><b>${p[0]}</b><span>${p[1]}</span></a>`).join('');
+  $('none').hidden = !!(list.length || found.length || pg.length);
   const total = B.reduce((n, b) => n + mods(b).length, 0);
-  $('cnt').textContent = q || S.k || S.v || S.t ? (q && found.length ? `${found.length} ${found.length === 1 ? 'model' : 'models'}, ` : '') + `${list.length} of ${B.length} groups` : `${B.length - 1} brands and groups, ${total} models`;
+  $('cnt').textContent = pg.length && !list.length && !found.length ? '' : q || S.k || S.v || S.t ? (q && found.length ? `${found.length} ${found.length === 1 ? 'model' : 'models'}, ` : '') + `${list.length} of ${B.length} groups` : `${B.length - 1} brands and groups, ${total} models`;
   $('qx').hidden = !S.q;
 }
 function one(b){
