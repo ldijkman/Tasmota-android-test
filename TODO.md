@@ -14,6 +14,23 @@ Ideas we talked about and want to build later. Nothing here is in the app yet.
   - First thing to learn: does our free account give the device keys (`devicekey`)? If not, stop.
   - App ID valid until 29 Dec 2027. Until then: `site/sonoff-key.py` once on a PC, or Tasmota.
 
+## 👉 Next for Rules + ESPHome — brainstorm 30 Dec 2026 (Lubèrth: "ok todo")
+
+"What can Homey / Home Assistant do that we can't?" Build order (suggested, ask before each step):
+
+- [ ] **1. Messages**: Then = "send me a message" (washing machine done, freezer too warm, device gone). First: a mockup. To decide: how it gets to the phone without a cloud (the Android app asks the house server, also in the background? away from home through Tailscale). Not on iPhone / iPad without extra work.
+- [ ] **2. Holiday mode**: lamps go on and off as if somebody is home, run by the house server.
+- [ ] **3. Motion sensors (Hue + IKEA) as "When" in Rules.** **Waiting for the sensors: Lubèrth orders them first** (advice: one of each: Hue indoor motion sensor; IKEA MYGGSPRAY (Matter, add with the IKEA app, no batteries in the box) or the older VALLHORN; maybe a door / window sensor too).
+  - He adds them in the Hue / IKEA app, then sends the text of ☰ › Philips Hue › Show Bridge data and the hub data of ☰ › IKEA. Learn the real fields from that.
+  - Must react at once: `rules_watch` / `Rules.java` read only every 30 s. IKEA: the hub's event stream (already used for the buttons, but by the app / this PC's page: the house server itself must listen). Hue: event stream of the Bridge (API v2, https), not used by us yet.
+  - Needs: "motion" and "no motion for N minutes", Only if = dark, off again after N minutes.
+  - He also has a Tapo T100 motion sensor, but no Tapo hub (H100 / H200); hubs are not in our app.
+- [ ] **4. ESPHome, small (test)**: lamps + plugs on/off + brightness. Dropped on 19 Dec because schedules need reflashing; now schedules can run on the house server.
+  - Only devices with `web_server:` in their YAML (say so in the app). REST: GET `/light/<name>`, POST `/light/<name>/turn_on?brightness=0-255`, `/turn_off`, `/toggle`, the same for `/switch/`. The names changed in the 2026 versions (`light/Name` instead of `light-object_id`): support both. Possible login (user + password).
+  - Not the native API (port 6053, often encrypted): too much work for now.
+  - Test on a spare Wemos D1 mini.
+- **Left out on purpose:** voice, own Zigbee / Z-Wave / Matter radio, TV, music, blinds, locks, vacuum cleaners, solar. We stay small, free, no cloud, no account.
+
 ## ⚡ Rules (When / Then) + scenes that run by themselves — plan 29 Dec 2026
 - Lubèrth's idea after "what could Home Assistant do that is useful for us". Mockup (8 screens, dark + amber, private to his Claude account): https://claude.ai/artifact/6a2k7PjdaWYSxy7LnaZfxy. **DONE in app 29.57 + PC 1.38 (29 Dec 2026)**, except step 4.
 - **New screen "Rules" after Scenes** (his choice): List → Tiles → Scenes → Rules → Heating (`SW_VIEWS`, `swPages`, a `.fnav-b` button). Suggested: show the button only with a rule or a house server, else only in ☰.
