@@ -1,8 +1,8 @@
-20:35:26 Performing Streamed Install
+20:42:39 Performing Streamed Install
 Success
 
-20:35:53 {"ok":true} {"paired":true}
-20:35:58 OK   cards: Hall, Cellar, Front door, Stairs ×
+20:43:04 {"ok":true} {"paired":true}
+20:43:08 OK   cards: Hall, Cellar, Front door, Stairs ×
 WasherTasmota
 w
 10.0.2.2:8181
@@ -39,6 +39,19 @@ Hue motion sensor · 🔋 80 %
 🚶 No motion
 ☀️ 10 lx
 🌡️ 21.5 °C
-🕒 last report 20:35
+🕒 last report 20:42
 + New group
-20:36:03 OK   the sensors are in the list {"on":true,"loc":true,"st":{},"stop":{},"since":{},"vals":[["aabbccddee01|kwh","Washer","kwh","kWh","",1],["aabbccddee01|on:1","Washer","on:1","on","",0],["aabbccddee01|w","Washer","w","W","",300],["aabbccddee02|on:1","Desk lamp","on:1","on","",0],["hue:1|on","Stairs lamp","on","on","",0],["hue:s5|lux","Stairs","lux","lx","",10],["hue:s5|motion","Stairs","motion","motion","",0],["hue:s5|t","Stairs","t","°C","",21.5],["ikea:d1|open","Front door","open","open","",0],["ikea:oc_2|lux","Hall","lux","lx","",40],["ikea:oc_2|motion","Hall","motion","motion","",0],["ikea:v1|motion","Cellar","motion","motion","",0]]}
+20:43:13 OK   the sensors are in the list {"on":true,"loc":true,"st":{},"stop":{},"since":{},"vals":[["aabbccddee01|kwh","Washer","kwh","kWh","",1],["aabbccddee01|on:1","Washer","on:1","on","",0],["aabbccddee01|w","Washer","w","W","",300],["aabbccddee02|on:1","Desk lamp","on:1","on","",0],["hue:1|on","Stairs lamp","on","on","",0],["hue:s5|lux","Stairs","lux","lx","",10],["hue:s5|motion","Stairs","motion","motion","",0],["hue:s5|t","Stairs","t","°C","",21.5],["ikea:d1|open","Front door","open","open","",0],["ikea:oc_2|lux","Hall","lux","lx","",40],["ikea:oc_2|motion","Hall","motion","motion","",0],["ikea:v1|motion","Cellar","motion","motion","",0]]}
+20:43:25 OK   the hub is listened to 
+20:43:36 OK   IKEA motion, app in the background: lamp on within a second 0.02
+20:43:36 ikea seconds 0.02
+20:44:16 OK   still motion after 40 s: on 
+20:45:01 OK   still motion after 85 s (1 min rule): stays on ['Power ON']
+20:46:00 OK   off a minute after the motion stopped (['Power OFF'], 59.510231494903564)
+20:46:11 OK   the hub is let go []
+20:46:11 OK   Hue motion: lamp on within 2 seconds 0.12
+20:46:11 hue seconds 0.12
+20:46:17 OK   door opens 0.02
+20:46:22 OK   the page says it ran {"on":true,"loc":true,"st":{"c":{"t":1798663577,"ok":true,"x":"switched"}},"stop":{},"since":{}}
+20:46:28 OK   house server off: hub let go []
+20:46:28 crashes: 0
