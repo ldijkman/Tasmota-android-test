@@ -1555,7 +1555,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   
   <h4>31 December</h4>
   <ul>
-    <li>🎆 <a href="/Tasmota-android-test/">Fireworks with sound</a>: tap 🔇 Sound at the bottom. Every hiss, bang and crackle belongs to a rocket that you see, left and right too.</li>
+    <li>🎆 <a href="/Tasmota-android-test/">Fireworks with sound</a>: on from the start (your browser may wait for your first tap), off with 🔊 at the bottom. Every hiss, bang and crackle belongs to a rocket that you see, left and right too.</li>
   </ul>
   <h4>30 December</h4>
   <ul>
@@ -3500,7 +3500,7 @@ document.querySelectorAll('.yago').forEach(e => { e.textContent = new Date().get
   if (!on || window.__fx === false || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const cv = document.getElementById('fw'), cx = cv.getContext('2d'), note = document.getElementById('fwNote');
   const yr = m === 11 ? d.getFullYear() + 1 : d.getFullYear();
-  document.getElementById('fwTxt').textContent = (m === 0 && day === 1 ? '🎆 Happy ' + yr + '!' : '🎆 Happy New Year ' + yr + '!') + (innerWidth > 420 ? ' Tap for more' : '');
+  document.getElementById('fwTxt').textContent = (m === 0 && day === 1 ? '🎆 Happy ' + yr + '!' : '🎆 Happy New Year ' + yr + '!') + (innerWidth > 520 ? ' Tap for more' : '');
   cv.style.display = 'block'; note.style.display = 'flex';
   const COLS = ['#ff4d4d', '#ffd23a', '#4da6ff', '#2fd02a', '#ff5ad1', '#ffffff', '#f0a630', '#3ddc84'];
   let W, H, dpr, rockets = [], sparks = [], run = true, last = 0, next = 0;
@@ -3511,7 +3511,7 @@ document.querySelectorAll('.yago').forEach(e => { e.textContent = new Date().get
   const burst = (x, y, c) => { const n = Math.round(rnd(45, 80)), two = Math.random() < .35, c2 = COLS[Math.floor(Math.random() * COLS.length)]; bang(x, y, n);
     for (let i = 0; i < n; i++){ const a = Math.PI * 2 * i / n, s = rnd(2, 5.5);
       sparks.push({x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rnd(55, 85), age: 0, c: two && i % 2 ? c2 : c, cr: two}); } };
-  /* 31 Dec 2026: sound that belongs to the picture (Lubèrth). Off until a tap on 🔊 (browsers ask for that). Every sound is started by the thing that is drawn, in the same frame:
+  /* 31 Dec 2026: sound that belongs to the picture (Lubèrth). On from the start; most browsers wait for the first tap. Every sound is started by the thing that is drawn, in the same frame:
      a rocket hisses (some whistle) as long as it climbs, a burst bangs as hard as it is big, a crackling spark clicks when it flashes; left and right as on the screen. No sound files. */
   let AC = null, out, nz, snd = false; const sb = document.getElementById('fwSnd');
   const loud = () => snd && AC && AC.state === 'running' && window.__fx !== false && !document.querySelector('#player[open]');
@@ -3525,9 +3525,16 @@ document.querySelectorAll('.yago').forEach(e => { e.textContent = new Date().get
     const o = AC.createOscillator(), og = AC.createGain(); o.frequency.setValueAtTime(170 - 40 * big, T); o.frequency.exponentialRampToValueAtTime(38, T + .35); og.gain.setValueAtTime(.7 + .3 * big, T); og.gain.exponentialRampToValueAtTime(.001, T + len); o.connect(og); og.connect(to); o.start(T); o.stop(T + len);
     const [s, b] = noise('lowpass', 2600, .5), g = AC.createGain(); b.frequency.setValueAtTime(3800 - 1200 * big, T); b.frequency.exponentialRampToValueAtTime(160, T + len); g.gain.setValueAtTime(.55 + .35 * big, T); g.gain.exponentialRampToValueAtTime(.12, T + .09); g.gain.exponentialRampToValueAtTime(.001, T + len * 1.5); b.connect(g); g.connect(to); s.stop(T + len * 1.5); };
   let tick = 0; const click = x => { if (!loud() || AC.currentTime - tick < .012) return; const T = tick = AC.currentTime, [s, b] = noise('bandpass', rnd(2200, 5200), 1.2), g = AC.createGain(); g.gain.setValueAtTime(rnd(.12, .3), T); g.gain.exponentialRampToValueAtTime(.001, T + .035); b.connect(g); g.connect(pan(x, out)); s.stop(T + .04); };
-  sb.onclick = () => { if (!AC){ const C = window.AudioContext || window.webkitAudioContext; if (!C){ sb.remove(); return; } AC = new C(); out = AC.createGain(); out.gain.value = .55; const c = AC.createDynamicsCompressor(); out.connect(c); c.connect(AC.destination);
+  const lbl = () => { const w = snd && AC && AC.state !== 'running' && !document.hidden; sb.textContent = !snd ? '🔇 Sound' : w ? '🔊 Tap for sound' : '🔊 Sound'; sb.setAttribute('aria-pressed', snd); sb.title = snd && !w ? 'Sound off' : 'Sound on'; };
+  const sound = on => { const C = window.AudioContext || window.webkitAudioContext; if (!C){ sb.remove(); return; }
+    if (on && !AC){ AC = new C(); out = AC.createGain(); out.gain.value = .55; const c = AC.createDynamicsCompressor(); out.connect(c); c.connect(AC.destination); AC.onstatechange = lbl;
       nz = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const a = nz.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; }
-    snd = !snd; if (snd) AC.resume(); else rockets.forEach(hush); sb.textContent = snd ? '🔊' : '🔇'; sb.setAttribute('aria-pressed', snd); sb.title = snd ? 'Sound off' : 'Sound on'; };
+    snd = on; if (on) AC.resume(); else rockets.forEach(hush); lbl(); };
+  sb.onclick = () => { if (snd && AC && AC.state !== 'running'){ AC.resume(); return; } sound(!snd); try { localStorage.setItem('fw_snd', snd ? '1' : '0'); } catch(e){} };
+  /* on from the start (Lubèrth): a browser that keeps it silent lets it go at the first tap, click or key anywhere. Who switches it off keeps it off */
+  let pref = null; try { pref = localStorage.getItem('fw_snd'); } catch(e){}
+  if (pref !== '0') sound(true);
+  ['pointerup', 'click', 'keydown'].forEach(n => document.addEventListener(n, e => { if (run && snd && AC && AC.state !== 'running' && !(e.target.closest && e.target.closest('#fwNote'))) AC.resume(); }, {capture: true, passive: true}));
   document.addEventListener('visibilitychange', () => { if (AC) document.hidden || !snd ? AC.suspend() : AC.resume(); });
   const frame = t => {
     if (!run) return;
