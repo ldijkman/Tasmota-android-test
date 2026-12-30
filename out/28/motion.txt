@@ -1,8 +1,8 @@
-20:26:22 Performing Streamed Install
+20:35:24 Performing Streamed Install
 Success
 
-20:26:44 {"ok":true} {"paired":true}
-20:26:48 FAIL cards: Hall, Cellar, Front door, Stairs ×
+20:35:47 {"ok":true} {"paired":true}
+20:35:51 OK   cards: Hall, Cellar, Front door, Stairs ×
 WasherTasmota
 w
 
@@ -28,25 +28,25 @@ Dimmable light
 Schedules
  
 CellarIKEA
-VALLHORN · 🔋 90 %
+VALLHORN · 🔋 90 %
 🚶 No motion
 🕒 last report 20:00
 
 Front doorIKEA
-MYGGBETT · 🔋 90 %
+MYGGBETT · 🔋 90 %
 🚪 Closed
 🕒 last report 20:00
 
 HallIKEA
-MYGGSPRAY · 🔋 90 %
+MYGGSPRAY · 🔋 90 %
 🚶 No motion
-☀️ 40 lx
+☀️ 40 lx
 🕒 last report 20:00
-StairsHue
-Hue motion sensor · 🔋 80 %
+StairsPhilips Hue
+Hue motion sensor · 🔋 80 %
 🚶 No motion
-☀️ 10 lx
-🌡️ 21.5 °C
-🕒 last report 20:26
+☀️ 10 lx
+🌡️ 21.5 °C
+🕒 last report 20:35
 + New group
-20:26:53 OK   the sensors are in the list {"on":true,"loc":true,"st":{},"stop":{},"since":{},"vals":[["aabbccddee01|kwh","Washer","kwh","kWh","",1],["aabbccddee01|on:1","Washer","on:1","on","",0],["aabbccddee01|w","Washer","w","W","",300],["aabbccddee02|on:1","Desk lamp","on:1","on","",0],["hue:1|on","Stairs lamp","on","on","",0],["hue:s5|lux","Stairs","lux","lx","",10],["hue:s5|motion","Stairs","motion","motion","",0],["hue:s5|t","Stairs","t","°C","",21.5],["ikea:d1|open","Front door","open","open","",0],["ikea:oc_2|lux","Hall","lux","lx","",40],["ikea:oc_2|motion","Hall","motion","motion","",0],["ikea:v1|motion","Cellar","motion","motion","",0]]}
+20:35:57 OK   the sensors are in the list {"on":true,"loc":true,"st":{},"stop":{},"since":{},"vals":[["aabbccddee01|kwh","Washer","kwh","kWh","",1],["aabbccddee01|on:1","Washer","on:1","on","",0],["aabbccddee01|w","Washer","w","W","",300],["aabbccddee02|on:1","Desk lamp","on:1","on","",0],["hue:1|on","Stairs lamp","on","on","",0],["hue:s5|lux","Stairs","lux","lx","",10],["hue:s5|motion","Stairs","motion","motion","",0],["hue:s5|t","Stairs","t","°C","",21.5],["ikea:d1|open","Front door","open","open","",0],["ikea:oc_2|lux","Hall","lux","lx","",40],["ikea:oc_2|motion","Hall","motion","motion","",0],["ikea:v1|motion","Cellar","motion","motion","",0]]}
