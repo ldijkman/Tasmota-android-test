@@ -11898,7 +11898,10 @@ function houseRender(msgTxt){
     <p class="hint">Only devices with the PIN get in, and only on your own network (or Tailscale). Android may stop it to save battery: allow the app to run in the background (Settings → Apps → Scan &amp; Control → Battery → Unrestricted).</p>
     <p class="hint">💡 <b>Use a phone without a SIM card</b> for a wall panel or house server. Safer: nobody at the wall can read your texts, login codes (2FA) or WhatsApp, or make calls, and the phone is not reachable from the mobile network. It also wakes up less, saves battery and never uses mobile data: Wi-Fi is all it needs. Sign out of your Google account too, or use a spare one.</p>`;
 }
-function houseToggle(on, pinOnly){
+function houseToggle(on, pinOnly, sure){
+  if (!on && !sure && (houseInfo() || {}).running){   // 29.65: say what stops, then ask
+    houseRender(); return askConfirm('<b>Turn off the house server?</b><br><br>Other phones, tablets and PCs lose the connection. Your rules, the house log and the times of lamps that cannot keep them (WiZ, Sonoff) stop.<br><br><small>Your switches, scenes, rules and PIN stay saved.</small>', () => houseToggle(false, false, true), 'Yes, turn off', true, 'No, keep it on');
+  }
   const pin = (document.getElementById('hsPin') || {}).value || '';
   if (pin && !/^\d{4,8}$/.test(pin)) return houseRender('The PIN must be 4 to 8 digits.');
   const first = on && !(houseInfo() || {}).running;
@@ -13121,7 +13124,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.64';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.65';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();

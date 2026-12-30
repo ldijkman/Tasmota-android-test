@@ -133,7 +133,12 @@
         d.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const pin = d.querySelector('#pcHsP').value.trim(), w = (d.querySelector('[name=w]:checked') || {}).value;
           if (pin ? !/^\d{4,8}$/.test(pin) : (h.on || !h.pin)) return err('The PIN must be 4 to 8 digits.');
           run(Object.assign({ on: true, pin }, h.on || w === 'old' ? {} : { set: mineNow() }), true, h.on ? 'Saving…' : 'Turning on…'); });
-        const off = d.querySelector('[data-off]'); if (off) off.onclick = () => run({ on: false }, false, 'Turning off…');
+        const off = d.querySelector('[data-off]'); if (off) off.onclick = () => {   // 1.42: say what stops, then ask
+          const f = d.querySelector('form'), q = document.createElement('div'); q.id = 'pcHsQ'; f.hidden = true;
+          q.innerHTML = '<h2 id="pcHsQT">Turn off the house server?</h2><p>Other phones, tablets and PCs <b>lose the connection</b>, and your <b>rules stop</b>.</p><p><small>Your switches, scenes, rules and PIN stay saved.</small></p><div class="r"><button type="button" data-no>No, keep it on</button><button type="button" class="s" data-yes>Yes, turn off</button></div>';
+          d.setAttribute('aria-labelledby', 'pcHsQT'); d.appendChild(q); const end = () => { q.remove(); f.hidden = false; d.setAttribute('aria-labelledby', 'pcHsT'); };
+          q.querySelector('[data-no]').onclick = () => { end(); off.focus(); }; q.querySelector('[data-yes]').onclick = () => { end(); run({ on: false }, false, 'Turning off…'); }; q.querySelector('[data-no]').focus();
+        };
       }
       d.querySelector('[data-x]').onclick = () => d.close();
       document.body.appendChild(d); d.showModal(); const f = d.querySelector('#pcHsP') || d.querySelector('[data-x]'); f.focus(); setTimeout(() => { if (d.open && !d.contains(document.activeElement)) f.focus(); }, 150);
