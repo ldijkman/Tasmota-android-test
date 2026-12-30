@@ -330,6 +330,8 @@ details p.fnote{color:#ff7b72;font-weight:600}
 .last{padding:20px 0 120px}
 .last .box{border-radius:30px;padding:56px 48px;background:linear-gradient(135deg,#2a1d08,#1a1426 70%);border:1.5px solid #4a3818;display:flex;flex-wrap:wrap;gap:28px;align-items:center;justify-content:space-between}
 .last h2{max-width:18ch}
+.last .box{position:relative}.last .apkqr{margin:0;max-width:100%;padding:6px;gap:8px}.last .apkqr img{width:98px;height:98px}
+@media (min-width:760px){.last .apkqr{position:absolute;top:44px;right:44px;flex-direction:column;gap:8px;width:174px;padding:10px;text-align:center}.last .apkqr img{width:147px;height:147px}.last .box h2,.last .box .cta,.last .box .dlcount{max-width:calc(100% - 200px)}.last .box .dlcount{flex:1 0 100%}}
 footer{border-top:1.5px solid var(--line);padding:34px 0 50px;color:var(--muted);font-size:.98rem}
 footer .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;justify-content:space-between}
 footer ul{display:flex;flex-wrap:wrap;gap:8px 22px;list-style:none;margin:0;padding:0}
@@ -1470,6 +1472,7 @@ document.addEventListener('click', e => { if (!e.target.closest('#topBar')) tbCl
       <a class="btn openapp" href="intent://open#Intent;scheme=tasmotascan;package=nl.dijkman.plafondled;S.browser_fallback_url=https%3A%2F%2Fgithub.com%2Fldijkman%2FTasmota-android-test%2Freleases%2Flatest%2Fdownload%2FPlafondLED.apk;end" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14,3V5H17.59L7.76,14.83L9.17,16.24L19,6.41V10H21V3M19,19H5V5H12V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19Z"/></svg>Open the app</a>
       <a class="btn demo" href="demo/">Try the live demo</a>
     </div>
+    <button type="button" class="apkqr" onclick="apkQr(this)"><img src="img/qr-sc-apk.png" alt="QR code: download the newest PlafondLED.apk" width="147" height="147" loading="lazy"><span><b>📷 Scan to download the app</b><small>Tap to enlarge</small></span><i hidden>Point the camera of another phone at this code: it gets the newest APK.</i></button>
     <p class="promise dlcount" hidden></p>
     <div class="star">
       <a class="btn" href="https://github.com/ldijkman/Tasmota-android-test" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--amber)" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>Star it on GitHub<small id="starN" hidden></small></a>
@@ -1551,6 +1554,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   
   <h4>30 December</h4>
   <ul>
+    <li>📷 <a href="/Tasmota-android-test/#last-h">Try it on your own switches tonight</a>, at the bottom of the main page: a QR code of the newest APK. Scan it with your phone, or tap it to make it large.</li>
     <li>🏠 <a href="/Tasmota-android-test/nerd.html#pc-house-server">PC version 1.41</a>: a button <b>Turn on house server</b> in the app window. Choose a PIN, and it is on at every start, on Windows too. <code>--lan</code> still works.</li>
     <li>📋 <a href="/Tasmota-android-test/works.html#versions">What works?, App versions</a>: the start commands for Linux and Mac, each with two Copy buttons: with <code>--lan</code> (house server) and without. Also in <a href="/Tasmota-android-test/manual.html#pc">How it works</a>.</li>
     <li>🏠 How it works, new topic: <a href="/Tasmota-android-test/manual.html#find-server">Find my house server</a>, and who shows the page you are looking at.</li>
