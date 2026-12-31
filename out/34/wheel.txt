@@ -1,0 +1,19 @@
+16:07:06 Performing Streamed Install
+Success
+
+16:07:31 {"ok":true} {"paired":true}
+16:07:37 OK   one card, 3 groups i
+BILRESA scroll wheelIKEA
+BILRESA scroll wheel · 3 groups · 🔋 100 %
+🔘 Button actions
+ 
+ⓘ What each button does now
+16:07:41 OK   ticked on the screen and saved {"a465e972-4c6b-45b3-9472-dd406386460f_3":{"g1|dim":{"a":"t","k":["10.0.2.2:8182"]},"a465e972-4c6b-45b3-9472-dd406386460f_3|singlePress":{"a":"t","k":["10.0.2.2:8182"]}}}
+16:07:41 OK   the hub is listened to 
+16:07:47 OK   press: lamp on ['Power ON']
+16:07:47 seconds 0.02
+16:07:49 OK   right a little: 50 to 55 % ['Dimmer', 'Dimmer 55']
+16:07:49 seconds 0.04
+16:07:50 OK   more: 75, left: 70 ['Dimmer 55', 'Dimmer 75', 'Dimmer 70']
+16:07:54 OK   groups 2 and 3 have nothing: nothing happens []
+16:07:54 crashes: 0
