@@ -19,6 +19,12 @@ try:
     p.ev("ikeaBtnOpen('%s');1"%i); time.sleep(2); p.ev("(()=>{const d=document.querySelector('.ib-gl[data-b=\"%s\"]');d.open=true;d.scrollIntoView({block:'center'});d.querySelector('input').click();d.querySelector('button.b-on').click()})();1"%i6)
     t=wait(lambda:p.ev("(document.querySelector('.ib-gl[data-b=\"%s\"] .ib-glr')||{}).textContent||''"%i6),20); log(B.sent); check('link: confirmed by the hub',str(t).startswith('\u2705'),t)
     check('link: right messages',[x[:2] for x in B.sent]==[('PATCH','/v1/devices/'+i6),('PUT','/v1/remoteLinks/'+i6+'/targets')] and J.loads(B.sent[-1][2])=={'targetIds':[LA.split(',')[0]]},B.sent); shot('w4_link'); p.ev("closeSheet();1")
+    # 29.71: group 1 has an IKEA lamp; the hub sends only its brightness while turning: the Tasmota lamp follows
+    nm=next(d['id'] for d in B.devs if d.get('type')=='light'); p.ev("ikeaCall('PUT','/remoteLinks/%s/targets',{targetIds:['%s']}).then(()=>ikeaLoad(false));1"%(W0+'_3',nm)); time.sleep(5)
+    log(p.ev("JSON.stringify([ikeaLinkIds,ikeaDevs['%s'].attributes])"%nm)); p.ev("keyPower('10.0.2.2:8182',true);1"); time.sleep(3); t0=time.time()
+    for v in (32,62,89,100,51,23,1):
+        B.send({'id':'y','time':'2026-12-31T17:57:22.393Z','specversion':'3.190.0','source':'urn:com:ikea:homesmart:iotc:matterd','type':'deviceStateChanged','data':{'id':nm,'type':'light','deviceType':'light','isReachable':True,'attributes':{'lightLevel':v},'remoteLinks':[W0+'_3']}}); time.sleep(.5)
+    time.sleep(3); c=[x for x in cmds(t0) if x.startswith('Dimmer ')]; check('the lamp follows the IKEA lamp',c[:1]==['Dimmer 32'] and 'Dimmer 100' in c and c[-1]=='Dimmer 1',c); shot('w5_follow')
 except Exception:
     import traceback; log(traceback.format_exc())
 c=adb('logcat','-d','-b','crash'); log('crashes:',c.count('FATAL')); open(OUT+'/crash_wheel.txt','w').write(c[-6000:])
