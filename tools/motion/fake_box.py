@@ -9,7 +9,7 @@ U = '00:17:88:01:02:03:04:05'
 class Box:
     def __init__(self):
         self.devs = [dict(D('oc_1', 'lightSensor', customName='Hall', illuminance=40), relationId='oc'), dict(D('oc_2', 'occupancySensor', customName='Hall', model='MYGGSPRAY', isDetected=False), relationId='oc'), D('v1', 'motionSensor', customName='Cellar', model='VALLHORN', isDetected=False), D('d1', 'openCloseSensor', customName='Front door', model='MYGGBETT', isOpen=False)]
-        self.motion = False; self.lamp = {'on': False, 'bri': 200, 'reachable': True}; self.lamps = []; self.socks = []; self.asked = []; self.push = True
+        self.motion = False; self.lamp = {'on': False, 'bri': 200, 'reachable': True}; self.lamps = []; self.socks = []; self.asked = []; self.sent = []; self.push = True
 
     def ikea(self, i, **a):
         next(d for d in self.devs if d['id'] == i)['attributes'].update(a)
@@ -56,7 +56,14 @@ def start(hue_port=80, host='127.0.0.1', hub_port=8443):
 
         def do_POST(self): self.body(); self.out({'access_token': 'TOKEN'} if 'token' in self.path else {})
 
-        def do_PATCH(self): self.body(); self.out({})
+        def do_PATCH(self): b = self.body(); B.sent.append(('PATCH', self.path, b)); self.out({})
+
+        def do_PUT(self):   # 29.70: /v1/remoteLinks/<id>/targets
+            b = self.body(); B.sent.append(('PUT', self.path, b)); q = self.path.split('/')
+            if len(q) != 5 or q[2] != 'remoteLinks': return self.out({'error': 'Not Found'}, 404)
+            T = json.loads(b)['targetIds']
+            for d in B.devs: d['remoteLinks'] = [x for x in d.get('remoteLinks') or [] if x != q[3]] + ([q[3]] if d['id'] in T else [])
+            self.out({}, 202)
 
     class Hue(H):
         def do_GET(self):
