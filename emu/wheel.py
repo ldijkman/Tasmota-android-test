@@ -14,11 +14,11 @@ try:
     t0=time.time(); press(1,'singlePress'); q=quick(lambda:'Dimmer 55' in cmds(t0)); check('right a little: 50 to 55 %',q is not None,cmds(t0)); log('seconds',q); time.sleep(1); press(1,'doublePress'); quick(lambda:'Dimmer 75' in cmds(t0)); press(2,'singlePress'); quick(lambda:'Dimmer 70' in cmds(t0)); c=[x for x in cmds(t0) if x!='Dimmer']; check('more: 75, left: 70',c==['Dimmer 55','Dimmer 75','Dimmer 70'],c); shot('w3_after')
     t0=time.time(); press(4,'doublePress'); press(9,'singlePress'); time.sleep(3); check('groups 2 and 3 have nothing: nothing happens',not cmds(t0),cmds(t0))
     # 29.70: link group 2 on the hub
-    B.sent.clear(); i6=W0+'_6'; L=p.ev("ikeaOrdered().filter(x=>ikeaDevs[x]&&(ikeaIsLight(ikeaDevs[x])||ikeaDevs[x].deviceType==='outlet')).join()"); log('ikea lamps on the pretend hub:',L)
-    if not L: B.devs.append({'id':'lamp_1','type':'light','deviceType':'light','isReachable':True,'capabilities':{'canSend':[],'canReceive':['customName','isOn','lightLevel']},'attributes':{'customName':'IKEA lamp','model':'KAJPLATS','isOn':False,'lightLevel':50},'remoteLinks':[]}); p.ev("ikeaLoad(false);1"); time.sleep(4); L='lamp_1'
+    B.sent.clear(); i6=W0+'_6'; LA=p.ev("ikeaOrdered().filter(x=>ikeaDevs[x]&&(ikeaIsLight(ikeaDevs[x])||ikeaDevs[x].deviceType==='outlet')).join()"); log('ikea lamps on the pretend hub:',LA)
+    if not LA: B.devs.append({'id':'lamp_1','type':'light','deviceType':'light','isReachable':True,'capabilities':{'canSend':[],'canReceive':['customName','isOn','lightLevel']},'attributes':{'customName':'IKEA lamp','model':'KAJPLATS','isOn':False,'lightLevel':50},'remoteLinks':[]}); p.ev("ikeaLoad(false);1"); time.sleep(4); LA='lamp_1'
     p.ev("ikeaBtnOpen('%s');1"%i); time.sleep(2); p.ev("(()=>{const d=document.querySelector('.ib-gl[data-b=\"%s\"]');d.open=true;d.scrollIntoView({block:'center'});d.querySelector('input').click();d.querySelector('button.b-on').click()})();1"%i6)
     t=wait(lambda:p.ev("(document.querySelector('.ib-gl[data-b=\"%s\"] .ib-glr')||{}).textContent||''"%i6),20); log(B.sent); check('link: confirmed by the hub',str(t).startswith('\u2705'),t)
-    check('link: right messages',[x[:2] for x in B.sent]==[('PATCH','/v1/devices/'+i6),('PUT','/v1/remoteLinks/'+i6+'/targets')] and J.loads(B.sent[-1][2])=={'targetIds':[L.split(',')[0]]},B.sent); shot('w4_link'); p.ev("closeSheet();1")
+    check('link: right messages',[x[:2] for x in B.sent]==[('PATCH','/v1/devices/'+i6),('PUT','/v1/remoteLinks/'+i6+'/targets')] and J.loads(B.sent[-1][2])=={'targetIds':[LA.split(',')[0]]},B.sent); shot('w4_link'); p.ev("closeSheet();1")
 except Exception:
     import traceback; log(traceback.format_exc())
 c=adb('logcat','-d','-b','crash'); log('crashes:',c.count('FATAL')); open(OUT+'/crash_wheel.txt','w').write(c[-6000:])
