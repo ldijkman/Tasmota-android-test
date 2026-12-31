@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>/* 28.44: the setup is also kept in Android's own storage; if the web storage comes back empty (it happened after an update), put it back */
+<script>if (!Object.fromEntries) Object.fromEntries = a => { const o = {}; for (const [k, v] of a) o[k] = v; return o; };   // 29.69: old Android (WebView before 73)
+/* 28.44: the setup is also kept in Android's own storage; if the web storage comes back empty (it happened after an update), put it back */
 try { (function(){ var T = window.Tasmota; if (!T || !T.backupGet) return; var ls = localStorage;
   if (ls.getItem('tas_devs') != null || ls.getItem('tas_groups') != null || ls.getItem('tas_scenes') != null || ls.getItem('tas_ikea') != null || ls.getItem('tas_hue') != null) return;
   var b = JSON.parse(T.backupGet() || '{}'), o = b.data || {}, n = 0;
@@ -8905,6 +8906,8 @@ async function ikeaLoad(quiet){
     (Array.isArray(r) ? r : []).forEach(e => { if (!e || e.deviceType !== 'electricalSensor' || !e.relationId) return;
       const o = Object.values(m).find(x => x.deviceType === 'outlet' && x.relationId === e.relationId);
       if (o) o._pwr = {A: e.attributes || {}, ok: e.isReachable !== false}; });
+    Object.keys(ikeaSent).forEach(id => { const o = (ikeaDevs || {})[id]; if (!m[id] || !o || Date.now() - ikeaSent[id] > 2500) return;   // 29.69: this answer can be older than what we just sent
+      ['isOn', 'lightLevel', 'colorHue', 'colorSaturation', 'colorTemperature'].forEach(k => { if ((o.attributes || {})[k] != null) m[id].attributes[k] = o.attributes[k]; }); });
     Object.keys(ikeaPend).forEach(id => { if (m[id]) Object.assign(m[id].attributes, ikeaPend[id]); });   // a slider still being sent wins
     ikeaDevs = m; if (!/^✅/.test(ikeaMsg)) ikeaMsg = '';
   } catch(e){ if (!quiet || !ikeaDevs) ikeaDevs = {}; ikeaMsg = ikeaErrTxt(e); if (/HTTP 401|not paired/i.test(String(e && e.message))) ikeaP = null; }
@@ -9599,13 +9602,15 @@ function keyBri(x){ let k;   // brightness of now, 1-100, any brand
   return +(devLight[x] || {}).dim || 0;
 }
 const wheelB = {};   // what we sent last: quick turns count on from there
-async function ikeaWheelDim(keys, up, step){
+let wheelQ = Promise.resolve();   // one turn after the other, so quick turns add up
+function ikeaWheelDim(keys, up, step){ return wheelQ = wheelQ.then(() => Promise.race([ikeaWheelDo(keys, up, step), new Promise(r => setTimeout(r, 1500))])).catch(() => {}); }
+async function ikeaWheelDo(keys, up, step){
   const L = sceneDevs().filter(d => keys.includes(d.ip) && sceneDim(d)), on = L.filter(isOn);
   const out = await Promise.all((on.length ? on : up ? L : []).map(async d => { const x = d.ip, c = wheelB[x], plain = devLight[x] && !/^[a-z]+:/.test(x), fresh = c && Date.now() - c.t < 3000;   // everything off: turning right switches on, turning left does nothing
     if (on.length && plain && !fresh && !shellyOf(x)){ try { readLight(x, await appGet(urlFor(x, 'Dimmer'))); } catch(e){} }   // Tasmota: its light is read every 5 minutes only, so ask first
     const v = !on.length ? Math.max(10, step) : Math.max(1, Math.min(100, Math.round((fresh ? c.v : keyBri(x)) + (up ? step : -step))));
     wheelB[x] = {v, t: Date.now()};
-    if (plain) lightCmd(x, 'Dimmer ' + v).then(renderDevs); else try { sceneLight(x, {b: v}); } catch(e){}
+    if (plain) await lightCmd(x, 'Dimmer ' + v); else try { sceneLight(x, {b: v}); } catch(e){}
     return v; }));
   if (!out.length) return;
   renderDevs(); showToast('🔆 ' + [...new Set(out)].join(' · ') + ' %', 1200);
@@ -9620,7 +9625,7 @@ function ikeaWheelHtml(rid, d){
   return `<div style="border-top:1px solid var(--line);margin-top:16px;padding-top:10px" id="ikeaPxBox"><h4 style="margin:4px 0">📱 Via this app (test)</h4>
     <p class="hint">Dims and switches your lamps of every brand. Only while this app is open on this phone, or the window of the PC version. Next group: press under the 3 small lights.</p>
     ${[1, 2, 3].map(g => `<h4 style="margin:14px 0 4px">Group ${g} <span aria-hidden="true">${'●'.repeat(g)}</span></h4>`
-      + (ikeaLinks[rel + '_' + 3 * g] ? `<p class="hint" style="margin:0 0 4px">🔗 In the IKEA app: ${ikeaLinks[rel + '_' + 3 * g].map(esc).join(', ')}. Do not tick those here too.</p>` : '')
+      + (ikeaLinks[rel + '_' + 3 * g] ? `<p class="hint" style="margin:0 0 4px">🔗 In the IKEA app: ${ikeaLinks[rel + '_' + 3 * g].map(esc).join(', ')}. Do not tick those here too.</p>` : '<p class="hint" style="margin:0 0 4px">Nothing happens in this group? Link it to one lamp or plug in the IKEA app first.</p>')
       + box('g' + g + '|dim', '🔆 Turn = brighter or dimmer', r => dim.length ? `<div style="margin-top:8px">${dim.map(([x, nm]) => tick(x, nm, (r.k || []).includes(x))).join('')}</div>` : '<p class="hint">No lamps that can dim yet.</p>')
       + box(rel + '_' + 3 * g + '|singlePress', '🔘 Press once', act(rel + '_' + 3 * g + '|singlePress')) + box(rel + '_' + 3 * g + '|doublePress', '🔘 Press twice', act(rel + '_' + 3 * g + '|doublePress'))
       + box('g' + g + '|right', '↻ Turn right', act('g' + g + '|right')) + box('g' + g + '|left', '↺ Turn left', act('g' + g + '|left'))).join('')}
