@@ -83,7 +83,7 @@
     '10.10.100.114': Object.assign(dev('plafond-led', 'Plafond LED', true), { watt: 18, kwh: 41.2 }),
     '10.10.100.115': Object.assign(dev('keuken', 'Kitchen', false), { sns: { AM2301: { Temperature: 21.4, Humidity: 55 } }, watt: 2100, idle: 1.2, kwh: 312.7, mem: { 1: '21.7', 2: '22.3', 3: '21.7', 4: '22.3', 5: '16.7', 6: '17.3', 7: 'comfort' }, rule1: { on: true, rules: 'ON Tele-AM2301#Temperature<%mem1% DO Power1 1 ENDON ON Tele-AM2301#Temperature>%mem2% DO Power1 0 ENDON ON Tele-AM2301#Temperature DO RuleTimer1 180 ENDON ON System#Boot DO RuleTimer1 180 ENDON ON Rules#Timer=1 DO Power1 0 ENDON' } }),   // Rules thermostat (Mem1 on below, Mem2 off above)
     '10.10.100.120': Object.assign(dev('tuin', 'Garden lights', false), { sns: { DS18B20: { Temperature: 6.3 } } }),
-    '10.10.100.131': dev('bureau', 'Desk lamp', true),
+    '10.10.100.131': Object.assign(dev('bureau', 'Desk lamp', true), { dim: 60 }),   // 29.69: a Tasmota lamp that can dim
     '10.10.100.140': Object.assign(dev('garage', 'Garage', false), { protected: true }),   // switch with web password "demo"
     // Christmas: the four twinkling icons (they twinkle while the switch is on)
     '10.10.100.170': Object.assign(dev('obk-lsc-plug', 'LSC plug', false), { obk: true, timers: {}, files: {}, ev: [], ntp: false, tz: '0' }),   // OpenBeken: no Timers, clock events + LittleFS
@@ -179,6 +179,8 @@
       d.offAt = d.on && d.pulse ? Date.now() + d.pulse * 1000 : null;   // every "on" starts the auto-off again
       return power();
     }
+    if (d.dim != null && key === 'dimmer') { if (arg !== '') { d.dim = Math.max(0, Math.min(100, Math.round(+arg) || 0)); d.on = d.dim > 0; } return { POWER: d.on ? 'ON' : 'OFF', Dimmer: d.dim }; }
+    if (d.dim != null && key === 'status' && arg === '11') return { StatusSTS: { Time: localIso(), UptimeSec: 864000, POWER: d.on ? 'ON' : 'OFF', Dimmer: d.dim, Wifi: { RSSI: 78 } } };
     if (key === 'status') {
       if (arg === '7') {
         const s = sunTimes(d.lat, d.lon);
@@ -702,6 +704,9 @@
       attributes: Object.assign(ikA('BILRESA dual button', 'BILRESA dual button', {}), {relativePosition: ['top'], switchLabel: 'button 1', controlMode: 'notConfigured', batteryPercentage: 100})},
     {id: 'ik-8_2', relationId: 'ik-8', type: 'controller', deviceType: 'genericSwitch', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'controlModeLight', 'controlModeShortcutController']},
       attributes: Object.assign(ikA('BILRESA dual button', 'BILRESA dual button', {}), {relativePosition: ['bottom'], switchLabel: 'button 2', controlMode: 'notConfigured', batteryPercentage: 100})},
+    // 29.69: BILRESA scroll wheel = 3 devices, one per group (turning comes from ids that the hub does not list)
+    ...[1, 2, 3].map(g => ({id: 'ik-14_' + 3 * g, relationId: 'ik-14', type: 'controller', deviceType: 'genericSwitch', customIcon: g === 1 ? 'products_rotary_remote' : undefined, isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'controlModeLight', 'controlModeSpeaker']},
+      attributes: Object.assign(ikA('BILRESA scroll wheel', 'BILRESA scroll wheel', {}), {firmwareVersion: '1.9.15', switchGroup: g, switchLabel: 'button', controlMode: 'notConfigured', batteryPercentage: 100})})),
     {id: 'ik-7', type: 'controller', deviceType: 'lightController', isReachable: true, capabilities: {canSend: ['isOn', 'lightLevel'], canReceive: ['customName']},
       attributes: Object.assign(ikA('Sofa remote', 'RODRET Dimmer', {}), {batteryPercentage: 15})},
     {id: 'ik-hub', type: 'gateway', deviceType: 'gateway', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'permittingJoin', 'time', 'timezone']},
@@ -734,6 +739,10 @@
   try { if (!localStorage.getItem('tas_demo_ikeapx')) {
     localStorage.setItem('tas_ikea_px', JSON.stringify({'ik-8_1': {'ik-8_1|singlePress': {k: ['scene:demo-all-on']}, 'ik-8_2|singlePress': {k: ['scene:demo-all-off']}}}));
     localStorage.setItem('tas_demo_ikeapx', '1'); } } catch (e) {}
+  // 29.69: the demo wheel: group 1 dims 3 lamps of 3 brands, group 2 runs scenes
+  try { if (!localStorage.getItem('tas_demo_wheel')) { const px = JSON.parse(localStorage.getItem('tas_ikea_px') || '{}'), L = ['10.10.100.131', 'hue:1', 'ikea:ik-1'];
+    px['ik-14_3'] = {'g1|dim': {a: 't', k: L}, 'ik-14_3|singlePress': {a: 't', k: L}, 'g2|right': {a: 't', k: ['scene:demo-all-on']}, 'g2|left': {a: 't', k: ['scene:demo-all-off']}};
+    localStorage.setItem('tas_ikea_px', JSON.stringify(px)); localStorage.setItem('tas_demo_wheel', '1'); } } catch (e) {}
   let ikeaJoinAt = 0, ikeaScN = 1;
   const ikeaSc = [{id: 'sc-1', type: 'userScene', info: {name: 'SC t1 1|2|-00:15|1111111|1', icon: 'scenes_sun_horizon'},
     triggers: [{type: 'sunriseSunset', disabled: false, trigger: {days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], type: 'sunset', offset: -15}}],

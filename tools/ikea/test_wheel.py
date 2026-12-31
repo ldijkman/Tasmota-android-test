@@ -1,0 +1,54 @@
+"""IKEA BILRESA scroll wheel in the live demo, with the real messages of Lubèrth's hub (31 Dec 2026, hub 2.975.4, wheel 1.9.15).
+   python3 tools/ikea/test_wheel.py        (needs Playwright + Chrome)"""
+import http.server, json, os, re, shutil, sys, tempfile, threading, time
+R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); D = tempfile.mkdtemp(); ok = bad = 0
+h = open(R + '/plafond-led-app/app/src/main/assets/index.html', encoding='utf-8').read(); open(D + '/index.html', 'w', encoding='utf-8').write(h.replace('<script>', '<script src="demo-bridge.js"></script>\n<script>', 1)); shutil.copy(R + '/demo/demo-bridge.js', D)
+for f in os.listdir(R + '/plafond-led-app/app/src/main/assets'):
+    if f.endswith('.js'): shutil.copy(R + '/plafond-led-app/app/src/main/assets/' + f, D)
+def chk(n, c, x=''):
+    global ok, bad
+    ok += bool(c); bad += not c; print('OK  ' if c else 'FAIL', n, '' if c else str(x)[:600], flush=True)
+from playwright.sync_api import sync_playwright
+SHOT = os.environ.get('SHOT')
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox', '--allow-file-access-from-files'])
+    g = b.new_page(viewport={'width': int(os.environ.get('W', 412)), 'height': 900}); E = []; g.on('pageerror', lambda e: E.append(str(e)))
+    g.add_init_script("localStorage.setItem('tas_tips_seen','1')"); g.goto('file://' + D + '/index.html'); time.sleep(8); ev = g.evaluate
+    def press(n, pat): ev("([i,p])=>window.__ikeaEv(btoa(JSON.stringify({type:'remotePressEvent',source:'hub',data:{id:i,clickPattern:p}})))", ['ik-14_%d' % n, pat]); time.sleep(1.1)
+    def bri(): return ev("['L','hue:1','ikea:ik-1'].map(x=>x==='L'?window.__L:x).map(x=>[keyIsOn(x),keyBri(x)])")
+    ev("()=>{const l=loadDevs().find(d=>devLight[d.ip]);window.__L=l&&l.ip}"); L = ev('window.__L'); chk('the demo has a Tasmota lamp that can dim', L, L)
+    c = ev("Object.keys(ikeaDevs).filter(k=>/ik-14/.test(k))"); chk('one card for the 3 devices', c == ['ik-14_3'], c)
+    t = ev("document.querySelector('[data-ikea=ik-14_3]').innerText"); chk('card says 3 groups', '3 groups' in t and 'Button actions' in t, t)
+    ev("l=>{IKEA_PX['ik-14_3']={'g1|dim':{a:'t',k:[l,'hue:1','ikea:ik-1']},'ik-14_3|singlePress':{a:'t',k:[l,'hue:1','ikea:ik-1']},'g2|right':{a:'t',k:['scene:demo-all-on']},'g2|left':{a:'t',k:['scene:demo-all-off']},'ik-14_9|doublePress':{a:'1',k:['ikea:ik-3']}}}", L)
+    ev("l=>{sceneLight('hue:1',{b:50});sceneLight('ikea:ik-1',{b:50});return lightCmd(l,'Dimmer 50')}", L); time.sleep(4); x = bri(); chk('start: 3 lamps of 3 brands on 50 %', all(o and abs(v - 50) <= 1 for o, v in x), x)
+    press(1, 'singlePress'); x = bri(); chk('_1 single = right a little: 55 %', all(abs(v - 55) <= 1 for o, v in x), x)
+    press(1, 'doublePress'); press(1, 'doublePress'); x = bri(); chk('_1 double twice: 95 %', all(abs(v - 95) <= 1 for o, v in x), x)
+    press(1, 'doublePress'); x = bri(); chk('never above 100 %', all(v == 100 for o, v in x), x)
+    press(2, 'singlePress'); x = bri(); chk('_2 single = left a little: 95 %', all(abs(v - 95) <= 1 for o, v in x), x)
+    for i in range(6): press(2, 'doublePress')
+    x = bri(); chk('left stops at 1 %, does not switch off', all(o and v == 1 for o, v in x), x)
+    ev("l=>{sceneLight('hue:1',{b:20});sceneLight('ikea:ik-1',{b:20});return lightCmd(l,'Dimmer 20')}", L); time.sleep(3.2)
+    for i in range(4): ev("window.__ikeaEv(btoa(JSON.stringify({type:'remotePressEvent',data:{id:'ik-14_1',clickPattern:'singlePress'}})))")
+    time.sleep(4); x = bri(); chk('4 turns at the same moment add up: 20 to 40 %', all(abs(v - 40) <= 1 for o, v in x), x)
+    press(3, 'singlePress'); x = bri(); chk('_3 press = all off', not any(o for o, v in x), x); press(2, 'singlePress'); x = bri(); chk('off + left: nothing', not any(o for o, v in x), x)
+    press(1, 'singlePress'); x = bri(); chk('off + right: on, 10 %', all(o and abs(v - 10) <= 1 for o, v in x), x)
+    ev("sceneLight('hue:1',{b:60})"); ev("ikeaSet('ik-1',{isOn:false},true)"); time.sleep(4); press(1, 'singlePress'); x = bri(); chk('one lamp off stays off, the others dim', not x[1 + 1][0] and abs(x[1][1] - 65) <= 1, x)
+    ev("ikeaWheelSet('ik-14_3','swap',1);ikeaWheelSet('ik-14_3','step',3)"); time.sleep(3.2); press(1, 'singlePress'); x = bri(); chk('swapped, big step: 65 to 55 %', abs(x[1][1] - 55) <= 1, x); ev("ikeaWheelSet('ik-14_3','swap',0);ikeaWheelSet('ik-14_3','step',0)")
+    press(5, 'singlePress'); time.sleep(2); x = bri(); chk('group 2 left = scene All off', not any(o for o, v in x), x); press(4, 'doublePress'); time.sleep(2); x = bri(); chk('group 2 right = scene All on', all(o for o, v in x), x)
+    ev("ikeaSet('ik-3',{isOn:false},true)"); press(9, 'singlePress'); a = ev("keyIsOn('ikea:ik-3')"); press(9, 'doublePress'); chk('group 3 press twice = ON', not a and ev("keyIsOn('ikea:ik-3')"))
+    # his other tests: a message of an unknown remote does nothing; the 2-button one still works
+    ev("window.__ikeaEv(btoa(JSON.stringify({type:'remotePressEvent',data:{id:'zz_1',clickPattern:'singlePress'}})))")
+    ev("()=>{IKEA_PX['ik-8_1']={'ik-8_1|singlePress':{a:'0',k:['ikea:ik-3']},'both':{a:'1',k:['ikea:ik-3']}}}"); f = "([i,p])=>window.__ikeaEv(btoa(JSON.stringify({type:'remotePressEvent',data:{id:i,clickPattern:p}})))"
+    ev(f, ['ik-8_1', 'singlePress']); time.sleep(.5); a = ev("keyIsOn('ikea:ik-3')"); ev(f, ['ik-8_1', 'longPress']); time.sleep(.2); ev(f, ['ik-8_2', 'longPress']); time.sleep(.5); chk('2-button BILRESA: press, both', not a and ev("keyIsOn('ikea:ik-3')"))
+    # TP-Link and Govee, new in the lists
+    k = ev("keyList('').map(x=>x[0]).filter(x=>/^(tapo|govee)/.test(x))"); chk('TP-Link and Govee in the list', len(k) >= 2, k)
+    for x in (k[0], k[-1]): ev('x=>keyPower(x,false)', x); a = ev('x=>keyIsOn(x)', x); ev('x=>keyPower(x,true)', x); chk('switches ' + x[:5], not a and ev('x=>keyIsOn(x)', x))
+    # the screens
+    ev("ikeaBtnOpen('ik-14_3')"); time.sleep(1); t = g.inner_text('#ikeaBtnBox'); chk('screen: 3 groups', all(q in t for q in ('Group 1', 'Group 2', 'Group 3', 'Turn = brighter or dimmer', 'Swap left and right', 'more ↻')), t[:900])
+    q = '[data-s="g3|dim"]'; g.click(q + ' summary'); g.check(q + ' input[value="hue:1"]'); s = ev("JSON.parse(localStorage.tas_ikea_px)['ik-14_3']['g3|dim']"); chk('tick a lamp: saved', s == {'a': 't', 'k': ['hue:1']} and '1 lamp' in g.inner_text(q + ' summary'), s); chk('not wider than the screen', ev('document.documentElement.scrollWidth<=innerWidth'))
+    ev("sceneLight('hue:1',{b:40})"); time.sleep(3.2); g.locator('button', has_text='more ↻').nth(2).click(); time.sleep(.5); x = bri(); chk('demo button more ↻ in group 3: 60 %', abs(x[1][1] - 60) <= 1, x)
+    if SHOT: g.locator('#ikeaPxBox').scroll_into_view_if_needed(); g.screenshot(path=SHOT + '/w1.png')
+    g.uncheck(q + ' input[value="hue:1"]'); chk('untick: gone', 'g3|dim' not in ev("JSON.parse(localStorage.tas_ikea_px)['ik-14_3']")); ev("closeSheet()"); ev("ikeaInfo('ik-14_3')"); time.sleep(1); t = g.inner_text('#ibInfo'); chk('what each button does', 'dims' in t and 'Turn right' in t and 'All on' in t, t)
+    if SHOT: g.screenshot(path=SHOT + '/w2.png'); ev("ikeaInfoClose();document.querySelector('[data-ikea=ik-14_3]').scrollIntoView({block:'center'})"); time.sleep(.6); g.screenshot(path=SHOT + '/w3.png')
+    chk('no errors on the page', not E, E); b.close()
+print('\n%d OK, %d wrong' % (ok, bad)); sys.exit(bool(bad))
