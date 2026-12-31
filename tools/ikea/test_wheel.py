@@ -14,7 +14,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox', '--allow-file-access-from-files'])
     g = b.new_page(viewport={'width': int(os.environ.get('W', 412)), 'height': 900}); E = []; g.on('pageerror', lambda e: E.append(str(e)))
     g.add_init_script("localStorage.setItem('tas_tips_seen','1')"); g.goto('file://' + D + '/index.html'); time.sleep(8); ev = g.evaluate
-    def press(n, pat): ev("([i,p])=>window.__ikeaEv(btoa(JSON.stringify({type:'remotePressEvent',source:'hub',data:{id:i,clickPattern:p}})))", ['ik-14_%d' % n, pat]); time.sleep(.5)
+    def press(n, pat): ev("([i,p])=>window.__ikeaEv(btoa(JSON.stringify({type:'remotePressEvent',source:'hub',data:{id:i,clickPattern:p}})))", ['ik-14_%d' % n, pat]); time.sleep(1.1)
     def bri(): return ev("['L','hue:1','ikea:ik-1'].map(x=>x==='L'?window.__L:x).map(x=>[keyIsOn(x),keyBri(x)])")
     ev("()=>{const l=loadDevs().find(d=>devLight[d.ip]);window.__L=l&&l.ip}"); L = ev('window.__L'); chk('the demo has a Tasmota lamp that can dim', L, L)
     c = ev("Object.keys(ikeaDevs).filter(k=>/ik-14/.test(k))"); chk('one card for the 3 devices', c == ['ik-14_3'], c)
@@ -27,6 +27,9 @@ with sync_playwright() as p:
     press(2, 'singlePress'); x = bri(); chk('_2 single = left a little: 95 %', all(abs(v - 95) <= 1 for o, v in x), x)
     for i in range(6): press(2, 'doublePress')
     x = bri(); chk('left stops at 1 %, does not switch off', all(o and v == 1 for o, v in x), x)
+    ev("l=>{sceneLight('hue:1',{b:20});sceneLight('ikea:ik-1',{b:20});return lightCmd(l,'Dimmer 20')}", L); time.sleep(3.2)
+    for i in range(4): ev("window.__ikeaEv(btoa(JSON.stringify({type:'remotePressEvent',data:{id:'ik-14_1',clickPattern:'singlePress'}})))")
+    time.sleep(4); x = bri(); chk('4 turns at the same moment add up: 20 to 40 %', all(abs(v - 40) <= 1 for o, v in x), x)
     press(3, 'singlePress'); x = bri(); chk('_3 press = all off', not any(o for o, v in x), x); press(2, 'singlePress'); x = bri(); chk('off + left: nothing', not any(o for o, v in x), x)
     press(1, 'singlePress'); x = bri(); chk('off + right: on, 10 %', all(o and abs(v - 10) <= 1 for o, v in x), x)
     ev("sceneLight('hue:1',{b:60})"); ev("ikeaSet('ik-1',{isOn:false},true)"); time.sleep(4); press(1, 'singlePress'); x = bri(); chk('one lamp off stays off, the others dim', not x[1 + 1][0] and abs(x[1][1] - 65) <= 1, x)
