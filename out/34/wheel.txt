@@ -1,19 +1,24 @@
-17:06:03 Performing Streamed Install
+17:11:47 Performing Streamed Install
 Success
 
-17:06:27 {"ok":true} {"paired":true}
-17:06:33 OK   one card, 3 groups i
+17:12:14 {"ok":true} {"paired":true}
+17:12:20 OK   one card, 3 groups i
 BILRESA scroll wheelIKEA
 BILRESA scroll wheel · 3 groups · 🔋 100 %
 🔘 Button actions
  
 ⓘ What each button does now
-17:06:37 OK   ticked on the screen and saved {"a465e972-4c6b-45b3-9472-dd406386460f_3":{"g1|dim":{"a":"t","k":["10.0.2.2:8182"]},"a465e972-4c6b-45b3-9472-dd406386460f_3|singlePress":{"a":"t","k":["10.0.2.2:8182"]}}}
-17:06:37 Mozilla/5.0 (Linux; Android 14; sdk_gphone64_x86_64 Build/UE1A.230829.050; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/113.0.5672.136 Mobile Safari/537.36
-17:06:37 OK   the hub is listened to 
-17:06:43 OK   press: lamp on ['Power ON']
-17:06:43 seconds 0.02
-17:06:45 OK   right a little: 50 to 55 % ['Dimmer', 'Dimmer 55']
-17:06:45 seconds 0.06
-17:06:46 OK   more: 75, left: 70 ['Dimmer 55', 'Dimmer 75', 'Dimmer 70']
-17:06:50 OK   groups 2 and 3 have nothing: nothing happens []
+17:12:23 OK   ticked on the screen and saved {"a465e972-4c6b-45b3-9472-dd406386460f_3":{"g1|dim":{"a":"t","k":["10.0.2.2:8182"]},"a465e972-4c6b-45b3-9472-dd406386460f_3|singlePress":{"a":"t","k":["10.0.2.2:8182"]}}}
+17:12:23 Mozilla/5.0 (Linux; Android 14; sdk_gphone64_x86_64 Build/UE1A.230829.050; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/113.0.5672.136 Mobile Safari/537.36
+17:12:24 OK   the hub is listened to 
+17:12:30 OK   press: lamp on ['Power ON']
+17:12:30 seconds 0.02
+17:12:32 OK   right a little: 50 to 55 % ['Dimmer', 'Dimmer 55']
+17:12:32 seconds 0.38
+17:12:33 OK   more: 75, left: 70 ['Dimmer 55', 'Dimmer 75', 'Dimmer 70']
+17:12:37 OK   groups 2 and 3 have nothing: nothing happens []
+17:12:37 ikea lamps on the pretend hub: 
+17:12:46 [('PATCH', '/v1/devices/a465e972-4c6b-45b3-9472-dd406386460f_6', '[{"attributes":{"controlMode":"light"}}]'), ('PUT', '/v1/remoteLinks/a465e972-4c6b-45b3-9472-dd406386460f_6/targets', '{"targetIds":["lamp_1"]}')]
+17:12:46 OK   link: confirmed by the hub ✅ Saved, the hub confirms it. Now press under the 3 small lights and try this group.
+17:12:46 OK   link: right messages [('PATCH', '/v1/devices/a465e972-4c6b-45b3-9472-dd406386460f_6', '[{"attributes":{"controlMode":"light"}}]'), ('PUT', '/v1/remoteLinks/a465e972-4c6b-45b3-9472-dd406386460f_6/targets', '{"targetIds":["lamp_1"]}')]
+17:12:46 crashes: 0
