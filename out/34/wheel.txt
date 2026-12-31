@@ -1,24 +1,26 @@
-17:11:47 Performing Streamed Install
+18:04:32 Performing Streamed Install
 Success
 
-17:12:14 {"ok":true} {"paired":true}
-17:12:20 OK   one card, 3 groups i
+18:04:58 {"ok":true} {"paired":true}
+18:05:04 OK   one card, 3 groups i
 BILRESA scroll wheelIKEA
 BILRESA scroll wheel · 3 groups · 🔋 100 %
 🔘 Button actions
  
 ⓘ What each button does now
-17:12:23 OK   ticked on the screen and saved {"a465e972-4c6b-45b3-9472-dd406386460f_3":{"g1|dim":{"a":"t","k":["10.0.2.2:8182"]},"a465e972-4c6b-45b3-9472-dd406386460f_3|singlePress":{"a":"t","k":["10.0.2.2:8182"]}}}
-17:12:23 Mozilla/5.0 (Linux; Android 14; sdk_gphone64_x86_64 Build/UE1A.230829.050; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/113.0.5672.136 Mobile Safari/537.36
-17:12:24 OK   the hub is listened to 
-17:12:30 OK   press: lamp on ['Power ON']
-17:12:30 seconds 0.02
-17:12:32 OK   right a little: 50 to 55 % ['Dimmer', 'Dimmer 55']
-17:12:32 seconds 0.38
-17:12:33 OK   more: 75, left: 70 ['Dimmer 55', 'Dimmer 75', 'Dimmer 70']
-17:12:37 OK   groups 2 and 3 have nothing: nothing happens []
-17:12:37 ikea lamps on the pretend hub: 
-17:12:46 [('PATCH', '/v1/devices/a465e972-4c6b-45b3-9472-dd406386460f_6', '[{"attributes":{"controlMode":"light"}}]'), ('PUT', '/v1/remoteLinks/a465e972-4c6b-45b3-9472-dd406386460f_6/targets', '{"targetIds":["lamp_1"]}')]
-17:12:46 OK   link: confirmed by the hub ✅ Saved, the hub confirms it. Now press under the 3 small lights and try this group.
-17:12:46 OK   link: right messages [('PATCH', '/v1/devices/a465e972-4c6b-45b3-9472-dd406386460f_6', '[{"attributes":{"controlMode":"light"}}]'), ('PUT', '/v1/remoteLinks/a465e972-4c6b-45b3-9472-dd406386460f_6/targets', '{"targetIds":["lamp_1"]}')]
-17:12:46 crashes: 0
+18:05:07 OK   ticked on the screen and saved {"a465e972-4c6b-45b3-9472-dd406386460f_3":{"g1|dim":{"a":"t","k":["10.0.2.2:8182"]},"a465e972-4c6b-45b3-9472-dd406386460f_3|singlePress":{"a":"t","k":["10.0.2.2:8182"]}}}
+18:05:07 Mozilla/5.0 (Linux; Android 14; sdk_gphone64_x86_64 Build/UE1A.230829.050; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/113.0.5672.136 Mobile Safari/537.36
+18:05:07 OK   the hub is listened to 
+18:05:13 OK   press: lamp on ['Power ON']
+18:05:13 seconds 0.02
+18:05:16 OK   right a little: 50 to 55 % ['Dimmer', 'Dimmer 55']
+18:05:16 seconds 0.26
+18:05:17 OK   more: 75, left: 70 ['Dimmer 55', 'Dimmer 75', 'Dimmer 70']
+18:05:20 OK   groups 2 and 3 have nothing: nothing happens []
+18:05:20 ikea lamps on the pretend hub: 
+18:05:28 [('PATCH', '/v1/devices/a465e972-4c6b-45b3-9472-dd406386460f_6', '[{"attributes":{"controlMode":"light"}}]'), ('PUT', '/v1/remoteLinks/a465e972-4c6b-45b3-9472-dd406386460f_6/targets', '{"targetIds":["lamp_1"]}')]
+18:05:28 OK   link: confirmed by the hub ✅ Saved, the hub confirms it. Now press under the 3 small lights and try this group.
+18:05:28 OK   link: right messages [('PATCH', '/v1/devices/a465e972-4c6b-45b3-9472-dd406386460f_6', '[{"attributes":{"controlMode":"light"}}]'), ('PUT', '/v1/remoteLinks/a465e972-4c6b-45b3-9472-dd406386460f_6/targets', '{"targetIds":["lamp_1"]}')]
+18:05:33 [{"a465e972-4c6b-45b3-9472-dd406386460f_6":["lamp_1"],"a465e972-4c6b-45b3-9472-dd406386460f_3":["lamp_1"]},{"customName":"IKEA lamp","model":"KAJPLATS","isOn":false,"lightLevel":50}]
+18:05:43 OK   the lamp follows the IKEA lamp ['Dimmer 32', 'Dimmer 62', 'Dimmer 89', 'Dimmer 100', 'Dimmer 51', 'Dimmer 23', 'Dimmer 1']
+18:05:43 crashes: 0
