@@ -109,6 +109,10 @@ try:
     if ip.startswith('127.'):
         print('SKIP house server: no network address on this machine', flush=True)
     else:
+        code, body, _ = req(other + '/manifest.json')
+        h = json.loads(body).get('house') or {}
+        print('house server card:', h, flush=True)
+        check('says it is a PC, with its name and cable / Wi-Fi', code == 200 and h.get('kind') == 'pc' and len(h.get('id', '')) == 12 and h.get('name') and h.get('net') in ('lan', 'wifi'), h)
         code, page, _ = req(other + '/')
         check('other device gets the PIN page', code == 200 and 'Enter the PIN' in page, code)
         code, _, _ = req(other + '/api/wifi')
@@ -131,6 +135,152 @@ finally:
     p.terminate()
     try: p.wait(10)
     except Exception: p.kill()
+
+# ---------- 3. house server switched on in the app window (1.41), no --lan ----------
+P = 8813
+
+
+def page_token():
+    page = req('http://127.0.0.1:%d/' % P)[1]; m = re.search(r'"token":\s*"([^"]+)"', page)
+    return (m.group(1) if m else ''), '"lan": true' in page
+
+
+def house(q, tok, base=None, **h):
+    code, body, _ = req((base or 'http://127.0.0.1:%d' % P) + '/api/house', data=json.dumps(q).encode(), headers=dict({'X-PC-Token': tok, 'Content-Type': 'application/json'}, **h))
+    return code, json.loads(body or '{}')
+
+
+def other_page():   # what another device sees: '' = no connection
+    try: return req('http://%s:%d/' % (local_ip(), P))[1]
+    except Exception: return ''
+
+
+def wait(f, n=40):
+    for _ in range(n):
+        try:
+            if f(): return True
+        except Exception: pass
+        time.sleep(0.5)
+    return False
+
+
+p = start([], P)
+try:
+    tok, lan = page_token()
+    check('started without --lan: only this PC', not lan and other_page() == '')
+    check('a bad PIN is refused', house({'on': True, 'pin': '12'}, tok)[1].get('ok') is False)
+    check('no token: refused', house({'on': True, 'pin': '2468'}, 'x')[0] == 403 and other_page() == '')
+    code, j = house({'on': True, 'pin': '2468', 'set': {'tas_name': 'from the button'}}, tok)
+    check('Turn on is accepted', j.get('ok') is True, j)
+    if not local_ip().startswith('127.'):
+        check('another device now gets the PIN page', wait(lambda: 'Enter the PIN' in other_page()))
+        check('the page on this PC knows it', wait(lambda: page_token()[1]))
+        code, _, hd = req('http://%s:%d/login' % (local_ip(), P), data=b'pin=2468', headers={'Content-Type': 'application/x-www-form-urlencoded'}, method='POST', follow=False)
+        ck = (hd.get('Set-Cookie') or hd.get('set-cookie') or '').split(';')[0]; check('the new PIN works', code == 303 and ck.startswith('sc_lan='), code)
+        check('another device cannot switch it off', house({'on': False}, tok, 'http://%s:%d' % (local_ip(), P), Cookie=ck)[0] == 403)
+        check('the setup of this PC is shared', json.loads(req('http://%s:%d/api/store' % (local_ip(), P), headers={'X-PC-Token': tok, 'Cookie': ck})[1]).get('tas_name') == 'from the button')
+finally:
+    p.terminate()
+    try: p.wait(10)
+    except Exception: p.kill()
+p = start([], P)
+try:
+    tok, lan = page_token()
+    check('next start without --lan: still on', lan)
+    if not local_ip().startswith('127.'): check('and other devices get in', 'Enter the PIN' in other_page())
+    check('Turn off is accepted', house({'on': False}, tok)[1].get('ok') is True)
+    check('other devices cannot connect any more', wait(lambda: not page_token()[1] and other_page() == ''))
+finally:
+    p.terminate()
+    try: p.wait(10)
+    except Exception: p.kill()
+p = start([], P)
+try: check('next start: still off', not page_token()[1] and other_page() == '')
+finally:
+    p.terminate()
+    try: p.wait(10)
+    except Exception: p.kill()
+
+# ---------- 4. start by itself after a restart (1.43) ----------
+P = 8814
+AUTO = {'win32': None, 'darwin': '~/Library/LaunchAgents/nl.dijkman.scancontrol.plist'}.get(sys.platform, '~/.config/autostart/scan-control.desktop')
+RUNKEY = r'Software\Microsoft\Windows\CurrentVersion\Run'
+
+
+def cli(*a):
+    with tempfile.TemporaryFile() as f:   # a file, not a pipe: a program that goes on would keep the pipe open
+        r = subprocess.Popen(CMD + list(a) + ['--port', str(P)], stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=dict(os.environ, DISPLAY=os.environ.get('DISPLAY', ':0')))
+        try: code = r.wait(90)
+        except subprocess.TimeoutExpired: code = 'still running'; r.kill()
+        f.seek(0); out = f.read().decode('utf-8', 'replace')
+    print('$', ' '.join(a), '->', code, '\n' + out, flush=True); return code, out
+
+
+def entry():
+    """what the system starts: the command as the system itself reads it"""
+    if AUTO is None:
+        import winreg
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUNKEY) as k: return winreg.QueryValueEx(k, 'Scan & Control house server')[0]
+        except OSError: return None
+    f = os.path.expanduser(AUTO)
+    if not os.path.exists(f): return None
+    if sys.platform == 'darwin':
+        import plistlib
+        with open(f, 'rb') as h: return plistlib.load(h)['ProgramArguments']
+    import shlex
+    ex = re.search(r'^Exec=(.*)$', open(f, encoding='utf-8').read(), re.M).group(1)
+    return [x.replace('\\$', '$').replace('\\`', '`') for x in shlex.split(ex.replace('\\\\', '\\').replace('%%', '%'))]
+
+
+def like_login():
+    """start it the way the system does after a login"""
+    if sys.platform == 'darwin':
+        r = subprocess.run(['launchctl', 'bootstrap', 'gui/%d' % os.getuid(), os.path.expanduser(AUTO)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT); print('launchctl', r.returncode, r.stdout.decode(), flush=True)
+        if r.returncode == 0: return
+    e = entry(); print('start:', e, flush=True)
+    subprocess.Popen(e, cwd=tempfile.gettempdir(), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def up():
+    try: return req('http://127.0.0.1:%d/' % P)[0] == 200
+    except Exception: return False
+
+
+p = start(['--lan', '--pin', '1357'], P)
+try:
+    tok, lan = page_token()
+    st = json.loads(house({}, tok)[1]['body'])['auto']; check('starts by itself: off at first', st['on'] is False and entry() is None, st)
+    j = house({'auto': True}, tok)[1]; st = json.loads(j['body'])['auto'] if j.get('ok') else j
+    check('tick box on: the system knows it', st.get('on') is True and entry() is not None, st)
+    check('the page says so again', json.loads(house({}, tok)[1]['body'])['auto']['on'] is True)
+    check('stop needs a key', req('http://127.0.0.1:%d/api/quit' % P, data=b'{}')[0] == 403 and up())
+    code, out = cli('--stop'); check('--stop stops the running one', 'Stopped' in out and wait(lambda: p.poll() is not None, 40) and not up(), out)
+finally:
+    p.terminate()
+    try: p.wait(10)
+    except Exception: p.kill()
+like_login()
+check('after a login it runs by itself', wait(up, 120))
+if up():
+    tok, lan = page_token(); check('as house server, with the PIN of before', lan and (local_ip().startswith('127.') or 'Enter the PIN' in other_page()))
+    h = json.loads(house({}, tok)[1]['body']); check('and it knows it has no window', h.get('back') is True, h)
+    logf = os.path.expanduser('~/.scan-control/log.txt'); check('its text goes to log.txt', os.path.exists(logf) and 'started by itself' in open(logf, encoding='utf-8').read())
+    code, out = cli('--no-open'); check('a second start sees the first one', 'Already running' in out and up(), out)
+    code, out = cli('--autostart'); check('--autostart shows it', 'ON' in out, out)
+    check('Turn off, house server', house({'on': False}, tok)[1].get('ok') is True and wait(lambda: not page_token()[1]))
+    cli('--stop'); check('stopped', not up())
+    like_login(); time.sleep(15); check('house server is off: nothing starts at the next login', not up())
+code, out = cli('--autostart', 'on'); check('--autostart on', 'ON' in out and entry() is not None, out)
+like_login(); check('runs by itself again', wait(up, 120))
+if CMD[0].lower().startswith('python') and up():   # a newer version takes the place of the one that runs
+    new = os.path.join(tempfile.mkdtemp(), "it's 100% new & $ome.py"); t = open(CMD[-1], encoding='utf-8').read()
+    open(new, 'w', encoding='utf-8').write(re.sub(r"^VERSION = '[\d.]+'", "VERSION = '99.1'", t, flags=re.M)); old, CMD[-1] = CMD[-1], new
+    q = start([], P); card = lambda: json.loads(req('http://127.0.0.1:%d/manifest.json' % P)[1])['house']['version']
+    check('a newer version takes over', wait(lambda: card() == '99.1'))
+    check('and starts by itself from now on', new in str(entry()) or os.path.basename(new) in str(entry()) or sys.platform == 'darwin', entry())
+    cli('--stop'); like_login(); check('also with odd characters in its name', wait(lambda: card() == '99.1', 120)); CMD[-1] = old
+cli('--stop'); code, out = cli('--autostart', 'off'); check('--autostart off', 'off' in out and entry() is None, out)
 
 print('\n%d of %d checks passed' % (sum(OK), len(OK)))
 sys.exit(0 if OK and all(OK) else 1)

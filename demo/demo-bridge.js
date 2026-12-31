@@ -83,7 +83,7 @@
     '10.10.100.114': Object.assign(dev('plafond-led', 'Plafond LED', true), { watt: 18, kwh: 41.2 }),
     '10.10.100.115': Object.assign(dev('keuken', 'Kitchen', false), { sns: { AM2301: { Temperature: 21.4, Humidity: 55 } }, watt: 2100, idle: 1.2, kwh: 312.7, mem: { 1: '21.7', 2: '22.3', 3: '21.7', 4: '22.3', 5: '16.7', 6: '17.3', 7: 'comfort' }, rule1: { on: true, rules: 'ON Tele-AM2301#Temperature<%mem1% DO Power1 1 ENDON ON Tele-AM2301#Temperature>%mem2% DO Power1 0 ENDON ON Tele-AM2301#Temperature DO RuleTimer1 180 ENDON ON System#Boot DO RuleTimer1 180 ENDON ON Rules#Timer=1 DO Power1 0 ENDON' } }),   // Rules thermostat (Mem1 on below, Mem2 off above)
     '10.10.100.120': Object.assign(dev('tuin', 'Garden lights', false), { sns: { DS18B20: { Temperature: 6.3 } } }),
-    '10.10.100.131': dev('bureau', 'Desk lamp', true),
+    '10.10.100.131': Object.assign(dev('bureau', 'Desk lamp', true), { dim: 60 }),   // 29.69: a Tasmota lamp that can dim
     '10.10.100.140': Object.assign(dev('garage', 'Garage', false), { protected: true }),   // switch with web password "demo"
     // Christmas: the four twinkling icons (they twinkle while the switch is on)
     '10.10.100.170': Object.assign(dev('obk-lsc-plug', 'LSC plug', false), { obk: true, timers: {}, files: {}, ev: [], ntp: false, tz: '0' }),   // OpenBeken: no Timers, clock events + LittleFS
@@ -179,6 +179,8 @@
       d.offAt = d.on && d.pulse ? Date.now() + d.pulse * 1000 : null;   // every "on" starts the auto-off again
       return power();
     }
+    if (d.dim != null && key === 'dimmer') { if (arg !== '') { d.dim = Math.max(0, Math.min(100, Math.round(+arg) || 0)); d.on = d.dim > 0; } return { POWER: d.on ? 'ON' : 'OFF', Dimmer: d.dim }; }
+    if (d.dim != null && key === 'status' && arg === '11') return { StatusSTS: { Time: localIso(), UptimeSec: 864000, POWER: d.on ? 'ON' : 'OFF', Dimmer: d.dim, Wifi: { RSSI: 78 } } };
     if (key === 'status') {
       if (arg === '7') {
         const s = sunTimes(d.lat, d.lon);
@@ -329,6 +331,21 @@
   };
   window.addEventListener('load', demoToday);
   window.addEventListener('hashchange', demoToday);
+  // demo/#open-hue, #open-menu, … : the "Try it in the live demo" buttons of the How it works page (site/manual.html). Only the names in this list work.
+  const demoOpen = () => {
+    const w = (/^#open-([a-z]+)$/i.exec(location.hash || '') || [])[1]; if (!w) return;
+    const sheet = ['settings', 'hue', 'ikea', 'wiz', 'tapo', 'govee', 'lsc', 'snf', 'net', 'exp', 'share', 'tips', 'about'], own = {
+      menu: () => toggleMenu(true), houselog: () => openHl(), cameras: () => camOpen(), energy: () => openEnergyView(SUBNET + '114'), edit: () => editDev(SUBNET + '114'),
+      light: () => hueLightOpen('1'), rule: () => { openRules(); editRule(null); }, scene: () => { openScenes(); editScene(null); }, schedules: () => openSchedView(SUBNET + '114') };
+    const go = sheet.includes(w) ? () => openSheet(w) : Object.prototype.hasOwnProperty.call(own, w) ? own[w] : null; if (!go) return;
+    let n = 0; const t = setInterval(() => { n++;
+      const ready = typeof openSheet === 'function' && typeof devSched === 'object' && Object.keys(devSched).length >= 3;
+      if (!ready && n < 40) return; clearInterval(t);
+      try { history.replaceState(null, '', location.pathname); localStorage.setItem('tas_tips_seen', '1'); closeSheet(true); } catch (e) {}
+      setTimeout(() => { try { go(); } catch (e) {} }, n > 1 ? 800 : 0); }, 300);
+  };
+  window.addEventListener('load', demoOpen);
+  window.addEventListener('hashchange', demoOpen);
   if (/^#(thermostat|tiles|scenes|history)$/i.test(location.hash || '')) window.addEventListener('load', () => {
     const want = location.hash.slice(1).toLowerCase(); let n = 0;
     const t = setInterval(() => {
@@ -482,10 +499,15 @@
   const hueS = {'1': {name: 'SC 1 t1 1|0|07:00|0111110|1', description: 'Scan & Control', command: {address: '/api/demo-key/lights/1/state', method: 'PUT', body: {on: true}}, localtime: 'W124/T07:00:00', status: 'enabled'},
     '2': {name: 'SC 3 t2 1|0|23:30|1111111|0', description: 'Scan & Control', command: {address: '/api/demo-key/lights/3/state', method: 'PUT', body: {on: false}}, localtime: 'W127/T23:30:00', status: 'enabled'}};
   hueSchN = 2;
+  // 29.68: made-up people: 25 s of motion in every 90 s
+  const demoMo = o => (Date.now() / 1000 + o) % 90 < 25, demoMoAt = o => { const p = (Date.now() / 1000 + o) % 90; return Date.now() - (p < 25 ? p : p - 25) * 1000; };
   const DL = '/sensors/1/state/daylight', hueR = {
     '1': {name: 'SC 1 t2 1|1|00:30|0111110|0', status: 'enabled', conditions: [{address: DL, operator: 'eq', value: 'true'}, {address: DL, operator: 'dx'}, {address: '/config/localtime', operator: 'in', value: 'W124/T00:00:00/T23:59:59'}], actions: [{address: '/lights/1/state', method: 'PUT', body: {on: false}}]},
     '2': {name: 'SC 3 t1 1|2|-00:15|1111111|1', status: 'enabled', conditions: [{address: DL, operator: 'eq', value: 'false'}, {address: DL, operator: 'ddx', value: 'PT00:15:00'}], actions: [{address: '/lights/3/state', method: 'PUT', body: {on: true}}]}};
-  const hueSen = {'1': {name: 'Daylight', type: 'Daylight', modelid: 'PHDL00', manufacturername: 'Signify Netherlands B.V.', state: {daylight: true, lastupdated: 'none'}, config: {on: true, configured: true, sunriseoffset: 30, sunsetoffset: -30}}};
+  const hueSen = {'1': {name: 'Daylight', type: 'Daylight', modelid: 'PHDL00', manufacturername: 'Signify Netherlands B.V.', state: {daylight: true, lastupdated: 'none'}, config: {on: true, configured: true, sunriseoffset: 30, sunsetoffset: -30}},
+    // 29.68: a Hue motion sensor = 3 sensors with one uniqueid
+    '5': {name: 'Stairs', type: 'ZLLPresence', modelid: 'SML003', productname: 'Hue motion sensor', uniqueid: '00:17:88:01:0b:cd:ef:01-02-0406', state: {get presence() { return demoMo(40); }, get lastupdated() { return new Date(demoMoAt(40)).toISOString().slice(0, 19); }}, config: {on: true, battery: 91, reachable: true}},
+    '6': {name: 'Stairs light', type: 'ZLLLightLevel', uniqueid: '00:17:88:01:0b:cd:ef:01-02-0400', state: {lightlevel: 12300}}, '7': {name: 'Stairs temperature', type: 'ZLLTemperature', uniqueid: '00:17:88:01:0b:cd:ef:01-02-0402', state: {temperature: 1890}}};
   const hueNow = () => { const d = new Date(); return {localtime: new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19), UTC: d.toISOString().slice(0, 19)}; };
   const hueOk = (kind, id, b) => Object.keys(b).map(k => ({success: {[`/${kind}/${id}/${k}`]: b[k]}}));
   function hueApi(method, u, body) {
@@ -544,11 +566,14 @@
   const tapoRule = (id, on, type, v, days) => ({id, enable: true, mode: 'repeat', week_day: days, s_type: type, s_min: type === 'normal' ? v : 1000, time_offset: type === 'normal' ? 0 : v, e_type: 'normal', e_min: 0, e_action: 'none', day: 1, month: 12, year: 2026, desired_states: {on}});
   TAPO[SUBNET + '95'].rules = [tapoRule('S1', true, 'normal', 405, 62), tapoRule('S2', false, 'normal', 450, 62)];   // weekdays 06:45–07:30
   TAPO[SUBNET + '96'].rules = [tapoRule('S1', true, 'sunset', -15, 127), tapoRule('S2', false, 'normal', 1380, 127)];
+  TAPO[SUBNET + '97'].rules = [tapoRule('S1', true, 'sunset', 30, 127), tapoRule('S2', false, 'normal', 1350, 127)];
+  TAPO[SUBNET + '97'].rules[0].desired_states = {auto: false, brightness: 40, color_temp: 2700, hue: 0, on: true, saturation: 0};
   let tapoAcct = true, tapoKwh = {};
-  function tapoInfo(ip) { const T = TAPO[ip]; if (T.aoT && Date.now() >= T.aoT) { T.device_on = false; T.aoT = 0; } const D = Object.assign({}, T); ['w', 'rules', 'rid', 'ao', 'aoL', 'aoT'].forEach(k => delete D[k]);
+  function tapoInfo(ip) { const T = TAPO[ip]; if (T.aoT && Date.now() >= T.aoT) { T.device_on = false; T.aoT = 0; } const D = Object.assign({}, T); ['w', 'rules', 'rid', 'ao', 'aoL', 'aoT', 'cd'].forEach(k => delete D[k]);
     if (D.type === 'SMART.TAPOPLUG') { D.auto_off_status = T.aoT ? 'on' : 'off'; D.auto_off_remain_time = T.aoT ? Math.round((T.aoT - Date.now()) / 1000) : 0; D.latitude = 523676; D.longitude = 49041; D.has_set_location_info = true; } D.ip = ip; D.device_id = 'demo' + ip.split('.').pop(); return D; }
   function tapoApi(ip, json) {
     const D = TAPO[ip]; if (!D) return null; let q = {}; try { q = JSON.parse(json); } catch (e) { return {error_code: -1003}; }
+    if (D.cd && !D.cd.done && Date.now() >= D.cd.end) { D.cd.done = 1; D.device_on = !!D.cd.st.on; }
     const pr = q.params || {};
     if (q.method === 'get_device_info') return {error_code: 0, result: tapoInfo(ip)};
     if (q.method === 'set_device_info') { ['device_on', 'brightness', 'hue', 'saturation', 'color_temp', 'nickname'].forEach(k => { if (pr[k] != null) D[k] = pr[k]; }); if (pr.device_on != null) D.aoT = pr.device_on && D.ao ? D.aoT || Date.now() + D.ao * 60000 : 0; return {error_code: 0}; }
@@ -556,15 +581,18 @@
       return {error_code: 0, result: {current_power: Math.round(w * 1000), today_energy: Math.round(tapoKwh[ip]), month_energy: Math.round(tapoKwh[ip] * 21), today_runtime: 95, month_runtime: 2210}}; }
     // 29.40 schedules + auto-off, kept in the (demo) plug
     const RL = D.rules = D.rules || [], hit = (n, id) => RL.some(o => o.id !== id && o.s_type === 'normal' && n.s_type === 'normal' && o.s_min === n.s_min && (o.week_day & n.week_day));
-    if (D.type === 'SMART.TAPOPLUG') {
+    {
       if (q.method === 'get_schedule_rules') { const i = pr.start_index || 0; return {error_code: 0, result: {rule_list: RL.slice(i, i + 10), schedule_rule_max_count: 32, start_index: i, sum: RL.length, enable: RL.length > 0}}; }
       if (q.method === 'add_schedule_rule') { if (RL.length >= 32) return {error_code: -1802}; if (hit(pr)) return {error_code: -1803}; const id = 'S' + (D.rid = (D.rid || RL.length) + 1); RL.push(Object.assign({}, pr, {id})); return {error_code: 0, result: {id}}; }
       if (q.method === 'edit_schedule_rule') { const o = RL.find(z => z.id === pr.id); if (!o) return {error_code: -1805}; if (hit(pr, pr.id)) return {error_code: -1803}; Object.assign(o, pr); return {error_code: 0, result: {id: o.id}}; }
       if (q.method === 'remove_schedule_rules') { D.rules = pr.remove_all ? [] : RL.filter(z => !(pr.rule_list || []).some(y => y.id === z.id)); return {error_code: 0}; }
-      if (q.method === 'get_auto_off_config') return {error_code: 0, result: {enable: !!D.ao, delay_min: D.ao || D.aoL || 120}};
-      if (q.method === 'set_auto_off_config') { D.ao = pr.enable ? pr.delay_min : 0; D.aoL = pr.delay_min; D.aoT = D.ao && D.device_on ? Date.now() + D.ao * 60000 : 0; return {error_code: 0}; }
+      if (D.type === 'SMART.TAPOPLUG' && q.method === 'get_auto_off_config') return {error_code: 0, result: {enable: !!D.ao, delay_min: D.ao || D.aoL || 120}};
+      if (D.type === 'SMART.TAPOPLUG' && q.method === 'set_auto_off_config') { D.ao = pr.enable ? pr.delay_min : 0; D.aoL = pr.delay_min; D.aoT = D.ao && D.device_on ? Date.now() + D.ao * 60000 : 0; return {error_code: 0}; }
     }
-    if (q.method === 'get_countdown_rules') return {error_code: 0, result: {rule_list: [], countdown_rule_max_count: 1, enable: false}};
+    // 29.59 the timer of the (demo) bulb: one rule; at 0 it switches
+    if (q.method === 'get_countdown_rules') return {error_code: 0, result: {rule_list: D.cd ? [{id: 'C1', enable: D.cd.end > Date.now(), delay: D.cd.delay, remain: Math.max(0, Math.round((D.cd.end - Date.now()) / 1000)), desired_states: D.cd.st}] : [], countdown_rule_max_count: 1, enable: !!D.cd}};
+    if (q.method === 'add_countdown_rule') { if (D.cd && D.cd.end > Date.now()) return {error_code: -1901}; D.cd = {delay: pr.delay, st: pr.desired_states, end: Date.now() + pr.delay * 1000}; return {error_code: 0, result: {id: 'C1'}}; }
+    if (q.method === 'remove_countdown_rules') { D.cd = null; return {error_code: 0}; }
     if (q.method === 'get_device_time') return {error_code: 0, result: {timestamp: Math.floor(Date.now() / 1000), time_diff: 60, region: 'Europe/Amsterdam'}};
     return {error_code: -1002};
   }
@@ -665,12 +693,20 @@
     // 28.71: the real TIMMERFLOTTE shows up as 2 devices with the same name (temperature + humidity); the app makes one card of them
     {id: 'ik-5b', type: 'sensor', deviceType: 'environmentSensor', isReachable: true, lastSeen: new Date(Date.now() - 4 * 60000).toISOString(), capabilities: {canSend: [], canReceive: ['customName']},
       attributes: Object.assign(ikA('Bedroom climate', 'TIMMERFLOTTE temp/hmd sensor', {}), {currentRH: 54, batteryPercentage: 87})},
+    // 29.68: MYGGSPRAY = a motion device + a light sensor; a door sensor; a water sensor
+    {id: 'ik-10_1', relationId: 'ik-10', type: 'sensor', deviceType: 'lightSensor', isReachable: true, capabilities: {canSend: [], canReceive: []}, attributes: Object.assign(ikA('Hall', 'MYGGSPRAY wrlss mtn sensor', {}), {illuminance: 12})},
+    {id: 'ik-10_2', relationId: 'ik-10', type: 'sensor', deviceType: 'occupancySensor', isReachable: true, get lastSeen() { return new Date(demoMoAt(0)).toISOString(); }, capabilities: {canSend: [], canReceive: ['customName']}, attributes: Object.assign(ikA('Hall', 'MYGGSPRAY wrlss mtn sensor', {}), {isDetected: false, batteryPercentage: 96})},
+    {id: 'ik-11', type: 'sensor', deviceType: 'openCloseSensor', isReachable: true, lastSeen: new Date(Date.now() - 50 * 60000).toISOString(), capabilities: {canSend: [], canReceive: ['customName']}, attributes: Object.assign(ikA('Front door', 'MYGGBETT door/window sensor', {}), {isOpen: false, batteryPercentage: 88})},
+    {id: 'ik-12', type: 'sensor', deviceType: 'waterSensor', isReachable: true, lastSeen: new Date(Date.now() - 80 * 60000).toISOString(), capabilities: {canSend: [], canReceive: ['customName']}, attributes: Object.assign(ikA('Under the sink', 'KLIPPBOK water leak sensor', {}), {waterLeakDetected: false, batteryPercentage: 93})},
     {id: 'ik-6', type: 'controller', deviceType: 'shortcutController', isReachable: true, lastSeen: new Date(Date.now() - 20 * 60000).toISOString(), capabilities: {canSend: ['isOn'], canReceive: ['customName']},
       attributes: Object.assign(ikA('Door button', 'SOMRIG shortcut button', {}), {batteryPercentage: 92})},
     {id: 'ik-8_1', relationId: 'ik-8', type: 'controller', deviceType: 'genericSwitch', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'controlModeLight', 'controlModeShortcutController']},
       attributes: Object.assign(ikA('BILRESA dual button', 'BILRESA dual button', {}), {relativePosition: ['top'], switchLabel: 'button 1', controlMode: 'notConfigured', batteryPercentage: 100})},
     {id: 'ik-8_2', relationId: 'ik-8', type: 'controller', deviceType: 'genericSwitch', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'controlModeLight', 'controlModeShortcutController']},
       attributes: Object.assign(ikA('BILRESA dual button', 'BILRESA dual button', {}), {relativePosition: ['bottom'], switchLabel: 'button 2', controlMode: 'notConfigured', batteryPercentage: 100})},
+    // 29.69: BILRESA scroll wheel = 3 devices, one per group (turning comes from ids that the hub does not list)
+    ...[1, 2, 3].map(g => ({id: 'ik-14_' + 3 * g, relationId: 'ik-14', type: 'controller', deviceType: 'genericSwitch', customIcon: g === 1 ? 'products_rotary_remote' : undefined, isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'controlModeLight', 'controlModeSpeaker']},
+      attributes: Object.assign(ikA('BILRESA scroll wheel', 'BILRESA scroll wheel', {}), {firmwareVersion: '1.9.15', switchGroup: g, switchLabel: 'button', controlMode: 'notConfigured', batteryPercentage: 100})})),
     {id: 'ik-7', type: 'controller', deviceType: 'lightController', isReachable: true, capabilities: {canSend: ['isOn', 'lightLevel'], canReceive: ['customName']},
       attributes: Object.assign(ikA('Sofa remote', 'RODRET Dimmer', {}), {batteryPercentage: 15})},
     {id: 'ik-hub', type: 'gateway', deviceType: 'gateway', isReachable: true, capabilities: {canSend: [], canReceive: ['customName', 'permittingJoin', 'time', 'timezone']},
@@ -685,6 +721,28 @@
       L('tas_wiz').forEach(x => { a['wiz:' + x.m] = 'on'; }); L('tas_tapo').forEach(x => { a['tapo:' + x.m] = 'on'; }); L('tas_govee').forEach(x => { a['govee:' + x.m] = 'on'; }); L('tas_lsc').forEach(x => { a['lsc:' + x.m] = 'on'; }); L('tas_snf').forEach(x => { a['snf:' + x.m] = 'on'; });
       localStorage.setItem('tas_scenes', JSON.stringify(sc)); }
     localStorage.setItem('tas_demo_sc2', '1'); } } catch (e) {}
+  // 29 Dec 2026 (29.57): rules. The demo plays the house server itself (demoRules): times and sunset run the scene here, sensors only show their value
+  try { if (!localStorage.getItem('tas_demo_rules')) {
+    const sc = JSON.parse(localStorage.getItem('tas_scenes') || '[]');
+    if (!sc.some(x => x.id === 'demo-evening')) sc.push({id: 'demo-evening', name: 'Evening', icon: 'sunset', acts: {'10.10.100.114': 'on', '10.10.100.131': 'on', 'hue:1': 'on', '10.10.100.115': 'off'}, lv: {'hue:1': {b: 40, c: '#ff9a3c'}}, others: false, timers: '', icolor: '#ff9a3c'});
+    localStorage.setItem('tas_scenes', JSON.stringify(sc));
+    localStorage.setItem('tas_rules', JSON.stringify([
+      {id: 'demo-r1', on: true, ts: 1, w: {k: 'sun', M: 2, T: '+00:15', D: '1111111'}, c: [], t: [{s: 'demo-evening'}]},
+      {id: 'demo-r2', on: true, ts: 1, w: {k: 'val', key: 'ikea:ik-9_1|w', n: 'Washing machine', op: 'lt', v: 5, u: 'W', m: 3}, c: [{k: 'btw', a: '07:00', b: '23:00'}], t: [{d: '10.10.100.131', a: 'on', m: 10}]},
+      {id: 'demo-r3', on: true, ts: 1, w: {k: 'time', T: '23:30', D: '1111111'}, c: [], t: [{s: 'demo-all-off'}]},
+      {id: 'demo-r4', on: false, ts: 1, w: {k: 'val', key: 'ikea:ik-5|h', n: 'Bedroom climate', op: 'gt', v: 70, u: '%', m: 0}, c: [], t: [{d: '10.10.100.115', a: 'on', m: 20}]}]));
+    localStorage.setItem('tas_demo_rules', '1'); } } catch (e) {}
+  try { if (!localStorage.getItem('tas_demo_rules_mo')) { const l = JSON.parse(localStorage.getItem('tas_rules') || '[]');   // 29.68
+    l.splice(1, 0, {id: 'demo-r5', on: false, ts: 1, w: {k: 'sw', key: 'ikea:ik-10_2|motion', n: 'Hall', s: 'on', m: 0}, c: [], t: [{d: 'hue:2', a: 'on', m: 1}]});
+    localStorage.setItem('tas_rules', JSON.stringify(l)); localStorage.setItem('tas_demo_rules_mo', '1'); } } catch (e) {}
+  // 27 Dec 2026: the demo BILRESA (ik-8) runs scenes via this app: top press = All on, bottom press = All off
+  try { if (!localStorage.getItem('tas_demo_ikeapx')) {
+    localStorage.setItem('tas_ikea_px', JSON.stringify({'ik-8_1': {'ik-8_1|singlePress': {k: ['scene:demo-all-on']}, 'ik-8_2|singlePress': {k: ['scene:demo-all-off']}}}));
+    localStorage.setItem('tas_demo_ikeapx', '1'); } } catch (e) {}
+  // 29.69: the demo wheel: group 1 dims 3 lamps of 3 brands, group 2 runs scenes
+  try { if (!localStorage.getItem('tas_demo_wheel')) { const px = JSON.parse(localStorage.getItem('tas_ikea_px') || '{}'), L = ['10.10.100.131', 'hue:1', 'ikea:ik-1'];
+    px['ik-14_3'] = {'g1|dim': {a: 't', k: L}, 'ik-14_3|singlePress': {a: 't', k: L}, 'g2|right': {a: 't', k: ['scene:demo-all-on']}, 'g2|left': {a: 't', k: ['scene:demo-all-off']}};
+    localStorage.setItem('tas_ikea_px', JSON.stringify(px)); localStorage.setItem('tas_demo_wheel', '1'); } } catch (e) {}
   let ikeaJoinAt = 0, ikeaScN = 1;
   const ikeaSc = [{id: 'sc-1', type: 'userScene', info: {name: 'SC t1 1|2|-00:15|1111111|1', icon: 'scenes_sun_horizon'},
     triggers: [{type: 'sunriseSunset', disabled: false, trigger: {days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], type: 'sunset', offset: -15}}],
@@ -703,6 +761,7 @@
         if (o && e) { const E = e.attributes, now = Date.now(), w = o.attributes.isOn ? Math.round(380 + Math.random() * 140) : 0;
           E.totalEnergyConsumed = +(E.totalEnergyConsumed + (E.currentActivePower || 0) * ((now - (e._t || now)) / 3600e6) / 1000).toFixed(3); e._t = now;
           E.currentActivePower = w; E.currentVoltage = 229 + Math.round(Math.random() * 3); E.currentAmps = +(w / 230).toFixed(2); } }
+      { const h = ikeaD.find(x => x.id === 'ik-10_2'); if (h) h.attributes.isDetected = demoMo(0); }
       return [200, JSON.stringify(ikeaD)]; }
     if (path === '/v1/scenes' && method === 'GET') return [200, JSON.stringify(ikeaSc)];
     if (path === '/v1/scenes' && method === 'POST') { const o = Object.assign({id: 'sc-' + (++ikeaScN)}, JSON.parse(body || '{}')); ikeaSc.push(o); return [201, JSON.stringify({id: o.id})]; }
@@ -768,7 +827,24 @@
     }
     return JSON.stringify({step, from: fr, to, d});
   }
+  const DR = {st: {'demo-r2': {t: Math.floor(Date.now() / 1000) - 86400, ok: true, x: 'switched'}}, fired: {}};
+  setInterval(() => { try {   // the demo's house server: times and sunset
+    if (!window.loadRules || document.hidden) return; const now = new Date(), nm = now.getHours() * 60 + now.getMinutes();
+    loadRules().forEach(r => { if (!r.on || !['time', 'sun'].includes(r.w.k) || (r.w.D || '1111111')[now.getDay()] !== '1') return; const s = r.w.k === 'sun' ? ruleSun(now) : null, at = (r.w.k === 'sun' ? (s ? s[r.w.M === 1 ? 0 : 1] : NaN) : 0) + ruleOff(r.w.T);
+      if (at !== nm || DR.fired[r.id] === at || r.ts > now - now.getSeconds() * 1000 - 1000) return; DR.fired[r.id] = at; r.t.forEach(a => { if (a.s) runScene(a.s); else if (a.d) SCENE_DIRECT.test(a.d) ? sceneDirect(a.d, a.a !== 'off') : keyPower(a.d, a.a !== 'off'); });
+      DR.st[r.id] = {t: Math.floor(Date.now() / 1000), ok: true, x: ruleThen(r.t)}; rulesDraw(); }); } catch (e) {} }, 5000);
+  const DMOT = () => [['ikea:ik-10_2|motion', 'Hall', 'motion', 'motion', '', demoMo(0) ? 1 : 0], ['ikea:ik-10_2|lux', 'Hall', 'lux', 'lx', '', 12], ['ikea:ik-11|open', 'Front door', 'open', 'open', '', 0], ['ikea:ik-12|leak', 'Under the sink', 'leak', 'leak', '', 0],
+    ['hue:s5|motion', 'Stairs', 'motion', 'motion', '', demoMo(40) ? 1 : 0], ['hue:s5|t', 'Stairs', 't', '°C', '', 18.9], ['hue:s5|lux', 'Stairs', 'lux', 'lx', '', 17]];
+  DR.edge = {}; DR.off = {};
+  setInterval(() => { try {   // motion rules of the demo ("only if" is not looked at)
+    if (!window.loadRules || document.hidden) return; const now = Date.now(), V = {}; DMOT().forEach(x => V[x[0]] = x[5]); const sw = (d, on) => { if (SCENE_DIRECT.test(d)) sceneDirect(d, on); else keyPower(d, on); };
+    loadRules().forEach(r => { if (!r.on || r.w.k !== 'sw' || V[r.w.key] == null) return; const c = !!V[r.w.key] === (r.w.s !== 'off'), E = DR.edge[r.id] = DR.edge[r.id] || {}, T = r.t || [];
+      if (!c) { E.arm = 1; E.t = 0; } else { E.t = E.t || now; if (r.w.s !== 'off') T.forEach(a => { if (DR.off[a.d]) DR.off[a.d] = Math.max(DR.off[a.d], now + a.m * 60000); }); }
+      if (c && E.arm && now - E.t >= (+r.w.m || 0) * 60000) { E.arm = 0; T.forEach(a => { if (a.s) runScene(a.s); else if (a.d) { sw(a.d, a.a !== 'off'); if (a.a !== 'off' && +a.m) DR.off[a.d] = now + a.m * 60000; } }); DR.st[r.id] = {t: Math.floor(now / 1000), ok: true, x: 'switched'}; rulesDraw(); } });
+    Object.keys(DR.off).forEach(d => { if (now >= DR.off[d]) { delete DR.off[d]; sw(d, false); } }); } catch (e) {} }, 1000);
+  const demoRules = read => { const now = Math.floor(Date.now() / 1000), o = {on: true, loc: true, st: DR.st, stop: {}, since: {}}; if (read) o.vals = HL_SER.map(x => [hlKey(x), x[1], x[2], x[3], x[4], Math.round(x[5](now) * 10) / 10]).filter(x => x[3] !== 'kWh').concat(DMOT()); return o; };
   window.Tasmota = {
+    rules(read, id) { reply(id, true, JSON.stringify(demoRules(read)), read ? 900 : 60); },
     ikea(ip, method, path, body, id) {
       if (ip !== IKEAIP) return reply(id, false, 'java.net.SocketTimeoutException: failed to connect to /' + ip, 1500);
       const [c, t] = ikeaApi(method, path, body); reply(id, c < 400, c < 400 ? (t || '{}') : 'HTTP ' + c + ' ' + t);
@@ -778,6 +854,8 @@
     ikeaPaired(ip) { return ip === IKEAIP && ikeaTok; },
     ikeaForget() { ikeaTok = false; },
     ikeaFind(prefix, id) { reply(id, true, JSON.stringify({hubs: [{ip: IKEAIP, cn: 'CN=gw2-demo-dirigera'}]}), 2500); },
+    ikeaStream(ip, on) {},   // demo: the hub event stream is a no-op, but its presence makes the "Via this app" (scenes) box show
+    ikeaListen(ip, sec, id) { reply(id, true, '{"events":[]}', 300); },
     wiz(ip, json, id) { const r = wizApi(ip, json); if (!r) return reply(id, false, 'no answer from ' + ip + ' (is "Allow local communication" on in the WiZ app?)', 2100); reply(id, true, JSON.stringify(r), 60); },
     wizKey(t) { const m = /"udp_signing_key"\s*:\s*"([0-9a-fA-F]{32})"/.exec(t || ''), k = m ? m[1] : String(t || '').replace(/\s/g, ''); if (!k) { wizK = false; return 'removed'; } if (!/^[0-9a-fA-F]{32}$/.test(k)) return 'bad'; wizK = true; return 'ok'; },   // demo: the key is only remembered as "set"
     wizKeySet() { return wizK; },
@@ -821,9 +899,11 @@
       if (d.obk && u.pathname.startsWith('/api/lfs/')) { const f = d.files[decodeURIComponent(u.pathname.slice(9))]; return f == null ? reply(id, false, 'HTTP 404') : reply(id, true, f); }
       reply(id, true, JSON.stringify(command(d, u.searchParams.get('cmnd') || '')));
     },
+    pinCan() { return true; },   // 29.62: 📌 icon on the Android home screen
+    pinHome(kind, n) { demoNote('In the Android app this puts an icon "' + n + '" on your home screen. Android asks you first.'); return true; },
     pendingLink() {   // demo/#thermostat, #tiles, #scenes, #history: open that screen (like tasmotascan:// in the app)
       const h = (location.hash || '').slice(1).toLowerCase();
-      if (!['thermostat', 'tiles', 'scenes', 'history'].includes(h)) return '';
+      if (!['thermostat', 'tiles', 'scenes', 'rules', 'history'].includes(h)) return '';
       try { history.replaceState(null, '', location.pathname); } catch (e) {}
       return h;
     },
@@ -860,11 +940,13 @@
         {ip: SUBNET + '1', web: true, kind: 'web', title: 'Router', dns: 'router.lan', upnp: 'Home router', maker: 'Demo'},
         {ip: SUBNET + '23', web: false, kind: 'other', dns: 'galaxy-s21.lan'},
         {ip: HUEIP, web: true, kind: 'hue', name: 'Hue Bridge (demo)', model: 'BSB002', mac: 'EC:B5:FA:00:0D:E0', upnp: 'Philips hue (' + HUEIP + ')', umodel: 'Philips hue bridge 2015'},
-        {ip: SUBNET + '60', web: true, kind: 'web', title: 'Scan & Control', mdns: 'raspberrypi.local', dns: 'raspberrypi.lan'},
+        {ip: SUBNET + '60', web: true, kind: 'web', title: 'Scan & Control', mdns: 'raspberrypi.local', dns: 'raspberrypi.lan', house: 'http://' + SUBNET + '60:8800/', hid: '5c0de0000001', hkind: 'pc', hname: 'raspberrypi', hnet: 'wifi'},
+        {ip: SUBNET + '61', web: false, kind: 'other', dns: 'raspberrypi.lan', house: 'http://' + SUBNET + '61:8800/', hid: '5c0de0000001', hkind: 'pc', hname: 'raspberrypi', hnet: 'lan'},   // 29.63: the same Pi, with a cable too
+        {ip: SUBNET + '62', web: false, kind: 'other', house: 'http://' + SUBNET + '62:8800/', hid: '5c0de0000002', hkind: 'phone', hname: 'Galaxy A40', hnet: 'wifi'},
         {ip: SUBNET + '70', web: true, kind: 'web', title: 'Printer status', upnp: 'Office printer'},
         {ip: SUBNET + '80', web: false, kind: 'other', upnp: 'Living room TV', umodel: 'Smart TV'},
         {ip: SUBNET + '141', web: true, kind: 'web', title: 'ESP32CAM-RTSP v1.0', mac: 'DC:DA:0C:18:E3:98'},   // 28.93: 📷 Add as camera
-        {ip: SUBNET + '118', web: false, kind: 'other', dns: 'old-phone.lan', stream: 'http://' + SUBNET + '118:8080/stream', server: 'CameraStream/2.5'}];   // 29.05: found via SSDP
+        {ip: SUBNET + '118', web: false, kind: 'other', dns: 'old-phone.lan', stream: 'http://' + SUBNET + '118:8080/stream', server: 'CameraStream/2.38', cam: 'Garden'}];   // 29.05: found via SSDP
       const list = extra.concat(
         Object.keys(devices).map(ip => { const d = devices[ip]; return d.protected ? {ip, web: true, kind: 'tasmota', protected: true} : {ip, web: true, kind: 'tasmota', name: d.friendly || d.name, model: d.name}; }),
         Object.keys(shellies).map(ip => { const sh = shellies[ip]; return {ip, web: true, kind: 'shelly', name: sh.name || sh.app, model: sh.app + ' · Gen' + sh.gen, mac: sh.mac.replace(/(..)(?!$)/g, '$1:')}; }))
@@ -919,6 +1001,7 @@
       '<button type="button" class="dm-btn" id="dmBtn" aria-label="Handy links" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>' +
       '<nav class="dm-pan" id="dmPan" hidden>' +
       '<a href="../">🏠 Website</a>' +
+      '<a href="../manual.html">📖 How it works</a>' +
       '<a href="https://github.com/ldijkman/Tasmota-android-test/releases/latest">📲 Download the app</a>' +
       '<a href="thermostat.html">🔥 Live thermostat demo</a>' +
       '<a href="chart.html">📈 Live chart demo</a>' +
@@ -1104,7 +1187,8 @@
         '<h4 style="margin:12px 0 2px">Why no account?</h4><p style="margin:0">There is no server to log in to. Your switches, your phone, your home.</p>' +
         '<h4 style="margin:12px 0 2px">Why no ads?</h4><p style="margin:0">Ads bring tracking and clutter. The app stays small and quiet.</p>' +
         '<h4 style="margin:12px 0 2px">Why safe?</h4><p style="margin:0">I use this app in my own home too, so I do my best to keep it safe, for me and for you. The code is open on GitHub, and every security tip gets fixed. 🔒 <a href="https://ldijkman.github.io/Tasmota-android-test/safety.html" target="_blank" rel="noopener">App safety</a></p>' +
-        '<p style="margin:16px 0 4px;text-align:center">Like the app? <a href="https://paypal.me/ldijkman" target="_blank" rel="noopener" style="color:#f0a630;font-weight:700">☕ I like coffee</a><br><small style="opacity:.7">Never required, always appreciated.</small></p>' +
+    '<h4 style="margin:12px 0 2px">I do not need your data</h4><p style="margin:0">I have enough trouble remembering my own data, passwords, logins.</p>' +
+        '<p style="margin:16px 0 4px;text-align:center">Like the app? <a href="https://paypal.me/ldijkman" target="_blank" rel="noopener" style="color:#f0a630;font-weight:700">☕ I like coffee</a><br>Can\'t afford it?<br><a href="mailto:?subject=%F0%9F%92%A1%20Yo,%20you%20gotta%20see%20this!&body=I%20just%20tried%20this%20app%20to%20control%20my%20WiFi%20lamps%20and%20switches%20%F0%9F%92%A1%0A%0AYou%20gotta%20take%20a%20look:%0Ahttps://ldijkman.github.io/Tasmota-android-test/%0A%0AFree,%20no%20cloud,%20no%20ads,%20no%20account." class="why-share" style="color:#f0a630;font-weight:700">Spread the word</a>,<br>that\'s worth gold too ✨<br><small style="opacity:.7">Never required, always appreciated.</small></p>' +
         '<p style="margin:10px 0 4px;text-align:center"><a href="https://youtu.be/AmGVAu9lk6I" target="_blank" rel="noopener" style="color:#b48cff">Money didn’t matter yesterday</a></p>' +
         '<p style="margin:10px 0 0;text-align:right;font-style:italic">Lubèrth</p>';
       d.addEventListener('click', e => { if (e.target === d) d.close(); });

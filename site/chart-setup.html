@@ -80,6 +80,7 @@
 #fmList,#menuPanel,#dmPan{overflow-x:hidden}.huefade{background-image:linear-gradient(90deg,#ff5a5a,#ffd23f,#4ade80,#38bdf8,#a78bfa,#f472b6,#ff5a5a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:huefade 5s linear infinite}@keyframes huefade{to{background-position:300% 0}}@media (prefers-reduced-motion:reduce){.huefade{animation:none}}.krt{background-image:linear-gradient(90deg,#8a2a2a 0%,#8a2a2a 40%,#ff3030 50%,#8a2a2a 60%,#8a2a2a 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:krt 1.8s ease-in-out infinite alternate}@keyframes krt{from{background-position:100% 0}to{background-position:0 0}}@media (prefers-reduced-motion:reduce){.krt{animation:none;color:#ff5050;-webkit-text-fill-color:#ff5050}}.warnp{display:inline-block;animation:warnp 1.1s ease-in-out infinite}@keyframes warnp{0%,100%{transform:scale(1)}50%{transform:scale(1.4)}}@media (prefers-reduced-motion:reduce){.warnp{animation:none}}.pcnew{color:#ff4d4d!important;font-weight:700;transform-origin:left center;animation:pcbeat 1.3s ease-in-out infinite}@keyframes pcbeat{0%,40%,100%{transform:scale(1)}10%,30%{transform:scale(1.09)}20%{transform:scale(1.02)}}.kitnew{color:#ffb020!important;font-weight:700;transform-origin:left center;animation:pcbeat 1.3s ease-in-out infinite .65s}.pinew{font-weight:800;background:linear-gradient(100deg,#ff5c8a 0%,#ff5c8a 35%,#fff7c2 50%,#ff5c8a 65%,#ff5c8a 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#ff5c8a;animation:pisparkle 2.2s linear infinite}@keyframes pisparkle{0%{background-position:120% 0}100%{background-position:-120% 0}}@media (prefers-reduced-motion:reduce){.pcnew,.kitnew,.pinew{animation:none}}
 #why[open]{display:flex;flex-direction:column;max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);box-sizing:border-box}#why .why-sc{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px}
 </style>
+<style>#why .why-cof a.why-share{display:inline;margin:0;padding:0;background:none;border:0;border-radius:0;color:#f0a630;font-weight:700;text-decoration:underline;box-shadow:none}</style>
 </head>
 <body>
 <main>
@@ -235,6 +236,7 @@ document.getElementById('gvShare').onclick = async e => { e.stopPropagation();
 <button class="rmenu" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menuPanel"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
 <nav class="mpanel" id="menuPanel" hidden>
   <a href="./">🏠 Website</a>
+  <a href="manual.html">📖 How it works</a>
   <a href="https://github.com/ldijkman/Tasmota-android-test/releases/latest">📲 Download the app</a>
   <a href="demo/">▶ Live demo</a>
   <a href="demo/#thermostat">🔥 Live thermostat demo</a>
@@ -250,6 +252,7 @@ document.getElementById('gvShare').onclick = async e => { e.stopPropagation();
   <a href="./nl-alert.html">🚨 Turn off NL-Alert</a>
   <a href="./factory-reset.html">♻️ Factory reset old phone</a>
   <a href="./nerd.html#lsc-tuya">🔌 LSC / Tuya (Action)</a>
+  <a href="./nerd.html#sonoff-ewelink">🔘 Sonoff without flashing</a>
   <a href="./nerd.html#openbeken">🧩 OpenBeken (Action LSC)</a>
   <a href="./nerd.html#house-server-flow">🔀 <span class="krt">House server traffic flow</span></a>
   <a class="kitnew" href="./#thermostat-kit">🧰 30 euro thermostat</a>
@@ -271,7 +274,7 @@ document.getElementById('gvShare').onclick = async e => { e.stopPropagation();
   <button type="button" class="gdc-x" aria-label="Close" onclick="this.closest('dialog').close()">✕</button>
   <div class="why-sc">
   <h3 id="why-h">Why free?</h3>
-  <p class="whystart" style="opacity:.75;font-size:.9em;margin-bottom:6px">(This hobby project started on 9 October 2026 with the first APK release.<br>A gazillion questions to Claude made it what it is now.<br>I smashed my piggy bank 🐷🔨 💶 €$£¥₿ and bought a 💩 load of Tasmota, Shelly, Philips Hue and IKEA devices, and old Android and Apple phones and tablets / iPads for testing.)</p>
+  <p class="whystart" style="opacity:.75;font-size:.9em;margin-bottom:6px">(This hobby project started on 9 October 2026 with the first APK release.<br>Countless hours and a gazillion questions to Claude made it what it is now.<br>I smashed my piggy bank 🐷🔨 💶 €$£¥₿ and bought a 💩 load of Tasmota, Shelly, Philips Hue and IKEA devices, and old Android and Apple phones and tablets / iPads for testing.)</p>
   <p>I made this app for my own home, for fun. I’m a handy guy with the lowest possible education, but what I have in mind, Claude makes reality. I like home automation that just works. If it helps you too, that makes me happy.</p>
   <h4>Why no tracking?</h4>
   <p>The app talks to your own switches on your own Wi-Fi. No analytics: nothing about you or your home is sent anywhere. It only goes online to check GitHub for a new version, and for icon search if you use it.</p>
@@ -281,7 +284,9 @@ document.getElementById('gvShare').onclick = async e => { e.stopPropagation();
   <p>Ads bring tracking and clutter. The app stays small and quiet.</p>
   <h4>Why safe?</h4>
   <p>I use this app in my own home too, so I do my best to keep it safe, for me and for you. The code is open on GitHub, and every security tip gets fixed. 🔒 <a href="https://ldijkman.github.io/Tasmota-android-test/safety.html" target="_blank" rel="noopener">App safety</a></p>
-  <p class="why-cof">Like the app? <a href="https://paypal.me/ldijkman" target="_blank" rel="noopener">☕ I like coffee</a><br><small>Never required, always appreciated.</small></p>
+<h4>I do not need your data</h4>
+<p>I have enough trouble remembering my own data, passwords, logins.</p>
+  <p class="why-cof">Like the app? <a href="https://paypal.me/ldijkman" target="_blank" rel="noopener">☕ I like coffee</a><br>Can't afford it?<br><a href="mailto:?subject=%F0%9F%92%A1%20Yo,%20you%20gotta%20see%20this!&body=I%20just%20tried%20this%20app%20to%20control%20my%20WiFi%20lamps%20and%20switches%20%F0%9F%92%A1%0A%0AYou%20gotta%20take%20a%20look:%0Ahttps://ldijkman.github.io/Tasmota-android-test/%0A%0AFree,%20no%20cloud,%20no%20ads,%20no%20account." class="why-share">Spread the word</a>,<br>that's worth gold too ✨<br><small>Never required, always appreciated.</small></p>
   <p class="why-yt"><a href="https://youtu.be/AmGVAu9lk6I" target="_blank" rel="noopener">Money didn’t matter yesterday</a></p>
   <p class="why-sig">Lubèrth</p>
 </div>

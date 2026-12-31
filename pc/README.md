@@ -27,10 +27,27 @@ Options: `--browser` (normal browser tab), `--no-open`, `--port 8801`.
 ## LSC Smart Connect (Action) and Tuya plugs and lamps (PC 1.35, new)
 ☰ › LSC / Tuya: paste your User Code, scan the QR code with the LSC Smart Connect, Tuya Smart or Smart Life app, then Add. After that it works over your own Wi-Fi, without the cloud. Your login and the keys stay on this PC (`~/.scan-control/tuya.json`). Cameras: Android app only. Tested with pretend devices so far: please tell us how it goes with real ones.
 
-## House server: every device at home, iPhone and iPad too (PC 1.4, new)
+## House server: every device at home, iPhone and iPad too
+**In the app window (since PC 1.41):** click **🏠 Turn on house server** and choose a PIN. It is remembered: at the next start the house server is on again, also on Windows with a double-click. Change the PIN or turn it off: ☰ › House server on this PC.
+
+**Or in the terminal**, as before:
 ```
 python3 scan-control.py --lan
 ```
+With `--lan` it is on for this start only.
+
+### Start by itself after a restart (PC 1.43)
+
+Tick **Start by itself after a restart** in ☰ › House server. It starts when you log in, without a window. Or in a terminal:
+
+```
+python3 scan-control.py --autostart on
+python3 scan-control.py --autostart        # is it on, and what was written
+python3 scan-control.py --stop             # stop the one that runs without a window
+python3 scan-control.py --autostart off
+```
+
+Linux: `~/.config/autostart/scan-control.desktop` · Windows: `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` · Mac: `~/Library/LaunchAgents/nl.dijkman.scancontrol.plist` · Raspberry Pi: a systemd service. The text goes to `~/.scan-control/log.txt`. Everything explained: https://ldijkman.github.io/Tasmota-android-test/works.html#autostart
 - The first time it asks for a **PIN** (4 to 8 digits). Change it later with `--pin 1234` (every device then asks again).
 - Phone can't reach it on Linux? The firewall may block it: `sudo ufw allow 8800/tcp`
 - It shows a **QR code** in the terminal, and the app window on the PC gets a **📱 Open on phone** button with the same code: scan it with the phone camera, no typing.
@@ -41,6 +58,19 @@ python3 scan-control.py --lan
 - Switches, groups, scenes and icons are **shared** by every device (kept in `~/.scan-control/shared-setup.json`). View settings (dark mode, details, tips) stay per device.
 - On Windows the firewall asks once: allow it on your **private** network.
 - Plain http on your home network: browsers on other devices don't allow location or "keep the screen on" there.
+
+### Rules: When / Then (since PC 1.38)
+As house server this program also runs your rules, with no app open: the **Rules** screen after Scenes. For example: 15 minutes after sunset run the scene Evening; washing machine below 5 W for 3 minutes: a lamp on. Sensors and power are read twice a minute. While the house server is off the rules are paused (red bar). What each rule did is kept in `~/.scan-control/rules-state.json`. Not for heating or frost protection.
+
+### Run a scene without a screen (since PC 1.37)
+```
+python3 scan-control.py --scene
+python3 scan-control.py --scene "Evening"
+```
+The first line shows your scenes, the second runs one and stops. It uses the setup that the house server (`--lan`) keeps on this PC, so use that first. All brands except Govee and Sonoff with eWeLink firmware (Android app only). Handy with cron on a Raspberry Pi, for example every day at 23:30:
+```
+30 23 * * * python3 /home/pi/scan-control.py --scene "All off"
+```
 
 ## Away from home (Tailscale)
 The PC must reach your switches: at home that works by itself. Away from home it works through [Tailscale](https://tailscale.com), with a phone or tablet at home as subnet router (see the [Tailscale guide](../tailscale.md)).

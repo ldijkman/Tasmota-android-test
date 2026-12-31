@@ -20,12 +20,16 @@ OWN = {  # words not in the dictionaries (or said our way)
     'schedules': 'skˈɛʤˌulz', 'minutes': 'mˈɪnəts', 'discussions': 'dəskˈʌʃənz',
     'cameras': 'kˈæməɹəz', 'carries': 'kˈɛɹiz', 'characters': 'kˈɛɹəktəɹz', 'denied': 'dənˈId', 'opens': 'ˈOpᵊnz',
     'recorders': 'ɹəkˈɔɹdəɹz', 'resets': 'ɹisˈɛts', 'wanted': 'wˈɑntᵻd', 'dialout': 'dˈIᵊlˌWt', 'gigahertz': 'ɡˈɪɡəhˌɜɹts',
+    'opened': 'ˈOpᵊnd', 'autostart': 'ˈɔtOstˌɑɹt', 'commands': 'kəmˈændz', 'pcs': 'pˌisˈiz', 'start-up': 'stˈɑɹtˌʌp', 'switches': 'swˈɪʧᵻz', 'sleeps': 'slˈips', 'starts': 'stˈɑɹts',
     'tuya': 'tˈujə', 'rene': 'ɹənˈA', 'zeldenthuis': 'zˈɛldᵊnthˌWs',
     'devices': 'dəvˈIsᵻz', 'apps': 'ˈæps', 'gets': 'ɡˈɛts', 'makes': 'mˈAks', 'releases': 'ɹəlˈisᵻz',
     'kilobytes': 'kˈɪləbˌIts', 'sasha': 'sˈɑʃə', 'kotlyar': 'kˈɑtljɑɹ',
+    'mood': 'mˈud', 'moods': 'mˈudz',
     'samsung': 'sˈæmsʌŋ', 'encrypted': 'ɛnkɹˈɪptᵻd', "loo-bairt's": 'lˈubɛɹts', 'wav': 'wˈæv', 'babies': 'bˈAbiz', 'listeners': 'lˈɪsᵊnəɹz', 'videos': 'vˈɪdiˌOz', 'qr': 'kjˌuˈɑɹ', 'zigbee': 'zˈɪɡbi',
 }
-SESS = rt.InferenceSession(K + 'kokoro-v1.0.int8.onnx', providers=['CPUExecutionProvider'])
+import os
+# full.onnx = kokoro-v1.0.onnx of the same release (310 MB): cleaner sound than the small int8 one
+SESS = rt.InferenceSession(K + ('full.onnx' if os.path.exists(K + 'full.onnx') else 'kokoro-v1.0.int8.onnx'), providers=['CPUExecutionProvider'])
 INS = {i.name: i for i in SESS.get_inputs()}
 TOK = 'input_ids' if 'input_ids' in INS else 'tokens'
 VOICE = np.load(K + 'voices-v1.0.bin')['af_heart']

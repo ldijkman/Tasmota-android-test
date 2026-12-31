@@ -15,7 +15,7 @@ const T = {
  ru:['Помогите нам улучшить эту страницу','Была ли эта страница полезной?','Да','Нет','Спасибо!','Жаль! Напишите, чего не хватает.','Что-то неверно, непонятно или не хватает? Страница уже указана.','Оставить отзыв','Посмотреть отзывы','Нет аккаунта GitHub?','Поделиться через Telegram','с нашей группой','Текст скопирован. Вставьте его в группе.'],
  bg:['Помогнете ни да подобрим тази страница','Беше ли полезна тази страница?','Да','Не','Благодарим!','Съжаляваме! Кажете ни какво липсва.','Нещо грешно, неясно или липсващо? Страницата вече е попълнена.','Дайте мнение','Вижте мненията','Нямате акаунт в GitHub?','Сподели през Telegram','с нашата група','Текстът е копиран. Поставете го в групата.'],
  sv:['Hjälp oss att förbättra den här sidan','Var sidan till hjälp?','Ja','Nej','Tack!','Tråkigt! Berätta vad som saknas.','Något som är fel, oklart eller saknas? Sidan är redan ifylld.','Ge feedback','Se feedback','Inget GitHub-konto?','Dela via Telegram','med vår grupp','Texten är kopierad. Klistra in den i gruppen.']};
-const NAME = {'':'Main page','nerd.html':'Nerd page','works.html':'What works','cam-flash.html':'ESP32 camera installer','chart-setup.html':'Chart setup on a PC','safety.html':'App safety','nl-alert.html':'Turn off NL-Alert','factory-reset.html':'Factory reset an old phone'};
+const NAME = {'':'Main page','nerd.html':'Nerd page','works.html':'What works','manual.html':'How it works','cam-flash.html':'ESP32 camera installer','chart-setup.html':'Chart setup on a PC','safety.html':'App safety','nl-alert.html':'Turn off NL-Alert','factory-reset.html':'Factory reset an old phone'};
 const lang = (document.documentElement.lang || 'en').slice(0, 2), t = T[lang] || T.en;
 const file = () => location.pathname.replace(B, '').replace(/^\//, '').replace(/^[a-z]{2}\/(?=$|index)/, '').replace(/index\.html$/, '');
 /* -> [name, address, true = page of one brand] */
@@ -25,7 +25,7 @@ function page(){
     const x = document.querySelector('#p-one:not([hidden]) h1');
     if (h === '#versions') n = 'App versions'; else if (x){ n = x.textContent; one = true; }
   }
-  if (f === 'nerd.html' && /^#[\w-]{1,60}$/.test(h) && !/^#(video-|fb)/.test(h) && document.getElementById(h.slice(1))) n += ', ' + h.slice(1).replace(/-/g, ' ');
+  if ((f === 'nerd.html' || f === 'manual.html') && /^#[\w-]{1,60}$/.test(h) && !/^#(video-|fb)/.test(h) && document.getElementById(h.slice(1))) n += ', ' + h.slice(1).replace(/-/g, ' ');
   if (!f && lang !== 'en') n += ' (' + lang + ')';
   return [n, location.origin + location.pathname + (/^#[\w-]{1,60}$/.test(h) ? h : ''), one];
 }

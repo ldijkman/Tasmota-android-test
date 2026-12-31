@@ -2,6 +2,60 @@
 
 Ideas we talked about and want to build later. Nothing here is in the app yet.
 
+## Maybe (ideas, not decided)
+
+- [ ] **Small "?" on each app screen** (Lubèrth, 29 Dec 2026: "make a maybe todo"): opens the right topic of the [How it works](https://ldijkman.github.io/Tasmota-android-test/manual.html) page, for example Rules → `manual.html#rules`. Needs an app release. First as a test version, only after his yes.
+
+- [ ] **eWeLink login in the app, for everybody** (Lubèrth, 29 Dec 2026: "put it on todo"): people with a Sonoff on its original firmware log in on eWeLink's own page and need no PC program any more.
+  - Needs a small helper on the internet (for example a free Cloudflare Worker) that keeps our App Secret. Not in the app, also not encrypted (the app would need the key too), and not as a GitHub secret (only the build robot can use those).
+  - The helper makes the signed login link and swaps the code for a login pass. It stores nothing and never sees a password. The app gets the Sonoff keys straight from eWeLink.
+  - Lubèrth: Cloudflare account, new Worker, paste the code, type App ID + App Secret there as secrets (never in chat), give Claude the Worker address.
+  - Claude: write the Worker, then the login in the app as a test version on a branch. The page `site/ewelink.html` (redirect URL) is there already.
+  - First thing to learn: does our free account give the device keys (`devicekey`)? If not, stop.
+  - App ID valid until 29 Dec 2027. Until then: `site/sonoff-key.py` once on a PC, or Tasmota.
+
+## 👉 Next for Rules + ESPHome — brainstorm 30 Dec 2026 (Lubèrth: "ok todo")
+
+"What can Homey / Home Assistant do that we can't?" Build order (suggested, ask before each step):
+
+- [ ] **1. Messages**: Then = "send me a message" (washing machine done, freezer too warm, device gone). First: a mockup. To decide: how it gets to the phone without a cloud (the Android app asks the house server, also in the background? away from home through Tailscale). Not on iPhone / iPad without extra work.
+- [ ] **2. Holiday mode**: lamps go on and off as if somebody is home, run by the house server.
+- [ ] **3. Motion sensors (Hue + IKEA) in Rules: built as a test in app 29.68 + PC 1.44 (30 Dec 2026).** To do: test with his real IKEA sensor when it arrives; Hue = other people test. Not yet: Hue sensor cards in groups and Tiles, "Only if a window is open", Tapo T100 (needs a hub, not in our app).
+- [ ] **4. ESPHome, small (test)**: lamps + plugs on/off + brightness. Dropped on 19 Dec because schedules need reflashing; now schedules can run on the house server.
+  - Only devices with `web_server:` in their YAML (say so in the app). REST: GET `/light/<name>`, POST `/light/<name>/turn_on?brightness=0-255`, `/turn_off`, `/toggle`, the same for `/switch/`. The names changed in the 2026 versions (`light/Name` instead of `light-object_id`): support both. Possible login (user + password).
+  - Not the native API (port 6053, often encrypted): too much work for now.
+  - Test on a spare Wemos D1 mini.
+- **Left out on purpose:** voice, own Zigbee / Z-Wave / Matter radio, TV, music, blinds, locks, vacuum cleaners, solar. We stay small, free, no cloud, no account.
+
+## ⚡ Rules (When / Then) + scenes that run by themselves — plan 29 Dec 2026
+- Lubèrth's idea after "what could Home Assistant do that is useful for us". Mockup (8 screens, dark + amber, private to his Claude account): https://claude.ai/artifact/6a2k7PjdaWYSxy7LnaZfxy. **DONE in app 29.57 + PC 1.38 (29 Dec 2026)**, except step 4.
+- **New screen "Rules" after Scenes** (his choice): List → Tiles → Scenes → Rules → Heating (`SW_VIEWS`, `swPages`, a `.fnav-b` button). Suggested: show the button only with a rule or a house server, else only in ☰.
+- A rule = When (sensor, watts, time, sun, switch, coming home, device gone) + Only if (optional) + Then (scene first, or one device) + Only between (hours).
+- **Labels (his choice):** 🏠 House server (must be on) / 📟 In the device (always works).
+- **Red bar (his choice)** "Rules are paused: house server is off" + Turn on. No PIN set yet = open the House server screen; another phone or PC can't start it: say where to do it.
+- **Scenes:** scene editor gets "Run by itself" (new rule with that scene filled in); ⚡ on the scene tile + next time; deleting a scene warns "N rules use this scene".
+- **Build order:**
+  1. ✅ DONE, PC 1.37 (`scene_run`) and phone 29.57 (`Scenes.java`). The house server learns to run a scene itself, all brands, with brightness / white / colour (now only the page's `runScene` can): Java (`HouseService`) and Python (`pc/scan-control.py`). Pays off twice: IKEA buttons could run scenes without the app open.
+  2. ✅ DONE. Rules with time + sun → scene (like `WizSched`, `wiz_loop`).
+  3. ✅ DONE. Sensor + watts (the House log already reads them once a minute, so a rule can be up to a minute late).
+  4. Later: 📟 rules in Tasmota / Shelly / Hue Bridge / IKEA hub, coming home, messages, holiday mode.
+- **Watch out:** a rule fires again only after the value went back past the limit (no flapping); two house servers = pick one that runs the rules; never for heating or frost protection (the thermostat stays in the device).
+- Test: live demo first, on a branch, then his P115 (watts) → a lamp. Release only after his yes. `pc/**` on any branch publishes the PC release: keep that part local until the yes.
+
+## 🌡️ Smarter on/off thermostat (TPI/PID) — idea 28 Dec 2026
+- Our thermostat now is plain on-below / off-above (hysteresis). Make it **modulate the relay in time** instead: shorter on-pulses as it nears the target, like Nest/Tado do on a dumb relay (TPI = time-proportional-and-integral, or a simple PID duty cycle).
+- Result: less overshoot, the boiler cycles less. Works on the **existing Shelly / Tasmota relay — no OpenTherm board, no custom build**. 🟢
+- Where it lives: Tasmota rules on the device, or the house server pulsing the relay (like WiZ schedules). Decide which.
+- Settable: cycle length (e.g. 10/15 min), min on-time, how aggressive. Keep plain on/off as the default.
+- Not OpenTherm (that's its own nerd item): this is the no-hardware step before it.
+- Build on a branch; Lubèrth tests on a real Shelly before any release.
+
+## 📤 Export setup to a file or QR — idea 28 Dec 2026
+- One step to move everything to a new phone: all `tas_*` / `hv_*` setup (devices, groups, scenes, links, icons, colours, passwords?) out to a file (or a QR / a few QR codes for small setups), and import it on the new phone.
+- There is already a backup into app prefs (28.44) and the house store shares setup; this is a user-visible export/import so a new phone is set up in one go.
+- Think about secrets: device passwords, Hue/IKEA tokens, Tapo/eWeLink/Tuya keys — warn, or leave them out and re-enter, or protect the file.
+- 🟢 Uses data the app already has.
+
 ## 💡 After a power cut: on / off / as before (Hue + IKEA lamps) — idea 15 Dec 2026
 - 🎬 **BILRESA + scenes, next steps** (15 Dec 2026; 28.67 has "Via this app" scenes, which only work while the app / PC version runs):
   - **Scene on the hub:** "Copy scene to the hub button" = turn one of our Scenes into a hub scene (button trigger), so it works with the phone off. Only the IKEA lamps/plugs of the scene can go on the hub (the hub can't switch Tasmota, Shelly or Hue).
