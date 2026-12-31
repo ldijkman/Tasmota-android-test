@@ -8902,6 +8902,7 @@ async function ikeaLoad(quiet){
       (f._parts = f._parts || [f.id]).push(id); delete m[id]; });
     // 29.68: MYGGSPRAY = a motion device + a light sensor with one relationId
     (Array.isArray(r) ? r : []).forEach(e => { const l = e && (e.attributes || {}).illuminance; if (l == null || !e.relationId || m[e.id]) return; const o = Object.values(m).find(x => x.relationId === e.relationId && ikeaIsMot(x)); if (o && (o.attributes || {}).illuminance == null) o.attributes = Object.assign({}, o.attributes, {illuminance: l}); });
+    ikeaLinkIds = ikeaLinkMap(r);
     ikeaLinks = {};   // button id -> names of the lamps / plugs it is linked to (remoteLinks, made in the IKEA app)
     (Array.isArray(r) ? r : []).forEach(d => (d.remoteLinks || []).forEach(b => { (ikeaLinks[b] = ikeaLinks[b] || []).push(ikeaName(d)); }));
     // 28.64: energy plugs (GRILLPLATS, TOFSMYGGA) = an outlet + an electricalSensor device with the same relationId (watts, volts, amps, kWh)
@@ -9445,7 +9446,8 @@ function ikeaCtrlCard(id, grip){
     ${ikeaSeenTxt(d, true)}
   </div>`;
 }
-let ikeaBtnId = null, ikeaLinks = {};
+let ikeaBtnId = null, ikeaLinks = {}, ikeaLinkIds = {};
+const ikeaLinkMap = r => { const o = {}; (Array.isArray(r) ? r : []).forEach(d => ((d && d.remoteLinks) || []).forEach(b => { (o[b] = o[b] || []).push(d.id); })); return o; };   // 29.70: button id -> ids
 function ikeaBtnOpen(id){ ikeaBtnId = id; openSheet('ikeabtn'); }
 // 28.52: colour / white choices for button actions: [name, kind, value, swatch]
 const IKEA_BCH = [['Warm white', 'k', 2700, '#ffc477'], ['Neutral white', 'k', 4000, '#fff1d8'], ['Cool white', 'k', 6500, '#dbe9ff'],
@@ -9475,12 +9477,12 @@ async function ikeaBtnLoad(){
   const head = `<p class="hint">${esc(A.model || '')}${ikeaBtnCnt(d) ? ' · ' + ikeaBtnCnt(d) : ''}${bat != null ? ' · 🔋 ' + Math.round(bat) + ' %' : ''}${d.isReachable === false ? ' · not reachable' : ''}</p>`;
   if (!ikeaIsShortcut(d)){
     const L = [...new Set(btns.flatMap(b => ikeaLinks[b.id] || []))];
-    B.innerHTML = head + (L.length ? `<p>Now it switches <b>${L.map(esc).join(', ')}</b> directly (linked in the IKEA app). That works without our app, also with your phone off.</p>`
+    B.innerHTML = head + (L.length ? `<p>Now it switches <b>${L.map(esc).join(', ')}</b> directly (linked on the hub). That works without our app, also with your phone off.</p>`
       : `<p>This remote is not set up yet.</p>`)
       + (ikeaCanShortcut(d) ? `<p>Use it as <b>shortcut buttons</b> instead: then you choose here what press once, press twice and hold do${btns.length > 1 ? ', per button' : ''}. It runs on the hub, also with your phone off.</p>
         ${L.length ? '<p class="adn-err">The link with the lamps above stops. You can set it back in the IKEA app.</p>' : ''}
         <button type="button" class="b-on" onclick="ikeaBtnMode(this)">🔘 Use as shortcut buttons (test)</button>`
-      : ikeaIsWheel(d) ? '<p class="hint">IKEA lamps: link them in the IKEA Home smart app. Then the hub dims them itself, smoothly, also with your phone off. All other lamps: below.</p>' : `<p class="hint">Link it to lamps in the IKEA Home smart app.</p>`);
+      : ikeaIsWheel(d) ? ikeaGrpHtml(d) : `<p class="hint">Link it to lamps in the IKEA Home smart app.</p>`);
     B.insertAdjacentHTML('beforeend', ikeaPxHtml(id, d) + ikeaDemoPressHtml(d));
     return;
   }
@@ -9541,7 +9543,7 @@ async function ikeaInfo(id){
     if (ikeaIsWheel(d) && bt.grp){ const G = 'g' + bt.grp, D = R[G + '|dim'];   // 29.69
       if (D && D.k && D.k.length) L.push(`<li><b>Turn</b> 📱 dims ${D.k.map(k => esc(names[k] || k)).join(', ')}</li>`);
       [['right', 'Turn right'], ['left', 'Turn left']].forEach(([q, t]) => { const px = pxTxt(R[G + '|' + q]); if (px) L.push(`<li><b>${t}</b> 📱 ${px}</li>`); }); }
-    if (!ikeaIsShortcut(d) && (ikeaLinks[bt.id] || []).length) L.push(`<li>🔗 Linked to ${ikeaLinks[bt.id].map(esc).join(', ')} (IKEA app)</li>`);
+    if (!ikeaIsShortcut(d) && (ikeaLinks[bt.id] || []).length) L.push(`<li>🔗 Linked to ${ikeaLinks[bt.id].map(esc).join(', ')} (on the hub)</li>`);
     h += L.length ? `<ul>${L.join('')}</ul>` : '<p class="hint">Nothing set.</p>';
   }
   if (many){ const px = pxTxt(R.both); if (px) h += `<h4>🤲 Both buttons (hold both)</h4><ul><li>📱 ${px}</li></ul>`; }
@@ -9627,7 +9629,7 @@ function ikeaWheelHtml(rid, d){
   return `<div style="border-top:1px solid var(--line);margin-top:16px;padding-top:10px" id="ikeaPxBox"><h4 style="margin:4px 0">📱 Via this app (test)</h4>
     <p class="hint">Dims and switches your lamps of every brand. Only while this app is open on this phone, or the window of the PC version. Next group: press under the 3 small lights.</p>
     ${[1, 2, 3].map(g => `<h4 style="margin:14px 0 4px">Group ${g} <span aria-hidden="true">${'●'.repeat(g)}</span></h4>`
-      + (ikeaLinks[rel + '_' + 3 * g] ? `<p class="hint" style="margin:0 0 4px">🔗 In the IKEA app: ${ikeaLinks[rel + '_' + 3 * g].map(esc).join(', ')}. Do not tick those here too.</p>` : '<p class="hint" style="margin:0 0 4px">Nothing happens in this group? Link it to one lamp or plug in the IKEA app first.</p>')
+      + (ikeaLinks[rel + '_' + 3 * g] ? `<p class="hint" style="margin:0 0 4px">🔗 On the hub: ${ikeaLinks[rel + '_' + 3 * g].map(esc).join(', ')}. Do not tick those here too.</p>` : '<p class="hint" style="margin:0 0 4px">⚠️ No IKEA lamp or plug linked yet, so the wheel may skip this group. Link one above.</p>')
       + box('g' + g + '|dim', '🔆 Turn = brighter or dimmer', r => dim.length ? `<div style="margin-top:8px">${dim.map(([x, nm]) => tick(x, nm, (r.k || []).includes(x))).join('')}</div>` : '<p class="hint">No lamps that can dim yet.</p>')
       + box(rel + '_' + 3 * g + '|singlePress', '🔘 Press once', act(rel + '_' + 3 * g + '|singlePress')) + box(rel + '_' + 3 * g + '|doublePress', '🔘 Press twice', act(rel + '_' + 3 * g + '|doublePress'))
       + box('g' + g + '|right', '↻ Turn right', act('g' + g + '|right')) + box('g' + g + '|left', '↺ Turn left', act('g' + g + '|left'))).join('')}
@@ -9674,6 +9676,39 @@ function ikeaPxSet(rid, det){
   const sp = det.querySelector('summary .hint'); if (sp) sp.textContent = ikeaPxSum(a, k, sl);
 }
 // 28.50: switch a remote (BILRESA …) to shortcut-button mode: controlMode on every button
+/* ---- 29.70 link each group of the wheel to IKEA lamps / plugs, on the hub: PUT /remoteLinks/<id>/targets {targetIds} = the whole list
+   (found in github.com/lpgera/dirigera, MIT; not tried there for groups 2 and 3). A group without a link cannot be chosen on the wheel. ---- */
+function ikeaGrpHtml(d){
+  const can = ikeaOrdered().filter(x => ikeaDevs[x] && !ikeaIsSensor(ikeaDevs[x]) && (ikeaIsLight(ikeaDevs[x]) || ikeaDevs[x].deviceType === 'outlet'));
+  return `<div id="ikeaGrpBox"><h4 style="margin:10px 0 4px">🔗 Link the groups on the hub (test)</h4>
+    <p class="hint">The wheel can only choose a group that has an IKEA lamp or plug. Those react by themselves, smoothly, also with your phone off. Lamps of other brands: further down.</p>`
+    + ikeaBtns(d).slice().sort((a, b) => a.grp - b.grp).map(b => { const L = ikeaLinkIds[b.id] || [], n = b.grp || 1;
+      return `<details class="ib-gl" data-b="${esc(b.id)}" style="border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:6px 0"><summary style="cursor:pointer"><b>Group ${n}</b> <span class="hint">${L.length ? '· ' + (ikeaLinks[b.id] || []).map(esc).join(', ') : '· nothing linked yet'}</span></summary>
+        ${/speaker/i.test(b.mode) ? '<p class="adn-err">This group is set for a speaker now. Saving a lamp here changes that.</p>' : ''}
+        ${can.map(x => `<label class="lt-tog" style="margin:2px 0"><span>${esc(ikeaName(ikeaDevs[x]))}${ikeaDevs[x].isReachable === false ? ' <span class="hint">not reachable</span>' : ''}</span><input type="checkbox" value="${esc(x)}"${L.includes(x) ? ' checked' : ''}></label>`).join('') || '<p class="hint">No IKEA lamps or plugs on the hub yet.</p>'}
+        ${can.length ? '<button type="button" class="b-on" style="margin-top:8px" onclick="ikeaGrpSave(this)">Save group ' + n + '</button>' : ''}<p class="ib-glr hint" role="status"></p></details>`; }).join('') + '</div>';
+}
+async function ikeaGrpSave(btn){
+  const D = btn.closest('details'), b = D.dataset.b, out = D.querySelector('.ib-glr'), lab = btn.textContent, bx = [...D.querySelectorAll('input[type=checkbox]')];
+  const shown = bx.map(c => c.value), want = bx.filter(c => c.checked).map(c => c.value), B = Object.values(ikeaDevs || {}).flatMap(d => d._btns || []).find(x => x.id === b) || {};
+  const say = (t, err) => { out.textContent = t; out.className = 'ib-glr ' + (err ? 'adn-err' : 'hint'); };
+  btn.disabled = true; btn.textContent = 'Saving…'; say('');
+  try {
+    const now = ikeaLinkMap(await ikeaCall('GET', '/devices'))[b] || [];   // what is linked but not in our list (a blind, a hidden lamp) stays linked
+    const ids = [...new Set(now.filter(x => !shown.includes(x)).concat(want))];
+    let mode = '';
+    if (ids.length && !/^light$/i.test(B.mode || '')) try { await ikeaCall('PATCH', '/devices/' + encodeURIComponent(b), [{attributes: {controlMode: 'light'}}]); } catch(e){ mode = ' (mode: ' + String(e && e.message || e).slice(0, 80) + ')'; }
+    try { await ikeaCall('PUT', '/remoteLinks/' + encodeURIComponent(b) + '/targets', {targetIds: ids}); } catch(e){ throw new Error(String(e && e.message || e).slice(0, 160) + mode); }
+    let got = []; const same = () => got.length === ids.length && ids.every(x => got.includes(x));
+    for (let i = 0; i < 4 && !(i && same()); i++){ await new Promise(r => setTimeout(r, i ? 2000 : 1000)); got = ikeaLinkMap(await ikeaCall('GET', '/devices'))[b] || []; }
+    await ikeaLoad(true);
+    const ok = same(), q = document.querySelector('#ikeaBtnBox'), nw = () => [...document.querySelectorAll('#ikeaBtnBox .ib-gl')].find(x => x.dataset.b === b);
+    if (q && ikeaPxRemote(b) === ikeaBtnId){ await ikeaBtnLoad(); const n = nw(); if (n){ n.open = true; const r = n.querySelector('.ib-glr');
+      r.className = 'ib-glr ' + (ok ? 'hint' : 'adn-err');
+      r.textContent = !ok ? 'The hub took it, but its list is different: ' + (got.length ? (ikeaLinks[b] || []).join(', ') : 'nothing linked') + '. Try it once more, or use the IKEA app.' + mode
+        : ids.length ? '✅ Saved, the hub confirms it. Now press under the 3 small lights and try this group.' : '✅ Nothing is linked to this group any more. The wheel may skip it.'; } }
+  } catch(e){ const t = String(e && e.message || e); say(/HTTP 4\d\d|HTTP 5\d\d/.test(t) && !/401/.test(t) ? 'The hub said no: ' + t : ikeaErrTxt(e), true); btn.disabled = false; btn.textContent = lab; }
+}
 async function ikeaBtnMode(btn){
   const d = (ikeaDevs || {})[ikeaBtnId]; if (!d) return; btn.disabled = true; btn.textContent = 'Setting up…';
   try { for (const b of ikeaBtns(d)) await ikeaCall('PATCH', '/devices/' + encodeURIComponent(b.id), [{attributes: {controlMode: 'shortcut'}}]);   // 28.51: the IKEA app sets "shortcut" (Scènes)

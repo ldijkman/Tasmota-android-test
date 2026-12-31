@@ -765,6 +765,8 @@
       return [200, JSON.stringify(ikeaD)]; }
     if (path === '/v1/scenes' && method === 'GET') return [200, JSON.stringify(ikeaSc)];
     if (path === '/v1/scenes' && method === 'POST') { const o = Object.assign({id: 'sc-' + (++ikeaScN)}, JSON.parse(body || '{}')); ikeaSc.push(o); return [201, JSON.stringify({id: o.id})]; }
+    const rl = path.match(/^\/v1\/remoteLinks\/([\w-]+)\/targets$/);
+    if (rl && method === 'PUT') { const T = JSON.parse(body || '{}').targetIds || []; ikeaD.forEach(x => { x.remoteLinks = (x.remoteLinks || []).filter(b => b !== rl[1]).concat(T.includes(x.id) ? [rl[1]] : []); }); return [202, '']; }
     const sm = path.match(/^\/v1\/scenes\/([\w-]+)$/);
     if (sm) { const i = ikeaSc.findIndex(x => x.id === sm[1]); if (method === 'DELETE') { if (i >= 0) ikeaSc.splice(i, 1); return [202, '']; }
       if (method === 'PUT' && i >= 0) { ikeaSc[i] = Object.assign({id: sm[1]}, JSON.parse(body || '{}')); return [202, '']; } return [404, 'not found']; }
