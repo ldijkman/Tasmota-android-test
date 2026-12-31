@@ -1,0 +1,23 @@
+16:06:47 Performing Streamed Install
+Success
+
+16:07:10 {"ok":true} {"paired":true}
+16:07:16 OK   one card, 3 groups i
+BILRESA scroll wheelIKEA
+BILRESA scroll wheel · 3 groups · 🔋 100 %
+
+🔘 Button actions
+ 
+ⓘ What each button does now
+
+16:07:19 FAIL ticked on the screen and saved TypeError: Cannot set property 'open' of null
+    at <anonymous>:1:171
+    at <anonymous>:1:266
+16:07:40 FAIL the hub is listened to 
+16:07:54 FAIL press: lamp on []
+16:07:54 seconds None
+16:08:04 FAIL right a little: 50 to 55 % []
+16:08:04 seconds None
+16:08:21 FAIL more: 75, left: 70 []
+16:08:24 OK   groups 2 and 3 have nothing: nothing happens []
+16:08:24 crashes: 0
