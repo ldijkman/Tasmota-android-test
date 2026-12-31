@@ -34,5 +34,5 @@ shot('menu-theme', "toggleMenu(true)", '.menu .thm', 500)
 for n in ('settings', 'hue', 'ikea', 'wiz', 'tapo', 'govee', 'lsc', 'snf', 'net', 'exp', 'share', 'copyfrom', 'tips', 'about', 'reqlog', 'ikeatimers', 'huedata'):
     shot('m-' + n, f"openSheet('{n}')", wait=2200)
 shot('ikea-button', "ikeaBtnOpen(Object.keys(ikeaDevs).find(k=>/^ik-8/.test(k)))", wait=1200); shot('ikea-info', "ikeaInfo(Object.keys(ikeaDevs).find(k=>/^ik-8/.test(k)))", wait=1200)
-shot('card-ikea-wheel', "", '.dev[data-ikea^="ik-14"]'); shot('ikea-wheel', "ikeaBtnOpen('ik-14_3');setTimeout(()=>{const q=s=>document.querySelector('#ikeaPxBox [data-s=\"'+s+'\"]');q('g1|dim').open=true;document.querySelector('#ikeaPxBox').scrollIntoView()},600)", wait=1600)
+shot('ikea-link', "ikeaBtnOpen('ik-14_3');setTimeout(()=>{const d=document.querySelectorAll('.ib-gl')[1];d.open=true;d.querySelector('input').checked=true},700)", wait=1400); shot('card-ikea-wheel', "", '.dev[data-ikea^="ik-14"]'); shot('ikea-wheel', "ikeaBtnOpen('ik-14_3');setTimeout(()=>{const q=s=>document.querySelector('#ikeaPxBox [data-s=\"'+s+'\"]');q('g1|dim').open=true;document.querySelector('#ikeaPxBox').scrollIntoView()},600)", wait=1600)
 shot('m-house', STUB + "openSheet('house')", wait=1500); shot('ts-card', TS, '#netRow', 900)

@@ -50,5 +50,24 @@ with sync_playwright() as p:
     if SHOT: g.locator('#ikeaPxBox').scroll_into_view_if_needed(); g.screenshot(path=SHOT + '/w1.png')
     g.uncheck(q + ' input[value="hue:1"]'); chk('untick: gone', 'g3|dim' not in ev("JSON.parse(localStorage.tas_ikea_px)['ik-14_3']")); ev("closeSheet()"); ev("ikeaInfo('ik-14_3')"); time.sleep(1); t = g.inner_text('#ibInfo'); chk('what each button does', 'dims' in t and 'Turn right' in t and 'All on' in t, t)
     if SHOT: g.screenshot(path=SHOT + '/w2.png'); ev("ikeaInfoClose();document.querySelector('[data-ikea=ik-14_3]').scrollIntoView({block:'center'})"); time.sleep(.6); g.screenshot(path=SHOT + '/w3.png')
+    # 29.70: link a group on the hub
+    ev("()=>{ikeaInfoClose&&ikeaInfoClose();ikeaBtnOpen('ik-14_3');}"); time.sleep(1); G = '.ib-gl[data-b=ik-14_6]'
+    chk('link: 3 groups, nothing linked', g.locator('.ib-gl').count() == 3 and 'nothing linked' in g.inner_text(G + ' summary'), g.inner_text('#ikeaGrpBox'))
+    ev("()=>{const o=appCall;window.__C=[];appCall=function(f,a,t){if(f==='ikea'&&a[1]!=='GET')__C.push(a.slice(1));return o(f,a,t)}}")
+    def save(sel, *c):
+        for x, v in c: g.set_checked(sel + ' input[value="%s"]' % x, v)
+        g.click(sel + ' button.b-on'); g.wait_for_function("s=>{const r=document.querySelector(s+' .ib-glr');return r&&r.textContent}", arg=sel, timeout=15000); return g.inner_text(sel + ' .ib-glr')
+    g.click(G + ' summary'); t = save(G, ('ik-1', True), ('ik-3', True)); C = ev('__C')
+    chk('link: mode light, then the whole list', [c[:2] for c in C] == [['PATCH', '/v1/devices/ik-14_6'], ['PUT', '/v1/remoteLinks/ik-14_6/targets']] and sorted(json.loads(C[1][2])['targetIds']) == ['ik-1', 'ik-3'], C)
+    chk('link: confirmed, shown, still open', t.startswith('✅') and 'nothing' not in g.inner_text(G + ' summary') and ev("document.querySelector('.ib-gl[data-b=ik-14_6]').open"), t)
+    if SHOT: g.locator('#ikeaGrpBox').scroll_into_view_if_needed(); g.screenshot(path=SHOT + '/w4.png')
+    chk('group 1 and 3 untouched', ev("!ikeaLinkIds['ik-14_3']&&!ikeaLinkIds['ik-14_9']"))
+    # something linked that is not in our list must stay
+    ev("async()=>{const r=await ikeaCall('GET','/devices');window.__sen=r.find(d=>d.id==='ik-5').id;await ikeaCall('PUT','/remoteLinks/ik-14_6/targets',{targetIds:['ik-1','ik-5']});await ikeaLoad(true);await ikeaBtnLoad();__C=[]}")
+    g.click(G + ' summary'); t = save(G, ('ik-1', False), ('ik-2', True)); C = ev('__C'); chk('link: hidden one stays', sorted(json.loads(C[-1][2])['targetIds']) == ['ik-2', 'ik-5'] and t.startswith('✅'), [t, C])
+    # the hub says no / says yes but does nothing
+    ev("()=>{const o=appCall;window.__o=o;appCall=function(f,a,t){return f==='ikea'&&a[1]==='PUT'?Promise.reject(new Error('HTTP 404 {\"error\":\"Not Found\"}')):o(f,a,t)}}"); t = save(G, ('ik-3', True)); chk('link: a refusal is shown, ticks stay', 'said no: HTTP 404' in t and g.is_checked(G + ' input[value=ik-3]') and g.is_enabled(G + ' button.b-on'), t)
+    ev("()=>{appCall=function(f,a,t){return f==='ikea'&&a[1]==='PUT'?Promise.resolve({}):__o(f,a,t)}}"); ev("document.querySelector('.ib-gl[data-b=ik-14_6] .ib-glr').textContent=''"); g.click(G + ' button.b-on'); g.wait_for_function("s=>{const r=document.querySelector(s+' .ib-glr');return r&&r.textContent}", arg=G, timeout=20000); t = g.inner_text(G + ' .ib-glr'); chk('link: hub did nothing = said so', 'list is different' in t, t)
+    ev('()=>{appCall=__o}'); chk('link: not wider than the screen', ev('document.documentElement.scrollWidth<=innerWidth')); ev('closeSheet()')
     chk('no errors on the page', not E, E); b.close()
 print('\n%d OK, %d wrong' % (ok, bad)); sys.exit(bool(bad))
