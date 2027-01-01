@@ -133,7 +133,7 @@ Features:
 - [Website in Swedish (Svenska)](https://ldijkman.github.io/Tasmota-android-test/sv/): the same front page translated; the app itself is in English. IKEA comes from Sweden
 - [Live demo](https://ldijkman.github.io/Tasmota-android-test/demo/): the real app in the browser with simulated devices
 - [All videos](https://ldijkman.github.io/Tasmota-android-test/videos.html): since 1 January 2027, 52 short videos with a search box (?q=ikea), groups and brands (?k=hue); each video has its own address videos.html#video-<name>. The main page shows 6 of them.
-- [Video: An app for every lamp!? One is enough](https://ldijkman.github.io/Tasmota-android-test/videos.html#video-scan-control-one-app): 1 January 2027, half a minute: scan, tap, a mood for the whole room, lamps that go on by themselves
+- [Video: An app for every lamp!? One is enough](https://ldijkman.github.io/Tasmota-android-test/one-app.html): 1 January 2027, half a minute: scan, tap, a mood for the whole room, lamps that go on by themselves
 - [Video: Scenes with moods](https://ldijkman.github.io/Tasmota-android-test/videos.html#video-shelly-tasmota-scenes-moods): brightness and colour per lamp in a scene, and an IKEA button that runs a scene
 - [Video: Baby camera with an old phone](https://ldijkman.github.io/Tasmota-android-test/videos.html#video-shelly-tasmota-baby-camera): our app Camera Stream with sound; not a medical monitor
 - [Video: ESP32-S3 camera](https://ldijkman.github.io/Tasmota-android-test/videos.html#video-shelly-tasmota-esp32-camera): what to buy, flash it from the browser, add it to the app

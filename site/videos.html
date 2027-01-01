@@ -359,7 +359,7 @@ $('kinds').addEventListener('click', e => { const b = e.target.closest('button')
 $('q').addEventListener('input', e => { S.q = e.target.value; if (S.q) S.k = ''; draw(); keep(); });
 $('qx').addEventListener('click', () => { clear(); $('q').focus(); }); $('reset').addEventListener('click', clear);
 // the player: every video has its own address, #video-<name>, the same as on the main page
-const vd = $('vd'), vv = $('vdV'), name = f => V.find(x => x.li.dataset.v === f).li.querySelector('b').textContent, link = f => location.origin + location.pathname + '#video-' + f;
+const vd = $('vd'), vv = $('vdV'), name = f => V.find(x => x.li.dataset.v === f).li.querySelector('b').textContent, PAGE = {'scan-control-one-app': 'one-app.html'}, /* a video with its own share page (own picture on Facebook, X, Telegram) */ link = f => PAGE[f] ? new URL(PAGE[f], location.href).href : location.origin + location.pathname + '#video-' + f;
 let mine = false, cur = '', L = [], pw = null, back = false;   // cur = this video, L = the list it came from (a search, a brand, or all), pw = our mini window
 const small = () => !!pw || document.pictureInPictureElement === vv, near = d => L[L.indexOf(cur) + d] || '';
 const auto = () => { try { return localStorage.sc_autoplay !== '0'; } catch (e) { return true; } };
