@@ -85,7 +85,7 @@ T(S, 'brands', 'What each brand can do', 'Schedules, auto-off, tiles, and where 
 
 S = 'menu'
 T(S, 'menu', 'The menu', 'Open it with ☰ at the top right', 'menu menu-more', '<p>Everything that you do not need every day. Swipe up to see the rest. Below, each item has its own page.</p>', demo='#open-menu', k='hamburger')
-T(S, 'm-theme', 'Theme', '19 colour schemes, or your own', 'menu-theme',
+T(S, 'm-theme', 'Theme', '21 colour schemes, or your own', 'menu-theme',
   '<p>Tap a circle. <b>Auto</b> follows your phone. <b>Black</b> saves power on an OLED screen. The rainbow circle is <b>My colours</b>: choose the background, cards, text, on colour, lines and group boxes yourself.</p>', demo='#open-menu', k='dark light colours neon gold silver')
 T(S, 'm-screen', 'Keep screen on, Full screen, Home screen app', 'For a phone or tablet on the wall', 'menu',
   '<ul><li><b>Keep screen on</b>: the screen stays lit while the App is open. <b>Dim after</b> and <b>Dim to</b> make it darker after some minutes. The first tap only wakes it, it switches nothing.</li><li><b>Full screen</b>: hides the bars of Android. Swipe from the edge to see them for a moment.</li><li><b>Home screen app</b>: the Home button always comes back to the App.</li></ul>', v=['tasmota-wall-panel'], demo='#open-menu', see=['wallpanel'], k='kiosk dim', only='Full screen and Home screen app: Android app only')
