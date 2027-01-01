@@ -833,7 +833,7 @@ public class MainActivity extends Activity {
                 final android.content.Intent send = new android.content.Intent(android.content.Intent.ACTION_SEND)
                         .setType("application/json")
                         .putExtra(android.content.Intent.EXTRA_STREAM, ApkProvider.shareUri(f.getName()))
-                        .putExtra(android.content.Intent.EXTRA_SUBJECT, "Tasmota Scan & Control setup")
+                        .putExtra(android.content.Intent.EXTRA_SUBJECT, "Scan & Control setup")
                         .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 runOnUiThread(() -> startActivity(android.content.Intent.createChooser(send, "Share setup")));
             } catch (Exception e) {

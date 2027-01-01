@@ -1120,6 +1120,9 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   /* lampkaart: helderheid over de hele breedte onderaan, lampknop er net boven */
   .dev.dimmable{padding-bottom:54px;min-height:128px}
   .dev.dimmable .dpow{bottom:54px}
+  /* 29.78: with the edit buttons on, the pencil (top 4, 36 high) must not sit behind the icon (56 high): low cards get a little higher */
+  #scanList:not(.h-edit) .dev:not(.has-th):has(> .ed):has(> .dpow){min-height:110px}
+  #scanList:not(.h-edit) .dev.dimmable:not(.has-th):has(> .ed):has(> .dpow){min-height:154px}
   .dev.dimmable .brow{position:absolute;left:40px;right:12px;bottom:10px;margin:0}
   .brow svg{flex:none;color:var(--muted)}
   .brow input{flex:1;min-width:0;accent-color:var(--on);height:24px;margin:0}
@@ -1583,25 +1586,25 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
     Add new Shelly <span style="opacity:.6;font-weight:400;font-size:.8em">Gen1–Gen4</span></button>
   <button role="menuitem" onclick="openSheet('hue')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
-    Philips Hue <span style="opacity:.6;font-weight:400;font-size:.8em">test</span></button>
+    Philips Hue</button>
   <button role="menuitem" onclick="openSheet('ikea')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
-    IKEA DIRIGERA <span style="opacity:.6;font-weight:400;font-size:.8em">test</span></button>
+    IKEA DIRIGERA</button>
   <button role="menuitem" onclick="openSheet('wiz')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
-    WiZ <span style="opacity:.6;font-weight:400;font-size:.8em">Philips Smart LED · test</span></button>
+    WiZ <span style="opacity:.6;font-weight:400;font-size:.8em">Philips Smart LED</span></button>
   <button role="menuitem" onclick="openSheet('tapo')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 3v5M16 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3"/></svg>
-    TP-Link <span style="opacity:.6;font-weight:400;font-size:.8em">Tapo · Kasa · test</span></button>
+    TP-Link <span style="opacity:.6;font-weight:400;font-size:.8em">Tapo · Kasa (test)</span></button>
   <button role="menuitem" onclick="openSheet('govee')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 17c3-6 6 6 9 0s6 6 9 0M3 9c3-6 6 6 9 0s6 6 9 0"/></svg>
     Govee <span style="opacity:.6;font-weight:400;font-size:.8em">lamps · LED strips · test</span></button>
   <button role="menuitem" id="mLsc" onclick="openSheet('lsc')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 3v5M16 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3"/></svg>
-    LSC / Tuya <span style="opacity:.6;font-weight:400;font-size:.8em">plugs · lamps · test</span></button>
+    LSC / Tuya <span style="opacity:.6;font-weight:400;font-size:.8em">plugs · lamps</span></button>
   <button role="menuitem" id="mSnf" onclick="openSheet('snf')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 17v2M11 17v2M13 5v2M17 5v2"/><circle cx="16" cy="12" r="1.6"/></g></svg>
-    Sonoff <span style="opacity:.6;font-weight:400;font-size:.8em">eWeLink firmware · test</span></button>
+    Sonoff <span style="opacity:.6;font-weight:400;font-size:.8em">eWeLink firmware</span></button>
   <button role="menuitem" id="mHl" onclick="openHl()">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 15l4-5 3 3 5-7"/></svg>
     House log <span style="opacity:.6;font-weight:400;font-size:.8em">temperature &amp; power</span></button>
@@ -7654,7 +7657,7 @@ function showHome(){
   const on = isHomeApp(), t = document.getElementById('homeT'), n = document.getElementById('homeNote');
   if (t){ t.classList.toggle('on', on); t.setAttribute('aria-checked', on); }
   if (n) n.textContent = on ? 'Home brings you back here. To undo: tap again and pick your old home app.'
-                            : 'Android asks which home app to use: pick Tasmota Scan & Control.';
+                            : 'Android asks which home app to use: pick Scan & Control.';
 }
 function setHomeApp(on){ toggleMenu(false); try { window.Tasmota.setHomeApp(on); } catch(e){} }
 function setFullscreen(on){ lsSet('tas_fullscreen', on ? '1' : ''); applyFullscreen(); }
@@ -9388,7 +9391,7 @@ async function ikeaTimersLoad(){
 }
 function ikeaTmCopy(btn){ try { navigator.clipboard.writeText(JSON.stringify(ikeaTmRaw || [], null, 2)).then(() => { btn.textContent = '✓ Copied'; }, () => {}); } catch(e){} }
 function ikeaDataCopy(btn){ try { navigator.clipboard.writeText(JSON.stringify(ikeaRaw || [], null, 2)).then(() => { btn.textContent = '✓ Copied'; }, () => {}); } catch(e){} }
-const IKEA_WARN = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b>
+const IKEA_WARN = `<div class="hue-warn" role="note"><b>⚠️ Not official: use at your own risk</b>
   IKEA has no official API for the DIRIGERA hub. This app uses the same unofficial local API as community projects; a hub update can break it.
   <p style="margin:8px 0 4px"><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-ikea" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🎬 Video: IKEA DIRIGERA in the app (2 min)</a></p></div>`;
 // cards on the main list, in groups and dragged like Hue cards
@@ -9515,7 +9518,7 @@ async function ikeaBtnLoad(){
       : `<p>This remote is not set up yet.</p>`)
       + (ikeaCanShortcut(d) ? `<p>Use it as <b>shortcut buttons</b> instead: then you choose here what press once, press twice and hold do${btns.length > 1 ? ', per button' : ''}. It runs on the hub, also with your phone off.</p>
         ${L.length ? '<p class="adn-err">The link with the lamps above stops. You can set it back in the IKEA app.</p>' : ''}
-        <button type="button" class="b-on" onclick="ikeaBtnMode(this)">🔘 Use as shortcut buttons (test)</button>`
+        <button type="button" class="b-on" onclick="ikeaBtnMode(this)">🔘 Use as shortcut buttons</button>`
       : ikeaIsWheel(d) ? ikeaGrpHtml(d) : `<p class="hint">Link it to lamps in the IKEA Home smart app.</p>`);
     B.insertAdjacentHTML('beforeend', ikeaPxHtml(id, d) + ikeaDemoPressHtml(d));
     return;
@@ -9697,7 +9700,7 @@ function ikeaWheelHtml(rid, d){
   const box = (sl, lab, inner) => { const r = R[sl] || {a: 't', k: []}; return `<details class="ib-px" data-s="${esc(sl)}" style="border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:6px 0"><summary style="cursor:pointer"><b>${lab}</b> <span class="hint">${ikeaPxSum(r.a, r.k, sl)}</span></summary>${inner(r)}</details>`; };
   const act = sl => r => `<div style="margin:8px 0;display:flex;gap:14px;flex-wrap:wrap">${[['t', 'Toggle'], ['1', 'Turn ON'], ['0', 'Turn OFF']].map(([v, t]) => `<label><input type="radio" name="px-${esc(rid + sl)}" value="${v}"${(r.a || 't') === v ? ' checked' : ''} onchange="ikeaPxSet('${esc(rid)}',this.closest('details'))"> ${t}</label>`).join('')}</div>
     ${all.map(([x, nm]) => tick(x, nm, (r.k || []).includes(x))).join('')}${scs.length ? '<p class="hint" style="margin:10px 0 2px">🎬 <b>Scenes</b></p>' + scs.map(sc => tick('scene:' + sc.id, '🎬 ' + (sc.name || 'Scene'), (r.k || []).includes('scene:' + sc.id))).join('') : ''}`;
-  return `<div style="border-top:1px solid var(--line);margin-top:16px;padding-top:10px" id="ikeaPxBox"><h4 style="margin:4px 0">📱 Via this app (test)</h4>
+  return `<div style="border-top:1px solid var(--line);margin-top:16px;padding-top:10px" id="ikeaPxBox"><h4 style="margin:4px 0">📱 Via this app</h4>
     <p class="hint">Dims and switches your lamps of every brand. Only while this app is open on this phone, or the window of the PC version. Next group: press under the 3 small lights.</p><p class="hint">💡 <b>Smoothest:</b> link an IKEA <b>lamp</b> to the group (above). The other lamps then get the same brightness as that lamp.</p>
     ${[1, 2, 3].map(g => `<h4 style="margin:14px 0 4px">Group ${g} <span aria-hidden="true">${'●'.repeat(g)}</span></h4>`
       + (ikeaLinks[rel + '_' + 3 * g] ? `<p class="hint" style="margin:0 0 4px">🔗 On the hub: ${ikeaLinks[rel + '_' + 3 * g].map(esc).join(', ')}. Do not tick those here too.</p>` : '<p class="hint" style="margin:0 0 4px">⚠️ No IKEA lamp or plug linked yet, so the wheel may skip this group. Link one above.</p>')
@@ -9725,7 +9728,7 @@ function ikeaPxHtml(rid, d){
     .concat(btns.flatMap(bt => IKEA_PAT.map(([p, lab]) => [bt.id + '|' + p, (btns.length > 1 ? ikeaBtnName(bt, btns.length) + ': ' : '') + lab.toLowerCase()])));
   const AN = {t: 'Toggle', 1: 'Turn ON', 0: 'Turn OFF'};
   return `<div style="border-top:1px solid var(--line);margin-top:16px;padding-top:10px" id="ikeaPxBox">
-    <h4 style="margin:4px 0">📱 Via this app (test)</h4>
+    <h4 style="margin:4px 0">📱 Via this app</h4>
     <p class="hint">Also Tasmota, Shelly and Hue. Only while this app is open on this phone (not in the background, not with the phone off).${btns.length > 1 ? ' In IKEA light mode the hub still dims a little when you hold.' : ''}</p>
     ${slots.map(([sl, lab]) => { const r = R[sl] || {a: 't', k: []};
       return `<details class="ib-px" data-s="${esc(sl)}" style="border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:6px 0">
@@ -9751,7 +9754,7 @@ function ikeaPxSet(rid, det){
    (found in github.com/lpgera/dirigera, MIT; not tried there for groups 2 and 3). A group without a link cannot be chosen on the wheel. ---- */
 function ikeaGrpHtml(d){
   const can = ikeaOrdered().filter(x => ikeaDevs[x] && !ikeaIsSensor(ikeaDevs[x]) && (ikeaIsLight(ikeaDevs[x]) || ikeaDevs[x].deviceType === 'outlet'));
-  return `<div id="ikeaGrpBox"><h4 style="margin:10px 0 4px">🔗 Link the groups on the hub (test)</h4>
+  return `<div id="ikeaGrpBox"><h4 style="margin:10px 0 4px">🔗 Link the groups on the hub</h4>
     <p class="hint">The wheel can only choose a group that has an IKEA lamp or plug. Those react by themselves, smoothly, also with your phone off. Lamps of other brands: further down.</p>`
     + ikeaBtns(d).slice().sort((a, b) => a.grp - b.grp).map(b => { const L = ikeaLinkIds[b.id] || [], n = b.grp || 1;
       return `<details class="ib-gl" data-b="${esc(b.id)}" style="border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:6px 0"><summary style="cursor:pointer"><b>Group ${n}</b> <span class="hint">${L.length ? '· ' + (ikeaLinks[b.id] || []).map(esc).join(', ') : '· nothing linked yet'}</span></summary>
@@ -9786,7 +9789,7 @@ async function ikeaBtnMode(btn){
     await new Promise(r => setTimeout(r, 1500)); await ikeaLoad(true);
     if (!ikeaIsShortcut((ikeaDevs || {})[ikeaBtnId] || {})) throw new Error('the hub did not switch the remote; in the IKEA app choose the button type Scenes');
     showToast('✓ Now shortcut buttons'); ikeaBtnLoad();
-  } catch(e){ showToast('IKEA: ' + esc(String(e && e.message || e).slice(0, 160)), 6000); btn.disabled = false; btn.textContent = '🔘 Use as shortcut buttons (test)'; }
+  } catch(e){ showToast('IKEA: ' + esc(String(e && e.message || e).slice(0, 160)), 6000); btn.disabled = false; btn.textContent = '🔘 Use as shortcut buttons'; }
 }
 async function ikeaBtnSave(btn){
   const id = ikeaBtnId; if (!id) return; btn.disabled = true; btn.textContent = 'Saving…';
@@ -10268,7 +10271,7 @@ function wizKeyHtml(){
     <button type="button" class="b-tog" onclick="wizKeySave()">Save key</button>${on ? '<button type="button" class="b-tog" onclick="wizKeyDel()">Remove</button>' : ''}</div>`;
 }
 // ☰ › WiZ
-const WIZ_WARN = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b><br>WiZ lamps (also sold as <span style="font-weight:800">Philips Smart LED, connected by WiZ</span>) are on your Wi-Fi themselves: no hub, no password.
+const WIZ_WARN = `<div class="hue-warn" role="note"><b>⚠️ Not official: use at your own risk</b><br>WiZ lamps (also sold as <span style="font-weight:800">Philips Smart LED, connected by WiZ</span>) are on your Wi-Fi themselves: no hub, no password.
   In the WiZ app, <span style="font-weight:800">Settings › Security › Allow local communication</span> must be on (it is on by default).<br>Schedules and auto-off run on your house server (PC version, or ☰ › House server on a phone).</div>`;
 function wizRender(){
   const B = document.getElementById('wizBox'); if (!B) return;
@@ -10713,7 +10716,7 @@ async function tapoTest(m){   // raw answers, to learn the real device (schedule
 }
 function tapoTestCopy(){ try { navigator.clipboard.writeText(tapoTestTxt).then(() => showToast('✓ Copied', 1500), () => {}); } catch(e){} }
 // ☰ › TP-Link Tapo
-const TAPO_WARN = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b><br>TP-Link <span style="font-weight:800">Tapo</span> (and <span style="font-weight:800">Kasa</span>) plugs and lamps are on your Wi-Fi themselves: no hub.
+const TAPO_WARN = `<div class="hue-warn" role="note"><b>⚠️ Not official: use at your own risk</b><br>TP-Link <span style="font-weight:800">Tapo</span> (and <span style="font-weight:800">Kasa</span>) plugs and lamps are on your Wi-Fi themselves: no hub.
   Set them up with the Tapo app first. This app then talks to them directly on your home Wi-Fi with the same TP-Link account (email + password): no cloud.<br>
   <span style="font-weight:800">First, in the Tapo app:</span> Me › Third-Party Services › <span style="font-weight:800">Third-Party Compatibility</span> on (newer firmware, from about 1.4, blocks other apps without it). Updated the firmware? <span style="font-weight:800">Check that it is still on</span>: an update can switch it off.<br>
   Now: on/off, brightness, colour, white, watts, Scenes. Tapo plugs and lamps also schedules (kept in the device itself) and auto-off. Not yet: Tiles, linked cards, schedules for Kasa.</div>`;
@@ -11124,7 +11127,7 @@ function lscRender(){
   const B = document.getElementById('lscBox'); if (!B) return;
   if (!lscOk()){ B.innerHTML = '<p>LSC / Tuya plugs and lamps need the Android app (29.30 or newer), the PC version 1.35 or newer, or a house server that runs one of them.</p>'; return; }
   const L = lscList(), have = new Set(L.map(x => x.m)), login = tuyaOk();
-  let h = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b><br>For plugs, power strips and lamps of <span style="font-weight:800">LSC Smart Connect</span> (Action) and others that work with the LSC Smart Connect, Tuya Smart or Smart Life app.
+  let h = `<div class="hue-warn" role="note"><b>⚠️ Not official: use at your own risk</b><br>For plugs, power strips and lamps of <span style="font-weight:800">LSC Smart Connect</span> (Action) and others that work with the LSC Smart Connect, Tuya Smart or Smart Life app.
     This app switches them <span style="font-weight:800">straight over your Wi-Fi, without the cloud</span>. Only once, when you add one, it asks Tuya for its key.<br>
     Paired again in that app? Then the key is new: add it here again.<br>Now: on/off, watts, lamps (brightness, white, colour), schedules and auto-off (kept in the plug or lamp when it can), Tiles, scenes, linked cards.</div>`;
   if (lscMsg) h += lscMsg[0] === '✅' ? `<p style="color:#2fd02a;font-weight:700" role="status">${esc(lscMsg)}</p>` : `<p class="tu-msg" role="status">${esc(lscMsg)}</p>`;
@@ -11389,7 +11392,7 @@ function lscWhere(x){   // the line under Schedules
 function lscWhere0(x){
   const P = lscPlan(x), n = Object.keys(P.where), d = n.filter(i => P.where[i] === 'dev'), h = n.filter(i => P.where[i] === 'house'), w = lscLamp(x).b || lscLamp(x).c ? 'lamp' : 'plug';
   if (!n.length) return !P.can ? `This ${w} can't keep times itself: ${window.__PC ? lscSrv() + ' switches it, while it runs' : 'the house server switches it (☰ › House server)'}.` : x.keep === 'house' ? `${lscSrv()[0].toUpperCase() + lscSrv().slice(1)} switches it (✎ Edit to change that).`
-    : `Kept in the ${w} itself (test): it switches with your phone off.${w === 'lamp' ? ' ' + lscFadeTxt(x) : ''} ${w === 'lamp' ? 'Wake-up and sleep' : 'Cycle Time'} timers of the LSC / Tuya app show here too.`;
+    : `Kept in the ${w} itself: it switches with your phone off.${w === 'lamp' ? ' ' + lscFadeTxt(x) : ''} ${w === 'lamp' ? 'Wake-up and sleep' : 'Cycle Time'} timers of the LSC / Tuya app show here too.`;
   return [d.length ? `🔌 Schedule ${lscNos(d)}: in the ${w} itself${x.dw ? ' (not written yet)' : x.dc ? ` (${x.dc})` : ''}.${P.fade || P.nof ? ' ' + lscFadeTxt(x) : ''}${P.night ? ' Past midnight: it goes off the next day.' : ''}${P.sun ? ' Sunrise / sunset: the app writes the new time each day that you open it.' : ''}` : '',
     h.length ? `🏠 Schedule ${lscNos(h)}: ${lscSrv()}${lscRunner() ? '' : ' (OFF now: turn on ☰ › House server, else it does not run)'}.` : ''].filter(Boolean).join(' ');
 }
@@ -11635,7 +11638,7 @@ function snfRender(){
   if (!snfOk()){ B.innerHTML = '<p>Sonoffs with their eWeLink firmware need the Android app, version 29.42 or newer.</p><p class="hint">A Sonoff with Tasmota on it works everywhere: use Scan network.</p>'; return; }
   const L = snfList(), K = snfNames(), have = new Set(L.map(x => x.m)), kh = new Set(K.map(k => k.id)), F = snfSeen || [], keep = {}; ['snfCode', 'snfPc', 'snfTxt', 'snfIp'].forEach(i => { const e = document.getElementById(i); if (e) keep[i] = e.value; });
   const act = document.activeElement && document.activeElement.id, open = !!(document.getElementById('snfMore') || {}).open, inp = 'style="width:100%;box-sizing:border-box;margin:6px 0;padding:11px 12px;font-size:17px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"', dis = snfBusy ? ' disabled' : '';
-  let h = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b><br>For Sonoffs that still have their <span style="font-weight:800">original eWeLink firmware</span>: no flashing, and the eWeLink app keeps working. This app switches them <span style="font-weight:800">straight over your Wi-Fi, without the cloud</span>.<br>Tested on a real BASIC R4. Now: on/off, auto-off (kept in the Sonoff), schedules (house server on this phone), Tiles, scenes, linked cards.<br>Has it Tasmota? Then you don't need this: use Scan network.</div>`;
+  let h = `<div class="hue-warn" role="note"><b>⚠️ Not official: use at your own risk</b><br>For Sonoffs that still have their <span style="font-weight:800">original eWeLink firmware</span>: no flashing, and the eWeLink app keeps working. This app switches them <span style="font-weight:800">straight over your Wi-Fi, without the cloud</span>.<br>Tested on a real BASIC R4. Now: on/off, auto-off (kept in the Sonoff), schedules (house server on this phone), Tiles, scenes, linked cards.<br>Has it Tasmota? Then you don't need this: use Scan network.</div>`;
   if (snfMsg) h += snfMsg[0] === '✅' ? `<p style="color:#2fd02a;font-weight:700" role="status">${esc(snfMsg)}</p>` : `<p class="tu-msg" role="status">${esc(snfMsg)}</p>`;
   const row = (a, b, c) => `<div class="hd-kv" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)">${a}${b || ''}${c || ''}</div>`;
   if (L.length) h += `<h4 style="margin:14px 0 6px">Saved here (${L.length})</h4>` + L.map(x => row(`<button type="button" class="iplink" style="flex:1;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit" onclick="snfOpen('${esc(x.m)}')"><b>${esc(snfName(x))}</b><br><span class="hint">${esc(x.ip)}${snfUp(x.m) ? '' : ` · <span style="color:var(--err)">${esc((snfSt[x.m] || {}).err || 'no answer yet')}</span>`}</span></button>`,
@@ -11883,7 +11886,7 @@ function openSheet(which){
     body.innerHTML = '<div id="ikeaTmBox"></div>';
     ikeaTimersLoad();
   } else if (which === 'ikealisten'){
-    document.getElementById('sheetTitle').textContent = 'Listen to the IKEA hub (test)';
+    document.getElementById('sheetTitle').textContent = 'Listen to the IKEA hub';
     body.innerHTML = '<div id="ikeaLsBox"></div>';
     ikeaLsRender();
   } else if (which === 'ikeadata'){
@@ -11891,18 +11894,18 @@ function openSheet(which){
     body.innerHTML = '<div id="ikeaDataBox"></div>';
     ikeaDataLoad();
   } else if (which === 'wiz'){
-    document.getElementById('sheetTitle').textContent = 'WiZ lamps (test)';
+    document.getElementById('sheetTitle').textContent = 'WiZ lamps';
     body.innerHTML = '<div id="wizBox"></div>';
     wizRender(); if (wizOk() && !wizList().length) wizFind();
   } else if (which === 'tapo'){
-    document.getElementById('sheetTitle').textContent = 'TP-Link Tapo (test)';
+    document.getElementById('sheetTitle').textContent = 'TP-Link Tapo · Kasa (test)';
     body.innerHTML = '<div id="tapoBox"></div>';
     tapoRender(); if (tapoOk() && !tapoList().length && window.Tasmota.tapoAcctSet && Tasmota.tapoAcctSet()) tapoFind();
   } else if (which === 'lsc'){
-    document.getElementById('sheetTitle').textContent = 'LSC / Tuya plugs and lamps (test)';
+    document.getElementById('sheetTitle').textContent = 'LSC / Tuya plugs and lamps';
     body.innerHTML = '<div id="lscBox"></div>'; lscDrawn = ''; lscRender();
   } else if (which === 'snf'){
-    document.getElementById('sheetTitle').textContent = 'Sonoff with eWeLink firmware (test)';
+    document.getElementById('sheetTitle').textContent = 'Sonoff with eWeLink firmware';
     body.innerHTML = '<div id="snfBox"></div>'; snfDrawn = ''; snfRender();
   } else if (which === 'snfdev'){
     const x = snfOf(snfId); document.getElementById('sheetTitle').textContent = x ? snfName(x) : 'Sonoff';
@@ -11931,7 +11934,7 @@ function openSheet(which){
     body.innerHTML = x ? wizLtHtml(wizLtId) : '';
     wizLtBig();
   } else if (which === 'ikea'){
-    document.getElementById('sheetTitle').textContent = 'IKEA DIRIGERA (test)';
+    document.getElementById('sheetTitle').textContent = 'IKEA DIRIGERA';
     body.innerHTML = '<div id="ikeaBox"></div>';
     ikeaRender();
   } else if (which === 'huedata'){
@@ -11950,7 +11953,7 @@ function openSheet(which){
     body.innerHTML = '<div id="netBox"></div>';
     netRender();
   } else if (which === 'hue'){
-    document.getElementById('sheetTitle').textContent = 'Philips Hue (test)';
+    document.getElementById('sheetTitle').textContent = 'Philips Hue';
     body.innerHTML = '<div id="hueBox"></div>';
     hueRender();
   } else if (which === 'house'){
@@ -11991,8 +11994,8 @@ function openSheet(which){
     const date = document.getElementById('appVer').textContent;
     body.innerHTML = `<div class="about">
       <div class="about-logo"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#2F3B45"/><path fill="#E8A317" d="M24,9c-6.1,0 -11,4.9 -11,11c0,4 2.1,7.2 5,9.1V33h12v-3.9c2.9,-1.9 5,-5.1 5,-9.1C35,13.9 30.1,9 24,9z"/><path fill="#EEEAE2" d="M18,35h12v3h-12zM20,39h8v2h-8z"/></svg>
-        <div><b>Tasmota Scanner / Controller</b><div class="hint">${esc(date || 'Web version')}</div>${document.getElementById('phoneVer').textContent ? `<div class="hint">${esc(document.getElementById('phoneVer').textContent)}</div>` : ''}</div></div>
-      <p>Find and control Tasmota switches on your own wifi network: on/off, groups, schedules with sunrise and sunset, timers stored in the switch itself.</p>
+        <div><b>Scan &amp; Control</b><div class="hint">${esc(date || 'Web version')}</div>${document.getElementById('phoneVer').textContent ? `<div class="hint">${esc(document.getElementById('phoneVer').textContent)}</div>` : ''}</div></div>
+      <p>Find and control lamps, plugs and switches of many brands on your own wifi network: on/off, groups, schedules with sunrise and sunset, timers stored in the switch itself.</p>
       <ul>
         <li>No ads, no fee, free, unlimited, as is</li>
         <li>No data collecting, no account, no cloud</li>
@@ -12403,7 +12406,7 @@ function camOpen(k){
       <input id="camN" placeholder="Name, e.g. Front door" autocomplete="off"><input id="camU" placeholder="http://…/stream" inputmode="url" autocomplete="off">
       <button type="button" onclick="camAdd()">Add</button></details>
     <p class="hint cam-other">📱 The live picture can also come from <b>other devices</b>: an old phone with our free <b>Camera Stream</b> app (<code>http://&lt;phone&gt;:8080/stream</code>), or another camera with an MJPEG stream. 🔎 Find cameras finds Camera Stream 2.5 and newer by itself (Settings › Discoverable). Others: type the stream address under <a href="#" onclick="event.preventDefault();const d=document.querySelector('#camView .cam-add');if(d){d.open=true;d.scrollIntoView({block:'center'});const u=document.getElementById('camN');if(u)u.focus();}">➕ Add a camera by its address</a>.</p>`}
-    ${tuyaOk() && Tasmota.tuyaUrl && !one ? '<details class="cam-add" id="camTuya" ontoggle="tuyaDraw()"' + (tuyaOpenBox ? ' open' : '') + '><summary>☁️ Add an LSC / Tuya camera (test)</summary><div id="tuyaBox"></div></details>' : ''}
+    ${tuyaOk() && Tasmota.tuyaUrl && !one ? '<details class="cam-add" id="camTuya" ontoggle="tuyaDraw()"' + (tuyaOpenBox ? ' open' : '') + '><summary>☁️ Add an LSC / Tuya camera</summary><div id="tuyaBox"></div></details>' : ''}
     <pre id="tuyaOut" hidden></pre>
     <p class="hint">${one && camTuyaId(one) ? '☁️ This picture comes through Tuya\'s cloud: it needs internet and runs some seconds behind. Not for watching a baby.' : `The picture comes straight from the camera to this screen: no cloud${show.some(camTuyaId) ? ' (LSC / Tuya cameras: through Tuya\'s cloud)' : ''}. At home it works on the Wi-Fi; away from home with Tailscale.`} Tap a picture to make it big${one ? ', tap again for full screen' : ''}.</p>
     ${one ? '' : `<p class="cam-links"><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-esp32-camera" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🎬 Video: ESP32-S3 camera, no cloud (6 min)</a><br><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/cam-flash.html" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🔧 Flash page: make your own camera (about €10)</a><br><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/projects.html#old-phone-cam" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🦴 Old phone as camera: how to</a><br><a class="iplink" href="https://github.com/ldijkman/camerastream" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">📱 Camera Stream app (GitHub)</a><span class="hint" style="display:block;line-height:1.4;margin:0 0 4px 1.6em;font-size:.8rem">Our free app for an old phone (Android 2.3 and newer): no ads, no cloud, about 100 KB. Live picture at <code>:8080/stream</code>.</span></p>`}`;

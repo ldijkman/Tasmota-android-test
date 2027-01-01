@@ -68,9 +68,9 @@ jobs:
         if: steps.new.outputs.release == 'true'
         with:
           tag_name: build-${{ github.run_number }}
-          name: Tasmota Scan & Control ${{ steps.ver.outputs.name }} (build ${{ github.run_number }})
+          name: Scan & Control ${{ steps.ver.outputs.name }} (build ${{ github.run_number }})
           body: |
-            Tasmota Scan & Control ${{ steps.ver.outputs.name }}
+            Scan & Control ${{ steps.ver.outputs.name }}
             versionCode: ${{ steps.ver.outputs.code }}
           files: PlafondLED.apk
           make_latest: true

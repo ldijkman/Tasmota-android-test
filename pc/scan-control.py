@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Shelly & Tasmota Scan & Control, PC version
+# Scan & Control, PC version
 # Copyright (C) 2026 Dirk Lubèrth Dijkman (https://github.com/ldijkman/Tasmota-android-test)
 # Written together with Claude, by Anthropic.
 # New nerd item: the app on your PC (untested) https://ldijkman.github.io/Tasmota-android-test/#pc-version
@@ -9,7 +9,7 @@
 # It is distributed WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
 # FITNESS FOR A PARTICULAR PURPOSE. See https://www.gnu.org/licenses/gpl-3.0.html
 """
-Shelly & Tasmota Scan & Control, for the PC (Windows, Linux, Mac).
+Scan & Control, for the PC (Windows, Linux, Mac).
 
 The same screen as the Android app, in your browser. This small program does what a
 browser may not do by itself: scan your network for Shellys and Tasmotas, and pass
@@ -2968,7 +2968,7 @@ form{width:min(340px,90vw);text-align:center}h1{font-size:1.35rem;margin:0 0 4px
 input{width:100%;box-sizing:border-box;font:700 2rem system-ui;letter-spacing:.4em;text-align:center;padding:12px;border-radius:14px;border:2px solid #f0a630;background:#16203a;color:#fff}
 button{margin-top:14px;width:100%;padding:13px;border:0;border-radius:14px;background:#f0a630;color:#111;font:800 1.05rem system-ui;cursor:pointer}
 .err{color:#ff8a8a;font-weight:700;min-height:1.5em;margin-top:10px}</style></head><body>
-<form method="post" action="/login"><h1>Shelly &amp; Tasmota Scan &amp; Control</h1><p>Enter the PIN of the house server (the PC that runs it).</p>
+<form method="post" action="/login"><h1>Scan &amp; Control</h1><p>Enter the PIN of the house server (the PC that runs it).</p>
 <input name="pin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="8" autofocus required>
 <button>Open the app</button><div class="err">%ERR%</div></form></body></html>"""
 
@@ -3207,7 +3207,7 @@ def qr_terminal(text):
 
 
 MANIFEST = json.dumps({
-    'name': 'Shelly & Tasmota Scan & Control', 'short_name': 'Scan & Control', 'start_url': '/', 'scope': '/',
+    'name': 'Scan & Control', 'short_name': 'Scan & Control', 'start_url': '/', 'scope': '/',
     'display': 'standalone', 'background_color': '#0e1525', 'theme_color': '#0e1525',
     'icons': [{'src': '/icon-%d.png' % n, 'sizes': '%dx%d' % (n, n), 'type': 'image/png', 'purpose': 'any'} for n in (180, 192, 512)]})
 SW_JS = "self.addEventListener('install', e => self.skipWaiting());\nself.addEventListener('fetch', e => {});\n"
@@ -4415,7 +4415,7 @@ def main():
         except Exception: pass
     # 1.32: everything printed starts 4 spaces in from the left edge of the terminal window (Lubèrth: lines stuck to the edge)
     if sys.stdout and sys.stdout.isatty(): sys.stdout = Indent(sys.stdout)
-    ap = argparse.ArgumentParser(description='Shelly & Tasmota Scan & Control for the PC')
+    ap = argparse.ArgumentParser(description='Scan & Control for the PC')
     ap.add_argument('--port', type=int, default=8800)
     ap.add_argument('--no-open', action='store_true', help='do not open a browser window')
     ap.add_argument('--browser', action='store_true', help='open in the normal browser, not as an app window')
@@ -4455,7 +4455,7 @@ def main():
     _srv.update(port=a.port, arg=a.lan)
     ver = ('\033[%s30;102m PC %s \033[0m' % (BOLD, VERSION)) if ansi_ok() else 'PC ' + VERSION   # 1.18: the version in Android green, easy to spot
     ART = art_ok()   # 1.20: big start screen (K2); plain lines when there are no colours (Windows 7/8, a service log, NO_COLOR)
-    if not ART: print('Shelly & Tasmota Scan & Control · %s · GPL-3.0 · Dirk Lubèrth Dijkman, with Claude' % ver)
+    if not ART: print('Scan & Control · %s · GPL-3.0 · Dirk Lubèrth Dijkman, with Claude' % ver)
     if LAN: lan_load((a.pin or '').strip())
     url = 'http://127.0.0.1:%d/' % a.port
     try:

@@ -33,7 +33,7 @@
     </queries>
 
     <application
-        android:label="Tasmota Scan&#160;&amp;&#160;Control"
+        android:label="Scan&#160;&amp; Control"
         android:icon="@drawable/ic_launcher"
         android:usesCleartextTraffic="true"
         android:allowBackup="false"
