@@ -1,18 +1,18 @@
-12:17:13 restarting adbd as root
+12:24:48 restarting adbd as root
 
-12:17:21 Performing Streamed Install
+12:24:57 Performing Streamed Install
 Success
 
-12:17:22 
-12:17:50 {"subnet":"10.0.2.1–20","ms":3820,"devices":[{"ip":"10.0.2.2","web":false,"kind":"other","ikea":"hub"},{"ip":"10.0.2.3","web":false,"kind":"other"},{"ip":"10.0.2.15","web":false,"kind":"other"},{"ip":"10.0.2.16","web":false,"kind":"other","mdns":"Android.local"}]}
-12:17:50 OK   scan: a hub, not ours yet {"subnet":"10.0.2.1–20","ms":3820,"devices":[{"ip":"10.0.2.2","web":false,"kind":"other","ikea":"hub"},{"ip":"10.0.2.3","web":false,"kind":"other"},{"ip":"10.0.2.15","web":false,"kind":"other"},{"ip":"10.0.2.16","web":false,"kind":"other","mdns":"Android.local"}]}
-12:17:51 {"ok":true} {"paired":true}
-12:17:57 OK   paired as 10.0.2.77, cards 3
-12:17:57 
-12:20:27 seconds 150
-12:20:27 FAIL found by itself at 10.0.2.2 [{"ip":"10.0.2.77"},""]
-12:20:30 OK   still paired, cards stay 
-12:20:36 OK   scan: your IKEA hub 4 devices in 10.0.2.1–20 · 4 s 📋 Copy list
+12:24:57 
+12:25:25 {"subnet":"10.0.2.1–20","ms":3849,"devices":[{"ip":"10.0.2.2","web":false,"kind":"other","ikea":"hub"},{"ip":"10.0.2.3","web":false,"kind":"other"},{"ip":"10.0.2.15","web":false,"kind":"other"},{"ip":"10.0.2.16","web":false,"kind":"other","mdns":"Android.local"}]}
+12:25:25 OK   scan: a hub, not ours yet {"subnet":"10.0.2.1–20","ms":3849,"devices":[{"ip":"10.0.2.2","web":false,"kind":"other","ikea":"hub"},{"ip":"10.0.2.3","web":false,"kind":"other"},{"ip":"10.0.2.15","web":false,"kind":"other"},{"ip":"10.0.2.16","web":false,"kind":"other","mdns":"Android.local"}]}
+12:25:26 {"ok":true} {"paired":true}
+12:25:32 OK   paired as 10.0.2.77, cards 3
+12:25:32 
+12:26:23 seconds 51
+12:26:23 OK   found by itself at 10.0.2.2 [{"ip":"10.0.2.2"},""]
+12:26:26 OK   still paired, cards stay 
+12:26:32 OK   scan: your IKEA hub 4 devices in 10.0.2.1–20 · 4 s 📋 Copy list
 
 10.0.2.2
 IKEA DIRIGERA hub
@@ -24,7 +24,7 @@ Android.local
 ▸ 2 more without a name (answer, but no web page or name)
 
 Tap an address to open its web page. Not every device answers: a computer with a firewall or a sleeping phone can be missing.
-12:20:38 OK   after Forget: Use this hub 4 devices in 10.0.2.1–20 · 4 s 📋 Copy list
+12:26:34 OK   after Forget: Use this hub 4 devices in 10.0.2.1–20 · 4 s 📋 Copy list
 
 10.0.2.2
 IKEA DIRIGERA hub
@@ -36,7 +36,7 @@ Android.local
 ▸ 2 more without a name (answer, but no web page or name)
 
 Tap an address to open its web page. Not every device answers: a computer with a firewall or a sleeping phone can be missing.
-12:20:43 OK   asks to pair again ⚠️ Test: use at your own risk
+12:26:39 OK   asks to pair again ⚠️ Test: use at your own risk
 IKEA has no official API for the DIRIGERA hub. This app uses the same unofficial local API as community projects; a hub update can break it.
 
 🎬 Video: IKEA DIRIGERA in the app (2 min)
@@ -45,4 +45,4 @@ Hub at 10.0.2.2.
 
 1. Tap Pair.
 2. Within 60 seconds press the small action button und
-12:20:43 crashes: 0
+12:26:39 crashes: 0
