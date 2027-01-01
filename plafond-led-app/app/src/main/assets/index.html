@@ -8565,7 +8565,7 @@ function netRender(){
   const B = document.getElementById('netBox'); if (!B) return;
   let cur = ''; try { cur = localStorage.getItem('tas_net_range') || ''; } catch(e){}
   const R = netRanges(), known = R.some(([v]) => v === cur);
-  B.innerHTML = `<p class="hint" style="margin-top:0">Shows every device that answers in a range: switches, Hue Bridge, router, printer, TV, phones and computers. Also old phones with Camera Stream (port 8080) and our house server (port 8800). Names come from the device itself or from your router.</p>
+  B.innerHTML = `<p class="hint" style="margin-top:0">Shows every device that answers in a range: switches, Hue Bridge, IKEA hub, router, printer, TV, phones and computers. Also old phones with Camera Stream (port 8080) and our house server (port 8800). Names come from the device itself or from your router.</p>
     <p style="margin:0 0 8px"><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-network-scan" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🎬 Video: Network scan (2 min)</a></p>
     ${netRouterHtml()}
     <label for="netRange" class="hint">Range</label>
@@ -8585,24 +8585,26 @@ async function netScan(){
   try { localStorage.setItem('tas_net_range', r); } catch(e){}
   netBusy = Date.now(); netErr = ''; netRender();
   clearInterval(netTick); netTick = setInterval(() => { const b = document.getElementById('netGo'); if (b && netBusy) b.textContent = netBusyTxt(); }, 1000);
-  try { netLast = await appCall('netScan', [r], 120000); }
+  try { netLast = await appCall('netScan', [r], 120000); await ikeaWhere(); }
   catch(e){ netLast = null; netErr = 'Scan failed: ' + String(e && e.message || e); }
   clearInterval(netTick); netBusy = 0; netRender();
 }
-const NET_KIND = {tasmota: ['Tasmota', '#f0a630'], shelly: ['Shelly', '#38bdf8'], hue: ['Philips Hue Bridge', '#a78bfa'], web: ['Web page', '#9ca3af'], other: ['Device', '#9ca3af']};
+const NET_KIND = {tasmota: ['Tasmota', '#f0a630'], shelly: ['Shelly', '#38bdf8'], hue: ['Philips Hue Bridge', '#a78bfa'], ikea: ['IKEA DIRIGERA hub', '#4ea1ff'], web: ['Web page', '#9ca3af'], other: ['Device', '#9ca3af']};
 const netName = d => d.name || d.hname || d.cam || d.upnp || d.title || d.mdns || d.dns || '';
 let netFoldOpen = false;
 const NET_HK = {pc: '🏠 House server on a PC', phone: '🏠 House server on a phone'}, NET_HN = {lan: '🔌 Cable', wifi: '📶 Wi-Fi'};   // 29.63
 const netHouseOk = d => !!d.house && /^http:\/\/[\d.]+:\d+\/$/.test(d.house);
 function netTwins(L){ const t = {}; L.forEach(d => { if (netHouseOk(d) && d.hid) (t[d.hid] = t[d.hid] || []).push(d); });
   Object.values(t).forEach(a => a.sort((x, y) => (y.hnet === 'lan') - (x.hnet === 'lan'))); return t; }
+// 29.72: an IKEA hub = port 8443 + our own pairing, its certificate, or the name the hub has on the network (gw2-…)
+const netIsIkea = d => d.ikea === 'mine' || d.ikea === 'hub' || d.ikea === 'tls' && [d.dns, d.mdns, d.name].some(x => /^gw2-/i.test(x || ''));
 const netSelf = d => !!d.self;   // the PC version knows its own addresses, the app only its Wi-Fi address (netOut)
 const netSelfTxt = () => { const P = window.__PC; return !P ? 'this phone' : /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? 'this PC' : 'the server of this page'; };
 function netOut(){
   if (netErr) return `<p class="adn-err">${esc(netErr)}</p>`;
   if (!netLast) return '';
   const L = netLast.devices || [], mine = new Set(loadDevs().map(d => hostOf(d.ip))), me = netMyIp();
-  L.forEach(d => { if (d.ip && d.ip === me) d.self = true; });
+  L.forEach(d => { if (d.ip && d.ip === me) d.self = true; if (/^(other|web)$/.test(d.kind) && netIsIkea(d)) d.kind = 'ikea'; });
   // answers without a web page and without any name: folded into one row at the bottom (closed at the start)
   const named = d => d.kind !== 'other' || !!d.stream || !!d.house || !!netName(d), rest = L.filter(d => !named(d));
   const fold = rest.length ? `<details class="net-fold"${netFoldOpen ? ' open' : ''} ontoggle="netFoldOpen = this.open"><summary><span class="tri">▸</span> ${rest.length} more without a name <span style="font-weight:400">(answer, but no web page or name)</span></summary>
@@ -8614,6 +8616,7 @@ function netOut(){
     const more = [d.model, d.umodel && d.umodel !== d.model ? d.umodel : '', d.maker, d.upnp, d.title, d.mdns, d.dns, d.mac ? 'MAC ' + d.mac : '', d.server, d.https ? 'https' : '']
       .filter((x, i, a) => x && x !== name && a.indexOf(x) === i && !(d.hname && (x === d.mdns || x === d.dns) && String(x).split('.')[0].toLowerCase() === d.hname.toLowerCase()));
     const act = d.kind === 'hue' ? (HUE.ip === ip ? '<span class="net-ok">✓ your Hue Bridge</span>' : `<button type="button" class="b-tog net-btn" onclick="netUseHue('${sid}')">Use this Bridge</button>`)
+      : d.kind === 'ikea' ? (!ikeaOk() ? '' : IKEA.ip === ip && ikeaPaired() ? '<span class="net-ok">✓ your IKEA hub</span>' : `<button type="button" class="b-tog net-btn" onclick="netUseIkea('${sid}')">Use this hub</button>`)
       : d.kind === 'tasmota' || d.kind === 'shelly' ? (mine.has(ip) ? '<span class="net-ok">✓ in your list</span>' : `<button type="button" class="b-tog net-btn" onclick="netAdd('${sid}', this)">+ Add to my list</button>`)
       : netIsCam(d) ? (camCustom().some(c => hostOf(c.u.replace(/^https?:\/\//i, '').split(/[\/:]/)[0]) === ip) ? '<span class="net-ok">✓ in your cameras</span>' + (pinCan() ? ` <button type="button" class="b-tog net-btn" onclick="pinCamIp('${sid}')">📌 Home screen</button>` : '') : `<button type="button" class="b-tog net-btn" onclick="netAddCam('${sid}')">📷 Add as camera</button>`) : '';
     const hs = H.length ? `<div class="net-hs"><b>${NET_HK[d.hkind] || '🏠 House server'}</b>${H.map(x => `<div class="net-hl"><span>${NET_HN[x.hnet] || 'Address'}</span><button type="button" class="b-tog net-btn" aria-label="Open ${esc(x.house.slice(7, -1))}" onclick="netOpenHouse('${esc(x.ip)}')">Open</button><span class="net-ha">${esc(x.house.slice(7, -1))}</span></div>`).join('')}
@@ -8632,6 +8635,7 @@ function netOpen(ev, ip, web){ ev.preventDefault(); if (!web) return false;
 function netOpenHouse(ip){ const d = ((netLast && netLast.devices) || []).find(x => x.ip === ip); if (!d || !d.house) return;
   if (APP && window.Tasmota.openUrl) window.Tasmota.openUrl(d.house); else window.open(d.house, '_blank', 'noopener'); }
 function netUseHue(ip){ if (HUE.ip !== ip) HUE = {ip}; hueSave(); hueLights = null; hueMsg = ''; openSheet('hue'); }
+function netUseIkea(ip){ openSheet('ikea'); ikeaUse(ip); }   // 29.72
 async function netAdd(ip, btn){   // a Tasmota or Shelly from the list: same details as the normal scan
   if (btn){ btn.disabled = true; btn.textContent = 'Adding…'; }
   try {
@@ -8851,13 +8855,25 @@ async function ikeaFind(){
   ikeaBusy = true; ikeaMsg = 'Searching your network for the DIRIGERA hub… (up to 25 s)'; ikeaRender();
   let hubs = []; try { const r = await appCall('ikeaFind', [pre], 40000); hubs = (r && r.hubs) || []; } catch(e){}
   ikeaBusy = false;
-  if (hubs.length === 1){ IKEA = {ip: hubs[0].ip}; ikeaSave(); ikeaMsg = ''; }
-  else if (hubs.length > 1) ikeaMsg = '✅ More than one device answers on port 8443: tap the hub.<br>' + hubs.map(h =>
+  const own = hubs.filter(h => h.mine), hub = own.length ? own : hubs.filter(h => h.cn).length === 1 ? hubs.filter(h => h.cn) : hubs;   // 29.72: the hub we know by its certificate wins
+  if (hub.length === 1) return ikeaUse(hub[0].ip);
+  if (hubs.length > 1) ikeaMsg = '✅ More than one device answers on port 8443: tap the hub.<br>' + hubs.map(h =>
     `<button type="button" class="b-tog net-btn" onclick="ikeaUse('${esc(h.ip)}')">${esc(h.ip)}${h.cn ? ' · ' + esc(String(h.cn).replace(/^CN=/, '').slice(0, 30)) : ''}</button>`).join(' ');
   else ikeaMsg = 'No hub found. Is it on the same Wi-Fi network (cable in the router)? You can also type its address (see your router).';
   ikeaRender();
 }
-function ikeaUse(ip){ ikeaP = null; IKEA = {ip}; ikeaSave(); ikeaDevs = null; ikeaMsg = ''; ikeaRender(); }
+async function ikeaUse(ip){ ikeaP = null; ikeaPairEnd = 0; IKEA = {ip}; ikeaSave(); ikeaDevs = null; ikeaMsg = ''; ikeaRender();
+  if (!ikeaPaired() && await ikeaWhere() && ikeaPaired()){ ikeaMsg = '✅ This is your hub: still paired.'; ikeaDevs = null; ikeaRender(); } }
+// 29.72: the pairing follows the hub's certificate. Ask the app / the server where the hub of this address is now; true = it is known there
+let ikeaWhAt = 0, ikeaNoHub = false;
+async function ikeaWhere(){
+  const was = IKEA.ip; ikeaWhAt = Date.now(); if (!was || !ikeaOk() || !window.Tasmota.ikeaWhere) return false;
+  let r = null; try { r = await appCall('ikeaWhere', [was], 9000); } catch(e){}
+  if (!r || IKEA.ip !== was || !/^\d{1,3}(\.\d{1,3}){3}$/.test(r.ip || '')) return false;
+  if (r.paired) ikeaP = null;
+  if (r.ip !== was){ IKEA = Object.assign({}, IKEA, {ip: r.ip}); ikeaSave(); ikeaDevs = ikeaDevs && Object.keys(ikeaDevs).length ? ikeaDevs : null; ikeaMsg = ''; ikeaAt = 0; showToast('🔁 Your IKEA hub has a new address: ' + esc(r.ip)); ikeaRender(); ikeaCardsUpdate(); }
+  return !!r.paired;
+}
 function ikeaSetIp(){
   const v = ((document.getElementById('ikeaIp') || {}).value || '').trim();
   if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(v)){ ikeaMsg = 'That is not an address like 192.168.1.20.'; return ikeaRender(); }
@@ -8914,7 +8930,8 @@ async function ikeaLoad(quiet){
     Object.keys(ikeaPend).forEach(id => { if (m[id]) Object.assign(m[id].attributes, ikeaPend[id]); });   // a slider still being sent wins
     ikeaDevs = m; if (!/^✅/.test(ikeaMsg)) ikeaMsg = '';
   } catch(e){ if (!quiet || !ikeaDevs) ikeaDevs = {}; ikeaMsg = ikeaErrTxt(e); if (/HTTP 401|not paired/i.test(String(e && e.message))) ikeaP = null; }
-  ikeaAt = Date.now();
+  ikeaAt = Date.now(); const noHub = !!ikeaMsg && !/^✅/.test(ikeaMsg);   // just back after no answer: maybe at a new address
+  if (Date.now() - ikeaWhAt > (noHub ? 30000 : ikeaNoHub ? 0 : 300000)) setTimeout(ikeaWhere, 0); ikeaNoHub = noHub;
   const sig = JSON.stringify(ikeaDevs) + ikeaMsg;
   if (!quiet || sig !== ikeaSig){ ikeaSig = sig; ikeaRender(true); ikeaCardsUpdate(); }
 }
@@ -9013,7 +9030,7 @@ function ikeaRender(noLoad){
     B.innerHTML = `${warn}<p>Hub at <code>${esc(IKEA.ip)}</code>.</p><p><b>1.</b> Tap Pair.<br><b>2.</b> Within 60 seconds press the small action button <b>under</b> the hub (turn it over).</p>
       <button type="button" class="b-on" onclick="ikeaPair()" ${busy ? 'disabled' : ''}>${busy ? `⏳ Press the button under the hub… ${left} s` : 'Pair'}</button>
       <button type="button" class="b-tog" onclick="ikeaForget()">Other hub</button>${msg}
-      <p class="hint">The app remembers this hub's certificate at pairing and after that only talks to that hub.</p>`;
+      <p class="hint">The app remembers this hub's certificate at pairing and after that only talks to that hub, also when it gets another address.</p>`;
     return;
   }
   if (!ikeaDevs){ B.innerHTML = `${warn}<p class="hint">Loading lamps and plugs…</p>`; if (!noLoad) ikeaLoad(); return; }
@@ -13314,7 +13331,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.71';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.72';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();
