@@ -9573,6 +9573,7 @@ async function ikeaPxRun(r){
 const ikeaPxHold = {};
 window.__ikeaEv = function(b64){
   let e; try { e = JSON.parse(decodeURIComponent(escape(atob(b64)))); } catch(x){ return; }
+  if (e && e.type === 'deviceStateChanged' && e.data){ ikeaFolSee(e.data); return; }
   if (!e || e.type !== 'remotePressEvent' || !e.data) return;
   const bid = e.data.id, p = e.data.clickPattern, rid = ikeaPxRemote(bid); if (!rid) return;
   const R = IKEA_PX[rid] || {}, single = R[bid + '|' + p];
@@ -9591,10 +9592,45 @@ window.__ikeaEv = function(b64){
 const WHEEL_STEP = {1: [2, 8, 'Fine: 2 % or 8 %'], 2: [5, 20, 'Normal: 5 % or 20 %'], 3: [10, 30, 'Big: 10 % or 30 %']};
 function ikeaWheelEv(R, bid, p){
   const n = +(/_(\d+)$/.exec(bid) || [])[1]; if (!n) return;
-  if (n % 3 === 0){ ikeaPxRun(R[bid + '|' + p]); return; }
+  const rel = bid.replace(/_\d+$/, ''), F = folOf(rel, Math.ceil(n / 3)); folLast[rel] = Math.ceil(n / 3);
+  if (n % 3 === 0){ F.press = Date.now(); ikeaPxRun(R[bid + '|' + p]); return; }
+  if (Date.now() - F.at < 3000) return;   // 29.71: the lamps followed this turn already
   const g = 'g' + Math.ceil(n / 3), right = (n % 3 === 1) !== !!R.swap, D = R[g + '|dim'];
   if (D && D.k) ikeaWheelDim(D.k, right, (WHEEL_STEP[R.step] || WHEEL_STEP[2])[p === 'singlePress' ? 0 : 1]);
-  ikeaPxRun(R[g + (right ? '|right' : '|left')]);
+  ikeaWheelAct(R, g, right);
+}
+// a lamp that dims by turning is not switched by the same turn (Lubèrth's real setup, 31 Dec 2026: dim + toggle = nothing useful)
+function ikeaWheelAct(R, g, right){ const r = R[g + (right ? '|right' : '|left')], D = (R[g + '|dim'] || {}).k || []; if (r && r.k) ikeaPxRun(Object.assign({}, r, {k: r.k.filter(x => !D.includes(x))})); }
+/* ---- 29.71 follow the IKEA lamp. Measured on a real hub (31 Dec 2026): a group with an IKEA lamp sends NO turn messages while the lamp dims, only the lamp's new
+   lightLevel (about 2 a second: 1, 32, 62, 89, 100). So the other lamps of that group get the same brightness. Which group: the one whose linked lamps all changed. ---- */
+const folLast = {}, folS = {}, folB = {}; let folT = null;
+const folOf = (rel, g) => folS[rel + '_' + g] = folS[rel + '_' + g] || {at: 0, press: 0, turn: 0};
+function ikeaFolSee(d){
+  const x = (ikeaDevs || {})[d.id], a = d.attributes || {}; if (!x || !ikeaIsLight(x)) return; const A = x.attributes = x.attributes || {}, was = +A.lightLevel || 0;
+  const sw = a.isOn != null && a.isOn !== A.isOn; if (sw) x._sw = Date.now();
+  if (a.isOn != null) A.isOn = a.isOn; if (a.lightLevel != null) A.lightLevel = a.lightLevel;
+  if (a.lightLevel == null || +a.lightLevel === was || Date.now() - (x._sw || 0) < 1000 || Date.now() - (ikeaSent[d.id] || 0) < 2500) return;   // switched, or dimmed by ourselves
+  folB[d.id] = {v: +a.lightLevel, was: folB[d.id] ? folB[d.id].was : was}; if (!folT) folT = setTimeout(ikeaFolGo, 150);   // the lamps of one group report 40-80 ms after each other
+}
+function ikeaFolGo(){
+  folT = null; const B = Object.assign({}, folB), S = Object.keys(B), now = Date.now(); S.forEach(i => delete folB[i]); if (!S.length) return;
+  Object.keys(ikeaDevs || {}).filter(i => ikeaIsWheel(ikeaDevs[i])).forEach(rid => {
+    const rel = ikeaWheelRel(ikeaDevs[rid]), R = IKEA_PX[rid] || {};
+    const G = [1, 2, 3].map(g => ({g, F: folOf(rel, g), L: (ikeaLinkIds[rel + '_' + 3 * g] || []).filter(i => ikeaDevs[i] && ikeaIsLight(ikeaDevs[i]) && ikeaDevs[i].isReachable !== false)})).filter(o => o.L.length && S.every(i => o.L.includes(i)));
+    const ex = G.filter(o => o.L.length === S.length), hit = G.find(o => now - o.F.at < 1200) || ex.find(o => o.g === folLast[rel]) || ex[0]; if (!hit || now - hit.F.press < 1000) return;
+    const {g, F, L} = hit, v = B[S[S.length - 1]].v, up = v > B[S[S.length - 1]].was, first = now - F.turn > 1500; F.at = F.turn = now; folLast[rel] = g;
+    const D = R['g' + g + '|dim']; if (D && D.k) ikeaFolSet(D.k.filter(k => !L.includes(ikeaKey(k))), up, v);
+    if (first) ikeaWheelAct(R, 'g' + g, up);   // "Turn right" / "Turn left": once per turn
+  });
+}
+const folW = {};   // lamp -> brightness to send: only the newest counts
+function ikeaFolSet(keys, up, v){
+  const L = sceneDevs().filter(d => keys.includes(d.ip) && sceneDim(d)), on = L.filter(isOn), T = on.length ? on : up ? L : []; if (!T.length) return;
+  T.forEach(async d => { const x = d.ip; wheelB[x] = {v, t: Date.now()};
+    if (!(devLight[x] && !/^[a-z]+:/.test(x))){ try { sceneLight(x, {b: v}); } catch(e){} return; }
+    if (folW[x] != null){ folW[x] = v; return; }
+    folW[x] = v; let n; do { n = folW[x]; try { await Promise.race([lightCmd(x, 'Dimmer ' + n), new Promise(r => setTimeout(r, 2500))]); } catch(e){} } while (folW[x] !== n); delete folW[x]; });
+  renderDevs(); showToast('🔆 ' + Math.round(v) + ' %', 1500);
 }
 function keyBri(x){ let k;   // brightness of now, 1-100, any brand
   if ((k = hueKey(x))) return Math.round((((hueLights || {})[k] || {}).state || {}).bri / 254 * 100) || 0;
@@ -9627,16 +9663,16 @@ function ikeaWheelHtml(rid, d){
   const act = sl => r => `<div style="margin:8px 0;display:flex;gap:14px;flex-wrap:wrap">${[['t', 'Toggle'], ['1', 'Turn ON'], ['0', 'Turn OFF']].map(([v, t]) => `<label><input type="radio" name="px-${esc(rid + sl)}" value="${v}"${(r.a || 't') === v ? ' checked' : ''} onchange="ikeaPxSet('${esc(rid)}',this.closest('details'))"> ${t}</label>`).join('')}</div>
     ${all.map(([x, nm]) => tick(x, nm, (r.k || []).includes(x))).join('')}${scs.length ? '<p class="hint" style="margin:10px 0 2px">🎬 <b>Scenes</b></p>' + scs.map(sc => tick('scene:' + sc.id, '🎬 ' + (sc.name || 'Scene'), (r.k || []).includes('scene:' + sc.id))).join('') : ''}`;
   return `<div style="border-top:1px solid var(--line);margin-top:16px;padding-top:10px" id="ikeaPxBox"><h4 style="margin:4px 0">📱 Via this app (test)</h4>
-    <p class="hint">Dims and switches your lamps of every brand. Only while this app is open on this phone, or the window of the PC version. Next group: press under the 3 small lights.</p>
+    <p class="hint">Dims and switches your lamps of every brand. Only while this app is open on this phone, or the window of the PC version. Next group: press under the 3 small lights.</p><p class="hint">💡 <b>Smoothest:</b> link an IKEA <b>lamp</b> to the group (above). The other lamps then get the same brightness as that lamp.</p>
     ${[1, 2, 3].map(g => `<h4 style="margin:14px 0 4px">Group ${g} <span aria-hidden="true">${'●'.repeat(g)}</span></h4>`
       + (ikeaLinks[rel + '_' + 3 * g] ? `<p class="hint" style="margin:0 0 4px">🔗 On the hub: ${ikeaLinks[rel + '_' + 3 * g].map(esc).join(', ')}. Do not tick those here too.</p>` : '<p class="hint" style="margin:0 0 4px">⚠️ No IKEA lamp or plug linked yet, so the wheel may skip this group. Link one above.</p>')
       + box('g' + g + '|dim', '🔆 Turn = brighter or dimmer', r => dim.length ? `<div style="margin-top:8px">${dim.map(([x, nm]) => tick(x, nm, (r.k || []).includes(x))).join('')}</div>` : '<p class="hint">No lamps that can dim yet.</p>')
       + box(rel + '_' + 3 * g + '|singlePress', '🔘 Press once', act(rel + '_' + 3 * g + '|singlePress')) + box(rel + '_' + 3 * g + '|doublePress', '🔘 Press twice', act(rel + '_' + 3 * g + '|doublePress'))
-      + box('g' + g + '|right', '↻ Turn right', act('g' + g + '|right')) + box('g' + g + '|left', '↺ Turn left', act('g' + g + '|left'))).join('')}
+      + '<p class="hint" style="margin:8px 0 0">Turn right / left: for something else, like a scene. A lamp that dims by turning is not switched here.</p>' + box('g' + g + '|right', '↻ Turn right', act('g' + g + '|right')) + box('g' + g + '|left', '↺ Turn left', act('g' + g + '|left'))).join('')}
     <h4 style="margin:14px 0 4px">For all groups</h4>
     <label class="lt-tog"><span>Step for a little or a big turn</span><select onchange="ikeaWheelSet('${esc(rid)}','step',+this.value)" aria-label="Step for a little or a big turn">${Object.entries(WHEEL_STEP).map(([i, w]) => `<option value="${i}"${+i === (R.step || 2) ? ' selected' : ''}>${w[2]}</option>`).join('')}</select></label>
     <label class="lt-tog"><span>Swap left and right</span><input type="checkbox"${R.swap ? ' checked' : ''} onchange="ikeaWheelSet('${esc(rid)}','swap',this.checked?1:0)"></label>
-    <p class="hint">The hub only tells “a little” or “more”, not how far you turned. That is why the light goes in steps.</p></div>`;
+    <p class="hint">These steps are only used when the group has no IKEA lamp. The hub then only tells “a little” or “more”.</p></div>`;
 }
 function ikeaDemoFire(bid, pat){ try { const e = {type:'remotePressEvent', source:'hub', data:{id:bid, clickPattern:pat}}; window.__ikeaEv(btoa(unescape(encodeURIComponent(JSON.stringify(e))))); if (typeof showToast === 'function') showToast('Simulated press'); } catch(x){} }
 function ikeaDemoPressHtml(d){ let demo = false; try { demo = JSON.parse((window.Tasmota && window.Tasmota.appInfo ? window.Tasmota.appInfo() : '{}') || '{}').version === 'demo'; } catch(e){}
@@ -13278,7 +13314,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.70';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.71';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();

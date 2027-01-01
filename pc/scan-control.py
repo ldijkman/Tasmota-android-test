@@ -32,7 +32,7 @@ import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowse
 import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.44'
+VERSION = '1.45'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -1456,7 +1456,7 @@ _STREAM = {'ip': '', 'gen': 0, 'poll': 0.0}
 
 
 def _press(t):
-    if '"remotePressEvent"' not in t: return
+    if '"remotePressEvent"' not in t and not ('"deviceStateChanged"' in t and '"light"' in t and ('"lightLevel"' in t or '"isOn"' in t)): return   # 1.45: lamps too, the others follow them
     with _EVC:
         _EV['seq'] += 1
         _EV['list'] = (_EV['list'] + [(_EV['seq'], base64.b64encode(t.encode('utf-8')).decode())])[-50:]

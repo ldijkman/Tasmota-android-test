@@ -69,5 +69,19 @@ with sync_playwright() as p:
     ev("()=>{const o=appCall;window.__o=o;appCall=function(f,a,t){return f==='ikea'&&a[1]==='PUT'?Promise.reject(new Error('HTTP 404 {\"error\":\"Not Found\"}')):o(f,a,t)}}"); t = save(G, ('ik-3', True)); chk('link: a refusal is shown, ticks stay', 'said no: HTTP 404' in t and g.is_checked(G + ' input[value=ik-3]') and g.is_enabled(G + ' button.b-on'), t)
     ev("()=>{appCall=function(f,a,t){return f==='ikea'&&a[1]==='PUT'?Promise.resolve({}):__o(f,a,t)}}"); ev("document.querySelector('.ib-gl[data-b=ik-14_6] .ib-glr').textContent=''"); g.click(G + ' button.b-on'); g.wait_for_function("s=>{const r=document.querySelector(s+' .ib-glr');return r&&r.textContent}", arg=G, timeout=20000); t = g.inner_text(G + ' .ib-glr'); chk('link: hub did nothing = said so', 'list is different' in t, t)
     ev('()=>{appCall=__o}'); chk('link: not wider than the screen', ev('document.documentElement.scrollWidth<=innerWidth')); ev('closeSheet()')
+    # 29.71: his real text of 31 Dec 18:57 again, with the real times: group 1 = ik-1 + ik-2, group 3 = ik-1. Tapo + LSC + Tasmota lamp must follow
+    K = ev("sceneDevs().filter(d=>/^(tapo|lsc)/.test(d.ip)&&sceneDim(d)).map(d=>d.ip)") + [L]
+    ev("""async K=>{await ikeaCall('PUT','/remoteLinks/ik-14_3/targets',{targetIds:['ik-1','ik-2']});await ikeaCall('PUT','/remoteLinks/ik-14_9/targets',{targetIds:['ik-1']});await ikeaLoad(true);
+      IKEA_PX['ik-14_3']={'g1|dim':{a:'t',k:K},'g1|right':{a:'t',k:[...K,'ikea:ik-3']},'g3|dim':{a:'t',k:['hue:1']}};for(const x of K)await keyPower(x,true);sceneLight('hue:1',{b:50});
+      ['ik-1','ik-2'].forEach(i=>Object.assign(ikeaDevs[i].attributes,{lightLevel:1,isOn:false}));window.__T=[];window.__sw=0;const kp=keyPower;keyPower=(x,o)=>{__sw++;return kp(x,o)};const sl=sceneLight;sceneLight=(x,l)=>{__T.push([x,l.b]);return sl(x,l)};const lc=lightCmd;lightCmd=(x,c)=>{__T.push([x,+c.slice(7)]);return lc(x,c)};
+      ikeaLoad=async()=>{}}""", K); time.sleep(3)
+    RT = json.load(open(R + '/tools/ikea/real_turn.json')); go = "R=>R.forEach(([t,y,d])=>setTimeout(()=>window.__ikeaEv(btoa(JSON.stringify({type:y,data:d}))),t))"
+    ev(go, [r for r in RT if r[0] < 40000]); time.sleep(48); T = ev('__T'); print('   ', T)
+    for x in K:
+        v = [b for k, b in T if k == x]; chk('follows ' + x[:12], v[:4] == [62, 89, 100, 51] or (v and v[0] in (32, 62) and 100 in v and v[-1] == 1 and v.index(100) < len(v) - 1), v); chk('ends on 1 %, still on', ev('x=>keyIsOn(x)&&keyBri(x)<=1', x), ev('x=>[keyIsOn(x),keyBri(x)]', x))
+    chk('group 3 (same lamp) did nothing', not [1 for k, _ in T if k == 'hue:1'], T); chk('dimmed lamps are not toggled, the plug once', ev('__sw') == 1, ev('__sw'))
+    ev("__T.length=0"); ev(go, [[0, 'deviceStateChanged', {'id': 'ik-1', 'attributes': {'lightLevel': 44}}]]); time.sleep(1); T = ev('__T'); chk('only the lamp of group 3 changes: group 3', T == [['hue:1', 44]], T)
+    ev("__T.length=0;ikeaDevs['ik-2'].attributes.isOn=false"); ev(go, [[0, 'deviceStateChanged', {'id': 'ik-2', 'attributes': {'isOn': True}}], [60, 'deviceStateChanged', {'id': 'ik-2', 'attributes': {'lightLevel': 77}}]]); time.sleep(1); chk('switching on is not a turn', not ev('__T'), ev('__T'))
+    ev("ikeaSet('ik-1',{lightLevel:20},true)"); ev("__T.length=0"); ev(go, [[100, 'deviceStateChanged', {'id': 'ik-1', 'attributes': {'lightLevel': 21}}]]); time.sleep(1); chk('dimmed in our app: the others do not follow', not ev('__T'), ev('__T'))
     chk('no errors on the page', not E, E); b.close()
 print('\n%d OK, %d wrong' % (ok, bad)); sys.exit(bool(bad))

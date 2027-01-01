@@ -336,7 +336,7 @@ public class MainActivity extends Activity {
                 long t0 = System.currentTimeMillis();
                 try {
                     Ikea.ws(MainActivity.this, ip, () -> gen == ikeaStreamGen && ikeaFront, t -> {
-                        if (!t.contains("\"remotePressEvent\"")) return;
+                        if (!t.contains("\"remotePressEvent\"") && !(t.contains("\"deviceStateChanged\"") && t.contains("\"light\"") && (t.contains("\"lightLevel\"") || t.contains("\"isOn\"")))) return;   // 29.71: lamps too
                         final String b64 = Base64.encodeToString(t.getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
                         if (web != null) web.post(() -> web.evaluateJavascript("window.__ikeaEv && window.__ikeaEv('" + b64 + "')", null));
                     });
