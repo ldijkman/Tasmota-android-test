@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build it yourself · Scan &amp; Control</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Projects for Shelly &amp; Tasmota Scan &amp; Control: a 30 euro thermostat, house server on a PC or Raspberry Pi, cameras, flashing, and ideas. What is tested and what is not.">
+<meta property="og:title" content="Build it yourself: thermostat, house server, cameras">
+<meta property="og:description" content="Nerd projects around our free App, each with a label: tested, test or idea.">
+<meta property="og:image" content="https://ldijkman.github.io/Tasmota-android-test/img/og.jpg">
+<link rel="icon" href="favicon.svg">
+<script src="theme.js"></script>
+<style>
+/*@STYLE*/
+/*@MSTYLE*/
+/*@NBCSS*/
+.nb{--night:var(--bg);--night2:var(--card);--muted:var(--mut);--light:var(--ink);--display:"Bricolage",system-ui,sans-serif;--text:"Atkinson",system-ui,sans-serif;--w:1040px;margin-top:22px;max-width:860px;overflow-wrap:break-word}
+.nb img,.nb svg{max-width:100%}.nb img:not([style*=height]){height:auto}
+.nb :is(p,li){max-width:70ch}.nb .vcs{margin:16px 0}.nb pre{overflow-x:auto;max-width:100%}
+.nb h2.sh{font-size:24px;margin:30px 0 10px;scroll-margin-top:100px}.nb [id]{scroll-margin-top:100px}
+.nb .strip,.nb .tlog-shots{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding:6px 2px 14px;margin:14px 0;align-items:flex-start}
+.nb .strip>*,.nb .tlog-shots>*{flex:0 0 min(240px,70vw/var(--pz,1));margin:0;scroll-snap-align:start}.nb :is(.strip,.tlog-shots) img{width:100%;border-radius:14px;display:block}
+.nb figure{max-width:100%}.nb figcaption{font-size:15px;line-height:1.45;color:var(--mut);margin-top:6px;text-align:left!important}[data-theme=light] .nb .tlog-pcbox a{color:#fff!important}
+.nb .tdt{display:block}.zi{cursor:zoom-in}
+.nb .tlog,.nb .tlog-pcbox,.nb .lc-wrap{margin-left:0!important;margin-right:0!important}.nb :is(.tlog-why,.tlog-wtf,.tlog-hell,.tlog-fame,.tlog-openp,.nerd-next,.ao-note,.lc-dl,.nerd-shot,.brain-demo,.pcv-swipe,.tlog-swipe){text-align:left!important;margin-left:0!important}.nb .nerd-shot{max-width:420px;margin:18px 0}.nb .nerd-shot img{width:100%;border-radius:14px;display:block}
+.nb .strip-wrap{position:relative}.nb .snav{position:absolute;top:38%;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;opacity:.94}.nb .snav svg{width:24px;height:24px}.nb .snav.prev{left:-8px}.nb .snav.next{right:-8px}.nb .snav:disabled{opacity:0;pointer-events:none}.nb .drag-ok{cursor:grab}.nb .dragging{cursor:grabbing;user-select:none;scroll-snap-type:none}
+.nb .jsb{margin:20px 0}.nb details.jf,.toc{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 16px;margin:16px 0}.nb details.jf>summary,.toc>summary{cursor:pointer;padding:13px 0;font-weight:700}.nb details.jf>summary span{font-weight:400;color:var(--mut);font-size:16px}
+.toc ul{list-style:none;margin:0;padding:0 0 12px;columns:2 280px;column-gap:26px}.toc li{break-inside:avoid}.toc a{display:block;padding:7px 0;text-decoration:none}.toc a:hover{text-decoration:underline}
+.lab{font-style:normal;font-weight:700;font-size:14px;border-radius:8px;padding:2px 9px;border:1.5px solid currentColor;display:inline-block;width:fit-content}.lab.ok{color:var(--and)!important}.lab.try{color:var(--amber)!important}.lab.idea{color:var(--link)!important}.lab.info,.lab.ext{color:var(--mut)!important}p.lab{margin:14px 0 0;font-size:16px;padding:5px 12px}p.lab small{font-weight:400;margin-left:10px;color:var(--mut)}.tiles .lab{margin-top:auto}
+[data-theme=light] .lab.try{color:#8a4b00!important}
+#pd figure{margin:0;text-align:center}#pd img{display:block;max-width:96vw;max-height:84dvh;width:auto;height:auto;margin:0 auto;border-radius:12px;cursor:zoom-out;background:#fff}#pd p{color:#e8ecf3;max-width:60ch;margin:10px auto 0;padding:0 14px}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--amber);color:var(--onA);font-weight:700;border-radius:12px;padding:11px 18px;z-index:20;max-width:90vw}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<header><div class="w">
+  <a class="home" href="./"><img src="favicon.svg" alt="">Scan &amp; Control</a>
+  <nav class="tabs" aria-label="Pages"><a href="#all" aria-current="page">Projects</a><a href="works.html">Devices</a><a href="manual.html">How it works</a></nav>
+  <nav class="terms" id="terms" aria-label="News"><a href="./#appchanges" data-t="chg">App changes</a><a href="./#webchanges" data-t="wchg">Website changes</a><a href="./#why" data-t="why">Why free?</a></nav>
+</div></header>
+<!--@SHARE-->
+<main class="w">
+<div id="p-list">
+  <div class="top">
+    <h1>Build it yourself</h1>
+    <p class="tiny">Sorry! Nerd alert <span aria-hidden="true">🤓</span></p>
+    <p>A thermostat, a house server, cameras, and some ideas that do not let me sleep 😴. Each project says if it is tested.</p>
+    <div class="find" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15.500 15.500 6 6"/></svg>
+      <input id="q" type="search" autocomplete="off" placeholder="What do you want to build?" aria-label="Search in the projects">
+      <button type="button" id="qx" aria-label="Clear the search" hidden>×</button>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="kinds" id="kinds" role="group" aria-label="Kinds of projects"><!--@KINDS--></div>
+    <div><output id="cnt" aria-live="polite"></output>
+<!--@SECS-->
+    <div class="none" id="none" hidden><p style="margin-top:0">Nothing found. Try one word, like “thermostat” or “iPad”. Or ask us.</p><div class="btns"><button type="button" id="reset">Show everything</button><a class="btn b2" href="https://github.com/ldijkman/Tasmota-android-test/discussions">Ask on GitHub</a></div></div>
+    </div>
+  </div>
+</div>
+<!--@ARTS-->
+</main>
+<dialog id="pd" aria-label="Larger picture"></dialog>
+<dialog id="vd" aria-labelledby="vdT"><div class="vdh"><b id="vdT"></b><button type="button" id="vdX" aria-label="Close the video">×</button></div><video id="vdV" controls playsinline></video><p id="vdE" hidden>The video does not play here. <a id="vdL" href="./#videos">Open it on the main page</a></p></dialog>
+<footer><div class="w">
+  <p>Made by Dirk Lubèrth Dijkman, together with Claude. Built one of these, or stuck? Tell us in the box above or in <a href="https://github.com/ldijkman/Tasmota-android-test/discussions">GitHub Discussions</a>.</p>
+  <p>Brand names and product photos belong to their owners. We are not connected to them.</p>
+  <p>Visitor counts with <a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a>: no cookies, no personal data.</p>
+</div></footer>
+<script>
+function sharePage(){
+  var d={title:document.title, text:'Projects around Tasmota & Shelly Scan & Control', url:location.href};
+  if(navigator.share){ navigator.share(d).catch(function(){}); return; }
+  var done=function(){ var t=document.getElementById('shToast'); t.textContent='Link copied'; t.classList.add('on'); setTimeout(function(){t.classList.remove('on');},1800); };
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(location.href).then(done,function(){prompt('Copy this link:',location.href);}); }
+  else { prompt('Copy this link:',location.href); }
+}
+{
+const $ = i => document.getElementById(i), all = q => [...document.querySelectorAll(q)], S = {k: '', q: ''}, T0 = document.title;
+function draw(){
+  const w = S.q.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(x => x && !/^(how|do|i|to|a|an|the|my|is|can|what|does|of|in|on|it)$/.test(x)); let n = 0;
+  for (const s of all('.sec')){
+    let m = 0; const L = [...s.querySelectorAll('.tiles>li')];
+    for (const li of L){ const ok = (w.length || !S.k || s.dataset.k === S.k) && w.every(x => li.dataset.q.includes(x)); li.hidden = !ok; if (ok) m++;
+      li.style.order = w.length && w.every(x => li.dataset.n.includes(x)) ? -1 : 0; }   // the word is in the title: first
+    s.hidden = !m; n += m;
+  }
+  for (const b of $('kinds').children) b.setAttribute('aria-pressed', String(!w.length && b.dataset.k === S.k));
+  $('none').hidden = n > 0; $('qx').hidden = !S.q; $('cnt').textContent = S.q ? n + ' found' : '';
+}
+let pos = 0, list = true;
+const GONE = /*@GONE*/;
+function route(focus){
+  const h = decodeURIComponent(location.hash.slice(1)); if (GONE[h]){ location.replace(GONE[h]); return; }
+  const a = h && document.getElementById(h), art = a && a.closest('.art'), same = art && art.classList.contains('cur');
+  for (const x of all('.art.cur')) if (x !== art) x.classList.remove('cur');
+  if (art) art.classList.add('cur');
+  $('p-list').hidden = !!art; document.title = art ? art.querySelector('h1').textContent + ' · Build it yourself' : T0;
+  if (art && !same) dispatchEvent(new Event('resize'));   // the chart and the arrows of the picture rows measure themselves
+  if (art && a !== art){ for (let d = a.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; a.scrollIntoView(); aim(a); }
+  else { scrollTo(0, art ? 0 : list ? scrollY : pos); if (art && focus) art.querySelector('h1').focus({preventScroll: true}); }
+  list = !art;
+}
+// pictures above still load and push the place down: aim again, until the reader scrolls
+function aim(a){ let own = false; const stop = () => own = true; ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(v => addEventListener(v, stop, {once: true, passive: true})); [300, 900, 2000].forEach(t => setTimeout(() => { if (!own && a.offsetParent) a.scrollIntoView(); }, t)); }
+addEventListener('click', e => { if (!$('p-list').hidden && e.target.closest('.tiles a, .top a')) pos = scrollY; }, true);
+addEventListener('hashchange', () => route(true));
+$('kinds').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.k = b.dataset.k; S.q = $('q').value = ''; draw(); });
+$('q').addEventListener('input', e => { S.q = e.target.value; draw(); });
+const clear = () => { S.k = S.q = $('q').value = ''; draw(); };
+$('qx').addEventListener('click', () => { clear(); $('q').focus(); }); $('reset').addEventListener('click', clear);
+// a picture: tap = larger
+const pd = $('pd'), big = i => { if (!pd.showModal) return; const f = document.createElement('figure'), m = new Image(), c = i.closest('figure') && i.closest('figure').querySelector('figcaption') || i.parentElement.parentElement.querySelector('figcaption,.pcv-cap'); m.src = i.currentSrc || i.src; m.alt = i.alt; f.append(m); const p = document.createElement('p'); p.textContent = c ? c.textContent : i.alt; f.append(p); pd.replaceChildren(f); pd.showModal(); history.pushState({vd: 1}, ''); };
+addEventListener('click', e => { const i = e.target.closest('.zi'); if (i) big(i); });
+addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.zi')){ e.preventDefault(); big(e.target); } });
+pd.addEventListener('click', () => pd.close()); pd.addEventListener('close', () => { if ((history.state || {}).vd) history.back(); });
+// videos play here, on top of the page
+const vd = $('vd'), vv = $('vdV');
+addEventListener('click', e => {
+  const a = e.target.closest('main a[href*="#video-"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button || !vd.showModal) return;
+  e.preventDefault(); const h = a.getAttribute('href'); $('vdT').textContent = a.dataset.t || 'Video'; $('vdL').href = h; $('vdE').hidden = true;
+  vv.src = h.split('#video-')[1] + '.mp4'; vd.showModal(); history.pushState({vd: 1}, ''); vv.play().catch(() => {});
+});
+vv.addEventListener('error', () => { if (vv.getAttribute('src')) $('vdE').hidden = false; });
+$('vdX').addEventListener('click', () => vd.close());
+vd.addEventListener('click', e => { if (e.target === vd) vd.close(); });
+vd.addEventListener('close', () => { vv.pause(); vv.removeAttribute('src'); vv.load(); if ((history.state || {}).vd) history.back(); });
+addEventListener('popstate', () => { if (vd.open) vd.close(); if (pd.open) pd.close(); });
+/*@TERMS*/
+draw(); route();
+}
+</script>
+<script>
+{ const toast = t => { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2400); };
+  document.querySelectorAll('.aiask').forEach(b => b.addEventListener('click', async () => { try { await navigator.clipboard.writeText(b.dataset.p); toast(b.dataset.msg || '✓ Copied. Paste it in your AI chat.'); } catch(e){ prompt('Copy this:', b.dataset.p); } })); }
+/*@JS*/
+dispatchEvent(new Event('resize'));
+</script>
+<script data-goatcounter="https://tasmota-scan-control.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="copycmd.js" defer></script>
+<script src="/Tasmota-android-test/feedback.js" defer></script>
+</body>
+</html>
