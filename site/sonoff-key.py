@@ -3,7 +3,7 @@
 # switch them over your own Wi-Fi while they keep their original eWeLink firmware.
 #
 # Part of Scan & Control, (c) 2026 Dirk Luberth Dijkman, GPL-3.0. Written together with Claude, by Anthropic.
-# https://ldijkman.github.io/Tasmota-android-test/nerd.html#sonoff-ewelink
+# https://ldijkman.github.io/Tasmota-android-test/projects.html#sonoff-ewelink
 #
 #   python3 sonoff-key.py          (Windows: double-click it, or  py sonoff-key.py)
 #

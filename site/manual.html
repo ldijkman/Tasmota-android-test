@@ -45,6 +45,7 @@ header .w{padding-right:152px}
 @media (min-width:901px) and (max-width:1180px){header .w{gap:6px 8px}nav.tabs a{padding:0 9px}nav.terms{padding-left:6px}nav.terms a{padding:0 7px}}
 @media (max-width:900px){header .w{padding-right:max(16px,3vw)}nav.tabs{margin-right:134px}}
 @media (max-width:640px){html{scroll-padding-top:142px}header .home{flex:1 0 100%}nav.tabs{margin:0 0 0 -9px;flex:0 0 calc(100% + 18px);justify-content:space-between}}
+@media (max-width:420px){header:has(#tab-v) nav.tabs a{padding:0 6px;font-size:14.5px}}
 .shbtn{position:fixed;top:9px;right:9px;z-index:10;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--amber);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .szbtn{right:109px;font-weight:800;font-size:17px;letter-spacing:-.02em}
 /* page size (theme.js): buttons in the header on a wide screen, else under the Aa button */
@@ -274,7 +275,7 @@ footer p.credit{font-size:10.5px;line-height:1.5;color:var(--mut);opacity:.8}
 <body>
 <header><div class="w">
   <a class="home" href="./"><img src="favicon.svg" alt="">Scan &amp; Control</a>
-  <nav class="tabs" aria-label="Pages"><a href="#all" aria-current="page">How it works</a><a href="works.html">Devices</a></nav>
+  <nav class="tabs" aria-label="Pages"><a href="#all" aria-current="page">How it works</a><a href="works.html">Devices</a><a href="projects.html">Projects</a></nav>
   <nav class="terms" id="terms" aria-label="News"><a href="./#appchanges" data-t="chg">App changes</a><a href="./#webchanges" data-t="wchg">Website changes</a><a href="./#why" data-t="why">Why free?</a></nav>
 </div></header>
 <button class="shbtn szbtn" id="szBtn" type="button" aria-label="Page size" title="Page size" aria-expanded="false" aria-controls="szBox">Aa</button>
@@ -366,7 +367,7 @@ footer p.credit{font-size:10.5px;line-height:1.5;color:var(--mut);opacity:.8}
 <a class="vc" href="./#video-shelly-tasmota-thermostat-rules" data-t="a thermostat in every Tasmota"><span class="vp"><img src="img/poster-tasmota-thermostat.jpg" alt="" loading="lazy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg></span><span class="vt">a thermostat in every Tasmota<small>2 min</small></span></a>
 <a class="vc" href="./#video-shelly-thermostat-heat-cool" data-t="Heat or cool: airco mode"><span class="vp"><img src="img/poster-thermostat-heat-cool.jpg" alt="" loading="lazy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg></span><span class="vt">Heat or cool: airco mode<small>1 min</small></span></a>
 </div>
-<h2 class="sub">More about it</h2><ul class="links"><li><a href="./#thermostat-kit">The 30 euro thermostat: what to buy</a></li><li><a href="nerd.html#tasmota-thermostat">Thermostat with a Tasmota</a></li></ul>
+<h2 class="sub">More about it</h2><ul class="links"><li><a href="./#thermostat-kit">The 30 euro thermostat: what to buy</a></li><li><a href="projects.html#tasmota-thermostat">Thermostat with a Tasmota</a></li></ul>
 <h2 class="sub">See also</h2><ul class="links chips"><li><a href="#make-thermostat">Make a thermostat</a></li><li><a href="#history">History (in a Google Sheet)</a></li></ul>
 <nav class="pn" aria-label="Previous and next topic"><a href="#rules"><small>← Previous</small>Rules</a><a class="n" href="#schedules"><small>Next →</small>Schedules</a></nav></article>
 <article class="art" id="schedules" data-s="screens"><a class="back" href="#all">← All topics</a><h1 tabindex="-1">Schedules</h1><p class="lead">On and off at a time, sunrise or sunset</p>
@@ -414,7 +415,7 @@ footer p.credit{font-size:10.5px;line-height:1.5;color:var(--mut);opacity:.8}
 <h2 class="sub">Video</h2><div class="vcs">
 <a class="vc" href="./#video-shelly-tasmota-house-log" data-t="House log, explained so a child gets it"><span class="vp"><img src="img/poster-house-log.jpg" alt="" loading="lazy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg></span><span class="vt">House log, explained so a child gets it<small>3 min</small></span></a>
 </div>
-<h2 class="sub">More about it</h2><ul class="links"><li><a href="nerd.html#house-log">House log, more details</a></li></ul>
+<h2 class="sub">More about it</h2><ul class="links"><li><a href="projects.html#house-log">House log, more details</a></li></ul>
 <h2 class="sub">See also</h2><ul class="links chips"><li><a href="#houseserver">House server</a></li><li><a href="#energy">Energy</a></li><li><a href="#history">History (in a Google Sheet)</a></li></ul>
 <nav class="pn" aria-label="Previous and next topic"><a href="#energy"><small>← Previous</small>Energy</a><a class="n" href="#history"><small>Next →</small>History (in a Google Sheet)</a></nav></article>
 <article class="art" id="history" data-s="screens"><a class="back" href="#all">← All topics</a><h1 tabindex="-1">History (in a Google Sheet)</h1><p class="lead">The older way: a Shelly writes its own log</p>
@@ -429,7 +430,7 @@ footer p.credit{font-size:10.5px;line-height:1.5;color:var(--mut);opacity:.8}
 <a class="vc" href="./#video-chart-setup-on-a-pc" data-t="Chart setup on a PC"><span class="vp"><img src="img/poster-chart-setup.jpg?v=3" alt="" loading="lazy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg></span><span class="vt">Chart setup on a PC<small>2.5 min</small></span></a>
 <a class="vc" href="./#video-shelly-tasmota-power-lines" data-t="power lines, what to update, and the house server on iPhone and Android"><span class="vp"><img src="img/poster-power-lines.jpg" alt="" loading="lazy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg></span><span class="vt">power lines, what to update, and the house server on iPhone and Android<small>2 min</small></span></a>
 </div>
-<h2 class="sub">More about it</h2><ul class="links"><li><a href="chart-setup.html">Set-up guide for the PC</a></li><li><a href="nerd.html#temp-history">Our own living room, live</a></li></ul>
+<h2 class="sub">More about it</h2><ul class="links"><li><a href="chart-setup.html">Set-up guide for the PC</a></li><li><a href="projects.html#temp-history">Our own living room, live</a></li></ul>
 <h2 class="sub">See also</h2><ul class="links chips"><li><a href="#houselog">House log</a></li><li><a href="#heating">Heating (thermostat)</a></li></ul>
 <nav class="pn" aria-label="Previous and next topic"><a href="#houselog"><small>← Previous</small>House log</a><a class="n" href="#cameras"><small>Next →</small>Cameras</a></nav></article>
 <article class="art" id="cameras" data-s="screens"><a class="back" href="#all">← All topics</a><h1 tabindex="-1">Cameras</h1><p class="lead">Live picture from an ESP32 camera or an old phone</p>
@@ -444,7 +445,7 @@ footer p.credit{font-size:10.5px;line-height:1.5;color:var(--mut);opacity:.8}
 <a class="vc" href="./#video-shelly-tasmota-camera-stream" data-t="Camera Stream, an old phone as a live camera"><span class="vp"><img src="img/poster-camera-stream.jpg" alt="" loading="lazy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg></span><span class="vt">Camera Stream, an old phone as a live camera<small>4 min</small></span></a>
 <a class="vc" href="./#video-shelly-tasmota-baby-camera" data-t="Old phone as baby camera, picture + sound"><span class="vp"><img src="img/poster-baby-camera.jpg" alt="" loading="lazy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg></span><span class="vt">Old phone as baby camera, picture + sound<small>5 min</small></span></a>
 </div>
-<h2 class="sub">More about it</h2><ul class="links"><li><a href="cam-flash.html">Make your own camera, about 10 euro</a></li><li><a href="nerd.html#old-phone-cam">Old phone as a camera</a></li></ul>
+<h2 class="sub">More about it</h2><ul class="links"><li><a href="cam-flash.html">Make your own camera, about 10 euro</a></li><li><a href="projects.html#old-phone-cam">Old phone as a camera</a></li></ul>
 <h2 class="sub">See also</h2><ul class="links chips"><li><a href="#oldphone">Old phone as a camera</a></li></ul>
 <nav class="pn" aria-label="Previous and next topic"><a href="#history"><small>← Previous</small>History (in a Google Sheet)</a><a class="n" href="#light"><small>Next →</small>Lamp screen</a></nav></article>
 <article class="art" id="light" data-s="screens"><a class="back" href="#all">← All topics</a><h1 tabindex="-1">Lamp screen</h1><p class="lead">Brightness, white, colour and presets</p>
@@ -567,7 +568,7 @@ footer p.credit{font-size:10.5px;line-height:1.5;color:var(--mut);opacity:.8}
 <a class="vc" href="./#video-shelly-tasmota-ikea-buttons" data-t="an IKEA button switches Tasmota, Shelly and Hue"><span class="vp"><img src="img/poster-ikea-buttons.jpg" alt="" loading="lazy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg></span><span class="vt">an IKEA button switches Tasmota, Shelly and Hue<small>2 min</small></span></a>
 <a class="vc" href="./#video-shelly-tasmota-scenes-moods" data-t="Scenes with moods + an IKEA button runs a scene"><span class="vp"><img src="img/poster-scenes-moods.jpg" alt="" loading="lazy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg></span><span class="vt">Scenes with moods + an IKEA button runs a scene<small>1 min</small></span></a>
 </div>
-<h2 class="sub">More about it</h2><ul class="links"><li><a href="nerd.html#ikea">The IKEA story on the nerd page</a></li><li><a href="works.html#ikea">IKEA models, tested or not</a></li></ul>
+<h2 class="sub">More about it</h2><ul class="links"><li><a href="projects.html#ikea">The IKEA story on the nerd page</a></li><li><a href="works.html#ikea">IKEA models, tested or not</a></li></ul>
 <h2 class="sub">See also</h2><ul class="links chips"><li><a href="#ikea-wheel">IKEA scroll wheel (BILRESA)</a></li><li><a href="#m-ikea">IKEA DIRIGERA</a></li></ul>
 <nav class="pn" aria-label="Previous and next topic"><a href="#card-shelly"><small>← Previous</small>Card of a Shelly</a><a class="n" href="#ikea-wheel"><small>Next →</small>IKEA scroll wheel (BILRESA)</a></nav></article>
 <article class="art" id="ikea-wheel" data-s="cards"><a class="back" href="#all">← All topics</a><h1 tabindex="-1">IKEA scroll wheel (BILRESA)</h1><p class="lead">Turn it, and lamps of every brand get brighter or dimmer</p>
@@ -660,7 +661,7 @@ footer p.credit{font-size:10.5px;line-height:1.5;color:var(--mut);opacity:.8}
 <h2 class="sub">Video</h2><div class="vcs">
 <a class="vc" href="./#video-shelly-tasmota-philips-hue" data-t="Philips Hue in the app"><span class="vp"><img src="img/poster-philips-hue.jpg" alt="" loading="lazy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg></span><span class="vt">Philips Hue in the app<small>3 min</small></span></a>
 </div>
-<h2 class="sub">More about it</h2><ul class="links"><li><a href="nerd.html#philips-hue">Hue on the nerd page</a></li><li><a href="works.html#hue">Hue models</a></li></ul>
+<h2 class="sub">More about it</h2><ul class="links"><li><a href="projects.html#philips-hue">Hue on the nerd page</a></li><li><a href="works.html#hue">Hue models</a></li></ul>
 <h2 class="sub">See also</h2><ul class="links chips"><li><a href="#brands">What each brand can do</a></li></ul>
 <nav class="pn" aria-label="Previous and next topic"><a href="#m-findnew"><small>← Previous</small>Find new devices</a><a class="n" href="#m-ikea"><small>Next →</small>IKEA DIRIGERA</a></nav></article>
 <article class="art" id="m-ikea" data-s="menu"><a class="back" href="#all">← All topics</a><h1 tabindex="-1">IKEA DIRIGERA</h1><p class="lead">Lamps, plugs, sensors and buttons through the hub</p>
@@ -721,7 +722,7 @@ footer p.credit{font-size:10.5px;line-height:1.5;color:var(--mut);opacity:.8}
 <h2 class="sub">Video</h2><div class="vcs">
 <a class="vc" href="./#video-shelly-tasmota-lsc-action" data-t="LSC Smart Connect (Action) in our App: how to"><span class="vp"><img src="img/poster-lsc-howto.jpg" alt="" loading="lazy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg></span><span class="vt">LSC Smart Connect (Action) in our App: how to<small>4 min</small></span></a>
 </div>
-<h2 class="sub">More about it</h2><ul class="links"><li><a href="nerd.html#lsc-tuya">Step by step</a></li><li><a href="works.html#lsc">All Tuya brands</a></li></ul>
+<h2 class="sub">More about it</h2><ul class="links"><li><a href="projects.html#lsc-tuya">Step by step</a></li><li><a href="works.html#lsc">All Tuya brands</a></li></ul>
 <h2 class="sub">See also</h2><ul class="links chips"><li><a href="#brands">What each brand can do</a></li><li><a href="#cameras">Cameras</a></li></ul>
 <nav class="pn" aria-label="Previous and next topic"><a href="#m-govee"><small>← Previous</small>Govee</a><a class="n" href="#m-sonoff"><small>Next →</small>Sonoff (eWeLink firmware)</a></nav></article>
 <article class="art" id="m-sonoff" data-s="menu"><a class="back" href="#all">← All topics</a><h1 tabindex="-1">Sonoff (eWeLink firmware)</h1><p class="lead">A Sonoff as it comes out of the box</p>
@@ -732,7 +733,7 @@ footer p.credit{font-size:10.5px;line-height:1.5;color:var(--mut);opacity:.8}
 </div>
 <div class="pics"><figure class="tall"><button type="button" class="pb" aria-label="Larger picture: Sonoff (eWeLink firmware)"><img src="img/man/m-snf.webp" width="620" height="1145" alt="Sonoff (eWeLink firmware): A Sonoff as it comes out of the box" loading="lazy"></button></figure></div>
 </div>
-<h2 class="sub">More about it</h2><ul class="links"><li><a href="nerd.html#sonoff-ewelink">Get the key, step by step</a></li></ul>
+<h2 class="sub">More about it</h2><ul class="links"><li><a href="projects.html#sonoff-ewelink">Get the key, step by step</a></li></ul>
 <h2 class="sub">See also</h2><ul class="links chips"><li><a href="#brands">What each brand can do</a></li></ul>
 <nav class="pn" aria-label="Previous and next topic"><a href="#m-lsc"><small>← Previous</small>LSC / Tuya</a><a class="n" href="#m-net"><small>Next →</small>Network scan</a></nav></article>
 <article class="art" id="m-net" data-s="menu"><a class="back" href="#all">← All topics</a><h1 tabindex="-1">Network scan</h1><p class="lead">Every device on your Wi-Fi</p>
@@ -912,7 +913,7 @@ footer p.credit{font-size:10.5px;line-height:1.5;color:var(--mut);opacity:.8}
 <a class="vc" href="./#video-shelly-addon-ds18b20" data-t="Sensor Add-on with a DS18B20"><span class="vp"><img src="img/poster-shelly-addon.jpg" alt="" loading="lazy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg></span><span class="vt">Sensor Add-on with a DS18B20<small>2 min</small></span></a>
 <a class="vc" href="./#video-shelly-tasmota-thermostat-rules" data-t="a thermostat in every Tasmota"><span class="vp"><img src="img/poster-tasmota-thermostat.jpg" alt="" loading="lazy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg></span><span class="vt">a thermostat in every Tasmota<small>2 min</small></span></a>
 </div>
-<h2 class="sub">More about it</h2><ul class="links"><li><a href="./#thermostat-kit">What to buy</a></li><li><a href="nerd.html#heating-wiring">How to wire it</a></li></ul>
+<h2 class="sub">More about it</h2><ul class="links"><li><a href="./#thermostat-kit">What to buy</a></li><li><a href="projects.html#heating-wiring">How to wire it</a></li></ul>
 <h2 class="sub">See also</h2><ul class="links chips"><li><a href="#heating">Heating (thermostat)</a></li></ul>
 <nav class="pn" aria-label="Previous and next topic"><a href="#motion"><small>← Previous</small>Lamp on when somebody walks by</a><a class="n" href="#away"><small>Next →</small>Switch when you are not at home</a></nav></article>
 <article class="art" id="away" data-s="howto"><a class="back" href="#all">← All topics</a><h1 tabindex="-1">Switch when you are not at home</h1><p class="lead">With Tailscale, free and without open doors</p>
@@ -925,7 +926,7 @@ footer p.credit{font-size:10.5px;line-height:1.5;color:var(--mut);opacity:.8}
 <h2 class="sub">Video</h2><div class="vcs">
 <a class="vc" href="./#video-tasmota-tailscale" data-t="Remote control with Tailscale VPN"><span class="vp"><img src="img/poster-tailscale.jpg" alt="" loading="lazy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg></span><span class="vt">Remote control with Tailscale VPN<small>2 min</small></span></a>
 </div>
-<h2 class="sub">More about it</h2><ul class="links"><li><a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/tailscale.md" target=_blank rel=noopener>Tailscale guide</a></li><li><a href="nerd.html#raspberry-pi">Raspberry Pi with Tailscale</a></li></ul>
+<h2 class="sub">More about it</h2><ul class="links"><li><a href="https://github.com/ldijkman/Tasmota-android-test/blob/main/tailscale.md" target=_blank rel=noopener>Tailscale guide</a></li><li><a href="projects.html#raspberry-pi">Raspberry Pi with Tailscale</a></li></ul>
 <h2 class="sub">See also</h2><ul class="links chips"><li><a href="#houseserver">House server</a></li><li><a href="#widgets">Widgets on the home screen</a></li></ul>
 <nav class="pn" aria-label="Previous and next topic"><a href="#make-thermostat"><small>← Previous</small>Make a thermostat</a><a class="n" href="#second-phone"><small>Next →</small>The same setup on another phone</a></nav></article>
 <article class="art" id="second-phone" data-s="howto"><a class="back" href="#all">← All topics</a><h1 tabindex="-1">The same setup on another phone</h1><p class="lead">Copy it over the Wi-Fi</p>
@@ -998,7 +999,7 @@ footer p.credit{font-size:10.5px;line-height:1.5;color:var(--mut);opacity:.8}
 <a class="vc" href="./#video-shelly-tasmota-house-server-on-phone" data-t="house server on the phone"><span class="vp"><img src="img/poster-house-server-phone.jpg" alt="" loading="lazy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg></span><span class="vt">house server on the phone<small>2 min</small></span></a>
 <a class="vc" href="./#video-shelly-tasmota-house-log" data-t="House log, explained so a child gets it"><span class="vp"><img src="img/poster-house-log.jpg" alt="" loading="lazy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg></span><span class="vt">House log, explained so a child gets it<small>3 min</small></span></a>
 </div>
-<h2 class="sub">More about it</h2><ul class="links"><li><a href="works.html#autostart">Start by itself: how it works, all commands</a></li><li><a href="nerd.html#raspberry-pi">On a Raspberry Pi</a></li><li><a href="nerd.html#pc-version">On a PC</a></li></ul>
+<h2 class="sub">More about it</h2><ul class="links"><li><a href="works.html#autostart">Start by itself: how it works, all commands</a></li><li><a href="projects.html#raspberry-pi">On a Raspberry Pi</a></li><li><a href="projects.html#pc-version">On a PC</a></li></ul>
 <h2 class="sub">See also</h2><ul class="links chips"><li><a href="#find-server">Find my house server</a></li><li><a href="#rules">Rules</a></li><li><a href="#iphone">iPhone and iPad</a></li><li><a href="#pc">Windows, Mac, Linux and Raspberry Pi</a></li></ul>
 <nav class="pn" aria-label="Previous and next topic"><a href="#wallpanel"><small>← Previous</small>Wall panel</a><a class="n" href="#autostart"><small>Next →</small>Start by itself after a restart</a></nav></article>
 <article class="art" id="autostart" data-s="phone"><a class="back" href="#all">← All topics</a><h1 tabindex="-1">Start by itself after a restart</h1><p class="lead">The house server comes back without you</p>
@@ -1044,13 +1045,13 @@ footer p.credit{font-size:10.5px;line-height:1.5;color:var(--mut);opacity:.8}
 <nav class="pn" aria-label="Previous and next topic"><a href="#find-server"><small>← Previous</small>Find my house server</a><a class="n" href="#pc"><small>Next →</small>Windows, Mac, Linux and Raspberry Pi</a></nav></article>
 <article class="art" id="pc" data-s="phone"><a class="back" href="#all">← All topics</a><h1 tabindex="-1">Windows, Mac, Linux and Raspberry Pi</h1><p class="lead">The same screens on a PC</p>
 <div class="body nopic"><div class="words">
-<p>The PC version is one small program. It opens the App in its own window.</p><p>Click <b>🏠 Turn on house server</b> and choose a PIN: then phones and an iPad can open it too, and your rules run. Tick <b>Start by itself after a restart</b> and it comes back when you log in, without a window (<a href="works.html#autostart">all about that</a>). You change the PIN or turn it off in ☰ › <b>House server</b>. Starting with <code>--lan</code> does the same.</p><p>← and → go through the screens. Rest the mouse on a button to see what it does.</p><h2>Windows</h2><p>Download the .exe on the <a href="works.html#versions">App versions</a> page and double-click it. For your phones and rules, click <b>🏠 Turn on house server</b>.</p><h2>Linux</h2><div class="pcc" data-os="linux"><p><a href="nerd.html#pc-version">The start command</a></p></div><h2>Mac</h2><div class="pcc" data-os="mac"><p><a href="nerd.html#pc-version">The start command</a></p></div><h2>Raspberry Pi</h2><div class="pcc" data-os="pi"><p><a href="nerd.html#raspberry-pi">The start command</a></p></div><p class="note">Tested on Linux Mint, Windows 11 and a Raspberry Pi. On a Mac: testers wanted.</p>
+<p>The PC version is one small program. It opens the App in its own window.</p><p>Click <b>🏠 Turn on house server</b> and choose a PIN: then phones and an iPad can open it too, and your rules run. Tick <b>Start by itself after a restart</b> and it comes back when you log in, without a window (<a href="works.html#autostart">all about that</a>). You change the PIN or turn it off in ☰ › <b>House server</b>. Starting with <code>--lan</code> does the same.</p><p>← and → go through the screens. Rest the mouse on a button to see what it does.</p><h2>Windows</h2><p>Download the .exe on the <a href="works.html#versions">App versions</a> page and double-click it. For your phones and rules, click <b>🏠 Turn on house server</b>.</p><h2>Linux</h2><div class="pcc" data-os="linux"><p><a href="projects.html#pc-version">The start command</a></p></div><h2>Mac</h2><div class="pcc" data-os="mac"><p><a href="projects.html#pc-version">The start command</a></p></div><h2>Raspberry Pi</h2><div class="pcc" data-os="pi"><p><a href="projects.html#raspberry-pi">The start command</a></p></div><p class="note">Tested on Linux Mint, Windows 11 and a Raspberry Pi. On a Mac: testers wanted.</p>
 </div>
 </div>
 <h2 class="sub">Video</h2><div class="vcs">
 <a class="vc" href="./#video-shelly-tasmota-pc-version" data-t="The app on your PC"><span class="vp"><img src="img/poster-pc-version.jpg" alt="" loading="lazy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg></span><span class="vt">The app on your PC<small>2 min</small></span></a>
 </div>
-<h2 class="sub">More about it</h2><ul class="links"><li><a href="nerd.html#pc-version">Download and start it</a></li></ul>
+<h2 class="sub">More about it</h2><ul class="links"><li><a href="projects.html#pc-version">Download and start it</a></li></ul>
 <h2 class="sub">See also</h2><ul class="links chips"><li><a href="#houseserver">House server</a></li></ul>
 <nav class="pn" aria-label="Previous and next topic"><a href="#iphone"><small>← Previous</small>iPhone and iPad</a><a class="n" href="#oldphone"><small>Next →</small>Old phone as a camera</a></nav></article>
 <article class="art" id="oldphone" data-s="phone"><a class="back" href="#all">← All topics</a><h1 tabindex="-1">Old phone as a camera</h1><p class="lead">Our other free app: Camera Stream</p>
@@ -1064,7 +1065,7 @@ footer p.credit{font-size:10.5px;line-height:1.5;color:var(--mut);opacity:.8}
 <a class="vc" href="./#video-shelly-tasmota-camera-stream" data-t="Camera Stream, an old phone as a live camera"><span class="vp"><img src="img/poster-camera-stream.jpg" alt="" loading="lazy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg></span><span class="vt">Camera Stream, an old phone as a live camera<small>4 min</small></span></a>
 <a class="vc" href="./#video-shelly-tasmota-baby-camera" data-t="Old phone as baby camera, picture + sound"><span class="vp"><img src="img/poster-baby-camera.jpg" alt="" loading="lazy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg></span><span class="vt">Old phone as baby camera, picture + sound<small>5 min</small></span></a>
 </div>
-<h2 class="sub">More about it</h2><ul class="links"><li><a href="https://ldijkman.github.io/camerastream/" target=_blank rel=noopener>Download page for the old phone</a></li><li><a href="nerd.html#old-phone-cam">More about it</a></li></ul>
+<h2 class="sub">More about it</h2><ul class="links"><li><a href="https://ldijkman.github.io/camerastream/" target=_blank rel=noopener>Download page for the old phone</a></li><li><a href="projects.html#old-phone-cam">More about it</a></li></ul>
 <h2 class="sub">See also</h2><ul class="links chips"><li><a href="#cameras">Cameras</a></li></ul>
 <nav class="pn" aria-label="Previous and next topic"><a href="#pc"><small>← Previous</small>Windows, Mac, Linux and Raspberry Pi</a><a class="n" href="#newrouter"><small>Next →</small>I have a new router</a></nav></article>
 <article class="art" id="newrouter" data-s="help"><a class="back" href="#all">← All topics</a><h1 tabindex="-1">I have a new router</h1><p class="lead">Your devices got other addresses</p>

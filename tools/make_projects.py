@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Builds site/projects.html ("Build it yourself"): the items of site/nerd.html, one page per item, in the look of works.html.
-The texts are NOT copied: they come out of site/nerd.html every time. Here are only the cards (ITEMS), groups and labels; page frame: tools/projects/projects.html.
+"""Builds site/projects.html ("Build it yourself"): the items of tools/projects/items.html (the old nerd page), one page per item, in the look of works.html.
+The texts are NOT copied: they come out of that file every time. Here are only the cards (ITEMS), groups and labels; page frame: tools/projects/projects.html.
 Style, header and terminals come out of tools/works/works.html.  Run it after changing one of those:  python3 tools/make_projects.py"""
 import html, json, os, re, sys, zlib, colorsys
 from bs4 import BeautifulSoup, NavigableString
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); rd = lambda p: open(R + '/' + p, encoding='utf-8').read(); esc = lambda s: html.escape(s, quote=True)
-N, W = rd('site/nerd.html'), rd('tools/works/works.html'); bad = []
+N, W = rd('tools/projects/items.html'), rd('tools/works/works.html'); bad = []
 txt = lambda s: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s))).strip()
 
 GROUPS = [('heat', '🌡️ Heating', 'A thermostat for about 30 euro, sensors, and a chart of the temperature.'),
@@ -15,7 +15,7 @@ GROUPS = [('heat', '🌡️ Heating', 'A thermostat for about 30 euro, sensors, 
           ('brand', '💡 Brands, the long story', 'How it works inside, what was tested, and what went wrong first.'),
           ('idea', '🧪 Ideas, not built yet', 'What we are thinking about. Nothing to install here.')]
 LAB = {'ok': ('Tested', 'Tested by Lubèrth on at least one real device'), 'try': ('Test', 'It works in tests. Not every part was tried on real devices'), 'idea': ('Idea', 'Not built yet'), 'info': ('Explained', 'Only an explanation')}
-# id, group, label, title, short, picture, search words.  The text = from h3#id to the next h3 in nerd.html, or between two marks (FROM)
+# id, group, label, title, short, picture, search words.  The text = from h3#id to the next h3 in items.html, or between two marks (FROM)
 ITEMS = [
  ('thermostat', 'heat', 'ok', 'The 30 euro thermostat', 'A Shelly 1 Gen3 with a temperature sensor. The thermostat runs in the Shelly itself.', 'shelly-thermostat-hardware.jpg', 'boiler central heating comfort eco script kvs schedule airco cooling frost tablet wall wiring ds18b20 hysteresis'),
  ('chart', 'heat', 'ok', 'Temperature chart', 'The Shelly writes to your own Google Sheet. See a live chart of my living room.', 'thermostat-history-chart.jpg', 'history google sheet form graph log woodstove csv live'),
@@ -50,18 +50,19 @@ L = N[N.index('<h2 id="brain-h">'):N.index('<span id="nfTap"')]; L = L[:L.rindex
 H = [(m.start(), m.end(), m.group(1)) for m in re.finditer(r'<h3 class="ao-head"(?: id="([^"]+)")?[^>]*>.*?</h3>', L, re.S)]
 SRC = {(h[2] or 'shelly-addon'): L[h[1]:H[i + 1][0] if i + 1 < len(H) else len(L)] for i, h in enumerate(H)}
 a = L.index('<div class="vgrid">'); b = L.index('<p class="nerd-next">'); SRC['thermostat'] = L[a:b]; SRC['chart'] = L[b:H[0][0]]
-left = set(SRC) - {i[0] for i in ITEMS} - set(GONE); assert not left, 'new item in nerd.html without a card here: %s' % left
+left = set(SRC) - {i[0] for i in ITEMS} - set(GONE); assert not left, 'new item in items.html without a card here: %s' % left
 HOME = {}   # every id inside an item -> that item
 for k in [i[0] for i in ITEMS]:
     HOME[k] = k
     for x in re.findall(r'\bid="([^"]+)"', SRC[k]): HOME[x] = k
 
 
-def link(u):
-    m = re.match(r'(?:https://ldijkman\.github\.io)?(?:/Tasmota-android-test/|\./)?(?:nerd\.html)?#([\w-]+)$', u)
+def link(u):   # nerd.html = old links in the texts
+    m = re.match(r'(?:https://ldijkman\.github\.io)?(?:/Tasmota-android-test/|\./)?(?:nerd\.html|projects\.html)?#([\w-]+)$', u)
     if not m: return re.sub(r'^/Tasmota-android-test/(?=[\w.#])', lambda _: './' if u.endswith(('test/',)) or '/#' in u else '', u)
     x = m.group(1); nerd = 'nerd.html' in u or u.startswith('#')
-    return GONE[x] if x in GONE else '#' + x if x in HOME else ('nerd.html#' + x if nerd else './#' + x)
+    if x.startswith('video-'): return './#' + x
+    return GONE[x] if x in GONE else '#' + x if x in HOME else ('projects.html#' + x if nerd else './#' + x)
 
 
 def fold(d, head, rest):
@@ -88,6 +89,9 @@ def article(k, title, short, lab, prev, nxt):
     for c in B.select('[onclick^=imgPop]'):   # pictures: one way for all of them (below)
         del c['onclick']; c.name = 'span'; [c.attrs.pop(x, None) for x in ('type', 'style', 'aria-label')]; c['class'] = 'tdt'
     for c in B.select('.tdtap'): c.decompose()
+    for c in B.find_all('figure'):   # links to one picture (the old share buttons): #shot-<file>
+        x = c.img and 'shot-' + re.sub(r'.*/|\.\w+(\?.*)?$', '', c.img['src'])
+        if x and x not in HOME and not c.get('id'): c['id'] = x; HOME[x] = k
     for c in B.find_all('img'):
         c['loading'] = 'lazy'
         if not c.find_parent('a') and not (c.get('width', '999').isdigit() and int(c.get('width', '999')) < 100): c['class'] = (c.get('class') or []) + ['zi']; c['tabindex'] = '0'; c['role'] = 'button'
@@ -130,7 +134,7 @@ for g, n, d in GROUPS:
 for h in set(re.findall(r'href="#([\w-]+)"', arts)):
     if h not in HOME and h != 'all': bad.append('link #' + h)
 
-# ---- style of the texts: only the rules of nerd.html that are used here, all inside .nb
+# ---- style of the texts: only the rules of items.html that are used here, all inside .nb
 css = re.sub(r'/\*.*?\*/', '', '\n'.join(re.findall(r'<style>(.*?)</style>', N[N.index('<style>'):N.index('</style>') + 8] + L + re.search(r'<style>\.tdfig.*?</style>', N, re.S).group(0), re.S)), flags=re.S)
 have = set(x for m in re.findall(r'class="([^"]+)"', arts) for x in m.split()) | {'strip-wrap', 'snav', 'prev', 'next', 'drag-ok', 'dragging', 'on', 'dizzy', 'nb'}; ids = set(re.findall(r'\bid="([^"]+)"', arts))
 DROP = re.compile(r'rshare|vsh|fsh|nerd-fold|nf-|#imgpop|#brainstorm|\.vids|vcard|vgrid|:root|^\*|^(html|body|nav|header|footer|section|main|h1|h2|h3|dialog|button|img|a|p)\b')
@@ -194,7 +198,7 @@ vcss = '.nb{%s}\n[data-theme=light] .nb{%s;--amber:#0269a6}\n' % (D_, L_)
 vcss += '[data-theme=light] .nb :is(pre:not(.tth-tpl),.jsin,.pcv-vid,.pcv-thumb,.pcv-cap,[style*="#0058a3"]){%s;--ink:#e8e4da;--mut:#a9b2c5;--muted:#a9b2c5;--amber:#f0a630;--link:#ffd48a;--line:#2b3b5f;color:var(--ink)}\n' % D_
 vcss += '.nb .pcv,.nb .pcv-idea,.nb .tth{border:0!important;background:none!important;padding:0!important;margin:0!important;max-width:none!important}.nb .lu{color:#8593b0!important}.nb [style*="background:#e5484d"]{background:#cf3339!important}[data-theme=light] .nb .tlog-pcbox a.tlog-pc{color:#fff!important}\n'
 
-# ---- small programs of the items, taken out of nerd.html
+# ---- small programs of the items, taken out of items.html
 def cut(a, b, end=''): i = N.index(a); return N[i:N.index(b, i)] + end
 js = [cut("{ const tb = document.getElementById('tthCopy')", '// nerd items: foldable'),
       cut("(() => {\n  const CSV_URL", "(() => { const h = location.hash.slice(1); if (!h.startsWith('shot-')"),

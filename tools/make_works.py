@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds site/works.html ("What works?") from tools/works/works.html.
-The model lists come out of site/nerd.html (Shelly, TP-Link, IKEA, Hue), so they are kept in one place only.
+The model lists come out of tools/projects/items.html (Shelly, TP-Link, IKEA, Hue), so they are kept in one place only.
 Run it after changing one of those lists or tools/works/works.html:  python3 tools/make_works.py"""
 import html, json, os, re
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -10,7 +10,7 @@ def fresh(h):
     import zlib
     return re.sub(r'src="(theme|feedback|copycmd)\.js"', lambda m: 'src="%s.js?v=%08x"' % (m.group(1), zlib.crc32(open(R + '/site/%s.js' % m.group(1), 'rb').read())), h)
 
-nerd = open(R + '/site/nerd.html', encoding='utf-8').read()
+nerd = open(R + '/tools/projects/items.html', encoding='utf-8').read()
 txt = lambda s: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', s))).strip()
 
 def item(i):
@@ -40,7 +40,7 @@ def tplink():
             out.append([brand + name, group.replace('Tapo ', '').replace('Kasa ', '').capitalize() + (', ' + more if more else ''), 't' if ok else {'a': 's', 'b': 'l', 'c': 'x'}[k], html.unescape(re.search(r'href="([^"]+)"', li).group(1))])
     return out
 
-M = {'shelly': cards('shelly-products', 's'), 'ikea': cards('ikea', 'n', True), 'hue': cards('philips-hue', 's'), 'tplink': tplink()}
+M = {'shelly': cards('shelly-products', 's', True), 'ikea': cards('ikea', 'n', True), 'hue': cards('philips-hue', 's', True), 'tplink': tplink()}
 print({k: len(v) for k, v in M.items()})
 assert len(M['shelly']) > 80 and len(M['tplink']) > 100 and len(M['ikea']) > 12 and len(M['hue']) > 10
 page = open(R + '/tools/works/works.html', encoding='utf-8').read()
