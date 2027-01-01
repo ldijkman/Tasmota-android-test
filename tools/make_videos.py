@@ -109,6 +109,7 @@ assert all(v in names for x in SUBS for v in x[2]), [v for x in SUBS for v in x[
 mins = lambda s: '%d:%02d min' % (s // 60, s % 60)
 def length(p):   # seconds, out of the mp4 itself (mvhd)
     b = open(p, 'rb').read(); i = b.index(b'mvhd') + 4; v = b[i]; o = i + (20 if v else 12); return round(int.from_bytes(b[o + 4:o + (16 if v == 1 else 8)][:8 if v else 4], 'big') / int.from_bytes(b[o:o + 4], 'big'))
+SHI = '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#shi"/></svg>'
 ids = set(re.findall(r'\bid="([^"]+)"', MAN)); tiles = {}
 for f, g, d, t, s, links, words in ITEMS:
     for _, u in links:
@@ -118,7 +119,7 @@ for f, g, d, t, s, links, words in ITEMS:
     low = (t + ' ' + s + ' ' + words).lower(); more = ' '.join(v for k, v in ALSO.items() if re.search(r'\b' + k, low))
     sec = length(f'{R}/demo/{f}.mp4')
     data = json.dumps([[a, b] for a, b in links], ensure_ascii=False)
-    tiles.setdefault(g, []).append(f'<li data-v="{f}" data-d="{d}" data-n="{esc(t + " " + words)}" data-m="{esc(more)}" data-s="{esc(SAY.get(f, ""))}" data-l="{esc(data)}"><a href="#video-{f}"><span class="th"><img src="{LIST[f]}" alt="" width="432" height="540" loading="lazy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg></span><span class="tx"><b>{esc(t)}</b><small>{esc(s)}</small><em>{mins(sec)}</em></span></a></li>')
+    tiles.setdefault(g, []).append(f'<li data-v="{f}" data-d="{d}" data-n="{esc(t + " " + words)}" data-m="{esc(more)}" data-s="{esc(SAY.get(f, ""))}" data-l="{esc(data)}"><a href="#video-{f}"><span class="th"><img src="{LIST[f]}" alt="" width="432" height="540" loading="lazy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg></span><span class="tx"><b>{esc(t)}</b><small>{esc(s)}</small><em>{mins(sec)}</em></span></a><button type="button" class="ts" aria-label="Share: {esc(t)}" title="Share this video">{SHI}</button></li>')
 assert not bad, bad
 secs = ''.join(f'<section class="sec" id="s-{g}" data-k="{g}"><h2>{esc(n)}</h2><p>{esc(x)}</p><ul class="tiles">{"".join(tiles[g])}</ul></section>' for g, n, x in GROUPS)
 kind = lambda k, n, c, x='': f'<button type="button" data-k="{k}" aria-pressed="{str(not k).lower()}"{x}>{esc(n)} <i>{c}</i></button>'

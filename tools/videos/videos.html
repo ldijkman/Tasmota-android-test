@@ -18,6 +18,8 @@
 .tiles li a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 @media (min-width:901px){.kinds{max-height:calc(100vh/var(--pz,1) - 92px/var(--pz,1));overflow-y:auto;scrollbar-width:thin}.kinds button{min-height:38px;flex:none;line-height:1.25}.kinds .sub{padding-left:30px;font-size:16px;min-height:34px}}
 #vd video{max-height:calc(100vh - 200px);max-height:calc(100dvh - 200px)}#vd .vf{padding:10px 14px 14px;display:flex;flex-wrap:wrap;gap:8px;max-width:min(560px,calc(100vw - 16px))}#vd .vf :is(a,button){min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--ink);text-decoration:none;font:inherit;font-size:16px;cursor:pointer}#vd .vf :is(a,button):hover{border-color:var(--amber)}#vd .vdh b{min-width:0}
+.tiles li{position:relative}.tiles em{min-height:30px;display:flex;align-items:flex-end;padding-right:40px}.tiles .ts{position:absolute;right:3px;bottom:3px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:#f0a630;cursor:pointer;display:flex;align-items:center;justify-content:center}[data-theme=light] .tiles .ts{color:#c27a00}.tiles .ts svg{width:23px;height:23px}.tiles .ts:hover{background:var(--card2)}.tiles .ts:focus-visible{outline:3px solid var(--ink)}
+#vd .vf [hidden]{display:none!important}#vd #vdC{padding-bottom:0;gap:5px;flex-wrap:nowrap;white-space:nowrap}#vd #vdF{padding-top:8px}#vdC svg{width:21px;height:21px}#vdC .ic{padding:0;width:44px;justify-content:center}#vdC #vdA[aria-pressed=true]{border-color:var(--amber)}#vd #vdC :is(#vdA,#vdS){padding:0 10px}#vd #vdC #vdS{background:#f0a630;border-color:#f0a630;color:#14181f;font-weight:700;gap:8px;margin-left:auto}#vdC :disabled{opacity:.35;cursor:default}
 </style>
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -28,6 +30,7 @@
   <nav class="terms" id="terms" aria-label="News"><a href="./#appchanges" data-t="chg">App changes</a><a href="./#webchanges" data-t="wchg">Website changes</a><a href="./#why" data-t="why">Why free?</a></nav>
 </div></header>
 <!--@SHARE-->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="shi" viewBox="0 0 24 24"><path fill="currentColor" d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></symbol></svg>
 <main class="w">
 <div id="p-list">
   <div class="top">
@@ -49,7 +52,7 @@
   </div>
 </div>
 </main>
-<dialog id="vd" aria-labelledby="vdT"><div class="vdh"><b id="vdT"></b><button type="button" id="vdX" aria-label="Close the video">×</button></div><video id="vdV" controls playsinline></video><p id="vdE" hidden>The video does not play here. <a id="vdL" href="./#videos">Open the file</a></p><div class="vf" id="vdF"></div></dialog>
+<dialog id="vd" aria-labelledby="vdT"><div class="vdh"><b id="vdT"></b><button type="button" id="vdX" aria-label="Close the video">×</button></div><video id="vdV" controls playsinline></video><p id="vdE" hidden>The video does not play here. <a id="vdL" href="./#videos">Open the file</a></p><div class="vf" id="vdC"><button type="button" class="ic" id="vdN" aria-label="Next video" title="Next video"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4v16l12-8zM17 4h3v16h-3z"/></svg></button><button type="button" class="ic" id="vdP" hidden aria-label="Play in a mini window" title="Play in a mini window"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.500" y="4.500" width="19" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="11.500" y="11.500" width="7.500" height="5.500" rx="1" fill="currentColor"/></svg></button><button type="button" id="vdA" aria-pressed="true" title="At the end, the next video of the list starts">Autoplay on</button><button type="button" id="vdS"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#shi"/></svg><span>Share</span></button></div><div class="vf" id="vdF"></div></dialog>
 <footer><div class="w">
   <p>Made by Dirk Lubèrth Dijkman, together with Claude. The voice is a computer voice (Kokoro). Missing a video? Tell us in the box above.</p>
   <p>Brand names belong to their owners. We are not connected to them.</p>
@@ -95,21 +98,56 @@ $('kinds').addEventListener('click', e => { const b = e.target.closest('button')
 $('q').addEventListener('input', e => { S.q = e.target.value; if (S.q) S.k = ''; draw(); keep(); });
 $('qx').addEventListener('click', () => { clear(); $('q').focus(); }); $('reset').addEventListener('click', clear);
 // the player: every video has its own address, #video-<name>, the same as on the main page
-const vd = $('vd'), vv = $('vdV'); let mine = false;
-const btn = (t, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', f); return b; };
-function route(){
-  const f = location.hash.startsWith('#video-') && location.hash.slice(7), v = f && V.find(x => x.li.dataset.v === f);
-  if (!v){ if (vd.open) vd.close(); return; }
-  const t = v.li.querySelector('b').textContent; $('vdT').textContent = t; $('vdE').hidden = true; $('vdL').href = f + '.mp4';
-  $('vdF').replaceChildren(...JSON.parse(v.li.dataset.l).map(([x, u]) => { const a = document.createElement('a'); a.href = u; a.textContent = x; return a; }), btn('Share', () => { const u = new URL(location.href); u.search = ''; share(t, u.href); }));
-  vv.poster = ''; vv.src = f + '.mp4'; if (!vd.open) vd.showModal(); vv.play().catch(() => {});
+const vd = $('vd'), vv = $('vdV'), name = f => V.find(x => x.li.dataset.v === f).li.querySelector('b').textContent, link = f => location.origin + location.pathname + '#video-' + f;
+let mine = false, cur = '', L = [], pw = null, back = false;   // cur = this video, L = the list it came from (a search, a brand, or all), pw = our mini window
+const small = () => !!pw || document.pictureInPictureElement === vv, near = d => L[L.indexOf(cur) + d] || '';
+const auto = () => { try { return localStorage.sc_autoplay !== '0'; } catch (e) { return true; } };
+function fitV(){ vv.style.maxHeight = ''; if (vd.open) vv.style.maxHeight = `calc(100dvh - ${vd.querySelector('.vdh').offsetHeight + $('vdC').offsetHeight + $('vdF').offsetHeight + 26}px)`; }
+function load(f){
+  cur = f; $('vdT').textContent = name(f); $('vdE').hidden = true; $('vdL').href = f + '.mp4'; $('vdN').disabled = !near(1); $('vdN').title = near(1) ? 'Next: ' + name(near(1)) : 'This is the last one';
+  $('vdF').replaceChildren(...JSON.parse(V.find(x => x.li.dataset.v === f).li.dataset.l).map(([x, u]) => { const a = document.createElement('a'); a.href = u; a.textContent = x; return a; })); fitV();
+  vv.poster = ''; vv.src = f + '.mp4'; vv.play().catch(() => {});
 }
-document.addEventListener('click', e => { if (e.target.closest('.tiles a')) mine = true; });
-addEventListener('hashchange', route);
+function go(d){ const f = near(d); if (!f) return; if (vd.open) history.replaceState(history.state, '', '#video-' + f); load(f); }
+const stop = () => { vv.pause(); vv.removeAttribute('src'); vv.load(); cur = ''; };
+function route(){
+  const f = location.hash.startsWith('#video-') && location.hash.slice(7);
+  if (!f || !V.some(x => x.li.dataset.v === f)){ if (vd.open) vd.close(); return; }
+  L = [...document.querySelectorAll('#hits li, .sec li')].filter(l => !l.closest('[hidden]')).map(l => l.dataset.v); if (!L.includes(f)) L = V.map(x => x.li.dataset.v);
+  if (pw){ back = true; pw.close(); } if (!vd.open) vd.showModal(); load(f); if (document.pictureInPictureElement === vv) document.exitPictureInPicture().catch(() => {});
+}
+function reopen(){ history.pushState(null, '', '#video-' + cur); mine = true; vd.showModal(); fitV(); }
+document.addEventListener('click', e => { const t = e.target.closest('.tiles .ts'); if (t){ const f = t.closest('li').dataset.v; share(name(f), link(f)); } else if (e.target.closest('.tiles a')) mine = true; });
+addEventListener('hashchange', route); addEventListener('resize', fitV);
 vv.addEventListener('error', () => { if (vv.getAttribute('src')) $('vdE').hidden = false; });
-$('vdX').addEventListener('click', () => vd.close());
+vv.addEventListener('ended', () => { if (auto() && (vd.open || small())) go(1); });
+$('vdX').addEventListener('click', () => vd.close()); $('vdN').addEventListener('click', () => go(1));
+$('vdS').addEventListener('click', () => { share(name(cur), link(cur)); if (!navigator.share){ const t = $('vdS').querySelector('span'); t.textContent = 'Link copied'; setTimeout(() => t.textContent = 'Share', 1800); } });
+const showA = () => { const a = auto(); $('vdA').setAttribute('aria-pressed', String(a)); $('vdA').textContent = 'Autoplay ' + (a ? 'on' : 'off'); }; showA();
+$('vdA').addEventListener('click', () => { try { localStorage.sc_autoplay = auto() ? '0' : '1'; } catch (e) {} showA(); });
 vd.addEventListener('click', e => { if (e.target === vd) vd.close(); });
-vd.addEventListener('close', () => { vv.pause(); vv.removeAttribute('src'); vv.load(); if (location.hash.startsWith('#video-')){ if (mine) history.back(); else history.replaceState(null, '', location.pathname + location.search); } mine = false; });
+vd.addEventListener('close', () => { if (!small()) stop(); if (location.hash.startsWith('#video-')){ if (mine) history.back(); else history.replaceState(null, '', location.pathname + location.search); } mine = false; });
+// the mini window: the video goes on while you look at the page. Chrome / Edge on a PC: our own window with ‹ ›, like on the main page; others: the one of the browser
+async function mini(){
+  if (vv.paused) vv.play().catch(() => {});
+  const plain = () => vv.requestPictureInPicture && vv.requestPictureInPicture().then(() => vd.close()).catch(() => {});
+  if (!window.documentPictureInPicture) return plain();
+  const H = Math.min(640, Math.round((screen.availHeight || 900) * .6)); let w;
+  try { w = await documentPictureInPicture.requestWindow({width: Math.max(240, Math.round(H * (vv.videoWidth || 1080) / (vv.videoHeight || 1920))), height: H, disallowReturnToOpener: true}); } catch (e) { return plain(); }
+  pw = w; back = false; const d = w.document, home = vv.nextSibling, st = d.createElement('style'), $$ = i => d.getElementById(i); d.title = 'Scan & Control';
+  st.textContent = `html,body{margin:0;height:100%;background:#000;overflow:hidden;font:14px system-ui,sans-serif;color:#fff}video{width:100%;height:100%;max-height:none!important;object-fit:contain;display:block}button{position:fixed;border-radius:50%;background:none;color:#fff;text-shadow:0 0 6px #000,0 0 2px #000;cursor:pointer;z-index:2}button,#t{opacity:0;transition:opacity .2s}.n{top:50%;margin-top:-29px;width:58px;height:58px;border:2px solid #fff9;font-size:40px;line-height:1;padding:0 0 6px}#a{left:10px}#b{right:10px}#k{top:8px;right:8px;width:38px;height:38px;border:0;font-size:20px}#t{position:fixed;left:0;right:0;top:0;padding:12px 54px 22px 12px;background:linear-gradient(#000c,#0000);font-weight:600;pointer-events:none}.on button,.on #t,button:focus-visible{opacity:1}[hidden]{display:none}@media (prefers-reduced-motion:reduce){button,#t{transition:none}}`;
+  d.head.append(st); d.body.innerHTML = '<div id="t"></div><button class="n" id="a" aria-label="Previous video">‹</button><button class="n" id="b" aria-label="Next video">›</button><button id="k" aria-label="Back to the player" title="Back to the player">⤢</button>'; d.body.prepend(vv); vv.play().catch(() => {});
+  const upd = () => { $$('a').hidden = !near(-1); $$('b').hidden = !near(1); $$('t').textContent = name(cur); }; upd(); vv.addEventListener('play', upd);
+  $$('a').onclick = () => go(-1); $$('b').onclick = () => go(1); $$('k').onclick = () => { back = true; w.close(); reopen(); };
+  let tm = 0; d.addEventListener('mousemove', () => { d.body.classList.add('on'); clearTimeout(tm); tm = setTimeout(() => d.body.classList.remove('on'), 2500); }); d.addEventListener('mouseleave', () => d.body.classList.remove('on'));
+  d.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); });
+  w.addEventListener('pagehide', () => { vv.removeEventListener('play', upd); vd.insertBefore(vv, home); pw = null; if (back) vv.play().catch(() => {}); else stop(); back = false; });
+  vd.close();
+}
+if (window.documentPictureInPicture || document.pictureInPictureEnabled && vv.requestPictureInPicture){ $('vdP').hidden = false; $('vdP').addEventListener('click', mini); }
+vv.addEventListener('leavepictureinpicture', () => { if (vd.open || !cur) return; if (!vv.paused && !vv.ended) reopen(); else stop(); });   // still playing = “back to the page”, else closed
+if ('mediaSession' in navigator) vv.addEventListener('play', () => { if (!cur) return; const ms = navigator.mediaSession, set = (a, d) => { try { ms.setActionHandler(a, near(d) ? () => go(d) : null); } catch (e) {} }; set('previoustrack', -1); set('nexttrack', 1);
+  try { ms.metadata = new MediaMetadata({title: name(cur), artist: 'Lubèrth Dijkman · Scan & Control', artwork: [{src: V.find(x => x.li.dataset.v === cur).li.querySelector('img').src}]}); } catch (e) {} });
 /*@TERMS*/
 { const P = new URLSearchParams(location.search), k = P.get('k') || ''; S.q = $('q').value = P.get('q') || ''; S.k = S.q ? '' : SUBS[k] ? 't:' + k : secs.some(s => s.dataset.k === k) ? k : ''; } draw(); route();
 }
