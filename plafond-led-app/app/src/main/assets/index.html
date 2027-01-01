@@ -8865,7 +8865,7 @@ async function ikeaFind(){
 async function ikeaUse(ip){ ikeaP = null; ikeaPairEnd = 0; IKEA = {ip}; ikeaSave(); ikeaDevs = null; ikeaMsg = ''; ikeaRender();
   if (!ikeaPaired() && await ikeaWhere() && ikeaPaired()){ ikeaMsg = '✅ This is your hub: still paired.'; ikeaDevs = null; ikeaRender(); } }
 // 29.72: the pairing follows the hub's certificate. Ask the app / the server where the hub of this address is now; true = it is known there
-let ikeaWhAt = 0;
+let ikeaWhAt = 0, ikeaNoHub = false;
 async function ikeaWhere(){
   const was = IKEA.ip; ikeaWhAt = Date.now(); if (!was || !ikeaOk() || !window.Tasmota.ikeaWhere) return false;
   let r = null; try { r = await appCall('ikeaWhere', [was], 9000); } catch(e){}
@@ -8930,7 +8930,8 @@ async function ikeaLoad(quiet){
     Object.keys(ikeaPend).forEach(id => { if (m[id]) Object.assign(m[id].attributes, ikeaPend[id]); });   // a slider still being sent wins
     ikeaDevs = m; if (!/^✅/.test(ikeaMsg)) ikeaMsg = '';
   } catch(e){ if (!quiet || !ikeaDevs) ikeaDevs = {}; ikeaMsg = ikeaErrTxt(e); if (/HTTP 401|not paired/i.test(String(e && e.message))) ikeaP = null; }
-  ikeaAt = Date.now(); if (Date.now() - ikeaWhAt > (ikeaMsg && !/^✅/.test(ikeaMsg) ? 30000 : 300000)) setTimeout(ikeaWhere, 0);
+  ikeaAt = Date.now(); const noHub = !!ikeaMsg && !/^✅/.test(ikeaMsg);   // just back after no answer: maybe at a new address
+  if (Date.now() - ikeaWhAt > (noHub ? 30000 : ikeaNoHub ? 0 : 300000)) setTimeout(ikeaWhere, 0); ikeaNoHub = noHub;
   const sig = JSON.stringify(ikeaDevs) + ikeaMsg;
   if (!quiet || sig !== ikeaSig){ ikeaSig = sig; ikeaRender(true); ikeaCardsUpdate(); }
 }
