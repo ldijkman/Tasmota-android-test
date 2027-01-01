@@ -1,0 +1,7 @@
+18:05:13 Performing Streamed Install
+Success
+
+18:05:16 
+18:05:35 labels ['Scan\xa0&amp; Control', 'Scan\xa0&amp; Control']
+18:05:49 widgets ['[16] provider ProviderId{user:0, app:10085, cmp:ComponentInfo{nl.dijkman.plafondled/nl.dijkman.plafondled.DeviceWidget}}', '[17] provider ProviderId{user:0, app:10085, cmp:ComponentInfo{nl.dijkman.plafondled/nl.dijkman.plafondled.GroupWidget}}', '[18] provider ProviderId{user:0, app:10085, cmp:ComponentInfo{nl.dijkman.plafondled/nl.dijkman.plafondled.SceneWidget}}', '[19] provider ProviderId{user:0, app:10085, cmp:ComponentInfo{nl.dijkman.plafondled/nl.dijkman.plafondled.WifiWidget}}', '[20] provider ProviderId{user:0, app:10085, cmp:ComponentInfo{nl.dijkman.plafondled/nl.dijkman.plafondled.TailscaleWidget}}']
+18:05:53 crashes: 0
