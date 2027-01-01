@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 F = '/usr/share/fonts/opentype/inter/'; font = lambda w, s: ImageFont.truetype(F + f'Inter-{w}.otf', s)
 AMBER, WHITE, GREY, GREEN, NIGHT = (240, 166, 48), (245, 245, 245), (176, 186, 205), (61, 220, 132), (14, 21, 37)
 FPS, SR, W, H = 30, 24000, 1080, 1920; BASE = '/home/claude/film_ad'; D = BASE + '/build'; os.makedirs(D + '/tts', exist_ok=True); SH = lambda n: Image.open(f'{BASE}/shots/{n}.png').convert('RGB'); BOX = json.load(open(BASE + '/box.json'))
-SAY = {'hook': "An app for every lamp? One is enough.",
+SAY = {'hook': "An app for every lamp? One is enough. Scan and Control.",
        'scan': "Tap Scan. There they are: your Shelly and Tasmota switches.",
        'tap': "Tap. Light on!",
        'all': "Hue, IKEA and Tapo too. All in one list.",
@@ -56,16 +56,16 @@ def icon(c, k, s=250):
     return im.resize((s, s), Image.LANCZOS)
 IC = [icon(*a) for a in APPS]
 def hook(t, T):
-    im = BG.copy(); c0 = T * .56; k = ease((t - c0) / .45); cx, cy = 540, 1010
+    im = BG.copy(); c0 = T * .36; k = ease((t - c0) / .45); cx, cy = 540, 1010
     if k < 1:
         for i, ic in enumerate(IC):
             s = pop((t + .25 - i * .07) / .3); x = 540 + (i % 3 - 1) * 310; y = 850 + i // 3 * 330; sh = math.sin(t * 17 + i * 2) * 5 * (1 - k)
             x += (cx - x) * k + sh; y += (cy - y) * k; n = int(250 * max(s, 0) * (1 - .75 * k))
             if n > 4: j = ic.resize((n, n), Image.LANCZOS); im.paste(j, (int(x - n / 2), int(y - n / 2)), rnd(j, max(n // 5, 1)))
-        if k == 0: words(im, [('An app for', WHITE), ('every lamp?', WHITE)], t + .5)
+        if k == 0: words(im, [('An app for', WHITE), ('every lamp!?', WHITE)], t + .5)
     k2 = pop((t - c0 - .3) / .4)
     if k2 > 0:
-        glow(im, cx, cy, 620, AMBER, .5 * min(k2, 1)); n = int(430 * k2); j = Image.new('RGB', (430, 430), (26, 34, 54)); bulb(ImageDraw.Draw(j), 215, 205, 1.25, AMBER); j = j.resize((n, n), Image.LANCZOS); im.paste(j, (int(cx - n / 2), int(cy - n / 2)), rnd(j, n // 5)); words(im, [('One is', WHITE), ('enough.', AMBER)], t - c0 - .3)
+        glow(im, cx, cy, 620, AMBER, .5 * min(k2, 1)); n = int(430 * k2); j = Image.new('RGB', (430, 430), (26, 34, 54)); bulb(ImageDraw.Draw(j), 215, 205, 1.25, AMBER); j = j.resize((n, n), Image.LANCZOS); im.paste(j, (int(cx - n / 2), int(cy - n / 2)), rnd(j, n // 5)); words(im, [('One is', WHITE), ('enough.', WHITE)], t - c0 - .3); words(im, [('Scan & Control', AMBER)], t - T * .6, 1290, 124)
     return im
 # ---- 2. scan
 S0, S1, FO = SH('scan0'), SH('scan1'), SH('found')
@@ -143,7 +143,7 @@ aud, T = [], {}
 for n in ORDER:
     ss = [voice(x) for x in re.split(r'(?<=[.!?:])\s+', SAY[n])]; a = np.concatenate([np.concatenate([x, np.zeros(int(SR * .12), np.float32)]) for x in ss]); L = LEAD.get(n, .25); T[n] = round((L + len(a) / SR + TAIL.get(n, .35)) * FPS) / FPS; b = np.zeros(round(T[n] * SR)); b[int(L * SR):int(L * SR) + len(a)] = a; print(n, round(T[n], 2), [round(len(x) / SR, 2) for x in ss])
     def add(t, x): i = int(t * SR); m = min(len(x), len(b) - i); b[i:i + m] += x[:m]
-    if n == 'hook': add(T[n] * .56 + .3, note(523, .9, .09, 5)); add(T[n] * .56 + .38, note(784, .9, .09, 5))
+    if n == 'hook': add(T[n] * .36 + .3, note(523, .9, .09, 5)); add(T[n] * .36 + .38, note(784, .9, .09, 5))
     if n == 'scan': add(T[n] * .36, note(1400, .05, .12, 90)); [add(T[n] * .52 + i * .07, note(f, .6, .06, 7)) for i, f in enumerate((659, 784, 988))]
     if n == 'tap': add(T[n] * .30, note(1400, .05, .16, 90)); add(T[n] * .30 + .04, note(523, 1.4, .1, 3)); add(T[n] * .30 + .1, note(659, 1.3, .08, 3)); add(T[n] * .30 + .16, note(1047, 1.2, .06, 3))
     aud.append(b)
