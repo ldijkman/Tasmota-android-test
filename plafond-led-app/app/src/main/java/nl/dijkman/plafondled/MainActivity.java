@@ -1296,7 +1296,16 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void ikeaFind(final String prefix, final String id) {
             new Thread(() -> {
-                try { callback(id, true, "{\"hubs\":" + Ikea.find(prefix) + "}"); }
+                try { callback(id, true, "{\"hubs\":" + Ikea.find(MainActivity.this, prefix) + "}"); }
+                catch (Exception e) { callback(id, false, e.toString()); }
+            }).start();
+        }
+
+        /** 29.72 Tasmota.ikeaWhere(ip, id): {ip, paired} = the address of that hub now (the pairing follows its certificate) */
+        @JavascriptInterface
+        public void ikeaWhere(final String ip, final String id) {
+            new Thread(() -> {
+                try { callback(id, true, Ikea.where(MainActivity.this, ip).toString()); }
                 catch (Exception e) { callback(id, false, e.toString()); }
             }).start();
         }
@@ -1534,7 +1543,11 @@ public class MainActivity extends Activity {
                     List<Future<JSONObject>> jobs = new ArrayList<>();
                     for (int i = fr[0]; i <= fr[1]; i++) { final String ip = prefix + i; jobs.add(pool.submit(() -> look(ip))); }
                     final java.util.Map<String, Future<JSONObject>> doors = new java.util.LinkedHashMap<>();   // 29.62: Camera Stream (8080) and house server (8800), beside the normal sweep
-                    for (int i = fr[0]; i <= fr[1]; i++) { final String ip = prefix + i; doors.put(ip, pool2.submit(() -> Ports.look(ip))); }
+                    for (int i = fr[0]; i <= fr[1]; i++) { final String ip = prefix + i; doors.put(ip, pool2.submit(() -> {
+                        JSONObject o = Ports.look(ip);
+                        String k = Ikea.door(MainActivity.this, ip);   // 29.72: the IKEA hub (8443)
+                        return k.isEmpty() ? o : (o == null ? new JSONObject() : o).put("ikea", k);
+                    })); }
                     final java.util.Map<String, JSONObject> byIp = new java.util.concurrent.ConcurrentHashMap<>();
                     for (Future<JSONObject> f : jobs) {
                         try { JSONObject o = f.get(40, TimeUnit.SECONDS); if (o != null) byIp.put(o.getString("ip"), o); } catch (Exception ignored) { }
@@ -1575,7 +1588,7 @@ public class MainActivity extends Activity {
                             try { names(e.getKey(), o); } catch (Exception ignored) { }
                             byIp.put(e.getKey(), o);
                         }
-                        for (String k : new String[]{"stream", "cam", "server", "house", "hid", "hkind", "hnet", "hname"}) if (d.has(k) && !o.has(k)) o.put(k, d.get(k));
+                        for (String k : new String[]{"stream", "cam", "server", "house", "hid", "hkind", "hnet", "hname", "ikea"}) if (d.has(k) && !o.has(k)) o.put(k, d.get(k));
                     }
                     List<JSONObject> list = new ArrayList<>(byIp.values());
                     Collections.sort(list, (a, b) -> lastPart(a.optString("ip")) - lastPart(b.optString("ip")));

@@ -32,7 +32,7 @@ import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowse
 import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.46'
+VERSION = '1.47'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -369,6 +369,7 @@ BRIDGE_JS = r"""
     ikeaPairStart(ip, id) { api('/api/ikeapairstart', { ip }, id); },
     ikeaPairFinish(ip, id) { api('/api/ikeapairfinish', { ip }, id); },
     ikeaFind(prefix, id) { api('/api/ikeafind', { prefix }, id); },
+    ikeaWhere(ip, id) { api('/api/ikeawhere', { ip }, id); },   // 1.47: the hub's address now (the pairing follows its certificate)
     ikeaForget(ip) { fetch('/api/ikeaforget', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ ip }) }).catch(() => {}); },
     ikeaPaired(ip) {
       try { const x = new XMLHttpRequest(); x.open('POST', '/api/ikeapaired', false); x.setRequestHeader('Content-Type', 'application/json'); x.setRequestHeader('X-PC-Token', T);
@@ -548,7 +549,7 @@ def ikea_pair_start(ip):
         st, txt, fp = ikea_raw(ip, 'GET', '/v1/oauth/authorize?audience=homesmart.local&response_type=code&code_challenge=%s&code_challenge_method=S256' % ch)
         if st >= 300: return {'ok': False, 'body': 'HTTP %d %s' % (st, txt[:200])}
         _IKEA_PEND[ip] = (json.loads(txt)['code'], ver)
-        IKEA[ip] = {'pin': fp, 'tok': ''}; ikea_save()
+        IKEA[ip] = {'pin': fp, 'tok': ''}; ikea_save()    # this also ends an old "moved to" of this address
         return {'ok': True, 'body': '{"ok":true}'}
     except Exception as e:
         return {'ok': False, 'body': str(e)}
@@ -562,10 +563,81 @@ def ikea_pair_finish(ip):
         st, txt, _ = ikea_raw(ip, 'POST', '/v1/oauth/token', form, form=True, pin=IKEA[ip]['pin'])
         tok = json.loads(txt).get('access_token', '') if st < 300 else ''
         if tok:
-            IKEA[ip]['tok'] = tok; ikea_save(); _IKEA_PEND.pop(ip, None)
+            ikea_settle(ip, IKEA[ip]['pin'], tok); _IKEA_PEND.pop(ip, None)
         return {'ok': True, 'body': json.dumps({'paired': bool(tok)})}
     except Exception as e:
         return {'ok': False, 'body': str(e)}
+
+
+# 1.47: the pairing follows the hub. Every hub has its own certificate, and nobody else can use it: the same certificate at another
+# address = the same hub (after a new router, or a new address from the router). The token only goes to that certificate. Same as Ikea.java.
+_ikea_lock = threading.Lock()
+_ikea_hunt = {}      # address -> [misses, time of the next search, waiting time]
+
+
+def ikea_at(ip):
+    """where the hub of this (older) address is now"""
+    n = (IKEA.get(ip) or {}).get('now')
+    return n if n and (IKEA.get(n) or {}).get('tok') else ip
+
+
+def ikea_settle(ip, pin, tok):
+    """this hub lives at ip: every older address of the same hub points there"""
+    with _ikea_lock:
+        for k, h in list(IKEA.items()):
+            if k != ip and h.get('pin') == pin: IKEA[k] = {'pin': pin, 'tok': tok, 'now': ip}
+        IKEA[ip] = {'pin': pin, 'tok': tok}
+        ikea_save()
+
+
+def ikea_forget(ip):
+    pin = (IKEA.get(ip) or {}).get('pin')
+    with _ikea_lock:
+        for k in [k for k, h in IKEA.items() if k == ip or (pin and h.get('pin') == pin)]: IKEA.pop(k, None); _IKEA_PEND.pop(k, None)
+        ikea_save()
+
+
+def ikea_door(ip):
+    """what is behind port 8443: '' nothing, 'tls' something with https, 'hub' an IKEA hub by its certificate, 'mine' the hub we are paired with.
+    Only looks at the certificate: sends no question and no token."""
+    try:
+        with socket.create_connection((ip, 8443), timeout=0.9): pass
+        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT); ctx.check_hostname = False; ctx.verify_mode = ssl.CERT_NONE
+        with socket.create_connection((ip, 8443), timeout=2.5) as raw, ctx.wrap_socket(raw) as t: der = t.getpeercert(True)
+    except Exception: return ''
+    pin = hashlib.sha256(der).hexdigest()
+    h = next((h for h in list(IKEA.values()) if h.get('pin') == pin and h.get('tok')), None)
+    if h:
+        if (IKEA.get(ip) or {}) != {'pin': pin, 'tok': h['tok']}: ikea_settle(ip, pin, h['tok'])
+        return 'mine'
+    return 'hub' if re.search(rb'gw2-|dirigera|homesmart|ikea', der, re.I) else 'tls'
+
+
+def ikea_search(ip):
+    """look for the hub of this address in its network and in this computer's own networks"""
+    nets = [ip.rsplit('.', 1)[0] + '.']
+    for a in list(my_nets()) + [local_ip()]:
+        p = a.rsplit('.', 1)[0] + '.'
+        if p not in nets and ikea_ip_ok(p + '1') and not p.startswith('127.'): nets.append(p)
+    for p in nets[:4]:
+        with cf.ThreadPoolExecutor(64) as ex: list(ex.map(ikea_door, [p + str(i) for i in range(1, 255)]))
+        if ikea_at(ip) != ip: return print('IKEA hub: new address ' + ikea_at(ip))
+
+
+def ikea_miss(ip):
+    """no answer, or another device answers there: search after the second miss, then after 5, 10, 20 … 60 minutes"""
+    m = _ikea_hunt.setdefault(ip, [0, 0, 300]); m[0] += 1
+    if m[0] < 2 or time.time() < m[1]: return
+    m[1] = time.time() + m[2]; m[2] = min(3600, m[2] * 2)
+    threading.Thread(target=ikea_search, args=(ip,), daemon=True).start()
+
+
+def ikea_where(ip):
+    """the address of this hub now, and if we are paired with it; an address we do not know yet: look whose certificate is there"""
+    if not ikea_ip_ok(ip): return {'ok': False, 'body': 'not a home network address'}
+    if not (IKEA.get(ip) or {}).get('tok') and ip not in _IKEA_PEND: ikea_door(ip)
+    n = ikea_at(ip)
+    return {'ok': True, 'body': json.dumps({'ip': n, 'paired': bool((IKEA.get(n) or {}).get('tok'))})}
 
 
 def ikea_request(ip, method, path, body):
@@ -573,12 +645,14 @@ def ikea_request(ip, method, path, body):
     if not ikea_ip_ok(ip): return {'ok': False, 'body': 'not a home network address'}
     if not path.startswith('/v1/') or any(c in path for c in '\r\n '): return {'ok': False, 'body': 'bad path'}
     if m not in ('GET', 'PATCH', 'POST', 'PUT', 'DELETE'): return {'ok': False, 'body': 'bad method'}
-    h = IKEA.get(ip) or {}
+    now = ikea_at(ip); h = IKEA.get(now) or {}
     if not h.get('tok') or not h.get('pin'): return {'ok': False, 'body': 'HTTP 401 not paired'}
     try:
-        st, txt, _ = ikea_raw(ip, m, path, body or None, tok=h['tok'], pin=h['pin'])
+        st, txt, _ = ikea_raw(now, m, path, body or None, tok=h['tok'], pin=h['pin'])
+        _ikea_hunt.pop(now, None)
         return {'ok': st < 400, 'body': (txt or '{}') if st < 400 else 'HTTP %d %s' % (st, txt[:300])}
     except Exception as e:
+        ikea_miss(now)
         return {'ok': False, 'body': str(e)}
 
 
@@ -586,13 +660,8 @@ def ikea_find(prefix):
     """Addresses in prefix (e.g. '192.168.1.') with port 8443 open and a TLS answer: {hubs:[{ip, cn}]}"""
     if not re.fullmatch(r'\d{1,3}\.\d{1,3}\.\d{1,3}\.', prefix or '') or not ikea_ip_ok(prefix + '1'): return {'ok': False, 'body': 'bad range'}
     def probe(i):
-        ip = prefix + str(i)
-        try:
-            with socket.create_connection((ip, 8443), timeout=0.7): pass
-            ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT); ctx.check_hostname = False; ctx.verify_mode = ssl.CERT_NONE
-            with socket.create_connection((ip, 8443), timeout=2.5) as raw, ctx.wrap_socket(raw) as t: t.getpeercert(True)
-            return {'ip': ip, 'cn': ''}
-        except Exception: return None
+        ip = prefix + str(i); d = ikea_door(ip)
+        return {'ip': ip, 'cn': 'IKEA' if d != 'tls' else '', 'mine': d == 'mine'} if d else None
     with cf.ThreadPoolExecutor(64) as ex: hubs = [h for h in ex.map(probe, range(1, 255)) if h]
     return {'ok': True, 'body': json.dumps({'hubs': hubs})}
 
@@ -1400,7 +1469,7 @@ def lsc_cycle(now=None):
 # Button presses (remotePressEvent) go to the PC's own app page, which runs "Button actions via this app".
 def ikea_ws(ip, on_text, stop, idle=50):
     """Open the websocket and call on_text(str) for every text message until stop() is true. Raises on errors."""
-    h = IKEA.get(ip) or {}
+    ip = ikea_at(ip); h = IKEA.get(ip) or {}
     if not ikea_ip_ok(ip): raise RuntimeError('not a home network address')
     if not h.get('tok') or not h.get('pin'): raise RuntimeError('not paired')
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT); ctx.check_hostname = False; ctx.verify_mode = ssl.CERT_NONE
@@ -1959,7 +2028,7 @@ def house_info(j):
 
 
 def doors(ip, cam=8080, house=8800):
-    """Two more doors at every address: Camera Stream (8080) and our house server (8800). Same as Ports.java in the app.
+    """More doors at every address: Camera Stream (8080), our house server (8800), and since 1.47 the IKEA hub (8443, ikea_door). Same as Ports.java in the app.
     One address at a time, so it also works through Tailscale. An open port is not enough: the answer must be ours."""
     def js(port, path):
         try:
@@ -1982,6 +2051,8 @@ def doors(ip, cam=8080, house=8800):
     j = js(house, '/manifest.json')
     if j.get('short_name') == 'Scan & Control':
         o['house'] = 'http://%s:%d/' % (ip, house); o.update(house_info(j))
+    k = ikea_door(ip)
+    if k: o['ikea'] = k
     return ip, o
 
 
@@ -3315,10 +3386,11 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == '/api/tapoacct': r = {'ok': True, 'body': tapo_set_creds(str(q.get('email') or ''), str(q.get('pw') or ''))}
         elif self.path == '/api/tapoacctset': r = {'ok': True, 'body': 'yes' if tapo_has() else 'no'}
         elif self.path.startswith(('/api/lsc', '/api/tuya')): r = lsc_api(self.path, q) or {'ok': False, 'body': 'unknown'}   # 1.35: LSC / Tuya
+        elif self.path == '/api/ikeawhere': r = ikea_where(str(q.get('ip', '')))
         elif self.path == '/api/ikeapaired':
-            h = IKEA.get(str(q.get('ip', ''))) or {}; r = {'ok': True, 'body': 'yes' if h.get('tok') and h.get('pin') else 'no'}
+            h = IKEA.get(ikea_at(str(q.get('ip', '')))) or {}; r = {'ok': True, 'body': 'yes' if h.get('tok') and h.get('pin') else 'no'}
         elif self.path == '/api/ikeaforget':
-            IKEA.pop(str(q.get('ip', '')), None); _IKEA_PEND.pop(str(q.get('ip', '')), None); ikea_save(); r = {'ok': True, 'body': ''}
+            ikea_forget(str(q.get('ip', ''))); r = {'ok': True, 'body': ''}
         elif self.path == '/api/auth':
             AUTH.clear(); AUTH.update({str(k): str(v) for k, v in q.items() if v}); auth_save()
             r = {'ok': True, 'body': ''}

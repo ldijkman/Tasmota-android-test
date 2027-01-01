@@ -232,6 +232,7 @@
     ikeaPairStart(ip, id) { api('/api/ikeapairstart', { ip }, id); },
     ikeaPairFinish(ip, id) { api('/api/ikeapairfinish', { ip }, id); },
     ikeaFind(prefix, id) { api('/api/ikeafind', { prefix }, id); },
+    ikeaWhere(ip, id) { api('/api/ikeawhere', { ip }, id); },   // 1.47: the hub's address now (the pairing follows its certificate)
     ikeaForget(ip) { fetch('/api/ikeaforget', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ ip }) }).catch(() => {}); },
     ikeaPaired(ip) {
       try { const x = new XMLHttpRequest(); x.open('POST', '/api/ikeapaired', false); x.setRequestHeader('Content-Type', 'application/json'); x.setRequestHeader('X-PC-Token', T);
