@@ -3192,7 +3192,7 @@ async function refreshAllDevs(){
   await Promise.all(loadDevs().filter(d => d.thermo && (devLive[d.ip] || {}).state !== 'offline').map(d => fetchThermo(d.ip)));
   refreshingAll = false;
   renderDevs();
-  checkMacs();
+  checkMacs(); ikeaPxFollow(); goneCheck();   // 29.74
   // timers + klok + zonstijden per apparaat (eens per 5 minuten)
   const stale = loadDevs().filter(d => !['offline','locked'].includes((devLive[d.ip] || {}).state) &&
     (!devSched[d.ip] || Date.now() - devSched[d.ip].fetched > 5*60e3));
@@ -8066,7 +8066,7 @@ async function hueFind(){
   loadDevs().forEach(d => { const p = netPrefixOf(d.ip); if (p && p !== ph && !ranges.includes(p + 'x')) ranges.push(p + 'x'); });
   let found = [];
   for (const r of ranges){
-    try { const res = await appCall('netScan', [r], 120000); found = ((res && res.devices) || []).filter(d => d.kind === 'hue'); if (!netLast) netLast = res; } catch(e){}
+    try { const res = netTs(await appCall('netScan', [r], 120000)); found = ((res && res.devices) || []).filter(d => d.kind === 'hue'); if (!netLast) netLast = res; } catch(e){}
     if (found.length) break;
   }
   hueBusy = false;
@@ -8526,6 +8526,8 @@ function hueEditBase(id){
   v.hidden = false; v.scrollTop = 0; document.body.classList.add('noscroll');
 }
 /* ---- Network scan (☰): every device that answers in a range, with what it is and its names (9 Dec 2026) ---- */
+// 29.74: names that end in the private name of somebody's Tailscale network (host.tail1234.ts.net): only the host
+const netTs = r => { ((r && r.devices) || []).forEach(d => ['dns', 'mdns', 'name'].forEach(k => { if (typeof d[k] === 'string') d[k] = d[k].replace(/\.[\w-]+\.ts\.net\.?$/i, ''); })); return r; };
 let netLast = null, netBusy = 0, netTick = null, netErr = '';
 function netPrefixOf(ip){ const m = /^(\d{1,3}\.\d{1,3}\.\d{1,3})\.\d{1,3}$/.exec(hostOf(ip || '')); return m ? m[1] + '.' : ''; }
 function netMyIp(){ try { return JSON.parse(window.Tasmota.wifiInfo()).ip || ''; } catch(e){ return ''; } }
@@ -8587,7 +8589,7 @@ async function netScan(){
   try { localStorage.setItem('tas_net_range', r); } catch(e){}
   netBusy = Date.now(); netErr = ''; netRender();
   clearInterval(netTick); netTick = setInterval(() => { const b = document.getElementById('netGo'); if (b && netBusy) b.textContent = netBusyTxt(); }, 1000);
-  try { netLast = await appCall('netScan', [r], 120000); await ikeaWhere(); }
+  try { netLast = netTs(await appCall('netScan', [r], 120000)); await ikeaWhere(); }
   catch(e){ netLast = null; netErr = 'Scan failed: ' + String(e && e.message || e); }
   clearInterval(netTick); netBusy = 0; netRender();
 }
@@ -12269,7 +12271,7 @@ async function camFind(){   // the same scan as ☰ › Network scan, then only 
   const r = (netRanges().find(x => / of your switches$/.test(x[1])) || [''])[0];   // where your switches are, else this phone's network
   camFindBusy = Date.now(); camFindErr = ''; camFindRes = null; camFoundDraw();
   clearInterval(camFindT); camFindT = setInterval(camFoundDraw, 1000);
-  try { netLast = await appCall('netScan', [r], 120000); camFindRes = ((netLast && netLast.devices) || []).filter(netIsCam); }
+  try { netLast = netTs(await appCall('netScan', [r], 120000)); camFindRes = ((netLast && netLast.devices) || []).filter(netIsCam); }
   catch(e){ camFindErr = 'Search failed: ' + String(e && e.message || e); }
   clearInterval(camFindT); camFindBusy = 0; camFoundDraw();
 }
@@ -12511,7 +12513,7 @@ const MV_GENERIC = /^(tasmota|sonoff|password protected|shelly.*|obk.*|openbeken
 function planMoves(all, found){
   const hosts = all.filter(d => relayOf(d.ip) === 1), fAt = {}, map = {}, saved = new Set(hosts.map(d => d.ip));
   found.forEach(f => { fAt[f.ip] = f; });
-  const gone = d => isLost(d.ip) || !fAt[d.ip];   // did not answer at its saved address
+  const gone = d => isLost(d.ip) || !fAt[d.ip] || !!(d.mac && fAt[d.ip].mac && d.mac !== fAt[d.ip].mac);   // did not answer at its saved address (29.74: or another device is there now, two that changed places)
   // 1. MAC: a found device whose MAC belongs to a saved card at another address
   found.forEach(f => { if (!f.mac) return;
     const c = hosts.filter(d => d.mac === f.mac && d.ip !== f.ip && gone(d));
@@ -12548,14 +12550,75 @@ function renameHosts(map){
   [devLive, devSched, devPulse, devEnergy, relaysChecked].forEach(o => Object.keys(o).forEach(k => { if (touched.has(hostOf(k))) delete o[k]; }));
   const cur = ipEl.value.trim();
   if (map[hostOf(cur)]){ ipEl.value = tr(cur); try { localStorage.setItem('tas_ip', ipEl.value); } catch(e){} }
+  try { const T = ttStuckAll(), T2 = {}; Object.keys(T).forEach(k => { T2[tr(k)] = T[k]; }); localStorage.setItem('tas_ttstuck', JSON.stringify(T2)); } catch(e){}   // 29.74
   if (APP && window.Tasmota.renameDevices) try { window.Tasmota.renameDevices(JSON.stringify(map)); } catch(e){}
-  saveDevs(devs);
+  saveDevs(devs); ikeaPxFollow();
+}
+/* 29.74: IKEA buttons and wheel name a Tasmota / Shelly by its address (tas_ikea_px). Its MAC is remembered next to it (tas_px_mac = {key: mac}),
+   so the button follows the switch, also when another device (house server) did the scan. */
+function ikeaPxFollow(){
+  const devs = loadDevs(), by = {}; devs.forEach(d => { by[d.ip] = d; });
+  const macAt = k => { const d = by[k] && (by[hostOf(k)] || by[k]); return d && d.mac || ''; };
+  let M = {}; try { M = JSON.parse(localStorage.getItem('tas_px_mac') || '{}') || {}; } catch(e){}
+  const N = {}; let moved = false;
+  const to = k => { k = String(k); if (/^(scene|[a-z]+):/.test(k)) return k;
+    const m = M[k], here = macAt(k); let n = k;
+    if (m && here !== m){ const c = devs.filter(d => relayOf(d.ip) === 1 && d.mac === m);
+      if (c.length === 1){ const t = c[0].ip + (relayOf(k) > 1 ? '#' + relayOf(k) : ''); if (by[t]) n = t; } }
+    if (n !== k) moved = true;
+    const mm = n !== k ? m : here || m; if (mm) N[n] = mm; return n; };
+  Object.values(IKEA_PX).forEach(R => Object.values(R || {}).forEach(x => { if (x && Array.isArray(x.k)) x.k = [...new Set(x.k.map(to))]; }));
+  try { const a = JSON.stringify(N); if (a !== JSON.stringify(M)) localStorage.setItem('tas_px_mac', a); } catch(e){}
+  if (moved) ikeaPxSaveAll();
+}
+/* 29.74: a saved switch (MAC known) that stays silent is searched by itself in its own network: after 3 minutes, then after 10, 30, 60 minutes and every
+   3 hours, for 2 weeks. Only a matching MAC moves a card; nothing is added, no password goes to an unknown address. Kept in tas_gone = {s: {mac: [since, misses]}, at, n, sig}. */
+const GONE_WAIT = [3, 10, 30, 60, 180]; let goneMiss = {}, scanNo = 0;
+async function goneCheck(){
+  if (!APP || scanning || dragging || document.hidden || !window.Tasmota.scanRange) return;
+  let G = {}; try { G = JSON.parse(localStorage.getItem('tas_gone') || '{}') || {}; } catch(e){}
+  const now = Date.now(), all = loadDevs(), hosts = all.filter(d => relayOf(d.ip) === 1), S = {}, miss = {};
+  const ok = d => ['on', 'off', 'locked'].includes((devLive[d.ip] || {}).state), pre = ip => ip.slice(0, ip.lastIndexOf('.') + 1), v4 = ip => /^\d+(\.\d+){3}$/.test(ip);
+  const live = hosts.filter(d => ok(d) && v4(d.ip)), st = homeInfoSafe();
+  if (st === 'away' || st === 'data' || st === 'ts') return;   // not on the home Wi-Fi: silent switches are normal
+  if (!live.length && st !== 'home') return;   // nothing answers at all: no Wi-Fi, or another network
+  hosts.forEach(d => { if (!d.mac || ok(d) || hosts.some(x => x !== d && x.mac === d.mac && ok(x))) return;
+    S[d.mac] = (G.s || {})[d.mac] || now; miss[d.mac] = (goneMiss[d.mac] || 0) + 1; });
+  goneMiss = miss; G.sig = String(G.sig || '').split(',').filter(m => S[m]).join();   // one that came back counts as new the next time
+  const L = hosts.filter(d => S[d.mac] && miss[d.mac] >= 2 && now - S[d.mac] < 14 * 864e5), sig = L.map(d => d.mac).sort().join();
+  const save = () => { try { localStorage.setItem('tas_gone', JSON.stringify(G)); } catch(e){} };
+  const fresh = L.some(d => !String(G.sig || '').includes(d.mac));   // another one went silent: start again at 3 minutes
+  G.s = S; if (fresh || !L.length) G.n = 0, G.at = 0;
+  const first = Math.max(0, ...L.filter(d => !String(G.sig || '').includes(d.mac)).map(d => S[d.mac])), n = Math.min(G.n || 0, GONE_WAIT.length - 1);
+  if (!L.length || now - (G.n ? G.at : first || G.at) < GONE_WAIT[n] * 60e3){ save(); return; }
+  if (['editView', 'schedView'].some(i => { const v = document.getElementById(i); return v && !v.hidden; })){ save(); return; }   // somebody is changing a switch now
+  G.sig = sig; G.at = now; G.n = (G.n || 0) + 1; save();
+  const nets = [...new Set(L.filter(d => v4(d.ip)).map(d => pre(d.ip)).concat(L.some(d => !v4(d.ip)) ? live.map(d => pre(d.ip)) : []))].slice(0, 3);
+  for (const p of nets) await goneSearch(p);
+}
+function homeInfoSafe(){ return window.Tasmota.homeInfo ? homeInfo().state || '' : ''; }
+async function goneSearch(p){
+  if (scanning) return; const no = ++scanNo; scanning = true; let moves = {};
+  try {
+    if (window.Tasmota.scanHints) try { window.Tasmota.scanHints(''); } catch(e){}
+    const r = await appCall('scanRange', [p + '0/24'], 40000), found = r && r.devices || [], saved = new Set(loadDevs().map(d => d.ip));
+    await Promise.all(found.map(async f => { f.mac = normMac(f.mac); if (f.mac || f.kind === 'shelly') return;
+      try { if (!f.protected) f.mac = macOf(await appGet(`http://${f.ip}/cm?cmnd=Status%205`)); else if (saved.has(f.ip)) f.mac = await fetchMac(f.ip); } catch(e){} }));
+    if (no !== scanNo) return;   // Scan network was pressed meanwhile: that one does it
+    safeList(found, ['pw']);
+    const all = loadDevs(); moves = planMoves(all.map(d => Object.assign({}, d, {name: '', friendly: ''})), found);   // no names: the MAC decides
+    const T = Object.keys(moves).filter(o => !isLost(moves[o])); if (!T.length) moves = {};
+    if (T.length){ renameHosts(moves); const D = loadDevs(); D.forEach(d => { if (T.some(o => moves[o] === hostOf(d.ip))){ d.missing = false; d.seen = Date.now(); } }); saveDevs(D); renderScenes();
+      const txt = T.map(o => { const d = all.find(x => x.ip === o); return `${esc(d && (d.friendly || d.name) || o)} (${isLost(o) ? 'back' : esc(o)} → ${esc(moves[o])})`; }).join(', ');
+      scanNote = `<span style="color:var(--ok, #4caf50)">New address followed: ${txt}</span>`; showToast('New address followed: ' + txt, 6000); }
+  } catch(e){} finally { if (no === scanNo) scanning = false; }
+  if (Object.keys(moves).length){ renderDevs(); refreshAllDevs(); }
 }
 // Eén keer per sessie: MAC-adressen leren en controleren of op elk adres nog dezelfde schakelaar zit
-let macChecked = false;
+let macChecked = 0;   // 29.74: again every hour (a page that stays open)
 async function checkMacs(){
-  if (!APP || macChecked || scanning) return;
-  macChecked = true;
+  if (!APP || Date.now() - macChecked < 3600e3 || scanning) return;
+  macChecked = Date.now();
   const hosts = loadDevs().filter(d => relayOf(d.ip) === 1 && !isLost(d.ip) && (devLive[d.ip] || {}).state !== 'offline');
   const got = await Promise.all(hosts.map(d => fetchMac(d.ip)));
   const all = loadDevs(); let learned = false, moved = false;
@@ -12575,7 +12638,7 @@ async function scanNet(){
   scanNote = 'Querying all addresses, about 5–15 seconds…'; renderDevs();
   try {
     const rng = rangeEl.value.trim();
-    scanning = true;
+    scanning = true; scanNo++;
     if (window.Tasmota.scanHints) try { window.Tasmota.scanHints(loadDevs().map(d => d.ip).join(',')); } catch(e){}
     // Oudere app-versies kennen alleen scan()
     const r = window.Tasmota.scanRange ? await appCall('scanRange', [rng], 40000)
@@ -12606,7 +12669,7 @@ async function scanNet(){
     scanNote = found.length ? `${found.length} found in ${esc(subnet)}`
                             : `No Tasmota or Shelly found in ${esc(subnet || 'the network')}.`;
     if (movedTxt.length) scanNote += `<br><span style="color:var(--ok, #4caf50)">New address followed: ${movedTxt.join(', ')}</span>`;
-    macChecked = true;
+    macChecked = Date.now();
   } catch(e){ scanNote = 'Scan failed: ' + esc(e.message); }
   scanning = false;
   renderDevs(); refreshAllDevs();
@@ -13317,7 +13380,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 <script>/* 28.44: backup of the setup in Android's own storage (Tasmota.backupSet), saved when it changes */
 (function(){
   const T = window.Tasmota; if (!T || !T.backupSet) return;
-  const SKIP = /^(tas_(hue_timers|hue_tend|ikea_timers|tips_seen|up_fold|first)|hs_rl)$/;
+  const SKIP = /^(tas_(gone|hue_timers|hue_tend|ikea_timers|tips_seen|up_fold|first)|hs_rl)$/;
   const keep = k => /^(tas_|hv_)/.test(k) && !SKIP.test(k);
   let last = '';
   function save(){
