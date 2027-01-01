@@ -39,6 +39,11 @@ p{margin:0 0 20px;color:#d5dcec}
 .b{display:grid;gap:12px}
 .b a,.b button{display:flex;align-items:center;justify-content:center;min-height:54px;padding:10px 18px;border-radius:14px;border:2px solid #f0a630;background:none;color:#fff;font-weight:700;font-size:1.05rem;line-height:1.25;font-family:inherit;text-decoration:none;text-align:center;cursor:pointer}
 .b .m{background:#f0a630;color:#14203a}.b .g{border-color:#3ddc84;background:#3ddc84;color:#0b2414}
+.q{display:flex;align-items:center;gap:16px;width:100%;margin-top:16px;padding:10px;border:0;border-radius:14px;background:rgba(255,255,255,.08);color:#fff;font-family:inherit;font-size:1rem;line-height:1.35;text-align:left;cursor:zoom-in}
+.q img{flex:none;width:147px;height:147px;border-radius:8px;image-rendering:pixelated;background:#fff}.q b{display:block;color:#3ddc84;font-size:1.1rem;margin-bottom:4px}.q span{color:#d5dcec}
+@media (max-width:400px){.q img{width:98px;height:98px}}
+#d{border:0;border-radius:18px;padding:18px;background:#fff;color:#14203a;text-align:center;font-weight:700;max-width:calc(100vw - 24px);cursor:zoom-out}#d::backdrop{background:rgba(5,8,16,.85)}
+#d img{display:block;width:294px;max-width:100%;height:auto;margin:0 auto 8px;image-rendering:pixelated}#d button{margin-top:12px;border:0;border-radius:12px;background:#14203a;color:#fff;font-weight:700;font-size:1rem;font-family:inherit;min-height:48px;padding:0 26px;cursor:pointer}
 a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 small{display:block;margin-top:18px;color:#aab4cb}small a{color:#f0a630}
 </style>
@@ -56,9 +61,11 @@ small{display:block;margin-top:18px;color:#aab4cb}small a{color:#f0a630}
       <button type="button" id="h">🔗 Share this video</button>
       <a href="videos.html">🎬 All videos</a>
     </div>
+    <button type="button" class="q" id="q"><img src="img/qr-sc-apk.png" width="147" height="147" alt="QR code: download the Android app"><span><b>Scan to get the app</b>Point the camera of your Android phone at it. Tap to enlarge.</span></button>
     <small><a href="./">Website</a> · by Lubèrth Dijkman, built together with Claude</small>
   </div>
 </main>
+<dialog id="d" aria-label="QR code of the Android app"><img src="img/qr-sc-apk.png" width="294" height="294" alt="QR code: download the Android app">Scan to get the Android app<br><button type="button">Close</button></dialog>
 <script>
 // somebody who tapped the picture wants to see it: start with sound, and when the browser does not allow that, without
 (function(){
@@ -69,6 +76,9 @@ small{display:block;margin-top:18px;color:#aab4cb}small a{color:#f0a630}
   }
   s.onclick = function(){ v.muted = false; v.currentTime = 0; v.play(); s.hidden = true; };
   v.onvolumechange = function(){ if (!v.muted) s.hidden = true; };
+  var d = document.getElementById('d');
+  document.getElementById('q').onclick = function(){ if (d.showModal) d.showModal(); };
+  d.onclick = function(){ d.close(); };
   h.onclick = function(){
     var u = 'https://ldijkman.github.io/Tasmota-android-test/one-app.html';
     if (navigator.share) return navigator.share({title: 'An app for every lamp!? One is enough. 💡', url: u}).catch(function(){});
