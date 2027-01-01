@@ -11,16 +11,16 @@ def item(i):
     a = nerd.index('id="%s"' % i); b = nerd.find('class="ao-head"', a)
     return nerd[a:b if b > 0 else len(nerd)]
 
-def cards(i, plain):
-    """-> [name, what it is, t(ested) s(hould work) n(ot tested) x (not in the app), link]"""
+def cards(i, plain, pics=False):
+    """-> [name, what it is, t(ested) s(hould work) n(ot tested) x (not in the app), link, picture (only with pics)]"""
     out = []
     for m in re.finditer(r'<(a|div|span)\b([^>]*)class="ikp"([^>]*)>(.*?)</\1>(?=\s*(?:<(?:a|div|span)\b[^>]*class="ikp"|</div>|<))', item(i), re.S):
         at, b = m.group(2) + m.group(3), m.group(4)
         if '<b>' not in b: continue
         sm = [txt(x) for x in re.findall(r'<small[^>]*>(.*?)</small>', b, re.S)]
         st = 't' if 'ikp-ok' in b else 'x' if any('not in the app' in x for x in sm) else 'n' if any('not tested' in x for x in sm) else plain
-        href = re.search(r'href="([^"]+)"', at)
-        out.append([txt(re.search(r'<b>(.*?)</b>', b, re.S).group(1)), sm[0] if sm else '', st, html.unescape(href.group(1)) if href else ''])
+        href, pic = re.search(r'href="([^"]+)"', at), re.search(r'<img\b[^>]*?\bsrc="([^"]+)"', b)
+        out.append([txt(re.search(r'<b>(.*?)</b>', b, re.S).group(1)), sm[0] if sm else '', st, html.unescape(href.group(1)) if href else ''] + ([html.unescape(pic.group(1))] if pics and pic else []))
     return out
 
 def tplink():
@@ -34,7 +34,7 @@ def tplink():
             out.append([brand + name, group.replace('Tapo ', '').replace('Kasa ', '').capitalize() + (', ' + more if more else ''), 't' if ok else {'a': 's', 'b': 'l', 'c': 'x'}[k], html.unescape(re.search(r'href="([^"]+)"', li).group(1))])
     return out
 
-M = {'shelly': cards('shelly-products', 's'), 'ikea': cards('ikea', 'n'), 'hue': cards('philips-hue', 's'), 'tplink': tplink()}
+M = {'shelly': cards('shelly-products', 's'), 'ikea': cards('ikea', 'n', True), 'hue': cards('philips-hue', 's'), 'tplink': tplink()}
 print({k: len(v) for k, v in M.items()})
 assert len(M['shelly']) > 80 and len(M['tplink']) > 100 and len(M['ikea']) > 12 and len(M['hue']) > 10
 page = open(R + '/tools/works/works.html', encoding='utf-8').read()
