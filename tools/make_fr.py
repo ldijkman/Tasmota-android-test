@@ -802,6 +802,8 @@ T = [
     ('<b>New: Find your house server with Network scan</b>', '<b>Nouveau : trouvez le serveur de la maison avec le scan du réseau</b>'),
     ('<b>New: House server, starts by itself after a restart</b>', '<b>Nouveau : le serveur de la maison démarre tout seul après un redémarrage</b>'),
     ('data-gt="🔌 Start by itself: all commands"', 'data-gt="🔌 Démarrage automatique : toutes les commandes"'),
+    ('>🎬 All videos, with search <i', '>🎬 Toutes les vidéos, avec recherche <i'),
+    ('>🎬 Videos</a></li>', '>🎬 Vidéos</a></li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

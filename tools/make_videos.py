@@ -132,4 +132,6 @@ fill = {'STYLE': re.search(r'<style>\n(.*?)</style>', W, re.S).group(1), 'MSTYLE
 page = re.sub(r'<!--@(\w+)-->|/\*@(\w+)\*/', lambda m: fill[m.group(1) or m.group(2)], rd('tools/videos/videos.html'))
 page = re.sub(r'src="(theme|feedback)\.js"', lambda m: 'src="%s.js?v=%08x"' % (m.group(1), zlib.crc32(open(R + '/site/%s.js' % m.group(1), 'rb').read())), page)
 open(R + '/site/videos.html', 'w', encoding='utf-8').write(page)
+M2 = re.sub(r'(id="vAll">)\d+', r'\g<1>%d' % len(ITEMS), M)   # the number on the big button of the main page
+if M2 != M: open(R + '/site/index.html', 'w', encoding='utf-8').write(M2); print('main page: new number of videos, run the 9 translation tools')
 print(len(ITEMS), 'videos,', len(SAY), 'with spoken text,', len(page) // 1024, 'KB')

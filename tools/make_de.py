@@ -807,6 +807,7 @@ T = [
     ('<b>New: Find your house server with Network scan</b>', '<b>Neu: Finde deinen Hausserver mit dem Netzwerk-Scan</b>'),
     ('<b>New: House server, starts by itself after a restart</b>', '<b>Neu: Hausserver startet nach einem Neustart von selbst</b>'),
     ('data-gt="🔌 Start by itself: all commands"', 'data-gt="🔌 Von selbst starten: alle Befehle"'),
+    ('>🎬 All videos, with search <i', '>🎬 Alle Videos, mit Suche <i'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

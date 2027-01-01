@@ -942,6 +942,8 @@ T = [
     ('<b>New: Find your house server with Network scan</b>', '<b>Nuevo: encuentra el servidor de casa con el escaneo de red</b>'),
     ('<b>New: House server, starts by itself after a restart</b>', '<b>Nuevo: el servidor de casa arranca solo después de un reinicio</b>'),
     ('data-gt="🔌 Start by itself: all commands"', 'data-gt="🔌 Arranque automático: todos los comandos"'),
+    ('>🎬 All videos, with search <i', '>🎬 Todos los vídeos, con buscador <i'),
+    ('>🎬 Videos</a></li>', '>🎬 Vídeos</a></li>'),
 ]
 
 

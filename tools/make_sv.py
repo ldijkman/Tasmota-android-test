@@ -749,6 +749,8 @@ T = [
     ('<b>New: Find your house server with Network scan</b>', '<b>Nytt: Hitta husservern med nätverksskanning</b>'),
     ('<b>New: House server, starts by itself after a restart</b>', '<b>Nytt: Husservern startar av sig själv efter en omstart</b>'),
     ('data-gt="🔌 Start by itself: all commands"', 'data-gt="🔌 Starta av sig själv: alla kommandon"'),
+    ('>🎬 All videos, with search <i', '>🎬 Alla videor, med sök <i'),
+    ('>🎬 Videos</a></li>', '>🎬 Videor</a></li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
