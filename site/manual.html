@@ -39,13 +39,21 @@ nav.terms{display:flex;gap:4px;padding-left:12px;border-left:1px solid var(--lin
 nav.terms a{color:var(--mut);text-decoration:none;white-space:nowrap;padding:0 11px;min-height:44px;display:flex;align-items:center;border-radius:10px;font-size:16px}
 nav.tabs a:hover,nav.terms a:hover{color:var(--ink);background:var(--card)}
 nav.terms a[aria-busy]{color:var(--amber)}
-@media (max-width:900px){html{scroll-padding-top:106px}.kinds{top:104px!important}header .w{row-gap:0}nav.terms{flex:1 0 100%;justify-content:space-between;padding:0;border:0;border-top:1px solid var(--line);margin:0 -8px}nav.terms a{padding:0 8px;min-height:44px}}
+@media (max-width:900px){html{scroll-padding-top:106px}.kinds{top:calc(104px/var(--pz,1))!important}header .w{row-gap:0}nav.terms{flex:1 0 100%;justify-content:space-between;padding:0;border:0;border-top:1px solid var(--line);margin:0 -8px}nav.terms a{padding:0 8px;min-height:44px}}
 @media (max-width:360px){nav.terms a{font-size:14px;padding:0 5px}}
-header .w{padding-right:102px}
+header .w{padding-right:152px}
 @media (min-width:901px) and (max-width:1180px){header .w{gap:6px 8px}nav.tabs a{padding:0 9px}nav.terms{padding-left:6px}nav.terms a{padding:0 7px}}
-@media (max-width:900px){header .w{padding-right:max(16px,3vw)}nav.tabs{margin-right:84px}}
+@media (max-width:900px){header .w{padding-right:max(16px,3vw)}nav.tabs{margin-right:134px}}
 @media (max-width:640px){html{scroll-padding-top:142px}header .home{flex:1 0 100%}nav.tabs{margin:0 0 0 -9px;flex:0 0 calc(100% + 18px);justify-content:space-between}}
 .shbtn{position:fixed;top:9px;right:9px;z-index:10;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--amber);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.szbtn{right:109px;font-weight:800;font-size:17px;letter-spacing:-.02em}
+/* page size (theme.js): buttons in the header on a wide screen, else under the Aa button */
+main,body>footer,#fbBox{zoom:var(--pz,1)}
+#szBox{position:fixed;top:62px;right:9px;z-index:10;display:none;align-items:center;padding:2px;border:1px solid var(--line);border-radius:999px;background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.35)}#szBox.on{display:flex}
+#szBox button{height:44px;min-width:52px;padding:0 8px;border:0;border-radius:999px;background:none;color:var(--amber);font-weight:800;font-size:18px;cursor:pointer}#szBox #szV{min-width:64px;color:var(--ink);font-size:16px}#szBox button:hover{background:var(--card2)}#szBox button:disabled{opacity:.35;cursor:default}
+@media (max-width:900px){#szBox{top:96px}}@media (max-width:640px){#szBox{top:140px}}
+@media (min-width:1440px){.szbtn{display:none}#szBox{display:flex;top:9px;right:111px;box-shadow:0 2px 8px rgba(0,0,0,.25)}#szBox button{height:36px;min-width:42px}#szBox #szV{min-width:58px}header .w{padding-right:max(3vw,280px - (100vw - 1180px)/2)}}
+@media (min-width:901px) and (max-width:1070px),(min-width:641px) and (max-width:720px){header .home{font-size:0;gap:0}}
 .thbtn{right:59px}.thbtn .mo{display:none}
 .shbtn:hover{background:var(--card2)}
 .shbtn svg{width:20px;height:20px}
@@ -66,7 +74,7 @@ h1{font-size:clamp(32px,5vw,48px);font-weight:750}
 .find button{position:absolute;right:7px;top:7px;width:44px;height:44px;border:0;background:none;font-size:24px;cursor:pointer;color:var(--mut)}
 
 .grid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:26px;align-items:start;padding-bottom:50px}
-.kinds{display:flex;flex-direction:column;gap:2px;position:sticky;top:78px}
+.kinds{display:flex;flex-direction:column;gap:2px;position:sticky;top:calc(78px/var(--pz,1))}
 .kinds button,.kinds a{color:inherit;text-decoration:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;text-align:left;cursor:pointer}
 .kinds button svg,.kinds a svg{width:26px;height:26px;flex:none}
 .kinds i{margin-left:auto;font-style:normal;color:var(--mut);font-size:15px}
@@ -129,7 +137,7 @@ h2.sub{font-size:24px;margin:30px 0 12px}
 .ld a{color:var(--and);font-weight:700;font-size:1.15em;display:inline-block;padding:8px 0;margin-right:6px}
 .joke{margin:14px 0 0;padding:10px 14px;border-left:3px solid var(--amber);background:var(--aSoft);border-radius:8px;font-size:15px;color:var(--mut);font-style:italic}
 @media (max-width:560px){.ld a{padding-bottom:2px}.ld span{display:block}}
-.btn.vb{background:#3ddc84;color:#06210f;height:46px;padding:0 16px 0 12px;gap:8px;flex:none;white-space:nowrap}.btn.vb svg{width:26px;height:26px;flex:none}
+.btn.vb{background:#3ddc84;color:#06210f;min-height:46px;box-sizing:border-box;padding:4px 16px 4px 12px;gap:8px;flex:none;max-width:100%}.btn.vb svg{width:26px;height:26px;flex:none}
 .btn.vb.au1{background:#7cc4ff;color:#04203a;padding:0 14px}
 .whp{float:right;width:clamp(96px,26vw,150px);height:auto;border-radius:14px;margin:0 0 12px 16px}.whs{width:24px;height:36px;border-radius:5px;vertical-align:middle;margin-right:4px}.au summary .whi{grid-row:1/3;width:26px;height:39px;border-radius:5px;justify-self:center}#p-whl .top::after{content:"";display:block;clear:both}
 .pgh{display:block;background:var(--card);border:2px solid #3ddc84;border-radius:14px;padding:14px 16px;margin:0 0 14px;color:inherit;text-decoration:none}.pgh b{display:block;font-size:1.1rem}.pgh span{color:var(--muted);opacity:.85}
@@ -216,7 +224,7 @@ footer p{margin:0 0 8px}
 footer p.credit{font-size:10.5px;line-height:1.5;color:var(--mut);opacity:.8}
 /* light version, colours after the light theme of Home Assistant (switch: theme.js, #thBtn) */
 [data-theme=light]{color-scheme:light;--bg:#f3f5f7;--card:#fff;--card2:#e9f1f7;--line:#d3dbe3;--ink:#212121;--mut:#5a626b;--amber:#0277bd;--ok:#1b7a43;--warn:#925500;--no:#c62828;--onA:#fff;--link:#0b65a8;--mut2:#69727c;--chip:#dcebf6;--chip2:#cfe3f2;--soft:#2f6f4e;--and:#137a43;--red:#c62828;--picbg:#c4dcec;--noteBg:#fff1cc;--noteInk:#3b2c00;--aSoft:rgba(2,119,189,.09)}
-[data-theme=light] header{--bg:#0277bd;--ink:#fff;--mut:#e3f2fb;--card:rgba(255,255,255,.14);--card2:rgba(0,0,0,.2);--line:rgba(255,255,255,.35);--amber:#ffe082;border-color:#0277bd}
+[data-theme=light] #szBox{--amber:#0277bd}[data-theme=light] header{--bg:#0277bd;--ink:#fff;--mut:#e3f2fb;--card:rgba(255,255,255,.14);--card2:rgba(0,0,0,.2);--line:rgba(255,255,255,.35);--amber:#ffe082;border-color:#0277bd}
 [data-theme=light] .thbtn .mo{display:block}[data-theme=light] .thbtn .su{display:none}
 [data-theme=light] :is(.cards>li>a,.vers>li,.tiles a,.vc,.none){box-shadow:0 1px 3px rgba(20,40,60,.14)}
 [data-theme=light] .kinds svg{filter:drop-shadow(0 0 1px #50637a)}[data-theme=light] .vers .hd svg{background:var(--picbg);border-radius:12px;padding:5px}
@@ -225,7 +233,7 @@ footer p.credit{font-size:10.5px;line-height:1.5;color:var(--mut);opacity:.8}
 [data-theme=light] #fbBox .fb{background:var(--card);border-color:var(--line)}[data-theme=light] #fbBox,[data-theme=light] #fbBox h2{color:var(--ink)}[data-theme=light] #fbBox :is(p,small){color:var(--mut)}[data-theme=light] #fbBox small a{color:var(--link)}
 [data-theme=light] #fbBox :is(button,a.b){background:var(--chip);color:#123a56}[data-theme=light] #fbBox a.b.m{background:var(--amber);color:#fff}[data-theme=light] #fbBox #fbCp:not(:empty){color:var(--ok)}[data-theme=light] #fbBox :is(button,a.b):hover{filter:brightness(.95)}
 
-@media (max-width:640px){html{scroll-padding-top:106px}header .home{flex:none}nav.tabs{margin:0 88px 0 0;flex:none}}@media (max-width:540px){header .home{font-size:0;gap:0}header .home img{display:block}}
+@media (max-width:640px){html{scroll-padding-top:106px}#szBox{top:96px}header .home{flex:none}nav.tabs{margin:0 138px 0 0;flex:none}}@media (max-width:540px){header .home{font-size:0;gap:0}header .home img{display:block}.shbtn{width:38px;height:38px;top:11px;right:6px}.thbtn{right:47px}.szbtn{right:88px}nav.tabs{margin-right:112px}}@media (max-width:383px){nav.tabs a{padding:0 6px;font-size:15px}}
 .js .art,.js #p-list[hidden]{display:none}.js .art.cur{display:block}
 .art{max-width:1040px;padding:26px 0 40px;border-top:1px solid var(--line)}.js .art{border:0}
 .tiny{font-size:1.25rem;font-weight:700;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.tiny span{font-size:3.4rem;line-height:1}
@@ -245,7 +253,7 @@ footer p.credit{font-size:10.5px;line-height:1.5;color:var(--mut);opacity:.8}
 .pb{position:relative;display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);cursor:zoom-in}.pb img{display:block;width:100%;height:auto}
 .pb i{position:absolute;transform:translate(-50%,-50%);width:23px;height:23px;border-radius:50%;background:var(--amber);color:var(--onA);border:2px solid var(--bg);font:700 13px/19px "Atkinson",sans-serif;text-align:center}
 @media (max-width:860px){.body{grid-template-columns:minmax(0,1fr);gap:20px}.pics{order:-1;flex-direction:row;overflow-x:auto;scroll-snap-type:x proximity;gap:12px;margin:0 calc(-1*max(16px,3vw));padding:0 max(16px,3vw) 6px;align-items:flex-start}
- .pics figure{flex:none;scroll-snap-align:center}.pics .tall{width:min(270px,72vw)}.pics .wide{width:min(400px,calc(100vw - 2*max(16px,3vw)))}}
+ .pics figure{flex:none;scroll-snap-align:center}.pics .tall{width:min(270px,72vw/var(--pz,1))}.pics .wide{width:min(400px,calc(100vw/var(--pz,1) - 2*max(16px,3vw)))}}
 .vcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
 .vc{display:flex!important;gap:14px;align-items:center;margin:0!important;width:auto!important;max-width:none!important}
 .links{margin:0;padding:0;list-style:none}.links a{display:inline-flex;align-items:center;min-height:44px}
@@ -256,7 +264,7 @@ footer p.credit{font-size:10.5px;line-height:1.5;color:var(--mut);opacity:.8}
 .tiles a{display:flex;height:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:inherit}.tiles a:hover{border-color:var(--amber)}
 .th{flex:none;width:92px;min-height:104px;background:var(--card2);position:relative;overflow:hidden}.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}.th.c img{object-fit:contain;object-position:center;padding:4px}.th.i{display:grid;place-items:center;font-size:34px;color:var(--amber)}
 .tiles .tx{padding:11px 13px;gap:4px}.tiles b{font-family:"Bricolage",sans-serif;font-size:18px;line-height:1.2}.tiles small{color:var(--mut);font-size:15px;line-height:1.35}.tiles em{font-style:normal;font-size:13px;color:var(--amber);margin-top:auto}
-.art .tbl{max-width:calc(100vw - 2*max(16px,3vw))}.tbl tbody th{text-align:left;white-space:nowrap}.tbl tbody td:nth-child(2){min-width:128px}.tbl .na{color:var(--mut)}
+.art .tbl{max-width:calc(100vw/var(--pz,1) - 2*max(16px,3vw))}.tbl tbody th{text-align:left;white-space:nowrap}.tbl tbody td:nth-child(2){min-width:128px}.tbl .na{color:var(--mut)}
 #pd{border:0;padding:0;margin:auto;background:none;max-width:100vw;max-height:100dvh;overflow:auto}#pd::backdrop{background:rgba(4,8,16,.88)}#pd .pb{cursor:zoom-out;border-radius:12px;width:auto}#pd .tall img{height:min(92dvh,1140px);width:auto;max-width:96vw;object-fit:contain}#pd .wide img{width:min(94vw,760px)}
 </style>
 <script>document.documentElement.classList.add('js')</script>
@@ -267,6 +275,8 @@ footer p.credit{font-size:10.5px;line-height:1.5;color:var(--mut);opacity:.8}
   <nav class="tabs" aria-label="Pages"><a href="#all" aria-current="page">How it works</a><a href="works.html">Devices</a></nav>
   <nav class="terms" id="terms" aria-label="News"><a href="./#appchanges" data-t="chg">App changes</a><a href="./#webchanges" data-t="wchg">Website changes</a><a href="./#why" data-t="why">Why free?</a></nav>
 </div></header>
+<button class="shbtn szbtn" id="szBtn" type="button" aria-label="Page size" title="Page size" aria-expanded="false" aria-controls="szBox">Aa</button>
+<div id="szBox" role="group" aria-label="Page size"><button type="button" data-z="-1" aria-label="Page smaller" title="Page smaller">A−</button><button type="button" id="szV" data-z="0" aria-label="Page size back to 100%" title="Back to 100%">100%</button><button type="button" data-z="1" aria-label="Page bigger" title="Page bigger">A+</button></div>
 <button class="shbtn thbtn" id="thBtn" type="button" aria-label="Switch to light" title="Switch to light" onclick="themeFlip()"><svg class="su" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><path d="M12 1.800v3M12 19.200v3M1.800 12h3M19.200 12h3M4.800 4.800l2.100 2.100M17.100 17.100l2.100 2.100M19.200 4.800l-2.100 2.100M6.900 17.100l-2.100 2.100" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg><svg class="mo" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.500 14.200A9 9 0 0 1 9.800 3.500a9 9 0 1 0 10.700 10.700z"/></svg></button>
 <button class="shbtn" type="button" aria-label="Share this page" title="Share this page" onclick="sharePage()"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg></button>
 <div id="shToast" role="status"></div>
