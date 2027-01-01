@@ -966,6 +966,8 @@ T = [
     ('data-gt="🔌 Start by itself: all commands"', 'data-gt="🔌 Vanzelf starten: alle commando’s"'),
     ('>🎬 All videos, with search <i', '>🎬 Alle video’s, met zoekfunctie <i'),
     ('>🎬 Videos</a></li>', '>🎬 Video’s</a></li>'),
+    ('<b>New: Your lamps from anywhere, let the router do it</b>', '<b>Nieuw: je lampen overal bedienen, de router regelt het</b>'),
+    ('🌍 Switch when you are not at home: how it works', '🌍 Schakelen als je niet thuis bent: zo werkt het'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

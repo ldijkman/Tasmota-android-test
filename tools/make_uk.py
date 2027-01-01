@@ -1070,6 +1070,8 @@ T = [
     ('data-gt="🔌 Start by itself: all commands"', 'data-gt="🔌 Автозапуск: усі команди"'),
     ('>🎬 All videos, with search <i', '>🎬 Усі відео, з пошуком <i'),
     ('>🎬 Videos</a></li>', '>🎬 Відео</a></li>'),
+    ('<b>New: Your lamps from anywhere, let the router do it</b>', '<b>Нове: ваші лампи звідусіль, це робить роутер</b>'),
+    ('🌍 Switch when you are not at home: how it works', '🌍 Керування, коли вас немає вдома: як це працює'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

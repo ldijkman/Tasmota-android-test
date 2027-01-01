@@ -804,6 +804,8 @@ T = [
     ('data-gt="🔌 Start by itself: all commands"', 'data-gt="🔌 Démarrage automatique : toutes les commandes"'),
     ('>🎬 All videos, with search <i', '>🎬 Toutes les vidéos, avec recherche <i'),
     ('>🎬 Videos</a></li>', '>🎬 Vidéos</a></li>'),
+    ('<b>New: Your lamps from anywhere, let the router do it</b>', '<b>Nouveau : vos lampes de partout, le routeur s’en charge</b>'),
+    ('🌍 Switch when you are not at home: how it works', '🌍 Commander quand vous n’êtes pas chez vous : comment ça marche'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

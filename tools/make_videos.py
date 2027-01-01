@@ -61,6 +61,7 @@ ITEMS = [
  (ST + 'house-server-on-phone', 'house', '2026-12-06', 'House server on the phone', 'An old Android phone serves the App to every screen in the house.', [m('houseserver')], 'ipad iphone browser pin qr code tablet'),
  (ST + 'iphone-ipad-explained', 'house', '2026-12-02', 'iPhone and iPad, explained', 'How to use the App in Safari, with its own icon.', [m('iphone')], 'apple ios safari home screen app store house server pc'),
  (ST + 'pc-version', 'house', '2026-12-02', 'The App on your PC', 'One file for Windows, Linux or Mac.', [m('pc'), ('Download', 'works.html#versions')], 'computer laptop python exe desktop windows linux mac'),
+ (ST + 'router-tailscale', 'away', '2027-01-01', 'Let the router do it', 'Some routers have Tailscale inside, like GL.iNet. Five steps, and no old phone at home.', [m('away'), ('Tailscale guide', 'https://github.com/ldijkman/Tasmota-android-test/blob/main/tailscale.md')], 'tailscale vpn router gl.inet glinet gl-be6500 flint openwrt subnet lan key expiry outside mobile data anywhere'),
  ('tasmota-tailscale', 'away', '2026-11-16', 'Away from home with Tailscale VPN', 'Switch your lamps from anywhere, without opening your router.', [m('away')], 'remote outside internet mobile data 4g 5g holiday secure'),
  (ST + 'new-13-december', 'old', '2026-12-13', 'News of 13 December', 'Swipe between screens, IKEA timers on the hub, auto-off.', [m('gestures')], 'swipe ikea timer hub battery sensor'),
  (ST + 'new-12-december', 'old', '2026-12-12', 'News of 12 December', 'The slider of All of today, Router check, and mouse help.', [m('today')], 'timeline router security ports bluetooth mouse'),
@@ -77,7 +78,7 @@ SUBS = [('shelly', 'Shelly', ['shelly-how-to', 'shelly-device-card', 'shelly-1-g
         ('tapo', 'TP-Link Tapo', [ST + 'tapo']),
         ('lsc', 'LSC / Tuya', [ST + 'lsc-action', ST + 'openbeken-schedules']),
         ('openbeken', 'OpenBeken', [ST + 'openbeken-schedules']),
-        ('tailscale', 'Tailscale', ['tasmota-tailscale', ST + 'iphone-ipad-explained', ST + 'pc-version', ST + 'baby-camera', ST + 'esp32-camera'])]
+        ('tailscale', 'Tailscale', [ST + 'router-tailscale', 'tasmota-tailscale', ST + 'iphone-ipad-explained', ST + 'pc-version', ST + 'baby-camera', ST + 'esp32-camera'])]
 # words in other languages and other ways to say it: added when the English word is in title, line or words
 ALSO = {'baby': 'babyfoon babycam babyfon', 'heating': 'verwarming heizung chauffage', 'thermostat': 'thermostaat', 'lamp': 'light lights licht verlichting lampe', 'plug': 'socket outlet stopcontact stekker steckdose', 'schedule': 'timer timers schema zeitplan tijd', 'timer': 'schedule schedules', 'sunset': 'zonsondergang sonnenuntergang', 'christmas': 'kerst kerstboom weihnachten', 'energy': 'power stroom strom verbruik verbrauch', 'camera': 'cam kamera', 'button': 'knop schalter remote', 'fan': 'ventilator', 'temperature': 'temperatuur temperatur'}
 

@@ -1097,6 +1097,8 @@ T = [
     ('data-gt="🔌 Start by itself: all commands"', 'data-gt="🔌 Автозапуск: все команды"'),
     ('>🎬 All videos, with search <i', '>🎬 Все видео, с поиском <i'),
     ('>🎬 Videos</a></li>', '>🎬 Видео</a></li>'),
+    ('<b>New: Your lamps from anywhere, let the router do it</b>', '<b>Новое: ваши лампы откуда угодно, это делает роутер</b>'),
+    ('🌍 Switch when you are not at home: how it works', '🌍 Управление, когда вас нет дома: как это работает'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

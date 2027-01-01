@@ -944,6 +944,8 @@ T = [
     ('data-gt="🔌 Start by itself: all commands"', 'data-gt="🔌 Arranque automático: todos los comandos"'),
     ('>🎬 All videos, with search <i', '>🎬 Todos los vídeos, con buscador <i'),
     ('>🎬 Videos</a></li>', '>🎬 Vídeos</a></li>'),
+    ('<b>New: Your lamps from anywhere, let the router do it</b>', '<b>Nuevo: tus lámparas desde cualquier lugar, lo hace el router</b>'),
+    ('🌍 Switch when you are not at home: how it works', '🌍 Encender cuando no estás en casa: cómo funciona'),
 ]
 
 
