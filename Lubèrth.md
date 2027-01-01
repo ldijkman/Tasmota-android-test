@@ -1,3 +1,64 @@
+## 📣 Share texts for the short video (1 January 2027)
+
+Share page: https://ldijkman.github.io/Tasmota-android-test/one-app.html (large picture in the post, video starts by itself, buttons for the demo and the APK)
+
+Each box has a copy button on GitHub.
+
+**Short, English (comments)**
+
+```text
+💡 An app for every lamp!?
+One is enough. Hue, IKEA, Tapo, Shelly and Tasmota
+in one free Android app.
+I made it myself.
+Half-minute video:
+https://ldijkman.github.io/Tasmota-android-test/one-app.html
+```
+
+**English, for my own profile or a group**
+
+```text
+💡 An app for every lamp!?
+One is enough. Hue, IKEA, Tapo, Shelly and Tasmota in one free Android app.
+No account, no ads. I made it myself.
+
+Half-minute video:
+https://ldijkman.github.io/Tasmota-android-test/one-app.html
+
+How many lamp apps are on your phone?
+```
+
+**Dutch**
+
+```text
+💡 Voor elke lamp een andere app!?
+Eén is genoeg. Hue, IKEA, Tapo, Shelly en Tasmota in één gratis Android-app.
+Zelf gemaakt.
+
+Video van een halve minuut:
+https://ldijkman.github.io/Tasmota-android-test/one-app.html
+```
+
+**French**
+
+```text
+💡 Une appli pour chaque lampe !?
+Une seule suffit. Hue, IKEA, Tapo, Shelly et Tasmota dans une appli Android gratuite.
+Je l'ai faite moi-même.
+
+Vidéo d'une demi-minute :
+https://ldijkman.github.io/Tasmota-android-test/one-app.html
+```
+
+**Tips**
+
+* Paste it in one go and wait a few seconds before posting, so the picture can appear.
+* Link not blue on Facebook? Reload the page (F5). Still not blue: delete the comment and post it again without editing.
+* Don't post the same text under many company pages: Facebook can see that as spam.
+* To play the video inside Facebook itself, upload the video file.
+
+---
+
 The page is online. On Android it opens the app straight away. If the app doesn't open, it shows a big green Open the app button, and if the app isn't installed, that button downloads it. On a PC it says the app is for Android.
 
 To paste into GitHub Discussions:
