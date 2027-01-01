@@ -622,15 +622,15 @@ mark.sm{background:#ffd54a;color:#111;border-radius:3px;padding:0 1px}mark.sm.cu
   var old = (n.deviceMemory && n.deviceMemory <= 2) || (!apple && n.hardwareConcurrency && n.hardwareConcurrency <= 4) || (a && +a[1] <= 8) || (i && +i[1] <= 12) || !!(n.connection && n.connection.saveData);
   window.__fxOld = !!old; window.__fx = s ? s === 'on' : !old;
   if (!window.__fx) document.documentElement.classList.add('nofx'); })();</script>
-<style>html.nofx #santa,html.nofx #santaSay,html.nofx #snowFx,html.nofx #fw,html.nofx #fwNote{display:none!important}
+<style>html.nofx #santa,html.nofx #santaSay,html.nofx #snowFx,html.nofx:not(.fwon) #fw,html.nofx:not(.fwon) #fwNote{display:none!important}
 html.nofx #garland .gb{animation:none!important}
-#fxBtn{position:fixed;right:12px;top:172px;z-index:73;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line,#2a3550);background:rgba(14,21,37,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;opacity:.6;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);font-size:20px;line-height:1;padding:0}
-#fxBtn:hover,#fxBtn:active,#fxBtn:focus-visible{opacity:1}
+#fxBtn,#fwBtn{position:fixed;right:12px;top:172px;z-index:73;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line,#2a3550);background:rgba(14,21,37,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;opacity:.6;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);font-size:20px;line-height:1;padding:0}
+#fxBtn:hover,#fxBtn:active,#fxBtn:focus-visible,#fwBtn:hover,#fwBtn:active,#fwBtn:focus-visible,#fwBtn[aria-pressed=true]{opacity:1}#fwBtn[aria-pressed=true]{border-color:var(--amber,#f0a630)}
 html.nofx #fxBtn::after{content:"";position:absolute;left:8px;right:8px;top:50%;height:3px;margin-top:-1.5px;background:#e5484d;transform:rotate(-45deg);border-radius:2px}
 #fxTip{position:fixed;z-index:74;max-width:min(260px,calc(100vw - 90px));padding:7px 11px;border-radius:12px;background:rgba(10,16,30,.95);color:#fff;font:600 .8rem/1.35 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.45);pointer-events:none}
 #fxTip[hidden]{display:none}
-#fxLbl{position:fixed;z-index:73;padding:5px 10px;border-radius:999px;border:1px solid var(--line,#2a3550);background:rgba(14,21,37,.75);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#e8e4da;font:600 .75rem/1.2 system-ui,sans-serif;white-space:nowrap;cursor:pointer;opacity:.8}
-#fxLbl:hover{opacity:1}#fxLbl[hidden]{display:none}
+#fxLbl,#fwLbl{position:fixed;z-index:73;padding:5px 10px;border-radius:999px;border:1px solid var(--line,#2a3550);background:rgba(14,21,37,.75);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#e8e4da;font:600 .75rem/1.2 system-ui,sans-serif;white-space:nowrap;cursor:pointer;opacity:.8}
+#fxLbl:hover,#fwLbl:hover{opacity:1}#fxLbl[hidden],#fwLbl[hidden]{display:none}
 .tmf.tm-shut .tmd{display:none!important}</style>
 <style>#why .why-cof a.why-share{display:inline;margin:0;padding:0;background:none;border:0;border-radius:0;color:#f0a630;font-weight:700;text-decoration:underline;box-shadow:none}</style>
 </head>
@@ -1555,6 +1555,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   
   <h4>1 January 2027</h4>
   <ul>
+    <li>🎆 <a href="/Tasmota-android-test/#fireworks">Fireworks any day of the year</a>: a round 🎆 button under ✨, top right, starts and stops them. Also on the nerd page.</li>
     <li>🔆 <a href="/Tasmota-android-test/works.html#wheel">IKEA scroll wheel</a>: new finding. In a group with an IKEA lamp the hub sends no turns, only the brightness of that lamp.</li>
     <li>📷 <a href="/Tasmota-android-test/works.html#wheel">IKEA scroll wheel</a>: a photo of the real remote instead of a drawing.</li>
     <li>💡 <a href="/Tasmota-android-test/works.html#wheel">IKEA scroll wheel</a>: every group you want to dim with needs an IKEA bulb, and it must be on.</li>
@@ -3506,23 +3507,23 @@ document.querySelectorAll('.yago').forEach(e => { e.textContent = new Date().get
   if (location.hash === '#search') setTimeout(openSearch, 300);
 })();
 </script>
-<canvas id="fw" aria-hidden="true"></canvas>
+<canvas id="fw" aria-hidden="true"></canvas><button type="button" id="fwBtn" aria-label="Fireworks on or off" aria-pressed="false" title="Fireworks on / off, any day of the year">🎆</button><span id="fwLbl" aria-hidden="true">Start fireworks</span>
 <style>#fw{position:fixed;inset:0;width:100%;height:100%;z-index:58;pointer-events:none;display:none}
 #fwNote{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:59;display:none;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(10,16,30,.85);border:1.5px solid var(--amber);color:var(--amber);font-weight:800;font-size:.95rem;white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.45)}
 #fwNote #fwSnd{color:var(--amber);border:1.5px solid var(--amber);border-radius:999px;font-size:.9rem;font-weight:800;padding:3px 10px}@media (max-width:420px){#fwNote{font-size:.82rem;padding:8px 10px;gap:6px}}
 #fwNote button{background:none;border:0;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:0 2px}</style>
-<div id="fwNote" role="status"><span id="fwTxt"></span><button type="button" id="fwSnd" aria-label="Sound of the fireworks" aria-pressed="false" title="Sound on">🔇 Sound</button><button type="button" aria-label="Stop the fireworks" onclick="fwStop()">×</button></div>
-<script>/* Fireworks on 31 December and 1 January, every year (visitor's date). Tap anywhere for an extra rocket. */
+<div id="fwNote" role="status"><span id="fwTxt"></span><button type="button" id="fwSnd" aria-label="Sound of the fireworks" aria-pressed="false" title="Sound on">🔇 Sound</button><button type="button" id="fwX" aria-label="Stop the fireworks">×</button></div>
+<script>/* Fireworks on 31 December and 1 January, every year (visitor's date). Tap anywhere for an extra rocket. 1 Jan 2027: 🎆 button (#fwBtn) + address #fireworks = any day (Lubèrth): fwStart(true) / fwStop() */
 (() => {
   const d = new Date(), m = d.getMonth(), day = d.getDate();
   const on = window.FW_FORCE || (m === 11 && day === 31) || (m === 0 && day === 1);
-  if (!on || window.__fx === false || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const H1 = document.documentElement, BT = document.getElementById('fwBtn'), LB = document.getElementById('fwLbl');
+  const ok = () => window.__fx !== false || H1.classList.contains('fwon');   // fwon = started with the button: also when the other effects are off
   const cv = document.getElementById('fw'), cx = cv.getContext('2d'), note = document.getElementById('fwNote');
   const yr = m === 11 ? d.getFullYear() + 1 : d.getFullYear();
-  document.getElementById('fwTxt').textContent = (m === 0 && day === 1 ? '🎆 Happy ' + yr + '!' : '🎆 Happy New Year ' + yr + '!') + (innerWidth > 520 ? ' Tap for more' : '');
-  cv.style.display = 'block'; note.style.display = 'flex';
+  document.getElementById('fwTxt').textContent = (!on ? '🎆 Fireworks!' : m === 0 ? '🎆 Happy ' + yr + '!' : '🎆 Happy New Year ' + yr + '!') + (innerWidth > 520 ? ' Tap for more' : '');
   const COLS = ['#ff4d4d', '#ffd23a', '#4da6ff', '#2fd02a', '#ff5ad1', '#ffffff', '#f0a630', '#3ddc84'];
-  let W, H, dpr, rockets = [], sparks = [], run = true, last = 0, next = 0;
+  let W, H, dpr, rockets = [], sparks = [], run = false, last = 0, next = 0, gen = 0;
   const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); };
   size(); addEventListener('resize', size);
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -3533,7 +3534,7 @@ document.querySelectorAll('.yago').forEach(e => { e.textContent = new Date().get
   /* 31 Dec 2026: sound that belongs to the picture (Lubèrth). On from the start; most browsers wait for the first tap. Every sound is started by the thing that is drawn, in the same frame:
      a rocket hisses (some whistle) as long as it climbs, a burst bangs as hard as it is big, a crackling spark clicks when it flashes; left and right as on the screen. No sound files. */
   let AC = null, out, nz, snd = false; const sb = document.getElementById('fwSnd');
-  const loud = () => snd && AC && AC.state === 'running' && window.__fx !== false && !document.querySelector('#player[open]');
+  const loud = () => snd && AC && AC.state === 'running' && ok() && !document.querySelector('#player[open]');
   const pan = (x, to) => { if (!AC.createStereoPanner) return to; const p = AC.createStereoPanner(); p.pan.value = Math.max(-.8, Math.min(.8, x / W * 1.6 - .8)); p.connect(to); return p; };
   const noise = (type, f, q) => { const s = AC.createBufferSource(), b = AC.createBiquadFilter(); s.buffer = nz; s.loop = true; b.type = type; b.frequency.value = f; b.Q.value = q; s.connect(b); s.start(0, Math.random()); return [s, b]; };
   const climb = r => { if (!loud()) return; const g = AC.createGain(), [s, b] = noise('bandpass', 1500, .8), T = AC.currentTime; g.gain.value = 0; g.connect(pan(r.x, out)); b.connect(g); r.s = {g, b, src: [s]};
@@ -3548,15 +3549,14 @@ document.querySelectorAll('.yago').forEach(e => { e.textContent = new Date().get
   const sound = on => { const C = window.AudioContext || window.webkitAudioContext; if (!C){ sb.remove(); return; }
     if (on && !AC){ AC = new C(); out = AC.createGain(); out.gain.value = .55; const c = AC.createDynamicsCompressor(); out.connect(c); c.connect(AC.destination); AC.onstatechange = lbl;
       nz = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const a = nz.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; }
-    snd = on; if (on) AC.resume(); else rockets.forEach(hush); lbl(); };
-  sb.onclick = () => { if (snd && AC && AC.state !== 'running'){ AC.resume(); return; } sound(!snd); try { localStorage.setItem('fw_snd', snd ? '1' : '0'); } catch(e){} };
+    snd = on; if (on) AC.resume().catch(() => {}); else rockets.forEach(hush); lbl(); };
+  sb.onclick = () => { if (snd && AC && AC.state !== 'running'){ AC.resume().catch(() => {}); return; } sound(!snd); pref = snd ? '1' : '0'; try { localStorage.setItem('fw_snd', pref); } catch(e){} };
   /* on from the start (Lubèrth): a browser that keeps it silent lets it go at the first tap, click or key anywhere. Who switches it off keeps it off */
   let pref = null; try { pref = localStorage.getItem('fw_snd'); } catch(e){}
-  if (pref !== '0') sound(true);
-  ['pointerup', 'click', 'keydown'].forEach(n => document.addEventListener(n, e => { if (run && snd && AC && AC.state !== 'running' && !(e.target.closest && e.target.closest('#fwNote'))) AC.resume(); }, {capture: true, passive: true}));
-  document.addEventListener('visibilitychange', () => { if (AC) document.hidden || !snd ? AC.suspend() : AC.resume(); });
-  const frame = t => {
-    if (!run) return;
+  ['pointerup', 'click', 'keydown'].forEach(n => document.addEventListener(n, e => { if (run && snd && AC && AC.state !== 'running' && !(e.target.closest && e.target.closest('#fwNote'))) AC.resume().catch(() => {}); }, {capture: true, passive: true}));
+  document.addEventListener('visibilitychange', () => { if (AC) (document.hidden || !snd ? AC.suspend() : AC.resume()).catch(() => {}); });
+  const frame = (t, g) => {
+    if (!run || g !== gen) return;
     const dt = Math.min(2, (t - last) / 16.7 || 1); last = t;
     cx.globalCompositeOperation = 'destination-out'; cx.fillStyle = 'rgba(0,0,0,.22)'; cx.fillRect(0, 0, W, H);
     cx.globalCompositeOperation = 'lighter';
@@ -3567,24 +3567,32 @@ document.querySelectorAll('.yago').forEach(e => { e.textContent = new Date().get
     sparks = sparks.filter(s => { s.age += dt; s.vx *= .985; s.vy = s.vy * .985 + .06 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
       const k = 1 - s.age / s.life; if (k <= 0) return false;
       cx.globalAlpha = k; cx.fillStyle = s.c; cx.beginPath(); cx.arc(s.x, s.y, 1.8 * k + .6, 0, 7); cx.fill(); if (s.cr && k < .65 && Math.random() < .013 * dt){ cx.globalAlpha = 1; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(s.x, s.y, 3.4, 0, 7); cx.fill(); click(s.x); } cx.globalAlpha = 1; return true; });
-    requestAnimationFrame(frame);
+    requestAnimationFrame(x => frame(x, g));
   };
-  requestAnimationFrame(frame);
   addEventListener('pointerdown', e => { if (run && !e.target.closest('a,button,input,select,textarea,dialog,#topBar')) launch(e.clientX, e.clientY); }, {passive: true});
-  window.fwStop = () => { run = false; if (AC) AC.close(); cv.remove(); note.remove(); };
+  const show = () => { cv.style.display = run ? 'block' : 'none'; note.style.display = run ? 'flex' : 'none'; BT.setAttribute('aria-pressed', run); LB.textContent = run ? 'Stop fireworks' : 'Start fireworks'; };
+  window.fwStart = hand => { if (hand) H1.classList.add('fwon'); if (run || !ok()) return; run = true; gen++; last = next = 0; cx.clearRect(0, 0, W, H); show(); if (pref !== '0') sound(true); const g = gen; requestAnimationFrame(x => frame(x, g)); };
+  window.fwStop = () => { run = false; H1.classList.remove('fwon'); rockets.forEach(hush); rockets = []; sparks = []; if (AC){ AC.onstatechange = null; AC.close().catch(() => {}); AC = null; } snd = false; show(); };
+  const keep = v => { try { sessionStorage.setItem('fw_off', v); } catch(e){} };   // stopped = no fireworks by itself on the next page of this visit
+  BT.onclick = () => { if (run){ fwStop(); keep('1'); } else { keep(''); fwStart(true); } }; LB.onclick = () => BT.click();
+  document.getElementById('fwX').onclick = () => { fwStop(); keep('1'); };
+  let off = ''; try { off = sessionStorage.getItem('fw_off'); } catch(e){}
+  const link = () => { if (location.hash === '#fireworks') fwStart(true); }; addEventListener('hashchange', link);
+  window.fwDay = on; show(); link();
+  if (on && off !== '1' && !matchMedia('(prefers-reduced-motion: reduce)').matches) fwStart(false);
 })();
 </script>
 <script>/* live demo always opens in a new tab or window (10 Dec 2026) */document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;try{var u=new URL(a.getAttribute("href"),location.href);if(/\/demo\/(index\.html)?$/.test(u.pathname)&&!/\/demo\//.test(location.pathname)){e.preventDefault();window.open(u.href,"_blank","noopener");}}catch(x){}},true);</script>
 <button type="button" id="fxBtn" aria-label="Efectos sí o no" title="Efectos sí/no: nieve, Papá Noel, fuegos artificiales, efectos al cerrar la terminal">✨</button><span id="fxTip" role="status" hidden></span><span id="fxLbl" aria-hidden="true"></span>
 <script>/* 16 Dec 2026: ✨ floating effects switch, under the search/menu buttons; a short smoothness test turns effects off on slow devices (until the visitor chooses) */
-(function(){ var b = document.getElementById('fxBtn'), tip = document.getElementById('fxTip'), lbl = document.getElementById('fxLbl'), H = document.documentElement, tt, st = null, pend = 0;
+(function(){ var b = document.getElementById('fxBtn'), tip = document.getElementById('fxTip'), lbl = document.getElementById('fxLbl'), fb = document.getElementById('fwBtn'), fl = document.getElementById('fwLbl'), H = document.documentElement, tt, st = null, pend = 0;
   try { st = localStorage.getItem('fx'); } catch(e){}
   function place(){ pend = 0; var y = 64, R = innerWidth - 12;   /* under whatever sits in the right-hand column: search, menu, the open news terminal */
     ['srchBtn', 'fmenu', 'aiOut'].map(function(id){ var e = document.getElementById(id); return e && getComputedStyle(e).display !== 'none' ? e.getBoundingClientRect() : null; })
       .filter(function(r){ return r && r.width && r.right > R - 46 && r.left < R && r.bottom > 0; }).sort(function(p, q){ return p.top - q.top; })
       .forEach(function(r){ if (r.top < y + 46 && r.bottom > y - 4) y = r.bottom + 8; });
-    b.style.top = Math.round(Math.min(y, innerHeight - 130)) + 'px';
-    var r = b.getBoundingClientRect(); lbl.style.top = Math.round(r.top + r.height / 2 - lbl.offsetHeight / 2) + 'px'; lbl.style.right = Math.round(innerWidth - r.left + 6) + 'px'; }   /* 16 Dec: text left of ✨ (Lubèrth) */
+    b.style.top = Math.round(Math.min(y, innerHeight - 184)) + 'px';
+    var r = b.getBoundingClientRect(); lbl.style.top = Math.round(r.top + r.height / 2 - lbl.offsetHeight / 2) + 'px'; lbl.style.right = fl.style.right = Math.round(innerWidth - r.left + 6) + 'px'; fb.style.top = Math.round(r.bottom + 8) + 'px'; fl.style.top = Math.round(r.bottom + 8 + r.height / 2 - fl.offsetHeight / 2) + 'px'; }   /* 16 Dec: text left of ✨ (Lubèrth) */
   function later(){ if (!pend) pend = requestAnimationFrame(place); }
   addEventListener('resize', later); addEventListener('scroll', later, {passive: true}); setInterval(place, 1500); place();
   function set(on){ window.__fx = on; H.classList.toggle('nofx', !on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); lbl.textContent = on ? 'Turn effects off' : 'Turn effects on'; }
@@ -3592,9 +3600,9 @@ document.querySelectorAll('.yago').forEach(e => { e.textContent = new Date().get
   function say(t){ tip.textContent = t; tip.hidden = false; lbl.hidden = true; var r = b.getBoundingClientRect(); tip.style.top = Math.round(r.top + 6) + 'px'; tip.style.right = Math.round(innerWidth - r.left + 8) + 'px'; clearTimeout(tt); tt = setTimeout(function(){ tip.hidden = true; lbl.hidden = false; place(); }, 2600); }
   set(window.__fx !== false);
   b.onclick = function(){ var on = !window.__fx; set(on); try { localStorage.setItem('fx', on ? 'on' : 'off'); } catch(e){}
-    say(on ? '✨ Efectos activados' : 'Efectos desactivados: sin nieve, Papá Noel ni efectos al cerrar'); if (on && window.letItSnow) letItSnow(); };
+    say(on ? '✨ Efectos activados' : 'Efectos desactivados: sin nieve, Papá Noel ni efectos al cerrar'); if (on && window.letItSnow) letItSnow(); if (!on) fwStop(); else if (window.fwDay) fwStart(false); };
   if (st) return;   /* the visitor chose: no automatic checks */
-  var slow = function(){ if (window.__fx === false) return; set(false); say('Efectos desactivados: este dispositivo parece lento (toca ✨ para activarlos)'); };
+  var slow = function(){ if (window.__fx === false) return; set(false); if (!H.classList.contains('fwon')) fwStop(); say('Efectos desactivados: este dispositivo parece lento (toca ✨ para activarlos)'); };
   try { var U = navigator.userAgentData; if (U && U.getHighEntropyValues && /android/i.test(U.platform || '')) U.getHighEntropyValues(['platformVersion']).then(function(v){ if (parseInt(v.platformVersion, 10) <= 8) slow(); }).catch(function(){}); } catch(e){}
   if (window.__fx === false) return;
   setTimeout(function(){ if (document.hidden) return; var T = [], t0 = performance.now();   /* 1.5 s of frames: median frame time over 25 ms (under 40 fps) = slow */
