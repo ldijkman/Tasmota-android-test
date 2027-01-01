@@ -30,6 +30,17 @@
     <!-- Tailscale-app mogen zien (status tonen, aan/uit zetten) -->
     <queries>
         <package android:name="com.tailscale.ipn" />
+        <!-- 29.79: the apps of the brands themselves (MainActivity.BRAND_APPS) -->
+        <package android:name="com.ikea.inter.homesmart.system2" />
+        <package android:name="com.philips.lighting.hue2" />
+        <package android:name="com.wizconnected.wiz2" />
+        <package android:name="com.tplink.iot" />
+        <package android:name="com.tplink.kasa_android" />
+        <package android:name="com.govee.home" />
+        <package android:name="com.lscsmartconnection.smart" />
+        <package android:name="com.tuya.smartlife" />
+        <package android:name="com.tuya.smart" />
+        <package android:name="com.coolkit" />
     </queries>
 
     <application

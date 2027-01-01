@@ -388,6 +388,18 @@ public class MainActivity extends Activity {
     }
 
     private static final String TS_PKG = "com.tailscale.ipn";
+    /** 29.79: the apps of the brands themselves; the same list is in <queries> in the manifest */
+    private static final String[] BRAND_APPS = {
+        "com.ikea.inter.homesmart.system2",
+        "com.philips.lighting.hue2",
+        "com.wizconnected.wiz2",
+        "com.tplink.iot",
+        "com.tplink.kasa_android",
+        "com.govee.home",
+        "com.lscsmartconnection.smart",
+        "com.tuya.smartlife",
+        "com.tuya.smart",
+        "com.coolkit"};
 
     // ---- Nieuw Tasmota-apparaat instellen: verbinden met zijn eigen wifi (tasmota-XXXX) en thuis-wifi doorgeven ----
     private android.net.ConnectivityManager.NetworkCallback apCb;
@@ -1052,6 +1064,32 @@ public class MainActivity extends Activity {
                     android.content.Intent i = getPackageManager().getLaunchIntentForPackage(TS_PKG);
                     if (i != null) startActivity(i);
                 } catch (Exception ignored) { }
+            });
+        }
+
+        /** Tasmota.brandApps(): the apps of the brands that are on this phone, ["com.ikea…", …] */
+        @JavascriptInterface
+        public String brandApps() {
+            org.json.JSONArray a = new org.json.JSONArray();
+            for (String p : BRAND_APPS) {
+                try { if (getPackageManager().getLaunchIntentForPackage(p) != null) a.put(p); } catch (Exception ignored) { }
+            }
+            return a.toString();
+        }
+
+        /** Tasmota.openApp(pkg): open the app of a brand (only from BRAND_APPS); not on this phone = its page in the Play Store */
+        @JavascriptInterface
+        public void openApp(final String pkg) {
+            if (!java.util.Arrays.asList(BRAND_APPS).contains(pkg)) return;
+            runOnUiThread(() -> {
+                try {
+                    android.content.Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
+                    if (i != null) { startActivity(i); return; }
+                } catch (Exception ignored) { }
+                for (String u : new String[]{"market://details?id=", "https://play.google.com/store/apps/details?id="}) {
+                    try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u + pkg))); return; }
+                    catch (Exception ignored) { }
+                }
             });
         }
 
