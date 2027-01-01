@@ -6,7 +6,7 @@ His wish (1 Jan 2027 17:14: "some routers do tailscale vpn like the glinet i bou
 |---|-------|-----------|------------------------------------|
 | 1 | intro | title card | Your lamps, from anywhere. No old phone at home any more. Your router does the work. |
 | 2 | away | phone outside, house, no way in | You are not at home, and you tap the lamp. Nothing happens. Your phone is outside, and the lamp is on your Wi-Fi inside. |
-| 3 | door | tunnel to the old phone | Tailscale makes a private tunnel, from your phone to your home. One device at home must be the door. Often that is an old phone or a P C, and it must always stay on. |
+| 3 | door | tunnel through the router to the old phone, dot all the way to the lamp | Tailscale makes a private tunnel, from your phone to your home. It always goes through your router. Behind it, one device must be the door. Often that is an old phone or a P C, and it must always stay on. |
 | 4 | router | tunnel to the router | But your router is always on. And some routers have Tailscale inside. Loo-bairt has this one, from G L iNet. |
 | 5 | s1 | drawn router page | Step one. Open the page of your router. Go to Applications, and tap Tailscale. Switch it on, and tap Apply. |
 | 6 | s2 | link, log in, Connect | Step two. A link appears. Tap it, log in to Tailscale, and tap Connect. No account yet? You can make one there. |

@@ -33,21 +33,24 @@ def router(x, y, hot, k=1):
 def handy(x, y, k, hot, inner=''):
     c = AM if hot else '#7c8aa8'
     return f'<g transform="translate({x} {y}) scale({k})"><rect x="-100" y="-180" width="200" height="360" rx="34" fill="#141b2c" stroke="{c}" stroke-width="{9 / max(k, .6):.0f}"/><rect x="-28" y="-160" width="56" height="10" rx="5" fill="{c}"/>{inner}</g>'
-PX, PY = 540, 480; RT, OL, LA = (270, 1560), (545, 1560), (825, 1500)
-def tube(to, a=1):
-    d = f'M{PX} 690C{PX} 960 {to[0]} 980 {to[0]} {to[1] - (190 if to == RT else 130)}'
-    return f'<g opacity="{a}"><path d="{d}" fill="none" stroke="{GR}" stroke-width="86" stroke-linecap="round" opacity=".9"/><path d="{d}" fill="none" stroke="#12301f" stroke-width="70" stroke-linecap="round"/><path d="{d}" fill="none" stroke="{GR}" stroke-width="4" stroke-dasharray="16 26" opacity=".6"/></g>'
-def world(c, door=None, lamp=False, cross=False, hot='', old=1, note='', lab=('You', 'Your home'), lock=False):
+PX, PY = 540, 480; RT, OL, LA = (540, 1236), (285, 1566), (800, 1500)   # his wish 1 Jan 17:47: everything goes through the router, also to an old phone
+INN = f'C{RT[0]} 1420 {OL[0]} 1330 {OL[0]} 1470'   # from the router on to the old phone
+def tube(old):
+    d = f'M{PX} 690V{RT[1]}' + (f'V1290{INN}' if old else '')
+    return f'<path d="{d}" fill="none" stroke="{GR}" stroke-width="86" stroke-linecap="round" opacity=".9"/><path d="{d}" fill="none" stroke="#12301f" stroke-width="70" stroke-linecap="round"/><path d="{d}" fill="none" stroke="{GR}" stroke-width="4" stroke-dasharray="16 26" opacity=".6"/>'
+W1, W2 = f'M{OL[0] + 66} 1560C520 1560 590 1470 590 1290', f'M610 1290C610 1400 {LA[0]} 1330 {LA[0]} {LA[1] - 114}'   # over the Wi-Fi: old phone back to the router, router to the lamp
+wifi = lambda old: ''.join(f'<path d="{d}" fill="none" stroke="{AM}" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 24"/>' for d in ([W1, W2] if old else [W2]))
+def world(c, door=None, lamp=False, cross=False, hot='', old=1, note='', lab=('You', 'Your home'), lock=False, net=True):
     on = '<rect x="-52" y="-26" width="104" height="104" rx="26" fill="%s"/>' % ('#3a2c10' if lamp else '#222c44') + bulb(0, 14, 24, lamp)
     s = f'<svg width="1080" height="1920"><defs><radialGradient id="gl"><stop offset="0" stop-color="#ffc247" stop-opacity=".55"/><stop offset="1" stop-color="#ffc247" stop-opacity="0"/></radialGradient></defs>'
     s += f'<path d="M70 1210L540 960L1010 1210" fill="none" stroke="#5b6b8d" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/><path d="M130 1190V1740H950V1190L540 972Z" fill="{"#1c2338" if not lamp else "#2b2a2c"}" stroke="#5b6b8d" stroke-width="10"/>'
-    if door: s += tube(RT if door == 'router' else OL)
+    if door: s += tube(door == 'old') + (wifi(door == 'old') if net else '')
     s += bulb(*LA, 62, lamp) + router(*RT, hot == 'router')
-    if old: s += f'<g opacity="{old}">' + handy(*OL, .58, hot == 'old', f'<path d="M-36 20L10 -60L0 0H36L-10 80L0 20Z" fill="{GR}"/>') + '</g>'
+    if old: s += f'<rect x="{OL[0] - 58}" y="{OL[1] - 104}" width="116" height="208" rx="20" fill="#1c2338"/><g opacity="{old}">' + handy(*OL, .58, hot == 'old', f'<path d="M-36 20L10 -60L0 0H36L-10 80L0 20Z" fill="{GR}"/>') + '</g>'
     s += handy(PX, PY, 1, False, on)
     T = lambda x, y, t, z=36, f=GY, w=600: f'<text x="{x}" y="{y}" font-size="{z}" fill="{f}" font-weight="{w}">{t}</text>'
-    s += T(820, 470, lab[0], 46, WH, 700) + T(820, 524, 'not at home', 36) + T(RT[0], 1690, 'router', 36, AM if hot == 'router' else GY) + T(LA[0], 1690, 'lamp', 36, '#ffc247' if lamp else GY)
-    if old: s += f'<g opacity="{old}">' + T(OL[0], 1716, 'old phone', 36, AM if hot == 'old' else GY) + '</g>'
+    s += T(820, 470, lab[0], 46, WH, 700) + T(820, 524, 'not at home', 36) + T(RT[0] + 200, RT[1] + 12, 'router', 36, AM if hot == 'router' else GY) + T(LA[0], 1680, 'lamp', 36, '#ffc247' if lamp else GY)
+    if old: s += f'<g opacity="{old}">' + T(OL[0], 1718, 'old phone', 36, AM if hot == 'old' else GY) + '</g>'
     if cross: s += f'<circle cx="540" cy="880" r="74" fill="{RE}"/><path d="M510 850l60 60M570 850l-60 60" stroke="#fff" stroke-width="18" stroke-linecap="round"/>'
     if lock: s += f'<g transform="translate(405 860)"><circle r="62" fill="{GR}"/><rect x="-28" y="-10" width="56" height="42" rx="8" fill="#0c2a18"/><path d="M-17 -10v-12a17 17 0 0 1 34 0v12" fill="none" stroke="#0c2a18" stroke-width="10"/></g>'
     if note: s += f'<rect x="60" y="1770" width="960" height="104" rx="30" fill="#1a2440" stroke="{AM}" stroke-width="4"/>' + T(540, 1838, note, 44, WH, 700)
@@ -62,10 +65,10 @@ def appshot(c, n):
     return cap(*c) + f'<div style="position:absolute;left:{540 - AW / 2 - 22}px;top:300px;width:{AW + 44}px;height:{AH + 44}px;border-radius:76px;background:#05070c;border:6px solid #43506e;padding:16px"><div style="width:{AW}px;height:{AH}px;border-radius:56px;overflow:hidden"><img src="{uri(f"{B}/shots/{n}.png")}" style="width:{AW}px;display:block"></div></div>'
 ap = lambda k: (540 - AW / 2 + BOX[k][0] * AW / 412, 322 + BOX[k][1] * AW / 412)
 # ---- scenes: stills (sentence, seconds after its start, html) · dots (sentence, after, seconds, path) · taps (sentence, after, x, y)
-def bez(to):
-    p = [(PX, 690), (PX, 960), (to[0], 980), (to[0], to[1] - 60)]
-    return [tuple(sum(c * q[i] for c, q in zip(((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3), p)) for i in (0, 1)) for t in np.linspace(0, 1, 60)]
-WAY = bez(RT) + [(RT[0] + 130, RT[1]), (LA[0] - 90, LA[1] + 20)]
+def bez(*p): return [tuple(sum(c * q[i] for c, q in zip(((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3), p)) for i in (0, 1)) for t in np.linspace(0, 1, 40)]
+LAMPWAY = bez((610, 1290), (610, 1400), (LA[0], 1330), (LA[0], LA[1] - 84))
+WAY = [(PX, 690), RT] + LAMPWAY
+OLDWAY = [(PX, 690), (RT[0], 1290)] + bez((RT[0], 1290), (RT[0], 1420), (OL[0], 1330), (OL[0], 1470)) + [(OL[0], 1560)] + bez((OL[0] + 66, 1560), (520, 1560), (590, 1470), (590, 1290)) + LAMPWAY
 SC = {}
 def intro(n):
     o = lambda k: '' if n > k else ' off'
@@ -74,7 +77,7 @@ SC['intro'] = ([(0, 0, intro(1)), (1, 0, intro(2)), (2, 0, intro(3))], [], [])
 c = ('Not at home?', 'your lamp does not hear you')
 SC['away'] = ([(0, 0, world(c, old=0)), (1, 0, world(c, old=0, cross=True)), (2, 0, world(c, old=0, cross=True, note='mobile data outside · Wi-Fi inside'))], [(0, 1.5, .8, [(540, 690), (540, 850)])], [(0, 1.1, 540, 505)])
 c = ('Tailscale: a private tunnel', 'between your own devices')
-SC['door'] = ([(0, 0, world(c, old=0)), (0, 1.0, world(c, door='old')), (1, 0, world(c, door='old', hot='old', note='the door')), (2, 0, world(c, door='old', hot='old', note='on the charger, day and night'))], [], [])
+SC['door'] = ([(0, 0, world(c, old=0)), (0, 1.0, world(c, door='router', old=0, net=False)), (1, 0, world(c, door='old', hot='router', net=False)), (2, 0, world(c, door='old', hot='old', net=False, note='the door: it knows the way')), (3, 0, world(c, door='old', hot='old', note='on the charger, day and night')), (3, 3.9, world(c, door='old', hot='old', lamp=True, note='on the charger, day and night'))], [(3, .5, 3.4, OLDWAY)], [])
 c = ('Let the router be the door', 'nothing extra to keep on')
 SC['router'] = ([(0, 0, world(c, door='old', hot='router', old=.35)), (1, 0, world(c, door='router', hot='router', old=0)), (2, 0, world(c, door='router', hot='router', old=0, note='GL.iNet GL-BE6500 (Flint 3e)'))], [], [])
 c, u = ('1. Switch Tailscale on', 'on the page of your router'), '192.168.8.1'
