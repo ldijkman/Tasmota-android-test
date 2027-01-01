@@ -101,19 +101,36 @@ final class Ikea {
         e.apply();
     }
 
+    /** fingerprint of the certificate at port 8443, or "" */
+    private static String cert(String ip, String[] cn) {
+        try (Socket s = new Socket()) { s.connect(new InetSocketAddress(ip, PORT), 900); } catch (Exception e) { return ""; }
+        String[] seen = new String[1];
+        try { tls(ip, null, seen, cn, 2500).close(); } catch (Exception e) { return ""; }
+        return seen[0] == null ? "" : seen[0];
+    }
+
+    private static final Object CLAIM = new Object();
+
+    /** our hub answers at ip too (k = an address we know it from). One hub at two addresses (cable and Wi-Fi): stay at the one we use, as long as it answers */
+    private static void claim(Context c, String ip, String k, String pin, String tok) {
+        synchronized (CLAIM) {
+            String cur = at(c, k);
+            if (cur.equals(ip) || !pin.equals(cert(cur, null))) settle(c, ip, pin, tok);
+            else prefs(c).edit().putString("pin_" + ip, pin).putString("tok_" + ip, tok).putString("now_" + ip, cur).apply();
+        }
+    }
+
     /** what is behind port 8443: "" nothing, "tls" something with https, "hub" an IKEA hub by its certificate, "mine" the hub we are paired with.
      *  Only looks at the certificate: sends no question and no token. */
     static String door(Context c, String ip) {
-        try (Socket s = new Socket()) { s.connect(new InetSocketAddress(ip, PORT), 900); } catch (Exception e) { return ""; }
-        String[] seen = new String[1], cn = new String[1];
-        try { tls(ip, null, seen, cn, 2500).close(); } catch (Exception e) { return ""; }
-        String pin = seen[0];
-        if (pin == null) return "";
+        String[] cn = new String[1];
+        String pin = cert(ip, cn);
+        if (pin.isEmpty()) return "";
         SharedPreferences p = prefs(c);
         for (String k : same(c, pin)) {
             String tok = p.getString("tok_" + k, "");
             if (tok.isEmpty()) continue;
-            if (!pin.equals(p.getString("pin_" + ip, "")) || !tok.equals(p.getString("tok_" + ip, "")) || !p.getString("now_" + ip, "").isEmpty()) settle(c, ip, pin, tok);
+            if (!pin.equals(p.getString("pin_" + ip, "")) || !tok.equals(p.getString("tok_" + ip, "")) || !p.getString("now_" + ip, "").isEmpty()) claim(c, ip, k, pin, tok);
             return "mine";
         }
         return cn[0] != null && java.util.regex.Pattern.compile("gw2-|dirigera|homesmart|ikea", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(cn[0]).find() ? "hub" : "tls";

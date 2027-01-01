@@ -10,7 +10,7 @@ try:
     log(ask(p,"appCall('ikeaPairStart',['10.0.2.77'],20000)"),ask(p,"appCall('ikeaPairFinish',['10.0.2.77'],20000)")); p.ev("ikeaP=null;ikeaLoad(false);1"); time.sleep(6)
     n=p.ev("document.querySelectorAll('.ikea-dev').length"); check('paired as 10.0.2.77, cards',n>0,n)
     log(adb('shell','iptables','-t','nat','-D','OUTPUT',*NAT)); adb('shell','iptables','-A','OUTPUT','-d','10.0.2.77','-j','REJECT'); t=time.time()
-    ok=wait(lambda:p.ev("IKEA.ip")=='10.0.2.2',150); log('seconds',round(time.time()-t)); check('found by itself at 10.0.2.2',bool(ok),p.ev("JSON.stringify([IKEA,ikeaMsg])")); time.sleep(3)
+    ok=wait(lambda:p.ev("IKEA.ip") in ('10.0.2.2','10.0.2.3'),150); log('seconds',round(time.time()-t)); check('found by itself at 10.0.2.2',bool(ok),p.ev("JSON.stringify([IKEA,ikeaMsg])")); time.sleep(3)
     check('still paired, cards stay',p.ev("ikeaPaired()&&document.querySelectorAll('.ikea-dev').length")==n,p.ev("ikeaMsg")); shot('m1')
     p.ev("openSheet('net');document.getElementById('netRange').value='custom';netPick();document.getElementById('netCustom').value='10.0.2.1-20';netScan();1"); time.sleep(4); wait(lambda:p.ev("!netBusy"),90); time.sleep(1)
     t=p.ev("document.getElementById('netOut').innerText"); check('scan: your IKEA hub','IKEA DIRIGERA hub' in t and 'your IKEA hub' in t,t); p.ev("document.getElementById('netOut').scrollIntoView();1"); time.sleep(1); shot('m2')
