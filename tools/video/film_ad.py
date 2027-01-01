@@ -30,5 +30,9 @@ async def main():
             await shot(g, 'card_on' if on else 'card_off', clip={'x': b[0], 'y': b[1], 'width': b[2], 'height': b[3]}); await g.evaluate("s=>document.querySelector(s).click()", D + ' .dpow'); await g.wait_for_timeout(2500)
         g = await new('all', CSS); await g.evaluate("if(!document.querySelector('.h-dn')) document.getElementById('detFab').click()"); await g.wait_for_timeout(3500); await g.evaluate('scrollTo(0,0)'); await g.wait_for_timeout(1500); await shot(g, 'all', full_page=True)
         await g.evaluate("showSchedFor ? document.querySelector('.dev[data-ip=\"10.10.100.114\"] .sch').click() : 0"); await g.wait_for_timeout(2800); await shot(g, 'sched')
+        g = await new('all', CSS + "localStorage.setItem('tas_scenes',JSON.stringify([['a','Evening','sunset','#f0a630'],['b','Movie','movie','#a78bfa'],['c','Party','party','#f472b6']].map((x,i)=>({id:'ad-'+x[0],name:x[1],icon:x[2],icolor:x[3],pos:i,acts:{'hue:1':'on','hue:2':'on','ikea:ik-1':'on'},lv:{},others:false,timers:''}))));['sc','sc2'].forEach(k=>localStorage.setItem('tas_demo_'+k,'1'));")
+        await g.evaluate('openScenes()'); await g.wait_for_timeout(1500)
+        for k in 'abc':
+            b = await g.evaluate(B, f'#ssGrid .sctile[data-id="ad-{k}"]'); await shot(g, 'sc_' + k, clip={'x': b[0], 'y': b[1], 'width': b[2], 'height': b[3]})
         json.dump(box, open(BASE + '/box.json', 'w')); print(box); await br.close()
 asyncio.run(main())

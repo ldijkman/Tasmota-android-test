@@ -10,9 +10,10 @@ SAY = {'hook': "An app for every lamp? One is enough. Scan and Control.",
        'scan': "Tap Scan. There they are: your Shelly and Tasmota switches.",
        'tap': "Tap. Light on!",
        'all': "Hue, IKEA and Tapo too. All in one list.",
+       'mood': "One tap, and the whole room is in the mood.",
        'sun': "On after sunset, off at eleven. By itself.",
        'end': "Free. No cloud, no account, no ads. Try the live demo, in your browser."}
-ORDER = list(SAY); LEAD = {'hook': .1}; TAIL = {'scan': .5, 'tap': 1.3, 'end': 1.5}
+ORDER = list(SAY); LEAD = {'hook': .1}; TAIL = {'scan': .5, 'tap': 1.3, 'mood': 1.3, 'end': 1.5}
 ease = lambda x: 0 if x <= 0 else 1 if x >= 1 else x * x * (3 - 2 * x)
 def pop(x): return 0 if x <= 0 else 1 if x >= 1 else 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2   # a little over, then still
 mix = lambda a, b, t: tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3))
@@ -108,6 +109,21 @@ def alls(t, T):
         if k > .05: d.rounded_rectangle((x, 424 + (1 - k) * 30, x + ws[i], 498 + (1 - k) * 30), 37, fill=mix(NIGHT, AMBER, min(k, 1))); d.text((x + 28, 434 + (1 - k) * 30), b, font=f, fill=mix(NIGHT, (24, 16, 4), min(k, 1)))
         x += ws[i] + 18
     return im
+# ---- 4b. scenes with moods: each tap = another room
+def mood(c1, c2, b):   # lamp, light strip behind the sofa, how bright
+    a = np.asarray(room(.62)).astype(np.float32); g = a @ np.array([.3, .59, .11], np.float32); t = np.array(c1, np.float32) * .55 + np.array(c2, np.float32) * .45; im = Image.fromarray(np.clip(a * (1 - .8) * b + g[..., None] * t / 150 * .8 * b, 0, 255).astype(np.uint8))
+    glow(im, 365, 860, 620, c2, .62); glow(im, 830, 700, 560, c1, .75); d = ImageDraw.Draw(im); d.polygon([(760, 560), (900, 560), (960, 730), (700, 730)], fill=mix(c1, WHITE, .45)); m = Image.new('L', (W, H), 0); e = ImageDraw.Draw(m)   # the sofa in front of its light
+    for q in ((90, 830, 640, 1080, 50), (60, 920, 170, 1120, 40), (560, 920, 670, 1120, 40)): e.rounded_rectangle(q[:4], q[4], fill=150)
+    im.paste(Image.fromarray((np.asarray(room(.3)) * .9).astype(np.uint8)), (0, 0), m); return im
+MOOD = [mood((255, 170, 70), (255, 110, 50), .9), mood((120, 84, 255), (40, 110, 255), .62), mood((255, 70, 160), (40, 220, 200), .85)]; SC = [SH('sc_' + k) for k in 'abc']; SC = [x.resize((304, x.height * 304 // x.width), Image.LANCZOS) for x in SC]; SCC = [(240, 166, 48), (167, 139, 250), (244, 114, 182)]
+def moods(t, T):
+    ts = [T * q for q in (.13, .42, .70)]; cur = sum(t >= q for q in ts) - 1
+    im = ROOM[3].copy() if cur < 0 else Image.blend(MOOD[cur - 1] if cur else ROOM[3], MOOD[cur], ease((t - ts[cur]) / .3)); words(im, [('One tap,', WHITE), ('a whole mood.', WHITE)], t + .2, 250, 116, sh=1); d = ImageDraw.Draw(im)
+    for i, c in enumerate(SC):
+        x = 54 + i * 334; y = 1200; on = i == cur
+        if on: glow(im, x + 152, y + c.height // 2, 260, SCC[i], .7)
+        im.paste(c, (x, y), rnd(c, 42)); ImageDraw.Draw(im).rounded_rectangle((x, y, x + 303, y + c.height - 1), 42, outline=SCC[i] if on else (74, 82, 102), width=7 if on else 3); ring(im, x + 190, y + c.height * .55, (t - ts[i] + .35) / .65)
+    return im
 # ---- 5. sunset: a house by itself
 def sun(t, T):
     k = ease(t / (T * .3)); sky0 = mix((255, 158, 84), (16, 22, 46), k); sky1 = mix((255, 214, 140), (38, 44, 84), k); g = np.linspace(0, 1, 1400)[:, None] * (np.array(sky1) - sky0) + sky0; im = Image.new('RGB', (W, H), mix((52, 60, 44), (11, 16, 26), k)); im.paste(Image.fromarray(np.repeat(g[:, None].astype(np.uint8), W, 1)), (0, 0)); sy = 860 + 640 * k; glow(im, 800, sy, 420, (255, 236, 170), .9 * (1 - k)); d = ImageDraw.Draw(im); d.ellipse((800 - 95, sy - 95, 800 + 95, sy + 95), fill=mix((255, 238, 176), (255, 120, 60), k))
@@ -131,7 +147,7 @@ def end(t, T):
     k = ease((t - T * .52) / .3)
     if k == 0: return im
     f = font('SemiBold', 42); s = 'ldijkman.github.io/Tasmota-android-test/demo'; d.text(((W - d.textlength(s, font=f.font_variant(size=40))) / 2, 1322), s, font=f.font_variant(size=40), fill=mix(NIGHT, WHITE, k)); s = 'by Lubèrth Dijkman, together with Claude'; f = font('Medium', 36); d.text(((W - d.textlength(s, font=f)) / 2, 1400), s, font=f, fill=mix(NIGHT, GREY, k)); return im
-DRAW = {'hook': hook, 'scan': scan, 'tap': tap, 'all': alls, 'sun': sun, 'end': end}
+DRAW = {'hook': hook, 'scan': scan, 'tap': tap, 'all': alls, 'mood': moods, 'sun': sun, 'end': end}
 
 import kokoro_tts
 def voice(s):
@@ -146,6 +162,7 @@ for n in ORDER:
     if n == 'hook': add(T[n] * .36 + .3, note(523, .9, .09, 5)); add(T[n] * .36 + .38, note(784, .9, .09, 5))
     if n == 'scan': add(T[n] * .36, note(1400, .05, .12, 90)); [add(T[n] * .52 + i * .07, note(f, .6, .06, 7)) for i, f in enumerate((659, 784, 988))]
     if n == 'tap': add(T[n] * .30, note(1400, .05, .16, 90)); add(T[n] * .30 + .04, note(523, 1.4, .1, 3)); add(T[n] * .30 + .1, note(659, 1.3, .08, 3)); add(T[n] * .30 + .16, note(1047, 1.2, .06, 3))
+    if n == 'mood': [(add(T[n] * q, note(1400, .05, .14, 90)), add(T[n] * q + .04, note(f, .9, .08, 4)), add(T[n] * q + .1, note(f * 1.5, .8, .05, 4))) for q, f in ((.13, 440), (.42, 523), (.70, 659))]
     aud.append(b)
 print('total', sum(T.values()))
 if os.environ.get('STILLS'):
