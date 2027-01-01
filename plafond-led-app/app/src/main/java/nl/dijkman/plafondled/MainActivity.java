@@ -399,7 +399,8 @@ public class MainActivity extends Activity {
         "com.lscsmartconnection.smart",
         "com.tuya.smartlife",
         "com.tuya.smart",
-        "com.coolkit"};
+        "com.coolkit",
+        "cloud.shelly.smartcontrol"};
 
     // ---- Nieuw Tasmota-apparaat instellen: verbinden met zijn eigen wifi (tasmota-XXXX) en thuis-wifi doorgeven ----
     private android.net.ConnectivityManager.NetworkCallback apCb;

@@ -7739,10 +7739,10 @@ function adnStart(kind){
 }
 function adnStartShelly(){
   if (!(APP && window.Tasmota.wifiScan && window.Tasmota.setupShelly)){
-    adnSet('<p>Adding a new Shelly works in the Android app: it connects to the Shelly\'s own Wi-Fi and gives it your home Wi-Fi.</p><p class="hint">Shellys already on your Wi-Fi are found with <b>Scan network</b>.</p>');
+    adnSet(brandBar('shelly') + '<p>Adding a new Shelly works in the Android app: it connects to the Shelly\'s own Wi-Fi and gives it your home Wi-Fi.</p><p class="hint">Shellys already on your Wi-Fi are found with <b>Scan network</b>.</p>');
     return;
   }
-  adnSet(`<p>Plug in the new or reset Shelly. It starts its own Wi-Fi network called <b>Shelly…</b> or <b>shelly…</b></p>
+  adnSet(`${brandBar('shelly')}<p>Plug in the new or reset Shelly. It starts its own Wi-Fi network called <b>Shelly…</b> or <b>shelly…</b></p>
     <p class="adn-gen"><b>Works with:</b> Shelly Gen1 (Shelly 1, Plug S, 1PM…) and Gen2, Gen3, Gen4 (Plus, Pro, Mini, Gen3/Gen4 models). <span style="color:#4cc38a;font-weight:700">Tested on a real Shelly 1 Gen3 and a Duo Bulb Gen3.</span> Other models not yet.</p>
     ${adnChecks()}
     <div id="adnList"></div>
@@ -11858,7 +11858,7 @@ async function expRouter(){
 const BRAND_APPS = {
   ikea: [['com.ikea.inter.homesmart.system2', 'IKEA']], hue: [['com.philips.lighting.hue2', 'Hue']], wiz: [['com.wizconnected.wiz2', 'WiZ']],
   tapo: [['com.tplink.iot', 'Tapo'], ['com.tplink.kasa_android', 'Kasa']], govee: [['com.govee.home', 'Govee']],
-  lsc: [['com.lscsmartconnection.smart', 'LSC'], ['com.tuya.smartlife', 'Smart Life'], ['com.tuya.smart', 'Tuya']], snf: [['com.coolkit', 'eWeLink']]};
+  lsc: [['com.lscsmartconnection.smart', 'LSC'], ['com.tuya.smartlife', 'Smart Life'], ['com.tuya.smart', 'Tuya']], snf: [['com.coolkit', 'eWeLink']], shelly: [['cloud.shelly.smartcontrol', 'Shelly']]};
 function brandBtns(b){
   const T = window.Tasmota; if (!(T && T.openApp && T.brandApps)) return '';
   let on = []; try { on = JSON.parse(T.brandApps()) || []; } catch(e){}
@@ -13434,7 +13434,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.79';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.80';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();
