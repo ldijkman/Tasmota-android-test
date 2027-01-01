@@ -72,7 +72,7 @@ public class WidgetConfigActivity extends Activity {
         }
         JSONArray scs = SceneWidget.scenes(this);
         if (sceneMode && scs.length() == 0) {
-            TextView t = text("No scenes yet.\n\nOpen Tasmota Scan & Control, tap \"+ Scene\" on the main page, then add the widget again.", 14, 0xFF9A958C, false);
+            TextView t = text("No scenes yet.\n\nOpen Scan & Control, tap \"+ Scene\" on the main page, then add the widget again.", 14, 0xFF9A958C, false);
             t.setPadding(dp(8), dp(4), dp(8), dp(12));
             col.addView(t);
             col.addView(openButton());
@@ -84,8 +84,8 @@ public class WidgetConfigActivity extends Activity {
             }
         } else if (group && gName.isEmpty()) {
             TextView t = text(devs.length() == 0
-                    ? "No switches saved yet.\n\nOpen Tasmota Scan & Control, scan the network, make a group, then add the widget again."
-                    : "No groups yet.\n\nOpen Tasmota Scan & Control, tap \"+ New group\" and drag switches into it, then add the widget again.", 14, 0xFF9A958C, false);
+                    ? "No switches saved yet.\n\nOpen Scan & Control, scan the network, make a group, then add the widget again."
+                    : "No groups yet.\n\nOpen Scan & Control, tap \"+ New group\" and drag switches into it, then add the widget again.", 14, 0xFF9A958C, false);
             t.setPadding(dp(8), dp(4), dp(8), dp(12));
             col.addView(t);
             col.addView(openButton());
@@ -94,7 +94,7 @@ public class WidgetConfigActivity extends Activity {
             for (java.util.Map.Entry<String, String> e : gName.entrySet())
                 col.addView(groupRow(e.getKey(), e.getValue(), gCount.get(e.getKey()), e.getKey().equals(curG)));
         } else if (devs.length() == 0) {
-            TextView t = text("No switches saved yet.\n\nOpen Tasmota Scan & Control, scan the network, then add the widget again.", 14, 0xFF9A958C, false);
+            TextView t = text("No switches saved yet.\n\nOpen Scan & Control, scan the network, then add the widget again.", 14, 0xFF9A958C, false);
             t.setPadding(dp(8), dp(4), dp(8), dp(12));
             col.addView(t);
             col.addView(openButton());

@@ -28,7 +28,7 @@ window.myThmApply = function(m){
   r.setProperty('color-scheme', light ? 'light' : 'dark');
   d.dataset.my = light ? 'light' : 'dark';
 };
-try { var t = localStorage.getItem('tas_theme'); if (/^(light|dark|blue|black|forest|warm|neon|sunset|ocean|android|galaxy|candy|silver|gold|chrome|red|electric|yellow|my)$/.test(t)) document.documentElement.dataset.theme = t;
+try { var t = localStorage.getItem('tas_theme'); if (/^(light|dark|blue|black|forest|warm|neon|sunset|ocean|android|galaxy|candy|sweblue|swewhite|silver|gold|chrome|red|electric|yellow|my)$/.test(t)) document.documentElement.dataset.theme = t;
   if (t === 'my'){ var m = JSON.parse(localStorage.getItem('tas_theme_my')); if (m && /^#[0-9a-f]{6}$/i.test(m.bg)) window.myThmApply(m); } } catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scan &amp; Control</title>
@@ -173,9 +173,11 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   #ibInfo .ibi-box{position:relative;width:min(420px,100%);max-height:80vh;overflow:auto;background:var(--card,#1c1c1c);color:var(--ink,#eee);border:1px solid var(--line,#333);border-radius:16px;padding:14px 16px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
   #ibInfo .ibi-t{display:block;font-size:1.05rem;margin:0 30px 6px 0}
   #ibInfo .ibi-x{position:absolute;top:8px;right:8px;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:16px;cursor:pointer}
-  #ibInfo h4{margin:10px 0 2px;font-size:.92rem}
-  #ibInfo ul{margin:2px 0 4px;padding-left:18px}
-  #ibInfo li{margin:3px 0;font-size:.9rem;line-height:1.35}
+  #ibInfo h4{margin:16px 0 2px;font-size:1rem;color:var(--ink,#eee);color:color-mix(in srgb,#e8a317 75%,var(--ink,#eee))}
+  #ibInfo .ibi-b>h4:first-child{margin-top:8px}
+  #ibInfo .ibi-l{margin:5px 0 0 12px;font-size:.84rem;color:var(--muted,#aaa)}
+  #ibInfo ul{margin:0 0 6px;padding:0 0 0 28px;list-style:none}
+  #ibInfo li{margin:4px 0;font-size:.95rem;line-height:1.35;overflow-wrap:anywhere}
   #ibInfo .ibi-k{margin-top:10px;font-size:.78rem}
   #ibInfo .ibi-go{width:100%;margin-top:8px}
   /* 28.58: the list sliding in from the right (Thermostat → main) widened the page, so full-screen views got wider than the screen */
@@ -231,12 +233,20 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
     --bgimg:radial-gradient(circle at 20% 0%, rgba(47,140,255,.22), transparent 50%), radial-gradient(circle at 100% 60%, rgba(0,224,255,.08), transparent 45%); }
   :root[data-theme="yellow"]{ color-scheme:dark; --bg:#0f0e05; --card:#1b1a08; --ink:#fffbe0; --muted:#bdb27a; --line:#3d3a12; --off:#66612c; --on:#ffe600; --on-ink:#1c1800; --water:#4fc3ff; --onrgb:255,230,0;
     --bgimg:radial-gradient(ellipse at top, rgba(255,230,0,.13), transparent 60%); }
+  /* 29.77: Swedish blue (blue + yellow) and Swedish white (white + blue, yellow Scan button); names in a group colour get lighter / darker there, so they stay readable */
+  :root[data-theme="sweblue"]{ color-scheme:dark; --bg:#00498a; --card:#005aa8; --ink:#ffffff; --muted:#c4ddf3; --line:#2f7fc2; --off:#a9c8e2; --on:#ffdb00; --on-ink:#10243a; --water:#8fd3ff; --onrgb:255,219,0; }
+  :root[data-theme="swewhite"]{ color-scheme:light; --bg:#f2f2f0; --card:#ffffff; --ink:#111111; --muted:#63635f; --line:#dfdfdb; --off:#484848; --on:#0058a3; --on-ink:#ffffff; --water:#0058a3; --onrgb:0,88,163; }
+  :root:is([data-theme="sweblue"],[data-theme="swewhite"]) #scanBtn{background:#ffdb00;color:#10243a}
+  :root[data-theme="sweblue"] :is(.tv-gn.tinted, .tv-grp[style*="--gc"]:not(.boxed) .tile .t-name, .grp.tinted:not(.boxed) .grp-name, .grp.tinted .dev > div > b){color:color-mix(in srgb, var(--gc) 42%, #fff)}
+  :root[data-theme="swewhite"] :is(.tv-gn.tinted, .tv-grp[style*="--gc"]:not(.boxed) .tile .t-name, .grp.tinted:not(.boxed) .grp-name, .grp.tinted .dev > div > b){color:color-mix(in srgb, var(--gc) 62%, #000)}
+  :root[data-theme="sweblue"] .kb{color:#d5eaff;border-color:#7fb9ea}
+  :root[data-theme="swewhite"] .kb{color:#0058a3;border-color:#8fb8d8}
   :root:is([data-theme="silver"],[data-theme="gold"],[data-theme="chrome"]) :is(.tile,.dev,.card,.up-card,.thv){background-image:var(--cardimg)}
-  :root:is([data-theme="neon"],[data-theme="sunset"],[data-theme="ocean"],[data-theme="android"],[data-theme="galaxy"],[data-theme="candy"],[data-theme="silver"],[data-theme="gold"],[data-theme="chrome"],[data-theme="red"],[data-theme="electric"],[data-theme="yellow"],[data-theme="my"]) .gfc.on{background:var(--on);border-color:var(--on);color:var(--on-ink)}   /* group filter chip in the theme colour */
+  :root:is([data-theme="neon"],[data-theme="sunset"],[data-theme="ocean"],[data-theme="android"],[data-theme="galaxy"],[data-theme="candy"],[data-theme="silver"],[data-theme="gold"],[data-theme="chrome"],[data-theme="red"],[data-theme="electric"],[data-theme="yellow"],[data-theme="sweblue"],[data-theme="swewhite"],[data-theme="my"]) .gfc.on{background:var(--on);border-color:var(--on);color:var(--on-ink)}   /* group filter chip in the theme colour */
   /* light themes: a white or pale on-colour was invisible on a white card (icon + "On"): dark outline on the icon, darker text */
-  :root:is([data-theme="light"],[data-theme="candy"],[data-theme="silver"],[data-my="light"]) .tile.on.oc .t-ico, :root:is([data-theme="light"],[data-theme="candy"],[data-theme="silver"],[data-my="light"]) .dpow.on.oc svg{filter:drop-shadow(0 0 1px rgba(0,0,0,.7)) drop-shadow(0 0 1px rgba(0,0,0,.35))}
-  :root:is([data-theme="light"],[data-theme="candy"],[data-theme="silver"],[data-my="light"]) .tile.on.oc .t-st{color:color-mix(in srgb, var(--oc) 58%, #000)}
-  :root:is([data-theme="light"],[data-theme="candy"],[data-theme="silver"],[data-my="light"]) .tile.on.oc{border-color:color-mix(in srgb, var(--oc) 55%, #888)}
+  :root:is([data-theme="light"],[data-theme="candy"],[data-theme="silver"],[data-theme="swewhite"],[data-my="light"]) .tile.on.oc .t-ico, :root:is([data-theme="light"],[data-theme="candy"],[data-theme="silver"],[data-theme="swewhite"],[data-my="light"]) .dpow.on.oc svg{filter:drop-shadow(0 0 1px rgba(0,0,0,.7)) drop-shadow(0 0 1px rgba(0,0,0,.35))}
+  :root:is([data-theme="light"],[data-theme="candy"],[data-theme="silver"],[data-theme="swewhite"],[data-my="light"]) .tile.on.oc .t-st{color:color-mix(in srgb, var(--oc) 58%, #000)}
+  :root:is([data-theme="light"],[data-theme="candy"],[data-theme="silver"],[data-theme="swewhite"],[data-my="light"]) .tile.on.oc{border-color:color-mix(in srgb, var(--oc) 55%, #888)}
   @media (prefers-color-scheme: light){
     :root:not([data-theme]) .tile.on.oc .t-ico, :root:not([data-theme]) .dpow.on.oc svg{filter:drop-shadow(0 0 1px rgba(0,0,0,.7)) drop-shadow(0 0 1px rgba(0,0,0,.35))}
     :root:not([data-theme]) .tile.on.oc .t-st{color:color-mix(in srgb, var(--oc) 58%, #000)}
@@ -467,7 +477,11 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   #clk.up{bottom:calc(env(safe-area-inset-bottom, 0px) + 50px)}
   #clkD{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom, 0px) + 46px);z-index:9;cursor:pointer;
     padding:16px 24px;border-radius:16px;border:1px solid var(--on);background:var(--card);color:var(--ink);text-align:center;white-space:nowrap;
-    font:600 1.15rem/1.5 system-ui,-apple-system,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.45);animation:svIn .18s ease-out}
+    font:600 1.15rem/1.5 system-ui,-apple-system,sans-serif;box-shadow:0 6px 22px rgba(0,0,0,.45);transform-origin:50% calc(100% + 20px);animation:clkIn .3s cubic-bezier(.2,.9,.3,1.12)}
+  #clkD.out{animation:clkOut .18s ease-in forwards;pointer-events:none}   /* 29.76: grows out of the clock and goes back into it */
+  @keyframes clkIn{from{transform:translateX(-50%) scale(.28);opacity:.2}60%{opacity:1}to{transform:translateX(-50%);opacity:1}}
+  @keyframes clkOut{from{transform:translateX(-50%);opacity:1}to{transform:translateX(-50%) scale(.28);opacity:0}}
+  @media (prefers-reduced-motion:reduce){#clkD,#clkD.out{animation:none}}
   #clkD b{display:block;font-size:min(1.35rem, 5vw)}
   #clkD .t{display:block;font-size:3rem;font-weight:800;line-height:1.1;margin-bottom:6px;font-variant-numeric:tabular-nums;color:var(--on)}
   #clkD .t small{font-size:.55em;font-weight:700;margin-left:2px}
@@ -1106,6 +1120,9 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   /* lampkaart: helderheid over de hele breedte onderaan, lampknop er net boven */
   .dev.dimmable{padding-bottom:54px;min-height:128px}
   .dev.dimmable .dpow{bottom:54px}
+  /* 29.78: with the edit buttons on, the pencil (top 4, 36 high) must not sit behind the icon (56 high): low cards get a little higher */
+  #scanList:not(.h-edit) .dev:not(.has-th):has(> .ed):has(> .dpow){min-height:110px}
+  #scanList:not(.h-edit) .dev.dimmable:not(.has-th):has(> .ed):has(> .dpow){min-height:154px}
   .dev.dimmable .brow{position:absolute;left:40px;right:12px;bottom:10px;margin:0}
   .brow svg{flex:none;color:var(--muted)}
   .brow input{flex:1;min-width:0;accent-color:var(--on);height:24px;margin:0}
@@ -1217,7 +1234,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   .foot a:active{background:var(--line)}
   #chgLink{color:#f0a630;font-weight:600}   /* amber: latest app changes (website #appchanges) */
   #siteLink{color:#3ddc84;font-weight:600}   /* Android green: the website, videos and live demo */
-  :root:is([data-theme="light"],[data-theme="candy"],[data-theme="silver"],[data-my="light"]) #siteLink{color:#1e8a4c}
+  :root:is([data-theme="light"],[data-theme="candy"],[data-theme="silver"],[data-theme="swewhite"],[data-my="light"]) #siteLink{color:#1e8a4c}
   @media (prefers-color-scheme: light){ :root:not([data-theme]) #siteLink{color:#1e8a4c} }
   .iplink{color:var(--on);text-decoration:underline;text-underline-offset:3px}
   .iplink:active{opacity:.6}
@@ -1271,7 +1288,8 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
 .pwwrap{position:relative;display:block}.pwwrap>input{width:100%;padding-right:46px;box-sizing:border-box}
 .pweye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;color:inherit;opacity:.7;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 .pweye:active{opacity:1}
-.apptitle.reloadable{pointer-events:auto!important;cursor:pointer}.apptitle .amp{position:relative}.apptitle .rl{position:absolute;left:100%;top:0;font-size:.8em;opacity:.7;margin-left:.35em}.apptitle.spin .rl{animation:rlspin .8s linear infinite;opacity:1;color:#f5a524}@keyframes rlspin{to{transform:rotate(360deg)}}
+.apptitle.reloadable{pointer-events:auto!important;cursor:pointer}/* 29.75: no sign beside the title; while it reloads a large amber one turns over it */
+.apptitle>span{transition:opacity .15s}.apptitle .rl{display:none;position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;color:#f5a524;pointer-events:none}.apptitle .rl svg{display:block;width:100%;height:100%}.apptitle.spin .rl{display:block;animation:rlspin .9s linear infinite}.apptitle.spin>span:not(.rl){opacity:.18}@keyframes rlspin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.apptitle.spin .rl{animation-duration:3s}}
 .gfrow{margin:0 0 10px}.gfsc{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding:1px 0}.gfsc::-webkit-scrollbar{display:none}.gfsc .gfc{flex:none;white-space:nowrap}.gfsc.more{-webkit-mask-image:linear-gradient(to right,#000 82%,transparent);mask-image:linear-gradient(to right,#000 82%,transparent)}.gfsc.drag{cursor:grabbing}.gfhint{display:block;margin-top:4px}.gfrow[hidden]{display:none}
 .gfc{border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:.85em;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .gfc.on{background:#f5a524;border-color:#f5a524;color:#111;font-weight:600}.gfc .n{opacity:.65;margin-left:4px;font-size:.9em}
@@ -1541,7 +1559,7 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg>
     House server <span class="hs-w">this phone</span><span class="hs-st" id="mHouseSt"></span></button>
   <div class="thm"><div class="tl">Theme <span id="thmName">Auto</span></div><span class="sg" id="thmSeg" role="group" aria-label="Theme">
-    <span class="sgr"><button type="button" data-t="" title="Auto (follows the phone)" aria-label="Auto, follows the phone" style="--b:#f4f2ee;--c:#141414;--o:#e8a317"></button><button type="button" data-t="light" title="Light" aria-label="Light" style="--b:#f4f2ee;--c:#ffffff;--o:#e8a317"></button><button type="button" data-t="dark" title="Dark" aria-label="Dark" style="--b:#141414;--c:#1f1f1f;--o:#e8a317"></button><button type="button" data-t="blue" title="Blue" aria-label="Blue" style="--b:#0d1626;--c:#16233a;--o:#e8a317"></button><button type="button" data-t="black" title="Black (OLED)" aria-label="Black, for OLED screens" style="--b:#000;--c:#0e0e0e;--o:#e8a317"></button><button type="button" data-t="forest" title="Forest" aria-label="Forest" style="--b:#0f1a14;--c:#18281f;--o:#e8b84a"></button><button type="button" data-t="warm" title="Night warm" aria-label="Night warm" style="--b:#1a1410;--c:#261d17;--o:#d9822b"></button></span><span class="sgr"><button type="button" data-t="neon" title="Neon" aria-label="Neon" style="--b:#07070f;--c:#11112a;--o:#00e5ff"></button><button type="button" data-t="sunset" title="Sunset" aria-label="Sunset" style="--b:#1b0e2d;--c:#2a1645;--o:#ff7a3d"></button><button type="button" data-t="ocean" title="Ocean" aria-label="Ocean" style="--b:#031922;--c:#072a38;--o:#2ef2c5"></button><button type="button" data-t="android" title="Android green" aria-label="Android green" style="--b:#07100a;--c:#0f1d14;--o:#3ddc84"></button><button type="button" data-t="galaxy" title="Galaxy" aria-label="Galaxy" style="--b:#110a22;--c:#1c1237;--o:#c77dff"></button><button type="button" data-t="candy" title="Candy (light)" aria-label="Candy, light" style="--b:#fff0f6;--c:#ffffff;--o:#ff2d87"></button></span><span class="sgr"><button type="button" data-t="silver" title="Silver (light)" aria-label="Silver, light" style="--o:#4f6884;background:linear-gradient(135deg,#ffffff,#aeb6bf 48%,#d7dce2 52%,#f4f6f8)"></button><button type="button" data-t="gold" title="Gold" aria-label="Gold" style="--o:#ffc83d;background:linear-gradient(135deg,#fff0a8,#e0aa22 45%,#8a6510 55%,#f2cf5e)"></button><button type="button" data-t="chrome" title="Chrome" aria-label="Chrome" style="--o:#e6edf5;background:linear-gradient(135deg,#fafcff,#8c96a1 47%,#2b3036 53%,#c9d1da)"></button><button type="button" data-t="red" title="Red" aria-label="Red" style="--b:#14040a;--c:#24080f;--o:#ff3b4e"></button><button type="button" data-t="electric" title="Electric blue" aria-label="Electric blue" style="--b:#030c22;--c:#08183d;--o:#2f8cff"></button><button type="button" data-t="yellow" title="Yellow" aria-label="Yellow" style="--b:#0f0e05;--c:#1b1a08;--o:#ffe600"></button><button type="button" data-t="my" id="myThmBtn" title="My colours (pick your own)" aria-label="My colours, pick your own" style="--o:#e8a317;background:conic-gradient(#ff3b4e,#ffe600,#3ddc84,#00e5ff,#2f8cff,#c77dff,#ff3b4e)"></button></span></span>
+    <span class="sgr"><button type="button" data-t="" title="Auto (follows the phone)" aria-label="Auto, follows the phone" style="--b:#f4f2ee;--c:#141414;--o:#e8a317"></button><button type="button" data-t="light" title="Light" aria-label="Light" style="--b:#f4f2ee;--c:#ffffff;--o:#e8a317"></button><button type="button" data-t="dark" title="Dark" aria-label="Dark" style="--b:#141414;--c:#1f1f1f;--o:#e8a317"></button><button type="button" data-t="blue" title="Blue" aria-label="Blue" style="--b:#0d1626;--c:#16233a;--o:#e8a317"></button><button type="button" data-t="black" title="Black (OLED)" aria-label="Black, for OLED screens" style="--b:#000;--c:#0e0e0e;--o:#e8a317"></button><button type="button" data-t="forest" title="Forest" aria-label="Forest" style="--b:#0f1a14;--c:#18281f;--o:#e8b84a"></button><button type="button" data-t="warm" title="Night warm" aria-label="Night warm" style="--b:#1a1410;--c:#261d17;--o:#d9822b"></button></span><span class="sgr"><button type="button" data-t="neon" title="Neon" aria-label="Neon" style="--b:#07070f;--c:#11112a;--o:#00e5ff"></button><button type="button" data-t="sunset" title="Sunset" aria-label="Sunset" style="--b:#1b0e2d;--c:#2a1645;--o:#ff7a3d"></button><button type="button" data-t="ocean" title="Ocean" aria-label="Ocean" style="--b:#031922;--c:#072a38;--o:#2ef2c5"></button><button type="button" data-t="android" title="Android green" aria-label="Android green" style="--b:#07100a;--c:#0f1d14;--o:#3ddc84"></button><button type="button" data-t="galaxy" title="Galaxy" aria-label="Galaxy" style="--b:#110a22;--c:#1c1237;--o:#c77dff"></button><button type="button" data-t="candy" title="Candy (light)" aria-label="Candy, light" style="--b:#fff0f6;--c:#ffffff;--o:#ff2d87"></button></span><span class="sgr"><button type="button" data-t="silver" title="Silver (light)" aria-label="Silver, light" style="--o:#4f6884;background:linear-gradient(135deg,#ffffff,#aeb6bf 48%,#d7dce2 52%,#f4f6f8)"></button><button type="button" data-t="gold" title="Gold" aria-label="Gold" style="--o:#ffc83d;background:linear-gradient(135deg,#fff0a8,#e0aa22 45%,#8a6510 55%,#f2cf5e)"></button><button type="button" data-t="chrome" title="Chrome" aria-label="Chrome" style="--o:#e6edf5;background:linear-gradient(135deg,#fafcff,#8c96a1 47%,#2b3036 53%,#c9d1da)"></button><button type="button" data-t="red" title="Red" aria-label="Red" style="--b:#14040a;--c:#24080f;--o:#ff3b4e"></button><button type="button" data-t="electric" title="Electric blue" aria-label="Electric blue" style="--b:#030c22;--c:#08183d;--o:#2f8cff"></button><button type="button" data-t="yellow" title="Yellow" aria-label="Yellow" style="--b:#0f0e05;--c:#1b1a08;--o:#ffe600"></button></span><span class="sgr"><button type="button" data-t="sweblue" title="Swedish blue" aria-label="Swedish blue" style="--b:#00498a;--c:#005aa8;--o:#ffdb00"></button><button type="button" data-t="swewhite" title="Swedish white (light)" aria-label="Swedish white, light" style="--b:#f2f2f0;--c:#ffffff;--o:#0058a3"></button><button type="button" data-t="my" id="myThmBtn" title="My colours (pick your own)" aria-label="My colours, pick your own" style="--o:#e8a317;background:conic-gradient(#ff3b4e,#ffe600,#3ddc84,#00e5ff,#2f8cff,#c77dff,#ff3b4e)"></button></span></span>
     <div id="myEd" hidden></div></div>
   <div class="thm kso"><div class="tl">Keep screen on
     <button type="button" class="tgl" id="ksoT" role="switch" aria-checked="false" aria-label="Keep screen on" onclick="setKeepOn(!keepOn())"><span></span></button></div>
@@ -1568,25 +1586,25 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
     Add new Shelly <span style="opacity:.6;font-weight:400;font-size:.8em">Gen1–Gen4</span></button>
   <button role="menuitem" onclick="openSheet('hue')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
-    Philips Hue <span style="opacity:.6;font-weight:400;font-size:.8em">test</span></button>
+    Philips Hue</button>
   <button role="menuitem" onclick="openSheet('ikea')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
-    IKEA DIRIGERA <span style="opacity:.6;font-weight:400;font-size:.8em">test</span></button>
+    IKEA DIRIGERA</button>
   <button role="menuitem" onclick="openSheet('wiz')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
-    WiZ <span style="opacity:.6;font-weight:400;font-size:.8em">Philips Smart LED · test</span></button>
+    WiZ <span style="opacity:.6;font-weight:400;font-size:.8em">Philips Smart LED</span></button>
   <button role="menuitem" onclick="openSheet('tapo')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 3v5M16 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3"/></svg>
-    TP-Link <span style="opacity:.6;font-weight:400;font-size:.8em">Tapo · Kasa · test</span></button>
+    TP-Link <span style="opacity:.6;font-weight:400;font-size:.8em">Tapo · Kasa (test)</span></button>
   <button role="menuitem" onclick="openSheet('govee')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 17c3-6 6 6 9 0s6 6 9 0M3 9c3-6 6 6 9 0s6 6 9 0"/></svg>
     Govee <span style="opacity:.6;font-weight:400;font-size:.8em">lamps · LED strips · test</span></button>
   <button role="menuitem" id="mLsc" onclick="openSheet('lsc')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 3v5M16 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3"/></svg>
-    LSC / Tuya <span style="opacity:.6;font-weight:400;font-size:.8em">plugs · lamps · test</span></button>
+    LSC / Tuya <span style="opacity:.6;font-weight:400;font-size:.8em">plugs · lamps</span></button>
   <button role="menuitem" id="mSnf" onclick="openSheet('snf')">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 17v2M11 17v2M13 5v2M17 5v2"/><circle cx="16" cy="12" r="1.6"/></g></svg>
-    Sonoff <span style="opacity:.6;font-weight:400;font-size:.8em">eWeLink firmware · test</span></button>
+    Sonoff <span style="opacity:.6;font-weight:400;font-size:.8em">eWeLink firmware</span></button>
   <button role="menuitem" id="mHl" onclick="openHl()">
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 15l4-5 3 3 5-7"/></svg>
     House log <span style="opacity:.6;font-weight:400;font-size:.8em">temperature &amp; power</span></button>
@@ -3190,7 +3208,7 @@ async function refreshAllDevs(){
   await Promise.all(loadDevs().filter(d => d.thermo && (devLive[d.ip] || {}).state !== 'offline').map(d => fetchThermo(d.ip)));
   refreshingAll = false;
   renderDevs();
-  checkMacs();
+  checkMacs(); ikeaPxFollow(); goneCheck();   // 29.74
   // timers + klok + zonstijden per apparaat (eens per 5 minuten)
   const stale = loadDevs().filter(d => !['offline','locked'].includes((devLive[d.ip] || {}).state) &&
     (!devSched[d.ip] || Date.now() - devSched[d.ip].fetched > 5*60e3));
@@ -4241,7 +4259,7 @@ const SETUP_APP = 'tasmota-scan-control';
 try { localStorage.setItem('tas_up_fold', '1'); } catch(e){}   // 28.20: Coming up today starts folded at every app start (tap to open)
 const SETUP_OPT_KEYS = ['tas_show_off', 'tas_details', 'tas_kwh_price', 'tas_range', 'tas_up_fold', 'tas_theme'];
 // Thema: '' = automatisch (volgt de telefoon), light, dark, blue, black (OLED), forest, warm (nacht)
-const THEMES = {'': 'Auto', light: 'Light', dark: 'Dark', blue: 'Blue', black: 'Black (OLED)', forest: 'Forest', warm: 'Night warm', neon: 'Neon', sunset: 'Sunset', ocean: 'Ocean', android: 'Android green', galaxy: 'Galaxy', candy: 'Candy', silver: 'Silver', gold: 'Gold', chrome: 'Chrome', red: 'Red', electric: 'Electric blue', yellow: 'Yellow', my: 'My colours'};
+const THEMES = {'': 'Auto', light: 'Light', dark: 'Dark', blue: 'Blue', black: 'Black (OLED)', forest: 'Forest', warm: 'Night warm', neon: 'Neon', sunset: 'Sunset', ocean: 'Ocean', android: 'Android green', galaxy: 'Galaxy', candy: 'Candy', silver: 'Silver', gold: 'Gold', chrome: 'Chrome', red: 'Red', electric: 'Electric blue', yellow: 'Yellow', sweblue: 'Swedish blue', swewhite: 'Swedish white', my: 'My colours'};
 // 29.10 test: My colours editor (6 colours + soft glow, saved on this phone in tas_theme_my)
 const MY_K = [['bg', 'Background'], ['card', 'Cards'], ['grp', 'Group boxes'], ['ink', 'Text'], ['on', 'Accent (switched on)'], ['line', 'Lines and borders'], ['off', 'Switched off']];
 const MY_DEF = {bg: '#141414', card: '#1f1f1f', grp: '#141414', ink: '#eeeae2', on: '#e8a317', line: '#333333', off: '#55626d', g: 1};
@@ -7639,7 +7657,7 @@ function showHome(){
   const on = isHomeApp(), t = document.getElementById('homeT'), n = document.getElementById('homeNote');
   if (t){ t.classList.toggle('on', on); t.setAttribute('aria-checked', on); }
   if (n) n.textContent = on ? 'Home brings you back here. To undo: tap again and pick your old home app.'
-                            : 'Android asks which home app to use: pick Tasmota Scan & Control.';
+                            : 'Android asks which home app to use: pick Scan & Control.';
 }
 function setHomeApp(on){ toggleMenu(false); try { window.Tasmota.setHomeApp(on); } catch(e){} }
 function setFullscreen(on){ lsSet('tas_fullscreen', on ? '1' : ''); applyFullscreen(); }
@@ -8064,7 +8082,7 @@ async function hueFind(){
   loadDevs().forEach(d => { const p = netPrefixOf(d.ip); if (p && p !== ph && !ranges.includes(p + 'x')) ranges.push(p + 'x'); });
   let found = [];
   for (const r of ranges){
-    try { const res = await appCall('netScan', [r], 120000); found = ((res && res.devices) || []).filter(d => d.kind === 'hue'); if (!netLast) netLast = res; } catch(e){}
+    try { const res = netTs(await appCall('netScan', [r], 120000)); found = ((res && res.devices) || []).filter(d => d.kind === 'hue'); if (!netLast) netLast = res; } catch(e){}
     if (found.length) break;
   }
   hueBusy = false;
@@ -8524,6 +8542,8 @@ function hueEditBase(id){
   v.hidden = false; v.scrollTop = 0; document.body.classList.add('noscroll');
 }
 /* ---- Network scan (☰): every device that answers in a range, with what it is and its names (9 Dec 2026) ---- */
+// 29.74: names that end in the private name of somebody's Tailscale network (host.tail1234.ts.net): only the host
+const netTs = r => { ((r && r.devices) || []).forEach(d => ['dns', 'mdns', 'name'].forEach(k => { if (typeof d[k] === 'string') d[k] = d[k].replace(/\.[\w-]+\.ts\.net\.?$/i, ''); })); return r; };
 let netLast = null, netBusy = 0, netTick = null, netErr = '';
 function netPrefixOf(ip){ const m = /^(\d{1,3}\.\d{1,3}\.\d{1,3})\.\d{1,3}$/.exec(hostOf(ip || '')); return m ? m[1] + '.' : ''; }
 function netMyIp(){ try { return JSON.parse(window.Tasmota.wifiInfo()).ip || ''; } catch(e){ return ''; } }
@@ -8585,7 +8605,7 @@ async function netScan(){
   try { localStorage.setItem('tas_net_range', r); } catch(e){}
   netBusy = Date.now(); netErr = ''; netRender();
   clearInterval(netTick); netTick = setInterval(() => { const b = document.getElementById('netGo'); if (b && netBusy) b.textContent = netBusyTxt(); }, 1000);
-  try { netLast = await appCall('netScan', [r], 120000); await ikeaWhere(); }
+  try { netLast = netTs(await appCall('netScan', [r], 120000)); await ikeaWhere(); }
   catch(e){ netLast = null; netErr = 'Scan failed: ' + String(e && e.message || e); }
   clearInterval(netTick); netBusy = 0; netRender();
 }
@@ -9371,7 +9391,7 @@ async function ikeaTimersLoad(){
 }
 function ikeaTmCopy(btn){ try { navigator.clipboard.writeText(JSON.stringify(ikeaTmRaw || [], null, 2)).then(() => { btn.textContent = '✓ Copied'; }, () => {}); } catch(e){} }
 function ikeaDataCopy(btn){ try { navigator.clipboard.writeText(JSON.stringify(ikeaRaw || [], null, 2)).then(() => { btn.textContent = '✓ Copied'; }, () => {}); } catch(e){} }
-const IKEA_WARN = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b>
+const IKEA_WARN = `<div class="hue-warn" role="note"><b>⚠️ Not official: use at your own risk</b>
   IKEA has no official API for the DIRIGERA hub. This app uses the same unofficial local API as community projects; a hub update can break it.
   <p style="margin:8px 0 4px"><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-ikea" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🎬 Video: IKEA DIRIGERA in the app (2 min)</a></p></div>`;
 // cards on the main list, in groups and dragged like Hue cards
@@ -9498,7 +9518,7 @@ async function ikeaBtnLoad(){
       : `<p>This remote is not set up yet.</p>`)
       + (ikeaCanShortcut(d) ? `<p>Use it as <b>shortcut buttons</b> instead: then you choose here what press once, press twice and hold do${btns.length > 1 ? ', per button' : ''}. It runs on the hub, also with your phone off.</p>
         ${L.length ? '<p class="adn-err">The link with the lamps above stops. You can set it back in the IKEA app.</p>' : ''}
-        <button type="button" class="b-on" onclick="ikeaBtnMode(this)">🔘 Use as shortcut buttons (test)</button>`
+        <button type="button" class="b-on" onclick="ikeaBtnMode(this)">🔘 Use as shortcut buttons</button>`
       : ikeaIsWheel(d) ? ikeaGrpHtml(d) : `<p class="hint">Link it to lamps in the IKEA Home smart app.</p>`);
     B.insertAdjacentHTML('beforeend', ikeaPxHtml(id, d) + ikeaDemoPressHtml(d));
     return;
@@ -9542,9 +9562,11 @@ async function ikeaInfo(id){
   document.body.appendChild(o);
   const btns = ikeaBtns(d), many = btns.length > 1, R = IKEA_PX[id] || {}, names = Object.fromEntries(keyList('').concat(sceneDevs().map(x => [x.ip, x.friendly || x.name || x.ip])));
   const scn = Object.fromEntries(loadScenes().map(sc => ['scene:' + sc.id, sc.name || 'Scene']));   // 28.68: scenes by name
-  const pxTxt = r => { if (!r || !r.k || !r.k.length) return ''; const dv = r.k.filter(k => !String(k).startsWith('scene:')), sc = r.k.filter(k => String(k).startsWith('scene:'));
-    return [dv.length ? `${r.a === '1' ? 'turn ON' : r.a === '0' ? 'turn OFF' : 'toggle'} ${dv.map(k => esc(names[k] || k)).join(', ')}` : '',
-      sc.length ? `run scene ${sc.map(k => '🎬 ' + esc(scn[k] || '(deleted scene)')).join(', ')}` : ''].filter(Boolean).join(' + '); };
+  // 29.73: what it does on one line, then every device or scene on its own line
+  const blk = (t, L) => L.length ? `<p class="ibi-l">${t}</p><ul>${L.map(x => `<li>${x}</li>`).join('')}</ul>` : '';
+  const pxBlk = (t, r) => { if (!r || !r.k || !r.k.length) return ''; const isS = k => String(k).startsWith('scene:');
+    return blk(`${t}📱 ${r.a === '1' ? 'turn ON' : r.a === '0' ? 'turn OFF' : 'toggle'}:`, r.k.filter(k => !isS(k)).map(k => esc(names[k] || k)))
+      + blk(`${t}📱 run scene:`, r.k.filter(isS).map(k => '🎬 ' + esc(scn[k] || '(deleted scene)'))); };
   let S = null, err = '';
   if (ikeaIsShortcut(d)) { try { S = await ikeaScenes(); } catch(e){ err = ikeaErrTxt(e); } }
   const box = o.querySelector('.ibi-b'); if (!box || !o.isConnected) return;
@@ -9554,16 +9576,15 @@ async function ikeaInfo(id){
     const L = [];
     for (const [p, lab] of IKEA_PAT){
       const hub = S ? ikeaBtnMine(S, bt.id, p)[0] : null, acts = (hub && hub.actions) || [];
-      if (acts.length) L.push(`<li><b>${lab}</b> 🏠 ${acts.map(ikeaActTxt).join(', ')}</li>`);
-      const px = pxTxt(R[bt.id + '|' + p]); if (px) L.push(`<li><b>${lab}</b> 📱 ${px}</li>`);
+      L.push(blk(`<b>${lab}</b> 🏠`, acts.map(ikeaActTxt)), pxBlk(`<b>${lab}</b> `, R[bt.id + '|' + p]));
     }
     if (ikeaIsWheel(d) && bt.grp){ const G = 'g' + bt.grp, D = R[G + '|dim'];   // 29.69
-      if (D && D.k && D.k.length) L.push(`<li><b>Turn</b> 📱 dims ${D.k.map(k => esc(names[k] || k)).join(', ')}</li>`);
-      [['right', 'Turn right'], ['left', 'Turn left']].forEach(([q, t]) => { const px = pxTxt(R[G + '|' + q]); if (px) L.push(`<li><b>${t}</b> 📱 ${px}</li>`); }); }
-    if (!ikeaIsShortcut(d) && (ikeaLinks[bt.id] || []).length) L.push(`<li>🔗 Linked to ${ikeaLinks[bt.id].map(esc).join(', ')} (on the hub)</li>`);
-    h += L.length ? `<ul>${L.join('')}</ul>` : '<p class="hint">Nothing set.</p>';
+      if (D && D.k) L.push(blk('<b>Turn</b> 📱 dims:', D.k.map(k => esc(names[k] || k))));
+      [['right', 'Turn right'], ['left', 'Turn left']].forEach(([q, t]) => { L.push(pxBlk(`<b>${t}</b> `, R[G + '|' + q])); }); }
+    if (!ikeaIsShortcut(d) && (ikeaLinks[bt.id] || []).length) L.push(blk('🔗 Linked to, on the hub:', ikeaLinks[bt.id].map(esc)));
+    h += L.join('') || '<p class="hint">Nothing set.</p>';
   }
-  if (many){ const px = pxTxt(R.both); if (px) h += `<h4>🤲 Both buttons (hold both)</h4><ul><li>📱 ${px}</li></ul>`; }
+  if (many){ const px = pxBlk('', R.both); if (px) h += `<h4>🤲 Both buttons (hold both)</h4>${px}`; }
   if (err) h += `<p class="adn-err">${esc(err)}</p>`;
   h += '<p class="hint ibi-k">🏠 = on the hub, works with the phone off<br>📱 = via this app, while the app runs</p>';
   box.innerHTML = h;
@@ -9679,7 +9700,7 @@ function ikeaWheelHtml(rid, d){
   const box = (sl, lab, inner) => { const r = R[sl] || {a: 't', k: []}; return `<details class="ib-px" data-s="${esc(sl)}" style="border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:6px 0"><summary style="cursor:pointer"><b>${lab}</b> <span class="hint">${ikeaPxSum(r.a, r.k, sl)}</span></summary>${inner(r)}</details>`; };
   const act = sl => r => `<div style="margin:8px 0;display:flex;gap:14px;flex-wrap:wrap">${[['t', 'Toggle'], ['1', 'Turn ON'], ['0', 'Turn OFF']].map(([v, t]) => `<label><input type="radio" name="px-${esc(rid + sl)}" value="${v}"${(r.a || 't') === v ? ' checked' : ''} onchange="ikeaPxSet('${esc(rid)}',this.closest('details'))"> ${t}</label>`).join('')}</div>
     ${all.map(([x, nm]) => tick(x, nm, (r.k || []).includes(x))).join('')}${scs.length ? '<p class="hint" style="margin:10px 0 2px">🎬 <b>Scenes</b></p>' + scs.map(sc => tick('scene:' + sc.id, '🎬 ' + (sc.name || 'Scene'), (r.k || []).includes('scene:' + sc.id))).join('') : ''}`;
-  return `<div style="border-top:1px solid var(--line);margin-top:16px;padding-top:10px" id="ikeaPxBox"><h4 style="margin:4px 0">📱 Via this app (test)</h4>
+  return `<div style="border-top:1px solid var(--line);margin-top:16px;padding-top:10px" id="ikeaPxBox"><h4 style="margin:4px 0">📱 Via this app</h4>
     <p class="hint">Dims and switches your lamps of every brand. Only while this app is open on this phone, or the window of the PC version. Next group: press under the 3 small lights.</p><p class="hint">💡 <b>Smoothest:</b> link an IKEA <b>lamp</b> to the group (above). The other lamps then get the same brightness as that lamp.</p>
     ${[1, 2, 3].map(g => `<h4 style="margin:14px 0 4px">Group ${g} <span aria-hidden="true">${'●'.repeat(g)}</span></h4>`
       + (ikeaLinks[rel + '_' + 3 * g] ? `<p class="hint" style="margin:0 0 4px">🔗 On the hub: ${ikeaLinks[rel + '_' + 3 * g].map(esc).join(', ')}. Do not tick those here too.</p>` : '<p class="hint" style="margin:0 0 4px">⚠️ No IKEA lamp or plug linked yet, so the wheel may skip this group. Link one above.</p>')
@@ -9707,7 +9728,7 @@ function ikeaPxHtml(rid, d){
     .concat(btns.flatMap(bt => IKEA_PAT.map(([p, lab]) => [bt.id + '|' + p, (btns.length > 1 ? ikeaBtnName(bt, btns.length) + ': ' : '') + lab.toLowerCase()])));
   const AN = {t: 'Toggle', 1: 'Turn ON', 0: 'Turn OFF'};
   return `<div style="border-top:1px solid var(--line);margin-top:16px;padding-top:10px" id="ikeaPxBox">
-    <h4 style="margin:4px 0">📱 Via this app (test)</h4>
+    <h4 style="margin:4px 0">📱 Via this app</h4>
     <p class="hint">Also Tasmota, Shelly and Hue. Only while this app is open on this phone (not in the background, not with the phone off).${btns.length > 1 ? ' In IKEA light mode the hub still dims a little when you hold.' : ''}</p>
     ${slots.map(([sl, lab]) => { const r = R[sl] || {a: 't', k: []};
       return `<details class="ib-px" data-s="${esc(sl)}" style="border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:6px 0">
@@ -9733,7 +9754,7 @@ function ikeaPxSet(rid, det){
    (found in github.com/lpgera/dirigera, MIT; not tried there for groups 2 and 3). A group without a link cannot be chosen on the wheel. ---- */
 function ikeaGrpHtml(d){
   const can = ikeaOrdered().filter(x => ikeaDevs[x] && !ikeaIsSensor(ikeaDevs[x]) && (ikeaIsLight(ikeaDevs[x]) || ikeaDevs[x].deviceType === 'outlet'));
-  return `<div id="ikeaGrpBox"><h4 style="margin:10px 0 4px">🔗 Link the groups on the hub (test)</h4>
+  return `<div id="ikeaGrpBox"><h4 style="margin:10px 0 4px">🔗 Link the groups on the hub</h4>
     <p class="hint">The wheel can only choose a group that has an IKEA lamp or plug. Those react by themselves, smoothly, also with your phone off. Lamps of other brands: further down.</p>`
     + ikeaBtns(d).slice().sort((a, b) => a.grp - b.grp).map(b => { const L = ikeaLinkIds[b.id] || [], n = b.grp || 1;
       return `<details class="ib-gl" data-b="${esc(b.id)}" style="border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:6px 0"><summary style="cursor:pointer"><b>Group ${n}</b> <span class="hint">${L.length ? '· ' + (ikeaLinks[b.id] || []).map(esc).join(', ') : '· nothing linked yet'}</span></summary>
@@ -9768,7 +9789,7 @@ async function ikeaBtnMode(btn){
     await new Promise(r => setTimeout(r, 1500)); await ikeaLoad(true);
     if (!ikeaIsShortcut((ikeaDevs || {})[ikeaBtnId] || {})) throw new Error('the hub did not switch the remote; in the IKEA app choose the button type Scenes');
     showToast('✓ Now shortcut buttons'); ikeaBtnLoad();
-  } catch(e){ showToast('IKEA: ' + esc(String(e && e.message || e).slice(0, 160)), 6000); btn.disabled = false; btn.textContent = '🔘 Use as shortcut buttons (test)'; }
+  } catch(e){ showToast('IKEA: ' + esc(String(e && e.message || e).slice(0, 160)), 6000); btn.disabled = false; btn.textContent = '🔘 Use as shortcut buttons'; }
 }
 async function ikeaBtnSave(btn){
   const id = ikeaBtnId; if (!id) return; btn.disabled = true; btn.textContent = 'Saving…';
@@ -10250,7 +10271,7 @@ function wizKeyHtml(){
     <button type="button" class="b-tog" onclick="wizKeySave()">Save key</button>${on ? '<button type="button" class="b-tog" onclick="wizKeyDel()">Remove</button>' : ''}</div>`;
 }
 // ☰ › WiZ
-const WIZ_WARN = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b><br>WiZ lamps (also sold as <span style="font-weight:800">Philips Smart LED, connected by WiZ</span>) are on your Wi-Fi themselves: no hub, no password.
+const WIZ_WARN = `<div class="hue-warn" role="note"><b>⚠️ Not official: use at your own risk</b><br>WiZ lamps (also sold as <span style="font-weight:800">Philips Smart LED, connected by WiZ</span>) are on your Wi-Fi themselves: no hub, no password.
   In the WiZ app, <span style="font-weight:800">Settings › Security › Allow local communication</span> must be on (it is on by default).<br>Schedules and auto-off run on your house server (PC version, or ☰ › House server on a phone).</div>`;
 function wizRender(){
   const B = document.getElementById('wizBox'); if (!B) return;
@@ -10695,7 +10716,7 @@ async function tapoTest(m){   // raw answers, to learn the real device (schedule
 }
 function tapoTestCopy(){ try { navigator.clipboard.writeText(tapoTestTxt).then(() => showToast('✓ Copied', 1500), () => {}); } catch(e){} }
 // ☰ › TP-Link Tapo
-const TAPO_WARN = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b><br>TP-Link <span style="font-weight:800">Tapo</span> (and <span style="font-weight:800">Kasa</span>) plugs and lamps are on your Wi-Fi themselves: no hub.
+const TAPO_WARN = `<div class="hue-warn" role="note"><b>⚠️ Not official: use at your own risk</b><br>TP-Link <span style="font-weight:800">Tapo</span> (and <span style="font-weight:800">Kasa</span>) plugs and lamps are on your Wi-Fi themselves: no hub.
   Set them up with the Tapo app first. This app then talks to them directly on your home Wi-Fi with the same TP-Link account (email + password): no cloud.<br>
   <span style="font-weight:800">First, in the Tapo app:</span> Me › Third-Party Services › <span style="font-weight:800">Third-Party Compatibility</span> on (newer firmware, from about 1.4, blocks other apps without it). Updated the firmware? <span style="font-weight:800">Check that it is still on</span>: an update can switch it off.<br>
   Now: on/off, brightness, colour, white, watts, Scenes. Tapo plugs and lamps also schedules (kept in the device itself) and auto-off. Not yet: Tiles, linked cards, schedules for Kasa.</div>`;
@@ -11106,7 +11127,7 @@ function lscRender(){
   const B = document.getElementById('lscBox'); if (!B) return;
   if (!lscOk()){ B.innerHTML = '<p>LSC / Tuya plugs and lamps need the Android app (29.30 or newer), the PC version 1.35 or newer, or a house server that runs one of them.</p>'; return; }
   const L = lscList(), have = new Set(L.map(x => x.m)), login = tuyaOk();
-  let h = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b><br>For plugs, power strips and lamps of <span style="font-weight:800">LSC Smart Connect</span> (Action) and others that work with the LSC Smart Connect, Tuya Smart or Smart Life app.
+  let h = `<div class="hue-warn" role="note"><b>⚠️ Not official: use at your own risk</b><br>For plugs, power strips and lamps of <span style="font-weight:800">LSC Smart Connect</span> (Action) and others that work with the LSC Smart Connect, Tuya Smart or Smart Life app.
     This app switches them <span style="font-weight:800">straight over your Wi-Fi, without the cloud</span>. Only once, when you add one, it asks Tuya for its key.<br>
     Paired again in that app? Then the key is new: add it here again.<br>Now: on/off, watts, lamps (brightness, white, colour), schedules and auto-off (kept in the plug or lamp when it can), Tiles, scenes, linked cards.</div>`;
   if (lscMsg) h += lscMsg[0] === '✅' ? `<p style="color:#2fd02a;font-weight:700" role="status">${esc(lscMsg)}</p>` : `<p class="tu-msg" role="status">${esc(lscMsg)}</p>`;
@@ -11371,7 +11392,7 @@ function lscWhere(x){   // the line under Schedules
 function lscWhere0(x){
   const P = lscPlan(x), n = Object.keys(P.where), d = n.filter(i => P.where[i] === 'dev'), h = n.filter(i => P.where[i] === 'house'), w = lscLamp(x).b || lscLamp(x).c ? 'lamp' : 'plug';
   if (!n.length) return !P.can ? `This ${w} can't keep times itself: ${window.__PC ? lscSrv() + ' switches it, while it runs' : 'the house server switches it (☰ › House server)'}.` : x.keep === 'house' ? `${lscSrv()[0].toUpperCase() + lscSrv().slice(1)} switches it (✎ Edit to change that).`
-    : `Kept in the ${w} itself (test): it switches with your phone off.${w === 'lamp' ? ' ' + lscFadeTxt(x) : ''} ${w === 'lamp' ? 'Wake-up and sleep' : 'Cycle Time'} timers of the LSC / Tuya app show here too.`;
+    : `Kept in the ${w} itself: it switches with your phone off.${w === 'lamp' ? ' ' + lscFadeTxt(x) : ''} ${w === 'lamp' ? 'Wake-up and sleep' : 'Cycle Time'} timers of the LSC / Tuya app show here too.`;
   return [d.length ? `🔌 Schedule ${lscNos(d)}: in the ${w} itself${x.dw ? ' (not written yet)' : x.dc ? ` (${x.dc})` : ''}.${P.fade || P.nof ? ' ' + lscFadeTxt(x) : ''}${P.night ? ' Past midnight: it goes off the next day.' : ''}${P.sun ? ' Sunrise / sunset: the app writes the new time each day that you open it.' : ''}` : '',
     h.length ? `🏠 Schedule ${lscNos(h)}: ${lscSrv()}${lscRunner() ? '' : ' (OFF now: turn on ☰ › House server, else it does not run)'}.` : ''].filter(Boolean).join(' ');
 }
@@ -11611,13 +11632,13 @@ async function snfTest(){   // no key, no device id, no Wi-Fi name in it
   if (x.t) L.push('our schedules: ' + JSON.stringify(x.t), 'house server on this phone: ' + (snfRunner() ? 'on' : 'off')); snfTestTxt = L.join('\n'); snfDevDraw(); }
 function snfCopy(){ try { navigator.clipboard.writeText(snfTestTxt).then(() => showToast('✓ Copied', 1500), () => {}); } catch(e){} }
 // ---- ☰ › Sonoff
-const SNF_HOW = 'https://ldijkman.github.io/Tasmota-android-test/nerd.html#sonoff-ewelink';
+const SNF_HOW = 'https://ldijkman.github.io/Tasmota-android-test/projects.html#sonoff-ewelink';
 function snfRender(){
   const B = document.getElementById('snfBox'); if (!B) return;
   if (!snfOk()){ B.innerHTML = '<p>Sonoffs with their eWeLink firmware need the Android app, version 29.42 or newer.</p><p class="hint">A Sonoff with Tasmota on it works everywhere: use Scan network.</p>'; return; }
   const L = snfList(), K = snfNames(), have = new Set(L.map(x => x.m)), kh = new Set(K.map(k => k.id)), F = snfSeen || [], keep = {}; ['snfCode', 'snfPc', 'snfTxt', 'snfIp'].forEach(i => { const e = document.getElementById(i); if (e) keep[i] = e.value; });
   const act = document.activeElement && document.activeElement.id, open = !!(document.getElementById('snfMore') || {}).open, inp = 'style="width:100%;box-sizing:border-box;margin:6px 0;padding:11px 12px;font-size:17px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"', dis = snfBusy ? ' disabled' : '';
-  let h = `<div class="hue-warn" role="note"><b>⚠️ Test: use at your own risk</b><br>For Sonoffs that still have their <span style="font-weight:800">original eWeLink firmware</span>: no flashing, and the eWeLink app keeps working. This app switches them <span style="font-weight:800">straight over your Wi-Fi, without the cloud</span>.<br>Tested on a real BASIC R4. Now: on/off, auto-off (kept in the Sonoff), schedules (house server on this phone), Tiles, scenes, linked cards.<br>Has it Tasmota? Then you don't need this: use Scan network.</div>`;
+  let h = `<div class="hue-warn" role="note"><b>⚠️ Not official: use at your own risk</b><br>For Sonoffs that still have their <span style="font-weight:800">original eWeLink firmware</span>: no flashing, and the eWeLink app keeps working. This app switches them <span style="font-weight:800">straight over your Wi-Fi, without the cloud</span>.<br>Tested on a real BASIC R4. Now: on/off, auto-off (kept in the Sonoff), schedules (house server on this phone), Tiles, scenes, linked cards.<br>Has it Tasmota? Then you don't need this: use Scan network.</div>`;
   if (snfMsg) h += snfMsg[0] === '✅' ? `<p style="color:#2fd02a;font-weight:700" role="status">${esc(snfMsg)}</p>` : `<p class="tu-msg" role="status">${esc(snfMsg)}</p>`;
   const row = (a, b, c) => `<div class="hd-kv" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)">${a}${b || ''}${c || ''}</div>`;
   if (L.length) h += `<h4 style="margin:14px 0 6px">Saved here (${L.length})</h4>` + L.map(x => row(`<button type="button" class="iplink" style="flex:1;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit" onclick="snfOpen('${esc(x.m)}')"><b>${esc(snfName(x))}</b><br><span class="hint">${esc(x.ip)}${snfUp(x.m) ? '' : ` · <span style="color:var(--err)">${esc((snfSt[x.m] || {}).err || 'no answer yet')}</span>`}</span></button>`,
@@ -11865,7 +11886,7 @@ function openSheet(which){
     body.innerHTML = '<div id="ikeaTmBox"></div>';
     ikeaTimersLoad();
   } else if (which === 'ikealisten'){
-    document.getElementById('sheetTitle').textContent = 'Listen to the IKEA hub (test)';
+    document.getElementById('sheetTitle').textContent = 'Listen to the IKEA hub';
     body.innerHTML = '<div id="ikeaLsBox"></div>';
     ikeaLsRender();
   } else if (which === 'ikeadata'){
@@ -11873,18 +11894,18 @@ function openSheet(which){
     body.innerHTML = '<div id="ikeaDataBox"></div>';
     ikeaDataLoad();
   } else if (which === 'wiz'){
-    document.getElementById('sheetTitle').textContent = 'WiZ lamps (test)';
+    document.getElementById('sheetTitle').textContent = 'WiZ lamps';
     body.innerHTML = '<div id="wizBox"></div>';
     wizRender(); if (wizOk() && !wizList().length) wizFind();
   } else if (which === 'tapo'){
-    document.getElementById('sheetTitle').textContent = 'TP-Link Tapo (test)';
+    document.getElementById('sheetTitle').textContent = 'TP-Link Tapo · Kasa (test)';
     body.innerHTML = '<div id="tapoBox"></div>';
     tapoRender(); if (tapoOk() && !tapoList().length && window.Tasmota.tapoAcctSet && Tasmota.tapoAcctSet()) tapoFind();
   } else if (which === 'lsc'){
-    document.getElementById('sheetTitle').textContent = 'LSC / Tuya plugs and lamps (test)';
+    document.getElementById('sheetTitle').textContent = 'LSC / Tuya plugs and lamps';
     body.innerHTML = '<div id="lscBox"></div>'; lscDrawn = ''; lscRender();
   } else if (which === 'snf'){
-    document.getElementById('sheetTitle').textContent = 'Sonoff with eWeLink firmware (test)';
+    document.getElementById('sheetTitle').textContent = 'Sonoff with eWeLink firmware';
     body.innerHTML = '<div id="snfBox"></div>'; snfDrawn = ''; snfRender();
   } else if (which === 'snfdev'){
     const x = snfOf(snfId); document.getElementById('sheetTitle').textContent = x ? snfName(x) : 'Sonoff';
@@ -11913,7 +11934,7 @@ function openSheet(which){
     body.innerHTML = x ? wizLtHtml(wizLtId) : '';
     wizLtBig();
   } else if (which === 'ikea'){
-    document.getElementById('sheetTitle').textContent = 'IKEA DIRIGERA (test)';
+    document.getElementById('sheetTitle').textContent = 'IKEA DIRIGERA';
     body.innerHTML = '<div id="ikeaBox"></div>';
     ikeaRender();
   } else if (which === 'huedata'){
@@ -11932,7 +11953,7 @@ function openSheet(which){
     body.innerHTML = '<div id="netBox"></div>';
     netRender();
   } else if (which === 'hue'){
-    document.getElementById('sheetTitle').textContent = 'Philips Hue (test)';
+    document.getElementById('sheetTitle').textContent = 'Philips Hue';
     body.innerHTML = '<div id="hueBox"></div>';
     hueRender();
   } else if (which === 'house'){
@@ -11973,8 +11994,8 @@ function openSheet(which){
     const date = document.getElementById('appVer').textContent;
     body.innerHTML = `<div class="about">
       <div class="about-logo"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#2F3B45"/><path fill="#E8A317" d="M24,9c-6.1,0 -11,4.9 -11,11c0,4 2.1,7.2 5,9.1V33h12v-3.9c2.9,-1.9 5,-5.1 5,-9.1C35,13.9 30.1,9 24,9z"/><path fill="#EEEAE2" d="M18,35h12v3h-12zM20,39h8v2h-8z"/></svg>
-        <div><b>Tasmota Scanner / Controller</b><div class="hint">${esc(date || 'Web version')}</div>${document.getElementById('phoneVer').textContent ? `<div class="hint">${esc(document.getElementById('phoneVer').textContent)}</div>` : ''}</div></div>
-      <p>Find and control Tasmota switches on your own wifi network: on/off, groups, schedules with sunrise and sunset, timers stored in the switch itself.</p>
+        <div><b>Scan &amp; Control</b><div class="hint">${esc(date || 'Web version')}</div>${document.getElementById('phoneVer').textContent ? `<div class="hint">${esc(document.getElementById('phoneVer').textContent)}</div>` : ''}</div></div>
+      <p>Find and control lamps, plugs and switches of many brands on your own wifi network: on/off, groups, schedules with sunrise and sunset, timers stored in the switch itself.</p>
       <ul>
         <li>No ads, no fee, free, unlimited, as is</li>
         <li>No data collecting, no account, no cloud</li>
@@ -12266,7 +12287,7 @@ async function camFind(){   // the same scan as ☰ › Network scan, then only 
   const r = (netRanges().find(x => / of your switches$/.test(x[1])) || [''])[0];   // where your switches are, else this phone's network
   camFindBusy = Date.now(); camFindErr = ''; camFindRes = null; camFoundDraw();
   clearInterval(camFindT); camFindT = setInterval(camFoundDraw, 1000);
-  try { netLast = await appCall('netScan', [r], 120000); camFindRes = ((netLast && netLast.devices) || []).filter(netIsCam); }
+  try { netLast = netTs(await appCall('netScan', [r], 120000)); camFindRes = ((netLast && netLast.devices) || []).filter(netIsCam); }
   catch(e){ camFindErr = 'Search failed: ' + String(e && e.message || e); }
   clearInterval(camFindT); camFindBusy = 0; camFoundDraw();
 }
@@ -12385,10 +12406,10 @@ function camOpen(k){
       <input id="camN" placeholder="Name, e.g. Front door" autocomplete="off"><input id="camU" placeholder="http://…/stream" inputmode="url" autocomplete="off">
       <button type="button" onclick="camAdd()">Add</button></details>
     <p class="hint cam-other">📱 The live picture can also come from <b>other devices</b>: an old phone with our free <b>Camera Stream</b> app (<code>http://&lt;phone&gt;:8080/stream</code>), or another camera with an MJPEG stream. 🔎 Find cameras finds Camera Stream 2.5 and newer by itself (Settings › Discoverable). Others: type the stream address under <a href="#" onclick="event.preventDefault();const d=document.querySelector('#camView .cam-add');if(d){d.open=true;d.scrollIntoView({block:'center'});const u=document.getElementById('camN');if(u)u.focus();}">➕ Add a camera by its address</a>.</p>`}
-    ${tuyaOk() && Tasmota.tuyaUrl && !one ? '<details class="cam-add" id="camTuya" ontoggle="tuyaDraw()"' + (tuyaOpenBox ? ' open' : '') + '><summary>☁️ Add an LSC / Tuya camera (test)</summary><div id="tuyaBox"></div></details>' : ''}
+    ${tuyaOk() && Tasmota.tuyaUrl && !one ? '<details class="cam-add" id="camTuya" ontoggle="tuyaDraw()"' + (tuyaOpenBox ? ' open' : '') + '><summary>☁️ Add an LSC / Tuya camera</summary><div id="tuyaBox"></div></details>' : ''}
     <pre id="tuyaOut" hidden></pre>
     <p class="hint">${one && camTuyaId(one) ? '☁️ This picture comes through Tuya\'s cloud: it needs internet and runs some seconds behind. Not for watching a baby.' : `The picture comes straight from the camera to this screen: no cloud${show.some(camTuyaId) ? ' (LSC / Tuya cameras: through Tuya\'s cloud)' : ''}. At home it works on the Wi-Fi; away from home with Tailscale.`} Tap a picture to make it big${one ? ', tap again for full screen' : ''}.</p>
-    ${one ? '' : `<p class="cam-links"><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-esp32-camera" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🎬 Video: ESP32-S3 camera, no cloud (6 min)</a><br><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/cam-flash.html" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🔧 Flash page: make your own camera (about €10)</a><br><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/nerd.html#old-phone-cam" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🦴 Old phone as camera: how to</a><br><a class="iplink" href="https://github.com/ldijkman/camerastream" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">📱 Camera Stream app (GitHub)</a><span class="hint" style="display:block;line-height:1.4;margin:0 0 4px 1.6em;font-size:.8rem">Our free app for an old phone (Android 2.3 and newer): no ads, no cloud, about 100 KB. Live picture at <code>:8080/stream</code>.</span></p>`}`;
+    ${one ? '' : `<p class="cam-links"><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/#video-shelly-tasmota-esp32-camera" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🎬 Video: ESP32-S3 camera, no cloud (6 min)</a><br><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/cam-flash.html" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🔧 Flash page: make your own camera (about €10)</a><br><a class="iplink" href="https://ldijkman.github.io/Tasmota-android-test/projects.html#old-phone-cam" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">🦴 Old phone as camera: how to</a><br><a class="iplink" href="https://github.com/ldijkman/camerastream" target="_blank" rel="noopener" onclick="if (APP && window.Tasmota.openUrl){ event.preventDefault(); window.Tasmota.openUrl(this.href); }">📱 Camera Stream app (GitHub)</a><span class="hint" style="display:block;line-height:1.4;margin:0 0 4px 1.6em;font-size:.8rem">Our free app for an old phone (Android 2.3 and newer): no ads, no cloud, about 100 KB. Live picture at <code>:8080/stream</code>.</span></p>`}`;
   document.body.appendChild(o);
   camFoundDraw(); tuyaDraw(); if (one && camTuyaId(one)) tuyaPlay(camTuyaId(one));
   if (!one && !show.length && !camFindRes && !camFindBusy && window.Tasmota && window.Tasmota.netScan) camFind();   // no cameras yet: look for them at once
@@ -12508,7 +12529,7 @@ const MV_GENERIC = /^(tasmota|sonoff|password protected|shelly.*|obk.*|openbeken
 function planMoves(all, found){
   const hosts = all.filter(d => relayOf(d.ip) === 1), fAt = {}, map = {}, saved = new Set(hosts.map(d => d.ip));
   found.forEach(f => { fAt[f.ip] = f; });
-  const gone = d => isLost(d.ip) || !fAt[d.ip];   // did not answer at its saved address
+  const gone = d => isLost(d.ip) || !fAt[d.ip] || !!(d.mac && fAt[d.ip].mac && d.mac !== fAt[d.ip].mac);   // did not answer at its saved address (29.74: or another device is there now, two that changed places)
   // 1. MAC: a found device whose MAC belongs to a saved card at another address
   found.forEach(f => { if (!f.mac) return;
     const c = hosts.filter(d => d.mac === f.mac && d.ip !== f.ip && gone(d));
@@ -12545,14 +12566,75 @@ function renameHosts(map){
   [devLive, devSched, devPulse, devEnergy, relaysChecked].forEach(o => Object.keys(o).forEach(k => { if (touched.has(hostOf(k))) delete o[k]; }));
   const cur = ipEl.value.trim();
   if (map[hostOf(cur)]){ ipEl.value = tr(cur); try { localStorage.setItem('tas_ip', ipEl.value); } catch(e){} }
+  try { const T = ttStuckAll(), T2 = {}; Object.keys(T).forEach(k => { T2[tr(k)] = T[k]; }); localStorage.setItem('tas_ttstuck', JSON.stringify(T2)); } catch(e){}   // 29.74
   if (APP && window.Tasmota.renameDevices) try { window.Tasmota.renameDevices(JSON.stringify(map)); } catch(e){}
-  saveDevs(devs);
+  saveDevs(devs); ikeaPxFollow();
+}
+/* 29.74: IKEA buttons and wheel name a Tasmota / Shelly by its address (tas_ikea_px). Its MAC is remembered next to it (tas_px_mac = {key: mac}),
+   so the button follows the switch, also when another device (house server) did the scan. */
+function ikeaPxFollow(){
+  const devs = loadDevs(), by = {}; devs.forEach(d => { by[d.ip] = d; });
+  const macAt = k => { const d = by[k] && (by[hostOf(k)] || by[k]); return d && d.mac || ''; };
+  let M = {}; try { M = JSON.parse(localStorage.getItem('tas_px_mac') || '{}') || {}; } catch(e){}
+  const N = {}; let moved = false;
+  const to = k => { k = String(k); if (/^(scene|[a-z]+):/.test(k)) return k;
+    const m = M[k], here = macAt(k); let n = k;
+    if (m && here !== m){ const c = devs.filter(d => relayOf(d.ip) === 1 && d.mac === m);
+      if (c.length === 1){ const t = c[0].ip + (relayOf(k) > 1 ? '#' + relayOf(k) : ''); if (by[t]) n = t; } }
+    if (n !== k) moved = true;
+    const mm = n !== k ? m : here || m; if (mm) N[n] = mm; return n; };
+  Object.values(IKEA_PX).forEach(R => Object.values(R || {}).forEach(x => { if (x && Array.isArray(x.k)) x.k = [...new Set(x.k.map(to))]; }));
+  try { const a = JSON.stringify(N); if (a !== JSON.stringify(M)) localStorage.setItem('tas_px_mac', a); } catch(e){}
+  if (moved) ikeaPxSaveAll();
+}
+/* 29.74: a saved switch (MAC known) that stays silent is searched by itself in its own network: after 3 minutes, then after 10, 30, 60 minutes and every
+   3 hours, for 2 weeks. Only a matching MAC moves a card; nothing is added, no password goes to an unknown address. Kept in tas_gone = {s: {mac: [since, misses]}, at, n, sig}. */
+const GONE_WAIT = [3, 10, 30, 60, 180]; let goneMiss = {}, scanNo = 0;
+async function goneCheck(){
+  if (!APP || scanning || dragging || document.hidden || !window.Tasmota.scanRange) return;
+  let G = {}; try { G = JSON.parse(localStorage.getItem('tas_gone') || '{}') || {}; } catch(e){}
+  const now = Date.now(), all = loadDevs(), hosts = all.filter(d => relayOf(d.ip) === 1), S = {}, miss = {};
+  const ok = d => ['on', 'off', 'locked'].includes((devLive[d.ip] || {}).state), pre = ip => ip.slice(0, ip.lastIndexOf('.') + 1), v4 = ip => /^\d+(\.\d+){3}$/.test(ip);
+  const live = hosts.filter(d => ok(d) && v4(d.ip)), st = homeInfoSafe();
+  if (st === 'away' || st === 'data' || st === 'ts') return;   // not on the home Wi-Fi: silent switches are normal
+  if (!live.length && st !== 'home') return;   // nothing answers at all: no Wi-Fi, or another network
+  hosts.forEach(d => { if (!d.mac || ok(d) || hosts.some(x => x !== d && x.mac === d.mac && ok(x))) return;
+    S[d.mac] = (G.s || {})[d.mac] || now; miss[d.mac] = (goneMiss[d.mac] || 0) + 1; });
+  goneMiss = miss; G.sig = String(G.sig || '').split(',').filter(m => S[m]).join();   // one that came back counts as new the next time
+  const L = hosts.filter(d => S[d.mac] && miss[d.mac] >= 2 && now - S[d.mac] < 14 * 864e5), sig = L.map(d => d.mac).sort().join();
+  const save = () => { try { localStorage.setItem('tas_gone', JSON.stringify(G)); } catch(e){} };
+  const fresh = L.some(d => !String(G.sig || '').includes(d.mac));   // another one went silent: start again at 3 minutes
+  G.s = S; if (fresh || !L.length) G.n = 0, G.at = 0;
+  const first = Math.max(0, ...L.filter(d => !String(G.sig || '').includes(d.mac)).map(d => S[d.mac])), n = Math.min(G.n || 0, GONE_WAIT.length - 1);
+  if (!L.length || now - (G.n ? G.at : first || G.at) < GONE_WAIT[n] * 60e3){ save(); return; }
+  if (['editView', 'schedView'].some(i => { const v = document.getElementById(i); return v && !v.hidden; })){ save(); return; }   // somebody is changing a switch now
+  G.sig = sig; G.at = now; G.n = (G.n || 0) + 1; save();
+  const nets = [...new Set(L.filter(d => v4(d.ip)).map(d => pre(d.ip)).concat(L.some(d => !v4(d.ip)) ? live.map(d => pre(d.ip)) : []))].slice(0, 3);
+  for (const p of nets) await goneSearch(p);
+}
+function homeInfoSafe(){ return window.Tasmota.homeInfo ? homeInfo().state || '' : ''; }
+async function goneSearch(p){
+  if (scanning) return; const no = ++scanNo; scanning = true; let moves = {};
+  try {
+    if (window.Tasmota.scanHints) try { window.Tasmota.scanHints(''); } catch(e){}
+    const r = await appCall('scanRange', [p + '0/24'], 40000), found = r && r.devices || [], saved = new Set(loadDevs().map(d => d.ip));
+    await Promise.all(found.map(async f => { f.mac = normMac(f.mac); if (f.mac || f.kind === 'shelly') return;
+      try { if (!f.protected) f.mac = macOf(await appGet(`http://${f.ip}/cm?cmnd=Status%205`)); else if (saved.has(f.ip)) f.mac = await fetchMac(f.ip); } catch(e){} }));
+    if (no !== scanNo) return;   // Scan network was pressed meanwhile: that one does it
+    safeList(found, ['pw']);
+    const all = loadDevs(); moves = planMoves(all.map(d => Object.assign({}, d, {name: '', friendly: ''})), found);   // no names: the MAC decides
+    const T = Object.keys(moves).filter(o => !isLost(moves[o])); if (!T.length) moves = {};
+    if (T.length){ renameHosts(moves); const D = loadDevs(); D.forEach(d => { if (T.some(o => moves[o] === hostOf(d.ip))){ d.missing = false; d.seen = Date.now(); } }); saveDevs(D); renderScenes();
+      const txt = T.map(o => { const d = all.find(x => x.ip === o); return `${esc(d && (d.friendly || d.name) || o)} (${isLost(o) ? 'back' : esc(o)} → ${esc(moves[o])})`; }).join(', ');
+      scanNote = `<span style="color:var(--ok, #4caf50)">New address followed: ${txt}</span>`; showToast('New address followed: ' + txt, 6000); }
+  } catch(e){} finally { if (no === scanNo) scanning = false; }
+  if (Object.keys(moves).length){ renderDevs(); refreshAllDevs(); }
 }
 // Eén keer per sessie: MAC-adressen leren en controleren of op elk adres nog dezelfde schakelaar zit
-let macChecked = false;
+let macChecked = 0;   // 29.74: again every hour (a page that stays open)
 async function checkMacs(){
-  if (!APP || macChecked || scanning) return;
-  macChecked = true;
+  if (!APP || Date.now() - macChecked < 3600e3 || scanning) return;
+  macChecked = Date.now();
   const hosts = loadDevs().filter(d => relayOf(d.ip) === 1 && !isLost(d.ip) && (devLive[d.ip] || {}).state !== 'offline');
   const got = await Promise.all(hosts.map(d => fetchMac(d.ip)));
   const all = loadDevs(); let learned = false, moved = false;
@@ -12572,7 +12654,7 @@ async function scanNet(){
   scanNote = 'Querying all addresses, about 5–15 seconds…'; renderDevs();
   try {
     const rng = rangeEl.value.trim();
-    scanning = true;
+    scanning = true; scanNo++;
     if (window.Tasmota.scanHints) try { window.Tasmota.scanHints(loadDevs().map(d => d.ip).join(',')); } catch(e){}
     // Oudere app-versies kennen alleen scan()
     const r = window.Tasmota.scanRange ? await appCall('scanRange', [rng], 40000)
@@ -12603,7 +12685,7 @@ async function scanNet(){
     scanNote = found.length ? `${found.length} found in ${esc(subnet)}`
                             : `No Tasmota or Shelly found in ${esc(subnet || 'the network')}.`;
     if (movedTxt.length) scanNote += `<br><span style="color:var(--ok, #4caf50)">New address followed: ${movedTxt.join(', ')}</span>`;
-    macChecked = true;
+    macChecked = Date.now();
   } catch(e){ scanNote = 'Scan failed: ' + esc(e.message); }
   scanning = false;
   renderDevs(); refreshAllDevs();
@@ -13250,13 +13332,14 @@ setInterval(()=>{ if(canRead) send('Power').then(r=>r&&r.POWER&&showPower(r.POWE
 // Android app = ask every switch again right now (device cards up to date)
 (function(){ const t = document.querySelector('.apptitle'); if (!t) return; const pc = isPC();
   t.classList.add('reloadable'); t.title = pc ? 'Tap to reload' : 'Tap to update all switches'; t.setAttribute('role', 'button');
-  const sp = t.querySelectorAll('span'); if (sp.length) sp[1].insertAdjacentHTML('beforeend', '<span class="rl" aria-hidden="true">⟳</span>');
+  t.insertAdjacentHTML('beforeend', '<span class="rl" aria-hidden="true"><svg viewBox="2.6 2.6 18.8 18.8"><path fill="currentColor" d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></span>');
+  addEventListener('pageshow', e => { if (e.persisted) t.classList.remove('spin'); });
   t.onclick = async () => {
-    if (pc) return location.reload();
     if (t.classList.contains('spin')) return;
-    t.classList.add('spin');
+    t.classList.add('spin'); const t0 = Date.now();
+    if (pc) return setTimeout(() => location.reload(), 700);   // first show that it heard you
     try { Object.keys(devSched).forEach(ip => { if (devSched[ip]) devSched[ip].fetched = 0; }); await refreshAllDevs(); } catch(e){}
-    setTimeout(() => t.classList.remove('spin'), 600); }; })();
+    setTimeout(() => t.classList.remove('spin'), Math.max(300, 900 - (Date.now() - t0))); }; })();   // at least one whole turn
 
 if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld');   // page is ready (28.48: start screen stays 5 s in total)
 </script>
@@ -13314,7 +13397,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 <script>/* 28.44: backup of the setup in Android's own storage (Tasmota.backupSet), saved when it changes */
 (function(){
   const T = window.Tasmota; if (!T || !T.backupSet) return;
-  const SKIP = /^(tas_(hue_timers|hue_tend|ikea_timers|tips_seen|up_fold|first)|hs_rl)$/;
+  const SKIP = /^(tas_(gone|hue_timers|hue_tend|ikea_timers|tips_seen|up_fold|first)|hs_rl)$/;
   const keep = k => /^(tas_|hv_)/.test(k) && !SKIP.test(k);
   let last = '';
   function save(){
@@ -13331,7 +13414,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.72';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.77';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();
@@ -13393,20 +13476,21 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
     return Math.ceil(((x - Date.UTC(x.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7); };
   const dTxt = d => `<b>${DAY[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}</b>Month ${d.getMonth() + 1}<br>ISO week ${isoWeek(d)}`;
   let dEnd = 0, dPg = null, dOld = '';
-  const dShut = () => { D.hidden = true; dEnd = 0; };
+  let dTm = 0;
+  const dShut = now => { dEnd = 0; clearTimeout(dTm); const off = () => { D.hidden = true; D.classList.remove('out'); }; if (now || matchMedia('(prefers-reduced-motion:reduce)').matches) off(); else { D.classList.add('out'); dTm = setTimeout(off, 180); } };
   const dDraw = d => { const h = dTxt(d); if (h !== dOld) D.lastChild.innerHTML = dOld = h; D.firstChild.innerHTML = `${p2(d.getHours())}:${p2(d.getMinutes())}<small>:${p2(d.getSeconds())}</small>`; };   /* 29.24: the time on top, bigger */
   document.addEventListener('click', e => {
-    if (!D.hidden) { dShut(); e.preventDefault(); e.stopPropagation(); return; }
+    if (dEnd) { dShut(); e.preventDefault(); e.stopPropagation(); return; }
     if (!c.contains(e.target)) return;
     e.preventDefault(); e.stopPropagation();
     dDraw(new Date()); D.classList.toggle('up', c.classList.contains('up')); try { dPg = swNow(); } catch(x){}
-    dEnd = Date.now() + 10000; D.hidden = false;
+    clearTimeout(dTm); D.classList.remove('out'); dEnd = Date.now() + 10000; D.hidden = false;
   }, true);
   const want = () => { try { return localStorage.getItem('tas_clock') !== '0'; } catch(e){ return true; } };
   const chk = () => {
     let on = false; try { on = want() && !document.documentElement.classList.contains('ld') && !!swNow(); } catch(e){}
     if (c.hidden === on) c.hidden = !on;
-    if (!D.hidden) { let pg = null; try { pg = swNow(); } catch(e){} if (!on || pg !== dPg || Date.now() >= dEnd) dShut(); }
+    if (dEnd) { let pg = null; try { pg = swNow(); } catch(e){} if (!on || pg !== dPg) dShut(true); else if (Date.now() >= dEnd) dShut(); }
     if (!on) return;
     const o = document.getElementById('detOpts'); let up = false; try { up = !!o && !o.hidden && (swNow() === 'main' || !!document.querySelector('.sw-drag')); } catch(e){}
     c.classList.toggle('up', up);
