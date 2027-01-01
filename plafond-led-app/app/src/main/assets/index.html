@@ -63,6 +63,11 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
     :is(#tileView,#scenesView,#rulesView,#thermoView) .tv-body,:is(#tileView,#scenesView,#rulesView,#thermoView) .tv-scenes{max-width:552px}
     :is(#tileView,#scenesView,#rulesView,#thermoView) > .sv-head{padding-left:calc(50% - 268px);padding-right:calc(50% - 268px)}
     #tvGfRow .gfsc{max-width:520px;margin-left:auto;margin-right:auto}
+    /* 29.78: the edit screens too: the top bar stands above the column, and the column is as wide as the list */
+    :is(#schedView,#editView,#energyView,#sceneView,#ruleView) > .sv-head{padding-left:calc(50% - 268px);padding-right:calc(50% - 268px)}
+    :is(#schedView,#editView,#energyView,#sceneView,#ruleView) > :is(.sv-body,.sv-foot){max-width:552px;box-sizing:border-box}
+    :is(#todayView,#histView,#hlView) > .sv-head{padding-left:max(8px,calc(50% - 442px));padding-right:max(8px,calc(50% - 442px))}
+    #hlView > .hl-vid{max-width:868px;margin-left:max(16px,calc(50% - 434px))!important}
   }
   /* 29.57 Rules (When / Then) */
   .rl-bar{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;margin:4px 0 14px;font-weight:700;background:var(--card);border:1px solid var(--line)}
