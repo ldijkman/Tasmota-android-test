@@ -5,6 +5,12 @@ Run it after changing one of those:  python3 tools/make_manual.py"""
 import html, json, os, re, sys
 from PIL import Image
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, R + '/tools/manual')
+
+def fresh(h):
+    """theme.js -> theme.js?v=<its own number>: a browser that kept the old file gets the new one with the new page"""
+    import zlib
+    return re.sub(r'src="(theme|feedback|copycmd)\.js"', lambda m: 'src="%s.js?v=%08x"' % (m.group(1), zlib.crc32(open(R + '/site/%s.js' % m.group(1), 'rb').read())), h)
+
 from topics import SECTIONS, TOPICS, BRANDS
 W = open(R + '/tools/works/works.html', encoding='utf-8').read(); M = json.load(open(R + '/tools/manual/marks.json')); esc = lambda s: html.escape(s, quote=True)
 txt = lambda s: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s))).strip()
@@ -79,7 +85,7 @@ arts = '\n'.join(article(t, TOPICS[i - 1] if i else None, TOPICS[i + 1] if i + 1
 for h in re.findall(r'href="#([\w-]+)"', arts):
     if h not in by and h != 'all': bad.append('link #' + h)
 style = re.search(r'<style>\n(.*?)</style>', W, re.S).group(1)
-share = re.search(r'<button class="shbtn thbtn".*?</button>\n<div id="shToast" role="status"></div>', W, re.S).group(0)
+share = re.search(r'<button class="shbtn szbtn".*?</button>\n<div id="shToast" role="status"></div>', W, re.S).group(0)
 terms = W[W.index('let tw = null;'):W.index('draw(); route();')].replace("addEventListener('click', e => { const a = e.target.closest('#chg li", "addEventListener('click', e => { const a = e.target.closest('#chg li")
 fill = {'STYLE': style, 'SHARE': share, 'TERMS': terms, 'SECS': secs, 'ARTS': arts, 'N': str(len(TOPICS)), 'KINDS': '<button type="button" data-k="" aria-pressed="true">All <i>%d</i></button>' % len(TOPICS) + ''.join(f'<button type="button" data-k="{k}" aria-pressed="false">{n} <i>{sum(t["sec"] == k for t in TOPICS)}</i></button>' for k, n, _ in SECTIONS)}
 page = open(R + '/tools/manual/manual.html', encoding='utf-8').read()
@@ -87,4 +93,4 @@ page = re.sub(r'<!--@(\w+)-->|/\*@(\w+)\*/', lambda m: fill[m.group(1) or m.grou
 used = {n for t in TOPICS for n in t['pics'] if n[0] != '@'}; have = {f[:-5] for f in os.listdir(R + '/site/img/man')}
 print(len(TOPICS), 'topics,', len(used), 'pictures,', 'not used:', sorted(have - used))
 assert not bad, bad
-open(R + '/site/manual.html', 'w', encoding='utf-8').write(page)
+open(R + '/site/manual.html', 'w', encoding='utf-8').write(fresh(page))

@@ -18,7 +18,7 @@ the commands to them. Only the Python standard library is used: nothing to insta
     python3 scan-control.py            opens the app in your browser
     python3 scan-control.py --no-open  only starts it (open http://127.0.0.1:8800 yourself)
     python3 scan-control.py --port 8801
-    python3 scan-control.py --autostart on    the house server starts by itself when you log in (off = not any more)
+    python3 scan-control.py --autostart on    the house server starts by itself when you log in (off = not any more, window = with its terminal window)
     python3 scan-control.py --stop            stops the program that runs in the background
 
 The app itself (index.html) comes from GitHub and is kept in a cache folder, so you
@@ -32,7 +32,7 @@ import subprocess, sys, threading, time, urllib.error, urllib.request, webbrowse
 import http.client as httpclient, ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = '1.44'
+VERSION = '1.47'
 RAW = 'https://raw.githubusercontent.com/ldijkman/Tasmota-android-test/main/plafond-led-app/app/src/main/assets/'
 APP_FILES = ['index.html', 'thermostat-script.js']
 UA = 'TasmotaScanControl/PC-' + VERSION
@@ -251,9 +251,10 @@ BRIDGE_JS = r"""
     // 1.43: start by itself after a restart of the PC
     const autoBox = h => { const A = h.auto; if (!A) return '';
       if (A.svc) return '<p>✓ <b>Starts by itself</b> at power-on <small>(the service <code>scan-control</code>)</small></p>';
-      return '<label class="ck"><input type="checkbox" id="pcHsAu"' + (A.on ? ' checked' : '') + '> Start by itself after a restart</label><p class="hn"><small>When you log in, without a window. '
+      return '<label class="ck"><input type="checkbox" id="pcHsAu"' + (A.on ? ' checked' : '') + '> Start by itself after a restart</label><p class="hn"><small>When you log in' + (A.canwin ? '. ' : ', without a window. ')
         + (A.os === 'win' ? 'You also see it in Task Manager › Startup.' : A.os === 'mac' ? 'You also see it in System Settings › General › Login Items.' : 'You also see it in Startup Applications.')
-        + ' A PC that sleeps is no house server: switch sleep off.</small></p>'; };
+        + ' A PC that sleeps is no house server: switch sleep off.</small></p>'
+        + (A.canwin ? '<div id="pcHsWb"' + (A.on ? '' : ' hidden') + '><label class="ck"><input type="checkbox" id="pcHsWi"' + (A.win ? ' checked' : '') + '> Show the terminal window</label><p class="hn"><small>From the next login. Without this tick it runs hidden. Closing that window stops the house server.</small></p></div>' : ''); };
     window.pcHouse = async () => {
       css(); const old = document.getElementById('pcHs'); if (old) old.remove();
       const d = document.createElement('dialog'); d.id = 'pcHs'; d.setAttribute('aria-labelledby', 'pcHsT'); d.addEventListener('close', () => d.remove());
@@ -278,9 +279,15 @@ BRIDGE_JS = r"""
         const run = async (o, on, txt) => { err(txt); lock(true); try { await ask(o); if (on === h.on) { err('✓ PIN saved. Every device asks for the new PIN.'); lock(false); d.querySelector('#pcHsP').value = ''; } else await back(on); } catch (e) { err(String(e.message || e)); lock(false); } };
         d.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const pin = d.querySelector('#pcHsP').value.trim(), w = (d.querySelector('[name=w]:checked') || {}).value;
           if (pin ? !/^\d{4,8}$/.test(pin) : (h.on || !h.pin)) return err('The PIN must be 4 to 8 digits.');
-          run(Object.assign({ on: true, pin }, au && !h.on ? { auto: au.checked } : {}, h.on || w === 'old' ? {} : { set: mineNow() }), true, h.on ? 'Saving…' : 'Turning on…'); });
-        const au = d.querySelector('#pcHsAu'); if (au && h.on) au.onchange = async () => {   // house server on: saved at once
-          au.disabled = true; try { const j = await ask({ auto: au.checked }); au.checked = j.auto.on; err(au.checked ? '✓ Saved. It starts by itself when you log in.' : '✓ Saved. It does not start by itself any more.'); } catch (e) { au.checked = !au.checked; err(String(e.message || e)); } au.disabled = false; };
+          run(Object.assign({ on: true, pin }, au && !h.on ? { auto: au.checked, win: wi ? wi.checked : null } : {}, h.on || w === 'old' ? {} : { set: mineNow() }), true, h.on ? 'Saving…' : 'Turning on…'); });
+        const au = d.querySelector('#pcHsAu'), wi = d.querySelector('#pcHsWi'), wb = d.querySelector('#pcHsWb');   // 1.46: wi = the second tick, with the terminal window
+        const tick = async x => { if (!h.on) { if (wb) wb.hidden = !au.checked; return; }   // house server on: saved at once
+          au.disabled = true; if (wi) wi.disabled = true;
+          try { const j = await ask({ auto: au.checked, win: wi ? wi.checked : null }); au.checked = j.auto.on; if (wi) wi.checked = j.auto.win;
+            err(!au.checked ? '✓ Saved. It does not start by itself any more.' : j.auto.win ? '✓ Saved. At the next login it starts by itself, with its terminal window.' : '✓ Saved. It starts by itself when you log in.'); }
+          catch (e) { x.checked = !x.checked; err(String(e.message || e)); }
+          au.disabled = false; if (wi) wi.disabled = false; if (wb) wb.hidden = !au.checked; x.focus(); };
+        for (const x of [au, wi]) if (x) x.onchange = () => tick(x);
         const qt = d.querySelector('[data-quit]'); if (qt) qt.onclick = async () => { qt.disabled = true; try { await fetch('/api/quit', { method: 'POST', headers: { 'X-PC-Token': T } }); } catch (e) {}
           d.innerHTML = '<h2 id="pcHsT">The program is stopped</h2><p>Other phones, tablets and PCs lose the connection, and your rules stop. Start Scan &amp; Control again to go on' + (h.auto && h.auto.on ? '; after a restart of the PC it starts by itself.' : '.') + '</p>'; };
         const off = d.querySelector('[data-off]'); if (off) off.onclick = () => {   // 1.42: say what stops, then ask
@@ -362,6 +369,7 @@ BRIDGE_JS = r"""
     ikeaPairStart(ip, id) { api('/api/ikeapairstart', { ip }, id); },
     ikeaPairFinish(ip, id) { api('/api/ikeapairfinish', { ip }, id); },
     ikeaFind(prefix, id) { api('/api/ikeafind', { prefix }, id); },
+    ikeaWhere(ip, id) { api('/api/ikeawhere', { ip }, id); },   // 1.47: the hub's address now (the pairing follows its certificate)
     ikeaForget(ip) { fetch('/api/ikeaforget', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ ip }) }).catch(() => {}); },
     ikeaPaired(ip) {
       try { const x = new XMLHttpRequest(); x.open('POST', '/api/ikeapaired', false); x.setRequestHeader('Content-Type', 'application/json'); x.setRequestHeader('X-PC-Token', T);
@@ -541,7 +549,7 @@ def ikea_pair_start(ip):
         st, txt, fp = ikea_raw(ip, 'GET', '/v1/oauth/authorize?audience=homesmart.local&response_type=code&code_challenge=%s&code_challenge_method=S256' % ch)
         if st >= 300: return {'ok': False, 'body': 'HTTP %d %s' % (st, txt[:200])}
         _IKEA_PEND[ip] = (json.loads(txt)['code'], ver)
-        IKEA[ip] = {'pin': fp, 'tok': ''}; ikea_save()
+        IKEA[ip] = {'pin': fp, 'tok': ''}; ikea_save()    # this also ends an old "moved to" of this address
         return {'ok': True, 'body': '{"ok":true}'}
     except Exception as e:
         return {'ok': False, 'body': str(e)}
@@ -555,10 +563,81 @@ def ikea_pair_finish(ip):
         st, txt, _ = ikea_raw(ip, 'POST', '/v1/oauth/token', form, form=True, pin=IKEA[ip]['pin'])
         tok = json.loads(txt).get('access_token', '') if st < 300 else ''
         if tok:
-            IKEA[ip]['tok'] = tok; ikea_save(); _IKEA_PEND.pop(ip, None)
+            ikea_settle(ip, IKEA[ip]['pin'], tok); _IKEA_PEND.pop(ip, None)
         return {'ok': True, 'body': json.dumps({'paired': bool(tok)})}
     except Exception as e:
         return {'ok': False, 'body': str(e)}
+
+
+# 1.47: the pairing follows the hub. Every hub has its own certificate, and nobody else can use it: the same certificate at another
+# address = the same hub (after a new router, or a new address from the router). The token only goes to that certificate. Same as Ikea.java.
+_ikea_lock = threading.Lock()
+_ikea_hunt = {}      # address -> [misses, time of the next search, waiting time]
+
+
+def ikea_at(ip):
+    """where the hub of this (older) address is now"""
+    n = (IKEA.get(ip) or {}).get('now')
+    return n if n and (IKEA.get(n) or {}).get('tok') else ip
+
+
+def ikea_settle(ip, pin, tok):
+    """this hub lives at ip: every older address of the same hub points there"""
+    with _ikea_lock:
+        for k, h in list(IKEA.items()):
+            if k != ip and h.get('pin') == pin: IKEA[k] = {'pin': pin, 'tok': tok, 'now': ip}
+        IKEA[ip] = {'pin': pin, 'tok': tok}
+        ikea_save()
+
+
+def ikea_forget(ip):
+    pin = (IKEA.get(ip) or {}).get('pin')
+    with _ikea_lock:
+        for k in [k for k, h in IKEA.items() if k == ip or (pin and h.get('pin') == pin)]: IKEA.pop(k, None); _IKEA_PEND.pop(k, None)
+        ikea_save()
+
+
+def ikea_door(ip):
+    """what is behind port 8443: '' nothing, 'tls' something with https, 'hub' an IKEA hub by its certificate, 'mine' the hub we are paired with.
+    Only looks at the certificate: sends no question and no token."""
+    try:
+        with socket.create_connection((ip, 8443), timeout=0.9): pass
+        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT); ctx.check_hostname = False; ctx.verify_mode = ssl.CERT_NONE
+        with socket.create_connection((ip, 8443), timeout=2.5) as raw, ctx.wrap_socket(raw) as t: der = t.getpeercert(True)
+    except Exception: return ''
+    pin = hashlib.sha256(der).hexdigest()
+    h = next((h for h in list(IKEA.values()) if h.get('pin') == pin and h.get('tok')), None)
+    if h:
+        if (IKEA.get(ip) or {}) != {'pin': pin, 'tok': h['tok']}: ikea_settle(ip, pin, h['tok'])
+        return 'mine'
+    return 'hub' if re.search(rb'gw2-|dirigera|homesmart|ikea', der, re.I) else 'tls'
+
+
+def ikea_search(ip):
+    """look for the hub of this address in its network and in this computer's own networks"""
+    nets = [ip.rsplit('.', 1)[0] + '.']
+    for a in list(my_nets()) + [local_ip()]:
+        p = a.rsplit('.', 1)[0] + '.'
+        if p not in nets and ikea_ip_ok(p + '1') and not p.startswith('127.'): nets.append(p)
+    for p in nets[:4]:
+        with cf.ThreadPoolExecutor(64) as ex: list(ex.map(ikea_door, [p + str(i) for i in range(1, 255)]))
+        if ikea_at(ip) != ip: return print('IKEA hub: new address ' + ikea_at(ip))
+
+
+def ikea_miss(ip):
+    """no answer, or another device answers there: search after the second miss, then after 5, 10, 20 … 60 minutes"""
+    m = _ikea_hunt.setdefault(ip, [0, 0, 300]); m[0] += 1
+    if m[0] < 2 or time.time() < m[1]: return
+    m[1] = time.time() + m[2]; m[2] = min(3600, m[2] * 2)
+    threading.Thread(target=ikea_search, args=(ip,), daemon=True).start()
+
+
+def ikea_where(ip):
+    """the address of this hub now, and if we are paired with it; an address we do not know yet: look whose certificate is there"""
+    if not ikea_ip_ok(ip): return {'ok': False, 'body': 'not a home network address'}
+    if not (IKEA.get(ip) or {}).get('tok') and ip not in _IKEA_PEND: ikea_door(ip)
+    n = ikea_at(ip)
+    return {'ok': True, 'body': json.dumps({'ip': n, 'paired': bool((IKEA.get(n) or {}).get('tok'))})}
 
 
 def ikea_request(ip, method, path, body):
@@ -566,12 +645,14 @@ def ikea_request(ip, method, path, body):
     if not ikea_ip_ok(ip): return {'ok': False, 'body': 'not a home network address'}
     if not path.startswith('/v1/') or any(c in path for c in '\r\n '): return {'ok': False, 'body': 'bad path'}
     if m not in ('GET', 'PATCH', 'POST', 'PUT', 'DELETE'): return {'ok': False, 'body': 'bad method'}
-    h = IKEA.get(ip) or {}
+    now = ikea_at(ip); h = IKEA.get(now) or {}
     if not h.get('tok') or not h.get('pin'): return {'ok': False, 'body': 'HTTP 401 not paired'}
     try:
-        st, txt, _ = ikea_raw(ip, m, path, body or None, tok=h['tok'], pin=h['pin'])
+        st, txt, _ = ikea_raw(now, m, path, body or None, tok=h['tok'], pin=h['pin'])
+        _ikea_hunt.pop(now, None)
         return {'ok': st < 400, 'body': (txt or '{}') if st < 400 else 'HTTP %d %s' % (st, txt[:300])}
     except Exception as e:
+        ikea_miss(now)
         return {'ok': False, 'body': str(e)}
 
 
@@ -579,13 +660,8 @@ def ikea_find(prefix):
     """Addresses in prefix (e.g. '192.168.1.') with port 8443 open and a TLS answer: {hubs:[{ip, cn}]}"""
     if not re.fullmatch(r'\d{1,3}\.\d{1,3}\.\d{1,3}\.', prefix or '') or not ikea_ip_ok(prefix + '1'): return {'ok': False, 'body': 'bad range'}
     def probe(i):
-        ip = prefix + str(i)
-        try:
-            with socket.create_connection((ip, 8443), timeout=0.7): pass
-            ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT); ctx.check_hostname = False; ctx.verify_mode = ssl.CERT_NONE
-            with socket.create_connection((ip, 8443), timeout=2.5) as raw, ctx.wrap_socket(raw) as t: t.getpeercert(True)
-            return {'ip': ip, 'cn': ''}
-        except Exception: return None
+        ip = prefix + str(i); d = ikea_door(ip)
+        return {'ip': ip, 'cn': 'IKEA' if d != 'tls' else '', 'mine': d == 'mine'} if d else None
     with cf.ThreadPoolExecutor(64) as ex: hubs = [h for h in ex.map(probe, range(1, 255)) if h]
     return {'ok': True, 'body': json.dumps({'hubs': hubs})}
 
@@ -1393,7 +1469,7 @@ def lsc_cycle(now=None):
 # Button presses (remotePressEvent) go to the PC's own app page, which runs "Button actions via this app".
 def ikea_ws(ip, on_text, stop, idle=50):
     """Open the websocket and call on_text(str) for every text message until stop() is true. Raises on errors."""
-    h = IKEA.get(ip) or {}
+    ip = ikea_at(ip); h = IKEA.get(ip) or {}
     if not ikea_ip_ok(ip): raise RuntimeError('not a home network address')
     if not h.get('tok') or not h.get('pin'): raise RuntimeError('not paired')
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT); ctx.check_hostname = False; ctx.verify_mode = ssl.CERT_NONE
@@ -1456,7 +1532,7 @@ _STREAM = {'ip': '', 'gen': 0, 'poll': 0.0}
 
 
 def _press(t):
-    if '"remotePressEvent"' not in t: return
+    if '"remotePressEvent"' not in t and not ('"deviceStateChanged"' in t and '"light"' in t and ('"lightLevel"' in t or '"isOn"' in t)): return   # 1.45: lamps too, the others follow them
     with _EVC:
         _EV['seq'] += 1
         _EV['list'] = (_EV['list'] + [(_EV['seq'], base64.b64encode(t.encode('utf-8')).decode())])[-50:]
@@ -1952,7 +2028,7 @@ def house_info(j):
 
 
 def doors(ip, cam=8080, house=8800):
-    """Two more doors at every address: Camera Stream (8080) and our house server (8800). Same as Ports.java in the app.
+    """More doors at every address: Camera Stream (8080), our house server (8800), and since 1.47 the IKEA hub (8443, ikea_door). Same as Ports.java in the app.
     One address at a time, so it also works through Tailscale. An open port is not enough: the answer must be ours."""
     def js(port, path):
         try:
@@ -1975,6 +2051,8 @@ def doors(ip, cam=8080, house=8800):
     j = js(house, '/manifest.json')
     if j.get('short_name') == 'Scan & Control':
         o['house'] = 'http://%s:%d/' % (ip, house); o.update(house_info(j))
+    k = ikea_door(ip)
+    if k: o['ikea'] = k
     return ip, o
 
 
@@ -2561,18 +2639,30 @@ BACK = False                                # started by itself, without a windo
 NEWPC = ''                                  # a newer PC version is out
 
 
-def auto_cmd(copy=False):
-    """the command that starts this program by itself"""
+def auto_term():
+    """1.46: the words that open a terminal window with a command in it (None = not possible here). Windows: a console program gets its window by itself"""
+    if os.name == 'nt': return []
+    if sys.platform == 'darwin': return None
+    for name, arg in (('gnome-terminal', '--'), ('mate-terminal', '-x'), ('xfce4-terminal', '-x'), ('konsole', '-e'), ('x-terminal-emulator', '-e'), ('xterm', '-e')):
+        t = shutil.which(name)
+        if t: return [t, arg]
+    return None
+
+
+def auto_cmd(copy=False, win=False):
+    """the command that starts this program by itself; win: in a terminal window that you see"""
+    if win and auto_term() is None: win = False
     if getattr(sys, 'frozen', False): c = [sys.executable]
     else:
         me = os.path.abspath(__file__); py = sys.executable or shutil.which('python3') or 'python3'
-        if os.name == 'nt' and os.path.isfile(os.path.join(os.path.dirname(py), 'pythonw.exe')): py = os.path.join(os.path.dirname(py), 'pythonw.exe')
+        pw = os.path.join(os.path.dirname(py), 'python.exe' if win else 'pythonw.exe')   # pythonw = Python without a window
+        if os.name == 'nt' and os.path.isfile(pw): py = pw
         if sys.platform == 'darwin' and any(me.startswith(os.path.join(os.path.expanduser('~'), d) + os.sep) for d in ('Downloads', 'Documents', 'Desktop')):
             to = os.path.join(CACHE, 'scan-control.py')   # macOS keeps programs that start by themselves out of these folders: use a copy
             if copy: os.makedirs(CACHE, exist_ok=True); shutil.copyfile(me, to)
             me = to
         c = [py, me]
-    return c + ['--auto'] + (['--port', str(_srv['port'])] if _srv['port'] != 8800 else [])
+    return (auto_term() if win else []) + c + ['--auto'] + (['--window'] if win else []) + (['--port', str(_srv['port'])] if _srv['port'] != 8800 else [])
 
 
 def _desktop_exec(cmd):
@@ -2608,19 +2698,25 @@ def _auto_read():
     return not re.search(r'^(Hidden=true|X-GNOME-Autostart-enabled=false)', t, re.M | re.I), t
 
 
+def _auto_win(t):
+    return '--window' in t
+
+
 def auto_state():
     """on: starts by itself. svc: the systemd service does it (Raspberry Pi), then the tick box is not needed"""
     svc = sys.platform.startswith('linux') and os.path.lexists(AUTO_SVC)
-    try: on = _auto_read()[0]
-    except Exception: on = False
-    return {'on': on or svc, 'svc': svc, 'os': 'win' if os.name == 'nt' else 'mac' if sys.platform == 'darwin' else 'linux'}
+    try: on, t = _auto_read()
+    except Exception: on, t = False, ''
+    return {'on': on or svc, 'win': on and _auto_win(t), 'canwin': not svc and auto_term() is not None, 'svc': svc, 'os': 'win' if os.name == 'nt' else 'mac' if sys.platform == 'darwin' else 'linux'}
 
 
-def auto_set(on):
+def auto_set(on, win=None):
+    """win: with its terminal window, yes or no (None = leave that as it is)"""
+    if on and win is None: win = _auto_win(_auto_read()[1])
     if os.name == 'nt':
         import winreg
         if on:
-            t = auto_text(auto_cmd())
+            t = auto_text(auto_cmd(win=win))
             if len(t) > 260: raise ValueError('The path of this program is too long for Windows. Put it in a shorter folder.')
             with winreg.CreateKey(winreg.HKEY_CURRENT_USER, AUTO_WIN) as k: winreg.SetValueEx(k, AUTO_NAME, 0, winreg.REG_SZ, t)
         for key in ([] if on else [AUTO_WIN]) + [AUTO_WINOK]:
@@ -2629,8 +2725,11 @@ def auto_set(on):
             except OSError: pass
         return
     f = AUTO_MAC if sys.platform == 'darwin' else AUTO_LINUX
+    if on and f == AUTO_LINUX:   # the hand-made one of before 1.46 would start a second one
+        try: os.remove(os.path.join(os.path.dirname(f), 'scan-control-window.desktop'))
+        except OSError: pass
     if on:
-        t = auto_text(auto_cmd(True)); os.makedirs(os.path.dirname(f), exist_ok=True)
+        t = auto_text(auto_cmd(True, win)); os.makedirs(os.path.dirname(f), exist_ok=True)
         with open(f + '.tmp', 'w', encoding='utf-8') as h: h.write(t)
         os.replace(f + '.tmp', f)
     else:
@@ -2642,7 +2741,7 @@ def auto_fix():
     """a newer copy of the program in another folder: start that one by itself from now on"""
     try:
         on, t = _auto_read()
-        if on and (t != auto_text(auto_cmd()) or sys.platform == 'darwin'): auto_set(True)
+        if on and (t != auto_text(auto_cmd(win=_auto_win(t))) or sys.platform == 'darwin'): auto_set(True)
     except Exception as e: print('Start by itself:', e)
 
 
@@ -2709,17 +2808,18 @@ def fresh_loop():
 
 
 def auto_cli(what, port):
-    """--autostart on | off | (nothing: how is it now)"""
+    """--autostart on | window | off | (nothing: how is it now)"""
     _srv['port'] = port; lan_read()
-    if what == 'on':
+    if what in ('on', 'window'):
         if not _lan['pin']: sys.exit('First turn on the house server once (choose a PIN): start with --lan, or use the button in the app window.')
         if sys.platform.startswith('linux') and not (os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY')):
             sys.exit('No desktop here (a Raspberry Pi without a screen, or ssh): use the service instead, it starts at power-on.\nThe commands: https://ldijkman.github.io/Tasmota-android-test/works.html#autostart')
-        auto_set(True); _lan['on'] = True; lan_save()
+        if what == 'window' and auto_term() is None: sys.exit('No terminal window possible here. Use --autostart on.')
+        auto_set(True, what == 'window'); _lan['on'] = True; lan_save()
     elif what == 'off': auto_set(False)
-    elif what: sys.exit('Use --autostart on or --autostart off.')
+    elif what: sys.exit('Use --autostart on, --autostart window or --autostart off.')
     a = auto_state(); t = _auto_read()[1]
-    print('Start by itself: %s' % ('ON (the systemd service scan-control)' if a['svc'] else 'ON, when you log in' if a['on'] else 'off'))
+    print('Start by itself: %s' % ('ON (the systemd service scan-control)' if a['svc'] else 'ON, when you log in' + (', with its terminal window' if a['win'] else '') if a['on'] else 'off'))
     if a['on'] and t: print({'win': 'Registry HKCU\\' + AUTO_WIN + ' › ' + AUTO_NAME, 'mac': AUTO_MAC, 'linux': AUTO_LINUX}[a['os']] + '\n' + t)
     return 0
 
@@ -2746,7 +2846,7 @@ def house_set(q):
     if on is None:
         if 'auto' in q:   # 1.43: the tick box "Start by itself"
             if q['auto'] and LAN and not _lan.get('on'): _lan['on'] = True; lan_save()   # started with --lan: remember it, --auto needs it
-            auto_set(bool(q['auto']))
+            auto_set(bool(q['auto']), q.get('win'))
         return house_state()
     with _hlock:
         if _srv['again']: raise ValueError('Busy, try again in a moment.')
@@ -2765,7 +2865,7 @@ def house_set(q):
                     _store.clear(); _store.update({str(k): str(v) for k, v in new.items() if v is not None}); store_save()
             with _RL: _R['edge'].clear()    # like a fresh start: a sensor rule waits until something changes
         _lan['on'] = bool(on); lan_save()
-        if 'auto' in q: auto_set(bool(q['auto']))
+        if 'auto' in q: auto_set(bool(q['auto']), q.get('win'))
         if bool(on) != LAN:
             LAN = bool(on); FILES['index.html'] = prep_index(RAW_PAGE)
             if _srv['s']: _srv['again'] = True; threading.Timer(0.3, _srv['s'].shutdown).start()    # after this answer is sent
@@ -3286,10 +3386,11 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == '/api/tapoacct': r = {'ok': True, 'body': tapo_set_creds(str(q.get('email') or ''), str(q.get('pw') or ''))}
         elif self.path == '/api/tapoacctset': r = {'ok': True, 'body': 'yes' if tapo_has() else 'no'}
         elif self.path.startswith(('/api/lsc', '/api/tuya')): r = lsc_api(self.path, q) or {'ok': False, 'body': 'unknown'}   # 1.35: LSC / Tuya
+        elif self.path == '/api/ikeawhere': r = ikea_where(str(q.get('ip', '')))
         elif self.path == '/api/ikeapaired':
-            h = IKEA.get(str(q.get('ip', ''))) or {}; r = {'ok': True, 'body': 'yes' if h.get('tok') and h.get('pin') else 'no'}
+            h = IKEA.get(ikea_at(str(q.get('ip', '')))) or {}; r = {'ok': True, 'body': 'yes' if h.get('tok') and h.get('pin') else 'no'}
         elif self.path == '/api/ikeaforget':
-            IKEA.pop(str(q.get('ip', '')), None); _IKEA_PEND.pop(str(q.get('ip', '')), None); ikea_save(); r = {'ok': True, 'body': ''}
+            ikea_forget(str(q.get('ip', ''))); r = {'ok': True, 'body': ''}
         elif self.path == '/api/auth':
             AUTH.clear(); AUTH.update({str(k): str(v) for k, v in q.items() if v}); auth_save()
             r = {'ok': True, 'body': ''}
@@ -4312,9 +4413,10 @@ def main():
     ap.add_argument('--lan', action='store_true', help='house server: every phone, tablet or PC at home can open the app (with a PIN)')
     ap.add_argument('--pin', metavar='PIN', help='with --lan: set a new PIN (4 to 8 digits)')
     ap.add_argument('--scene', metavar='NAME', nargs='?', const='', help='run one scene of the house server and stop (without a name: show the list)')
-    ap.add_argument('--autostart', metavar='on|off', nargs='?', const='', help='start the house server by itself when you log in (without on or off: show how it is now)')
+    ap.add_argument('--autostart', metavar='on|window|off', nargs='?', const='', help='start the house server by itself when you log in (window: with its terminal window; without a word: show how it is now)')
     ap.add_argument('--stop', action='store_true', help='stop the program that runs in the background')
     ap.add_argument('--auto', action='store_true', help=argparse.SUPPRESS)   # what the autostart uses: no window, only as house server
+    ap.add_argument('--window', action='store_true', help=argparse.SUPPRESS)   # 1.46: with --auto, but in a terminal window
     a = ap.parse_args()
     if a.autostart is not None: sys.exit(auto_cli(a.autostart, a.port))
     if a.stop:
@@ -4325,8 +4427,10 @@ def main():
         sys.exit('Could not stop it (PC %s). Close its own window, or end it in the task manager.' % v)
     if a.auto:
         a.no_open = True; lan_read()
-        if not (a.lan or (_lan.get('on') and _lan['pin'])): return     # the house server was switched off: nothing to do
-        go_back()
+        if not (a.lan or (_lan.get('on') and _lan['pin'])):
+            if a.window: print('\nThe house server is switched off, so there is nothing to start. This window closes by itself.'); time.sleep(15)
+            return     # nothing to do
+        if not a.window: go_back()
     ikea_load()   # IKEA hub pairing (token + certificate fingerprint)
     wiz_load()    # 1.29: WiZ signing key
     tapo_load()   # 29.45: TP-Link Tapo / Kasa account

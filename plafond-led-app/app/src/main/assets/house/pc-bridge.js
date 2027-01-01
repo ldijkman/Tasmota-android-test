@@ -114,9 +114,10 @@
     // 1.43: start by itself after a restart of the PC
     const autoBox = h => { const A = h.auto; if (!A) return '';
       if (A.svc) return '<p>✓ <b>Starts by itself</b> at power-on <small>(the service <code>scan-control</code>)</small></p>';
-      return '<label class="ck"><input type="checkbox" id="pcHsAu"' + (A.on ? ' checked' : '') + '> Start by itself after a restart</label><p class="hn"><small>When you log in, without a window. '
+      return '<label class="ck"><input type="checkbox" id="pcHsAu"' + (A.on ? ' checked' : '') + '> Start by itself after a restart</label><p class="hn"><small>When you log in' + (A.canwin ? '. ' : ', without a window. ')
         + (A.os === 'win' ? 'You also see it in Task Manager › Startup.' : A.os === 'mac' ? 'You also see it in System Settings › General › Login Items.' : 'You also see it in Startup Applications.')
-        + ' A PC that sleeps is no house server: switch sleep off.</small></p>'; };
+        + ' A PC that sleeps is no house server: switch sleep off.</small></p>'
+        + (A.canwin ? '<div id="pcHsWb"' + (A.on ? '' : ' hidden') + '><label class="ck"><input type="checkbox" id="pcHsWi"' + (A.win ? ' checked' : '') + '> Show the terminal window</label><p class="hn"><small>From the next login. Without this tick it runs hidden. Closing that window stops the house server.</small></p></div>' : ''); };
     window.pcHouse = async () => {
       css(); const old = document.getElementById('pcHs'); if (old) old.remove();
       const d = document.createElement('dialog'); d.id = 'pcHs'; d.setAttribute('aria-labelledby', 'pcHsT'); d.addEventListener('close', () => d.remove());
@@ -141,9 +142,15 @@
         const run = async (o, on, txt) => { err(txt); lock(true); try { await ask(o); if (on === h.on) { err('✓ PIN saved. Every device asks for the new PIN.'); lock(false); d.querySelector('#pcHsP').value = ''; } else await back(on); } catch (e) { err(String(e.message || e)); lock(false); } };
         d.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const pin = d.querySelector('#pcHsP').value.trim(), w = (d.querySelector('[name=w]:checked') || {}).value;
           if (pin ? !/^\d{4,8}$/.test(pin) : (h.on || !h.pin)) return err('The PIN must be 4 to 8 digits.');
-          run(Object.assign({ on: true, pin }, au && !h.on ? { auto: au.checked } : {}, h.on || w === 'old' ? {} : { set: mineNow() }), true, h.on ? 'Saving…' : 'Turning on…'); });
-        const au = d.querySelector('#pcHsAu'); if (au && h.on) au.onchange = async () => {   // house server on: saved at once
-          au.disabled = true; try { const j = await ask({ auto: au.checked }); au.checked = j.auto.on; err(au.checked ? '✓ Saved. It starts by itself when you log in.' : '✓ Saved. It does not start by itself any more.'); } catch (e) { au.checked = !au.checked; err(String(e.message || e)); } au.disabled = false; };
+          run(Object.assign({ on: true, pin }, au && !h.on ? { auto: au.checked, win: wi ? wi.checked : null } : {}, h.on || w === 'old' ? {} : { set: mineNow() }), true, h.on ? 'Saving…' : 'Turning on…'); });
+        const au = d.querySelector('#pcHsAu'), wi = d.querySelector('#pcHsWi'), wb = d.querySelector('#pcHsWb');   // 1.46: wi = the second tick, with the terminal window
+        const tick = async x => { if (!h.on) { if (wb) wb.hidden = !au.checked; return; }   // house server on: saved at once
+          au.disabled = true; if (wi) wi.disabled = true;
+          try { const j = await ask({ auto: au.checked, win: wi ? wi.checked : null }); au.checked = j.auto.on; if (wi) wi.checked = j.auto.win;
+            err(!au.checked ? '✓ Saved. It does not start by itself any more.' : j.auto.win ? '✓ Saved. At the next login it starts by itself, with its terminal window.' : '✓ Saved. It starts by itself when you log in.'); }
+          catch (e) { x.checked = !x.checked; err(String(e.message || e)); }
+          au.disabled = false; if (wi) wi.disabled = false; if (wb) wb.hidden = !au.checked; x.focus(); };
+        for (const x of [au, wi]) if (x) x.onchange = () => tick(x);
         const qt = d.querySelector('[data-quit]'); if (qt) qt.onclick = async () => { qt.disabled = true; try { await fetch('/api/quit', { method: 'POST', headers: { 'X-PC-Token': T } }); } catch (e) {}
           d.innerHTML = '<h2 id="pcHsT">The program is stopped</h2><p>Other phones, tablets and PCs lose the connection, and your rules stop. Start Scan &amp; Control again to go on' + (h.auto && h.auto.on ? '; after a restart of the PC it starts by itself.' : '.') + '</p>'; };
         const off = d.querySelector('[data-off]'); if (off) off.onclick = () => {   // 1.42: say what stops, then ask
@@ -225,6 +232,7 @@
     ikeaPairStart(ip, id) { api('/api/ikeapairstart', { ip }, id); },
     ikeaPairFinish(ip, id) { api('/api/ikeapairfinish', { ip }, id); },
     ikeaFind(prefix, id) { api('/api/ikeafind', { prefix }, id); },
+    ikeaWhere(ip, id) { api('/api/ikeawhere', { ip }, id); },   // 1.47: the hub's address now (the pairing follows its certificate)
     ikeaForget(ip) { fetch('/api/ikeaforget', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PC-Token': T }, body: JSON.stringify({ ip }) }).catch(() => {}); },
     ikeaPaired(ip) {
       try { const x = new XMLHttpRequest(); x.open('POST', '/api/ikeapaired', false); x.setRequestHeader('Content-Type', 'application/json'); x.setRequestHeader('X-PC-Token', T);

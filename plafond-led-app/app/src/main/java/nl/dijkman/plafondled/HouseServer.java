@@ -333,6 +333,9 @@ final class HouseServer {
                     reply(out, new Object[]{code < 400, code < 400 ? (x[1].isEmpty() ? "{}" : x[1]) : "HTTP " + code + " " + (x[1].length() > 300 ? x[1].substring(0, 300) : x[1])});
                 } catch (Exception e) { reply(out, new Object[]{false, e.toString()}); }
                 return;
+            case "/api/ikeawhere":
+                try { reply(out, new Object[]{true, Ikea.where(app, q.optString("ip")).toString()}); } catch (Exception e) { reply(out, new Object[]{false, e.toString()}); }
+                return;
             case "/api/ikeapaired": reply(out, new Object[]{true, Ikea.paired(app, q.optString("ip")) ? "yes" : "no"}); return;
             case "/api/ikeapairstart":
                 try { Ikea.pairStart(app, q.optString("ip")); reply(out, new Object[]{true, "{\"ok\":true}"}); } catch (Exception e) { reply(out, new Object[]{false, e.toString()}); }
@@ -344,7 +347,7 @@ final class HouseServer {
             case "/api/ikeafind":
                 try { String pf = q.optString("prefix");
                     if (!pf.matches("\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.") || !Ikea.isPrivate(pf + "1")) { reply(out, new Object[]{false, "bad range"}); return; }
-                    reply(out, new Object[]{true, "{\"hubs\":" + Ikea.find(pf) + "}"}); } catch (Exception e) { reply(out, new Object[]{false, e.toString()}); }
+                    reply(out, new Object[]{true, "{\"hubs\":" + Ikea.find(app, pf) + "}"}); } catch (Exception e) { reply(out, new Object[]{false, e.toString()}); }
                 return;
             // 28.87: WiZ lamps through this phone (UDP 38899); the signing key stays in this phone's prefs
             case "/api/wiz":

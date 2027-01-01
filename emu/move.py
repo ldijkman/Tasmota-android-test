@@ -19,3 +19,4 @@ try:
 except Exception:
     import traceback; log(traceback.format_exc())
 c=adb('logcat','-d','-b','crash'); log('crashes:',c.count('FATAL')); open(OUT+'/crash_move.txt','w').write(c[-6000:])
+# 29.72

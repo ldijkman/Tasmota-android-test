@@ -855,7 +855,8 @@
     ikeaPairFinish(ip, id) { const ok = ikeaCode && Date.now() - ikeaCode > 5000; if (ok) { ikeaTok = true; ikeaCode = 0; } reply(id, true, JSON.stringify({paired: !!ok})); },   // demo: "button pressed" after 5 s
     ikeaPaired(ip) { return ip === IKEAIP && ikeaTok; },
     ikeaForget() { ikeaTok = false; },
-    ikeaFind(prefix, id) { reply(id, true, JSON.stringify({hubs: [{ip: IKEAIP, cn: 'CN=gw2-demo-dirigera'}]}), 2500); },
+    ikeaFind(prefix, id) { reply(id, true, JSON.stringify({hubs: [{ip: IKEAIP, cn: 'IKEA', mine: ikeaTok}]}), 2500); },
+    ikeaWhere(ip, id) { reply(id, true, JSON.stringify({ip, paired: ip === IKEAIP && ikeaTok}), 200); },
     ikeaStream(ip, on) {},   // demo: the hub event stream is a no-op, but its presence makes the "Via this app" (scenes) box show
     ikeaListen(ip, sec, id) { reply(id, true, '{"events":[]}', 300); },
     wiz(ip, json, id) { const r = wizApi(ip, json); if (!r) return reply(id, false, 'no answer from ' + ip + ' (is "Allow local communication" on in the WiZ app?)', 2100); reply(id, true, JSON.stringify(r), 60); },
@@ -942,7 +943,8 @@
         {ip: SUBNET + '1', web: true, kind: 'web', title: 'Router', dns: 'router.lan', upnp: 'Home router', maker: 'Demo'},
         {ip: SUBNET + '23', web: false, kind: 'other', dns: 'galaxy-s21.lan'},
         {ip: HUEIP, web: true, kind: 'hue', name: 'Hue Bridge (demo)', model: 'BSB002', mac: 'EC:B5:FA:00:0D:E0', upnp: 'Philips hue (' + HUEIP + ')', umodel: 'Philips hue bridge 2015'},
-        {ip: SUBNET + '60', web: true, kind: 'web', title: 'Scan & Control', mdns: 'raspberrypi.local', dns: 'raspberrypi.lan', house: 'http://' + SUBNET + '60:8800/', hid: '5c0de0000001', hkind: 'pc', hname: 'raspberrypi', hnet: 'wifi'},
+        {ip: IKEAIP, web: false, kind: 'other', dns: 'gw2-demo0000.lan', ikea: ikeaTok ? 'mine' : 'hub'},   // 29.72
+        {ip: SUBNET + '63', web: true, kind: 'web', title: 'Scan & Control', mdns: 'raspberrypi.local', dns: 'raspberrypi.lan', house: 'http://' + SUBNET + '63:8800/', hid: '5c0de0000001', hkind: 'pc', hname: 'raspberrypi', hnet: 'wifi'},
         {ip: SUBNET + '61', web: false, kind: 'other', dns: 'raspberrypi.lan', house: 'http://' + SUBNET + '61:8800/', hid: '5c0de0000001', hkind: 'pc', hname: 'raspberrypi', hnet: 'lan'},   // 29.63: the same Pi, with a cable too
         {ip: SUBNET + '62', web: false, kind: 'other', house: 'http://' + SUBNET + '62:8800/', hid: '5c0de0000002', hkind: 'phone', hname: 'Galaxy A40', hnet: 'wifi'},
         {ip: SUBNET + '70', web: true, kind: 'web', title: 'Printer status', upnp: 'Office printer'},
