@@ -41,6 +41,7 @@
         <package android:name="com.tuya.smartlife" />
         <package android:name="com.tuya.smart" />
         <package android:name="com.coolkit" />
+        <package android:name="cloud.shelly.smartcontrol" />
     </queries>
 
     <application

@@ -960,7 +960,7 @@
     wifiInfo() { return JSON.stringify({ ssid: 'Demo-WiFi', ip: SUBNET + '23', status: 'ok', perm: true, loc: true }); },
     location(id) { reply(id, true, JSON.stringify({ lat: 52.37, lon: 4.89, acc: 25 }), 600); },
     appInfo() { return JSON.stringify({ version: 'demo', code: 0, date: 'browser demo (simulated switches)' }); },
-    brandApps() { return '["com.ikea.inter.homesmart.system2","com.philips.lighting.hue2","com.wizconnected.wiz2","com.tplink.iot","com.govee.home","com.lscsmartconnection.smart","com.coolkit"]'; },
+    brandApps() { return '["com.ikea.inter.homesmart.system2","com.philips.lighting.hue2","com.wizconnected.wiz2","com.tplink.iot","com.govee.home","com.lscsmartconnection.smart","com.coolkit","cloud.shelly.smartcontrol"]'; },
     openApp() { demoNote('On your Android phone this button opens the app of the brand itself.'); },
     openUrl(url) {
       const lm = url.match(/^http:\/\/([\d.]+)\/script\/(\d+)\/log$/), sh0 = lm && shellies[lm[1]];
