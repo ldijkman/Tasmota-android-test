@@ -1,4 +1,4 @@
-# Shelly & Tasmota Scan & Control: PC version
+# Scan & Control: PC version
 
 New nerd item: the app on your PC (untested) https://ldijkman.github.io/Tasmota-android-test/#pc-version
 
