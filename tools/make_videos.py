@@ -6,12 +6,13 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); rd = lambda p: 
 W = rd('tools/works/works.html'); M = rd('site/index.html'); MAN = rd('site/manual.html'); bad = []
 ST = 'shelly-tasmota-'
 GROUPS = [('start', 'Start here', 'New with the App? Watch these first.'),
-          ('brand', 'Brands: Shelly, Hue, IKEA …', 'How to get them into the App, step by step.'),
+          ('brand', 'Brands', 'How to get them into the App, step by step.'),
           ('time', 'Schedules, scenes and rules', 'Let the house do it.'),
           ('look', 'Groups, cards and icons', 'Make the App yours.'),
           ('heat', 'Heating, graphs and power', 'Thermostat, temperatures and watts.'),
           ('cam', 'Cameras', 'An old phone or a 10 euro board. No cloud.'),
-          ('house', 'House server, PC, iPad and away', 'The App on every screen, at home and away.'),
+          ('house', 'House server, PC and iPad', 'The App on every screen in the house.'),
+          ('away', 'Tailscale: away from home', 'Your lamps from anywhere, without opening your router.'),
           ('old', 'Older videos', 'Still right, but the App looks different now. Or there is a newer video.')]
 # file, group, date, title, what you learn, links (text, address), search words that are not in the title
 m = lambda i, t='How it works': (t, 'manual.html#' + i)
@@ -59,7 +60,7 @@ ITEMS = [
  (ST + 'house-server-on-phone', 'house', '2026-12-06', 'House server on the phone', 'An old Android phone serves the App to every screen in the house.', [m('houseserver')], 'ipad iphone browser pin qr code tablet'),
  (ST + 'iphone-ipad-explained', 'house', '2026-12-02', 'iPhone and iPad, explained', 'How to use the App in Safari, with its own icon.', [m('iphone')], 'apple ios safari home screen app store house server pc'),
  (ST + 'pc-version', 'house', '2026-12-02', 'The App on your PC', 'One file for Windows, Linux or Mac.', [m('pc'), ('Download', 'works.html#versions')], 'computer laptop python exe desktop windows linux mac'),
- ('tasmota-tailscale', 'house', '2026-11-16', 'Away from home with Tailscale VPN', 'Switch your lamps from anywhere, without opening your router.', [m('away')], 'remote outside internet mobile data 4g 5g holiday secure'),
+ ('tasmota-tailscale', 'away', '2026-11-16', 'Away from home with Tailscale VPN', 'Switch your lamps from anywhere, without opening your router.', [m('away')], 'remote outside internet mobile data 4g 5g holiday secure'),
  (ST + 'new-13-december', 'old', '2026-12-13', 'News of 13 December', 'Swipe between screens, IKEA timers on the hub, auto-off.', [m('gestures')], 'swipe ikea timer hub battery sensor'),
  (ST + 'new-12-december', 'old', '2026-12-12', 'News of 12 December', 'The slider of All of today, Router check, and mouse help.', [m('today')], 'timeline router security ports bluetooth mouse'),
  (ST + 'iphone-ipad-tested', 'old', '2026-12-02', 'iPhone and iPad, tested', 'The first test with real switches. Newer: “iPhone and iPad, explained”.', [m('iphone')], 'apple ios safari linux mint house server'),
@@ -67,6 +68,15 @@ ITEMS = [
  ('tasmota-install', 'old', '2026-11-18', 'Install and first scan', 'The first version. Newer: “First start, step by step”.', [m('start')], 'download apk unknown apps update'),
  ('tasmota-demo', 'old', '2026-11-16', 'The App in a minute', 'The very first App. Newer: “The full tour”.', [m('list')], 'overview themes'),
 ]
+# sub-items in the list: a name and every video about it, also from other groups (Tailscale has a group of its own, its line shows all of these)
+SUBS = [('shelly', 'Shelly', ['shelly-how-to', 'shelly-device-card', 'shelly-1-gen3-button', ST + 'first-start', 'shelly-thermostat-26-7', 'shelly-thermostat-heat-cool', 'shelly-addon-ds18b20', 'shelly-temperature-history', 'shelly-toilet-fan', 'shelly-christmas-tree']),
+        ('tasmota', 'Tasmota', ['tasmota-add-device', ST + 'first-start', 'tasmota-timers', 'tasmota-auto-off', ST + 'thermostat-rules']),
+        ('hue', 'Philips Hue', [ST + 'philips-hue', ST + 'first-start', ST + 'ikea-buttons']),
+        ('ikea', 'IKEA', [ST + 'ikea', ST + 'ikea-buttons', ST + 'scenes-moods', ST + 'first-start', ST + 'new-13-december']),
+        ('tapo', 'TP-Link Tapo', [ST + 'tapo']),
+        ('lsc', 'LSC / Tuya', [ST + 'lsc-action', ST + 'openbeken-schedules']),
+        ('openbeken', 'OpenBeken', [ST + 'openbeken-schedules']),
+        ('tailscale', 'Tailscale', ['tasmota-tailscale', ST + 'iphone-ipad-explained', ST + 'pc-version', ST + 'baby-camera', ST + 'esp32-camera'])]
 # words in other languages and other ways to say it: added when the English word is in title, line or words
 ALSO = {'baby': 'babyfoon babycam babyfon', 'heating': 'verwarming heizung chauffage', 'thermostat': 'thermostaat', 'lamp': 'light lights licht verlichting lampe', 'plug': 'socket outlet stopcontact stekker steckdose', 'schedule': 'timer timers schema zeitplan tijd', 'timer': 'schedule schedules', 'sunset': 'zonsondergang sonnenuntergang', 'christmas': 'kerst kerstboom weihnachten', 'energy': 'power stroom strom verbruik verbrauch', 'camera': 'cam kamera', 'button': 'knop schalter remote', 'fan': 'ventilator', 'temperature': 'temperatuur temperatur'}
 
@@ -91,6 +101,7 @@ for f in glob.glob(R + '/tools/video/render_*.py'):
         SAY[v.group(1)] = re.sub(r'[*`]', '', s)
 assert set(SAY) <= set(names), set(SAY) - set(names)
 
+assert all(v in names for x in SUBS for v in x[2]), [v for x in SUBS for v in x[2] if v not in names]
 mins = lambda s: '%d:%02d min' % (s // 60, s % 60)
 def length(p):   # seconds, out of the mp4 itself (mvhd)
     b = open(p, 'rb').read(); i = b.index(b'mvhd') + 4; v = b[i]; o = i + (20 if v else 12); return round(int.from_bytes(b[o + 4:o + (16 if v == 1 else 8)][:8 if v else 4], 'big') / int.from_bytes(b[o:o + 4], 'big'))
@@ -106,9 +117,15 @@ for f, g, d, t, s, links, words in ITEMS:
     tiles.setdefault(g, []).append(f'<li data-v="{f}" data-d="{d}" data-n="{esc(t + " " + words)}" data-m="{esc(more)}" data-s="{esc(SAY.get(f, ""))}" data-l="{esc(data)}"><a href="#video-{f}"><span class="th"><img src="{LIST[f]}" alt="" width="432" height="540" loading="lazy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg></span><span class="tx"><b>{esc(t)}</b><small>{esc(s)}</small><em>{mins(sec)}</em></span></a></li>')
 assert not bad, bad
 secs = ''.join(f'<section class="sec" id="s-{g}" data-k="{g}"><h2>{esc(n)}</h2><p>{esc(x)}</p><ul class="tiles">{"".join(tiles[g])}</ul></section>' for g, n, x in GROUPS)
+kind = lambda k, n, c, x='': f'<button type="button" data-k="{k}" aria-pressed="{str(not k).lower()}"{x}>{esc(n)} <i>{c}</i></button>'
+KINDS = kind('', 'All', len(ITEMS))
+for g, n, _ in GROUPS:
+    if g != 'away': KINDS += kind(g, n, len(tiles[g]))
+    if g == 'start': KINDS += kind('t:tailscale', 'Tailscale (away)', len(SUBS[-1][2]))   # high in the list, in sight
+    if g == 'brand': KINDS += ''.join(kind('t:' + k, b, len(v), ' class="sub"') for k, b, v in SUBS if k != 'tailscale')
 fill = {'STYLE': re.search(r'<style>\n(.*?)</style>', W, re.S).group(1), 'MSTYLE': re.search(r'/\*@STYLE\*/\n(.*?)</style>', rd('tools/manual/manual.html'), re.S).group(1),
         'SHARE': re.search(r'<button class="shbtn szbtn".*?</button>\n<div id="shToast" role="status"></div>', W, re.S).group(0), 'TERMS': W[W.index('let tw = null;'):W.index('draw(); route();')], 'SECS': secs, 'N': str(len(ITEMS)),
-        'KINDS': '<button type="button" data-k="" aria-pressed="true">All <i>%d</i></button>' % len(ITEMS) + ''.join(f'<button type="button" data-k="{g}" aria-pressed="false">{esc(n)} <i>{len(tiles[g])}</i></button>' for g, n, _ in GROUPS)}
+        'SUBS': json.dumps({k: v for k, _, v in SUBS}), 'KINDS': KINDS}
 page = re.sub(r'<!--@(\w+)-->|/\*@(\w+)\*/', lambda m: fill[m.group(1) or m.group(2)], rd('tools/videos/videos.html'))
 page = re.sub(r'src="(theme|feedback)\.js"', lambda m: 'src="%s.js?v=%08x"' % (m.group(1), zlib.crc32(open(R + '/site/%s.js' % m.group(1), 'rb').read())), page)
 open(R + '/site/videos.html', 'w', encoding='utf-8').write(page)
