@@ -17,6 +17,7 @@ GROUPS = [('start', 'Start here', 'New with the App? Watch these first.'),
 # file, group, date, title, what you learn, links (text, address), search words that are not in the title
 m = lambda i, t='How it works': (t, 'manual.html#' + i)
 ITEMS = [
+ ('scan-control-one-app', 'start', '2027-01-01', 'An app for every lamp!? One is enough', 'The App in half a minute: scan, tap, a mood for the whole room, and lamps that go on by themselves.', [m('start'), ('Try the live demo', 'demo/')], 'ad short intro what is it scene scenes mood sunset hue ikea tapo shelly tasmota trailer facebook'),
  (ST + 'first-start', 'start', '2026-12-25', 'First start, step by step', 'Find your lamps, give them a name and a group, set a time. Hue and IKEA too.', [m('start')], 'begin beginner new install wifi scan pair tutorial help'),
  (ST + 'full-tour', 'start', '2026-12-01', 'The full tour, at a calm pace', 'The main screens one after the other: list, edit, schedules, tiles, scenes, heating.', [m('list')], 'overview demo everything screens tiles heating schedules icons colour bulb'),
  (ST + 'network-scan', 'start', '2026-12-10', 'Network scan: every device on your Wi-Fi', 'See what is on your Wi-Fi: names, addresses, and what it is.', [m('m-net')], 'ip address mac router printer find search devices'),
@@ -84,6 +85,7 @@ txt = lambda s: html.unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', s))).st
 LIST = {}
 for a in re.finditer(r'<button class="vcard"[^>]*data-v="([^"]+)\.mp4".*?</button>', M, re.S):
     LIST[a.group(1)] = re.search(r'src="(img/[^"]+)"', a.group(0)).group(1)
+LIST['scan-control-one-app'] = 'img/poster-one-app.jpg'   # only on this page, not in the list of the main page
 names = [i[0] for i in ITEMS]; assert set(LIST) == set(names) and len(names) == len(set(names)), 'video list and ITEMS differ: %s' % (set(LIST) ^ set(names))
 
 # ---- spoken texts
@@ -99,6 +101,7 @@ for f in glob.glob(R + '/tools/video/render_*.py'):
         s = ' '.join(L)
         for a, b in (('Loo-bairt Dike-mun', 'Lubèrth Dijkman'), ('Loo-bairt', 'Lubèrth'), ('el dike-mun', 'ldijkman'), ('J P G', 'JPG'), ('E S P thirty-two S three', 'ESP32-S3'), ('V L C', 'VLC'), ('U S B', 'USB'), ('P C', 'PC'), ('Q R', 'QR'), ('O V', 'OV'), ('T P', 'TP')): s = s.replace(a, b)
         SAY[v.group(1)] = re.sub(r'[*`]', '', s)
+SAY['scan-control-one-app'] = ' '.join(ast.literal_eval(re.search(r'^SAY = (\{.*?\})', open(R + '/tools/video/render_ad.py', encoding='utf-8').read(), re.S | re.M).group(1)).values())
 assert set(SAY) <= set(names), set(SAY) - set(names)
 
 assert all(v in names for x in SUBS for v in x[2]), [v for x in SUBS for v in x[2] if v not in names]
