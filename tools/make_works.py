@@ -4,6 +4,12 @@ The model lists come out of site/nerd.html (Shelly, TP-Link, IKEA, Hue), so they
 Run it after changing one of those lists or tools/works/works.html:  python3 tools/make_works.py"""
 import html, json, os, re
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+def fresh(h):
+    """theme.js -> theme.js?v=<its own number>: a browser that kept the old file gets the new one with the new page"""
+    import zlib
+    return re.sub(r'src="(theme|feedback|copycmd)\.js"', lambda m: 'src="%s.js?v=%08x"' % (m.group(1), zlib.crc32(open(R + '/site/%s.js' % m.group(1), 'rb').read())), h)
+
 nerd = open(R + '/site/nerd.html', encoding='utf-8').read()
 txt = lambda s: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', s))).strip()
 
@@ -49,4 +55,4 @@ used = set(re.findall(r"'\./#video-([^']+)'", page))
 assert not used - set(V), used - set(V)
 assert page.count('/*VIDS*/{}') == 1
 page = page.replace('/*VIDS*/{}', json.dumps({k: V[k] for k in sorted(used)}, ensure_ascii=False, separators=(',', ':')))
-open(R + '/site/works.html', 'w', encoding='utf-8').write(page.replace('/*MODELS*/{}', data))
+open(R + '/site/works.html', 'w', encoding='utf-8').write(fresh(page.replace('/*MODELS*/{}', data)))
