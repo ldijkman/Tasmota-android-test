@@ -42,6 +42,7 @@ Tick **Start by itself after a restart** in ☰ › House server. It starts when
 
 ```
 python3 scan-control.py --autostart on
+python3 scan-control.py --autostart window   # the same, with its terminal window (Linux, Windows; from PC 1.46)
 python3 scan-control.py --autostart        # is it on, and what was written
 python3 scan-control.py --stop             # stop the one that runs without a window
 python3 scan-control.py --autostart off
