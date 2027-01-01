@@ -114,6 +114,7 @@ h1{font-size:clamp(32px,5vw,48px);font-weight:750}
 .mods{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .mods li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) auto;gap:4px 16px;padding:11px 2px;border-bottom:1px solid var(--line);align-items:baseline}
 .mods li>span{color:var(--mut);font-size:16px}
+.mods .mmore{grid-column:1/-1;margin:0;display:flex;flex-wrap:wrap;gap:0 22px}.mods .mmore a{padding:7px 0;font-size:16px;font-weight:600}
 .mods em{font-style:normal;font-size:14px;font-weight:700;text-align:right}
 .mods .mname{display:flex;align-items:center;gap:10px;min-width:0}.mthumb{width:46px;height:46px;object-fit:contain;border-radius:8px;background:#fff;flex:none;padding:2px}
 .mods .t{color:var(--ok)}.mods .s{color:var(--soft)}.mods .n,.mods .l{color:var(--warn)}.mods .x{color:var(--no)}
@@ -554,7 +555,7 @@ footer p.credit{font-size:10.5px;line-height:1.5;color:var(--mut);opacity:.8}
 <h2 class="sub">See also</h2><ul class="links chips"><li><a href="#m-ikea">IKEA DIRIGERA</a></li></ul>
 <nav class="pn" aria-label="Previous and next topic"><a href="#card-shelly"><small>← Previous</small>Card of a Shelly</a><a class="n" href="#ikea-wheel"><small>Next →</small>IKEA scroll wheel (BILRESA)</a></nav></article>
 <article class="art" id="ikea-wheel" data-s="cards"><a class="back" href="#all">← All topics</a><h1 tabindex="-1">IKEA scroll wheel (BILRESA)</h1><p class="lead">Turn it, and lamps of every brand get brighter or dimmer</p>
-<p class="only">📱 Android app 29.69 and the PC version. New, please test</p>
+<p class="only">📱 Android app 29.71 and PC version 1.45. Tested on a real wheel</p>
 <div class="body"><div class="words">
 <ol class="do"><li><span>Add the wheel to your IKEA hub with the IKEA app, and link each group that you want to use to one IKEA lamp or plug.</span></li><li><span>In our App, tap <b>Button actions</b> on the card of the wheel.</span></li><li><span>Open <b>Turn = brighter or dimmer</b> in Group 1 and tick your lamps.</span></li><li><span>Turn the wheel. Next group: press under the 3 small lights.</span></li></ol>
 <p>The BILRESA with the wheel has 3 groups. For each group you choose what <b>turning</b>, <b>pressing once</b> and <b>pressing twice</b> do.</p><ul><li><b>🔆 Turn = brighter or dimmer</b>: tick the lamps. Tasmota, Shelly, Hue, IKEA and the others can be mixed.</li><li><b>🔘 Press once / twice</b>: switch lamps and plugs, or run a scene.</li><li><b>↻ Turn right, ↺ Turn left</b>: each can switch something or run a scene too.</li></ul><p>All lamps off? Turning right switches them on, softly. Turning left stops at 1 %.</p><p class="note">💡 <b>Every group you want to dim with needs an IKEA bulb, and it must be on.</b> Your other lamps then get the same brightness (app 29.71).</p><p>It works while the App is open, or the window of the PC version. IKEA lamps that you link in the IKEA app always work, also without us.</p><p><b>Group 2 or 3 does not come on?</b> A group only exists on the wheel when it has an IKEA lamp or plug, for example from the IKEA app. Link each group to one IKEA lamp or plug, there or in our App: <b>Button actions</b> › <b>Link the groups on the hub</b> (new in 29.70, a test). Left and right the wrong way round? Tick <b>Swap left and right</b>.</p>
