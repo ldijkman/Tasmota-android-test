@@ -173,9 +173,11 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
   #ibInfo .ibi-box{position:relative;width:min(420px,100%);max-height:80vh;overflow:auto;background:var(--card,#1c1c1c);color:var(--ink,#eee);border:1px solid var(--line,#333);border-radius:16px;padding:14px 16px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
   #ibInfo .ibi-t{display:block;font-size:1.05rem;margin:0 30px 6px 0}
   #ibInfo .ibi-x{position:absolute;top:8px;right:8px;width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:16px;cursor:pointer}
-  #ibInfo h4{margin:10px 0 2px;font-size:.92rem}
-  #ibInfo ul{margin:2px 0 4px;padding-left:18px}
-  #ibInfo li{margin:3px 0;font-size:.9rem;line-height:1.35}
+  #ibInfo h4{margin:16px 0 2px;font-size:1rem;color:var(--ink,#eee);color:color-mix(in srgb,#e8a317 75%,var(--ink,#eee))}
+  #ibInfo .ibi-b>h4:first-child{margin-top:8px}
+  #ibInfo .ibi-l{margin:5px 0 0 12px;font-size:.84rem;color:var(--muted,#aaa)}
+  #ibInfo ul{margin:0 0 6px;padding:0 0 0 28px;list-style:none}
+  #ibInfo li{margin:4px 0;font-size:.95rem;line-height:1.35;overflow-wrap:anywhere}
   #ibInfo .ibi-k{margin-top:10px;font-size:.78rem}
   #ibInfo .ibi-go{width:100%;margin-top:8px}
   /* 28.58: the list sliding in from the right (Thermostat → main) widened the page, so full-screen views got wider than the screen */
@@ -9542,9 +9544,11 @@ async function ikeaInfo(id){
   document.body.appendChild(o);
   const btns = ikeaBtns(d), many = btns.length > 1, R = IKEA_PX[id] || {}, names = Object.fromEntries(keyList('').concat(sceneDevs().map(x => [x.ip, x.friendly || x.name || x.ip])));
   const scn = Object.fromEntries(loadScenes().map(sc => ['scene:' + sc.id, sc.name || 'Scene']));   // 28.68: scenes by name
-  const pxTxt = r => { if (!r || !r.k || !r.k.length) return ''; const dv = r.k.filter(k => !String(k).startsWith('scene:')), sc = r.k.filter(k => String(k).startsWith('scene:'));
-    return [dv.length ? `${r.a === '1' ? 'turn ON' : r.a === '0' ? 'turn OFF' : 'toggle'} ${dv.map(k => esc(names[k] || k)).join(', ')}` : '',
-      sc.length ? `run scene ${sc.map(k => '🎬 ' + esc(scn[k] || '(deleted scene)')).join(', ')}` : ''].filter(Boolean).join(' + '); };
+  // 29.73: what it does on one line, then every device or scene on its own line
+  const blk = (t, L) => L.length ? `<p class="ibi-l">${t}</p><ul>${L.map(x => `<li>${x}</li>`).join('')}</ul>` : '';
+  const pxBlk = (t, r) => { if (!r || !r.k || !r.k.length) return ''; const isS = k => String(k).startsWith('scene:');
+    return blk(`${t}📱 ${r.a === '1' ? 'turn ON' : r.a === '0' ? 'turn OFF' : 'toggle'}:`, r.k.filter(k => !isS(k)).map(k => esc(names[k] || k)))
+      + blk(`${t}📱 run scene:`, r.k.filter(isS).map(k => '🎬 ' + esc(scn[k] || '(deleted scene)'))); };
   let S = null, err = '';
   if (ikeaIsShortcut(d)) { try { S = await ikeaScenes(); } catch(e){ err = ikeaErrTxt(e); } }
   const box = o.querySelector('.ibi-b'); if (!box || !o.isConnected) return;
@@ -9554,16 +9558,15 @@ async function ikeaInfo(id){
     const L = [];
     for (const [p, lab] of IKEA_PAT){
       const hub = S ? ikeaBtnMine(S, bt.id, p)[0] : null, acts = (hub && hub.actions) || [];
-      if (acts.length) L.push(`<li><b>${lab}</b> 🏠 ${acts.map(ikeaActTxt).join(', ')}</li>`);
-      const px = pxTxt(R[bt.id + '|' + p]); if (px) L.push(`<li><b>${lab}</b> 📱 ${px}</li>`);
+      L.push(blk(`<b>${lab}</b> 🏠`, acts.map(ikeaActTxt)), pxBlk(`<b>${lab}</b> `, R[bt.id + '|' + p]));
     }
     if (ikeaIsWheel(d) && bt.grp){ const G = 'g' + bt.grp, D = R[G + '|dim'];   // 29.69
-      if (D && D.k && D.k.length) L.push(`<li><b>Turn</b> 📱 dims ${D.k.map(k => esc(names[k] || k)).join(', ')}</li>`);
-      [['right', 'Turn right'], ['left', 'Turn left']].forEach(([q, t]) => { const px = pxTxt(R[G + '|' + q]); if (px) L.push(`<li><b>${t}</b> 📱 ${px}</li>`); }); }
-    if (!ikeaIsShortcut(d) && (ikeaLinks[bt.id] || []).length) L.push(`<li>🔗 Linked to ${ikeaLinks[bt.id].map(esc).join(', ')} (on the hub)</li>`);
-    h += L.length ? `<ul>${L.join('')}</ul>` : '<p class="hint">Nothing set.</p>';
+      if (D && D.k) L.push(blk('<b>Turn</b> 📱 dims:', D.k.map(k => esc(names[k] || k))));
+      [['right', 'Turn right'], ['left', 'Turn left']].forEach(([q, t]) => { L.push(pxBlk(`<b>${t}</b> `, R[G + '|' + q])); }); }
+    if (!ikeaIsShortcut(d) && (ikeaLinks[bt.id] || []).length) L.push(blk('🔗 Linked to, on the hub:', ikeaLinks[bt.id].map(esc)));
+    h += L.join('') || '<p class="hint">Nothing set.</p>';
   }
-  if (many){ const px = pxTxt(R.both); if (px) h += `<h4>🤲 Both buttons (hold both)</h4><ul><li>📱 ${px}</li></ul>`; }
+  if (many){ const px = pxBlk('', R.both); if (px) h += `<h4>🤲 Both buttons (hold both)</h4>${px}`; }
   if (err) h += `<p class="adn-err">${esc(err)}</p>`;
   h += '<p class="hint ibi-k">🏠 = on the hub, works with the phone off<br>📱 = via this app, while the app runs</p>';
   box.innerHTML = h;
@@ -13331,7 +13334,7 @@ if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld'
 </script>
 <script>/* 28.45: tiny label under the header: which version is this? (Android app, PC version, house server, live demo) */
 (function(){
-  const SCREENS = '29.72';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
+  const SCREENS = '29.73';   // 28.77: version of these screens; the PC version loads them fresh from GitHub at every start (bump at every release)
   let t = '', c = '';
   try {
     const P = window.__PC, info = (() => { try { return JSON.parse(window.Tasmota.appInfo()); } catch(e){ return {}; } })();
