@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Videos · Scan &amp; Control</title>
+<meta name="description" content="All <!--@N--> short videos of Shelly &amp; Tasmota Scan &amp; Control, with search: first start, Shelly, Hue, IKEA, Tapo, LSC, schedules, thermostat, cameras and the house server.">
+<meta property="og:title" content="All our videos, with search">
+<meta property="og:description" content="Short videos, about 1 to 6 minutes. Type a word and find the one you need.">
+<meta property="og:image" content="https://ldijkman.github.io/Tasmota-android-test/img/og.jpg">
+<link rel="icon" href="favicon.svg">
+<script src="theme.js"></script>
+<style>
+/*@STYLE*/
+/*@MSTYLE*/
+.tiles .th{width:112px;min-height:140px}.tiles .th svg{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;padding:9px 8px 9px 10px;border-radius:50%;background:var(--amber);fill:var(--onA);box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.tiles em .nw{color:var(--and);font-weight:700;margin-left:8px}.tiles .said{color:var(--mut);font-size:14px;line-height:1.35;border-left:3px solid var(--line);padding-left:8px}.tiles mark{background:none;color:var(--amber);font-weight:700}
+.tiles li a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#vd video{max-height:calc(100vh - 200px);max-height:calc(100dvh - 200px)}#vd .vf{padding:10px 14px 14px;display:flex;flex-wrap:wrap;gap:8px;max-width:min(560px,calc(100vw - 16px))}#vd .vf :is(a,button){min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--ink);text-decoration:none;font:inherit;font-size:16px;cursor:pointer}#vd .vf :is(a,button):hover{border-color:var(--amber)}#vd .vdh b{min-width:0}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<header><div class="w">
+  <a class="home" href="./"><img src="favicon.svg" alt="">Scan &amp; Control</a>
+  <nav class="tabs" aria-label="Pages"><a href="videos.html" aria-current="page">Videos</a><a href="manual.html">How it works</a><a href="works.html">Devices</a><a href="projects.html">Projects</a></nav>
+  <nav class="terms" id="terms" aria-label="News"><a href="./#appchanges" data-t="chg">App changes</a><a href="./#webchanges" data-t="wchg">Website changes</a><a href="./#why" data-t="why">Why free?</a></nav>
+</div></header>
+<!--@SHARE-->
+<main class="w">
+<div id="p-list">
+  <div class="top">
+    <h1>Videos</h1>
+    <p><!--@N--> short videos, about 1 to 6 minutes each. Type a word to find one. In the newer videos, the search also looks in what is said.</p>
+    <div class="find" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15.500 15.500 6 6"/></svg>
+      <input id="q" type="search" autocomplete="off" placeholder="What do you want to see?" aria-label="Search in the videos">
+      <button type="button" id="qx" aria-label="Clear the search" hidden>×</button>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="kinds" id="kinds" role="group" aria-label="Kinds of videos"><!--@KINDS--></div>
+    <div><output id="cnt" aria-live="polite"></output>
+    <ul class="tiles" id="hits" hidden></ul>
+<!--@SECS-->
+    <div class="none" id="none" hidden><p style="margin-top:0">No video about that yet. Try one word, like “sunset” or “baby”. Or look in <a href="manual.html">How it works</a>.</p><div class="btns"><button type="button" id="reset">Show all videos</button><a class="btn b2" href="https://github.com/ldijkman/Tasmota-android-test/discussions">Ask on GitHub</a></div></div>
+    </div>
+  </div>
+</div>
+</main>
+<dialog id="vd" aria-labelledby="vdT"><div class="vdh"><b id="vdT"></b><button type="button" id="vdX" aria-label="Close the video">×</button></div><video id="vdV" controls playsinline></video><p id="vdE" hidden>The video does not play here. <a id="vdL" href="./#videos">Open the file</a></p><div class="vf" id="vdF"></div></dialog>
+<footer><div class="w">
+  <p>Made by Dirk Lubèrth Dijkman, together with Claude. The voice is a computer voice (Kokoro). Missing a video? Tell us in the box above.</p>
+  <p>Brand names belong to their owners. We are not connected to them.</p>
+  <p>Visitor counts with <a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a>: no cookies, no personal data.</p>
+</div></footer>
+<script>
+const toast = s => { const t = document.getElementById('shToast'); t.textContent = s; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 1800); };
+function copyUrl(u){ if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(() => toast('Link copied'), () => prompt('Copy this link:', u)); else prompt('Copy this link:', u); }
+function share(title, u){ if (navigator.share) navigator.share({title, url: u}).catch(() => {}); else copyUrl(u); }
+function sharePage(){ share(document.title, location.href); }
+{
+const $ = i => document.getElementById(i), S = {k: '', q: ''}, secs = [...document.querySelectorAll('.sec')];
+const norm = s => ' ' + s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/wi-fi/g, 'wifi').replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
+const STOP = /^(how|do|does|i|to|a|an|the|my|is|can|what|of|in|on|it|with|and|for|video|videos)$/;
+const V = [...document.querySelectorAll('.sec li')].map(li => ({li, t: norm(li.querySelector('b').textContent), n: norm(li.dataset.n), x: norm(li.querySelector('small').textContent + ' ' + li.dataset.m), s: norm(li.dataset.s), say: li.dataset.s}));
+for (const v of V) if ((Date.now() - new Date(v.li.dataset.d)) / 864e5 < 10) v.li.querySelector('em').insertAdjacentHTML('beforeend', '<span class="nw">New</span>');
+// how well one word fits: title, search words, text, then only what is said. Words match from their start ("led" is not in "called").
+const fit = (v, w) => { const k = ' ' + w; return v.t.includes(k) ? 8 : v.n.includes(k) ? 5 : v.x.includes(k) ? 3 : v.s.includes(k) ? 1 : 0; };
+function said(v, ws){   // the sentence with the word, when only the spoken text has it
+  const s = (v.say.match(/[^.!?]+[.!?]*/g) || []).find(x => ws.some(w => norm(x).includes(' ' + w))); if (!s) return null;
+  const e = document.createElement('span'); e.className = 'said'; e.append('Said: “');
+  s.trim().split(/(\s+)/).forEach(p => { if (ws.some(w => norm(p).startsWith(' ' + w))){ const m = document.createElement('mark'); m.textContent = p; e.append(m); } else e.append(p); }); e.append('”'); return e;
+}
+function draw(){
+  const ws = [...new Set(norm(S.q).trim().split(' ').filter(x => x && !STOP.test(x)))], on = ws.length > 0; let n = V.length, loose = false;
+  if (on){
+    let R = V.map((v, i) => { const f = ws.map(w => fit(v, w)); return {v, i, all: f.every(Boolean), c: f.filter(Boolean).length, p: f.reduce((a, b) => a + b, 0), low: ws.filter((w, j) => f[j] === 1)}; }).filter(r => r.c);
+    if (R.some(r => r.all)) R = R.filter(r => r.all); else { loose = R.length > 0; R = R.filter(r => r.p > 1); }
+    R.sort((a, b) => b.c - a.c || b.p - a.p || a.i - b.i); if (loose) R = R.slice(0, 8); n = R.length;
+    $('hits').replaceChildren(...R.map(r => { const li = r.v.li.cloneNode(true), q = r.low.length && said(r.v, r.low); if (q) li.querySelector('small').after(q); return li; }));
+  }
+  $('hits').hidden = !on || !n; for (const s of secs) s.hidden = on || !!S.k && s.dataset.k !== S.k;
+  for (const b of $('kinds').children) b.setAttribute('aria-pressed', String(!on && b.dataset.k === S.k));
+  $('none').hidden = n > 0; $('qx').hidden = !S.q; $('cnt').textContent = !on || !n ? '' : loose ? 'No video with all these words. These come close:' : n + (n === 1 ? ' video' : ' videos');
+}
+const keep = () => { const u = new URL(location.href); S.q ? u.searchParams.set('q', S.q) : u.searchParams.delete('q'); history.replaceState(history.state, '', u); };
+const clear = () => { S.k = S.q = $('q').value = ''; draw(); keep(); };
+$('kinds').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; clear(); S.k = b.dataset.k; draw(); });
+$('q').addEventListener('input', e => { S.q = e.target.value; draw(); keep(); });
+$('qx').addEventListener('click', () => { clear(); $('q').focus(); }); $('reset').addEventListener('click', clear);
+// the player: every video has its own address, #video-<name>, the same as on the main page
+const vd = $('vd'), vv = $('vdV'); let mine = false;
+const btn = (t, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', f); return b; };
+function route(){
+  const f = location.hash.startsWith('#video-') && location.hash.slice(7), v = f && V.find(x => x.li.dataset.v === f);
+  if (!v){ if (vd.open) vd.close(); return; }
+  const t = v.li.querySelector('b').textContent; $('vdT').textContent = t; $('vdE').hidden = true; $('vdL').href = f + '.mp4';
+  $('vdF').replaceChildren(...JSON.parse(v.li.dataset.l).map(([x, u]) => { const a = document.createElement('a'); a.href = u; a.textContent = x; return a; }), btn('Share', () => { const u = new URL(location.href); u.search = ''; share(t, u.href); }));
+  vv.poster = ''; vv.src = f + '.mp4'; if (!vd.open) vd.showModal(); vv.play().catch(() => {});
+}
+document.addEventListener('click', e => { if (e.target.closest('.tiles a')) mine = true; });
+addEventListener('hashchange', route);
+vv.addEventListener('error', () => { if (vv.getAttribute('src')) $('vdE').hidden = false; });
+$('vdX').addEventListener('click', () => vd.close());
+vd.addEventListener('click', e => { if (e.target === vd) vd.close(); });
+vd.addEventListener('close', () => { vv.pause(); vv.removeAttribute('src'); vv.load(); if (location.hash.startsWith('#video-')){ if (mine) history.back(); else history.replaceState(null, '', location.pathname + location.search); } mine = false; });
+/*@TERMS*/
+S.q = $('q').value = new URLSearchParams(location.search).get('q') || ''; draw(); route();
+}
+</script>
+<script data-goatcounter="https://tasmota-scan-control.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="/Tasmota-android-test/feedback.js" defer></script>
+</body>
+</html>
