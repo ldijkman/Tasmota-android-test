@@ -1,0 +1,20 @@
+22:49:53 Performing Streamed Install
+Success
+
+22:50:10 installed list []
+22:50:12 OK   without the IKEA app: Get ["Get the IKEA app"]
+22:50:20 OK   Get leaves our app (store or browser) ['topResumedActivity=ActivityRecord{4bbad10 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity t9}', 'ResumedActivity: ActivityRecord{4bbad10 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity t9}']
+22:50:22 Performing Streamed Install
+Success
+
+22:50:27 OK   back with the IKEA app there: Open ["Open the IKEA app"]
+22:50:35 FAIL the other app is in front ['topResumedActivity=ActivityRecord{deda6d9 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t10}', 'ResumedActivity: ActivityRecord{deda6d9 u0 com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity t10}']
+22:50:39 after Back ['topResumedActivity=ActivityRecord{2d3e3c2 u0 com.ikea.inter.homesmart.system2/nl.dijkman.plafondled.MainActivity t10}', 'ResumedActivity: ActivityRecord{2d3e3c2 u0 com.ikea.inter.homesmart.system2/nl.dijkman.plafondled.MainActivity t10}']
+22:50:47 OK   an app that is not in the list stays closed ['topResumedActivity=ActivityRecord{d95807e u0 nl.dijkman.plafondled/.MainActivity t8}', 'ResumedActivity: ActivityRecord{d95807e u0 nl.dijkman.plafondled/.MainActivity t8}']
+22:50:49 hue ["Get the Hue app"]
+22:50:50 wiz ["Get the WiZ app"]
+22:50:52 tapo ["Get the Tapo app","Get the Kasa app"]
+22:50:53 govee ["Get the Govee app"]
+22:50:55 lsc ["Get the LSC app","Get the Smart Life app","Get the Tuya app"]
+22:50:56 snf ["Get the eWeLink app"]
+22:50:57 crashes: 0
