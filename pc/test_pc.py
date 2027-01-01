@@ -280,7 +280,24 @@ if CMD[0].lower().startswith('python') and up():   # a newer version takes the p
     check('a newer version takes over', wait(lambda: card() == '99.1'))
     check('and starts by itself from now on', new in str(entry()) or os.path.basename(new) in str(entry()) or sys.platform == 'darwin', entry())
     cli('--stop'); like_login(); check('also with odd characters in its name', wait(lambda: card() == '99.1', 120)); CMD[-1] = old
-cli('--stop'); code, out = cli('--autostart', 'off'); check('--autostart off', 'off' in out and entry() is None, out)
+cli('--stop')
+# 1.46: the second tick, with the terminal window
+if sys.platform == 'darwin': check('Mac: no terminal window to choose', '--window' not in str(entry()) and 'No terminal' in cli('--autostart', 'window')[1])
+else:
+    if sys.platform.startswith('linux'):   # the test computer has no terminal: a stand-in that runs the command and remembers it was asked
+        d = tempfile.mkdtemp(); fake = os.path.join(d, 'gnome-terminal'); open(fake, 'w').write('#!/bin/sh\nshift\necho "$@" > "%s/asked"\nexec "$@"\n' % d); os.chmod(fake, 0o755); os.environ['PATH'] = d + os.pathsep + os.environ['PATH']
+        hand = os.path.expanduser('~/.config/autostart/scan-control-window.desktop'); open(hand, 'w').write('[Desktop Entry]\n')
+    code, out = cli('--autostart', 'window'); check('--autostart window', 'with its terminal window' in out and '--window' in str(entry()) and 'pythonw' not in str(entry()), out)
+    if sys.platform.startswith('linux'): check('the hand-made file is gone', not os.path.exists(hand))
+    like_login(); check('runs by itself, in a window', wait(up, 120))
+    if up():
+        tok, lan = page_token(); h = json.loads(house({}, tok)[1]['body']); check('and it knows that', lan and h['back'] is False and h['auto']['on'] and h['auto']['win'] and h['auto']['canwin'], h)
+        if sys.platform.startswith('linux'): check('the terminal got the command', '--auto --window' in open(os.path.join(d, 'asked')).read())
+        h = json.loads(house({'auto': True, 'win': False}, tok)[1]['body']); check('second tick off: hidden again', h['auto']['on'] and not h['auto']['win'] and '--window' not in str(entry()), entry())
+        h = json.loads(house({'auto': True, 'win': True}, tok)[1]['body']); check('second tick on', h['auto']['win'] and '--window' in str(entry()), entry())
+        h = json.loads(house({'auto': True}, tok)[1]['body']); check('without saying anything it stays', h['auto']['win'], entry())
+    cli('--stop'); cli('--no-open', '--stop')
+code, out = cli('--autostart', 'off'); check('--autostart off', 'off' in out and entry() is None, out)
 
 print('\n%d of %d checks passed' % (sum(OK), len(OK)))
 sys.exit(0 if OK and all(OK) else 1)
