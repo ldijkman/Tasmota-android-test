@@ -8,7 +8,7 @@ def T(sec, id, title, short, pics='', text='', **k): TOPICS.append(dict(sec=sec,
 
 S = 'screens'
 T(S, 'list', 'The main screen', 'All your switches and lamps, in groups', 'main brands main-details',
-  '<p>This is what you see when the App starts. Swipe left or right to go to Tiles, Scenes, Rules and Heating. Pull the list down to refresh.</p>',
+  '<p>This is what you see when the App starts. Swipe left or right to go to Tiles, Scenes, Rules and Heating. Pull the list down to refresh, or tap the title <b>Scan &amp; Control</b>: a large amber sign turns until it is done.</p>',
   marks=['<b>Tiles, Scenes, Rules, Heating</b>: the other screens. Heating shows only when you have a thermostat.', '<b>☰</b> opens the menu.', '<b>Wi-Fi</b>: the network your phone is on. Tap to switch. With the Tailscale app, its switch is next to it.',
          '<b>Scan network</b> looks for Tasmota and Shelly devices.', '<b>Range</b>: which addresses it scans. Automatic is fine for most houses.', '<b>Coming up today</b>: what switches next. Tap “All of today” for the whole day.',
          '<b>Group buttons</b>: show one group. Hold one to pick more.', '<b>Brands</b>: show or hide brands.', '<b>Group switch</b>: the whole group on or off.', '<b>Pencil</b>: show or hide details and the edit buttons on all cards.'],
