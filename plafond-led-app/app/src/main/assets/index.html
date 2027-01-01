@@ -1273,7 +1273,8 @@ html.ld body>*{opacity:0!important}.tv-gf{margin:0;padding:8px 14px 2px}
 .pwwrap{position:relative;display:block}.pwwrap>input{width:100%;padding-right:46px;box-sizing:border-box}
 .pweye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:none;color:inherit;opacity:.7;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 .pweye:active{opacity:1}
-.apptitle.reloadable{pointer-events:auto!important;cursor:pointer}.apptitle .amp{position:relative}.apptitle .rl{position:absolute;left:100%;top:0;font-size:.8em;opacity:.7;margin-left:.35em}.apptitle.spin .rl{animation:rlspin .8s linear infinite;opacity:1;color:#f5a524}@keyframes rlspin{to{transform:rotate(360deg)}}
+.apptitle.reloadable{pointer-events:auto!important;cursor:pointer}/* 29.75: no sign beside the title; while it reloads a large amber one turns over it */
+.apptitle>span{transition:opacity .15s}.apptitle .rl{display:none;position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;color:#f5a524;pointer-events:none}.apptitle .rl svg{display:block;width:100%;height:100%}.apptitle.spin .rl{display:block;animation:rlspin .9s linear infinite}.apptitle.spin>span:not(.rl){opacity:.18}@keyframes rlspin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.apptitle.spin .rl{animation-duration:3s}}
 .gfrow{margin:0 0 10px}.gfsc{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding:1px 0}.gfsc::-webkit-scrollbar{display:none}.gfsc .gfc{flex:none;white-space:nowrap}.gfsc.more{-webkit-mask-image:linear-gradient(to right,#000 82%,transparent);mask-image:linear-gradient(to right,#000 82%,transparent)}.gfsc.drag{cursor:grabbing}.gfhint{display:block;margin-top:4px}.gfrow[hidden]{display:none}
 .gfc{border:1px solid rgba(128,128,128,.4);background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:.85em;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .gfc.on{background:#f5a524;border-color:#f5a524;color:#111;font-weight:600}.gfc .n{opacity:.65;margin-left:4px;font-size:.9em}
@@ -13316,13 +13317,14 @@ setInterval(()=>{ if(canRead) send('Power').then(r=>r&&r.POWER&&showPower(r.POWE
 // Android app = ask every switch again right now (device cards up to date)
 (function(){ const t = document.querySelector('.apptitle'); if (!t) return; const pc = isPC();
   t.classList.add('reloadable'); t.title = pc ? 'Tap to reload' : 'Tap to update all switches'; t.setAttribute('role', 'button');
-  const sp = t.querySelectorAll('span'); if (sp.length) sp[1].insertAdjacentHTML('beforeend', '<span class="rl" aria-hidden="true">⟳</span>');
+  t.insertAdjacentHTML('beforeend', '<span class="rl" aria-hidden="true"><svg viewBox="2.6 2.6 18.8 18.8"><path fill="currentColor" d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></span>');
+  addEventListener('pageshow', e => { if (e.persisted) t.classList.remove('spin'); });
   t.onclick = async () => {
-    if (pc) return location.reload();
     if (t.classList.contains('spin')) return;
-    t.classList.add('spin');
+    t.classList.add('spin'); const t0 = Date.now();
+    if (pc) return setTimeout(() => location.reload(), 700);   // first show that it heard you
     try { Object.keys(devSched).forEach(ip => { if (devSched[ip]) devSched[ip].fetched = 0; }); await refreshAllDevs(); } catch(e){}
-    setTimeout(() => t.classList.remove('spin'), 600); }; })();
+    setTimeout(() => t.classList.remove('spin'), Math.max(300, 900 - (Date.now() - t0))); }; })();   // at least one whole turn
 
 if (window.ldDone) ldDone(); else document.documentElement.classList.remove('ld');   // page is ready (28.48: start screen stays 5 s in total)
 </script>
