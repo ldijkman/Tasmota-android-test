@@ -1,9 +1,17 @@
 """Runs as root at every start: reads scan-control.txt on the SD card (Wi-Fi, PIN, login), uses it once and takes the secrets out."""
 import glob, hashlib, json, os, pwd, re, secrets, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import TXT, ROOTDIR, HOME, run, setting
+from common import TXT, ROOTDIR, HOME, NOTES, run, setting
 NM = '/etc/NetworkManager/system-connections/scan-control-wifi.nmconnection'
 say = lambda *a: print(*a, flush=True)
+
+
+def note(s):
+    """something in scan-control.txt was not right: also on the screen"""
+    say(s)
+    try:
+        with open(NOTES, 'a') as f: f.write(s + '\n')
+    except OSError: pass
 
 
 def key(v):
@@ -17,7 +25,7 @@ def wifi():
     cc = setting('WIFI_COUNTRY').upper()
     if not name: return []
     if pw and not (8 <= len(pw) <= 63 or re.fullmatch(r'[0-9A-Fa-f]{64}', pw)):
-        say('Wi-Fi: a password has 8 to 63 characters. Not used.'); return []
+        note('WIFI_PASSWORD has 8 to 63 characters, yours has %d: not used.' % len(pw)); return []
     if not pw and os.path.exists(NM) and ('ssid=' + ssid(name)) in open(NM).read(): return []   # already done, password taken out
     if re.fullmatch(r'[A-Z]{2}', cc): say('Wi-Fi country', cc, run('raspi-config', 'nonint', 'do_wifi_country', cc).returncode)
     t = '[connection]\nid=scan-control-wifi\ntype=wifi\nautoconnect=true\nautoconnect-priority=50\n\n[wifi]\nmode=infrastructure\nssid=%s\n' % ssid(name)
@@ -51,7 +59,7 @@ def login():
     pw = setting('LOGIN_PASSWORD'); mark = ROOTDIR + '/login-done'
     try: pwd.getpwnam('pi')
     except KeyError: return []
-    if pw and len(pw) < 8: say('Login: 8 characters or more, please. Not used.'); pw = ''
+    if pw and len(pw) < 8: note('LOGIN_PASSWORD needs 8 characters or more, yours has %d: not used.' % len(pw)); pw = ''
     made = False
     if not pw:
         if os.path.exists(mark): return []
@@ -77,7 +85,7 @@ def login():
 def pin():
     p = setting('PIN')
     if not p: return []
-    if not re.fullmatch(r'[0-9]{4,8}', p): say('PIN: 4 to 8 digits. Not used.'); return []
+    if not re.fullmatch(r'[0-9]{4,8}', p): note('PIN is 4 to 8 digits: yours is not used.'); return []
     set_pin(p); say('PIN: set'); return ['PIN']
 
 
@@ -110,6 +118,7 @@ def clean(names):
 
 if __name__ == '__main__':
     os.makedirs(ROOTDIR, mode=0o700, exist_ok=True)
+    if os.path.exists(NOTES): os.remove(NOTES)
     used = []
     for step in (login, pin, wifi):
         try: used += step()

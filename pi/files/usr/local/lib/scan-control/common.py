@@ -2,6 +2,7 @@
 import os, re, socket, subprocess
 TXT = '/boot/firmware/scan-control.txt'
 ROOTDIR = '/var/lib/scan-control-root'      # only root: the login made at the first start
+NOTES = '/run/scan-control-notes'             # what was not right in scan-control.txt, for the screen; empty again at every start
 HOME = '/var/lib/scan-control'
 PROG = '/opt/scan-control/scan-control.py'
 # amber as a real colour for ssh windows; the Pi's own screen takes its nearest one, bright yellow, which screen.py makes amber

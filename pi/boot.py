@@ -87,7 +87,7 @@ def spy(m):
     open(m + '/usr/local/bin/spy', 'w').write("""#!/bin/bash
 for i in $(seq 60); do sleep 5; curl -s -m 5 http://127.0.0.1:8800/manifest.json | grep -q setup && break; done; sleep 15
 ( echo "page: $(curl -s -m 9 http://127.0.0.1:8800/ | grep -c 'Choose a PIN')"; for s in scan-control scan-control-setup scan-control-screen getty@tty1 ssh scan-control-update.timer scan-control-timezone.path avahi-daemon; do echo "$s: $(systemctl is-active $s)"; done
-echo "disk: $(df -BM --output=size / | tail -1)"; systemctl --failed --no-legend --plain; echo; journalctl -b -o cat -u 'scan-control*' --no-pager | tail -30 ) > /boot/firmware/spy.txt 2>&1
+echo "disk: $(df -BM --output=size / | tail -1)"; systemctl --failed --no-legend --plain; echo; echo "note: $(cat /run/scan-control-notes)"; journalctl -b -o cat -u 'scan-control*' --no-pager | tail -30 ) > /boot/firmware/spy.txt 2>&1
 systemctl disable spy; sync; echo SPY-READY > /dev/console
 """)
     os.chmod(m + '/usr/local/bin/spy', 0o755)
@@ -95,10 +95,16 @@ systemctl disable spy; sync; echo SPY-READY > /dev/console
     os.symlink('/etc/systemd/system/spy.service', m + '/etc/systemd/system/multi-user.target.wants/spy.service')
 
 
+def short(m):
+    """a login password that is too short: the Pi must say so"""
+    t = open(m + '/scan-control.txt', newline='').read(); assert 'LOGIN_PASSWORD=\r\n' in t
+    open(m + '/scan-control.txt', 'w', newline='').write(t.replace('LOGIN_PASSWORD=\r\n', 'LOGIN_PASSWORD=lampen7\r\n'))
+
+
 CMD = mount(1, lambda m: re.sub(r'console=\S+\s*', '', open(m + '/cmdline.txt').read()).strip()); print('the image itself starts with:', CMD)
 mount(2, lambda m: print(open(m + '/usr/share/initramfs-tools/scripts/local-premount/resize_early').read()))
 fresh = lambda: (shutil.copyfile(IMG, SD), sh('qemu-img resize -f raw %s 4G' % SD))
-mount(2, spy)
+mount(2, spy); mount(1, short)
 # the emulator has no hardware watchdog: the base system waits for it for ever, so that one step is left out of the test copy
 sh('mkdir -p /tmp/i/scripts/init-top; printf "#!/bin/sh\nexit 0\n" > /tmp/i/scripts/init-top/rpi_wd; chmod +x /tmp/i/scripts/init-top/rpi_wd; cd /tmp/i; truncate -s %4 /tmp/k/initramfs?; find . | cpio -o -H newc | gzip >> $(ls /tmp/k/initramfs?)')
 print('=== on a Raspberry Pi %s, its own kernel' % ('2 (32-bit)' if B32 else '3')); 
@@ -112,12 +118,12 @@ for n in range(5):      # the emulated SD card sometimes gives wrong data: then 
         shot('0-raspberry-pi')
     finally: q.kill(); q.wait()
     if not broken: break
-    print('emulator:', broken.group(0), '- again'); fresh(); mount(2, spy)
+    print('emulator:', broken.group(0), '- again'); fresh(); mount(2, spy); mount(1, short)
 ok('everything started', 'SPY-READY' in log())
 def look(m):
     try: s = open(m + '/spy.txt', errors='replace').read()
     except OSError: return ok('what runs', False, 'nothing written')
-    print(s); ok('welcome page', 'page: 1' in s)
+    print(s); ok('welcome page', 'page: 1' in s); ok('says that the login password is too short', 'note: LOGIN_PASSWORD needs 8 characters or more, yours has 7' in s)
     for x in ('scan-control', 'scan-control-setup', 'scan-control-screen', 'getty@tty1', 'ssh', 'scan-control-update.timer', 'scan-control-timezone.path', 'avahi-daemon'): ok(x, '\n%s: active\n' % x in s)
     ok('the system uses the whole card', int(re.search(r'disk:\s*(\d+)M', s).group(1)) > 3000)
 mount(1, look)

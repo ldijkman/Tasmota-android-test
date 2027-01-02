@@ -19,6 +19,11 @@ def weak_power():
     except Exception: return False
 
 
+def notes():
+    try: return open(NOTES).read().split('\n')[:3]
+    except OSError: return []
+
+
 BEGIN = time.monotonic()
 def columns():
     try:
@@ -56,6 +61,8 @@ def text():
               '  Open on phone or PC:   %shttp://%s.local:8800%s' % (WHITE, host(), OFF)]
         t += ['                         %shttp://%s:8800%s   (%s)' % (WHITE, ip, OFF, 'Wi-Fi' if d.startswith('wl') else 'Tailscale' if d.startswith('tailscale') else 'cable' if d[:1] == 'e' else d) for d, ip in a]
     if weak_power(): t += ['', '  %sThe power supply is too weak:%s use the official one for this Pi.' % (RED, OFF)]
+    n = [x for x in notes() if x]
+    if n: t += ['', '  In scan-control.txt on the SD card:'] + ['  %s%s%s' % (AMBER, x, OFF) for x in n]
     t += ['', '  Log in here, or from your PC:   %sssh pi@%s.local%s' % (WHITE, host(), OFF)]
     if pw: t += ['  User: %spi%s    Password: %s%s%s    (change it with: passwd)' % (WHITE, OFF, WHITE, pw, OFF)]
     t += ['  After login, type %sscan-control%s for all commands.' % (WHITE, OFF), '', '  %sScan & Control PC %s%s' % (GREY, version(), OFF), '']
