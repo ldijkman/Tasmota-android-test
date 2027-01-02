@@ -21,7 +21,7 @@ def boot(n, pi=False):
     if os.path.exists(MON): os.remove(MON)
     k = '/tmp/k/'; kern = [k + 'kernel7.img', k + 'initramfs7', k + 'bcm2709-rpi-2-b.dtb'] if B32 else [k + 'kernel8.img', k + 'initramfs8', k + 'bcm2710-rpi-3-b.dtb']
     if pi: a = ['-M', 'raspi2b' if B32 else 'raspi3b', '-cpu', 'cortex-a7' if B32 else 'cortex-a53', '-smp', '4', '-m', '1G', '-kernel', kern[0], '-initrd', kern[1], '-dtb', kern[2],
-         '-append', CMD + ' console=tty1 console=ttyAMA%d,115200 dwc_otg.lpm_enable=0 dwc_otg.fiq_fsm_enable=0 dwc_otg.fiq_enable=0 initcall_blacklist=bcm2835_wdt_driver_init bcm2708_fb.fbwidth=1280 bcm2708_fb.fbheight=720' % (not B32),
+         '-append', CMD + ' console=tty1 console=ttyAMA%d,115200 systemd.default_device_timeout_sec=900 dwc_otg.lpm_enable=0 dwc_otg.fiq_fsm_enable=0 dwc_otg.fiq_enable=0 initcall_blacklist=bcm2835_wdt_driver_init bcm2708_fb.fbwidth=1280 bcm2708_fb.fbheight=720' % (not B32),
          '-drive', 'file=%s,format=raw,if=sd' % SD, '-usb', '-device', 'usb-kbd']
     else: a = ['-M', 'virt', '-cpu', 'cortex-a72', '-smp', '4', '-m', '2G', '-kernel', '/tmp/k/vmlinuz', '-append', 'rw root=/dev/vda2 rootfstype=ext4 rootwait net.ifnames=0 console=tty1 console=ttyAMA0',
          '-drive', 'file=%s,format=raw,if=virtio' % SD, '-device', 'virtio-gpu-pci,xres=1280,yres=720', '-device', 'virtio-keyboard-pci',
@@ -102,7 +102,7 @@ log = lambda: open(OUT + '/serial-pi.log', errors='replace').read()
 for n in range(5):      # the emulated SD card sometimes gives wrong data: then a new copy, and again
     q = boot('-pi', True); broken = ''
     try:
-        for i in range(160):
+        for i in range(320):
             time.sleep(3); broken = re.search(r'EXT4-fs error|Freezing execution|Kernel panic|I/O error', log())
             if broken or 'SPY-READY' in log(): break
         shot('0-raspberry-pi')
