@@ -17,7 +17,7 @@ jobs:
         run: sudo bash pi/build.sh arm64 /mnt/out
       - name: Start it as a Raspberry Pi
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-arm qemu-utils sshpass python3-pil >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-arm qemu-utils sshpass cpio python3-pil >/dev/null
           sudo python3 pi/boot.py /mnt/out/scan-control-pi-64bit.img /tmp/test
       - if: always()
         name: Keep the pictures and logs on the branch pi-image-out

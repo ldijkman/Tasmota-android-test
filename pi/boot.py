@@ -19,7 +19,7 @@ def mount(part, f):
 def boot(n):
     if os.path.exists(MON): os.remove(MON)
     a = ['qemu-system-aarch64', '-M', 'raspi3b', '-cpu', 'cortex-a53', '-smp', '4', '-m', '1G', '-kernel', '/tmp/k/kernel8.img', '-initrd', '/tmp/k/initramfs8', '-dtb', '/tmp/k/bcm2710-rpi-3-b.dtb',
-         '-append', 'rw root=/dev/mmcblk0p2 rootfstype=ext4 rootwait fsck.repair=yes console=tty1 console=ttyAMA1,115200 dwc_otg.lpm_enable=0 dwc_otg.fiq_fsm_enable=0 bcm2708_fb.fbwidth=1280 bcm2708_fb.fbheight=720',
+         '-append', '%sroot=/dev/mmcblk0p2 rootfstype=ext4 rootwait fsck.repair=yes console=tty1 console=ttyAMA1,115200 dwc_otg.lpm_enable=0 dwc_otg.fiq_fsm_enable=0 bcm2708_fb.fbwidth=1280 bcm2708_fb.fbheight=720' % ('resize ' if n == 1 else ''),
          '-drive', 'file=%s,format=raw,if=sd' % SD, '-display', 'none', '-serial', 'file:%s/serial%d.log' % (OUT, n), '-serial', 'file:%s/serial%db.log' % (OUT, n), '-monitor', 'unix:%s,server,nowait' % MON,
          '-usb', '-device', 'usb-kbd', '-device', 'usb-net,netdev=n', '-netdev', 'user,id=n,hostfwd=tcp:127.0.0.1:8800-:8800,hostfwd=tcp:127.0.0.1:2222-:22']
     return subprocess.Popen(a, stdout=open('%s/qemu%d.log' % (OUT, n), 'w'), stderr=subprocess.STDOUT)
@@ -64,6 +64,8 @@ def house():
 
 shutil.copyfile(IMG, SD); sh('qemu-img resize -f raw %s 4G' % SD); os.makedirs('/tmp/k', exist_ok=True)
 mount(1, lambda m: [shutil.copy(m + '/' + f, '/tmp/k/') for f in ('kernel8.img', 'initramfs8', 'bcm2710-rpi-3-b.dtb')])
+# the emulator has no hardware watchdog: the base system waits for it for ever, so that one step is left out of the test copy
+sh('mkdir -p /tmp/i/scripts/init-top; printf "#!/bin/sh\nexit 0\n" > /tmp/i/scripts/init-top/rpi_wd; chmod +x /tmp/i/scripts/init-top/rpi_wd; cd /tmp/i; truncate -s %4 /tmp/k/initramfs8; find . | cpio -o -H newc | gzip >> /tmp/k/initramfs8')
 print('=== first start: nothing filled in'); q = boot(1)
 try:
     h = until(house, 300, 'the Pi answers on port 8800'); print(h)
