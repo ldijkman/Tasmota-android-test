@@ -109,7 +109,7 @@ def article(k, title, short, lab, prev, nxt):
     body = B.decode_contents(); g, tip = LAB[lab]
     if len(toc) > 4: body = '<details class="toc"%s><summary>On this page</summary><ul>' % (' open' if len(toc) < 12 else '') + ''.join(f'<li><a href="#{x}">{esc(t)}</a></li>' for x, t in toc) + '</ul></details>' + body
     nv = '<nav class="pn" aria-label="Previous and next project">' + (f'<a href="#{prev[0]}"><small>← Previous</small>{prev[3]}</a>' if prev else '<span></span>') + (f'<a class="n" href="#{nxt[0]}"><small>Next →</small>{nxt[3]}</a>' if nxt else '') + '</nav>'
-    return f'<article class="art" id="{k}"><a class="back" href="#all">← All projects</a><h1 tabindex="-1">{title}</h1><p class="lead">{short}</p><p class="lab {lab}" title="{tip}">{g}<small>{tip}</small></p><div class="nb">{body}</div>{nv}<a class="back end" href="#all">← All projects</a></article>'
+    return f'<article class="art" id="{k}"><a class="back" href="#all">← All projects</a><h1 tabindex="-1">{title}</h1><p class="lead">{short}</p><p class="lab {lab}" title="{tip}">{g}<small>{tip}</small></p><div class="nb">{body}</div>{nv}</article>'
 
 
 def tile(u, lab, title, short, pic, words, text=''):

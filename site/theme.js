@@ -12,6 +12,11 @@
   document.addEventListener('DOMContentLoaded', paint);
   window.addEventListener('storage', function (e) { if (e.key === K) set(e.newValue === 'light'); });
 })();
+/* The height of the header, for the ← button that floats under it. Called right after the header. */
+function hdrH() {
+  var h = document.querySelector('header'), v = 0, f = function () { var n = h.offsetHeight; if (n && n !== v) document.documentElement.style.setProperty('--hh', (v = n) + 'px'); };
+  f(); if (window.ResizeObserver) new ResizeObserver(f).observe(h); else window.addEventListener('resize', f);
+}
 /* Page size for the same two pages: 70 to 150 %, the same saved number as the main page (site_zoom). The header keeps its size. CSS: --pz in tools/works/works.html. */
 (function () {
   var R = document.documentElement, K = 'site_zoom', z = 100;
@@ -23,7 +28,7 @@
     b.querySelector('[data-z="-1"]').disabled = z <= 70; b.querySelector('[data-z="1"]').disabled = z >= 150;
   }
   function set(n) {   // what you were reading stays in its place
-    var y = document.querySelector('header').offsetHeight + 12, e = scrollY > 20 && document.elementFromPoint(innerWidth / 2, y), t = e && e.closest('main') ? e.getBoundingClientRect().top : null;
+    var y = document.querySelector('header').offsetHeight + 12, e = scrollY > 20 && [].filter.call(document.elementsFromPoint(innerWidth / 2, y), function (x) { return !x.classList.contains('back'); })[0], t = e && e.closest('main') ? e.getBoundingClientRect().top : null;
     z = num(n); paint();
     if (t !== null) scrollBy(0, e.getBoundingClientRect().top - t);
     try { localStorage.setItem(K, z); } catch (x) {}

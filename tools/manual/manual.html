@@ -13,7 +13,7 @@
 <script src="player.js"></script>
 <style>
 /*@STYLE*/
-@media (max-width:640px){html{scroll-padding-top:106px}#szBox{top:96px}header .home{flex:none}nav.tabs{margin:0 138px 0 0;flex:none}}@media (max-width:540px){header .home{font-size:0;gap:0}header .home img{display:block}.shbtn{width:38px;height:38px;top:11px;right:6px}.thbtn{right:47px}.szbtn{right:88px}nav.tabs{margin-right:112px}}@media (max-width:383px){nav.tabs a{padding:0 6px;font-size:15px}}
+@media (max-width:640px){html{--hh:92px}#szBox{top:96px}header .home{flex:none}nav.tabs{margin:0 138px 0 0;flex:none}}@media (max-width:540px){header .home{font-size:0;gap:0}header .home img{display:block}.shbtn{width:38px;height:38px;top:11px;right:6px}.thbtn{right:47px}.szbtn{right:88px}nav.tabs{margin-right:112px}}@media (max-width:383px){nav.tabs a{padding:0 6px;font-size:15px}}
 .js .art,.js #p-list[hidden]{display:none}.js .art.cur{display:block}
 .art{max-width:1040px;padding:26px 0 40px;border-top:1px solid var(--line)}.js .art{border:0}
 .tiny{font-size:1.25rem;font-weight:700;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.tiny span{font-size:3.4rem;line-height:1}
@@ -55,6 +55,7 @@
   <nav class="tabs" aria-label="Pages"><a href="#all" aria-current="page">How it works</a><a href="works.html">Devices</a><a href="projects.html">Projects</a><a href="videos.html">Videos</a></nav>
   <nav class="terms" id="terms" aria-label="News"><a href="./#appchanges" data-t="chg">App changes</a><a href="./#webchanges" data-t="wchg">Website changes</a><a href="./#why" data-t="why">Why free?</a></nav>
 </div></header>
+<script>hdrH()</script>
 <!--@SHARE-->
 <main class="w">
 <div id="p-list">
