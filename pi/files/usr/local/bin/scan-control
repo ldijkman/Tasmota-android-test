@@ -19,14 +19,14 @@ def large():
     try: w = os.get_terminal_size().columns
     except OSError: return False
     if w < 76 or not re.search('256|direct|kitty|alacritty', os.environ.get('TERM', '') + os.environ.get('COLORTERM', '').replace('truecolor', '256')): return False
-    from menu import SCAN, CONTROL, LAMP, FADE, LIGHT, DARK
+    from menu import SCAN, CONTROL, LAMP, FADE, LIGHT, DARK, board
     f = lambda n, t: '\033[38;5;%dm%s' % (n, t); col = lambda t, n: re.sub('[█]+|[╗╔╝╚║═]+', lambda m: f(n if m.group()[0] == '█' else 94, m.group()), t); print()
     if w >= 102:
         for k in range(6): print('  ' + col(SCAN[k], FADE[2 * k]) + ('     ' if k != 2 else f(214, '  &  ')) + col(CONTROL[k], FADE[2 * k]) + OFF)
     else:
         for k in range(12): print('  ' + col((SCAN + CONTROL)[k], FADE[k]) + (f(214, '  &') if k == 2 else '') + OFF)
     on = run('systemctl', 'is-active', 'scan-control').stdout.strip() == 'active'; C = LIGHT if on else DARK
-    T = ['', '%s%s%s   PC %s' % (GREEN if on else RED, 'House server is running' if on else 'House server is not running', OFF, version()), 'http://%s.local:8800' % host()] + ['http://%s:8800' % ip for _, ip in addresses()][:3]; print()
+    T = ['', '%s%s%s   PC %s' % (GREEN if on else RED, 'House server is running' if on else 'House server is not running', OFF, version()), 'http://%s.local:8800' % host()] + ['http://%s:8800' % ip for _, ip in addresses()][:2] + ['\033[0;37m' + ' · '.join(board())]; print()
     for r in range(6):
         row = ''
         for a, b in zip(LAMP[2 * r], LAMP[2 * r + 1]): row += ' ' if a == b == '.' else '\033[38;5;%d%sm%s\033[0m' % (C[a if a != '.' else b], ';48;5;%d' % C[b] if '.' not in (a, b) else '', '▀' if a != '.' else '▄')

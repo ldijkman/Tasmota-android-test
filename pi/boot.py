@@ -203,7 +203,7 @@ try:
     print(ssh('nmcli -f NAME,TYPE,DEVICE con show; nmcli -f connection.id,802-11-wireless.ssid con show scan-control-wifi; nmcli radio').stdout)
     print(ssh('scan-control').stdout); r = ssh('scan-control restart; echo $?'); ok('scan-control restart, no password asked', r.stdout.strip().endswith('0'), r.stdout + r.stderr)
     r = ssh("bash -ic '. /etc/profile; eval \"?\"' 2>/dev/null"); ok('? = scan-control', 'scan-control poweroff' in r.stdout, r.stdout + r.stderr)
-    r = talk('TERM=xterm-256color scan-control', ('Switch the Pi off', 'm'), ('everything OK', 'q'), ('', 'q')); ok('the menu opens, More tools too, and it closes', 'Is everything OK?' in r and '[?1003l' in r, r[-900:])
+    r = talk('TERM=xterm-256color scan-control', ('-bit', 'm'), ('everything OK', 'q'), ('', 'q')); ok('the menu opens, More tools too, and it closes', 'Is everything OK?' in r and '[?1003l' in r, r[-900:])
     r = ssh('scan-control check'); print(r.stdout, r.stderr); ok('check: runs, house server OK', re.search(r'OK +House server +running', r.stdout) and 'Services' in r.stdout, r.stdout + r.stderr)
     r = ssh('scan-control scenes; echo "[$?]"'); ok('scenes: none yet, no password asked', r.stdout.strip() == '[0]', r.stdout + r.stderr)
     r = ssh('scan-control scene nothing; echo "[$?]"'); ok('a scene that is not there', 'No s' in r.stdout + r.stderr and '[1]' in r.stdout, r.stdout + r.stderr)

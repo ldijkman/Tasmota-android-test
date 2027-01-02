@@ -2,6 +2,7 @@
 import os, sys, time, urllib.request, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
+from menu import board
 OUT = '/run/issue.d/scan-control.issue'
 esc = lambda s: s.replace('\\', '\\\\')    # agetty reads \ itself
 
@@ -65,7 +66,7 @@ def text():
     if n: t += ['', '  In scan-control.txt on the SD card:'] + ['  %s%s%s' % (AMBER, x, OFF) for x in n]
     t += ['', '  Log in here, or from your PC:   %sssh pi@%s.local%s' % (WHITE, host(), OFF)]
     if pw: t += ['  User: %spi%s    Password: %s%s%s    (change it with: passwd)' % (WHITE, OFF, WHITE, pw, OFF)]
-    t += ['  After login, type %sscan-control%s for all commands.' % (WHITE, OFF), '', '  %sScan & Control PC %s%s' % (GREY, version(), OFF), '']
+    t += ['  After login, type %sscan-control%s for all commands.' % (WHITE, OFF), '', '  %sScan & Control PC %s · %s%s' % (GREY, version(), ' · '.join(board()), OFF), '']
     t = '\n'.join(t).split('\n')
     q = qr('http://%s:8800/' % a[0][1]) if a and s != 'off' and columns() >= 104 else []
     if q:       # wide screen: the QR code to the right

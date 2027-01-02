@@ -1,7 +1,7 @@
 #!/usr/bin/python3 -I
 """The menu of the house server on the Raspberry Pi: arrow keys, numbers or the mouse. Only Python itself, nothing to install.
 Every line runs one command: scan-control <name>."""
-import curses, ipaddress, json, locale, os, re, shutil, signal, socket, subprocess, sys, tempfile, termios, threading, time
+import curses, ipaddress, json, locale, math, os, re, shutil, signal, socket, subprocess, sys, tempfile, termios, threading, time, urllib.request
 
 CMD = '/usr/local/bin/scan-control'
 PROG = '/opt/scan-control/scan-control.py'
@@ -77,9 +77,35 @@ def ask(*a):
     except Exception: return ''
 
 
+def answers(wait=5):
+    """does the house server really answer? A program that hangs is still "active" for Linux"""
+    try:
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open('http://127.0.0.1:8800/manifest.json', timeout=wait) as r: return b'Scan & Control' in r.read(9000)
+    except Exception: return False
+
+
+def long(t, sec=True):
+    """1 d 2 h 05 min 09 s; without the seconds: only the two largest, 1 d 2 h"""
+    t = max(0, int(t)); d, h, m, s = t // 86400, t // 3600 % 24, t // 60 % 60, t % 60
+    L = (['%d d' % d] if d else []) + (['%d h' % h] if d or h else []) + (['%02d min' % m if d or h else '%d min' % m] if t >= 60 or not sec else []) + (['%02d s' % s if t >= 60 else '%d s' % s] if sec else [])
+    return ' '.join(L if sec else L[:2])
+
+
+def board():
+    """which Pi, 32 or 64-bit, which Linux"""
+    L = []
+    try: L.append(re.sub(r' Plus\b', '+', re.sub(r' Rev .*', '', open('/proc/device-tree/model', encoding='utf-8', errors='replace').read().strip('\0 \n'))))
+    except OSError: pass
+    L.append('64-bit' if sys.maxsize > 2 ** 32 else '32-bit')
+    try: o = open('/etc/os-release', encoding='utf-8').read(); L.append(('Debian' if re.search(r'(?m)^ID="?(debian|raspbian)', o) else re.search(r'(?m)^NAME="?([^"\n]+)', o).group(1)) + ' ' + re.search(r'(?m)^VERSION_ID="?([\d.]+)', o).group(1))
+    except Exception: pass
+    return [x for x in L if x]
+
+
 def look():
     """what the top of the screen shows"""
-    s = {'on': ask('systemctl', 'is-active', 'scan-control').strip() == 'active', 'v': '', 'web': [], 'pi': []}
+    u = dict(l.split('=', 1) for l in ask('systemctl', 'show', 'scan-control', '-p', 'ActiveState', '-p', 'ActiveEnterTimestampMonotonic').splitlines() if '=' in l)
+    s = {'on': u.get('ActiveState') == 'active', 'since': int(u.get('ActiveEnterTimestampMonotonic') or 0) / 1e6, 'v': '', 'web': [], 'pi': [], 'board': board()}
     try: s['v'] = re.search(r"^VERSION = '([0-9.]+)'", open(PROG, encoding='utf-8').read(6000), re.M).group(1)
     except Exception: pass
     s['web'] = ['http://%s.local:8800' % socket.gethostname().split('.')[0]]
@@ -92,6 +118,8 @@ def look():
     try:
         m = dict(re.findall(r'^(MemTotal|MemAvailable):\s+(\d+)', open('/proc/meminfo').read(), re.M)); s['pi'].append('free: memory %d of %d MB' % (int(m['MemAvailable']) // 1024, int(m['MemTotal']) // 1024))
     except Exception: pass
+    try: s['up'] = long(float(open('/proc/uptime').read().split()[0]), False)
+    except Exception: s['up'] = ''
     try: d = shutil.disk_usage('/'); s['pi'].append('SD-card %.1f of %.0f GB' % (d.free / 1e9, d.total / 1e9))
     except Exception: pass
     return s
@@ -99,13 +127,32 @@ def look():
 
 class Menu:
     def __init__(self):
-        self.i, self.rows, self.st, self.new, self.end = 0, {}, None, threading.Event(), False; self.items, self.up = ITEMS, []
+        self.i, self.rows, self.st, self.new, self.end = 0, {}, None, threading.Event(), False; self.items, self.up = ITEMS, []; self.beat, self.asked = None, False
 
     def watch(self):
         while not self.end:
             s = look()
             if s != self.st: self.st = s
             self.new.wait(4); self.new.clear()
+
+    def pulse(self):
+        """asks the house server every 4 seconds: every answer is one calm beat of the lamp"""
+        while not self.end:
+            ok = answers()
+            if ok: self.beat = time.monotonic()
+            self.asked = True; time.sleep(4 if ok else 2)
+
+    def life(self):
+        """(on | start | stuck | off, seconds)"""
+        s, t = self.st, time.monotonic()
+        if not s['on']: return 'off', 0
+        if self.beat and t - self.beat < 12: return 'on', t - s['since']
+        return ('start' if t - s['since'] < 60 else 'stuck'), t - max(self.beat or 0, s['since'])
+
+    def glow(self):
+        """0 .. 1 .. 0 in the 3 seconds after an answer"""
+        t = time.monotonic() - self.beat if self.beat else 9
+        return math.sin(math.pi * t / 3) ** 2 if t < 3 else 0
 
     def start(self):
         self.w = curses.initscr(); curses.noecho(); curses.cbreak(); self.w.keypad(True)
@@ -119,7 +166,7 @@ class Menu:
             for n, (name, f, b) in enumerate([('amber', amber, -1), ('grey', grey, -1), ('green', 77 if many else curses.COLOR_GREEN, -1), ('red', 203 if many else curses.COLOR_RED, -1), ('sel', 16 if many else curses.COLOR_BLACK, amber),
                                               ('qr', 231 if many else curses.COLOR_WHITE, 16 if many else curses.COLOR_BLACK), ('edge', 94 if many else curses.COLOR_YELLOW, -1)] + [('f%d' % k, c if many else amber, -1) for k, c in enumerate(FADE)], 1):
                 curses.init_pair(n, f, b); self.col[name] = curses.color_pair(n) | (0 if many or name in ('sel', 'grey') else curses.A_BOLD)
-        self.pairs, self.next = {}, 40; curses.mouseinterval(0); curses.mousemask(curses.ALL_MOUSE_EVENTS | curses.REPORT_MOUSE_POSITION); self.mouse(True); self.w.timeout(400)
+        self.pairs, self.next = {}, 40; curses.mouseinterval(0); curses.mousemask(curses.ALL_MOUSE_EVENTS | curses.REPORT_MOUSE_POSITION); self.mouse(True); self.w.timeout(200)
 
     def mouse(self, on):      # 1003 = also tell where the mouse is without a click, so the line under it lights up
         if not PLAIN: sys.stdout.write('\033[?1003h\033[?1006h' if on else '\033[?1003l\033[?1006l'); sys.stdout.flush()
@@ -140,17 +187,20 @@ class Menu:
             for m in re.finditer(r'█+|[╗╔╝╚║═]+', l): self.put(y + k, x + m.start(), m.group(), 'f%d' % fade[k] if m.group()[0] == '█' else 'edge')
 
     def lamp(self, y, x, on):
-        """6 lines of half blocks: 2 pixels in every letter"""
-        many = curses.has_colors() and curses.COLORS >= 256 and curses.COLOR_PAIRS > 80; C = LIGHT if on else DARK
+        """6 lines of half blocks: 2 pixels in every letter. The light grows from the middle at every answer of the house server"""
+        many = curses.has_colors() and curses.COLORS >= 256 and curses.COLOR_PAIRS > 80; C = LIGHT if on else DARK; R = 1 + 5.5 * self.glow() if on else 0
+        def c_(r, c):
+            p = LAMP[r][c]; d = math.hypot(c - 5, r - 4)
+            return C[p] if not on or p not in 'yw' else 230 if d <= R * .6 else 228 if d <= R else LIGHT['y']
         for r in range(0, len(LAMP), 2):
             for c, (t, b) in enumerate(zip(LAMP[r], LAMP[r + 1])):
                 if t == b == '.': continue
                 ch = '▀' if t != '.' else '▄'
                 if many:
-                    k = (C[t] if t != '.' else C[b], C[b] if t != '.' and b != '.' else -1)
+                    k = (c_(r, c) if t != '.' else c_(r + 1, c), c_(r + 1, c) if t != '.' and b != '.' else -1)
                     if k not in self.pairs: curses.init_pair(self.next, *k); self.pairs[k] = curses.color_pair(self.next); self.next += 1
                     a = self.pairs[k]
-                else: ch = '█' if t != '.' and b != '.' else ch; a = self.col.get('amber' if on and r < 8 else 'grey', 0)
+                else: ch = '█' if t != '.' and b != '.' else ch; a = self.col.get('amber' if on and r < 8 else 'grey', 0) | (curses.A_BOLD if on and r < 8 and self.glow() > .4 else 0)
                 self.put(y + r // 2, x + c, ch, a)
 
     def draw(self):
@@ -160,15 +210,21 @@ class Menu:
         elif (not lamp and H < len(ITEMS) + 7) or H < len(ITEMS) + 11: y = 0
         s = self.st; a = x; side = y; q = qr(s['web'][1] + '/') if s and s['on'] and W >= 118 and len(s['web']) > 1 else []
         if H < side + len(q) + 3: q = []
-        if lamp: self.lamp(y, x, not s or s['on']); a = x + 14; end = y + 7; y += 0 if not big else 1
+        if lamp: self.lamp(y, x, not s or not self.asked or self.life()[0] == 'on'); a = x + 14; end = y + 7; y += 0 if not big else 1
         if not big and (lamp or H >= len(ITEMS) + 7): self.put(y, a, 'SCAN & CONTROL', self.col.get('amber', 0) | B); self.put(y, a + 16, 'house server on a Raspberry Pi', 'grey'); y += 2
         if lamp or H >= len(ITEMS) + 4:
-            if not s: self.put(y, a, 'Looking …', 'grey')
+            more = lamp or H >= len(ITEMS) + 9
+            if not s or not self.asked: self.put(y, a, 'Looking …', 'grey')
             else:
-                self.put(y, a, (ON if s['on'] else OFF) + ' ', 'green' if s['on'] else 'red'); self.put(y, a + 2, 'House server is running' if s['on'] else 'House server is not running', self.col.get('green' if s['on'] else 'red', 0) | B)
-                if s['v']: self.put(y, a + 31, 'PC ' + s['v'], 'grey')
-                self.put(y + 1, a + 2, '   '.join(w for k, w in enumerate(s['web']) if len('   '.join(s['web'][:k + 1])) <= (82 if q else W) - a - 3)); self.put(y + 2, a + 2, ' · '.join(s['pi']), 'grey')
-            y += 4
+                how, t = self.life(); c, text = {'on': ('green', 'House server is running'), 'start': ('amber', 'House server is starting'), 'stuck': ('red', 'House server does not answer'), 'off': ('red', 'House server is not running')}[how]; end_ = a + 3 + len(text)
+                self.put(y, a, (ON if how == 'on' else OFF) + ' ', self.col.get(c, 0) | (B if how != 'on' or self.glow() > .4 else 0)); self.put(y, a + 2, text, self.col.get(c, 0) | B)
+                if how != 'off': self.put(y, end_ + 1, long(t) if how == 'on' else 'for ' + long(t), 'grey')
+                if s['v'] and a + 58 < W: self.put(y, a + 51, 'PC ' + s['v'], 'grey')
+                if how == 'stuck': self.put(y + 1, a + 2, 'It hangs, or it is very busy. Choose 1: restart the house server', 'amber')
+                else: self.put(y + 1, a + 2, '   '.join(w for k, w in enumerate(s['web']) if len('   '.join(s['web'][:k + 1])) <= (82 if q else W) - a - 3))
+                self.put(y + 2, a + 2, ' · '.join(s['pi']), 'grey')
+                if more: self.put(y + 3, a + 2, ' · '.join(s['board'] + (['on for ' + s['up']] if s['up'] else [])), 'grey')
+            y += 5 if more else 4
         if lamp: y = end
         room = max(1, H - y - 2); top = min(max(0, self.i - room + 1), max(0, n - room)); self.rows = {}; w = min(W - 4, 78)
         for k in range(top, min(n, top + room)):
@@ -291,7 +347,7 @@ class Menu:
         self.open(rows + [('b', 'back', 'Back', '' if rows else 'no scenes yet: make one in the App, under Scenes' if L is not None else 'could not read the scenes', '', '')])
 
     def go(self):
-        threading.Thread(target=self.watch, daemon=True).start(); self.start()
+        threading.Thread(target=self.watch, daemon=True).start(); threading.Thread(target=self.pulse, daemon=True).start(); self.start()
         try:
             while True:
                 n = len(self.items); self.draw(); c = self.key(); do = None
@@ -361,8 +417,7 @@ def check():
         except Exception as e: line('hm', f.__name__.replace('_', ' ').strip().capitalize(), 'could not be measured (%s)' % type(e).__name__)
     def house_server():
         on = ask('systemctl', 'is-active', 'scan-control').strip() == 'active'
-        try: socket.create_connection(('127.0.0.1', 8800), 5).close(); up = True
-        except OSError: up = False
+        up = answers(8)
         line('ok' if on and up else 'bad', 'House server', 'running' if on and up else 'starting, or it does not answer' if on else 'not running', '' if on and up else 'Restart the house server. Still not? Look in the Log')
     def power_supply():
         v = int(ask('vcgencmd', 'get_throttled').strip().split('=')[1], 16)
