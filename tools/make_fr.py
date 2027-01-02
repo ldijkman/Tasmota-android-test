@@ -806,6 +806,8 @@ T = [
     ('>🎬 Videos</a></li>', '>🎬 Vidéos</a></li>'),
     ('<b>New: Your lamps from anywhere, let the router do it</b>', '<b>Nouveau : vos lampes de partout, le routeur s’en charge</b>'),
     ('🌍 Switch when you are not at home: how it works', '🌍 Commander quand vous n’êtes pas chez vous : comment ça marche'),
+    ('<b>New: Raspberry Pi, a house server on one SD card</b>', '<b>Nouveau : Raspberry Pi, un serveur maison sur une carte SD</b>'),
+    ('data-gt="🍓 Raspberry Pi: download and how to"', 'data-gt="🍓 Raspberry Pi : téléchargement et mode d’emploi"'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

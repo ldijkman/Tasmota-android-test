@@ -946,6 +946,8 @@ T = [
     ('>🎬 Videos</a></li>', '>🎬 Vídeos</a></li>'),
     ('<b>New: Your lamps from anywhere, let the router do it</b>', '<b>Nuevo: tus lámparas desde cualquier lugar, lo hace el router</b>'),
     ('🌍 Switch when you are not at home: how it works', '🌍 Encender cuando no estás en casa: cómo funciona'),
+    ('<b>New: Raspberry Pi, a house server on one SD card</b>', '<b>Nuevo: Raspberry Pi, un servidor de casa en una tarjeta SD</b>'),
+    ('data-gt="🍓 Raspberry Pi: download and how to"', 'data-gt="🍓 Raspberry Pi: descarga e instrucciones"'),
 ]
 
 

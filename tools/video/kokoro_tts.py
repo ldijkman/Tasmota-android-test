@@ -26,6 +26,7 @@ OWN = {  # words not in the dictionaries (or said our way)
     'kilobytes': 'kˈɪləbˌIts', 'sasha': 'sˈɑʃə', 'kotlyar': 'kˈɑtljɑɹ',
     'mood': 'mˈud', 'moods': 'mˈudz',
     'applications': 'ˌæpləkˈAʃənz', 'subnets': 'sˈʌbnˌɛts', 'inet': 'ˈInˌɛt', 'openwrt': 'ˌOpᵊn dˌʌbᵊljuˌɑɹtˈi', 'advertise': 'ˈædvəɹtˌIz',
+    'sd': 'ˌɛsdˈi', 'digits': 'dˈɪʤəts', 'passwords': 'pˈæswˌɜɹdz',
     'samsung': 'sˈæmsʌŋ', 'encrypted': 'ɛnkɹˈɪptᵻd', "loo-bairt's": 'lˈubɛɹts', 'wav': 'wˈæv', 'babies': 'bˈAbiz', 'listeners': 'lˈɪsᵊnəɹz', 'videos': 'vˈɪdiˌOz', 'qr': 'kjˌuˈɑɹ', 'zigbee': 'zˈɪɡbi',
 }
 import os

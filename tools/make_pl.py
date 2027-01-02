@@ -943,6 +943,8 @@ T = [
     ('>🎬 Videos</a></li>', '>🎬 Filmy</a></li>'),
     ('<b>New: Your lamps from anywhere, let the router do it</b>', '<b>Nowe: twoje lampy z każdego miejsca, zajmie się tym router</b>'),
     ('🌍 Switch when you are not at home: how it works', '🌍 Sterowanie poza domem: jak to działa'),
+    ('<b>New: Raspberry Pi, a house server on one SD card</b>', '<b>Nowe: Raspberry Pi, domowy serwer na jednej karcie SD</b>'),
+    ('data-gt="🍓 Raspberry Pi: download and how to"', 'data-gt="🍓 Raspberry Pi: pobieranie i instrukcja"'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

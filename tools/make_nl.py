@@ -968,6 +968,8 @@ T = [
     ('>🎬 Videos</a></li>', '>🎬 Video’s</a></li>'),
     ('<b>New: Your lamps from anywhere, let the router do it</b>', '<b>Nieuw: je lampen overal bedienen, de router regelt het</b>'),
     ('🌍 Switch when you are not at home: how it works', '🌍 Schakelen als je niet thuis bent: zo werkt het'),
+    ('<b>New: Raspberry Pi, a house server on one SD card</b>', '<b>Nieuw: Raspberry Pi, een huisserver op één SD-kaart</b>'),
+    ('data-gt="🍓 Raspberry Pi: download and how to"', 'data-gt="🍓 Raspberry Pi: downloaden en uitleg"'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')
