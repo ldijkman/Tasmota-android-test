@@ -209,7 +209,7 @@ try:
     r = ssh('scan-control scene nothing; echo "[$?]"'); ok('a scene that is not there', 'No s' in r.stdout + r.stderr and '[1]' in r.stdout, r.stdout + r.stderr)
     r = ssh('TERM=xterm mc --version | head -1; micro -version | head -1'); print(r.stdout); ok('mc and micro are on the card', 'Commander' in r.stdout and 'Version' in r.stdout, r.stdout + r.stderr)
     # the settings file, with a stand-in for the editor: another PIN
-    ssh("mkdir -p ~/t; printf '%s\\n' '#!/bin/sh' 'for f; do :; done' 'sed -i s/^PIN=.*/PIN=8642/ \"$f\"' > ~/t/micro; chmod +x ~/t/micro")
+    ssh("mkdir -p ~/t; printf '%s\\n' '#!/bin/sh' '[ -d \"$2\" ] || exit 3' 'for f; do :; done' 'sed -i s/^PIN=.*/PIN=8642/ \"$f\"' > ~/t/micro; chmod +x ~/t/micro")
     r = talk('PATH=$HOME/t:$PATH scan-control settings', (PW, 'lampen123\n'), ('Restart the Pi now', 'n\n')); t = ssh('cat /boot/firmware/scan-control.txt').stdout; ok('settings: saved with the login password', 'Saved.' in r and 'PIN=8642' in t and 'WIFI_NAME=Café' in t, r + t[-400:])
     r = ssh('for o in "$(ls -d /dev/shm/scan-control-* 2>/dev/null)"; do echo "[$o]"; done'); ok('no copy of it left', r.stdout.strip() == '[]', r.stdout)
     r = talk('stty cols 120; TERM=xterm-256color bash -lic exit'); r = re.sub(r'\x1b\[[0-9;]*m', '', r); ok('large letters after the login', '███████╗' in r and 'House server is' in r, r[-900:])

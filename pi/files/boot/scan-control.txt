@@ -11,8 +11,12 @@
 WIFI_NAME=
 WIFI_PASSWORD=
 
-# Your country: NL, BE, DE, FR, GB, US ...
+# Your country, for the Wi-Fi and the clock: NL, BE, DE, FR, GB, US ...
 WIFI_COUNTRY=NL
+
+# Your time zone, like Europe/Amsterdam or America/New_York.
+# Empty: from your browser when you choose the PIN there, or from your country.
+TIME_ZONE=
 
 # PIN for your phones and PC, 4 to 8 digits.
 # Empty: you choose it in the browser at the first visit.

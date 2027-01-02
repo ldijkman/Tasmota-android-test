@@ -451,7 +451,10 @@ def check():
         try: socket.create_connection(('github.com', 443), 6).close(); line('ok', 'Internet', 'works')
         except OSError: line('hm', 'Internet', 'GitHub does not answer', 'Your lamps at home work without it. New versions do not come')
     def clock():
-        k = ask('timedatectl', 'show', '-p', 'NTPSynchronized', '--value').strip() == 'yes'
+        k = ask('timedatectl', 'show', '-p', 'NTPSynchronized', '--value').strip() == 'yes'; z = ask('timedatectl', 'show', '-p', 'Timezone', '--value').strip()
+        try: cc = re.search(r'(?m)^[ \t]*WIFI_COUNTRY[ \t]*=[ \t]*(\w*)', open(TXT, encoding='utf-8', errors='replace').read()).group(1).upper()
+        except Exception: cc = ''
+        if k and z == 'Europe/London' and cc not in ('GB', 'UK', ''): line('hm', 'Clock', time.strftime('%d-%m-%Y %H:%M, ') + z, 'London time. Not right? Fill in TIME_ZONE in the Settings file'); return
         line('ok' if k else 'hm', 'Clock', time.strftime('%d-%m-%Y %H:%M, ') + (ask('timedatectl', 'show', '-p', 'Timezone', '--value').strip() or '?'), '' if k else 'Not set by the internet yet. Schedules and Rules use this clock')
     def services():
         f = [l.split()[0] for l in ask('systemctl', '--failed', '--no-legend', '--plain').splitlines() if l.strip() and 'rpi-eeprom' not in l]
@@ -484,6 +487,8 @@ def wrong(t):
     p = v('WIFI_PASSWORD')
     if p and not v('WIFI_NAME'): L.append('WIFI_PASSWORD without a WIFI_NAME')
     elif p and not (8 <= len(p) <= 63 or re.fullmatch(r'[0-9A-Fa-f]{64}', p)): L.append('WIFI_PASSWORD: 8 to 63 characters, yours has %d' % len(p))
+    p = v('TIME_ZONE')
+    if p and ('..' in p or not os.path.isfile('/usr/share/zoneinfo/' + p)): L.append('TIME_ZONE: write it like Europe/Amsterdam')
     p = v('LOGIN_PASSWORD')
     if p and len(p) < 8: L.append('LOGIN_PASSWORD: 8 characters or more, yours has %d' % len(p))
     return L
@@ -495,7 +500,7 @@ def settings():
     try: old = open(TXT, encoding='utf-8', errors='replace', newline='').read().replace('\r\n', '\n')
     except OSError as e: print('  Can not read %s: %s' % (TXT, e.strerror)); return 1
     with tempfile.TemporaryDirectory(prefix='scan-control-', dir='/dev/shm' if os.access('/dev/shm', os.W_OK) else None) as d:
-        f = d + '/scan-control.txt'; fd = os.open(f, os.O_WRONLY | os.O_CREAT, 0o600)
+        os.mkdir(d + '/micro', 0o700); f = d + '/scan-control.txt'; fd = os.open(f, os.O_WRONLY | os.O_CREAT, 0o600)
         with os.fdopen(fd, 'w', encoding='utf-8') as o: o.write(old)
         while True:
             # no backup or history of it anywhere: there can be a password in it

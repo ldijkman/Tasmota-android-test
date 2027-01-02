@@ -103,6 +103,31 @@ def set_pin(p):
     os.chown(f + '.new', u.pw_uid, u.pw_gid); os.replace(f + '.new', f)
 
 
+ZONES = '/usr/share/zoneinfo/'
+MAIN = {'DE': 'Europe/Berlin', 'ES': 'Europe/Madrid', 'PT': 'Europe/Lisbon', 'UA': 'Europe/Kyiv', 'NZ': 'Pacific/Auckland', 'CN': 'Asia/Shanghai', 'MY': 'Asia/Kuala_Lumpur', 'CY': 'Asia/Nicosia'}
+def zone_of(cc):
+    """the time zone of a country; '' when it has several and none is the obvious one"""
+    if cc in MAIN: return MAIN[cc] if os.path.isfile(ZONES + MAIN[cc]) else ''
+    try: L = [x.split('\t')[2].strip() for x in open(ZONES + 'zone.tab', encoding='utf-8') if x.startswith(cc + '\t')]
+    except OSError: return ''
+    return L[0] if len(L) == 1 else ''
+
+
+def clock():
+    """Raspberry Pi OS starts in London. TIME_ZONE in the file wins; then the browser where the PIN was chosen; then the country"""
+    z = setting('TIME_ZONE'); now = os.path.realpath('/etc/localtime')
+    if z and not (re.fullmatch(r'[A-Za-z0-9_+\-]+(/[A-Za-z0-9_+\-]+)*', z) and os.path.isfile(ZONES + z)): note('TIME_ZONE is not known: write it like Europe/Amsterdam.'); z = ''
+    if not z:
+        if os.path.exists(HOME + '/timezone') or now != ZONES + 'Europe/London': return []
+        cc = setting('WIFI_COUNTRY').upper(); cc = 'GB' if cc == 'UK' else cc; z = zone_of(cc)
+        if not z and re.fullmatch('[A-Z]{2}', cc) and setting('PIN'): note('The clock is on London time. Fill in TIME_ZONE, like America/New_York.')
+    if z and now != ZONES + z:      # not with timedatectl: that program may not be ready this early
+        os.path.lexists('/etc/localtime.new') and os.remove('/etc/localtime.new'); os.symlink(ZONES + z, '/etc/localtime.new'); os.replace('/etc/localtime.new', '/etc/localtime')
+        with open('/etc/timezone', 'w') as f: f.write(z + '\n')
+        say('Time zone:', z)
+    return []
+
+
 def clean(names):
     """take the used secrets out of the file on the SD card"""
     if not names: return
@@ -120,7 +145,7 @@ if __name__ == '__main__':
     os.makedirs(ROOTDIR, mode=0o700, exist_ok=True)
     if os.path.exists(NOTES): os.remove(NOTES)
     used = []
-    for step in (login, pin, wifi):
+    for step in (login, clock, pin, wifi):
         try: used += step()
         except Exception as e: say(step.__name__, 'went wrong:', type(e).__name__, e)
     clean(used)
