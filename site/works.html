@@ -897,17 +897,30 @@ function one(b){
 $('vers').innerHTML = VER.map(([d, n, st, t, p, L, Q, img, os]) => `<li><div class="hd">${d === 'pi' ? '<img src="img/brand/raspberrypi.png" alt="">' : pic(d)}<div><h3>${n}</h3><span class="st ${st}">${st === 't' ? '✓' : '🧪'} ${t}</span></div></div>${Q ? `<div class="pq"><p>${p}</p><button type="button" class="qb" data-n="${n}" data-u="${Q[1]}" aria-label="${n}: larger QR code of the newest download"><img src="${Q[0]}" alt="" width="${Q[2]}" height="${Q[2]}"><span>tap: larger</span></button></div>` : `<p>${p}</p>`}${os ? `<div class="pcc" data-os="${os}"></div>` : ''}${vcards(L)}${btns(L)}${img ? `<figure class="shot" style="margin-top:18px"><img src="img/${img[0]}" alt="${esc(img[1])}" loading="lazy"><figcaption>${esc(img[1])}</figcaption></figure>` : ''}</li>`).join('');
 $('mx').innerHTML = B.filter(b => b.v).map(b => `<tr><td><a href="#${b.id}">${esc(b.n)}</a></td>${VN.map(([k, t]) => { const m = vmark(b, k); return m === 'y' ? '<td class="y">✓</td>' : m === 'q' ? '<td class="q" aria-label="works, not tested on a real device yet">?</td>' : '<td class="no" aria-label="not yet">✕</td>'; }).join('')}</tr>`).join('');
 
-let pos = 0, was = 'p-list';
+// ← goes back to the page that you came from, at the same place. cur = the page in sight, trail = the pages before it.
+// Both are kept in the history of the browser (b = trail, y = place), so they are right after its own Back button and after a reload too
+const TOP = {'p-list':['#brands','All devices'], 'p-ver':['#versions','App versions']}, SUB = {'p-mus':['#museum','Waste museum'], 'p-auto':['#autostart','House server: start by itself'], 'p-whl':['#wheel','IKEA scroll wheel'], 'p-pi':['#pi','Raspberry Pi'], 'p-lin':['#linux','Linux commands']};
+let cur = null, trail = [], clk = null;
+addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a || a.getAttribute('href').length < 2) return; clk = {y: Math.round(scrollY), back: a.classList.contains('back')}; history.replaceState({...history.state, y: clk.y}, ''); setTimeout(() => clk = null, 500); }, true);
+function walk(p, b){
+  const [h, n] = b ? ['#' + b.id, b.n] : TOP[p] || SUB[p], st = history.state || {}, last = trail[trail.length - 1], go = {h, n}; let y = 0;
+  if (st.b) { trail = st.b; if (cur) y = st.y || 0; }   // the browser's own Back or Forward, or a reload
+  else { if (TOP[p]) { if (clk && clk.back && last && last.h === h) y = last.y; trail = []; }
+    else if (cur && cur.h !== h) { if (last && last.h === h) { if (clk && clk.back) y = last.y; trail = trail.slice(0, -1); } else trail = [...trail, {...cur, y: clk ? clk.y : 0}].slice(-12); }
+    history.replaceState({...st, b: trail}, ''); }
+  cur = go; clk = null; const t = trail[trail.length - 1];
+  for (const a of $(p).querySelectorAll('.back')) { const d = a.dataset; if (!d.h) { d.h = a.getAttribute('href'); d.n = a.textContent; } a.href = t ? t.h : d.h; a.textContent = t ? '← ' + t.n : d.n; }
+  return y;
+}
 function route(){
   const h = decodeURIComponent(location.hash.slice(1)), b = B.find(x => x.id === h), p = b ? 'p-one' : h === 'versions' ? 'p-ver' : h === 'museum' ? 'p-mus' : /^auto(start|-\w+)$/.test(h) ? 'p-auto' : /^wheel(-\w+)?$/.test(h) ? 'p-whl' : /^pi(-\w+)?$/.test(h) ? 'p-pi' : /^linux(-\w+)?$/.test(h) ? 'p-lin' : 'p-list';
   if (b) one(b);
   for (const i of ['p-list', 'p-one', 'p-ver', 'p-mus', 'p-auto', 'p-whl', 'p-pi', 'p-lin']) $(i).hidden = i !== p;
   $('tab-b').toggleAttribute('aria-current', p !== 'p-ver'); $('tab-v').toggleAttribute('aria-current', p === 'p-ver');
   document.title = (b ? b.n + ': what works' : p === 'p-ver' ? 'All versions of the App' : p === 'p-mus' ? 'Lubèrth’s waste museum' : p === 'p-auto' ? 'House server: start by itself' : p === 'p-whl' ? 'IKEA BILRESA scroll wheel: what we found' : p === 'p-pi' ? 'Raspberry Pi: a house server on a card' : p === 'p-lin' ? 'Useful Linux commands' : 'What works?') + ' · Scan & Control';
-  scrollTo(0, p === 'p-list' && was === 'p-one' ? pos : 0); was = p;
+  const y = walk(p, b); scrollTo(0, y); if (y) return;
   const d = /^(auto|wheel|pi|linux)-/.test(h) && $(h); if (d) { if (d.tagName === 'DETAILS') d.open = true; d.scrollIntoView(); }
 }
-addEventListener('click', e => { if (!$('p-list').hidden && e.target.closest('#cards a, #found a')) pos = scrollY; }, true);
 // videos play here, on top of the page. Ctrl / middle click still opens the main page
 const vd = $('vd');
 videoPlayer('a[href*="#video-"]', a => { const b = B.find(x => '#' + x.id === location.hash), t = a.dataset.t || a.textContent.trim(); return b && !a.dataset.t && !t.includes(b.n) ? b.n + ' · ' + t : t; });   // site/player.js
