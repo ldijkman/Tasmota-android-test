@@ -13,7 +13,7 @@ Everything is already on it, no commands. Download, steps and photo: [Raspberry 
 2. Raspberry Pi Imager › **Use custom** › that file › write the card (4 GB or more, everything on it is erased). **It stops at 99%? It is not dead:** the PC is still writing the last part to the slow card. Wait some minutes, do not cancel. Then it says Verifying, and Write Successful.
 3. No network cable? Open `scan-control.txt` on the small part of the card (`bootfs`) and fill in your Wi-Fi.
 4. Card in the Pi, power on. Open `http://scan-control.local:8800` and choose a PIN.
-5. Tailscale for away from home: log in (`ssh pi@scan-control.local`, the password is on the screen of the Pi) and do step 3 below.
+5. Tailscale for away from home: log in (`ssh pi@scan-control.local`, the password is on the screen of the Pi; does ssh say "REMOTE HOST IDENTIFICATION HAS CHANGED" after a new card, type `ssh-keygen -R scan-control.local` on your PC and try again) and do step 3 below.
 
 Tested on a real Raspberry Pi 4.
 
