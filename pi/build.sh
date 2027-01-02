@@ -24,6 +24,8 @@ A="$REPO/plafond-led-app/app/src/main/assets"; cp "$A/index.html" "$A/thermostat
 chown -R "$U:$G" "$R/var/lib/scan-control"; chmod 700 "$R/var/lib/scan-control" "$C"
 # name on the network
 echo scan-control > "$R/etc/hostname"; sed -i 's/^127\.0\.1\.1.*/127.0.1.1\tscan-control/' "$R/etc/hosts"; grep -q '^127.0.1.1' "$R/etc/hosts" || printf '127.0.1.1\tscan-control\n' >> "$R/etc/hosts"
+# "SSH may not work until a valid user has been set up": not true here, every Pi makes its login
+grep -rl 'userconf-pi' "$R/etc/ssh" | tee /dev/stderr | xargs -r rm -f; ! grep -rq 'userconf-pi' "$R/etc/ssh"
 # larger letters on the screen: readable on a TV
 python3 "$HERE/font.py" "$R/usr/share/consolefonts/Lat15-TerminusBold24x12.psf.gz" "$R/usr/share/consolefonts/scan-control.psf.gz"
 echo 'FONT="scan-control.psf.gz"' >> "$R/etc/default/console-setup"

@@ -4,7 +4,8 @@ TXT = '/boot/firmware/scan-control.txt'
 ROOTDIR = '/var/lib/scan-control-root'      # only root: the login made at the first start
 HOME = '/var/lib/scan-control'
 PROG = '/opt/scan-control/scan-control.py'
-AMBER, WHITE, GREEN, GREY, RED, OFF = '\033[1;33m', '\033[1;37m', '\033[1;32m', '\033[0;37m', '\033[1;31m', '\033[0m'
+# amber as a real colour for ssh windows; the Pi's own screen takes its nearest one, bright yellow, which screen.py makes amber
+AMBER, WHITE, GREEN, GREY, RED, OFF = '\033[1;38;2;240;166;48m', '\033[1;37m', '\033[1;32m', '\033[0;37m', '\033[1;31m', '\033[0m'
 LAMP = [
     '   ▄▄████▄▄   ',
     '  ██████████  ',
