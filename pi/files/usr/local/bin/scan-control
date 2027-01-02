@@ -5,7 +5,8 @@ sys.path.insert(0, '/usr/local/lib/scan-control')
 from common import *
 CMDS = [('status', 'does it run, and where'), ('restart', 'start it again'), ('stop', 'stop it until the next start of the Pi'), ('start', 'start it'),
         ('pin', 'choose a new PIN for your phones and PC'), ('update', 'get the newest version now'), ('log', 'what it says (stop with Ctrl+C)'),
-        ('wifi', 'choose another Wi-Fi'), ('system', 'update Raspberry Pi OS itself (asks your password)'), ('reboot', 'restart the Pi'), ('poweroff', 'switch the Pi off')]
+        ('wifi', 'choose another Wi-Fi'), ('system', 'update Raspberry Pi OS itself (asks your password)'), ('scenes', 'the scenes of your App'), ('scene', 'run one: scan-control scene All off'),
+        ('check', 'is everything OK?'), ('settings', 'change scan-control.txt'), ('files', 'two lists of files, side by side'), ('tailscale', 'your lamps from anywhere'), ('reboot', 'restart the Pi'), ('poweroff', 'switch the Pi off')]
 ME = '/usr/local/bin/scan-control'
 def go(*a): os.execvp(a[0], list(a))
 def status():
@@ -13,10 +14,34 @@ def status():
     print('  House server:  %s%s%s   PC %s' % (GREEN if on else RED, 'running' if on else 'not running', OFF, version()))
     print('  Open it:       http://%s.local:8800' % host())
     for d, ip in addresses(): print('                 http://%s:8800' % ip)
+def large():
+    """after the login, in a window that is wide enough: the large letters and the lamp of the menu"""
+    try: w = os.get_terminal_size().columns
+    except OSError: return False
+    if w < 76 or not re.search('256|direct|kitty|alacritty', os.environ.get('TERM', '') + os.environ.get('COLORTERM', '').replace('truecolor', '256')): return False
+    from menu import SCAN, CONTROL, LAMP, FADE, LIGHT, DARK
+    f = lambda n, t: '\033[38;5;%dm%s' % (n, t); col = lambda t, n: re.sub('[█]+|[╗╔╝╚║═]+', lambda m: f(n if m.group()[0] == '█' else 94, m.group()), t); print()
+    if w >= 102:
+        for k in range(6): print('  ' + col(SCAN[k], FADE[2 * k]) + ('     ' if k != 2 else f(214, '  &  ')) + col(CONTROL[k], FADE[2 * k]) + OFF)
+    else:
+        for k in range(12): print('  ' + col((SCAN + CONTROL)[k], FADE[k]) + (f(214, '  &') if k == 2 else '') + OFF)
+    on = run('systemctl', 'is-active', 'scan-control').stdout.strip() == 'active'; C = LIGHT if on else DARK
+    T = ['', '%s%s%s   PC %s' % (GREEN if on else RED, 'House server is running' if on else 'House server is not running', OFF, version()), 'http://%s.local:8800' % host()] + ['http://%s:8800' % ip for _, ip in addresses()][:3]; print()
+    for r in range(6):
+        row = ''
+        for a, b in zip(LAMP[2 * r], LAMP[2 * r + 1]): row += ' ' if a == b == '.' else '\033[38;5;%d%sm%s\033[0m' % (C[a if a != '.' else b], ';48;5;%d' % C[b] if '.' not in (a, b) else '', '▀' if a != '.' else '▄')
+        print('  ' + row + '    ' + (T[r] if r < len(T) else '') + OFF)
+    return True
 def main():
     c = sys.argv[1] if len(sys.argv) > 1 else ''
-    if c in ('restart', 'stop', 'start', 'log', 'update', 'wifi', 'reboot', 'poweroff', 'pin') and os.geteuid(): go('sudo', ME, c)    # allowed without a password, see /etc/sudoers.d
+    if c in ('restart', 'stop', 'start', 'log', 'update', 'wifi', 'reboot', 'poweroff', 'pin', 'scenes', 'scene') and os.geteuid(): go('sudo', ME, *sys.argv[1:])    # allowed without a password, see /etc/sudoers.d
     if c == 'menu' or (not c and sys.stdin.isatty() and sys.stdout.isatty() and os.environ.get('TERM', 'dumb') != 'dumb'): go('/usr/bin/python3', '-I', '/usr/local/lib/scan-control/menu.py')
+    if c in ('check', 'settings', 'files', 'tailscale'): go('/usr/bin/python3', '-I', '/usr/local/lib/scan-control/menu.py', '--tool', c)    # as yourself: what needs more asks the password
+    if c in ('scenes', 'scene'):
+        # as the user of the house server, not as root
+        from menu import SCENES
+        as_it = ['runuser', '-u', 'scan-control', '--', 'env', 'HOME=' + HOME, 'PYTHONDONTWRITEBYTECODE=1', '/usr/bin/python3']; n = ' '.join(sys.argv[2:]).strip()
+        os.chdir('/'); go(*(as_it + ([PROG, '--scene=' + n] if c == 'scene' and n else ['-Ic', SCENES, HOME])))
     if c == 'status': status()
     elif c in ('restart', 'stop', 'start'): go('systemctl', c, 'scan-control')
     elif c == 'log': go('journalctl', '-u', 'scan-control', '-n', '60', '-f', '-o', 'cat', '--no-pager')
@@ -31,7 +56,7 @@ def main():
         from setup import set_pin
         subprocess.run(['systemctl', 'stop', 'scan-control']); set_pin(p); subprocess.run(['systemctl', 'start', 'scan-control'])
         print('  Done. Every phone and PC asks for the new PIN once.')
-    elif c == 'logo': print('\n' + logo() + '\n'); status(); print('\n  Type %sscan-control%s or %s?%s for the menu.\n' % (WHITE, OFF, WHITE, OFF))
+    elif c == 'logo': large() or (print('\n' + logo() + '\n'), status()); print('\n  Type %sscan-control%s or %s?%s for the menu.\n' % (WHITE, OFF, WHITE, OFF))
     else:
         print('\n' + logo() + '\n'); status(); print('\n  %sscan-control%s           the menu: arrow keys, numbers or the mouse' % (WHITE, OFF))
         for a, b in CMDS: print('  %sscan-control %-9s%s %s' % (WHITE, a, OFF, b))

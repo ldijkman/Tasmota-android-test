@@ -16,6 +16,19 @@ mount "${L}p2" "$R"; mount "${L}p1" "$R/boot/firmware"
   m=644; [ -x "$HERE/files/$f" ] && m=755; case $f in etc/sudoers.d/*) m=440;; esac; install -D -o 0 -g 0 -m $m "$HERE/files/$f" "$R/$f"; done
 sed 's/$/\r/' "$HERE/files/boot/scan-control.txt" > "$R/boot/firmware/scan-control.txt"
 install -D -m 644 "$REPO/pc/scan-control.py" "$R/opt/scan-control/scan-control.py"; install -m 644 "$REPO/LICENSE" "$R/opt/scan-control/LICENSE" 2>/dev/null || true
+# mc and micro: files and text with the mouse, for "More tools" in the menu. Lists and downloads stay in memory, the card does not grow from them
+if [ "$ARCH" = armhf ]; then      # the computer that builds this does not run 32-bit programs itself
+  apt-get install -y -qq qemu-user-static >/dev/null; [ -e /proc/sys/fs/binfmt_misc/register ] || mount -t binfmt_misc none /proc/sys/fs/binfmt_misc
+  [ -e /proc/sys/fs/binfmt_misc/qemu-arm-sc ] || printf '%s' ':qemu-arm-sc:M::\x7fELF\x01\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00\x28\x00:\xff\xff\xff\xff\xff\xff\xff\x00\xff\xff\xff\xff\xff\xff\xff\xff\xfe\xff\xff\xff:'"$(command -v qemu-arm-static)"':F' > /proc/sys/fs/binfmt_misc/register
+fi
+for m in proc sys dev; do mount --rbind /$m "$R/$m"; mount --make-rslave "$R/$m"; done; for m in var/lib/apt/lists var/cache/apt tmp; do mount -t tmpfs none "$R/$m"; done
+mkdir -p "$R/var/lib/apt/lists/partial" "$R/var/cache/apt/archives/partial"; chmod 1777 "$R/tmp"
+RC=; if [ -e "$R/etc/resolv.conf" ] || [ -L "$R/etc/resolv.conf" ]; then mv "$R/etc/resolv.conf" "$R/etc/resolv.conf.sc"; RC=1; fi; cat /etc/resolv.conf > "$R/etc/resolv.conf"
+printf '#!/bin/sh\nexit 101\n' > "$R/usr/sbin/policy-rc.d"; chmod 755 "$R/usr/sbin/policy-rc.d"      # start nothing here
+in_it() { chroot "$R" env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 "$@"; }
+in_it apt-get update -qq; in_it apt-get install -y -qq --no-install-recommends mc micro; in_it dpkg-query -W -f '${Package} ${Version} ${Installed-Size} kB\n' mc mc-data micro; in_it micro -version
+rm "$R/usr/sbin/policy-rc.d" "$R/etc/resolv.conf"; [ -z "$RC" ] || mv "$R/etc/resolv.conf.sc" "$R/etc/resolv.conf"
+for m in tmp var/cache/apt var/lib/apt/lists dev sys proc; do umount -R "$R/$m" || umount -Rl "$R/$m"; done
 # its own user, and the app screens of today: the first start works without internet
 systemd-sysusers --root="$R" scan-control.conf
 U=$(awk -F: '$1=="scan-control"{print $3}' "$R/etc/passwd"); G=$(awk -F: '$1=="scan-control"{print $4}' "$R/etc/passwd"); [ -n "$U" ]
