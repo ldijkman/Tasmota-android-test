@@ -1,7 +1,8 @@
 name: Raspberry Pi image
 # Builds the SD card images and starts them in an emulator. They stay with the run as a file (30 days).
-# Nothing goes public by itself: only when somebody starts this by hand with the number of a run that passed every test,
-# the images of exactly that run go into the release "pi" (a pre-release, never "latest": the app's update check is not affected).
+# Nothing goes public by itself: only when somebody starts this by hand with the number of a run,
+# the images of that run that passed every test (only those are packed)
+# go into the release "pi" (a pre-release, never "latest": the app's update check is not affected).
 on:
   workflow_dispatch:
     inputs:
@@ -30,7 +31,7 @@ jobs:
         run: sudo bash pi/build.sh ${{ matrix.arch }} /mnt/out
       - name: Start it as a Raspberry Pi
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-arm qemu-utils sshpass cpio python3-pil >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-arm qemu-utils sshpass cpio python3-pil device-tree-compiler >/dev/null
           cd /tmp; K=$(apt-cache depends linux-image-virtual | sed -n 's/.*Depends: \(linux-image-[0-9].*\)/\1/p' | head -1); apt-get download -q $K ${K/image/modules}; for d in linux-*.deb; do dpkg-deb -x $d kern; done; [ -d kern/lib ] || ln -s usr/lib kern/lib; cd -
           sudo python3 pi/boot.py /mnt/out/scan-control-pi-${{ matrix.name }}.img /tmp/test
       - if: always()
@@ -50,15 +51,16 @@ jobs:
     timeout-minutes: 40
     env: {GH_TOKEN: '${{ github.token }}', RUN: '${{ inputs.publish_run }}', R: '${{ github.repository }}'}
     steps:
-      - name: Did that run pass everything
+      - name: Which images of that run passed everything
         run: |
           [[ "$RUN" =~ ^[0-9]+$ ]]
-          gh api "repos/$R/actions/runs/$RUN" -q '.path+" "+.conclusion+" "+.head_branch' | tee /dev/stderr | grep -q '^.github/workflows/pi-image.yml success '
+          gh api "repos/$R/actions/runs/$RUN" -q '.path+" "+.status' | tee /dev/stderr | grep -q '^.github/workflows/pi-image.yml completed'
+          gh api "repos/$R/actions/runs/$RUN/jobs" -q '.jobs[] | select(.conclusion=="success") | .name' | tee ok.txt; grep -q bit ok.txt
       - uses: actions/download-artifact@v4
         with: {run-id: '${{ inputs.publish_run }}', github-token: '${{ github.token }}', merge-multiple: true, path: out}
       - name: Publish in the release "pi"
         run: |
-          cd out; ls -l; xz -t *.xz; [ "$(ls *.xz | wc -l)" = 2 ]; sha256sum *.xz | tee SHA256SUMS.txt
+          cd out; ls -l; for f in *.xz; do xz -t $f; n=${f#scan-control-pi-}; grep -q "${n%.img.xz}" ../ok.txt; sha256sum $f | tee SHA256SUMS-${n%.img.xz}.txt; done
           # GitHub resets a file's download count when it is replaced: keep running totals in the notes
           old=$(gh release view pi -R "$R" --json body -q .body 2>/dev/null || true)
           sum() { a=$(grep -o "$1=[0-9]*" <<< "$old" | head -1 | cut -d= -f2 || true); b=$(gh api "repos/$R/releases/tags/pi" -q ".assets[] | select(.name==\"$2\") | .download_count" 2>/dev/null | head -1 || true); [[ "$b" =~ ^[0-9]+$ ]] || b=0; echo $(( ${a:-0} + b )); }
@@ -75,4 +77,4 @@ jobs:
           END
           if gh release view pi -R "$R" >/dev/null 2>&1; then gh release edit pi -R "$R" --title "Raspberry Pi image" --notes-file notes.md --prerelease --latest=false
           else gh release create pi -R "$R" --title "Raspberry Pi image" --notes-file notes.md --prerelease --latest=false --target "$GITHUB_SHA"; fi
-          gh release upload pi -R "$R" *.xz SHA256SUMS.txt --clobber
+          gh release upload pi -R "$R" *.xz SHA256SUMS-*.txt --clobber

@@ -21,16 +21,16 @@ def mount(part, f):
     finally: sh('umount ' + MNT); sh('losetup -d ' + L)
 
 
-def boot(n, pi=False, slow=False):
+def boot(n, pi=False, way=0):
     if os.path.exists(MON): os.remove(MON)
     k = '/tmp/k/'; kern = [k + 'kernel7.img', k + 'initramfs7', k + 'bcm2709-rpi-2-b.dtb'] if B32 else [k + 'kernel8.img', k + 'initramfs8', k + 'bcm2710-rpi-3-b.dtb']
     if pi: a = ['-M', 'raspi2b' if B32 else 'raspi3b', '-cpu', 'cortex-a7' if B32 else 'cortex-a53', '-smp', '4', '-m', '1G', '-kernel', kern[0], '-initrd', kern[1], '-dtb', kern[2],
-         '-append', CMD + ' console=tty1 console=ttyAMA%d,115200 systemd.default_device_timeout_sec=900 dwc_otg.lpm_enable=0 dwc_otg.fiq_fsm_enable=0 dwc_otg.fiq_enable=0 initcall_blacklist=bcm2835_wdt_driver_init bcm2708_fb.fbwidth=1280 bcm2708_fb.fbheight=720' % (not B32),
+         '-append', CMD + (' maxcpus=1' if way else '') + ' console=tty1 console=ttyAMA%d,115200 systemd.default_device_timeout_sec=900 dwc_otg.lpm_enable=0 dwc_otg.fiq_fsm_enable=0 dwc_otg.fiq_enable=0 initcall_blacklist=bcm2835_wdt_driver_init bcm2708_fb.fbwidth=1280 bcm2708_fb.fbheight=720' % (not B32),
          '-drive', 'file=%s,format=raw,if=sd' % SD, '-usb', '-device', 'usb-kbd']
     else: a = ['-M', 'virt', '-cpu', 'cortex-a72', '-smp', '4', '-m', '2G', '-kernel', '/tmp/k/vmlinuz', '-append', 'rw root=/dev/vda2 rootfstype=ext4 rootwait net.ifnames=0 console=tty1 console=ttyAMA0',
          '-drive', 'file=%s,format=raw,if=virtio' % SD, '-device', 'virtio-gpu-pci,xres=1280,yres=720', '-device', 'virtio-keyboard-pci',
          '-device', 'virtio-net-pci,netdev=n', '-netdev', 'user,id=n,hostfwd=tcp:127.0.0.1:8800-:8800,hostfwd=tcp:127.0.0.1:2222-:22']
-    if slow: a += ['-accel', 'tcg,thread=single']      # slower, but the emulated SD card makes fewer mistakes
+    if pi and way == 2: sh('cp %s /tmp/k/pio.dtb; fdtput -t x /tmp/k/pio.dtb /soc/mmc@7e202000 brcm,force-pio' % kern[2]); a[a.index('-dtb') + 1] = '/tmp/k/pio.dtb'
     a = ['qemu-system-aarch64'] + a + ['-display', 'none', '-serial', 'file:%s/serial%s.log' % (OUT, n), '-monitor', 'unix:%s,server,nowait' % MON]
     for i in range(6):      # the USB part of the Pi emulator sometimes stops the kernel in its first seconds: try again
         p = subprocess.Popen(a, stdout=open('%s/qemu%s.log' % (OUT, n), 'w'), stderr=subprocess.STDOUT); time.sleep(20)
@@ -110,11 +110,13 @@ mount(2, spy); mount(1, short)
 sh('mkdir -p /tmp/i/scripts/init-top; printf "#!/bin/sh\nexit 0\n" > /tmp/i/scripts/init-top/rpi_wd; chmod +x /tmp/i/scripts/init-top/rpi_wd; cd /tmp/i; truncate -s %4 /tmp/k/initramfs?; find . | cpio -o -H newc | gzip >> $(ls /tmp/k/initramfs?)')
 print('=== on a Raspberry Pi %s, its own kernel' % ('2 (32-bit)' if B32 else '3')); 
 log = lambda: open(OUT + '/serial-pi.log', errors='replace').read()
-for n in range(8):      # the emulated SD card sometimes gives wrong data: then a new copy, and again
-    q = boot('-pi', True, n > 1); broken = ''
+for n in range(12):      # the SD card of the emulator often gives wrong data or hangs: then a new copy, and again (with one processor, and without DMA)
+    q = boot('-pi', True, n % 3); broken = ''; size, same = 0, 0
     try:
         for i in range(320):
             time.sleep(3); broken = re.search(r'EXT4-fs error|Freezing execution|Kernel panic|I/O error', log())
+            z = len(log()); same = same + 1 if z == size else 0; size = z
+            if same > 100: broken = re.match('.*', 'hangs, nothing new for 5 minutes')
             if broken or 'SPY-READY' in log(): break
         shot('0-raspberry-pi')
     finally: q.kill(); q.wait()
