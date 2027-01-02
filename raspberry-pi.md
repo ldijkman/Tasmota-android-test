@@ -23,6 +23,7 @@ Everything is already on it, no commands. Download, steps and photo: [Raspberry 
 3. No network cable? Open `scan-control.txt` on the small part of the card (`bootfs`) and fill in your Wi-Fi. **You see `bootfs` and `rootfs`? Choose `bootfs`.** Leave `rootfs` alone; Windows may ask to format it: choose Cancel.
 4. Card in the Pi, power on. Open `http://scan-control.local:8800` and choose a PIN.
 5. Tailscale for away from home: log in (`ssh pi@scan-control.local`, the password is on the screen of the Pi; does ssh say "REMOTE HOST IDENTIFICATION HAS CHANGED" after a new card, type `ssh-keygen -R scan-control.local` on your PC and try again), then `curl -fsSL https://tailscale.com/install.sh | sh` and `sudo tailscale up --qr`, scan the QR code and sign in. `tailscale ip -4` shows the address; away from home open `http://` + that address + `:8800`. Also want the Android app itself away from home? Share the home network: https://ldijkman.github.io/Tasmota-android-test/works.html#pi-share . Not tried yet on this card. Switch off key expiry (see step 3 below).
+6. Want a desktop (windows, mouse, browser) on it? https://ldijkman.github.io/Tasmota-android-test/works.html#linux-desktop : `sudo apt install rpd-wayland-core rpd-theme rpd-preferences chromium`, then `sudo raspi-config nonint do_boot_behaviour B4` and restart (B1 = back to text). About 1.9 GB extra; best on a Pi 4 or newer. Not seen yet on a real Pi.
 
 Tested on a real Raspberry Pi 4 (64-bit) and a Pi 3 Model B+ (32-bit).
 
