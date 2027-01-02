@@ -157,9 +157,11 @@ h2.sub{font-size:24px;margin:30px 0 12px}
 .back{position:sticky;top:calc((var(--hh) + 8px)/var(--pz,1));z-index:4;display:block;box-sizing:border-box;width:fit-content;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:28px;min-height:48px;margin:14px 0 6px;padding:10px 20px;border-radius:12px;text-decoration:none;font-weight:800;font-size:1.15rem;background:var(--amber);color:var(--onA);box-shadow:0 0 0 3px var(--bg),0 4px 14px rgba(0,0,0,.45)}
 .back:hover{filter:brightness(1.06)}
 /* ← and a search field, floating together (Linux commands) */
-.bbar{position:sticky;top:calc((var(--hh) + 8px)/var(--pz,1));z-index:4;display:flex;gap:10px;max-width:760px;margin:14px 0 6px;pointer-events:none}.bbar>*{pointer-events:auto}.bbar .back{position:static;margin:0;padding:10px 13px;min-width:64px;flex:0 1 auto}
+.bbar{position:sticky;top:calc((var(--hh) + 8px)/var(--pz,1));z-index:4;max-width:760px;margin:14px 0 6px;pointer-events:none}.bbr{display:flex;gap:10px}.bbar :is(a,input,button,#lqr){pointer-events:auto}.bbar .back{position:static;margin:0;padding:10px 13px;min-width:64px;flex:0 1 auto}
 .bbar .find{flex:1 0 130px;max-width:340px;min-width:0;margin:0}.bbar .find input{display:block;height:48px;padding:0 44px 0 42px;border-radius:12px;border-color:var(--amber);font-size:17px;box-shadow:0 0 0 3px var(--bg),0 4px 14px rgba(0,0,0,.35);scroll-margin-top:-90px}.bbar .find input:focus{outline:2px solid var(--amber);outline-offset:0}.bbar .find svg{left:13px;top:13px;width:22px;height:22px}.bbar .find button{right:3px;top:2px}
-#lqn{margin:10px 0 0;font-size:1.1rem;font-weight:700}#p-lin.fi :is(.top,.lxt,.lxn,.nof){display:none!important}
+#lqr{display:flex;align-items:center;gap:8px;width:fit-content;max-width:100%;box-sizing:border-box;margin-top:8px;padding:3px 5px 3px 14px;min-height:50px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:0 0 0 3px var(--bg),0 4px 14px rgba(0,0,0,.35)}#lqr[hidden]{display:none}#lqn{margin:0 6px 0 0;font-size:17px;font-weight:700;min-width:0;overflow-wrap:anywhere}
+#lqr button{flex:none;width:48px;height:42px;border:0;border-radius:9px;background:var(--amber);color:var(--onA);font-size:18px;line-height:1;cursor:pointer}#lqr button:hover{filter:brightness(1.08)}#lqr button[hidden]{display:none}#p-lin .now{outline:3px solid var(--amber);outline-offset:5px;border-radius:6px}::highlight(lq){background:#ffd866;color:#2b1d02}
+#p-lin.fi :is(.top,.lxt,.lxn,.nof){display:none!important}
 .rpi{height:1em;width:auto;vertical-align:-.12em}h1 .rpi{margin-right:.1em}
 .nlf{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;line-height:1.3}
 .nlf i{flex:none;width:24px;height:16px;border-radius:2px;background:linear-gradient(#ae1c28 33.3%,#fff 33.3% 66.6%,#21468b 66.6%);box-shadow:0 0 0 1px rgba(255,255,255,.25)}
@@ -422,8 +424,7 @@ sudo tailscale set --advertise-routes=$(ip -4 route show scope link | awk '!/tai
   </div>
 </section>
 <section id="p-lin" class="w" hidden>
-  <div class="bbar"><a class="back" href="#versions">← App versions</a><div class="find" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15.500 15.500 6 6"/></svg><input id="lq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search" aria-label="Search the Linux commands"><button type="button" id="lqx" aria-label="Clear the search" hidden>×</button></div></div>
-  <p id="lqn" role="status" hidden></p>
+  <div class="bbar"><div class="bbr"><a class="back" href="#versions">← App versions</a><div class="find" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15.500 15.500 6 6"/></svg><input id="lq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search" aria-label="Search the Linux commands"><button type="button" id="lqx" aria-label="Clear the search" hidden>×</button></div></div><div id="lqr" hidden><p id="lqn" role="status"></p><button type="button" id="lqp" aria-label="Previous one" title="Previous (Shift + Enter)">▲</button><button type="button" id="lqd" aria-label="Next one" title="Next (Enter)">▼</button></div></div>
   <div class="top"><h1 tabindex="-1">🐧 Useful Linux commands</h1><p><b style="color:var(--ink)">New to Linux, or just looking for handy commands?</b> For a Raspberry Pi, Linux Mint, Ubuntu and Debian. Tap Copy, paste it in the terminal and press Enter. Most of them only look. The ones that change something say so.</p></div>
   <div class="auw">
   <ul class="aul lxt"><li><b>Open the terminal:</b> Ctrl+Alt+T</li><li><b>Paste in it:</b> Ctrl+Shift+V</li><li><b>Stop a command:</b> Ctrl+C, or the letter q</li><li><b>The one before again:</b> arrow up</li><li><b>Half a word:</b> the Tab key finishes it</li><li><b>sudo</b> = as the boss of the computer: it asks your password. Only use it when you know what the command does</li></ul>
@@ -470,8 +471,11 @@ sudo tailscale set --advertise-routes=$(ip -4 route show scope link | awk '!/tai
   <li class="lx"><pre tabindex="0">date</pre><button type="button" class="pcy cpb" aria-label="Copy: date">📋 Copy</button><p>Date and time now<samp>Sat 2 Jan 10:31:42 CET 2027</samp></p></li>
   <li class="lx"><pre tabindex="0">timedatectl</pre><button type="button" class="pcy cpb" aria-label="Copy: timedatectl">📋 Copy</button><p>Time zone, and does it get the time from the internet</p></li>
   <li class="lx"><pre tabindex="0">uptime</pre><button type="button" class="pcy cpb" aria-label="Copy: uptime">📋 Copy</button><p>How long is it on, and how busy is it</p></li>
-  <li class="lx"><pre tabindex="0">sudo timedatectl set-timezone Europe/Amsterdam</pre><button type="button" class="pcy cpb" aria-label="Copy: sudo timedatectl set-timezone Europe/Amsterdam">📋 Copy</button><p>Choose your time zone <i class="lt ch">✏️ changes something</i></p></li>
+  <li class="lx"><pre tabindex="0">timedatectl list-timezones | grep -i york</pre><button type="button" class="pcy cpb" aria-label="Copy: timedatectl list-timezones | grep -i york">📋 Copy</button><p>How is my time zone written? Type a big city near you, or part of its name, in place of <code>york</code><samp>America/New_York</samp></p></li>
+  <li class="lx"><pre tabindex="0">sudo timedatectl set-timezone Europe/Amsterdam</pre><button type="button" class="pcy cpb" aria-label="Copy: sudo timedatectl set-timezone Europe/Amsterdam">📋 Copy</button><p>Set your time zone. In place of <code>Europe/Amsterdam</code>, for example: <code>Europe/Berlin</code> <code>Europe/London</code> <code>Europe/Kyiv</code> <code>America/New_York</code> <code>Asia/Kolkata</code> <code>Australia/Sydney</code>. Then restart the computer. <i class="lt ch">✏️ changes something</i></p></li>
+  <li class="lx"><pre tabindex="0">sudo dpkg-reconfigure tzdata</pre><button type="button" class="pcy cpb" aria-label="Copy: sudo dpkg-reconfigure tzdata">📋 Copy</button><p>The same with a menu: first the part of the world, then the city. Arrow keys and Enter, nothing to type. <i class="lt ch">✏️ changes something</i></p></li>
   </ul>
+  <p>More about time zones: <a href="https://linuxconfig.org/how-to-set-timezone-on-ubuntu-26-04" target="_blank" rel="noopener">linuxconfig.org</a>, in English.</p>
   <h2 class="sub" id="linux-busy">🌡️ Busy, hot, enough power?</h2>
   <ul class="lxl">
   <li class="lx"><pre tabindex="0">top</pre><button type="button" class="pcy cpb" aria-label="Copy: top">📋 Copy</button><p>What runs now, the busiest first. Stop with the letter q</p></li>
@@ -905,17 +909,36 @@ const TOP = {'p-list':['#brands','All devices'], 'p-ver':['#versions','App versi
 let cur = null, trail = [], clk = null;
 // search in the Linux commands: every command, box and group that has all the words stays, the rest goes away
 const LX = []; { let h = null; for (const e of $('p-lin').querySelector('.auw').children) { if (e.tagName === 'H2') LX.push(h = {h: e, rest: [], it: []}); else if (h) { if (e.matches('.aun')) LX.push({h: null, rest: [], it: [e]}); else if (e.matches('.lxl')) { h.it.push(...e.children); } else h.rest.push(e); } } }
-let lqy = 0;
+let lqy = 0, LM = [], lat = 0;   // LM = what was found, lat = the one with the ring
+function lmark(){
+  LM.forEach((m, i) => m.e.classList.toggle('now', i === lat && LM.length > 1)); const q = $('lq').value.trim(), n = LM.length;
+  $('lqn').textContent = n > 1 ? `${lat + 1} of ${n}` : n ? `1 command with “${q}”` : 'Nothing found. Try another word, for example: disk, wifi, temperature.';
+  $('lqp').hidden = $('lqd').hidden = n < 2;
+}
+function lstep(d){
+  if (LM.length < 2) return; lat = (lat + d + LM.length) % LM.length; lmark();
+  const b = document.querySelector('.bbar'), m = LM[lat], e = m.e.getBoundingClientRect().top, h = m.t.getBoundingClientRect().top, y = (e - h < 90 ? h : e) + scrollY - parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh')) - 8 - b.getBoundingClientRect().height - 16, still = matchMedia('(prefers-reduced-motion:reduce)').matches || Math.abs(y - scrollY) > 1500;
+  scrollTo({top: Math.max(0, y), behavior: still ? 'auto' : 'smooth'});
+}
+function lwords(){   // the words that were typed, yellow in the texts
+  if (!window.CSS || !CSS.highlights) return; CSS.highlights.delete('lq'); const v = $('lq').value.trim().toLowerCase(), R = []; if (!v) return;
+  for (const m of LM) { const T = []; const w = document.createTreeWalker(m.e, NodeFilter.SHOW_TEXT); while (w.nextNode()) if (!w.currentNode.parentElement.closest('button')) T.push(w.currentNode);
+    const f = T.some(t => t.data.toLowerCase().includes(v)) ? [v] : norm(v).split(' ').filter(x => x.length > 1);
+    for (const t of T) for (const x of f) { const l = t.data.toLowerCase(); for (let i = l.indexOf(x); i >= 0; i = l.indexOf(x, i + x.length)) { const g = new Range(); g.setStart(t, i); g.setEnd(t, i + x.length); R.push(g); } } }
+  if (R.length) CSS.highlights.set('lq', new Highlight(...R));
+}
 function lfind(keep){
-  const q = norm($('lq').value), P = $('p-lin'), was = P.classList.contains('fi'), txt = e => e.textContent.replace(/📋 Copy/g, ' '); let n = 0;
-  for (const g of LX) { const t = g.h ? txt(g.h) : ''; let k = 0; for (const e of g.it) { const y = !q || hit(t + ' ' + txt(e), q); e.classList.toggle('nof', !y); k += y; } n += k; if (g.h) g.h.classList.toggle('nof', !k); for (const e of g.rest) e.classList.toggle('nof', !!q); }
-  P.classList.toggle('fi', !!q); $('lqx').hidden = !$('lq').value; $('lqn').hidden = !q; $('lqn').textContent = n ? `${n} ${n === 1 ? 'command' : 'commands'} with “${$('lq').value.trim()}”` : 'Nothing found. Try another word, for example: disk, wifi, temperature.';
+  const q = norm($('lq').value), P = $('p-lin'), was = P.classList.contains('fi'), txt = e => e.textContent.replace(/📋 Copy/g, ' ');
+  for (const m of LM) m.e.classList.remove('now'); LM = []; lat = 0;
+  for (const g of LX) { const t = g.h ? txt(g.h) : ''; let k = 0; for (const e of g.it) { const y = !q || hit(t + ' ' + txt(e), q); e.classList.toggle('nof', !y); if (y && q) LM.push({e, t: k || !g.h ? e : g.h}); k += y; } if (g.h) g.h.classList.toggle('nof', !k); for (const e of g.rest) e.classList.toggle('nof', !!q); }
+  P.classList.toggle('fi', !!q); $('lqx').hidden = !$('lq').value; $('lqr').hidden = !q; if (q) lmark(); lwords();
   if (!keep) scrollTo(0, q ? 0 : was ? lqy : scrollY);
 }
 const lclear = keep => { $('lq').value = ''; lfind(keep); };
 for (const e of ['focus', 'beforeinput']) $('lq').addEventListener(e, () => { if (!$('p-lin').classList.contains('fi')) lqy = scrollY; });   // before the browser moves the page for the typing
 $('lq').addEventListener('input', () => lfind()); $('lqx').addEventListener('click', () => { lclear(); $('lq').focus({preventScroll: true}); });
-$('lq').addEventListener('keydown', e => { if (e.key === 'Escape' && $('lq').value) { e.preventDefault(); lclear(); } });
+$('lq').addEventListener('keydown', e => { const d = {Enter: e.shiftKey ? -1 : 1, ArrowDown: 1, ArrowUp: -1}[e.key]; if (e.key === 'Escape' && $('lq').value) { e.preventDefault(); lclear(); } else if (d && LM.length) { e.preventDefault(); lstep(d); } });
+$('lqp').addEventListener('click', () => lstep(-1)); $('lqd').addEventListener('click', () => lstep(1));
 addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a || a.getAttribute('href').length < 2) return; clk = {y: Math.round(scrollY), back: a.classList.contains('back')}; history.replaceState({...history.state, y: clk.y}, ''); setTimeout(() => clk = null, 500); }, true);
 function walk(p, b){
   const [h, n] = b ? ['#' + b.id, b.n] : TOP[p] || SUB[p], st = history.state || {}, last = trail[trail.length - 1], go = {h, n}; let y = 0;
