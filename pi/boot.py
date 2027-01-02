@@ -70,7 +70,7 @@ shutil.copyfile(IMG, SD); sh('qemu-img resize -f raw %s 4G' % SD); os.makedirs('
 mount(1, lambda m: [shutil.copy(m + '/' + f, '/tmp/k/') for f in ('kernel8.img', 'initramfs8', 'bcm2710-rpi-3-b.dtb')])
 def spy(m):
     """only in the test copy: writes what the network does to the serial port"""
-    open(m + '/etc/systemd/system/spy.service', 'w').write('[Service]\nType=oneshot\nExecStart=/bin/bash -c "sleep 45; (nmcli -f all dev; nmcli con; ip a; ip r; lsmod; journalctl -b -u NetworkManager -o cat --no-pager | tail -60; journalctl -b -p warning -o short-monotonic --no-pager | tail -50; systemctl --failed) > /dev/ttyAMA1 2>&1"\n')
+    open(m + '/etc/systemd/system/spy.service', 'w').write('[Service]\nType=oneshot\nExecStart=/bin/bash -c "sleep 150; (nmcli -f all dev; nmcli con; cat /sys/class/net/eth0/carrier; udevadm info /sys/class/net/eth0; cat /etc/netplan/*; ls /etc/NetworkManager/* ; ip a; ip r; lsmod; journalctl -b -u NetworkManager -o cat --no-pager | tail -60; journalctl -b -p warning -o short-monotonic --no-pager | tail -50; systemctl --failed) > /boot/firmware/spy.txt 2>&1; sync"\n')
     os.symlink('/etc/systemd/system/spy.service', m + '/etc/systemd/system/multi-user.target.wants/spy.service')
 
 
@@ -79,12 +79,12 @@ mount(2, spy)
 sh('mkdir -p /tmp/i/scripts/init-top; printf "#!/bin/sh\nexit 0\n" > /tmp/i/scripts/init-top/rpi_wd; chmod +x /tmp/i/scripts/init-top/rpi_wd; cd /tmp/i; truncate -s %4 /tmp/k/initramfs8; find . | cpio -o -H newc | gzip >> /tmp/k/initramfs8')
 print('=== first start: nothing filled in'); q = boot(1)
 try:
-    h = until(house, 400, 'the Pi answers on port 8800'); print(h)
+    h = until(house, 290, 'the Pi answers on port 8800'); print(h)
     if not h:
         shot('0-no-start')
         for f in sorted(os.listdir(OUT)):
-            if f.endswith('.log'): print('-----', f); print(open(OUT + '/' + f, errors='replace').read()[-24000:])
-        q.kill(); sys.exit(1)
+            if f.endswith('.log'): print('-----', f); print(open(OUT + '/' + f, errors='replace').read()[-1500:])
+        q.kill(); q.wait(); print('----- spy'); mount(1, lambda m: print(open(m + '/spy.txt', errors='replace').read()[-14000:])); sys.exit(1)
     ok('it says that a PIN is still needed', h and h.get('setup') is True)
     s, b, _ = web('GET', '/'); ok('welcome page', s == 200 and 'Choose a PIN' in b)
     s, b, _ = web('GET', '/', head={'Host': 'evil.example.com:8800'}); ok('other names are refused', s == 403, s)
