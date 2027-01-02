@@ -111,7 +111,7 @@ nav ul a:hover{color:#fff}
 .dln{display:block;font-size:.72em;font-weight:600;opacity:.85;margin-top:1px}
 .last .dlcount{margin-top:16px}
 
-.stage{position:relative;height:640px;pointer-events:none}#dlFloat [hidden]{display:none}#dlFloat a{pointer-events:auto;color:inherit;text-decoration:none}#dlFloat a:hover{text-decoration:underline}#dlfP{line-height:1.4}#dlFloat:not([hidden]){display:grid;grid-template-columns:auto auto;column-gap:14px;line-height:1.4}#dlfA:not([hidden]),#dlfP:not([hidden]),#dlfC:not([hidden]){display:contents}#dlFloat .dlnr{color:#3ddc84;font-weight:800;text-align:right}#dlFloat .dsub{padding-left:.55em}#dlFloat .dls{color:#aaa;font-weight:600;font-size:.85em}
+.stage{position:relative;height:640px;pointer-events:none}#dlFloat [hidden]{display:none}#dlFloat a{pointer-events:auto;color:inherit;text-decoration:none}#dlFloat a:hover{text-decoration:underline}#dlfP{line-height:1.4}#dlFloat:not([hidden]){display:grid;grid-template-columns:auto auto;column-gap:14px;line-height:1.4}#dlfA:not([hidden]),#dlfP:not([hidden]),#dlfR:not([hidden]),#dlfC:not([hidden]){display:contents}#dlFloat .dlnr{color:#3ddc84;font-weight:800;text-align:right}#dlFloat .dsub{padding-left:.55em}#dlFloat .dls{color:#aaa;font-weight:600;font-size:.85em}
 .pendant{position:absolute;left:50%;top:-40px;width:150px;transform:translateX(-50%);z-index:2}
 .pendant .bulb{fill:#3a4560;transition:fill .5s}
 .lit .pendant .bulb{fill:var(--light);filter:drop-shadow(0 0 18px rgba(255,214,140,.95))}
@@ -668,11 +668,11 @@ html.nofx #fxBtn::after{content:"";position:absolute;left:8px;right:8px;top:50%;
   font:800 clamp(1.5rem,4.2vw,3.4rem)/1.1 var(--display,inherit);letter-spacing:-.01em;color:#e8ecf3;text-align:center;padding:0 170px;box-sizing:border-box}
 #planB .pb-a{color:#f0a630;margin-right:.3em}
 #planB .pb-n{margin:0;font:500 1rem/1.45 var(--text);letter-spacing:0;color:#aeb9cc;text-wrap:balance}#planB .pb-n span{display:block}#planB .pb-n a{pointer-events:auto;color:#f0a630}#planB .pb-n b{color:#e8ecf3}#planB .pb-n a b{color:inherit}
-@media (max-width:700px){#planB{padding:0 14px;font-size:clamp(1.3rem,7vw,2rem)}#planB .pb-n{font-size:.95rem}#topPad{min-height:430px}}/* phones: under the download counts */
+@media (max-width:700px){#planB{padding:0 14px;font-size:clamp(1.3rem,7vw,2rem)}#planB .pb-n{font-size:.95rem}#topPad{min-height:560px}}/* phones: under the download counts */
 </style>
 <script>(function(){var e=document.getElementById('planB');
 function fit(){var n=document.querySelector('nav'),t=document.getElementById('topBar');if(!n)return;
-  var top=innerWidth<=700?305:t?t.getBoundingClientRect().bottom:71,bot=n.getBoundingClientRect().top+scrollY;
+  var top=innerWidth<=700?435:t?t.getBoundingClientRect().bottom:71,bot=n.getBoundingClientRect().top+scrollY;
   e.style.top=top+'px';e.style.height=Math.max(0,bot-top)+'px';e.style.display=bot-top<50?'none':'flex'}
 addEventListener('load',fit);addEventListener('resize',fit);document.addEventListener('click',function(){setTimeout(fit,50)});
 if(document.readyState!=='loading')fit();else document.addEventListener('DOMContentLoaded',fit)})();</script>
@@ -854,7 +854,7 @@ document.addEventListener('click', e => { if (!e.target.closest('#topBar')) tbCl
 <script>/* room above the top, like overscroll; the page opens just past it, swipe down to bring the flags lower */
 (function(){ var p = document.getElementById('topPad'), go = function(){ if (!location.hash && p.offsetHeight && window.scrollY < 2) window.scrollTo(0, p.offsetHeight); };
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; go(); addEventListener('DOMContentLoaded', go); addEventListener('load', function(){ setTimeout(go, 0); }); })();</script>
-<div id="dlFloat" hidden><div id="dlfA" hidden></div><div id="dlfP" hidden></div><div id="dlfC" hidden></div></div>
+<div id="dlFloat" hidden><div id="dlfA" hidden></div><div id="dlfP" hidden></div><div id="dlfR" hidden></div><div id="dlfC" hidden></div></div>
 <div id="santa" aria-hidden="true" hidden><svg viewBox="0 0 64 84" width="50" height="66">
   <defs>
     <radialGradient id="sCoat" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#e8413a"/><stop offset=".7" stop-color="#b3161b"/><stop offset="1" stop-color="#7d0c10"/></radialGradient>
@@ -1563,7 +1563,9 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   
   <h4>2 January 2027</h4>
   <ul>
-    <li>🍓 <a href="/Tasmota-android-test/works.html#pi">Raspberry Pi: a house server on a card</a>, new page with the download. Write one SD card, switch the Pi on, choose a PIN. For the Pi 3, 4, 5, 400, 500 and Zero 2 W. Tested on my Raspberry Pi 4.</li>
+    <li>🍓 <a href="/Tasmota-android-test/works.html#pi">Raspberry Pi: a house server on a card</a>, new page with the download. Write one SD card, switch the Pi on, choose a PIN. For the Pi 3, 4, 5, 400, 500 and Zero 2 W. Tested on my Raspberry Pi 4. With my own screens of every step: tap one to see it large.</li>
+    <li>🐧 <a href="/Tasmota-android-test/works.html#linux">Useful Linux commands</a>, new page with Copy buttons: which computer, version, memory, disk, date, network, Wi-Fi, Bluetooth, settings menus and updates.</li>
+    <li>🍓 <a href="/Tasmota-android-test/">Download counts</a>, top left: the Raspberry Pi SD card image is in the list too.</li>
   </ul>
   <h4>1 January 2027</h4>
   <ul>
@@ -3155,6 +3157,15 @@ ghJson('https://api.github.com/repos/ldijkman/Tasmota-android-test/releases/tags
   if (t && fl && n > 0){ const D = 'https://github.com/ldijkman/Tasmota-android-test/releases/download/pc/';
     const r = (f, lb, sm, c) => '<a class="dsub" href="' + D + f + '">' + lb + ' <span class="dls">' + sm + '</span></a><b class="dlnr">' + c + '</b>';
     t.innerHTML = '<a href="/Tasmota-android-test/projects.html#pc-version">💻 PC</a><b class="dlnr">' + n.toLocaleString('en') + '</b>' + r('scan-control.py', '🐧 Linux / Mac', '.py', py) + r('ScanControl.exe', '🪟 Win 10/11', '64-bit', ex) + r('ScanControl-win7-32bit.exe', '🪟 Win 7/8.1', '32-bit', w7); t.hidden = false; fl.hidden = false; }
+}).catch(() => {});
+
+// 2 Jan 2027: the Raspberry Pi SD card image (pre-release "pi"): running totals in its notes (bit64= bit32=) + the current files
+ghJson('https://api.github.com/repos/ldijkman/Tasmota-android-test/releases/tags/pi').then(rel => {
+  const c = document.getElementById('dlfR'), fl = document.getElementById('dlFloat'); if (!rel || !c || !fl) return;
+  const row = b => { const f = 'scan-control-pi-' + b + 'bit.img.xz', a = (rel.assets || []).find(x => x.name === f), m = new RegExp('bit' + b + '=(\\d+)').exec(rel.body || ''); return a ? [(m ? +m[1] : 0) + (a.download_count || 0), b] : null; };
+  const L = [row(64), row(32)].filter(Boolean); if (!L.length) return;
+  const P = '/Tasmota-android-test/works.html#pi';
+  c.innerHTML = '<a href="' + P + '">🍓 Raspberry Pi</a><b class="dlnr">' + L.reduce((t, x) => t + x[0], 0).toLocaleString('en') + '</b>' + L.map(x => '<a class="dsub" href="' + P + '">💾 SD card <span class="dls">' + x[1] + '-bit</span></a><b class="dlnr">' + x[0].toLocaleString('en') + '</b>').join(''); c.hidden = false; fl.hidden = false;
 }).catch(() => {});
 
 // 20 Dec 2026: Camera Stream (the old-phone camera app) downloads under the PC counts
