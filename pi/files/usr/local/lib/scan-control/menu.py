@@ -7,6 +7,7 @@ CMD = '/usr/local/bin/scan-control'
 PROG = '/opt/scan-control/scan-control.py'
 # key, command, name, what it does, question (asked first), how it ends: 'enter' = read it and press Enter, '' = straight back, 'bye' = the Pi goes off
 ITEMS = [
+    ('c', 'qr', 'QR code', 'open the house server on your phone', '', ''),
     ('1', 'restart', 'Restart the house server', 'takes a few seconds', '', 'enter'),
     ('2', 'stop', 'Stop the house server', 'until the next start of the Pi', 'Stop the house server? Rules and schedules on it stop too.', 'enter'),
     ('3', 'start', 'Start the house server', 'when you stopped it', '', 'enter'),
@@ -18,6 +19,7 @@ ITEMS = [
     ('9', 'reboot', 'Restart the Pi', 'back in about a minute', 'Restart the Raspberry Pi now?', 'bye'),
     ('0', 'poweroff', 'Switch the Pi off', 'wait for the green light to stop, then unplug', 'Switch the Raspberry Pi off? You need to unplug it and plug it in to start it again.', 'bye'),
     ('q', '', 'Close this menu', 'the house server keeps running', '', ''),
+    ('f', 'fact', 'Fun fact: Python', 'who made it, and how old is it?', '', ''),
 ]
 SCAN = ["███████╗ ██████╗ █████╗ ███╗   ██╗", "██╔════╝██╔════╝██╔══██╗████╗  ██║", "███████╗██║     ███████║██╔██╗ ██║",
         "╚════██║██║     ██╔══██║██║╚██╗██║", "███████║╚██████╗██║  ██║██║ ╚████║", "╚══════╝ ╚═════╝╚═╝  ╚═╝╚═╝  ╚═══╝"]
@@ -27,11 +29,35 @@ CONTROL = [" ██████╗ ██████╗ ███╗   ██�
 LAMP = ["....yyy....", "..yyyyyyy..", ".yyyywyyyy.", ".yyywwwyyy.", "yyyyywyyyyy", "yyyyyyyyyyy",
         ".yyyyyyyyy.", "..yyyyyyy..", "...ooooo...", "...ggggg...", "...ooooo...", "....ggg...."]      # as in the PC version
 LIGHT, DARK = {'y': 221, 'w': 230, 'o': 172, 'g': 245}, {'y': 240, 'w': 243, 'o': 238, 'g': 245}      # the lamp is on when the house server runs
-FACT = ['Fun fact: Python was born in Amsterdam, at CWI, in 1989.', 'Lubèrth never liked it. Now his programs rely on it ;-)']
+def fact():
+    """this menu and the house server are written in Python: who made it, and the ages of today"""
+    t = time.localtime(); age = lambda y, m, d: t.tm_year - y - ((t.tm_mon, t.tm_mday) < (m, d))
+    return [('FUN FACT: PYTHON', 'amber'), ('', ''),
+            ('Who made it    Guido van Rossum, from the Netherlands', ''), ('               born 31 January 1956, now %d years old' % age(1956, 1, 31), 'grey'), ('', ''),
+            ('Where          Amsterdam, at CWI', ''), ('               he began around Christmas 1989, %d years ago' % age(1989, 12, 25), 'grey'), ('', ''),
+            ('First release  20 February 1991', ''), ('               so Python is now %d years old' % age(1991, 2, 20), 'grey'), ('', ''),
+            ('The name       not the snake: Monty Python\'s Flying Circus', ''), ('', ''),
+            ('On this Pi     Python %s, it runs this menu and the house server' % sys.version.split()[0], ''), ('', ''),
+            ('Lubèrth never liked it. Now his programs rely on it ;-)', 'amber')]
 FADE = [221, 221, 221, 214, 214, 214, 214, 208, 208, 208, 202, 202]      # from light to dark amber, as in the PC version
 PLAIN = os.environ.get('TERM', '') == 'linux'      # the Pi's own screen: 16 colours, its own letters, no mouse
 ON, OFF, BOX = ('*', '*', '┌┐└┘') if PLAIN else ('●', '○', '╭╮╰╯')
 WHEEL_UP, WHEEL_DOWN = getattr(curses, 'BUTTON4_PRESSED', 0x80000), getattr(curses, 'BUTTON5_PRESSED', 0x200000)
+
+
+QR = {}
+def qr(url):
+    """the address as lines of half blocks (light = drawn), made by the encoder of the program itself"""
+    if url not in QR:
+        QR[url] = []
+        try:
+            if 'f' not in QR:
+                g = {}; exec(re.search(r'^def qr_matrix\(.*?(?=^\S)', open(PROG, encoding='utf-8').read(), re.M | re.S).group(0), g); QR['f'] = g['qr_matrix']
+            m = QR['f'](url); n = len(m) + 4; g = [[0] * n] * 2 + [[0, 0] + [int(bool(v)) for v in l] + [0, 0] for l in m] + [[0] * n] * 2
+            if len(g) % 2: g.append([0] * n)
+            QR[url] = [''.join(' ▀▄█'[(not a) + 2 * (not b)] for a, b in zip(g[i], g[i + 1])) for i in range(0, len(g), 2)]
+        except Exception: pass
+    return QR[url]
 
 
 def ask(*a):
@@ -79,7 +105,7 @@ class Menu:
             curses.start_color(); curses.use_default_colors(); many = curses.COLORS >= 256
             amber, grey = (214, 245) if many else (curses.COLOR_YELLOW, -1)
             for n, (name, f, b) in enumerate([('amber', amber, -1), ('grey', grey, -1), ('green', 77 if many else curses.COLOR_GREEN, -1), ('red', 203 if many else curses.COLOR_RED, -1), ('sel', 16 if many else curses.COLOR_BLACK, amber),
-                                              ('edge', 94 if many else curses.COLOR_YELLOW, -1)] + [('f%d' % k, c if many else amber, -1) for k, c in enumerate(FADE)], 1):
+                                              ('qr', 231 if many else curses.COLOR_WHITE, 16 if many else curses.COLOR_BLACK), ('edge', 94 if many else curses.COLOR_YELLOW, -1)] + [('f%d' % k, c if many else amber, -1) for k, c in enumerate(FADE)], 1):
                 curses.init_pair(n, f, b); self.col[name] = curses.color_pair(n) | (0 if many or name in ('sel', 'grey') else curses.A_BOLD)
         self.pairs, self.next = {}, 40; curses.mouseinterval(0); curses.mousemask(curses.ALL_MOUSE_EVENTS | curses.REPORT_MOUSE_POSITION); self.mouse(True); self.w.timeout(400)
 
@@ -119,8 +145,9 @@ class Menu:
         self.w.erase(); H, W = self.w.getmaxyx(); n = len(ITEMS); x, y = 2, 1; B = curses.A_BOLD; lamp = W >= 64 and H >= n + 9; need = n + 9; big = False
         if W >= 102 and H >= need + 8: self.art(y, x, SCAN, range(0, 12, 2)); self.put(y + 2, x + 36, '&', self.col.get('amber', 0) | B); self.art(y, x + 39, CONTROL, range(0, 12, 2)); y += 7; big = True
         elif W >= 66 and H >= need + 13: self.art(y, x, SCAN, range(6)); self.put(y + 2, x + 36, '&', self.col.get('amber', 0) | B); self.art(y + 6, x, CONTROL, range(6, 12)); y += 13; big = True
-        elif not lamp and H < n + 7: y = 0
-        s = self.st; a = x
+        elif (not lamp and H < n + 7) or H < n + 11: y = 0
+        s = self.st; a = x; side = y; q = qr(s['web'][1] + '/') if s and s['on'] and W >= 118 and len(s['web']) > 1 else []
+        if H < side + len(q) + 3: q = []
         if lamp: self.lamp(y, x, not s or s['on']); a = x + 14; end = y + 7; y += 0 if not big else 1
         if not big and (lamp or H >= n + 7): self.put(y, a, 'SCAN & CONTROL', self.col.get('amber', 0) | B); self.put(y, a + 16, 'house server on a Raspberry Pi', 'grey'); y += 2
         if lamp or H >= n + 4:
@@ -128,7 +155,7 @@ class Menu:
             else:
                 self.put(y, a, (ON if s['on'] else OFF) + ' ', 'green' if s['on'] else 'red'); self.put(y, a + 2, 'House server is running' if s['on'] else 'House server is not running', self.col.get('green' if s['on'] else 'red', 0) | B)
                 if s['v']: self.put(y, a + 31, 'PC ' + s['v'], 'grey')
-                self.put(y + 1, a + 2, '   '.join(s['web'])); self.put(y + 2, a + 2, ' · '.join(s['pi']), 'grey')
+                self.put(y + 1, a + 2, '   '.join(w for k, w in enumerate(s['web']) if len('   '.join(s['web'][:k + 1])) <= (82 if q else W) - a - 3)); self.put(y + 2, a + 2, ' · '.join(s['pi']), 'grey')
             y += 4
         if lamp: y = end
         room = max(1, H - y - 2); top = min(max(0, self.i - room + 1), max(0, n - room)); self.rows = {}; w = min(W - 4, 78)
@@ -137,9 +164,45 @@ class Menu:
             if k == self.i: self.put(y, x, (line + what)[:w].ljust(w), self.col.get('sel', curses.A_REVERSE) | B)
             else: self.put(y, x, line[:3], 'amber'); self.put(y, x + 3, line[3:], B); self.put(y, x + len(line), what, 'grey')
             y += 1
-        if H - 1 - y >= 4 and W >= 62:
-            for k, l in enumerate(FACT): self.put(H - 4 + k, x, l, 'grey')
+        if q:       # a wide window: the code is always there
+            for k, l in enumerate(q): self.put(side + k, 84, l, 'qr')
+            self.put(side + len(q), 84, 'Scan it with your phone', 'amber')
         self.put(H - 1, x, '↑ ↓ and Enter, or a number' + ('' if PLAIN else ', or click with the mouse') + ('   (copy text: hold Shift)' if W >= 82 and not PLAIN else ''), 'grey'); self.w.refresh()
+
+    def phone(self):
+        """the QR code, large in the middle; left / right = another address of this Pi"""
+        k = 0
+        while True:
+            self.w.erase(); H, W = self.w.getmaxyx(); web = (self.st or {}).get('web', []); web = web[1:] or web; B = curses.A_BOLD
+            if web:
+                k %= len(web); L = qr(web[k] + '/'); h = len(L)
+                if not L: self.put(1, 2, 'No QR code here. Type this address on your phone:', B)
+                elif H < h + 3 or W < len(L[0]) + 2: self.put(1, 2, 'Make this window larger for the QR code.', B)
+                else:
+                    y = max(0, (H - h - 4) // 2); mid = lambda t: max(0, (W - len(t)) // 2)
+                    if y: self.put(y - 1, mid('Scan it with your phone, on the same Wi-Fi'), 'Scan it with your phone, on the same Wi-Fi', self.col.get('amber', 0) | B)
+                    for i, l in enumerate(L): self.put(y + i, mid(l), l, 'qr')
+                    self.put(y + h, mid(web[k]), web[k], B); self.put(y + h + 2, mid('x' * 30), ('← →  another address     ' if len(web) > 1 else '') + 'Enter = back', 'grey')
+                if not L or H < h + 3 or W < len(L[0]) + 2: self.put(3, 2, web[k], 'amber'); self.put(5, 2, 'Enter = back', 'grey')
+            else: self.put(1, 2, 'No network yet.', B)
+            self.w.refresh(); c = self.key()
+            if c == curses.KEY_RIGHT: k += 1
+            elif c == curses.KEY_LEFT: k -= 1
+            elif c == curses.KEY_MOUSE:
+                m = self.at()
+                if m and m[2] == 'click': return
+            elif c not in (-1, curses.KEY_RESIZE): return
+
+    def fact(self):
+        while True:
+            self.w.erase(); H, W = self.w.getmaxyx(); L = fact(); y = 1
+            if H < len(L) + 3: L = [l for l in L if l[0]]; y = 0      # a small window: without the empty lines
+            for l, c in L: self.put(y, 2, l, c); y += 1
+            self.put(H - 1, 2, 'Enter = back', 'grey'); self.w.refresh(); c = self.key()
+            if c == curses.KEY_MOUSE:
+                m = self.at()
+                if m and m[2] == 'click': return
+            elif c not in (-1, curses.KEY_RESIZE): return
 
     def sure(self, q):
         """Yes / No, in the middle of the screen"""
@@ -182,6 +245,7 @@ class Menu:
         """False = the menu closes"""
         _, c, name, _, q, end = ITEMS[k]
         if not c: return False
+        if c in ('qr', 'fact'): (self.phone if c == 'qr' else self.fact)(); return True
         if q and not self.sure(q): return True
         self.stop(); sys.stdout.write('\033[H\033[2J\033[1m  %s\033[0m\n\n' % name); sys.stdout.flush()
         old = signal.signal(signal.SIGINT, lambda *a: None)      # Ctrl+C stops the command, not this menu
