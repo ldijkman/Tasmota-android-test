@@ -110,7 +110,7 @@ mount(2, spy); mount(1, short)
 sh('mkdir -p /tmp/i/scripts/init-top; printf "#!/bin/sh\nexit 0\n" > /tmp/i/scripts/init-top/rpi_wd; chmod +x /tmp/i/scripts/init-top/rpi_wd; cd /tmp/i; truncate -s %4 /tmp/k/initramfs?; find . | cpio -o -H newc | gzip >> $(ls /tmp/k/initramfs?)')
 print('=== on a Raspberry Pi %s, its own kernel' % ('2 (32-bit)' if B32 else '3')); 
 log = lambda: open(OUT + '/serial-pi.log', errors='replace').read()
-for n in range(12):      # the SD card of the emulator often gives wrong data or hangs: then a new copy, and again (with one processor, and without DMA)
+for n in range(3 if B32 else 12):      # the SD card of the emulator often gives wrong data or hangs: then a new copy, and again (with one processor, and without DMA)
     q = boot('-pi', True, n % 3); broken = ''; size, same = 0, 0
     try:
         for i in range(320):
@@ -122,15 +122,19 @@ for n in range(12):      # the SD card of the emulator often gives wrong data or
     finally: q.kill(); q.wait()
     if not broken: break
     print('emulator:', broken.group(0), '· SD card of the emulator hung: %s - again' % bool(re.search(r'sdhost\S* \S+ timeout waiting', log()))); fresh(); mount(2, spy); mount(1, short)
-ok('everything started', 'SPY-READY' in log())
+board = 'SPY-READY' in log() or not B32
+# 32-bit: the SD card of the emulated Pi 2 hangs nearly always, so that one does not stop the image (Lubèrth, 2 Jan 2027: publish it, he tests it on a real Pi 3B+).
+# Everything below, in the other machine, must still pass.
+if board: ok('everything started', 'SPY-READY' in log())
+else: print('NOTE  the emulated Pi 2 did not get through its start: not tested on a board')
 def look(m):
     try: s = open(m + '/spy.txt', errors='replace').read()
     except OSError: return ok('what runs', False, 'nothing written')
     print(s); ok('welcome page', 'page: 1' in s); ok('says that the login password is too short', 'note: LOGIN_PASSWORD needs 8 characters or more, yours has 7' in s)
     for x in ('scan-control', 'scan-control-setup', 'scan-control-screen', 'getty@tty1', 'ssh', 'scan-control-update.timer', 'scan-control-timezone.path', 'avahi-daemon'): ok(x, '\n%s: active\n' % x in s)
     ok('the system uses the whole card', int(re.search(r'disk:\s*(\d+)M', s).group(1)) > 3000)
-mount(1, look)
-if bad: logs()
+if board: mount(1, look)
+if bad or not board: logs()
 
 # the same image again, in a computer with a network (Ubuntu's kernel, because that one knows the emulator's network card)
 fresh(); sh('echo ", +" | sfdisk -N 2 --no-reread ' + SD); L = sh('losetup -fP --show ' + SD).stdout.strip(); sh('e2fsck -fy %sp2; resize2fs %sp2; losetup -d %s' % (L, L, L))
