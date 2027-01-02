@@ -212,7 +212,7 @@ try:
     ssh("mkdir -p ~/t; printf '%s\\n' '#!/bin/sh' 'for f; do :; done' 'sed -i s/^PIN=.*/PIN=8642/ \"$f\"' > ~/t/micro; chmod +x ~/t/micro")
     r = talk('PATH=$HOME/t:$PATH scan-control settings', (PW, 'lampen123\n'), ('Restart the Pi now', 'n\n')); t = ssh('cat /boot/firmware/scan-control.txt').stdout; ok('settings: saved with the login password', 'Saved.' in r and 'PIN=8642' in t and 'WIFI_NAME=Café' in t, r + t[-400:])
     r = ssh('for o in "$(ls -d /dev/shm/scan-control-* 2>/dev/null)"; do echo "[$o]"; done'); ok('no copy of it left', r.stdout.strip() == '[]', r.stdout)
-    r = talk('stty cols 120; TERM=xterm-256color bash -lic exit'); ok('large letters after the login', '███████╗' in r and 'House server is' in r, r[-900:])
+    r = talk('stty cols 120; TERM=xterm-256color bash -lic exit'); r = re.sub(r'\x1b\[[0-9;]*m', '', r); ok('large letters after the login', '███████╗' in r and 'House server is' in r, r[-900:])
     # Tailscale: really install it, and stop at the question to sign in (nobody signs in here)
     r = talk('timeout -s INT 420 scan-control tailscale', ('Install it now', 'y\n'), (PW, 'lampen123\n'), ('login.tailscale.com/a/', '\x03'), t=440); print(r[-2500:]); ts = 'login.tailscale.com/a/' in r
     print('OK    Tailscale installs and shows its sign-in' if ts else 'NOTE  Tailscale did not get to its sign-in page in this test')
