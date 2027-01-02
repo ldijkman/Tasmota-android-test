@@ -1,0 +1,26 @@
+# ============================================================
+#   Scan & Control house server for the Raspberry Pi
+# ============================================================
+# Network cable in the Pi? Then you can leave everything empty.
+# No cable: fill in your Wi-Fi. Type after the = sign.
+# Save this file, put the card in the Pi and switch it on.
+# The Pi reads this file at every start and then takes the
+# passwords and the PIN out of it.
+
+# Your home Wi-Fi (2.4 GHz works on every Pi)
+WIFI_NAME=
+WIFI_PASSWORD=
+
+# Your country: NL, BE, DE, FR, GB, US ...
+WIFI_COUNTRY=NL
+
+# PIN for your phones and PC, 4 to 8 digits.
+# Empty: you choose it in the browser at the first visit.
+PIN=
+
+# Only for the terminal (ssh pi@scan-control.local), 8 characters or more.
+# Empty: the Pi makes one and shows it on its own screen.
+LOGIN_PASSWORD=
+
+# Get a new version of Scan & Control by itself at night: yes or no
+AUTO_UPDATE=yes

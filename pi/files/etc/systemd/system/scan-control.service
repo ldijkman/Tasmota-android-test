@@ -1,0 +1,29 @@
+[Unit]
+Description=Scan and Control house server
+Documentation=https://ldijkman.github.io/Tasmota-android-test/
+After=network.target scan-control-setup.service
+StartLimitIntervalSec=0
+
+[Service]
+User=scan-control
+StateDirectory=scan-control
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/scan-control
+Environment=HOME=/var/lib/scan-control PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 /opt/scan-control/start.py
+Restart=always
+RestartSec=3
+# this program only needs the network and its own folder
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+# nothing secret on the SD card's first partition for this program
+InaccessiblePaths=-/boot/firmware/scan-control.txt
+
+[Install]
+WantedBy=multi-user.target

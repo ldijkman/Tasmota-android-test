@@ -1,0 +1,9 @@
+[Unit]
+Description=Scan and Control: look for a new version at night
+
+[Timer]
+OnCalendar=*-*-* 03:30
+RandomizedDelaySec=90min
+
+[Install]
+WantedBy=timers.target
