@@ -1,0 +1,727 @@
+[    0.000000] Booting Linux on physical CPU 0xf00
+[    0.000000] Linux version 6.18.65+rpt-rpi-v7 (serge@raspberrypi.com) (arm-linux-gnueabihf-gcc-14 (Raspbian 14.2.0-19+rpi1) 14.2.0, GNU ld (GNU Binutils for Raspbian) 2.44) #1 SMP Raspbian 1:6.18.65-1+rpt1 (2026-11-27)
+[    0.000000] CPU: ARMv7 Processor [410fc075] revision 5 (ARMv7), cr=10c5387d
+[    0.000000] CPU: div instructions available: patching division code
+[    0.000000] CPU: PIPT / VIPT nonaliasing data cache, VIPT aliasing instruction cache
+[    0.000000] OF: fdt: Machine model: Raspberry Pi 2 Model B
+[    0.000000] Memory policy: Data cache writealloc
+[    0.000000] Reserved memory: created CMA memory pool at 0x38000000, size 64 MiB
+[    0.000000] OF: reserved mem: initialized node linux,cma, compatible id shared-dma-pool
+[    0.000000] OF: reserved mem: 0x38000000..0x3bffffff (65536 KiB) map reusable linux,cma
+[    0.000000] Zone ranges:
+[    0.000000]   DMA      [mem 0x0000000000000000-0x000000003bffffff]
+[    0.000000]   Normal   empty
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000000000000-0x000000003bffffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000000000000-0x000000003bffffff]
+[    0.000000] percpu: Embedded 19 pages/cpu s46284 r8192 d23348 u77824
+[    0.000000] Kernel command line: root=PARTUUID=9c0f42e6-02 rootfstype=ext4 fsck.repair=yes rootwait resize maxcpus=1 console=tty1 console=ttyAMA0,115200 systemd.default_device_timeout_sec=900 dwc_otg.lpm_enable=0 dwc_otg.fiq_fsm_enable=0 dwc_otg.fiq_enable=0 initcall_blacklist=bcm2835_wdt_driver_init bcm2708_fb.fbwidth=1280 bcm2708_fb.fbheight=720
+[    0.000000] Unknown kernel command line parameters "resize", will be passed to user space.
+[    0.000000] printk: log buffer data + meta data: 131072 + 409600 = 540672 bytes
+[    0.000000] Dentry cache hash table entries: 131072 (order: 7, 524288 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 245760
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=4, Nodes=1
+[    0.000000] ftrace: allocating 38874 entries in 114 pages
+[    0.000000] ftrace: allocated 114 pages with 4 groups
+[    0.000000] rcu: Hierarchical RCU implementation.
+[    0.000000] 	Rude variant of Tasks RCU enabled.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 10 jiffies.
+[    0.000000] RCU Tasks Rude: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+[    0.000000] RCU Tasks Trace: Setting shift to 2 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=4.
+[    0.000000] NR_IRQS: 16, nr_irqs: 16, preallocated irqs: 16
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns
+[    0.000000] arch_timer: cp15 timer running at 62.50MHz (virt).
+[    0.000000] clocksource: arch_sys_counter: mask: 0x1ffffffffffffff max_cycles: 0x1cd42e208c, max_idle_ns: 881590405314 ns
+[    0.000180] sched_clock: 57 bits at 63MHz, resolution 16ns, wraps every 4398046511096ns
+[    0.000343] Switching to timer-based delay loop, resolution 16ns
+[    0.005263] Console: colour dummy device 80x30
+[    0.005870] printk: legacy console [tty1] enabled
+[    0.013605] Calibrating delay loop (skipped), value calculated using timer frequency.. 125.00 BogoMIPS (lpj=625000)
+[    0.013879] CPU: Testing write buffer coherency: ok
+[    0.015139] pid_max: default: 32768 minimum: 301
+[    0.017260] LSM: initializing lsm=capability
+[    0.021292] VFS: Disk quotas dquot_6.6.0
+[    0.021464] VFS: Dquot-cache hash table entries: 1024 (order 0, 4096 bytes)
+[    0.021905] Mount-cache hash table entries: 2048 (order: 1, 8192 bytes, linear)
+[    0.022011] Mountpoint-cache hash table entries: 2048 (order: 1, 8192 bytes, linear)
+[    0.053020] CPU0: update cpu_capacity 1024
+[    0.053151] CPU0: thread -1, cpu 0, socket 15, mpidr 80000f00
+[    0.068155] Setting up static identity map for 0x100000 - 0x10003c
+[    0.069705] rcu: Hierarchical SRCU implementation.
+[    0.069796] rcu: 	Max phase no-delay instances is 1000.
+[    0.072288] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    0.078539] smp: Bringing up secondary CPUs ...
+[    0.078898] smp: Brought up 1 node, 1 CPU
+[    0.079016] SMP: Total of 1 processors activated (125.00 BogoMIPS).
+[    0.079086] CPU: All CPU(s) started in SVC mode.
+[    0.084358] Memory: 870364K/983040K available (12288K kernel code, 1621K rwdata, 3732K rodata, 1024K init, 337K bss, 43476K reserved, 65536K cma-reserved)
+[    0.093861] devtmpfs: initialized
+[    0.115430] VFP support v0.3: implementor 41 architecture 2 part 30 variant 7 rev 5
+[    0.149497] posixtimers hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.150158] futex hash table entries: 1024 (65536 bytes on 1 NUMA nodes, total 64 KiB, linear).
+[    0.160984] pinctrl core: initialized pinctrl subsystem
+[    0.178983] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.192692] DMA: preallocated 256 KiB pool for atomic coherent allocations
+[    0.198872] audit: initializing netlink subsys (disabled)
+[    0.203143] audit: type=2000 audit(0.180:1): state=initialized audit_enabled=0 res=1
+[    0.205625] thermal_sys: Registered thermal governor 'step_wise'
+[    0.207208] hw-breakpoint: found 5 (+1 reserved) breakpoint and 4 watchpoint registers.
+[    0.207366] hw-breakpoint: maximum watchpoint size is 8 bytes.
+[    0.209095] Serial: AMBA PL011 UART driver
+[    0.229895] bcm2835-mbox 3f00b880.mailbox: mailbox enabled
+[    0.255811] raspberrypi-firmware soc:firmware: Attached to firmware from 1970-01-05T00:12:17, variant unknown
+[    0.265726] raspberrypi-firmware soc:firmware: Firmware hash is 0000000000000000000000000000000000000000
+[    0.284016] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
+[    0.314354] bcm2835-dma 3f007000.dma-controller: DMA legacy API manager, dmachans=0x1
+[    0.330740] SCSI subsystem initialized
+[    0.332512] usbcore: registered new interface driver usbfs
+[    0.332920] usbcore: registered new interface driver hub
+[    0.333180] usbcore: registered new device driver usb
+[    0.336872] pps_core: LinuxPPS API ver. 1 registered
+[    0.336945] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.337118] PTP clock support registered
+[    0.375752] clocksource: Switched to clocksource arch_sys_counter
+[    2.358021] NET: Registered PF_INET protocol family
+[    2.359956] IP idents hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    2.369773] tcp_listen_portaddr_hash hash table entries: 512 (order: 0, 4096 bytes, linear)
+[    2.369987] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    2.370116] TCP established hash table entries: 8192 (order: 3, 32768 bytes, linear)
+[    2.370436] TCP bind hash table entries: 8192 (order: 5, 131072 bytes, linear)
+[    2.370832] TCP: Hash tables configured (established 8192 bind 8192)
+[    2.371892] UDP hash table entries: 512 (order: 3, 28672 bytes, linear)
+[    2.372207] UDP-Lite hash table entries: 512 (order: 3, 28672 bytes, linear)
+[    2.374419] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    2.378756] RPC: Registered named UNIX socket transport module.
+[    2.378903] RPC: Registered udp transport module.
+[    2.378972] RPC: Registered tcp transport module.
+[    2.379015] RPC: Registered tcp-with-tls transport module.
+[    2.379046] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    2.384028] Trying to unpack rootfs image as initramfs...
+[    2.391508] Initialise system trusted keyrings
+[    2.396917] workingset: timestamp_bits=14 max_order=18 bucket_order=4
+[    2.407026] NFS: Registering the id_resolver key type
+[    2.407592] Key type id_resolver registered
+[    2.407670] Key type id_legacy registered
+[    2.408057] nfs4filelayout_init: NFSv4 File Layout Driver Registering...
+[    2.408281] nfs4flexfilelayout_init: NFSv4 Flexfile Layout Driver Registering...
+[    2.420742] Key type asymmetric registered
+[    2.420931] Asymmetric key parser 'x509' registered
+[    2.421342] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 246)
+[    2.421568] io scheduler mq-deadline registered
+[    2.421691] io scheduler kyber registered
+[    2.422075] io scheduler bfq registered
+[    2.447720] pinctrl-bcm2835 3f200000.gpio: GPIO_OUT persistence: yes
+[    3.700490] Freeing initrd memory: 14048K
+[    3.752141] ledtrig-cpu: registered to indicate activity on CPUs
+[    3.767068] bcm2708_fb soc:fb: FB found 1 display(s)
+[    4.048818] Console: switching to colour frame buffer device 160x45
+[    4.092053] bcm2708_fb soc:fb: Registered framebuffer for display 0, size 1280x720
+[    4.166076] bcm2835-rng 3f104000.rng: hwrng registered
+[    4.166937] vc-mem: phys_addr:0x00000000 mem_base=0x00000000 mem_size:0x00000000(0 MiB)
+[    4.168802] random: crng init done
+[    4.273083] brd: module loaded
+[    4.289625] loop: module loaded
+[    4.292337] Loading iSCSI transport class v2.0-870.
+[    4.297067] usbcore: registered new interface driver lan78xx
+[    4.297380] usbcore: registered new interface driver smsc95xx
+[    4.297552] dwc_otg: version 3.00a 10-AUG-2012 (platform bus)
+[    4.506762] Core Release: 2.94a
+[    4.508883] Setting default values for core params
+[    4.511915] Finished setting default values for core params
+[    4.719685] Using Buffer DMA mode
+[    4.722050] Periodic Transfer Interrupt Enhancement - disabled
+[    4.724234] Multiprocessor Interrupt Enhancement - disabled
+[    4.726730] OTG VER PARAM: 0, OTG VER FLAG: 0
+[    4.729109] Shared Tx FIFO mode
+[    4.734310] dwc_otg 3f980000.usb: DWC OTG Controller
+[    4.736892] dwc_otg 3f980000.usb: new USB bus registered, assigned bus number 1
+[    4.739408] dwc_otg 3f980000.usb: irq 66, io mem 0x00000000
+[    4.741746] Init: Port Power? op_state=1
+[    4.743218] Init: Power Port (1)
+[    4.749756] usb usb1: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 6.18
+[    4.751690] usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[    4.753073] usb usb1: Product: DWC OTG Controller
+[    4.754481] usb usb1: Manufacturer: Linux 6.18.65+rpt-rpi-v7 dwc_otg_hcd
+[    4.756100] usb usb1: SerialNumber: 3f980000.usb
+[    4.762046] hub 1-0:1.0: USB hub found
+[    4.764000] hub 1-0:1.0: 1 port detected
+[    4.773098] usbcore: registered new interface driver usb-storage
+[    4.776570] mousedev: PS/2 mouse device common for all mice
+[    4.781203] cpu cpu0: Cannot get clock for CPU0
+[    4.782602] raspberrypi-cpufreq raspberrypi-cpufreq: probe with driver raspberrypi-cpufreq failed with error -2
+[    4.784605] sdhci: Secure Digital Host Controller Interface driver
+[    4.786453] sdhci: Copyright(c) Pierre Ossman
+[    4.790352] sdhci-pltfm: SDHCI platform and OF driver helper
+[    4.792222] hid: raw HID events driver (C) Jiri Kosina
+[    4.794268] usbcore: registered new interface driver usbhid
+[    4.795984] usbhid: USB HID core driver
+[    4.807584] bcm2835_vchiq 3f00b840.mailbox: failed to set channelbase (response: f8080000)
+[    4.809485] bcm2835_vchiq 3f00b840.mailbox: arm: Could not initialize vchiq platform
+[    4.819680] hw perfevents: enabled with armv7_cortex_a7 PMU driver, 5 (8000000f) counters available
+[    4.825262] Initializing XFRM netlink socket
+[    4.828118] NET: Registered PF_PACKET protocol family
+[    4.831467] Key type dns_resolver registered
+[    4.833777] Registering SWP/SWPB emulation handler
+[    4.874773] registered taskstats version 1
+[    4.880324] Loading compiled-in X.509 certificates
+[    4.897466] Indeed it is in host mode hprt0 = 00021101
+[    4.963003] Key type .fscrypt registered
+[    4.965009] Key type fscrypt-provisioning registered
+[    4.986998] uart-pl011 3f201000.serial: cts_event_workaround enabled
+[    4.992079] 3f201000.serial: ttyAMA0 at MMIO 0x3f201000 (irq = 114, base_baud = 0) is a PL011 rev2
+[    4.997721] printk: console [ttyAMA0] enabled
+[    5.066955] bcm2835-power bcm2835-power: ASB register ID returned 0x00000000
+[    5.112971] of_cfs_init
+[    5.117235] of_cfs_init: OK
+[    5.123026] clk: Disabling unused clocks
+[    5.125639] PM: genpd: Disabling unused power domains
+[    5.165817] sdhost-bcm2835 3f202000.mmc: loaded - DMA enabled (>1)
+[    5.168210] usb 1-1: new full-speed USB device number 2 using dwc_otg
+[    5.174369] Indeed it is in host mode hprt0 = 00021101
+[    5.409764] Freeing unused kernel image (initmem) memory: 1024K
+[    5.690448] Run /init as init process
+[    5.736416] mmc0: host does not support reading read-only switch, assuming write-enable
+[    5.739873] mmc0: new high speed SDHC card at address 4567
+[    5.745988] mmcblk0: mmc0:4567 QEMU! 4.00 GiB
+[    5.777868] usb 1-1: New USB device found, idVendor=0409, idProduct=55aa, bcdDevice= 1.01
+[    5.779930] usb 1-1: New USB device strings: Mfr=1, Product=2, SerialNumber=3
+[    5.781474] usb 1-1: Product: QEMU USB Hub
+[    5.782930] usb 1-1: Manufacturer: QEMU
+[    5.784428] usb 1-1: SerialNumber: 314159-1
+[    5.809070] hub 1-1:1.0: USB hub found
+[    5.812107] hub 1-1:1.0: 8 ports detected
+[    5.818880]  mmcblk0: p1 p2
+[    5.823080] mmcblk0: mmc0:4567 QEMU! 4.00 GiB
+[    6.156155] usb 1-1.1: new full-speed USB device number 3 using dwc_otg
+[    6.305222] usb 1-1.1: not running at top speed; connect to a high speed hub
+[    6.326722] usb 1-1.1: New USB device found, idVendor=0627, idProduct=0001, bcdDevice= 0.00
+[    6.329736] usb 1-1.1: New USB device strings: Mfr=1, Product=4, SerialNumber=11
+[    6.332708] usb 1-1.1: Product: QEMU USB Keyboard
+[    6.336048] usb 1-1.1: Manufacturer: QEMU
+[    6.338618] usb 1-1.1: SerialNumber: 68284-1.1
+[    6.871840] input: QEMU QEMU USB Keyboard as /devices/platform/soc/3f980000.usb/usb1/1-1/1-1.1/1-1.1:1.0/0003:0627:0001.0001/input/input0
+[    7.029999] hid-generic 0003:0627:0001.0001: input,hidraw0: USB HID v1.11 Keyboard [QEMU QEMU USB Keyboard] on usb-3f980000.usb-1.1/input0
+Loading, please wait...
+Starting systemd-udevd version 257.9-1~deb13u1+rpi1
+[   67.355702] rcu: INFO: rcu_sched detected stalls on CPUs/tasks:
+[   67.359789] rcu: 	(detected by 0, t=2102 jiffies, g=2209, q=0 ncpus=1)
+[   67.362831] rcu: All QSes seen, last rcu_sched kthread activity 2102 (-23267--25369), jiffies_till_next_fqs=1, root ->qsmask 0x0
+[   67.366565] rcu: rcu_sched kthread starved for 2102 jiffies! g2209 f0x2 RCU_GP_WAIT_FQS(5) ->state=0x0 ->cpu=0
+[   67.369949] rcu: 	Unless rcu_sched kthread gets sufficient CPU time, OOM is now expected behavior.
+[   67.373430] rcu: RCU grace-period kthread stack dump:
+[   67.376597] task:rcu_sched       state:R  running task     stack:0     pid:16    tgid:16    ppid:2      task_flags:0x208040 flags:0x00000000
+[   67.381153] Call trace: 
+[   67.381510]  __schedule from schedule+0x28/0xe8
+[   67.387385]  schedule from schedule_timeout+0x8c/0x10c
+[   67.390466]  schedule_timeout from rcu_gp_fqs_loop+0xf0/0x4f4
+[   67.393565]  rcu_gp_fqs_loop from rcu_gp_kthread+0x124/0x174
+[   67.396581]  rcu_gp_kthread from kthread+0x110/0x26c
+[   67.399541]  kthread from ret_from_fork+0x14/0x28
+[   67.402450] Exception stack(0xbc869fb0 to 0xbc869ff8)
+[   67.405585] 9fa0:                                     00000000 00000000 00000000 00000000
+[   67.409020] 9fc0: 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+[   67.412249] 9fe0: 00000000 00000000 00000000 00000000 00000013 00000000
+[   67.415565] rcu: Stack dump where RCU GP kthread last ran:
+[   67.419001] CPU: 0 UID: 0 PID: 94 Comm: (udev-worker) Not tainted 6.18.65+rpt-rpi-v7 #1 VOLUNTARY  Raspbian 1:6.18.65-1+rpt1 
+[   67.422891] Hardware name: BCM2835
+[   67.425755] PC is at v7wbi_flush_kern_tlb_range+0x18/0x30
+[   67.428821] LR is at __purge_vmap_area_lazy+0x1f4/0x384
+[   67.431771] pc : [<80122e28>]    lr : [<80399fb0>]    psr: 80000113
+[   67.434958] sp : bd5f5db0  ip : 7f00c000  fp : 813d12a4
+[   67.438030] r10: 813d1ecc  r9 : 813d12a4  r8 : 00000001
+[   67.441097] r7 : bd994000  r6 : 7f00c000  r5 : 813d12b0  r4 : 813d2b04
+[   67.443998] r3 : 80122e10  r2 : 00000000  r1 : bd994000  r0 : a350c000
+[   67.447078] Flags: Nzcv  IRQs on  FIQs on  Mode SVC_32  ISA ARM  Segment none
+[   67.450103] Control: 10c5387d  Table: 025a806a  DAC: 00000051
+[   67.453070] Call trace: 
+[  117.635460] rcu: INFO: rcu_sched detected stalls on CPUs/tasks:
+[  117.641382] rcu: 	(detected by 0, t=2102 jiffies, g=3189, q=2 ncpus=1)
+[  117.644625] rcu: All QSes seen, last rcu_sched kthread activity 2102 (-18239--20341), jiffies_till_next_fqs=1, root ->qsmask 0x0
+[  117.648296] rcu: rcu_sched kthread starved for 2102 jiffies! g3189 f0x2 RCU_GP_WAIT_FQS(5) ->state=0x0 ->cpu=0
+[  117.651836] rcu: 	Unless rcu_sched kthread gets sufficient CPU time, OOM is now expected behavior.
+[  117.655426] rcu: RCU grace-period kthread stack dump:
+[  117.658526] task:rcu_sched       state:R  running task     stack:0     pid:16    tgid:16    ppid:2      task_flags:0x208040 flags:0x00000000
+[  117.662617] Call trace: 
+[  117.662724]  __schedule from schedule+0x28/0xe8
+[  117.668527]  schedule from schedule_timeout+0x8c/0x10c
+[  117.671693]  schedule_timeout from rcu_gp_fqs_loop+0xf0/0x4f4
+[  117.674882]  rcu_gp_fqs_loop from rcu_gp_kthread+0x124/0x174
+[  117.678021]  rcu_gp_kthread from kthread+0x110/0x26c
+[  117.681067]  kthread from ret_from_fork+0x14/0x28
+[  117.684124] Exception stack(0xbc869fb0 to 0xbc869ff8)
+[  117.687049] 9fa0:                                     00000000 00000000 00000000 00000000
+[  117.690247] 9fc0: 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+[  117.693369] 9fe0: 00000000 00000000 00000000 00000000 00000013 00000000
+[  117.696389] rcu: Stack dump where RCU GP kthread last ran:
+[  117.699289] CPU: 0 UID: 0 PID: 94 Comm: (udev-worker) Not tainted 6.18.65+rpt-rpi-v7 #1 VOLUNTARY  Raspbian 1:6.18.65-1+rpt1 
+[  117.702946] Hardware name: BCM2835
+[  117.705767] PC is at v7wbi_flush_kern_tlb_range+0x18/0x30
+[  117.708774] LR is at __purge_vmap_area_lazy+0x1f4/0x384
+[  117.711732] pc : [<80122e28>]    lr : [<80399fb0>]    psr: 80000013
+[  117.714868] sp : bd5f5db0  ip : 7f010000  fp : 813d12a4
+[  117.717963] r10: 813d1ecc  r9 : 813d12a4  r8 : 00000001
+[  117.721596] r7 : bc8a4000  r6 : 7f010000  r5 : 813d12b0  r4 : 813d2b04
+[  117.724855] r3 : 80122e10  r2 : 00000000  r1 : bc8a4000  r0 : a31e2000
+[  117.728026] Flags: Nzcv  IRQs on  FIQs on  Mode SVC_32  ISA ARM  Segment none
+[  117.731189] Control: 10c5387d  Table: 025a806a  DAC: 00000051
+Begin: Loading essential drivers ... done.
+Begin: Running /scripts/init-premount ... done.
+Begin: Mounting root file system ... Begin: Running /scripts/local-top ... done.
+Begin: Running /scripts/local-premount ... Begin: Resizing root partition... ... done.
+[  117.734187] Call trace: 
+[  187.029213]  mmcblk0: p1 p2
+done.
+Begin: Will now check root file system ... fsck from util-linux 2.41.5
+[/sbin/fsck.ext4 (1) -- /dev/mmcblk0p2] fsck.ext4 -y -C0 /dev/mmcblk0p2 
+e2fsck 1.47.2 (1-Jan-2025)
+rootfs: clean, 75067/138992 files, 468422/555008 blocks
+done.
+[  202.695129] EXT4-fs (mmcblk0p2): mounted filesystem c1ee9aa6-0523-4901-ab4d-cbe411121f86 ro with ordered data mode. Quota mode: none.
+done.
+Begin: Running /scripts/local-bottom ... Begin: Setting new disk ID... ... [  207.322263] EXT4-fs (mmcblk0p2): re-mounted c1ee9aa6-0523-4901-ab4d-cbe411121f86 r/w.
+Success: Disk ID set to ec059b80 (was 9c0f42e6)
+[  215.954425] EXT4-fs (mmcblk0p2): re-mounted c1ee9aa6-0523-4901-ab4d-cbe411121f86 ro.
+done.
+done.
+Begin: Running /scripts/init-bottom ... done.
+[  237.521291] systemd[1]: System time advanced to timestamp on /var/lib/systemd/timesync/clock: Wed 2026-12-30 04:17:14 GMT
+[  242.578267] NET: Registered PF_INET6 protocol family
+[  243.034130] Segment Routing with IPv6
+[  243.047934] In-situ OAM (IOAM) with IPv6
+[!p]104[?7h[  282.797267] systemd[1]: systemd 257.9-1~deb13u1+rpi1 running in system mode (+PAM +AUDIT +SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +IPTC +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD -BPF_FRAMEWORK -BTF -XKBCOMMON -UTMP +SYSVINIT +LIBARCHIVE)
+[  282.817289] systemd[1]: Detected architecture arm.
+[  282.852396] systemd[1]: Detected first boot.
+
+[0;1;39mWelcome to [0m[1mRaspbian GNU/Linux 13 (trixie)[0m[0;1;39m![0m
+
+[  283.160476] systemd[1]: Hostname set to <scan-control>.
+[  283.309932] systemd[1]: Initializing machine ID from random generator.
+[  363.956370] zram_generator::config[208]: zram0: system has too much memory (932MB), limit is 0MB, ignoring.
+[  484.363020] systemd[1]: Failed to populate /etc with preset unit settings, ignoring: Read-only file system
+[  498.258273] systemd[1]: Queued start job for default target graphical.target.
+[[0;32m  OK  [0m] Created slice [0;1;39msystem-getty.slice[0m - Slice /system/getty.
+[  537.051135] systemd[1]: Created slice system-getty.slice - Slice /system/getty.
+[[0;32m  OK  [0m] Created slice [0;1;39msystem-modprobe.slice[0m - Slice /system/modprobe.
+[[0;32m  OK  [0m] Created slice [0;1;39msystem-rpi\x2dsetup\…ice[0m - Slice /system/rpi-setup-loop.
+[[0;32m  OK  [0m] Created slice [0;1;39msystem-serial\x2dget…slice[0m - Slice /system/serial-getty.
+[  537.172052] systemd[1]: Created slice system-modprobe.slice - Slice /system/modprobe.
+[  537.258307] systemd[1]: Created slice system-rpi\x2dsetup\x2dloop.slice - Slice /system/rpi-setup-loop.
+[  537.354107] systemd[1]: Created slice system-serial\x2dgetty.slice - Slice /system/serial-getty.
+[[0;32m  OK  [0m] Created slice [0;1;39msystem-systemd\x2dfs…slice[0m - Slice /system/systemd-fsck.
+[  537.465075] systemd[1]: Created slice system-systemd\x2dfsck.slice - Slice /system/systemd-fsck.
+[[0;32m  OK  [0m] Created slice [0;1;39msystem-systemd\x2dzr…[0m- Slice /system/systemd-zram-setup.
+[  537.575078] systemd[1]: Created slice system-systemd\x2dzram\x2dsetup.slice - Slice /system/systemd-zram-setup.
+[[0;32m  OK  [0m] Created slice [0;1;39muser.slice[0m - User and Session Slice.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-ask-password-conso…[0mequests to Console Directory Watch.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-ask-password-wall.…[0md Requests to Wall Directory Watch.
+[[0;32m  OK  [0m] Set up automount [0;1;39mproc-sys-fs-binfm…[0mormats File System Automount Point.
+         Expecting device [0;1;39mdev-disk-by\x2dpa…[0mdev/disk/by-partuuid/ec059b80-01...
+         Expecting device [0;1;39mdev-ttyAMA0.device[0m - /dev/ttyAMA0...
+         Expecting device [0;1;39mdev-zram0.device[0m - /dev/zram0...
+[[0;32m  OK  [0m] Reached target [0;1;39mremote-fs.target[0m - Remote File Systems.
+[[0;32m  OK  [0m] Reached target [0;1;39mslices.target[0m - Slice Units.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-creds.socket[0m - Credential Encryption/Decryption.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-initctl.socke…[0m- initctl Compatibility Named Pipe.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-journald-dev-…socket[0m - Journal Socket (/dev/log).
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-journald.socket[0m - Journal Sockets.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-udevd-control.socket[0m - udev Control Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-udevd-kernel.socket[0m - udev Kernel Socket.
+[  573.211158] systemd[1]: Created slice user.slice - User and Session Slice.
+[  573.279116] systemd[1]: Started systemd-ask-password-console.path - Dispatch Password Requests to Console Directory Watch.
+[  573.311104] systemd[1]: Started systemd-ask-password-wall.path - Forward Password Requests to Wall Directory Watch.
+[  573.410263] systemd[1]: Set up automount proc-sys-fs-binfmt_misc.automount - Arbitrary Executable File Formats File System Automount Point.
+[  573.440980] systemd[1]: Expecting device dev-disk-by\x2dpartuuid-ec059b80\x2d01.device - /dev/disk/by-partuuid/ec059b80-01...
+[  573.460268] systemd[1]: Expecting device dev-ttyAMA0.device - /dev/ttyAMA0...
+[  573.475329] systemd[1]: Expecting device dev-zram0.device - /dev/zram0...
+[  573.501055] systemd[1]: Reached target remote-fs.target - Remote File Systems.
+[  573.520073] systemd[1]: Reached target slices.target - Slice Units.
+[  573.699246] systemd[1]: Listening on systemd-creds.socket - Credential Encryption/Decryption.
+[  573.742062] systemd[1]: Listening on systemd-initctl.socket - initctl Compatibility Named Pipe.
+[  573.803160] systemd[1]: Listening on systemd-journald-dev-log.socket - Journal Socket (/dev/log).
+[  573.854139] systemd[1]: Listening on systemd-journald.socket - Journal Sockets.
+[  573.895099] systemd[1]: Listening on systemd-udevd-control.socket - udev Control Socket.
+[  573.930080] systemd[1]: Listening on systemd-udevd-kernel.socket - udev Kernel Socket.
+[  573.996977] systemd[1]: dev-hugepages.mount - Huge Pages File System was skipped because of an unmet condition check (ConditionPathExists=/sys/kernel/mm/hugepages).
+         Mounting [0;1;39mdev-mqueue.mount[0m - POSIX Message Queue File System...
+         Mounting [0;1;39mrun-lock.mount[0m - Legacy Locks Directory /run/lock...
+[  574.492155] systemd[1]: Mounting dev-mqueue.mount - POSIX Message Queue File System...
+[  574.731013] systemd[1]: Mounting run-lock.mount - Legacy Locks Directory /run/lock...
+[  575.283926] systemd[1]: Mounting sys-kernel-debug.mount - Kernel Debug File System...
+         Mounting [0;1;39msys-kernel-debug.mount[0m - Kernel Debug File System...
+[  576.422053] systemd[1]: Mounting sys-kernel-tracing.mount - Kernel Trace File System...
+         Mounting [0;1;39msys-kernel-tracing.mount[0m - Kernel Trace File System...
+[  577.680105] systemd[1]: Starting keyboard-setup.service - Set the console keyboard layout...
+         Starting [0;1;39mkeyboard-setup.service[0m - Set the console keyboard layout...
+[  579.242481] systemd[1]: Starting kmod-static-nodes.service - Create List of Static Device Nodes...
+         Starting [0;1;39mkmod-static-nodes.service[0m…eate List of Static Device Nodes...
+[  580.793974] systemd[1]: Starting modprobe@configfs.service - Load Kernel Module configfs...
+         Starting [0;1;39mmodprobe@configfs.service[0m - Load Kernel Module configfs...
+[  582.632281] systemd[1]: Starting modprobe@drm.service - Load Kernel Module drm...
+         Starting [0;1;39mmodprobe@drm.service[0m - Load Kernel Module drm...
+[  584.759935] systemd[1]: Starting modprobe@efi_pstore.service - Load Kernel Module efi_pstore...
+         Starting [0;1;39mmodprobe@efi_pstore.servi…[0m - Load Kernel Module efi_pstore...
+[  587.364127] systemd[1]: Starting modprobe@fuse.service - Load Kernel Module fuse...
+         Starting [0;1;39mmodprobe@fuse.service[0m - Load Kernel Module fuse...
+[  587.941192] systemd[1]: systemd-fsck-root.service - File System Check on Root Device was skipped because of an unmet condition check (ConditionPathExists=!/run/initramfs/fsck-root).
+[  588.173061] systemd[1]: systemd-hibernate-clear.service - Clear Stale Hibernate Storage Info was skipped because of an unmet condition check (ConditionPathExists=/sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67).
+[  595.806954] systemd[1]: Starting systemd-journald.service - Journal Service...
+         Starting [0;1;39msystemd-journald.service[0m - Journal Service...
+[  598.801041] systemd[1]: Starting systemd-modules-load.service - Load Kernel Modules...
+         Starting [0;1;39msystemd-modules-load.service[0m - Load Kernel Modules...
+[  601.670191] systemd[1]: Starting systemd-remount-fs.service - Remount Root and Kernel File Systems...
+         Starting [0;1;39msystemd-remount-fs.servic…[0munt Root and Kernel File Systems...
+         Starting [0;1;39msystemd-udev-load-credent…[0mLoad udev Rules from Credentials...
+[  639.799088] systemd[1]: Starting systemd-udev-load-credentials.service - Load udev Rules from Credentials...
+         Starting [0;1;39msystemd-udev-trigger.service[0m - Coldplug All udev Devices...
+[  646.941980] systemd[1]: Starting systemd-udev-trigger.service - Coldplug All udev Devices...
+[[0;32m  OK  [0m] Mounted [0;1;39mdev-mqueue.mount[0m - POSIX Message Queue File System.
+[  649.369031] systemd[1]: Mounted dev-mqueue.mount - POSIX Message Queue File System.
+[[0;32m  OK  [0m] Mounted [0;1;39mrun-lock.mount[0m - Legacy Locks Directory /run/lock.
+[[0;32m  OK  [0m] Mounted [0;1;39msys-kernel-debug.mount[0m - Kernel Debug File System.
+[  649.584007] systemd[1]: Mounted run-lock.mount - Legacy Locks Directory /run/lock.
+[  649.715293] systemd[1]: Mounted sys-kernel-debug.mount - Kernel Debug File System.
+[[0;32m  OK  [0m] Mounted [0;1;39msys-kernel-tracing.mount[0m - Kernel Trace File System.
+[  649.959105] systemd[1]: Mounted sys-kernel-tracing.mount - Kernel Trace File System.
+[[0;32m  OK  [0m] Finished [0;1;39mkeyboard-setup.service[0m - Set the console keyboard layout.
+[  650.365253] systemd[1]: Finished keyboard-setup.service - Set the console keyboard layout.
+[[0;32m  OK  [0m] Finished [0;1;39mkmod-static-nodes.service[0m…Create List of Static Device Nodes.
+[[0;32m  OK  [0m] Finished [0;1;39mmodprobe@configfs.service[0m - Load Kernel Module configfs.
+[[0;32m  OK  [0m] Finished [0;1;39mmodprobe@efi_pstore.service[0m - Load Kernel Module efi_pstore.
+[[0;1;31mFAILED[0m] Failed to start [0;1;39msystemd-modules-load.service[0m - Load Kernel Modules.
+See 'systemctl status systemd-modules-load.service' for details.
+         Mounting [0;1;39msys-kernel-config.mount[0m - Kernel Configuration File System...
+[  651.001001] systemd[1]: Finished kmod-static-nodes.service - Create List of Static Device Nodes.
+[  651.255119] systemd[1]: modprobe@configfs.service: Deactivated successfully.
+[  651.387239] systemd[1]: Finished modprobe@configfs.service - Load Kernel Module configfs.
+[  651.522992] systemd[1]: modprobe@configfs.service: Consumed 1.652s CPU time, 1.1M memory peak.
+[  652.153061] systemd[1]: modprobe@efi_pstore.service: Deactivated successfully.
+[  652.272050] systemd[1]: Finished modprobe@efi_pstore.service - Load Kernel Module efi_pstore.
+[  652.314317] systemd[1]: modprobe@efi_pstore.service: Consumed 1.754s CPU time, 1.1M memory peak.
+[  652.499045] systemd[1]: systemd-modules-load.service: start operation timed out. Terminating.
+[  652.562244] systemd[1]: systemd-modules-load.service: Main process exited, code=killed, status=15/TERM
+[  652.595076] systemd[1]: systemd-modules-load.service: Failed with result 'timeout'.
+[  652.729177] systemd[1]: Failed to start systemd-modules-load.service - Load Kernel Modules.
+[  652.787061] systemd[1]: systemd-modules-load.service: Consumed 1.778s CPU time, 1.2M memory peak.
+[  652.878560] systemd[1]: systemd-journald.service: start operation timed out. Terminating.
+[  653.249210] systemd[1]: Mounting sys-kernel-config.mount - Kernel Configuration File System...
+[  653.895659] systemd[1]: Starting systemd-sysctl.service - Apply Kernel Variables...
+         Starting [0;1;39msystemd-sysctl.service[0m - Apply Kernel Variables...
+         Starting [0;1;39msystemd-tmpfiles-setup-de…[0m Device Nodes in /dev gracefully...
+[  656.683254] fuse: init (API version 7.45)
+[  656.911056] systemd[1]: Starting systemd-tmpfiles-setup-dev-early.service - Create Static Device Nodes in /dev gracefully...
+[[0;32m  OK  [0m] Finished [0;1;39mmodprobe@drm.service[0m - Load Kernel Module drm.
+[  659.555032] systemd[1]: modprobe@drm.service: Deactivated successfully.
+[  659.801929] systemd[1]: Finished modprobe@drm.service - Load Kernel Module drm.
+[  659.850590] systemd[1]: modprobe@drm.service: Consumed 4.323s CPU time, 2.7M memory peak.
+[  660.383075] systemd[1]: modprobe@fuse.service: Deactivated successfully.
+[[0;32m  OK  [0m] Finished [0;1;39mmodprobe@fuse.service[0m - Load Kernel Module fuse.
+[  660.731107] systemd[1]: Finished modprobe@fuse.service - Load Kernel Module fuse.
+[  660.891043] systemd[1]: modprobe@fuse.service: Consumed 2.322s CPU time, 1.4M memory peak.
+[  661.303132] systemd[1]: systemd-journald.service: Failed with result 'timeout'.
+[  661.598079] EXT4-fs (mmcblk0p2): re-mounted c1ee9aa6-0523-4901-ab4d-cbe411121f86 r/w.
+[[0;1;31mFAILED[0m] Failed to start [0;1;39msystemd-journald.service[0m - Journal Service.
+[  661.975196] systemd[1]: Failed to start systemd-journald.service - Journal Service.
+See 'systemctl status systemd-journald.service' for details.
+[  662.265248] systemd[1]: systemd-journald.service: Consumed 1.956s CPU time, 1.3M memory peak.
+[  683.485455] rcu: INFO: rcu_sched detected stalls on CPUs/tasks:
+[  683.489887] rcu: 	(detected by 0, t=2102 jiffies, g=35913, q=24 ncpus=1)
+[  683.493452] rcu: All QSes seen, last rcu_sched kthread activity 2102 (38346-36244), jiffies_till_next_fqs=1, root ->qsmask 0x0
+[  683.497402] rcu: rcu_sched kthread starved for 2102 jiffies! g35913 f0x2 RCU_GP_WAIT_FQS(5) ->state=0x0 ->cpu=0
+[  683.501149] rcu: 	Unless rcu_sched kthread gets sufficient CPU time, OOM is now expected behavior.
+[  683.505100] rcu: RCU grace-period kthread stack dump:
+[  683.508293] task:rcu_sched       state:R  running task     stack:0     pid:16    tgid:16    ppid:2      task_flags:0x208040 flags:0x00000000
+[  683.512548] Call trace: 
+[  683.512628]  __schedule from schedule+0x28/0xe8
+[  683.518825]  schedule from schedule_timeout+0x8c/0x10c
+[  683.522218]  schedule_timeout from rcu_gp_fqs_loop+0xf0/0x4f4
+[  683.525559]  rcu_gp_fqs_loop from rcu_gp_kthread+0x124/0x174
+[  683.528928]  rcu_gp_kthread from kthread+0x110/0x26c
+[  683.532241]  kthread from ret_from_fork+0x14/0x28
+[  683.535346] Exception stack(0xbc869fb0 to 0xbc869ff8)
+[  683.538440] 9fa0:                                     00000000 00000000 00000000 00000000
+[  683.541936] 9fc0: 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+[  683.545812] 9fe0: 00000000 00000000 00000000 00000000 00000013 00000000
+[  683.549120] rcu: Stack dump where RCU GP kthread last ran:
+[  683.552222] CPU: 0 UID: 0 PID: 190 Comm: kworker/0:4 Not tainted 6.18.65+rpt-rpi-v7 #1 VOLUNTARY  Raspbian 1:6.18.65-1+rpt1 
+[  683.556035] Hardware name: BCM2835
+[  683.559197] Workqueue: events bpf_prog_free_deferred
+[  683.562417] PC is at v7wbi_flush_kern_tlb_range+0x18/0x30
+[  683.565534] LR is at __purge_vmap_area_lazy+0x1f4/0x384
+[  683.568613] pc : [<80122e28>]    lr : [<80399fb0>]    psr: 80000113
+[  683.571832] sp : bc8f5e80  ip : 83602000  fp : 813d12a4
+[  683.574935] r10: 813d1ecc  r9 : 813d12a4  r8 : 00000001
+[  683.578001] r7 : bcabc000  r6 : 83602000  r5 : 813d12b0  r4 : 813d2b04
+[  683.581212] r3 : 80122e10  r2 : 00000000  r1 : bcabc000  r0 : a9892000
+[  683.584341] Flags: Nzcv  IRQs on  FIQs on  Mode SVC_32  ISA ARM  Segment none
+[  683.587445] Control: 10c5387d  Table: 03c3806a  DAC: 00000051
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-remount-fs.servic…[0mmount Root and Kernel File Systems.
+[  683.590477] Call trace: 
+[  699.061068] systemd[1]: Finished systemd-remount-fs.service - Remount Root and Kernel File Systems.
+[[0;32m  OK  [0m] Mounted [0;1;39msys-kernel-config.mount[0m - Kernel Configuration File System.
+         Mounting [0;1;39msys-fs-fuse-connections.mount[0m - FUSE Control File System...
+         Starting [0;1;39mregenerate_ssh_host_keys.…rvice[0m - Regenerate SSH host keys...
+         Starting [0;1;39mrpi-resize-swap-file.serv…[0mr-swap-service - resize swapfile...
+         Starting [0;1;39msystemd-growfs-root.service[0m - Grow Root File System...
+[  699.397150] systemd[1]: Mounted sys-kernel-config.mount - Kernel Configuration File System.
+[  699.522140] systemd[1]: systemd-journald.service: Scheduled restart job, restart counter is at 1.
+[  699.730065] systemd[1]: Mounting sys-fs-fuse-connections.mount - FUSE Control File System...
+[  700.120920] systemd[1]: Starting regenerate_ssh_host_keys.service - Regenerate SSH host keys...
+[  700.813520] systemd[1]: Starting rpi-resize-swap-file.service - rpi-resize-var-swap-service - resize swapfile...
+[  701.734259] systemd[1]: Starting systemd-growfs-root.service - Grow Root File System...
+[  723.525511] rcu: INFO: rcu_sched detected stalls on CPUs/tasks:
+[  723.528990] rcu: 	(detected by 0, t=2102 jiffies, g=35929, q=168 ncpus=1)
+[  723.532398] rcu: All QSes seen, last rcu_sched kthread activity 2102 (42350-40248), jiffies_till_next_fqs=1, root ->qsmask 0x0
+[  723.536207] rcu: rcu_sched kthread starved for 2102 jiffies! g35929 f0x2 RCU_GP_WAIT_FQS(5) ->state=0x0 ->cpu=0
+[  723.539825] rcu: 	Unless rcu_sched kthread gets sufficient CPU time, OOM is now expected behavior.
+[  723.543251] rcu: RCU grace-period kthread stack dump:
+[  723.546292] task:rcu_sched       state:R  running task     stack:0     pid:16    tgid:16    ppid:2      task_flags:0x208040 flags:0x00000000
+[  723.550293] Call trace: 
+[  723.550397]  __schedule from schedule+0x28/0xe8
+[  723.556114]  schedule from schedule_timeout+0x8c/0x10c
+[  723.559371]  schedule_timeout from rcu_gp_fqs_loop+0xf0/0x4f4
+[  723.562558]  rcu_gp_fqs_loop from rcu_gp_kthread+0x124/0x174
+[  723.565865]  rcu_gp_kthread from kthread+0x110/0x26c
+[  723.569070]  kthread from ret_from_fork+0x14/0x28
+[  723.572153] Exception stack(0xbc869fb0 to 0xbc869ff8)
+[  723.575157] 9fa0:                                     00000000 00000000 00000000 00000000
+[  723.578533] 9fc0: 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+[  723.581880] 9fe0: 00000000 00000000 00000000 00000000 00000013 00000000
+[  723.585066] rcu: Stack dump where RCU GP kthread last ran:
+[  723.588199] CPU: 0 UID: 0 PID: 57 Comm: kworker/0:3 Not tainted 6.18.65+rpt-rpi-v7 #1 VOLUNTARY  Raspbian 1:6.18.65-1+rpt1 
+[  723.591901] Hardware name: BCM2835
+[  723.594728] Workqueue: events do_free_init
+[  723.597699] PC is at v7wbi_flush_kern_tlb_range+0x18/0x30
+[  723.600829] LR is at __purge_vmap_area_lazy+0x1f4/0x384
+[  723.603961] pc : [<80122e28>]    lr : [<80399fb0>]    psr: 80000013
+[  723.607265] sp : bd589e70  ip : 7f1b9000  fp : 813d12a4
+[  723.610311] r10: 813d1ecc  r9 : 813d12a4  r8 : 00000001
+[  723.613327] r7 : bc957000  r6 : 7f1b9000  r5 : 813d12b0  r4 : 813d2b04
+[  723.616418] r3 : 80122e10  r2 : 00000000  r1 : bc957000  r0 : a29c9000
+[  723.619593] Flags: Nzcv  IRQs on  FIQs on  Mode SVC_32  ISA ARM  Segment none
+[  723.622823] Control: 10c5387d  Table: 03c1406a  DAC: 00000051
+[  723.625954] Call trace: 
+[  738.461352] systemd[1]: systemd-hwdb-update.service - Rebuild Hardware Database was skipped because no trigger condition checks were met.
+[  740.138155] systemd[1]: Starting systemd-journald.service - Journal Service...
+[  740.195746] systemd[1]: systemd-pstore.service - Platform Persistent Storage Archival was skipped because of an unmet condition check (ConditionDirectoryNotEmpty=/sys/fs/pstore).
+         Starting [0;1;39msystemd-journald.service[0m - Journal Service...
+[  762.795445] rcu: INFO: rcu_sched detected stalls on CPUs/tasks:
+[  762.799088] rcu: 	(detected by 0, t=2102 jiffies, g=35945, q=16 ncpus=1)
+[  762.802527] rcu: All QSes seen, last rcu_sched kthread activity 2102 (46277-44175), jiffies_till_next_fqs=1, root ->qsmask 0x0
+[  762.809859] rcu: rcu_sched kthread starved for 2102 jiffies! g35945 f0x2 RCU_GP_WAIT_FQS(5) ->state=0x0 ->cpu=0
+[  762.813559] rcu: 	Unless rcu_sched kthread gets sufficient CPU time, OOM is now expected behavior.
+[  762.817163] rcu: RCU grace-period kthread stack dump:
+[  762.820366] task:rcu_sched       state:R  running task     stack:0     pid:16    tgid:16    ppid:2      task_flags:0x208040 flags:0x00000000
+[  762.824478] Call trace: 
+[  762.824653]  __schedule from schedule+0x28/0xe8
+[  762.830704]  schedule from schedule_timeout+0x8c/0x10c
+[  762.833911]  schedule_timeout from rcu_gp_fqs_loop+0xf0/0x4f4
+[  762.837192]  rcu_gp_fqs_loop from rcu_gp_kthread+0x124/0x174
+[  762.840339]  rcu_gp_kthread from kthread+0x110/0x26c
+[  762.843531]  kthread from ret_from_fork+0x14/0x28
+[  762.846770] Exception stack(0xbc869fb0 to 0xbc869ff8)
+[  762.849949] 9fa0:                                     00000000 00000000 00000000 00000000
+[  762.853553] 9fc0: 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+[  762.856848] 9fe0: 00000000 00000000 00000000 00000000 00000013 00000000
+[  762.860099] rcu: Stack dump where RCU GP kthread last ran:
+[  762.863340] CPU: 0 UID: 0 PID: 302 Comm: kworker/0:5 Not tainted 6.18.65+rpt-rpi-v7 #1 VOLUNTARY  Raspbian 1:6.18.65-1+rpt1 
+[  762.866809] Hardware name: BCM2835
+[  762.869787] Workqueue: events bpf_prog_free_deferred
+[  762.873184] PC is at v7wbi_flush_kern_tlb_range+0x18/0x30
+[  762.876604] LR is at __purge_vmap_area_lazy+0x1f4/0x384
+[  762.879995] pc : [<80122e28>]    lr : [<80399fb0>]    psr: 80000013
+[  762.883378] sp : bc975e80  ip : 8360c000  fp : 813d12a4
+[  762.886712] r10: 813d1ecc  r9 : 813d12a4  r8 : 00000001
+[  762.890022] r7 : bc9c8000  r6 : 8360c000  r5 : 813d12b0  r4 : 813d2b04
+[  762.893433] r3 : 80122e10  r2 : 00000000  r1 : bc9c8000  r0 : a81fd000
+[  762.896948] Flags: Nzcv  IRQs on  FIQs on  Mode SVC_32  ISA ARM  Segment none
+[  762.900537] Control: 10c5387d  Table: 03c3806a  DAC: 00000051
+         Starting [0;1;39msystemd-random-seed.service[0m - Load/Save OS Random Seed...
+[[0m[0;31m*     [0m] (1 of 13) Job systemd-udev-trigger.…tart running (4min 37s / no limit)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (1 of 13) Job systemd-udev-trigger.…tart running (4min 37s / no limit)
+M[K[[0;32m  OK  [0m] Mounted [0;1;39msys-fs-fuse-connections.mount[0m - FUSE Control File System.
+[K[  762.903913] Call trace: 
+[  774.597159] systemd[1]: Starting systemd-random-seed.service - Load/Save OS Random Seed...
+[  775.293995] systemd[1]: systemd-sysctl.service: start operation timed out. Terminating.
+[  776.354221] systemd[1]: Mounted sys-fs-fuse-connections.mount - FUSE Control File System.
+[  795.555444] rcu: INFO: rcu_sched detected stalls on CPUs/tasks:
+[  795.561908] rcu: 	(detected by 0, t=2102 jiffies, g=35949, q=106 ncpus=1)
+[  795.565175] rcu: All QSes seen, last rcu_sched kthread activity 2102 (49553-47451), jiffies_till_next_fqs=1, root ->qsmask 0x0
+[  795.568932] rcu: rcu_sched kthread starved for 2102 jiffies! g35949 f0x2 RCU_GP_WAIT_FQS(5) ->state=0x0 ->cpu=0
+[  795.572487] rcu: 	Unless rcu_sched kthread gets sufficient CPU time, OOM is now expected behavior.
+[  795.576001] rcu: RCU grace-period kthread stack dump:
+[  795.579222] task:rcu_sched       state:R  running task     stack:0     pid:16    tgid:16    ppid:2      task_flags:0x208040 flags:0x00000000
+[  795.583640] Call trace: 
+[  795.583717]  __schedule from schedule+0x28/0xe8
+[  795.589399]  schedule from schedule_timeout+0x8c/0x10c
+[  795.592426]  schedule_timeout from rcu_gp_fqs_loop+0xf0/0x4f4
+[  795.595427]  rcu_gp_fqs_loop from rcu_gp_kthread+0x124/0x174
+[  795.598497]  rcu_gp_kthread from kthread+0x110/0x26c
+[  795.601346]  kthread from ret_from_fork+0x14/0x28
+[  795.604123] Exception stack(0xbc869fb0 to 0xbc869ff8)
+[  795.607123] 9fa0:                                     00000000 00000000 00000000 00000000
+[  795.610296] 9fc0: 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+[  795.613494] 9fe0: 00000000 00000000 00000000 00000000 00000013 00000000
+[  795.616550] rcu: Stack dump where RCU GP kthread last ran:
+[  795.619487] CPU: 0 UID: 0 PID: 10 Comm: kworker/0:0 Not tainted 6.18.65+rpt-rpi-v7 #1 VOLUNTARY  Raspbian 1:6.18.65-1+rpt1 
+[  795.622997] Hardware name: BCM2835
+[  795.625940] Workqueue: events bpf_prog_free_deferred
+[  795.629065] PC is at v7wbi_flush_kern_tlb_range+0x18/0x30
+[  795.632089] LR is at __purge_vmap_area_lazy+0x1f4/0x384
+[  795.635091] pc : [<80122e28>]    lr : [<80399fb0>]    psr: 80000013
+[  795.638138] sp : bc851e80  ip : 82594000  fp : 813d12a4
+[  795.641122] r10: 813d1ecc  r9 : 813d12a4  r8 : 00000001
+[  795.644086] r7 : bc9c2000  r6 : 82594000  r5 : 813d12b0  r4 : 813d2b04
+[  795.647262] r3 : 80122e10  r2 : 00000000  r1 : bc9c2000  r0 : a2a87000
+[  795.650404] Flags: Nzcv  IRQs on  FIQs on  Mode SVC_32  ISA ARM  Segment none
+[  795.653659] Control: 10c5387d  Table: 01f0c06a  DAC: 00000051
+[[0;1;31mFAILED[0m] Failed to start [0;1;39msystemd-sysctl.service[0m - Apply Kernel Variables.
+See 'systemctl status systemd-sysctl.service' for details.
+[  795.656896] Call trace: 
+[  810.465063] systemd[1]: systemd-sysctl.service: Main process exited, code=killed, status=15/TERM
+[  810.504360] systemd[1]: systemd-sysctl.service: Failed with result 'timeout'.
+[  810.591201] systemd[1]: Failed to start systemd-sysctl.service - Apply Kernel Variables.
+[  810.621251] systemd[1]: systemd-sysctl.service: Consumed 1.334s CPU time, 1.3M memory peak.
+[  810.860113] systemd[1]: systemd-journald.service: start operation timed out. Terminating.
+[[0;1;31mFAILED[0m] Failed to start [0;1;39msystemd-journald.service[0m - Journal Service.
+See 'systemctl status systemd-journald.service' for details.
+         Starting [0;1;39msystemd-journald.service[0m - Journal Service...
+[  811.022011] systemd[1]: systemd-journald.service: Failed with result 'timeout'.
+[  811.072989] systemd[1]: Failed to start systemd-journald.service - Journal Service.
+[  811.103274] systemd[1]: systemd-journald.service: Consumed 1.774s CPU time, 1.1M memory peak.
+[  811.162261] systemd[1]: systemd-journald.service: Scheduled restart job, restart counter is at 2.
+[  811.531140] systemd[1]: Starting systemd-journald.service - Journal Service...
+[  835.155436] rcu: INFO: rcu_sched detected stalls on CPUs/tasks:
+[  835.158646] rcu: 	(detected by 0, t=2102 jiffies, g=35989, q=6 ncpus=1)
+[  835.161634] rcu: All QSes seen, last rcu_sched kthread activity 2102 (53513-51411), jiffies_till_next_fqs=1, root ->qsmask 0x0
+[  835.165322] rcu: rcu_sched kthread starved for 2102 jiffies! g35989 f0x2 RCU_GP_WAIT_FQS(5) ->state=0x0 ->cpu=0
+[  835.168684] rcu: 	Unless rcu_sched kthread gets sufficient CPU time, OOM is now expected behavior.
+[  835.172035] rcu: RCU grace-period kthread stack dump:
+[  835.175011] task:rcu_sched       state:R  running task     stack:0     pid:16    tgid:16    ppid:2      task_flags:0x208040 flags:0x00000000
+[  835.179053] Call trace: 
+[  835.179152]  __schedule from schedule+0x28/0xe8
+[  835.184799]  schedule from schedule_timeout+0x8c/0x10c
+[  835.187967]  schedule_timeout from rcu_gp_fqs_loop+0xf0/0x4f4
+[  835.191087]  rcu_gp_fqs_loop from rcu_gp_kthread+0x124/0x174
+[  835.194210]  rcu_gp_kthread from kthread+0x110/0x26c
+[  835.197209]  kthread from ret_from_fork+0x14/0x28
+[  835.200220] Exception stack(0xbc869fb0 to 0xbc869ff8)
+[  835.203270] 9fa0:                                     00000000 00000000 00000000 00000000
+[  835.206550] 9fc0: 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+[  835.209832] 9fe0: 00000000 00000000 00000000 00000000 00000013 00000000
+[  835.212858] rcu: Stack dump where RCU GP kthread last ran:
+[  835.215840] CPU: 0 UID: 0 PID: 190 Comm: kworker/0:4 Not tainted 6.18.65+rpt-rpi-v7 #1 VOLUNTARY  Raspbian 1:6.18.65-1+rpt1 
+[  835.219565] Hardware name: BCM2835
+[  835.222384] Workqueue: events bpf_prog_free_deferred
+[  835.225509] PC is at v7wbi_flush_kern_tlb_range+0x18/0x30
+[  835.228509] LR is at __purge_vmap_area_lazy+0x1f4/0x384
+[  835.231523] pc : [<80122e28>]    lr : [<80399fb0>]    psr: 80000113
+[  835.234590] sp : bc8f5e80  ip : 83c48000  fp : 813d12a4
+[  835.237890] r10: 813d1ecc  r9 : 813d12a4  r8 : 00000001
+[  835.241050] r7 : bc93d000  r6 : 83c48000  r5 : 813d12b0  r4 : 813d2b04
+[  835.244312] r3 : 80122e10  r2 : 00000000  r1 : bc93d000  r0 : a945f000
+[  835.247592] Flags: Nzcv  IRQs on  FIQs on  Mode SVC_32  ISA ARM  Segment none
+[  835.250803] Control: 10c5387d  Table: 027c806a  DAC: 00000051
+[  835.253991] Call trace: 
+[  899.585442] rcu: INFO: rcu_sched detected stalls on CPUs/tasks:
+[  899.591215] rcu: 	(detected by 0, t=2102 jiffies, g=35993, q=13 ncpus=1)
+[  899.594308] rcu: All QSes seen, last rcu_sched kthread activity 2102 (59956-57854), jiffies_till_next_fqs=1, root ->qsmask 0x0
+[  899.598085] rcu: rcu_sched kthread starved for 2102 jiffies! g35993 f0x2 RCU_GP_WAIT_FQS(5) ->state=0x0 ->cpu=0
+[  899.601801] rcu: 	Unless rcu_sched kthread gets sufficient CPU time, OOM is now expected behavior.
+[  899.605097] rcu: RCU grace-period kthread stack dump:
+[  899.608133] task:rcu_sched       state:R  running task     stack:0     pid:16    tgid:16    ppid:2      task_flags:0x208040 flags:0x00000000
+[  899.611954] Call trace: 
+[  899.612042]  __schedule from schedule+0x28/0xe8
+[  899.617892]  schedule from schedule_timeout+0x8c/0x10c
+[  899.621033]  schedule_timeout from rcu_gp_fqs_loop+0xf0/0x4f4
+[  899.624058]  rcu_gp_fqs_loop from rcu_gp_kthread+0x124/0x174
+[  899.627084]  rcu_gp_kthread from kthread+0x110/0x26c
+[  899.630048]  kthread from ret_from_fork+0x14/0x28
+[  899.632772] Exception stack(0xbc869fb0 to 0xbc869ff8)
+[  899.635622] 9fa0:                                     00000000 00000000 00000000 00000000
+[  899.638738] 9fc0: 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+[  899.642093] 9fe0: 00000000 00000000 00000000 00000000 00000013 00000000
+[  899.645189] rcu: Stack dump where RCU GP kthread last ran:
+[  899.647980] CPU: 0 UID: 0 PID: 45 Comm: kworker/0:2 Not tainted 6.18.65+rpt-rpi-v7 #1 VOLUNTARY  Raspbian 1:6.18.65-1+rpt1 
+[  899.651775] Hardware name: BCM2835
+[  899.654612] Workqueue: events bpf_prog_free_deferred
+[  899.657387] PC is at v7wbi_flush_kern_tlb_range+0x18/0x30
+[  899.660318] LR is at __purge_vmap_area_lazy+0x1f4/0x384
+[  899.663332] pc : [<80122e28>]    lr : [<80399fb0>]    psr: 80000013
+[  899.666371] sp : bcd91e80  ip : 83c54000  fp : 813d12a4
+[  899.669375] r10: 813d1ecc  r9 : 813d12a4  r8 : 00000001
+[  899.672307] r7 : bc941000  r6 : 83c54000  r5 : 813d12b0  r4 : 813d2b04
+[  899.675306] r3 : 80122e10  r2 : 00000000  r1 : bc941000  r0 : a6b63000
+[  899.678415] Flags: Nzcv  IRQs on  FIQs on  Mode SVC_32  ISA ARM  Segment none
+[  899.681442] Control: 10c5387d  Table: 027c806a  DAC: 00000051
+[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (1 of 11) Job systemd-udev-trigger.…tart running (5min 15s / no limit)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (2 of 11) Job systemd-growfs-root.s…tart running (6min 20s / no limit)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (2 of 11) Job systemd-growfs-root.s…tart running (6min 57s / no limit)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (2 of 11) Job systemd-growfs-root.s…start running (7min 4s / no limit)
+[  899.684324] Call trace: 
+[  922.867119] systemd[1]: systemd-journald.service: start operation timed out. Terminating.
+M[K[    [0;31m*[0;1;31m*[0m] (3 of 11) Job dev-ttyAMA0.device/start running (7min 7s / 16min 15s)
+M[K[     [0;31m*[0m] (3 of 11) Job dev-ttyAMA0.device/start running (7min 8s / 16min 15s)
+M[K[[0;1;31mFAILED[0m] Failed to start [0;1;39msystemd-journald.service[0m - Journal Service.
+[KSee 'systemctl status systemd-journald.service' for details.[  929.281947] systemd[1]: systemd-journald.service: Failed with result 'timeout'.
+[  929.488007] systemd[1]: Failed to start systemd-journald.service - Journal Service.
+
+         Starting [0;1;39msystemd-journald.service[0m - Journal Service...
+[  930.987867] systemd[1]: systemd-journald.service: Consumed 1.683s CPU time, 1.3M memory peak.
+[  931.281036] systemd[1]: systemd-journald.service: Scheduled restart job, restart counter is at 3.
+[  932.793260] systemd[1]: Starting systemd-journald.service - Journal Service...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-udev-load-credent…[0m- Load udev Rules from Credentials.
+[  935.585034] systemd[1]: Finished systemd-udev-load-credentials.service - Load udev Rules from Credentials.
+[  938.239287] INFO: task kworker/0:1:293 blocked for more than 127 seconds.
+[  938.243756]       Not tainted 6.18.65+rpt-rpi-v7 #1 Raspbian 1:6.18.65-1+rpt1
+[  938.247989] "echo 0 > /proc/sys/kernel/hung_task_timeout_secs" disables this message.
+[  938.251199] task:kworker/0:1     state:D stack:0     pid:293   tgid:293   ppid:2      task_flags:0x4208060 flags:0x00000000
+[  938.255187] Workqueue: events_freezable mmc_rescan
+[  938.259261] Call trace: 
+[  938.259310]  __schedule from schedule+0x28/0xe8
+[  938.266232]  schedule from __mmc_claim_host+0xec/0x224
+[  938.269753]  __mmc_claim_host from mmc_sd_detect+0x1c/0x74
+[  938.272804]  mmc_sd_detect from mmc_rescan+0xa8/0x364
+[  938.276946]  mmc_rescan from process_one_work+0x174/0x3d0
+[  938.279857]  process_one_work from worker_thread+0x180/0x34c
+[  938.282701]  worker_thread from kthread+0x110/0x26c
+[  938.286296]  kthread from ret_from_fork+0x14/0x28
+[  938.289937] Exception stack(0xbc8cdfb0 to 0xbc8cdff8)
+[  938.292869] dfa0:                                     00000000 00000000 00000000 00000000
+[  938.296011] dfc0: 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+[  938.299054] dfe0: 00000000 00000000 00000000 00000000 00000013 00000000
+[  957.255469] rcu: INFO: rcu_sched detected stalls on CPUs/tasks:
+[  957.271131] rcu: 	(detected by 0, t=2102 jiffies, g=36045, q=32 ncpus=1)
+[  957.274479] rcu: All QSes seen, last rcu_sched kthread activity 2102 (65723-63621), jiffies_till_next_fqs=1, root ->qsmask 0x0
+[  957.278131] rcu: rcu_sched kthread starved for 2102 jiffies! g36045 f0x2 RCU_GP_WAIT_FQS(5) ->state=0x0 ->cpu=0
+[  957.281406] rcu: 	Unless rcu_sched kthread gets sufficient CPU time, OOM is now expected behavior.
+[  957.284460] rcu: RCU grace-period kthread stack dump:
+[  957.287485] task:rcu_sched       state:R  running task     stack:0     pid:16    tgid:16    ppid:2      task_flags:0x208040 flags:0x00000000
+[  957.291845] Call trace: 
+[  957.291947]  __schedule from schedule+0x28/0xe8
+[  957.297637]  schedule from schedule_timeout+0x8c/0x10c
+[  957.300579]  schedule_timeout from rcu_gp_fqs_loop+0xf0/0x4f4
+[  957.303783]  rcu_gp_fqs_loop from rcu_gp_kthread+0x124/0x174
+[  957.306978]  rcu_gp_kthread from kthread+0x110/0x26c
+[  957.310046]  kthread from ret_from_fork+0x14/0x28
+[  957.313076] Exception stack(0xbc869fb0 to 0xbc869ff8)
+[  957.316116] 9fa0:                                     00000000 00000000 00000000 00000000
+[  957.319625] 9fc0: 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+[  957.322778] 9fe0: 00000000 00000000 00000000 00000000 00000013 00000000
+[  957.325897] rcu: Stack dump where RCU GP kthread last ran:
+[  957.328993] CPU: 0 UID: 0 PID: 319 Comm: kworker/0:9 Not tainted 6.18.65+rpt-rpi-v7 #1 VOLUNTARY  Raspbian 1:6.18.65-1+rpt1 
+[  957.332708] Hardware name: BCM2835
+[  957.335480] Workqueue: events bpf_prog_free_deferred
+[  957.338426] PC is at v7wbi_flush_kern_tlb_range+0x18/0x30
+[  957.341509] LR is at __purge_vmap_area_lazy+0x1f4/0x384
+[  957.344471] pc : [<80122e28>]    lr : [<80399fb0>]    psr: 80000013
+[  957.347625] sp : bc95de80  ip : 83c66000  fp : 813d12a4
+[  957.350427] r10: 813d1ecc  r9 : 813d12a4  r8 : 00000001
+[  957.353219] r7 : bc96f000  r6 : 83c66000  r5 : 813d12b0  r4 : 813d2b04
+[  957.356299] r3 : 80122e10  r2 : 00000000  r1 : bc96f000  r0 : a3beb000
+[  957.359311] Flags: Nzcv  IRQs on  FIQs on  Mode SVC_32  ISA ARM  Segment none
+[  957.362584] Control: 10c5387d  Table: 027c806a  DAC: 00000051
