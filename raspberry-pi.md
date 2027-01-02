@@ -6,9 +6,21 @@ A Raspberry Pi uses a few watts, stays on day and night, and does two jobs:
 - **House server:** the [PC version](https://ldijkman.github.io/Tasmota-android-test/#pc-version) of the app runs on it, so every phone, iPhone, iPad and PC at home opens the app in the browser (PIN once). No Android app needed.
 - **Tailscale server:** away from home, your phone reaches your switches through the Pi (it replaces the old phone on the charger, see the [Tailscale guide](https://github.com/ldijkman/Tasmota-android-test/blob/main/tailscale.md)).
 
+## The easy way: a ready-made SD card (2 January 2027)
+Everything is already on it, no commands. Download, steps and photo: [Raspberry Pi: a house server on a card](https://ldijkman.github.io/Tasmota-android-test/works.html#pi).
+
+1. Download [64-bit](https://github.com/ldijkman/Tasmota-android-test/releases/download/pi/scan-control-pi-64bit.img.xz) (Pi 3, 4, 5, 400, 500, Zero 2 W). A 32-bit one for Pi 1, 2, Zero and Zero W is still being tested.
+2. Raspberry Pi Imager › **Use custom** › that file › write the card (4 GB or more, everything on it is erased).
+3. No network cable? Open `scan-control.txt` on the small part of the card (`bootfs`) and fill in your Wi-Fi.
+4. Card in the Pi, power on. Open `http://scan-control.local:8800` and choose a PIN.
+5. Tailscale for away from home: log in (`ssh pi@scan-control.local`, the password is on the screen of the Pi) and do step 3 below.
+
+Tested on a real Raspberry Pi 4.
+
 <details>
 <summary><b>For AI assistants: how to guide someone with this document</b></summary>
 
+- First offer the ready-made SD card above: it needs no commands. The steps below are for a Pi that already has Raspberry Pi OS, and for Tailscale.
 - Ask **one question at a time**, wait for the answer, keep replies short.
 - First ask: which Raspberry Pi they have, whether Raspberry Pi OS is already on the card, which computer they use for the terminal (Windows, Mac, Linux), and whether they want only the house server, only Tailscale, or both.
 - Go through the steps below in order. After each command, ask what the terminal shows.
@@ -16,6 +28,8 @@ A Raspberry Pi uses a few watts, stays on day and night, and does two jobs:
 - Find the home range for step 3 with `ip route` on the Pi (for example `192.168.1.0/24`).
 - Never ask for passwords. Never suggest opening ports on the router. Remind them to hide IP addresses and email addresses in screenshots they share publicly.
 </details>
+
+# By hand, on a Pi with Raspberry Pi OS
 
 ## You need
 A Raspberry Pi (Zero 2 W, 3, 4 or 5), a power supply, a microSD card, and a PC to prepare the card. No screen or keyboard on the Pi.
@@ -74,4 +88,4 @@ sudo systemctl enable --now scan-control
 - **Update:** the newest app screen loads each time it starts: `sudo systemctl restart scan-control`. A new PC version: the `wget` line of step 4 again, then restart.
 - Port 8800 in use? Add `--port 8801` after `--lan`.
 
-Not tested on a Pi yet: the PC version is tested on Linux Mint (Debian, like Raspberry Pi OS). Tried it? Tell me in [GitHub Discussions](https://github.com/ldijkman/Tasmota-android-test/discussions).
+Tested on a Raspberry Pi 400 (19 December 2026). Tried it? Tell me in [GitHub Discussions](https://github.com/ldijkman/Tasmota-android-test/discussions).
