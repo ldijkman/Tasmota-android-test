@@ -66,7 +66,12 @@ shutil.copyfile(IMG, SD); sh('qemu-img resize -f raw %s 4G' % SD); os.makedirs('
 mount(1, lambda m: [shutil.copy(m + '/' + f, '/tmp/k/') for f in ('kernel8.img', 'initramfs8', 'bcm2710-rpi-3-b.dtb')])
 print('=== first start: nothing filled in'); q = boot(1)
 try:
-    h = until(house, 900, 'the Pi answers on port 8800'); print(h)
+    h = until(house, 420, 'the Pi answers on port 8800'); print(h)
+    if not h:
+        shot('0-no-start')
+        for f in sorted(os.listdir(OUT)):
+            if f.endswith('.log'): print('-----', f); print(open(OUT + '/' + f, errors='replace').read()[-7000:])
+        q.kill(); sys.exit(1)
     ok('it says that a PIN is still needed', h and h.get('setup') is True)
     s, b, _ = web('GET', '/'); ok('welcome page', s == 200 and 'Choose a PIN' in b)
     s, b, _ = web('GET', '/', head={'Host': 'evil.example.com:8800'}); ok('other names are refused', s == 403, s)

@@ -6,7 +6,7 @@ on:
     branches: [pi-image]
     paths: ['pi/**', '.github/workflows/pi-image.yml']
 permissions:
-  contents: read
+  contents: write
 jobs:
   image:
     runs-on: ubuntu-24.04-arm
@@ -20,8 +20,11 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-arm qemu-utils sshpass python3-pil >/dev/null
           sudo python3 pi/boot.py /mnt/out/scan-control-pi-64bit.img /tmp/test
       - if: always()
-        uses: actions/upload-artifact@v4
-        with: {name: test, path: /tmp/test, retention-days: 5}
+        name: Keep the pictures and logs on the branch pi-image-out
+        run: |
+          sudo chown -R "$USER" /tmp/test; cd /tmp/test; git init -q -b pi-image-out; git add -A
+          git -c user.name=github-actions -c user.email=github-actions@github.com commit -qm "Start test [skip ci]"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" pi-image-out
       - name: Pack
         run: cd /mnt/out && sudo xz -T0 -6 *.img && sudo sha256sum *.xz | sudo tee SHA256.txt && ls -l
       - uses: actions/upload-artifact@v4
