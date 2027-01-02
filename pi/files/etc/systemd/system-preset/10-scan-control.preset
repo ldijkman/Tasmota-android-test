@@ -1,0 +1,7 @@
+disable scan-control-timezone.service
+disable scan-control-update.service
+enable scan-control*.service
+enable scan-control-timezone.path
+enable scan-control-update.timer
+enable getty@.service
+disable userconfig.service

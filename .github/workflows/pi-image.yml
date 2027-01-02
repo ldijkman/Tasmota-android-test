@@ -1,13 +1,28 @@
 name: Raspberry Pi image
+# Builds the SD card image and starts it in an emulator. Publishes nothing by itself.
 on:
+  workflow_dispatch:
   push:
     branches: [pi-image]
-    paths: ['pi/look.sh', '.github/workflows/pi-image.yml']
+    paths: ['pi/**', '.github/workflows/pi-image.yml']
 permissions:
   contents: read
 jobs:
-  look:
+  image:
     runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - run: sudo bash pi/look.sh
+      - name: Build
+        run: sudo bash pi/build.sh arm64 /mnt/out
+      - name: Start it as a Raspberry Pi
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-arm qemu-utils sshpass python3-pil >/dev/null
+          sudo python3 pi/boot.py /mnt/out/scan-control-pi-64bit.img /tmp/test
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: test, path: /tmp/test, retention-days: 5}
+      - name: Pack
+        run: cd /mnt/out && sudo xz -T0 -6 *.img && sudo sha256sum *.xz | sudo tee SHA256.txt && ls -l
+      - uses: actions/upload-artifact@v4
+        with: {name: image, path: /mnt/out, retention-days: 5, compression-level: 0}

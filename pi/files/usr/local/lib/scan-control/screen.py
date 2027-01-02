@@ -13,6 +13,29 @@ def state():
     except Exception: return 'off'
 
 
+def columns():
+    try:
+        with open('/dev/tty1') as f: return os.get_terminal_size(f.fileno()).columns
+    except OSError: return 80
+
+
+_qr = {}
+def qr(url):
+    """the address as a QR code for the phone camera (the encoder of the program itself)"""
+    if url not in _qr:
+        try:
+            if 'f' not in _qr:
+                import importlib.util
+                spec = importlib.util.spec_from_file_location('scan_control', PROG); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); _qr['f'] = m.qr_matrix
+            m = _qr['f'](url); n = len(m) + 4
+            g = [[False] * n, [False] * n] + [[False] * 2 + [bool(x) for x in r] + [False] * 2 for r in m] + [[False] * n, [False] * n]
+            if len(g) % 2: g.append([False] * n)
+            # light = white blocks, so it is right on a black screen
+            _qr[url] = [WHITE + ''.join({(0, 0): '█', (1, 0): '▄', (0, 1): '▀', (1, 1): ' '}[int(a), int(b)] for a, b in zip(g[i], g[i + 1])) + OFF for i in range(0, len(g), 2)]
+        except Exception: _qr[url] = []
+    return _qr[url]
+
+
 def text():
     a, s, pw = addresses(), state(), first_password()
     t = ['', logo(), '']
@@ -27,6 +50,13 @@ def text():
     t += ['', '  Log in here, or from your PC:   %sssh pi@%s.local%s' % (WHITE, host(), OFF)]
     if pw: t += ['  User: %spi%s    Password: %s%s%s    (change it with: passwd)' % (WHITE, OFF, WHITE, pw, OFF)]
     t += ['  After login, type %sscan-control%s for all commands.' % (WHITE, OFF), '', '  %sScan & Control PC %s%s' % (GREY, version(), OFF), '']
+    t = '\n'.join(t).split('\n')
+    q = qr('http://%s:8800/' % a[0][1]) if a and s != 'off' and columns() >= 110 else []
+    if q:       # wide screen: the QR code to the right
+        q = q + ['   Scan it with your phone']
+        wide = lambda x: len(re.sub(r'\033\[[0-9;]*m', '', x))
+        for i, x in enumerate(q):
+            if i + 1 < len(t): t[i + 1] += ' ' * max(2, 78 - wide(t[i + 1])) + x
     return '\n'.join(t) + '\n'
 
 

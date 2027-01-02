@@ -1,5 +1,5 @@
 """Runs as root at every start: reads scan-control.txt on the SD card (Wi-Fi, PIN, login), uses it once and takes the secrets out."""
-import hashlib, json, os, pwd, re, secrets, sys, time
+import glob, hashlib, json, os, pwd, re, secrets, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import TXT, ROOTDIR, HOME, run, setting
 NM = '/etc/NetworkManager/system-connections/scan-control-wifi.nmconnection'
@@ -26,24 +26,18 @@ def wifi():
     fd = os.open(NM, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, 'w') as f: f.write(t)
     os.chmod(NM, 0o600)
-    run('rfkill', 'unblock', 'wifi'); run('nmcli', 'radio', 'wifi', 'on')
+    for d in glob.glob('/sys/class/rfkill/rfkill*'):      # Raspberry Pi OS keeps Wi-Fi off until there is a country
+        try:
+            if open(d + '/type').read().strip() == 'wlan': open(d + '/soft', 'w').write('0')
+        except OSError: pass
+    run('nmcli', 'radio', 'wifi', 'on')
     r = run('nmcli', 'connection', 'load', NM)
     say('Wi-Fi: set', '' if r.returncode == 0 else r.stderr.strip())
-    try: run('nmcli', '--wait', '40', 'connection', 'up', 'scan-control-wifi', timeout=50)
-    except Exception: pass    # it keeps trying by itself
+    run('nmcli', '--wait', '0', 'connection', 'up', 'scan-control-wifi')    # it keeps trying by itself
     return ['WIFI_PASSWORD']
 
 
 def ssid(name): return ''.join('%d;' % b for b in name.encode('utf-8'))   # as numbers: every character works
-
-
-def own_user():
-    """Raspberry Pi Imager (or its files) made a user: then the login is his, we leave it alone"""
-    for p in ('/boot/firmware/user-data', '/boot/firmware/userconf.txt', '/boot/firmware/userconf', '/boot/firmware/firstrun.sh'):
-        try: t = open(p, encoding='utf-8', errors='replace').read()
-        except OSError: continue
-        if not p.endswith('user-data') or re.search(r'(?m)^\s*(users?|password|chpasswd)\s*:', t): return True
-    return False
 
 
 def shadow():
@@ -61,10 +55,9 @@ def login():
     made = False
     if not pw:
         if os.path.exists(mark): return []
-        if own_user(): open(mark, 'w').close(); return []
         abc = 'abcdefghjkmnpqrstuvwxyz23456789'     # no l 1 o 0 i: easy to read from a screen
         pw = '-'.join(''.join(secrets.choice(abc) for _ in range(4)) for _ in range(3)); made = True
-    run('usermod', '-s', '/bin/bash', 'pi')
+    run('usermod', '-s', '/bin/bash', '-aG', 'sudo', 'pi')
     r = run('chpasswd', input='pi:%s\n' % pw)
     if r.returncode: say('Login:', r.stderr.strip()); return []
     f = ROOTDIR + '/login'

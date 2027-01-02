@@ -4,3 +4,4 @@ Description=Scan and Control: set the time zone
 [Service]
 Type=oneshot
 ExecStart=/usr/bin/python3 /usr/local/lib/scan-control/timezone.py
+TimeoutStartSec=30

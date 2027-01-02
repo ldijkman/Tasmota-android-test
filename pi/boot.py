@@ -1,0 +1,118 @@
+"""Starts the image in QEMU as a Raspberry Pi 3 and uses it like a person: welcome page, PIN, app page, ssh login, commands.
+sudo python3 pi/boot.py IMAGE OUTDIR"""
+import http.client, json, os, re, shutil, socket, subprocess, sys, time
+IMG, OUT = sys.argv[1], sys.argv[2]; os.makedirs(OUT, exist_ok=True)
+SD, MNT, MON = '/mnt/sd.img', '/mnt/m', '/tmp/mon'; bad = 0
+sh = lambda c, **k: subprocess.run(c, shell=True, capture_output=True, text=True, **k)
+
+
+def ok(name, yes, more=''):
+    global bad; bad += not yes; print(('OK    ' if yes else 'WRONG ') + name, '' if yes and not more else '· ' + str(more)[:1500], flush=True)
+
+
+def mount(part, f):
+    L = sh('losetup -fP --show ' + SD).stdout.strip(); os.makedirs(MNT, exist_ok=True); r = sh('mount %sp%d %s' % (L, part, MNT))
+    try: return f(MNT)
+    finally: sh('umount ' + MNT); sh('losetup -d ' + L)
+
+
+def boot(n):
+    if os.path.exists(MON): os.remove(MON)
+    a = ['qemu-system-aarch64', '-M', 'raspi3b', '-cpu', 'cortex-a53', '-smp', '4', '-m', '1G', '-kernel', '/tmp/k/kernel8.img', '-initrd', '/tmp/k/initramfs8', '-dtb', '/tmp/k/bcm2710-rpi-3-b.dtb',
+         '-append', 'rw root=/dev/mmcblk0p2 rootfstype=ext4 rootwait fsck.repair=yes console=ttyAMA1,115200 console=ttyAMA0,115200 console=tty1 dwc_otg.lpm_enable=0 dwc_otg.fiq_fsm_enable=0 bcm2708_fb.fbwidth=1280 bcm2708_fb.fbheight=720 bcm2708_fb.fbdepth=32',
+         '-drive', 'file=%s,format=raw,if=sd' % SD, '-display', 'none', '-serial', 'file:%s/serial%d.log' % (OUT, n), '-serial', 'file:%s/serial%db.log' % (OUT, n), '-monitor', 'unix:%s,server,nowait' % MON,
+         '-usb', '-device', 'usb-kbd', '-device', 'usb-net,netdev=n', '-netdev', 'user,id=n,hostfwd=tcp:127.0.0.1:8800-:8800,hostfwd=tcp:127.0.0.1:2222-:22']
+    return subprocess.Popen(a, stdout=open('%s/qemu%d.log' % (OUT, n), 'w'), stderr=subprocess.STDOUT)
+
+
+def mon(*cmds):
+    s = socket.socket(socket.AF_UNIX); s.connect(MON); time.sleep(.3)
+    for c in cmds: s.sendall((c + '\n').encode()); time.sleep(.25)
+    time.sleep(1); s.close()
+
+
+def shot(name):
+    try:
+        mon('screendump /tmp/s.ppm'); time.sleep(1)
+        from PIL import Image; Image.open('/tmp/s.ppm').save('%s/%s.png' % (OUT, name))
+    except Exception as e: print('no picture:', e)
+
+
+def keys(text):
+    m = {' ': 'spc', '\n': 'ret', '-': 'minus'}; mon(*['sendkey ' + m.get(c, c) for c in text])
+
+
+def web(method, path, body=None, head=None):
+    c = http.client.HTTPConnection('127.0.0.1', 8800, timeout=30)
+    c.request(method, path, body, dict(head or {})); r = c.getresponse(); return r.status, r.read().decode('utf-8', 'replace'), r.getheaders()
+
+
+def until(f, sec, what):
+    t = time.time()
+    while time.time() - t < sec:
+        try:
+            r = f()
+            if r: ok('%s (%d s)' % (what, time.time() - t), True); return r
+        except Exception: pass
+        time.sleep(3)
+    ok(what, False, 'not within %d s' % sec)
+
+
+def house():
+    s, b, _ = web('GET', '/manifest.json'); return json.loads(b)['house'] if s == 200 else None
+
+
+shutil.copyfile(IMG, SD); sh('qemu-img resize -f raw %s 4G' % SD); os.makedirs('/tmp/k', exist_ok=True)
+mount(1, lambda m: [shutil.copy(m + '/' + f, '/tmp/k/') for f in ('kernel8.img', 'initramfs8', 'bcm2710-rpi-3-b.dtb')])
+print('=== first start: nothing filled in'); q = boot(1)
+try:
+    h = until(house, 900, 'the Pi answers on port 8800'); print(h)
+    ok('it says that a PIN is still needed', h and h.get('setup') is True)
+    s, b, _ = web('GET', '/'); ok('welcome page', s == 200 and 'Choose a PIN' in b)
+    s, b, _ = web('GET', '/', head={'Host': 'evil.example.com:8800'}); ok('other names are refused', s == 403, s)
+    s, b, _ = web('POST', '/setup', '{"pin":"12"}', {'X-Setup': '1'}); ok('a short PIN is refused', s == 400, s)
+    time.sleep(25); shot('1-first-start')
+    s, b, hd = web('POST', '/setup', json.dumps({'pin': '2468', 'tz': 'Europe/Amsterdam'}), {'X-Setup': '1'}); ok('PIN chosen', s == 200, s)
+    ck = [v.split(';')[0] for k, v in hd if k.lower() == 'set-cookie']
+    until(lambda: not house().get('setup'), 300, 'the real house server took over'); time.sleep(20); until(lambda: house() and True, 120, 'still there')
+    s, b, _ = web('GET', '/', head={'Cookie': ck[0]}); ok('the app opens, no second PIN question', 'window.Tasmota' in b and 'window.__PC=' in b, b[:200])
+    m = re.search(r'window\.__PC=(\{.*?\})</script>', b); tok = json.loads(m.group(1))['token'] if m else ''
+    s, b, _ = web('GET', '/'); ok('another device gets the PIN page', 'Enter the PIN' in b and 'window.Tasmota' not in b)
+    s, b, _ = web('POST', '/api/netscan', '{"range":"10.0.2.1-5"}', {'Cookie': ck[0], 'X-PC-Token': tok, 'Content-Type': 'application/json'}); ok('Network scan works', s == 200 and '"ok": true' in b.replace('"ok":true', '"ok": true') and '10.0.2.2' in b, b[:500])
+    time.sleep(15); shot('2-running'); time.sleep(20)
+finally: q.terminate(); q.wait()
+
+
+def fill(m):
+    f = m + '/scan-control.txt'; t = open(f, newline='').read(); ok('the text file is still as it was', 'WIFI_NAME=\r\n' in t)
+    for k, v in (('WIFI_NAME', 'Café & home; #1'), ('WIFI_PASSWORD', 'geheim\\wifi 123'), ('PIN', '97531'), ('LOGIN_PASSWORD', 'lampen123')): t = t.replace(k + '=\r\n', k + '=' + v + '\r\n')
+    open(f, 'w', newline='').write(t)
+
+
+def root(m):
+    p = open(m + '/var/lib/scan-control-root/login').read().split('\n')[0]; ok('the Pi made its own password', re.fullmatch(r'[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}', p))
+    sd = open(m + '/etc/shadow').read(); ok('root stays locked', re.search(r'(?m)^root:[*!]', sd)); ok('its own ssh keys', len([x for x in os.listdir(m + '/etc/ssh') if x.startswith('ssh_host')]) > 2)
+
+
+mount(2, root); mount(1, fill)
+print('=== second start: everything filled in on the SD card'); q = boot(2)
+S = "sshpass -p lampen123 ssh -p 2222 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=20 pi@127.0.0.1 "
+ssh = lambda c, t=120: sh(S + "'" + c.replace("'", "'\\''") + "'", timeout=t)
+try:
+    until(lambda: ssh('true').returncode == 0, 900, 'log in with ssh and the chosen password'); until(house, 200, 'the house server runs')
+    c = http.client.HTTPConnection('127.0.0.1', 8800, timeout=30); c.request('POST', '/login', 'pin=97531', {'Content-Type': 'application/x-www-form-urlencoded'}); r = c.getresponse(); ok('the PIN of the text file works', r.getheader('Set-Cookie'), r.status)
+    t = ssh('cat /boot/firmware/scan-control.txt').stdout; ok('passwords and PIN are out of the text file', 'geheim' not in t and '97531' not in t and 'lampen' not in t and 'WIFI_NAME=Café' in t, t[-500:] if 'geheim' in t else '')
+    L = sh('losetup -fP -r --show ' + SD).stdout.strip(); ok('and not left behind on the card', sh('dd if=%sp1 bs=1M | grep -c -a geheim' % L).stdout.strip() == '0'); sh('losetup -d ' + L)
+    n = sh(S + "-t 'sudo -S -p \"\" cat /etc/NetworkManager/system-connections/scan-control-wifi.nmconnection' <<< lampen123 2>&1", executable='/bin/bash').stdout; ok('Wi-Fi is set', 'psk=geheim\\\\wifi 123' in n, n)
+    print(ssh('nmcli -f NAME,TYPE,DEVICE con show; nmcli -f connection.id,802-11-wireless.ssid con show scan-control-wifi; nmcli radio').stdout)
+    print(ssh('scan-control').stdout); r = ssh('scan-control restart; echo $?'); ok('scan-control restart, no password asked', r.stdout.strip().endswith('0'), r.stdout + r.stderr)
+    r = ssh('sudo -n cat /etc/shadow'); ok('other root things do ask the password', r.returncode != 0)
+    r = ssh('systemctl --failed --no-legend --plain'); ok('nothing failed', not r.stdout.strip(), r.stdout)
+    r = ssh('timedatectl show -p Timezone --value'); ok('time zone from the browser', r.stdout.strip() == 'Europe/Amsterdam', r.stdout)
+    r = ssh('hostname; df -h / | tail -1; free -m | sed -n 2p; ss -tlnH; systemctl is-enabled scan-control-update.timer ssh userconfig; cat /etc/scan-control-image; systemd-analyze'); print(r.stdout, r.stderr)
+    until(house, 120, 'back after the restart'); r = ssh('scan-control update', 300); print(r.stdout, r.stderr); ok('update: looks on GitHub', 'newest version' in r.stdout or 'Done' in r.stdout)
+    print(sh(S + "-t 'sudo -S -p \"\" journalctl -b -o cat -u scan-control-setup -u scan-control -u scan-control-screen -u scan-control-timezone --no-pager' <<< lampen123 2>&1 | tail -60", executable='/bin/bash').stdout)
+    shot('3-text-file'); keys('pi\n'); time.sleep(4); keys('lampen123\n'); time.sleep(25); shot('4-after-login'); keys('scan-control\n'); time.sleep(12); shot('5-command')
+except Exception as e: ok('test', False, repr(e))
+finally: q.terminate(); q.wait()
+print('\n%s' % ('ALL OK' if not bad else '%d WRONG' % bad)); sys.exit(bool(bad))
