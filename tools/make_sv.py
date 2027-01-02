@@ -759,6 +759,9 @@ T = [
 ('>💾 Download and how to</a>', '>💾 Ladda ner och guide</a>'),
 ('🍓 New: Raspberry Pi SD card images. Write the card, switch the Pi on, choose a PIN: your own house server', '🍓 Nytt: SD-kortsavbilder för Raspberry Pi. Skriv kortet, slå på Pi:n, välj en PIN-kod: din egen hemserver'),
     ('#video-shelly-tasmota-raspberry-pi-card" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-raspberry-pi-card" style="color:inherit;text-decoration:underline">🎬 Se videon</a>'),
+    ('<b>An app for every lamp!? One is enough.</b>', '<b>En app för varje lampa!? En räcker.</b>'),
+    ('<small>Half a minute. Watch it, and share it with a friend</small>', '<small>En halv minut. Titta och dela den med en vän</small>'),
+    ('>💡 One App for every lamp: share it</a></li>', '>💡 En app för alla lampor: dela den</a></li>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

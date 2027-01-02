@@ -974,6 +974,9 @@ T = [
 ('>💾 Download and how to</a>', '>💾 Download en uitleg</a>'),
 ('🍓 New: Raspberry Pi SD card images. Write the card, switch the Pi on, choose a PIN: your own house server', '🍓 Nieuw: SD-kaart-images voor de Raspberry Pi. Schrijf de kaart, zet de Pi aan, kies een pincode: je eigen huisserver'),
     ('#video-shelly-tasmota-raspberry-pi-card" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-raspberry-pi-card" style="color:inherit;text-decoration:underline">🎬 Bekijk de video</a>'),
+    ('<b>An app for every lamp!? One is enough.</b>', '<b>Een app voor elke lamp!? Eén is genoeg.</b>'),
+    ('<small>Half a minute. Watch it, and share it with a friend</small>', '<small>Een halve minuut. Bekijk hem en deel hem met een vriend</small>'),
+    ('>💡 One App for every lamp: share it</a></li>', '>💡 Eén app voor elke lamp: deel het</a></li>'),
 ]
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels
 _i = s.index('<figure class="bar"'); _j = s.index('</figure>', _i) + len('</figure>')

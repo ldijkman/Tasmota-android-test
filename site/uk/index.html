@@ -180,6 +180,7 @@ nav ul a:hover{color:#fff}
 .vids{padding:100px 0;background:#0b1120;border-block:1.5px solid var(--line)}
 .vgrid [data-more],.vgrid .vcell:has([data-more]){display:none}   /* only on videos.html; here for the #video-… links and the player */
 .vall{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:center;margin-top:30px}
+.calm.oa{display:flex;max-width:640px;margin:22px auto 26px;padding:12px 20px 12px 12px;border-color:var(--amber);background:rgba(240,166,48,.1)}.calm.oa img{flex:none;width:190px;height:auto;border-radius:9px}.calm.oa b{color:var(--amber);font-size:1.25rem}.calm.oa i{margin-left:auto;color:var(--amber)}@media (max-width:560px){.calm.oa{gap:13px;padding:10px 12px 10px 10px}.calm.oa img{width:128px}.calm.oa b{font-size:1.06rem}.calm.oa small{font-size:.95rem}}
 .vgrid{align-items:start}.vall .btn{background:var(--amber);border-color:var(--amber);color:#1a1000;font-size:1.2rem;padding:16px 28px}
 .vall .btn i{font-style:normal;opacity:.75;margin-left:4px}
 .vgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;margin-top:44px}
@@ -1172,6 +1173,7 @@ document.addEventListener('click', e => { if (!e.target.closest('#topBar')) tbCl
   <div class="wrap">
     <h2 id="vid-h">Подивіться, як це працює.</h2>
     <p class="lead" style="margin-top:14px">Відео каже більше, ніж тисяча слів. Короткі відео з поясненнями (англійською), зняті в живому демо.</p>
+    <a class="calm oa" href="/Tasmota-android-test/one-app.html"><img src="/Tasmota-android-test/img/og-one-app.jpg" width="1200" height="630" alt="" loading="lazy"><span><b>Окремий застосунок для кожної лампи!? Досить одного.</b><small>Пів хвилини. Подивіться й поділіться з другом</small></span><i aria-hidden="true">›</i></a>
     <div class="vgrid">
       <button class="vcard" data-v="../shelly-tasmota-raspberry-pi-card.mp4" data-app="1" data-guide="/Tasmota-android-test/works.html#pi" data-gt="🍓 Raspberry Pi: завантаження та інструкція"><span class="fr"><img src="../img/poster-raspberry-pi-card.jpg" alt="" loading="lazy" width="432" height="540"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></span></span><b>Нове: Raspberry Pi, домашній сервер на одній SD-картці</b><span class="len">12 min</span></button>
       <button class="vcard" data-v="../shelly-tasmota-router-tailscale.mp4" data-more="1" data-app="1" data-guide="/Tasmota-android-test/manual.html#away" data-gt="🌍 Керування, коли вас немає вдома: як це працює"><span class="fr"><img src="../img/poster-router-tailscale.jpg" alt="" loading="lazy" width="432" height="540"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></span></span><b>Нове: ваші лампи звідусіль, це робить роутер</b><span class="len">2.5 min</span></button>
@@ -1565,6 +1567,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   
   <h4>2 January 2027</h4>
   <ul>
+    <li>🔗 The <a href="/Tasmota-android-test/one-app.html">share page of the short video</a> “An app for every lamp!? One is enough.”: a Share button that stays in sight. It is now in the list of <a href="/Tasmota-android-test/#videos">videos</a> and in the menus too.</li>
     <li>🖱️ <a href="/Tasmota-android-test/works.html#pi-menu">A handy, human friendly menu</a> for the Raspberry Pi house server: arrow keys, numbers or mouse, with a QR code for your phone.</li>
     <li>🧊 <a href="/Tasmota-android-test/works.html#linux-frozen">Linux is frozen?</a> The keys to get it going again, another terminal with Ctrl+Alt+F3, and <a href="/Tasmota-android-test/works.html#linux-keys">handy keys</a>.</li>
     <li>🌍 <a href="/Tasmota-android-test/works.html#linux-time">Linux commands</a>: find and set your own time zone, by typing or with a menu.</li>
@@ -3329,6 +3332,7 @@ Promise.all([ghJson('https://api.github.com/repos/ldijkman/camerastream/releases
     <li class="fm-demo"><a href="/Tasmota-android-test/projects.html">🤓 Build it yourself</a></li>
     <li><a href="#features">Можливості</a></li>
     <li class="fm-demo"><a href="/Tasmota-android-test/videos.html">🎬 Відео</a></li>
+    <li><a href="/Tasmota-android-test/one-app.html">💡 Один застосунок для всіх ламп: поділитися</a></li>
     <li><a href="#brainstorm">Brainstorm 💡🤯</a></li>
     <li><a href="/Tasmota-android-test/projects.html#thermo-shots">Знімки екрана термостата</a></li>
     <li><a href="#shots">Знімки екрана Tasmota</a></li>

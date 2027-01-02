@@ -812,6 +812,9 @@ T = [
 ('>💾 Download and how to</a>', '>💾 Téléchargement et mode d’emploi</a>'),
 ('🍓 New: Raspberry Pi SD card images. Write the card, switch the Pi on, choose a PIN: your own house server', '🍓 Nouveau : images de carte SD pour le Raspberry Pi. Écrivez la carte, allumez le Pi, choisissez un code PIN : votre propre serveur maison'),
     ('#video-shelly-tasmota-raspberry-pi-card" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-raspberry-pi-card" style="color:inherit;text-decoration:underline">🎬 Voir la vidéo</a>'),
+    ('<b>An app for every lamp!? One is enough.</b>', '<b>Une appli par lampe !? Une seule suffit.</b>'),
+    ('<small>Half a minute. Watch it, and share it with a friend</small>', '<small>Une demi-minute. À regarder, et à partager avec un ami</small>'),
+    ('>💡 One App for every lamp: share it</a></li>', '>💡 Une appli pour toutes les lampes : partagez</a></li>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

@@ -952,6 +952,9 @@ T = [
 ('>💾 Download and how to</a>', '>💾 Descarga e instrucciones</a>'),
 ('🍓 New: Raspberry Pi SD card images. Write the card, switch the Pi on, choose a PIN: your own house server', '🍓 Nuevo: imágenes de tarjeta SD para la Raspberry Pi. Graba la tarjeta, enciende la Pi, elige un PIN: tu propio servidor de casa'),
     ('#video-shelly-tasmota-raspberry-pi-card" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-raspberry-pi-card" style="color:inherit;text-decoration:underline">🎬 Ver el vídeo</a>'),
+    ('<b>An app for every lamp!? One is enough.</b>', '<b>¿¡Una app para cada lámpara!? Con una basta.</b>'),
+    ('<small>Half a minute. Watch it, and share it with a friend</small>', '<small>Medio minuto. Mírelo y compártalo con un amigo</small>'),
+    ('>💡 One App for every lamp: share it</a></li>', '>💡 Una app para todas las lámparas: compártala</a></li>'),
 ]
 
 
