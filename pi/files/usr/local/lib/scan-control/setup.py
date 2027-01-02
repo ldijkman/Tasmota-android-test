@@ -65,8 +65,12 @@ def login():
         fd = os.open(f, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
         with os.fdopen(fd, 'w') as o: o.write(pw + '\n' + shadow() + '\n')
     elif os.path.exists(f): os.remove(f)
-    run('ssh-keygen', '-A'); run('systemctl', '--no-block', 'enable', '--now', 'ssh')
     open(mark, 'w').close(); say('Login: user pi is ready')
+    try:
+        run('ssh-keygen', '-A')
+        if run('systemctl', 'is-enabled', 'ssh').returncode: run('systemctl', 'enable', 'ssh')
+        run('systemctl', '--no-block', 'start', 'ssh')
+    except Exception as e: say('ssh:', type(e).__name__, e)
     return ['LOGIN_PASSWORD'] if not made else []
 
 

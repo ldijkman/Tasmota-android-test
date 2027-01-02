@@ -34,7 +34,7 @@ def logo():
 
 
 def run(*a, **k):
-    return subprocess.run(a, capture_output=True, text=True, timeout=k.pop('timeout', 30), **k)
+    return subprocess.run(a, capture_output=True, text=True, timeout=k.pop('timeout', 60), **k)
 
 
 def version(path=PROG):

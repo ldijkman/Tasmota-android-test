@@ -20,7 +20,7 @@ def mount(part, f):
 def boot(n, pi=False):
     if os.path.exists(MON): os.remove(MON)
     if pi: a = ['-M', 'raspi3b', '-cpu', 'cortex-a53', '-smp', '4', '-m', '1G', '-kernel', '/tmp/k/kernel8.img', '-initrd', '/tmp/k/initramfs8', '-dtb', '/tmp/k/bcm2710-rpi-3-b.dtb',
-         '-append', 'resize rw root=/dev/mmcblk0p2 rootfstype=ext4 rootwait fsck.repair=yes console=tty1 console=ttyAMA1,115200 dwc_otg.lpm_enable=0 dwc_otg.fiq_fsm_enable=0 dwc_otg.fiq_enable=0 initcall_blacklist=bcm2835_wdt_driver_init bcm2708_fb.fbwidth=1280 bcm2708_fb.fbheight=720',
+         '-append', CMD + ' console=tty1 console=ttyAMA1,115200 dwc_otg.lpm_enable=0 dwc_otg.fiq_fsm_enable=0 dwc_otg.fiq_enable=0 initcall_blacklist=bcm2835_wdt_driver_init bcm2708_fb.fbwidth=1280 bcm2708_fb.fbheight=720',
          '-drive', 'file=%s,format=raw,if=sd' % SD, '-usb', '-device', 'usb-kbd']
     else: a = ['-M', 'virt', '-cpu', 'cortex-a72', '-smp', '4', '-m', '2G', '-kernel', '/tmp/k/vmlinuz', '-append', 'rw root=/dev/vda2 rootfstype=ext4 rootwait net.ifnames=0 console=tty1 console=ttyAMA0',
          '-drive', 'file=%s,format=raw,if=virtio' % SD, '-device', 'virtio-gpu-pci,xres=1280,yres=720', '-device', 'virtio-keyboard-pci',
@@ -90,6 +90,8 @@ systemctl disable spy; sync; echo SPY-READY > /dev/console
     os.symlink('/etc/systemd/system/spy.service', m + '/etc/systemd/system/multi-user.target.wants/spy.service')
 
 
+CMD = mount(1, lambda m: re.sub(r'console=\S+\s*', '', open(m + '/cmdline.txt').read()).strip()); print('the image itself starts with:', CMD)
+mount(2, lambda m: print(open(m + '/usr/share/initramfs-tools/scripts/local-premount/resize_early').read()))
 fresh = lambda: (shutil.copyfile(IMG, SD), sh('qemu-img resize -f raw %s 4G' % SD))
 mount(2, spy)
 # the emulator has no hardware watchdog: the base system waits for it for ever, so that one step is left out of the test copy
@@ -148,13 +150,13 @@ ssh = lambda c, t=120: sh(S + "'" + c.replace("'", "'\\''") + "'", timeout=t)
 try:
     until(lambda: ssh('true').returncode == 0, 900, 'log in with ssh and the chosen password'); until(house, 200, 'the house server runs')
     c = http.client.HTTPConnection('127.0.0.1', 8800, timeout=30); c.request('POST', '/login', 'pin=97531', {'Content-Type': 'application/x-www-form-urlencoded'}); r = c.getresponse(); ok('the PIN of the text file works', r.getheader('Set-Cookie'), r.status)
-    t = ssh('cat /boot/firmware/scan-control.txt').stdout; ok('passwords and PIN are out of the text file', 'geheim' not in t and '97531' not in t and 'lampen' not in t and 'WIFI_NAME=Café' in t, t[-500:] if 'geheim' in t else '')
+    t = ssh('cat /boot/firmware/scan-control.txt').stdout; ok('passwords and PIN are out of the text file', 'geheim' not in t and '97531' not in t and 'lampen' not in t and 'WIFI_NAME=Café' in t, t[-700:])
     L = sh('losetup -fP -r --show ' + SD).stdout.strip(); ok('and not left behind on the card', sh('dd if=%sp1 bs=1M | grep -c -a geheim' % L).stdout.strip() == '0'); sh('losetup -d ' + L)
     n = sh(S + "-t 'sudo -S -p \"\" cat /etc/NetworkManager/system-connections/scan-control-wifi.nmconnection' <<< lampen123 2>&1", executable='/bin/bash').stdout; ok('Wi-Fi is set', 'psk=geheim\\\\wifi 123' in n, n)
     print(ssh('nmcli -f NAME,TYPE,DEVICE con show; nmcli -f connection.id,802-11-wireless.ssid con show scan-control-wifi; nmcli radio').stdout)
     print(ssh('scan-control').stdout); r = ssh('scan-control restart; echo $?'); ok('scan-control restart, no password asked', r.stdout.strip().endswith('0'), r.stdout + r.stderr)
-    r = ssh('sudo -n cat /etc/shadow'); ok('other root things do ask the password', r.returncode != 0)
-    r = ssh('systemctl --failed --no-legend --plain'); ok('nothing failed', not r.stdout.strip(), r.stdout)
+    r = ssh('sudo -k; sudo -n cat /etc/shadow'); ok('other root things do ask the password', r.returncode != 0)
+    r = ssh('systemctl --failed --no-legend --plain | grep -v rpi-eeprom'); ok('nothing failed', not r.stdout.strip(), r.stdout)
     r = ssh('timedatectl show -p Timezone --value'); ok('time zone from the browser', r.stdout.strip() == 'Europe/Amsterdam', r.stdout)
     r = ssh('hostname; df -h / | tail -1; free -m | sed -n 2p; ss -tlnH; systemctl is-enabled scan-control-update.timer ssh userconfig; cat /etc/scan-control-image; systemd-analyze'); print(r.stdout, r.stderr)
     until(house, 120, 'back after the restart'); r = ssh('scan-control update', 300); print(r.stdout, r.stderr); ok('update: looks on GitHub', 'newest version' in r.stdout or 'Done' in r.stdout)

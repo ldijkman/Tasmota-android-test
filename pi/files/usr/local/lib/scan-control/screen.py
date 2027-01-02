@@ -51,12 +51,12 @@ def text():
     if pw: t += ['  User: %spi%s    Password: %s%s%s    (change it with: passwd)' % (WHITE, OFF, WHITE, pw, OFF)]
     t += ['  After login, type %sscan-control%s for all commands.' % (WHITE, OFF), '', '  %sScan & Control PC %s%s' % (GREY, version(), OFF), '']
     t = '\n'.join(t).split('\n')
-    q = qr('http://%s:8800/' % a[0][1]) if a and s != 'off' and columns() >= 110 else []
+    q = qr('http://%s:8800/' % a[0][1]) if a and s != 'off' and columns() >= 104 else []
     if q:       # wide screen: the QR code to the right
         q = q + ['   Scan it with your phone']
         wide = lambda x: len(re.sub(r'\033\[[0-9;]*m', '', x))
         for i, x in enumerate(q):
-            if i + 1 < len(t): t[i + 1] += ' ' * max(2, 78 - wide(t[i + 1])) + x
+            if i + 1 < len(t): t[i + 1] += ' ' * max(2, 74 - wide(t[i + 1])) + x
     return '\n'.join(t) + '\n'
 
 

@@ -10,7 +10,7 @@ RemainAfterExit=yes
 StateDirectory=scan-control-root
 StateDirectoryMode=0700
 ExecStart=/usr/bin/python3 /usr/local/lib/scan-control/setup.py
-TimeoutStartSec=90
+TimeoutStartSec=300
 
 [Install]
 WantedBy=multi-user.target
