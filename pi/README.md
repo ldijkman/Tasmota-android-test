@@ -27,5 +27,5 @@ After login, type `scan-control`: status, restart, stop, start, pin, update, log
 ## What is in it
 
 - `files/opt/scan-control/start.py`: the welcome page; after that `pc/scan-control.py --lan`, under its own user without rights on the rest of the Pi.
-- `files/usr/local/lib/scan-control/`: `setup.py` (reads `scan-control.txt` and takes the passwords out of it), `screen.py` (logo, addresses, QR code), `update.py` (at night; the old version comes back when the new one does not start), `timezone.py` (from the browser at the first visit).
+- `files/usr/local/lib/scan-control/`: `setup.py` (reads `scan-control.txt` and takes the passwords out of it), `screen.py` (logo, addresses, QR code), `update.py` (at night; the old version comes back when the new one does not start), `menu.py` (the menu of `scan-control` and `?`: arrow keys, numbers, mouse; Python curses), `timezone.py` (from the browser at the first visit).
 - `build.sh` makes the image, `boot.py` starts it in an emulator and tries everything, `.github/workflows/pi-image.yml` runs both.

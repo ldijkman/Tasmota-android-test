@@ -183,6 +183,8 @@ try:
     n = sh(S + "-t 'sudo -S -p \"\" cat /etc/NetworkManager/system-connections/scan-control-wifi.nmconnection' <<< lampen123 2>&1", executable='/bin/bash').stdout; ok('Wi-Fi is set', 'psk=geheim\\\\wifi 123' in n, n)
     print(ssh('nmcli -f NAME,TYPE,DEVICE con show; nmcli -f connection.id,802-11-wireless.ssid con show scan-control-wifi; nmcli radio').stdout)
     print(ssh('scan-control').stdout); r = ssh('scan-control restart; echo $?'); ok('scan-control restart, no password asked', r.stdout.strip().endswith('0'), r.stdout + r.stderr)
+    r = ssh("bash -ic '. /etc/profile; eval \"?\"' 2>/dev/null"); ok('? = scan-control', 'scan-control poweroff' in r.stdout, r.stdout + r.stderr)
+    r = sh(S + "-tt 'TERM=xterm-256color scan-control' <<< q 2>&1", executable='/bin/bash').stdout; ok('the menu opens and closes', 'Switch the Pi off' in r, r[-600:])
     r = ssh('sudo -k; sudo -n cat /etc/shadow'); ok('other root things do ask the password', r.returncode != 0)
     r = ssh('systemctl --failed --no-legend --plain | grep -v rpi-eeprom'); ok('nothing failed', not r.stdout.strip(), r.stdout)
     r = ssh('timedatectl show -p Timezone --value'); ok('time zone from the browser', r.stdout.strip() == 'Europe/Amsterdam', r.stdout)

@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-"""scan-control: the commands of the house server on the Raspberry Pi"""
+"""scan-control: the menu and the commands of the house server on the Raspberry Pi"""
 import getpass, os, re, subprocess, sys
 sys.path.insert(0, '/usr/local/lib/scan-control')
 from common import *
@@ -16,6 +16,7 @@ def status():
 def main():
     c = sys.argv[1] if len(sys.argv) > 1 else ''
     if c in ('restart', 'stop', 'start', 'log', 'update', 'wifi', 'reboot', 'poweroff', 'pin') and os.geteuid(): go('sudo', ME, c)    # allowed without a password, see /etc/sudoers.d
+    if c == 'menu' or (not c and sys.stdin.isatty() and sys.stdout.isatty() and os.environ.get('TERM', 'dumb') != 'dumb'): go('/usr/bin/python3', '-I', '/usr/local/lib/scan-control/menu.py')
     if c == 'status': status()
     elif c in ('restart', 'stop', 'start'): go('systemctl', c, 'scan-control')
     elif c == 'log': go('journalctl', '-u', 'scan-control', '-n', '60', '-f', '-o', 'cat', '--no-pager')
@@ -30,9 +31,9 @@ def main():
         from setup import set_pin
         subprocess.run(['systemctl', 'stop', 'scan-control']); set_pin(p); subprocess.run(['systemctl', 'start', 'scan-control'])
         print('  Done. Every phone and PC asks for the new PIN once.')
-    elif c == 'logo': print('\n' + logo() + '\n'); status(); print('\n  Type %sscan-control%s for all commands.\n' % (WHITE, OFF))
+    elif c == 'logo': print('\n' + logo() + '\n'); status(); print('\n  Type %sscan-control%s or %s?%s for the menu.\n' % (WHITE, OFF, WHITE, OFF))
     else:
-        print('\n' + logo() + '\n'); status(); print()
+        print('\n' + logo() + '\n'); status(); print('\n  %sscan-control%s           the menu: arrow keys, numbers or the mouse' % (WHITE, OFF))
         for a, b in CMDS: print('  %sscan-control %-9s%s %s' % (WHITE, a, OFF, b))
         print('\n  Help: https://ldijkman.github.io/Tasmota-android-test/manual.html\n'); sys.exit(0 if c in ('', 'help', '-h', '--help') else 2)
 main()
