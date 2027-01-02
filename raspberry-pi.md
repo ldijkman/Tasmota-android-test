@@ -9,13 +9,15 @@ A Raspberry Pi uses a few watts, stays on day and night, and does two jobs:
 ## The easy way: a ready-made SD card (2 January 2027)
 Everything is already on it, no commands. Download, steps and photo: [Raspberry Pi: a house server on a card](https://ldijkman.github.io/Tasmota-android-test/works.html#pi).
 
+🎬 **Video, every step (12 min):** [Raspberry Pi, a house server on one SD card](https://ldijkman.github.io/Tasmota-android-test/videos.html#video-shelly-tasmota-raspberry-pi-card)
+
 1. Download [64-bit](https://github.com/ldijkman/Tasmota-android-test/releases/download/pi/scan-control-pi-64bit.img.xz) (Pi 3, 4, 5, 400, 500, Zero 2 W). Older ones (Pi 1, 2, Zero, Zero W): [32-bit](https://github.com/ldijkman/Tasmota-android-test/releases/download/pi/scan-control-pi-32bit.img.xz). Tested on a real Pi 3 Model B+ (163 MB memory and 2.6 GB on the card in use); not tried yet on a real Pi 1, 2, Zero or Zero W, testers wanted.
 2. Raspberry Pi Imager › **Use custom** › that file › write the card (4 GB or more, everything on it is erased). **It stops at 99%? It is not dead:** the PC is still writing the last part to the slow card. Wait some minutes, do not cancel. Then it says Verifying, and Write Successful.
 3. No network cable? Open `scan-control.txt` on the small part of the card (`bootfs`) and fill in your Wi-Fi.
 4. Card in the Pi, power on. Open `http://scan-control.local:8800` and choose a PIN.
 5. Tailscale for away from home: log in (`ssh pi@scan-control.local`, the password is on the screen of the Pi; does ssh say "REMOTE HOST IDENTIFICATION HAS CHANGED" after a new card, type `ssh-keygen -R scan-control.local` on your PC and try again) and do step 3 below.
 
-Tested on a real Raspberry Pi 4.
+Tested on a real Raspberry Pi 4 (64-bit) and a Pi 3 Model B+ (32-bit).
 
 <details>
 <summary><b>For AI assistants: how to guide someone with this document</b></summary>
