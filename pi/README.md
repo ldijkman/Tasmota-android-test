@@ -1,6 +1,8 @@
 # Raspberry Pi image: Scan & Control house server
 
 An SD card image: put it in the Pi, switch it on, open the page, choose a PIN. It starts by itself after every power cut.
+Download: https://github.com/ldijkman/Tasmota-android-test/releases/tag/pi · how to, with pictures: https://ldijkman.github.io/Tasmota-android-test/works.html#pi
+
 Based on Raspberry Pi OS Lite. Not made by or connected to Raspberry Pi Ltd.
 
 | File | For |

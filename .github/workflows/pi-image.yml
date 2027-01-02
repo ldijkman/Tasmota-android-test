@@ -1,17 +1,23 @@
 name: Raspberry Pi image
-# Builds the SD card images and starts them in an emulator. They stay with the run as a file (30 days). Makes no release.
+# Builds the SD card images and starts them in an emulator. They stay with the run as a file (30 days).
+# Nothing goes public by itself: only when somebody starts this by hand with the number of a run that passed every test,
+# the images of exactly that run go into the release "pi" (a pre-release, never "latest": the app's update check is not affected).
 on:
   workflow_dispatch:
+    inputs:
+      publish_run: {description: 'Publish the images of this run (its long number). Empty: only build and test', required: false, default: ''}
   push:
     branches: [pi-image]
     paths: ['pi/**', '.github/workflows/pi-image.yml']
-concurrency: {group: pi-image, cancel-in-progress: true}
+concurrency: {group: "pi-image${{ inputs.publish_run && '-publish' || '' }}", cancel-in-progress: true}
 permissions:
-  contents: write   # only for the pictures of the test, on their own branches
+  contents: write   # the pictures of the test on their own branches, and the release "pi"
+  actions: read
 jobs:
   image:
+    if: ${{ !inputs.publish_run }}
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 90
+    timeout-minutes: 170
     strategy:
       fail-fast: false
       matrix:
@@ -37,3 +43,36 @@ jobs:
         run: cd /mnt/out && sudo xz -T0 -6 *.img && ls -l && sha256sum *.xz
       - uses: actions/upload-artifact@v4
         with: {name: 'scan-control-pi-${{ matrix.name }}', path: '/mnt/out/*.xz', retention-days: 30, compression-level: 0}
+
+  publish:
+    if: ${{ inputs.publish_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env: {GH_TOKEN: '${{ github.token }}', RUN: '${{ inputs.publish_run }}', R: '${{ github.repository }}'}
+    steps:
+      - name: Did that run pass everything
+        run: |
+          [[ "$RUN" =~ ^[0-9]+$ ]]
+          gh api "repos/$R/actions/runs/$RUN" -q '.path+" "+.conclusion+" "+.head_branch' | tee /dev/stderr | grep -q '^.github/workflows/pi-image.yml success '
+      - uses: actions/download-artifact@v4
+        with: {run-id: '${{ inputs.publish_run }}', github-token: '${{ github.token }}', merge-multiple: true, path: out}
+      - name: Publish in the release "pi"
+        run: |
+          cd out; ls -l; xz -t *.xz; [ "$(ls *.xz | wc -l)" = 2 ]; sha256sum *.xz | tee SHA256SUMS.txt
+          # GitHub resets a file's download count when it is replaced: keep running totals in the notes
+          old=$(gh release view pi -R "$R" --json body -q .body 2>/dev/null || true)
+          sum() { a=$(grep -o "$1=[0-9]*" <<< "$old" | head -1 | cut -d= -f2 || true); b=$(gh api "repos/$R/releases/tags/pi" -q ".assets[] | select(.name==\"$2\") | .download_count" 2>/dev/null | head -1 || true); [[ "$b" =~ ^[0-9]+$ ]] || b=0; echo $(( ${a:-0} + b )); }
+          b64=$(sum bit64 scan-control-pi-64bit.img.xz); b32=$(sum bit32 scan-control-pi-32bit.img.xz)
+          cat > notes.md <<END
+          SD card image: put it on a card with Raspberry Pi Imager (Use custom), card in the Pi, power on. Then open http://scan-control.local:8800 on your phone and choose a PIN. How to, with pictures: https://ldijkman.github.io/Tasmota-android-test/works.html#pi
+
+          - **scan-control-pi-64bit.img.xz**: Pi 3, 4, 5, 400, 500, Zero 2 W. Tested on a real Raspberry Pi 4.
+          - **scan-control-pi-32bit.img.xz**: older ones, Pi 1, 2, Zero, Zero W. Only started in an emulator so far: testers wanted.
+
+          Based on Raspberry Pi OS Lite, with its own free licences (texts in /usr/share/doc on the card, sources at http://archive.raspberrypi.com and http://raspbian.raspberrypi.com and https://deb.debian.org). Scan & Control itself: GPL-3.0, source in this repository, folders pi and pc. Not made by or connected to Raspberry Pi Ltd.
+
+          Built $(date -u +%Y-%m-%d), test run $RUN. Earlier downloads: bit64=$b64 bit32=$b32
+          END
+          if gh release view pi -R "$R" >/dev/null 2>&1; then gh release edit pi -R "$R" --title "Raspberry Pi image" --notes-file notes.md --prerelease --latest=false
+          else gh release create pi -R "$R" --title "Raspberry Pi image" --notes-file notes.md --prerelease --latest=false --target "$GITHUB_SHA"; fi
+          gh release upload pi -R "$R" *.xz SHA256SUMS.txt --clobber

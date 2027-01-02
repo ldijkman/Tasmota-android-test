@@ -21,7 +21,7 @@ def mount(part, f):
     finally: sh('umount ' + MNT); sh('losetup -d ' + L)
 
 
-def boot(n, pi=False):
+def boot(n, pi=False, slow=False):
     if os.path.exists(MON): os.remove(MON)
     k = '/tmp/k/'; kern = [k + 'kernel7.img', k + 'initramfs7', k + 'bcm2709-rpi-2-b.dtb'] if B32 else [k + 'kernel8.img', k + 'initramfs8', k + 'bcm2710-rpi-3-b.dtb']
     if pi: a = ['-M', 'raspi2b' if B32 else 'raspi3b', '-cpu', 'cortex-a7' if B32 else 'cortex-a53', '-smp', '4', '-m', '1G', '-kernel', kern[0], '-initrd', kern[1], '-dtb', kern[2],
@@ -30,6 +30,7 @@ def boot(n, pi=False):
     else: a = ['-M', 'virt', '-cpu', 'cortex-a72', '-smp', '4', '-m', '2G', '-kernel', '/tmp/k/vmlinuz', '-append', 'rw root=/dev/vda2 rootfstype=ext4 rootwait net.ifnames=0 console=tty1 console=ttyAMA0',
          '-drive', 'file=%s,format=raw,if=virtio' % SD, '-device', 'virtio-gpu-pci,xres=1280,yres=720', '-device', 'virtio-keyboard-pci',
          '-device', 'virtio-net-pci,netdev=n', '-netdev', 'user,id=n,hostfwd=tcp:127.0.0.1:8800-:8800,hostfwd=tcp:127.0.0.1:2222-:22']
+    if slow: a += ['-accel', 'tcg,thread=single']      # slower, but the emulated SD card makes fewer mistakes
     a = ['qemu-system-aarch64'] + a + ['-display', 'none', '-serial', 'file:%s/serial%s.log' % (OUT, n), '-monitor', 'unix:%s,server,nowait' % MON]
     for i in range(6):      # the USB part of the Pi emulator sometimes stops the kernel in its first seconds: try again
         p = subprocess.Popen(a, stdout=open('%s/qemu%s.log' % (OUT, n), 'w'), stderr=subprocess.STDOUT); time.sleep(20)
@@ -109,8 +110,8 @@ mount(2, spy); mount(1, short)
 sh('mkdir -p /tmp/i/scripts/init-top; printf "#!/bin/sh\nexit 0\n" > /tmp/i/scripts/init-top/rpi_wd; chmod +x /tmp/i/scripts/init-top/rpi_wd; cd /tmp/i; truncate -s %4 /tmp/k/initramfs?; find . | cpio -o -H newc | gzip >> $(ls /tmp/k/initramfs?)')
 print('=== on a Raspberry Pi %s, its own kernel' % ('2 (32-bit)' if B32 else '3')); 
 log = lambda: open(OUT + '/serial-pi.log', errors='replace').read()
-for n in range(5):      # the emulated SD card sometimes gives wrong data: then a new copy, and again
-    q = boot('-pi', True); broken = ''
+for n in range(8):      # the emulated SD card sometimes gives wrong data: then a new copy, and again
+    q = boot('-pi', True, n > 1); broken = ''
     try:
         for i in range(320):
             time.sleep(3); broken = re.search(r'EXT4-fs error|Freezing execution|Kernel panic|I/O error', log())
@@ -118,7 +119,7 @@ for n in range(5):      # the emulated SD card sometimes gives wrong data: then 
         shot('0-raspberry-pi')
     finally: q.kill(); q.wait()
     if not broken: break
-    print('emulator:', broken.group(0), '- again'); fresh(); mount(2, spy); mount(1, short)
+    print('emulator:', broken.group(0), '· SD card of the emulator hung: %s - again' % bool(re.search(r'sdhost\S* \S+ timeout waiting', log()))); fresh(); mount(2, spy); mount(1, short)
 ok('everything started', 'SPY-READY' in log())
 def look(m):
     try: s = open(m + '/spy.txt', errors='replace').read()
@@ -128,7 +129,6 @@ def look(m):
     ok('the system uses the whole card', int(re.search(r'disk:\s*(\d+)M', s).group(1)) > 3000)
 mount(1, look)
 if bad: logs()
-if B32: print('\n%s' % ('ALL OK' if not bad else '%d WRONG' % bad)); sys.exit(bool(bad))
 
 # the same image again, in a computer with a network (Ubuntu's kernel, because that one knows the emulator's network card)
 fresh(); sh('echo ", +" | sfdisk -N 2 --no-reread ' + SD); L = sh('losetup -fP --show ' + SD).stdout.strip(); sh('e2fsck -fy %sp2; resize2fs %sp2; losetup -d %s' % (L, L, L))
