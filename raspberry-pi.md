@@ -10,7 +10,7 @@ A Raspberry Pi uses a few watts, stays on day and night, and does two jobs:
 Everything is already on it, no commands. Download, steps and photo: [Raspberry Pi: a house server on a card](https://ldijkman.github.io/Tasmota-android-test/works.html#pi).
 
 1. Download [64-bit](https://github.com/ldijkman/Tasmota-android-test/releases/download/pi/scan-control-pi-64bit.img.xz) (Pi 3, 4, 5, 400, 500, Zero 2 W). Older ones (Pi 1, 2, Zero, Zero W): [32-bit](https://github.com/ldijkman/Tasmota-android-test/releases/download/pi/scan-control-pi-32bit.img.xz), not tested on a real Pi yet, testers wanted.
-2. Raspberry Pi Imager › **Use custom** › that file › write the card (4 GB or more, everything on it is erased).
+2. Raspberry Pi Imager › **Use custom** › that file › write the card (4 GB or more, everything on it is erased). **It stops at 99%? It is not dead:** the PC is still writing the last part to the slow card. Wait some minutes, do not cancel. Then it says Verifying, and Write Successful.
 3. No network cable? Open `scan-control.txt` on the small part of the card (`bootfs`) and fill in your Wi-Fi.
 4. Card in the Pi, power on. Open `http://scan-control.local:8800` and choose a PIN.
 5. Tailscale for away from home: log in (`ssh pi@scan-control.local`, the password is on the screen of the Pi) and do step 3 below.
