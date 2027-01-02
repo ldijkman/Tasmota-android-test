@@ -1,0 +1,42 @@
+name: Desktop on the Pi image (test)
+# Only a test on the branch pi-desktop-test: installs the desktop in a copy of our card image. Nothing is published.
+on: {push: {branches: [pi-desktop-test]}}
+permissions: {contents: read, actions: read}
+jobs:
+  desktop:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: {include: [{name: 64bit, run: '53275113755'}, {name: 32bit, run: '53285825947'}]}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {run-id: '${{ matrix.run }}', github-token: '${{ github.token }}', name: 'scan-control-pi-${{ matrix.name }}', path: out}
+      - name: Install the desktop in a copy
+        run: |
+          df -h / /mnt; xz -dc out/*.img.xz | sudo tee /mnt/c.img >/dev/null; sudo truncate -s +7G /mnt/c.img
+          sudo apt-get install -y -qq cloud-guest-utils >/dev/null 2>&1 || true
+          sudo growpart /mnt/c.img 2 || echo ", +" | sudo sfdisk -N 2 /mnt/c.img
+          L=$(sudo losetup -fP --show /mnt/c.img); sudo e2fsck -fy ${L}p2 || true; sudo resize2fs ${L}p2
+          sudo mkdir /mnt/r; sudo mount ${L}p2 /mnt/r; sudo mount ${L}p1 /mnt/r/boot/firmware
+          for d in dev dev/pts proc sys; do sudo mount --bind /$d /mnt/r/$d; done
+          sudo rm -f /mnt/r/etc/resolv.conf; sudo cp -L /etc/resolv.conf /mnt/r/etc/resolv.conf
+          printf '#!/bin/sh\nexit 101\n' | sudo tee /mnt/r/usr/sbin/policy-rc.d >/dev/null; sudo chmod +x /mnt/r/usr/sbin/policy-rc.d
+          cat > t.sh <<'S'
+          export DEBIAN_FRONTEND=noninteractive LC_ALL=C
+          used() { df -B1M --output=used / | tail -1 | tr -d ' '; }
+          echo "=== card before: $(used) MB"; systemctl get-default
+          apt-get update -qq
+          for p in rpd-wayland-core rpd-theme rpd-preferences rpd-applications chromium firefox btop ncdu bat tldr fastfetch iperf3 nmap tree; do echo "$p: $(apt-cache policy $p | sed -n 's/ *Candidate: //p')"; done
+          for s in "rpd-wayland-core rpd-theme rpd-preferences" "rpd-wayland-core rpd-theme rpd-preferences chromium" "rpd-wayland-core rpd-theme rpd-preferences rpd-applications rpd-utilities rpd-wayland-extras"; do echo "--- $s"; apt-get install --assume-no $s 2>/dev/null | grep -E 'Upgrading|Installing:|need|space|Download|newly|Summary' ; done
+          echo "=== INSTALL"; time apt-get install -y -q rpd-wayland-core rpd-theme rpd-preferences > /tmp/i.log 2>&1; echo "exit $?"; tail -5 /tmp/i.log
+          apt-get clean; echo "=== after: $(used) MB"; dpkg -l lightdm labwc pcmanfm wf-panel-pi chromium 2>/dev/null | tail -6
+          echo "=== raspi-config"; grep -nE '"(S[0-9]+|B[0-9]) ' /usr/bin/raspi-config | head -30; sed -n '/^do_boot_behaviour()/,/^}/p' /usr/bin/raspi-config; sed -n '/^do_boot_target()/,/^}/p;/^do_autologin()/,/^}/p;/^do_audo_login()/,/^}/p' /usr/bin/raspi-config
+          for a in "do_boot_target B2" "do_autologin 1" ; do echo ":: $a"; SUDO_USER=pi raspi-config nonint $a; echo "exit $?"; done
+          echo ":: old"; SUDO_USER=pi raspi-config nonint do_boot_behaviour B4; echo "exit $?"
+          systemctl get-default; grep -v '^#' /etc/lightdm/lightdm.conf | grep -v '^$'; ls /etc/systemd/system/display-manager.service -l
+          ls -l /etc/systemd/system/multi-user.target.wants | grep scan; systemctl cat lightdm | grep -iE 'conflicts|after'
+          echo "=== chromium"; apt-get install -y -q chromium > /tmp/c.log 2>&1; echo "exit $?"; apt-get clean; echo "=== after chromium: $(used) MB"
+          echo "=== back"; SUDO_USER=pi raspi-config nonint do_boot_behaviour B1; echo "exit $?"; systemctl get-default
+          S
+          sudo cp t.sh /mnt/r/tmp/t.sh; sudo chroot /mnt/r bash /tmp/t.sh
