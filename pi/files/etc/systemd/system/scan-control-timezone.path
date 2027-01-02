@@ -1,0 +1,8 @@
+[Unit]
+Description=Scan and Control: time zone chosen in the browser at the first visit
+
+[Path]
+PathChanged=/var/lib/scan-control/timezone
+
+[Install]
+WantedBy=multi-user.target

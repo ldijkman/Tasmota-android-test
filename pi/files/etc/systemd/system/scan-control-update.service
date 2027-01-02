@@ -1,0 +1,8 @@
+[Unit]
+Description=Scan and Control: look for a new version
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/lib/scan-control/update.py --night

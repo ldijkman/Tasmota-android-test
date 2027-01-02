@@ -1,0 +1,13 @@
+name: Raspberry Pi image
+on:
+  push:
+    branches: [pi-image]
+    paths: ['pi/look.sh', '.github/workflows/pi-image.yml']
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo bash pi/look.sh

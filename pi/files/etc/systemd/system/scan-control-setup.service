@@ -1,0 +1,16 @@
+[Unit]
+Description=Scan and Control: read scan-control.txt on the SD card
+RequiresMountsFor=/boot/firmware
+After=NetworkManager.service local-fs.target systemd-sysusers.service
+Before=scan-control.service getty@tty1.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+StateDirectory=scan-control-root
+StateDirectoryMode=0700
+ExecStart=/usr/bin/python3 /usr/local/lib/scan-control/setup.py
+TimeoutStartSec=90
+
+[Install]
+WantedBy=multi-user.target
