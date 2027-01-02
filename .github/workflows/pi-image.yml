@@ -1,12 +1,13 @@
 name: Raspberry Pi image
-# Builds the SD card images and starts them in an emulator. They go to a draft release "pi-test": only the owner sees it.
+# Builds the SD card images and starts them in an emulator. They stay with the run as a file (30 days). Makes no release.
 on:
   workflow_dispatch:
   push:
     branches: [pi-image]
     paths: ['pi/**', '.github/workflows/pi-image.yml']
+concurrency: {group: pi-image, cancel-in-progress: true}
 permissions:
-  contents: write
+  contents: write   # only for the pictures of the test, on their own branches
 jobs:
   image:
     runs-on: ubuntu-24.04-arm
@@ -34,6 +35,5 @@ jobs:
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" out:pi-image-out-${{ matrix.name }}
       - name: Pack
         run: cd /mnt/out && sudo xz -T0 -6 *.img && ls -l && sha256sum *.xz
-      - name: To the draft release
-        env: {GH_TOKEN: '${{ github.token }}'}
-        run: gh release upload pi-test /mnt/out/*.xz --clobber -R ${{ github.repository }}
+      - uses: actions/upload-artifact@v4
+        with: {name: 'scan-control-pi-${{ matrix.name }}', path: '/mnt/out/*.xz', retention-days: 30, compression-level: 0}
