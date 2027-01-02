@@ -20,7 +20,7 @@ Everything is already on it, no commands. Download, steps and photo: [Raspberry 
    chmod +x ~/imager.AppImage
    sudo ~/imager.AppImage
    ```
-3. No network cable? Open `scan-control.txt` on the small part of the card (`bootfs`) and fill in your Wi-Fi.
+3. No network cable? Open `scan-control.txt` on the small part of the card (`bootfs`) and fill in your Wi-Fi. **You see `bootfs` and `rootfs`? Choose `bootfs`.** Leave `rootfs` alone; Windows may ask to format it: choose Cancel.
 4. Card in the Pi, power on. Open `http://scan-control.local:8800` and choose a PIN.
 5. Tailscale for away from home: log in (`ssh pi@scan-control.local`, the password is on the screen of the Pi; does ssh say "REMOTE HOST IDENTIFICATION HAS CHANGED" after a new card, type `ssh-keygen -R scan-control.local` on your PC and try again) and do step 3 below.
 
