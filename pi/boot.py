@@ -174,17 +174,25 @@ def root(m):
 mount(2, root); mount(1, fill)
 print('=== second start: everything filled in on the SD card'); q = boot(2)
 S = "sshpass -p lampen123 ssh -p 2222 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=20 pi@127.0.0.1 "
+PW = r'assword( for [^:\n]*)?: *$'      # the question of sudo itself, not our own line about it
 def talk(cmd, *steps, t=150):
-    """in a real terminal window (80 wide): wait for some text, then type the answer -> everything that it showed"""
+    """in a real terminal window (80 wide): wait for some text, then type the answer -> everything that it showed.
+    A question that did not come (sudo without a password) is skipped when the next one is there"""
     q = subprocess.Popen(S + "-tt '" + cmd.replace("'", "'\\''") + "'", shell=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT); os.set_blocking(q.stdout.fileno(), False); got, seen, end = b'', 0, time.time() + t; steps = list(steps)
     while time.time() < end:
         x = q.stdout.read()
         if x: got += x; continue
-        if steps and re.search(steps[0][0], got[seen:].decode('utf-8', 'replace')):
-            time.sleep(1.5); got += q.stdout.read() or b''; seen = len(got); q.stdin.write(steps.pop(0)[1].encode()); q.stdin.flush()
+        new = got[seen:].decode('utf-8', 'replace'); hit = [i for i, st in enumerate(steps) if (st[0] or not i) and re.search(st[0], new)]
+        if hit:
+            time.sleep(1.5); got += q.stdout.read() or b''; seen = len(got); a = steps[hit[0]][1]; steps = steps[hit[0] + 1:]
+            try: q.stdin.write(a.encode()); q.stdin.flush()
+            except OSError: print('NOTE  the window closed before this was typed:', repr(a)); break
         elif x == b'' or q.poll() is not None: break
         time.sleep(.2)
-    q.kill(); q.stdin.close(); q.wait(); return got.decode('utf-8', 'replace')
+    q.kill()
+    try: q.stdin.close()
+    except OSError: pass
+    got += q.stdout.read() or b''; q.wait(); return got.decode('utf-8', 'replace')
 ssh = lambda c, t=120: sh(S + "'" + c.replace("'", "'\\''") + "'", timeout=t)
 try:
     until(lambda: ssh('true').returncode == 0, 900, 'log in with ssh and the chosen password'); until(house, 200, 'the house server runs')
@@ -199,14 +207,14 @@ try:
     r = ssh('scan-control check'); print(r.stdout, r.stderr); ok('check: runs, house server OK', re.search(r'OK +House server +running', r.stdout) and 'Services' in r.stdout, r.stdout + r.stderr)
     r = ssh('scan-control scenes; echo "[$?]"'); ok('scenes: none yet, no password asked', r.stdout.strip() == '[0]', r.stdout + r.stderr)
     r = ssh('scan-control scene nothing; echo "[$?]"'); ok('a scene that is not there', 'No s' in r.stdout + r.stderr and '[1]' in r.stdout, r.stdout + r.stderr)
-    r = ssh('mc --version | head -1; micro -version | head -1'); print(r.stdout); ok('mc and micro are on the card', 'Commander' in r.stdout and 'Version' in r.stdout, r.stdout + r.stderr)
+    r = ssh('TERM=xterm mc --version | head -1; micro -version | head -1'); print(r.stdout); ok('mc and micro are on the card', 'Commander' in r.stdout and 'Version' in r.stdout, r.stdout + r.stderr)
     # the settings file, with a stand-in for the editor: another PIN
     ssh("mkdir -p ~/t; printf '%s\\n' '#!/bin/sh' 'for f; do :; done' 'sed -i s/^PIN=.*/PIN=8642/ \"$f\"' > ~/t/micro; chmod +x ~/t/micro")
-    r = talk('PATH=$HOME/t:$PATH scan-control settings', ('assword', 'lampen123\n'), ('Restart the Pi now', 'n\n')); t = ssh('cat /boot/firmware/scan-control.txt').stdout; ok('settings: saved with the login password', 'Saved.' in r and 'PIN=8642' in t and 'WIFI_NAME=Café' in t, r + t[-400:])
+    r = talk('PATH=$HOME/t:$PATH scan-control settings', (PW, 'lampen123\n'), ('Restart the Pi now', 'n\n')); t = ssh('cat /boot/firmware/scan-control.txt').stdout; ok('settings: saved with the login password', 'Saved.' in r and 'PIN=8642' in t and 'WIFI_NAME=Café' in t, r + t[-400:])
     r = ssh('for o in "$(ls -d /dev/shm/scan-control-* 2>/dev/null)"; do echo "[$o]"; done'); ok('no copy of it left', r.stdout.strip() == '[]', r.stdout)
     r = talk('stty cols 120; TERM=xterm-256color bash -lic exit'); ok('large letters after the login', '███████╗' in r and 'House server is' in r, r[-900:])
     # Tailscale: really install it, and stop at the question to sign in (nobody signs in here)
-    r = talk('timeout -s INT 420 scan-control tailscale', ('Install it now', 'y\n'), ('assword', 'lampen123\n'), ('login.tailscale.com/a/', '\x03'), t=440); print(r[-2500:]); ts = 'login.tailscale.com/a/' in r
+    r = talk('timeout -s INT 420 scan-control tailscale', ('Install it now', 'y\n'), (PW, 'lampen123\n'), ('login.tailscale.com/a/', '\x03'), t=440); print(r[-2500:]); ts = 'login.tailscale.com/a/' in r
     print('OK    Tailscale installs and shows its sign-in' if ts else 'NOTE  Tailscale did not get to its sign-in page in this test')
     r = ssh('sudo -k; sudo -n cat /etc/shadow'); ok('other root things do ask the password', r.returncode != 0)
     r = ssh('systemctl --failed --no-legend --plain | grep -v rpi-eeprom'); ok('nothing failed', not r.stdout.strip(), r.stdout)
