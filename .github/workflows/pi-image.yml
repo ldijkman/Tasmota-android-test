@@ -2,11 +2,13 @@ name: Raspberry Pi image
 # Builds the SD card images and starts them in an emulator. They stay with the run as a file (30 days).
 # Nothing goes public by itself: only when somebody starts this by hand with the number of a run,
 # the images of that run that passed every test (only those are packed)
-# go into the release "pi" (a pre-release, never "latest": the app's update check is not affected).
+# go into the release "pi" (the tested ones) or, with nightly ticked, into the release "pi-nightly" under other file names,
+# so the tested ones stay as they are (both are pre-releases, never "latest": the app's update check is not affected).
 on:
   workflow_dispatch:
     inputs:
       publish_run: {description: 'Publish the images of this run (its long number). Empty: only build and test', required: false, default: ''}
+      nightly: {description: 'Publish as nightly: own release and own file names, the tested images stay', type: boolean, default: false}
       which: {description: 'Which image to build', type: choice, options: [both, 64bit, 32bit], default: both}
   push:
     branches: [pi-image]
@@ -48,7 +50,7 @@ jobs:
     if: ${{ inputs.publish_run }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    env: {GH_TOKEN: '${{ github.token }}', RUN: '${{ inputs.publish_run }}', R: '${{ github.repository }}'}
+    env: {GH_TOKEN: '${{ github.token }}', RUN: '${{ inputs.publish_run }}', R: '${{ github.repository }}', T: "${{ inputs.nightly && 'pi-nightly' || 'pi' }}", N: "${{ inputs.nightly && '-nightly' || '' }}"}
     steps:
       - name: Which images of that run passed everything
         run: |
@@ -57,17 +59,32 @@ jobs:
           gh api "repos/$R/actions/runs/$RUN/jobs" -q '.jobs[] | select(.conclusion=="success") | .name' | tee ok.txt; grep -q bit ok.txt
       - uses: actions/download-artifact@v4
         with: {run-id: '${{ inputs.publish_run }}', github-token: '${{ github.token }}', merge-multiple: true, path: out}
-      - name: Publish in the release "pi"
+      - name: Publish in the release "pi" or "pi-nightly"
         run: |
-          cd out; ls -l; for f in *.xz; do xz -t $f; n=${f#scan-control-pi-}; grep -q "${n%.img.xz}" ../ok.txt; sha256sum $f | tee SHA256SUMS-${n%.img.xz}.txt; done
+          cd out; ls -l; for f in *.xz; do xz -t $f; n=${f#scan-control-pi-}; n=${n%.img.xz}; grep -q "$n" ../ok.txt; [ -z "$N" ] || { mv $f scan-control-pi-$n$N.img.xz; f=scan-control-pi-$n$N.img.xz; }; sha256sum $f | tee SHA256SUMS-$n$N.txt; done
           # GitHub resets a file's download count when it is replaced: keep running totals in the notes
           # (a file that is not replaced now keeps its own count: then only the older total stays)
-          old=$(gh release view pi -R "$R" --json body -q .body 2>/dev/null || true)
-          sum() { [ -e "$2" ] || { a=$(grep -o "$1=[0-9]*" <<< "$old" | head -1 | cut -d= -f2 || true); echo ${a:-0}; return; }; a=$(grep -o "$1=[0-9]*" <<< "$old" | head -1 | cut -d= -f2 || true); b=$(gh api "repos/$R/releases/tags/pi" -q ".assets[] | select(.name==\"$2\") | .download_count" 2>/dev/null | head -1 || true); [[ "$b" =~ ^[0-9]+$ ]] || b=0; echo $(( ${a:-0} + b )); }
-          b64=$(sum bit64 scan-control-pi-64bit.img.xz); b32=$(sum bit32 scan-control-pi-32bit.img.xz)
-          built() { if [ -e scan-control-pi-$1.img.xz ]; then echo "$1 $(date -u +%Y-%m-%d), test run $RUN"; return; fi
+          old=$(gh release view "$T" -R "$R" --json body -q .body 2>/dev/null || true)
+          sum() { [ -e "$2" ] || { a=$(grep -o "$1=[0-9]*" <<< "$old" | head -1 | cut -d= -f2 || true); echo ${a:-0}; return; }; a=$(grep -o "$1=[0-9]*" <<< "$old" | head -1 | cut -d= -f2 || true); b=$(gh api "repos/$R/releases/tags/$T" -q ".assets[] | select(.name==\"$2\") | .download_count" 2>/dev/null | head -1 || true); [[ "$b" =~ ^[0-9]+$ ]] || b=0; echo $(( ${a:-0} + b )); }
+          b64=$(sum bit64 scan-control-pi-64bit$N.img.xz); b32=$(sum bit32 scan-control-pi-32bit$N.img.xz)
+          built() { if [ -e scan-control-pi-$1$N.img.xz ]; then echo "$1 $(date -u +%Y-%m-%d), test run $RUN"; return; fi
             x=$(grep -o "$1 20[0-9-]*, test run [0-9]*" <<< "$old" | head -1 || true); [ -n "$x" ] || [ $1 != 64bit ] || x="64bit $(grep -o '20[0-9-]*, test run [0-9]*' <<< "$old" | head -1 || true)"; echo "$x"; }
-          cat > notes.md <<END
+          if [ -n "$N" ]; then TITLE="Raspberry Pi image, nightly build"; cat > notes.md <<END
+          **The newest build, for who wants to try it. Not tried on a real Raspberry Pi yet.** It passed the automatic start test (the 32-bit one not on an emulated Pi 2). Rather the tested one? https://github.com/$R/releases/tag/pi
+
+          New since the tested image: a menu for the terminal (type scan-control or ?: arrow keys, numbers or the mouse) with a QR code, scenes, a health check, the settings file, files (mc, micro) and Tailscale, and the large logo after an ssh login.
+
+          - **scan-control-pi-64bit-nightly.img.xz**: Pi 3, 4, 5, 400, 500, Zero 2 W
+          - **scan-control-pi-32bit-nightly.img.xz**: older ones, Pi 1, 2, Zero, Zero W
+
+          Put it on a card with Raspberry Pi Imager (Use custom), card in the Pi, power on. Then open http://scan-control.local:8800 on your phone and choose a PIN. How to, with pictures: https://ldijkman.github.io/Tasmota-android-test/works.html#pi
+          Does it work on your Pi, or not? Tell us: https://github.com/$R/discussions
+
+          Based on Raspberry Pi OS Lite, with its own free licences (texts in /usr/share/doc on the card, sources at http://archive.raspberrypi.com and http://raspbian.raspberrypi.com and https://deb.debian.org). Scan & Control itself: GPL-3.0, source in this repository, branch pi-image, folders pi and pc. Not made by or connected to Raspberry Pi Ltd.
+
+          Built: $(built 64bit); $(built 32bit). Earlier downloads: bit64=$b64 bit32=$b32
+          END
+          else TITLE="Raspberry Pi image"; cat > notes.md <<END
           SD card image: put it on a card with Raspberry Pi Imager (Use custom), card in the Pi, power on. Then open http://scan-control.local:8800 on your phone and choose a PIN. How to, with pictures: https://ldijkman.github.io/Tasmota-android-test/works.html#pi
 
           - **scan-control-pi-64bit.img.xz**: Pi 3, 4, 5, 400, 500, Zero 2 W. Tested on a real Raspberry Pi 4.
@@ -77,6 +94,7 @@ jobs:
 
           Built: $(built 64bit); $(built 32bit). Earlier downloads: bit64=$b64 bit32=$b32
           END
-          if gh release view pi -R "$R" >/dev/null 2>&1; then gh release edit pi -R "$R" --title "Raspberry Pi image" --notes-file notes.md --prerelease --latest=false
-          else gh release create pi -R "$R" --title "Raspberry Pi image" --notes-file notes.md --prerelease --latest=false --target "$GITHUB_SHA"; fi
-          gh release upload pi -R "$R" *.xz SHA256SUMS-*.txt --clobber
+          fi
+          if gh release view "$T" -R "$R" >/dev/null 2>&1; then gh release edit "$T" -R "$R" --title "$TITLE" --notes-file notes.md --prerelease --latest=false
+          else gh release create "$T" -R "$R" --title "$TITLE" --notes-file notes.md --prerelease --latest=false --target "$GITHUB_SHA"; fi
+          gh release upload "$T" -R "$R" *.xz SHA256SUMS-*.txt --clobber
