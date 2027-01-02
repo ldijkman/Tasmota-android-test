@@ -62,12 +62,15 @@ def text():
 
 if __name__ == '__main__':
     old = ''
+    try:
+        with open('/dev/tty1', 'w') as f: f.write('\033]PBF0A630')      # bright yellow = the amber of our lamp
+    except OSError: pass
     while True:
         new = text()
         if new != old:
             os.makedirs(os.path.dirname(OUT), exist_ok=True)
             fd = os.open(OUT + '.new', os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)     # the password in it is only for the screen
-            with os.fdopen(fd, 'w', encoding='utf-8') as f: f.write(esc(new))
+            with os.fdopen(fd, 'w', encoding='utf-8') as f: f.write('\033[H\033[2J' + esc(new))
             os.replace(OUT + '.new', OUT); old = new
             run('agetty', '--reload')
         time.sleep(10)

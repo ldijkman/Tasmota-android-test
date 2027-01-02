@@ -68,6 +68,13 @@ def house():
 
 shutil.copyfile(IMG, SD); sh('qemu-img resize -f raw %s 4G' % SD); os.makedirs('/tmp/k', exist_ok=True)
 mount(1, lambda m: [shutil.copy(m + '/' + f, '/tmp/k/') for f in ('kernel8.img', 'initramfs8', 'bcm2710-rpi-3-b.dtb')])
+def spy(m):
+    """only in the test copy: writes what the network does to the serial port"""
+    open(m + '/etc/systemd/system/spy.service', 'w').write('[Service]\nType=oneshot\nExecStart=/bin/bash -c "sleep 45; (nmcli -f all dev; nmcli con; ip a; ip r; lsmod; journalctl -b -u NetworkManager -o cat --no-pager | tail -60; journalctl -b -p warning -o short-monotonic --no-pager | tail -50; systemctl --failed) > /dev/ttyAMA1 2>&1"\n')
+    os.symlink('/etc/systemd/system/spy.service', m + '/etc/systemd/system/multi-user.target.wants/spy.service')
+
+
+mount(2, spy)
 # the emulator has no hardware watchdog: the base system waits for it for ever, so that one step is left out of the test copy
 sh('mkdir -p /tmp/i/scripts/init-top; printf "#!/bin/sh\nexit 0\n" > /tmp/i/scripts/init-top/rpi_wd; chmod +x /tmp/i/scripts/init-top/rpi_wd; cd /tmp/i; truncate -s %4 /tmp/k/initramfs8; find . | cpio -o -H newc | gzip >> /tmp/k/initramfs8')
 print('=== first start: nothing filled in'); q = boot(1)
@@ -76,7 +83,7 @@ try:
     if not h:
         shot('0-no-start')
         for f in sorted(os.listdir(OUT)):
-            if f.endswith('.log'): print('-----', f); print(open(OUT + '/' + f, errors='replace').read()[-7000:])
+            if f.endswith('.log'): print('-----', f); print(open(OUT + '/' + f, errors='replace').read()[-24000:])
         q.kill(); sys.exit(1)
     ok('it says that a PIN is still needed', h and h.get('setup') is True)
     s, b, _ = web('GET', '/'); ok('welcome page', s == 200 and 'Choose a PIN' in b)
