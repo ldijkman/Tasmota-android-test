@@ -71,7 +71,7 @@ jobs:
           SD card image: put it on a card with Raspberry Pi Imager (Use custom), card in the Pi, power on. Then open http://scan-control.local:8800 on your phone and choose a PIN. How to, with pictures: https://ldijkman.github.io/Tasmota-android-test/works.html#pi
 
           - **scan-control-pi-64bit.img.xz**: Pi 3, 4, 5, 400, 500, Zero 2 W. Tested on a real Raspberry Pi 4.
-          - **scan-control-pi-32bit.img.xz**: older ones, Pi 1, 2, Zero, Zero W. Not tested on a real Raspberry Pi yet, only in an emulator: testers wanted.
+          - **scan-control-pi-32bit.img.xz**: older ones, Pi 1, 2, Zero, Zero W. Starts on a real Raspberry Pi 3 Model B+. Not tried yet on a real Pi 1, 2, Zero or Zero W: testers wanted.
 
           Based on Raspberry Pi OS Lite, with its own free licences (texts in /usr/share/doc on the card, sources at http://archive.raspberrypi.com and http://raspbian.raspberrypi.com and https://deb.debian.org). Scan & Control itself: GPL-3.0, source in this repository, folders pi and pc. Not made by or connected to Raspberry Pi Ltd.
 
