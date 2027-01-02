@@ -12,7 +12,7 @@ Everything is already on it, no commands. Download, steps and photo: [Raspberry 
 🎬 **Video, every step (12 min):** [Raspberry Pi, a house server on one SD card](https://ldijkman.github.io/Tasmota-android-test/videos.html#video-shelly-tasmota-raspberry-pi-card)
 
 1. Download [64-bit](https://github.com/ldijkman/Tasmota-android-test/releases/download/pi/scan-control-pi-64bit.img.xz) (Pi 3, 4, 5, 400, 500, Zero 2 W). Older ones (Pi 1, 2, Zero, Zero W): [32-bit](https://github.com/ldijkman/Tasmota-android-test/releases/download/pi/scan-control-pi-32bit.img.xz). Tested on a real Pi 3 Model B+ (163 MB memory and 2.6 GB on the card in use); not tried yet on a real Pi 1, 2, Zero or Zero W, testers wanted.
-2. Raspberry Pi Imager › **Use custom** › that file › write the card (8 GB or more, everything on it is erased). **It stops at 99%? It is not dead:** the PC is still writing the last part to the slow card. Wait some minutes, do not cancel. Then it says Verifying, and Write Successful.
+2. Raspberry Pi Imager › **Use custom** › that file › write the card (4 GB or more, everything on it is erased). **It stops at 99%? It is not dead:** the PC is still writing the last part to the slow card. Wait some minutes, do not cancel. Then it says Verifying, and Write Successful.
 
    Newest Imager on Linux Mint or Ubuntu, to get it and to update it (`apt` can give you an old one):
    ```
