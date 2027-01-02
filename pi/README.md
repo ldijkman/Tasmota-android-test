@@ -28,5 +28,5 @@ After login, type `scan-control`: status, restart, stop, start, pin, update, log
 
 - `files/opt/scan-control/start.py`: the welcome page; after that `pc/scan-control.py --lan`, under its own user without rights on the rest of the Pi.
 - `files/usr/local/lib/scan-control/`: `setup.py` (reads `scan-control.txt` and takes the passwords out of it), `screen.py` (logo, addresses, QR code), `update.py` (at night; the old version comes back when the new one does not start), `menu.py` (the menu of `scan-control` and `?`: arrow keys, numbers, mouse; Python curses), `timezone.py` (from the browser at the first visit).
-- More tools (`m` in the menu): scenes, a health check, `scan-control.txt` in micro, Tailscale, mc. They live in `menu.py` (`--tool NAME`); what needs more rights asks the login password, only running a scene does not.
+- More tools (`m` in the menu): scenes, a health check, `scan-control.txt` in micro, Tailscale, mc. `build.sh` puts `mc` and `micro` on the card. The tools live in `menu.py` (`--tool NAME`); what needs more rights asks the login password, only running a scene does not.
 - `build.sh` makes the image, `boot.py` starts it in an emulator and tries everything, `.github/workflows/pi-image.yml` runs both.
