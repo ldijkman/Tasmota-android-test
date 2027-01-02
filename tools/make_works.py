@@ -8,7 +8,7 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def fresh(h):
     """theme.js -> theme.js?v=<its own number>: a browser that kept the old file gets the new one with the new page"""
     import zlib
-    return re.sub(r'src="(theme|feedback|copycmd)\.js"', lambda m: 'src="%s.js?v=%08x"' % (m.group(1), zlib.crc32(open(R + '/site/%s.js' % m.group(1), 'rb').read())), h)
+    return re.sub(r'src="(theme|feedback|copycmd|player)\.js"', lambda m: 'src="%s.js?v=%08x"' % (m.group(1), zlib.crc32(open(R + '/site/%s.js' % m.group(1), 'rb').read())), h)
 
 nerd = open(R + '/tools/projects/items.html', encoding='utf-8').read()
 txt = lambda s: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', s))).strip()

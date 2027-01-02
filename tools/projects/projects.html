@@ -10,6 +10,7 @@
 <meta property="og:image" content="https://ldijkman.github.io/Tasmota-android-test/img/og.jpg">
 <link rel="icon" href="favicon.svg">
 <script src="theme.js"></script>
+<script src="player.js"></script>
 <style>
 /*@STYLE*/
 /*@MSTYLE*/
@@ -117,16 +118,8 @@ addEventListener('click', e => { const i = e.target.closest('.zi'); if (i) big(i
 addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.zi')){ e.preventDefault(); big(e.target); } });
 pd.addEventListener('click', () => pd.close()); pd.addEventListener('close', () => { if ((history.state || {}).vd) history.back(); });
 // videos play here, on top of the page
-const vd = $('vd'), vv = $('vdV');
-addEventListener('click', e => {
-  const a = e.target.closest('main a[href*="#video-"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button || !vd.showModal) return;
-  e.preventDefault(); const h = a.getAttribute('href'); $('vdT').textContent = a.dataset.t || 'Video'; $('vdL').href = h; $('vdE').hidden = true;
-  vv.src = h.split('#video-')[1] + '.mp4'; vd.showModal(); history.pushState({vd: 1}, ''); vv.play().catch(() => {});
-});
-vv.addEventListener('error', () => { if (vv.getAttribute('src')) $('vdE').hidden = false; });
-$('vdX').addEventListener('click', () => vd.close());
-vd.addEventListener('click', e => { if (e.target === vd) vd.close(); });
-vd.addEventListener('close', () => { vv.pause(); vv.removeAttribute('src'); vv.load(); if ((history.state || {}).vd) history.back(); });
+const vd = $('vd');
+videoPlayer('main a[href*="#video-"]', a => a.dataset.t);   // site/player.js
 addEventListener('popstate', () => { if (vd.open) vd.close(); if (pd.open) pd.close(); });
 /*@TERMS*/
 draw(); route();

@@ -132,6 +132,11 @@ for g, n, _ in GROUPS:
 fill = {'STYLE': re.search(r'<style>\n(.*?)</style>', W, re.S).group(1), 'MSTYLE': re.search(r'/\*@STYLE\*/\n(.*?)</style>', rd('tools/manual/manual.html'), re.S).group(1),
         'SHARE': re.search(r'<button class="shbtn szbtn".*?</button>\n<div id="shToast" role="status"></div>', W, re.S).group(0), 'TERMS': W[W.index('let tw = null;'):W.index('draw(); route();')], 'SECS': secs, 'N': str(len(ITEMS)),
         'SUBS': json.dumps({k: v for k, _, v in SUBS}), 'KINDS': KINDS}
+# ---- site/player.js: the same player buttons for the pop-ups of works.html, manual.html and projects.html (run those builders after this one)
+V = rd('tools/videos/videos.html'); P = {'/*@ALL*/[]': json.dumps([[i[0], i[3], 1] if i[1] == 'old' else [i[0], i[3]] for i in ITEMS], ensure_ascii=False, separators=(',', ':')), '/*@SHI*/': re.search(r'<symbol id="shi"[^>]*>(.*?)</symbol>', V, re.S).group(1), '/*@MCSS*/': re.search(r'st\.textContent = `(.*?)`;', V, re.S).group(1)}
+pj = rd('tools/videos/player.js')
+for a, b in P.items(): assert pj.count(a) == 1, a; pj = pj.replace(a, b)
+if not os.path.exists(R + '/site/player.js') or rd('site/player.js') != pj: open(R + '/site/player.js', 'w', encoding='utf-8').write(pj); print('site/player.js is new: run make_works, make_manual and make_projects too')
 page = re.sub(r'<!--@(\w+)-->|/\*@(\w+)\*/', lambda m: fill[m.group(1) or m.group(2)], rd('tools/videos/videos.html'))
 page = re.sub(r'src="(theme|feedback)\.js"', lambda m: 'src="%s.js?v=%08x"' % (m.group(1), zlib.crc32(open(R + '/site/%s.js' % m.group(1), 'rb').read())), page)
 open(R + '/site/videos.html', 'w', encoding='utf-8').write(page)

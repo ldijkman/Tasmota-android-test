@@ -207,6 +207,6 @@ fill = {'STYLE': re.search(r'<style>\n(.*?)</style>', W, re.S).group(1), 'SHARE'
         'MSTYLE': re.search(r'/\*@STYLE\*/\n(.*?)</style>', rd('tools/manual/manual.html'), re.S).group(1), 'NBCSS': nbcss + vcss, 'TERMS': W[W.index('let tw = null;'):W.index('draw(); route();')], 'SECS': secs, 'ARTS': arts, 'N': str(len(ITEMS)), 'JS': '\n'.join(js), 'GONE': json.dumps(GONE),
         'KINDS': '<button type="button" data-k="" aria-pressed="true">All <i>%d</i></button>' % (len(ITEMS) + len(EXT)) + ''.join(f'<button type="button" data-k="{k}" aria-pressed="false">{n} <i>{sum(i[1] == k for i in ITEMS) + sum(e[0] == k for e in EXT)}</i></button>' for k, n, _ in GROUPS)}
 page = re.sub(r'<!--@(\w+)-->|/\*@(\w+)\*/', lambda m: fill[m.group(1) or m.group(2)], rd('tools/projects/projects.html'))
-page = re.sub(r'src="(theme|feedback|copycmd)\.js"', lambda m: 'src="%s.js?v=%08x"' % (m.group(1), zlib.crc32(open(R + '/site/%s.js' % m.group(1), 'rb').read())), page)
+page = re.sub(r'src="(theme|feedback|copycmd|player)\.js"', lambda m: 'src="%s.js?v=%08x"' % (m.group(1), zlib.crc32(open(R + '/site/%s.js' % m.group(1), 'rb').read())), page)
 print(len(ITEMS), 'projects,', len(page) // 1024, 'KB,', len(VARS), 'colours'); assert not bad, bad
 open(R + '/site/projects.html', 'w', encoding='utf-8').write(page)

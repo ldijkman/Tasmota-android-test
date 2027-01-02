@@ -10,6 +10,7 @@
 <meta property="og:image" content="https://ldijkman.github.io/Tasmota-android-test/img/og.jpg">
 <link rel="icon" href="favicon.svg">
 <script src="theme.js?v=86d56c51"></script>
+<script src="player.js?v=c634e54a"></script>
 <style>
 @font-face{font-family:"Bricolage";src:url(fonts/bricolage.woff2) format("woff2");font-weight:200 800;font-display:swap}
 @font-face{font-family:"Atkinson";src:url(fonts/atkinson-400.woff2) format("woff2");font-weight:400;font-display:swap}
@@ -187,6 +188,8 @@ ol.do{margin:0;padding-left:1.3em}ol.do li{margin:0 0 9px;padding-left:4px}
 #vd{border:0;padding:0;margin:auto;background:var(--card);color:var(--ink);border-radius:16px;overflow:hidden;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}#vd::backdrop{background:rgba(4,8,16,.85)}
 .vdh{display:flex;align-items:center;gap:12px;padding:6px 6px 6px 16px;contain:inline-size}.vdh b{flex:1;font-size:.95rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vdh button{width:44px;height:44px;flex:none;border:0;border-radius:10px;background:var(--card2);color:var(--ink);font-size:1.6rem;line-height:1;cursor:pointer}
 #vd video{display:block;background:#000;min-width:min(300px,calc(100vw - 16px));max-width:100%;max-height:calc(100vh - 76px);max-height:calc(100dvh - 76px);margin:0 auto}#vd p{margin:0;padding:10px 16px}
+#vd .vf{padding:10px 14px 14px;display:flex;flex-wrap:wrap;gap:8px;max-width:min(560px,calc(100vw - 16px))}#vd .vf :is(a,button){min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--ink);text-decoration:none;font:inherit;font-size:16px;cursor:pointer}#vd .vf :is(a,button):hover{border-color:var(--amber)}#vd .vdh b{min-width:0}
+#vd .vf [hidden]{display:none!important}#vd #vdC{padding-bottom:0;gap:5px;flex-wrap:nowrap;white-space:nowrap}#vd #vdF{padding-top:8px}#vdC svg{width:21px;height:21px}#vdC .ic{padding:0;width:44px;justify-content:center}#vdC #vdA[aria-pressed=true]{border-color:var(--amber)}#vd #vdC :is(#vdA,#vdS){padding:0 10px}#vd #vdC #vdS{background:#f0a630;border-color:#f0a630;color:#14181f;font-weight:700;gap:8px;margin-left:auto}#vdC :disabled{opacity:.35;cursor:default}
 .say.note{white-space:pre-line;background:var(--noteBg);color:var(--noteInk)}
 .say.note a{color:inherit;font-weight:800}
 /* the waste museum: things in a frame, with a brass name plate */
@@ -2118,16 +2121,8 @@ addEventListener('click', e => { const i = e.target.closest('.zi'); if (i) big(i
 addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.zi')){ e.preventDefault(); big(e.target); } });
 pd.addEventListener('click', () => pd.close()); pd.addEventListener('close', () => { if ((history.state || {}).vd) history.back(); });
 // videos play here, on top of the page
-const vd = $('vd'), vv = $('vdV');
-addEventListener('click', e => {
-  const a = e.target.closest('main a[href*="#video-"]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button || !vd.showModal) return;
-  e.preventDefault(); const h = a.getAttribute('href'); $('vdT').textContent = a.dataset.t || 'Video'; $('vdL').href = h; $('vdE').hidden = true;
-  vv.src = h.split('#video-')[1] + '.mp4'; vd.showModal(); history.pushState({vd: 1}, ''); vv.play().catch(() => {});
-});
-vv.addEventListener('error', () => { if (vv.getAttribute('src')) $('vdE').hidden = false; });
-$('vdX').addEventListener('click', () => vd.close());
-vd.addEventListener('click', e => { if (e.target === vd) vd.close(); });
-vd.addEventListener('close', () => { vv.pause(); vv.removeAttribute('src'); vv.load(); if ((history.state || {}).vd) history.back(); });
+const vd = $('vd');
+videoPlayer('main a[href*="#video-"]', a => a.dataset.t);   // site/player.js
 addEventListener('popstate', () => { if (vd.open) vd.close(); if (pd.open) pd.close(); });
 let tw = null;
 const terms = () => tw || (tw = fetch('./', {cache: 'no-cache'}).then(r => { if (!r.ok) throw 0; return r.text(); }).then(t => {
