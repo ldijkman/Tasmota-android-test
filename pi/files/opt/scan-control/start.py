@@ -102,8 +102,17 @@ def welcome(sc):
     threading.Thread(target=stop, daemon=True).start(); srv.serve_forever(0.3); srv.server_close()
 
 
+def network(sec=40):
+    """after a power cut Wi-Fi comes up later than this program: wait a moment, so it gets the newest screens at once"""
+    end = time.monotonic() + sec
+    while time.monotonic() < end:
+        try: socket.getaddrinfo('raw.githubusercontent.com', 443); return
+        except OSError: time.sleep(1)
+
+
 if __name__ == '__main__':
     spec = importlib.util.spec_from_file_location('scan_control', PROG); sc = importlib.util.module_from_spec(spec); spec.loader.exec_module(sc)
     os.makedirs(sc.CACHE, exist_ok=True); sc.lan_read()
     if not sc._lan['pin']: welcome(sc)
+    network()
     server()

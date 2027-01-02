@@ -13,6 +13,13 @@ def state():
     except Exception: return 'off'
 
 
+def weak_power():
+    """the Pi itself measures it: bit 0 = too little power now, bit 16 = it happened since the start"""
+    try: return bool(int(run('vcgencmd', 'get_throttled', timeout=10).stdout.strip().split('=')[1], 16) & 0x10001)
+    except Exception: return False
+
+
+BEGIN = time.monotonic()
 def columns():
     try:
         with open('/dev/tty1') as f: return os.get_terminal_size(f.fileno()).columns
@@ -39,7 +46,8 @@ def qr(url):
 def text():
     a, s, pw = addresses(), state(), first_password()
     t = ['', logo(), '']
-    if not a:
+    if not a and time.monotonic() - BEGIN < 75: t += ['  %sLooking for the network ...%s' % (AMBER, OFF)]
+    elif not a:
         t += ['  %sNo network yet.%s Put in a network cable, or switch the Pi off and fill in your' % (RED, OFF),
               '  Wi-Fi in the file %sscan-control.txt%s on the SD card (open the card on a PC).' % (WHITE, OFF)]
     else:
@@ -47,6 +55,7 @@ def text():
                       'off': AMBER + 'Starting ...'}[s] + OFF, '',
               '  Open on phone or PC:   %shttp://%s.local:8800%s' % (WHITE, host(), OFF)]
         t += ['                         %shttp://%s:8800%s   (%s)' % (WHITE, ip, OFF, 'Wi-Fi' if d.startswith('wl') else 'Tailscale' if d.startswith('tailscale') else 'cable' if d[:1] == 'e' else d) for d, ip in a]
+    if weak_power(): t += ['', '  %sThe power supply is too weak:%s use the official one for this Pi.' % (RED, OFF)]
     t += ['', '  Log in here, or from your PC:   %sssh pi@%s.local%s' % (WHITE, host(), OFF)]
     if pw: t += ['  User: %spi%s    Password: %s%s%s    (change it with: passwd)' % (WHITE, OFF, WHITE, pw, OFF)]
     t += ['  After login, type %sscan-control%s for all commands.' % (WHITE, OFF), '', '  %sScan & Control PC %s%s' % (GREY, version(), OFF), '']
@@ -62,6 +71,9 @@ def text():
 
 if __name__ == '__main__':
     old = ''
+    try:        # messages of the system go to the log, not over this screen
+        with open('/proc/sys/kernel/printk', 'w') as f: f.write('1')
+    except OSError: pass
     try:
         with open('/dev/tty1', 'w') as f: f.write('\033]PBF0A630')      # bright yellow = the amber of our lamp
     except OSError: pass
