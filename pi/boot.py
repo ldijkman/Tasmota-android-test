@@ -12,7 +12,11 @@ def ok(name, yes, more=''):
 
 
 def mount(part, f):
-    L = sh('losetup -fP --show ' + SD).stdout.strip(); os.makedirs(MNT, exist_ok=True); r = sh('mount %sp%d %s' % (L, part, MNT))
+    L = sh('losetup -fP --show ' + SD).stdout.strip(); os.makedirs(MNT, exist_ok=True)
+    for i in range(20):     # the partitions of a fresh loop device can show up a moment later
+        if not sh('mount %sp%d %s' % (L, part, MNT)).returncode: break
+        time.sleep(.5)
+    else: raise SystemExit('cannot mount partition %d' % part)
     try: return f(MNT)
     finally: sh('umount ' + MNT); sh('losetup -d ' + L)
 
