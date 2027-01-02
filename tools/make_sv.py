@@ -755,6 +755,10 @@ T = [
     ('🌍 Switch when you are not at home: how it works', '🌍 Styr när du inte är hemma: så fungerar det'),
     ('<b>New: Raspberry Pi, a house server on one SD card</b>', '<b>Nytt: Raspberry Pi, en hemserver på ett SD-kort</b>'),
     ('data-gt="🍓 Raspberry Pi: download and how to"', 'data-gt="🍓 Raspberry Pi: ladda ner och instruktioner"'),
+('🍓 New: SD card images for the Raspberry Pi, your own house server on one card: write the card, switch the Pi on, choose a PIN', '🍓 Nytt: SD-kortsavbilder för Raspberry Pi, din egen hemserver på ett kort: skriv kortet, slå på Pi:n, välj en PIN-kod'),
+('>💾 Download and how to</a>', '>💾 Ladda ner och guide</a>'),
+('🍓 New: Raspberry Pi SD card images. Write the card, switch the Pi on, choose a PIN: your own house server', '🍓 Nytt: SD-kortsavbilder för Raspberry Pi. Skriv kortet, slå på Pi:n, välj en PIN-kod: din egen hemserver'),
+    ('#video-shelly-tasmota-raspberry-pi-card" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-raspberry-pi-card" style="color:inherit;text-decoration:underline">🎬 Se videon</a>'),
 ]
 
 # het schema-voorbeeld (Garden lights) blijft op elke taalpagina Engels

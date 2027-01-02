@@ -808,6 +808,10 @@ T = [
     ('🌍 Switch when you are not at home: how it works', '🌍 Commander quand vous n’êtes pas chez vous : comment ça marche'),
     ('<b>New: Raspberry Pi, a house server on one SD card</b>', '<b>Nouveau : Raspberry Pi, un serveur maison sur une carte SD</b>'),
     ('data-gt="🍓 Raspberry Pi: download and how to"', 'data-gt="🍓 Raspberry Pi : téléchargement et mode d’emploi"'),
+('🍓 New: SD card images for the Raspberry Pi, your own house server on one card: write the card, switch the Pi on, choose a PIN', '🍓 Nouveau : images de carte SD pour le Raspberry Pi, votre propre serveur maison sur une carte : écrivez la carte, allumez le Pi, choisissez un code PIN'),
+('>💾 Download and how to</a>', '>💾 Téléchargement et mode d’emploi</a>'),
+('🍓 New: Raspberry Pi SD card images. Write the card, switch the Pi on, choose a PIN: your own house server', '🍓 Nouveau : images de carte SD pour le Raspberry Pi. Écrivez la carte, allumez le Pi, choisissez un code PIN : votre propre serveur maison'),
+    ('#video-shelly-tasmota-raspberry-pi-card" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-raspberry-pi-card" style="color:inherit;text-decoration:underline">🎬 Voir la vidéo</a>'),
 ]
 # French typography: non-breaking space before ? ! : ; and inside « »
 import re as _re

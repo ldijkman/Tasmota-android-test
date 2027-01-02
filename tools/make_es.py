@@ -948,6 +948,10 @@ T = [
     ('🌍 Switch when you are not at home: how it works', '🌍 Encender cuando no estás en casa: cómo funciona'),
     ('<b>New: Raspberry Pi, a house server on one SD card</b>', '<b>Nuevo: Raspberry Pi, un servidor de casa en una tarjeta SD</b>'),
     ('data-gt="🍓 Raspberry Pi: download and how to"', 'data-gt="🍓 Raspberry Pi: descarga e instrucciones"'),
+('🍓 New: SD card images for the Raspberry Pi, your own house server on one card: write the card, switch the Pi on, choose a PIN', '🍓 Nuevo: imágenes de tarjeta SD para la Raspberry Pi, tu propio servidor de casa en una tarjeta: graba la tarjeta, enciende la Pi, elige un PIN'),
+('>💾 Download and how to</a>', '>💾 Descarga e instrucciones</a>'),
+('🍓 New: Raspberry Pi SD card images. Write the card, switch the Pi on, choose a PIN: your own house server', '🍓 Nuevo: imágenes de tarjeta SD para la Raspberry Pi. Graba la tarjeta, enciende la Pi, elige un PIN: tu propio servidor de casa'),
+    ('#video-shelly-tasmota-raspberry-pi-card" style="color:inherit;text-decoration:underline">🎬 Watch the video</a>', '#video-shelly-tasmota-raspberry-pi-card" style="color:inherit;text-decoration:underline">🎬 Ver el vídeo</a>'),
 ]
 
 

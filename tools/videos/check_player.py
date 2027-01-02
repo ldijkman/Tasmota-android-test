@@ -56,5 +56,24 @@ with sync_playwright() as w:
             else:
                 g.click('#vdP'); w8(500); chk(f'{N} mini window of the browser', not g.is_visible('#vd') and cur() == n3 and runs(), cur()); ev("window.__pv=null;document.getElementById('vdV').dispatchEvent(new Event('leavepictureinpicture'))"); w8(300); chk(f'{N} back to the page', g.is_visible('#vd') and runs()); g.click('#vdX'); w8(400); chk(f'{N} closed', not g.is_visible('#vd') and not cur() and g.url == hash0, g.url)
             a.click(); w8(500); g.go_back(); w8(400); chk(f'{N} Back closes the video, page stays', not g.is_visible('#vd') and not cur() and g.url == hash0, g.url); chk(f'{N} no page errors', not er, er); x.close()
+    for path in ('', 'de/'):   # the main page has its own player; the 10 seconds come out of site/player.js
+        for W, H in ((360, 740), (1280, 800)):
+            pc = W > 900; x = b.new_context(viewport={'width': W, 'height': H}, has_touch=not pc, reduced_motion='reduce'); x.add_init_script(MOCK + DOC); g = x.new_page(); er = []; g.on('pageerror', lambda e: er.append(str(e)))
+            g.route(re.compile(r'^https?://(?!127)'), lambda r: r.abort()); g.goto(U + path + '#video-shelly-tasmota-raspberry-pi-card'); g.wait_for_timeout(2500); ev = g.evaluate; w8 = lambda n=300: g.wait_for_timeout(n); N = f'main page {path} {W}:'
+            T = lambda: round(ev("document.getElementById('pv').currentTime")); ev("new Promise(r=>{const v=document.getElementById('pv');v.addEventListener('seeked',r,{once:true});v.currentTime=30})"); seen = lambda: ev("[...document.querySelectorAll('#player .sk')].map(b=>getComputedStyle(b).pointerEvents)")
+            r = ev("(()=>{const d=document.getElementById('player');return [d.open,d.scrollHeight-d.clientHeight,d.scrollWidth-d.clientWidth]})()"); chk(f'{N} the link of the news line opens the video', r[0] and ev("document.getElementById('pv').getAttribute('src')").endswith('raspberry-pi-card.mp4'), r); print('       scroll', r[1:])
+            if pc:
+                q = g.locator('#pv').bounding_box(); s0 = seen(); g.mouse.move(q['x'] + q['width'] / 2, q['y'] + 90); g.mouse.move(q['x'] + q['width'] / 2, q['y'] + 100); w8(); s1 = seen(); k = g.locator('#player .skf').bounding_box(); t0 = T()
+                if O: g.screenshot(path=f"{O}/main{path.strip('/')}.png")
+                g.click('#player .skf'); w8(); tf = T(); g.click('#player .skb'); g.click('#player .skb'); w8(); tb = T(); chk(f'{N} 10 seconds forward and back', s0 == ['none'] * 2 and s1 == ['auto'] * 2 and 9 <= tf - t0 <= 12 and 18 <= tf - tb <= 21 and abs(k['y'] + k['height'] / 2 - q['y'] - q['height'] / 2) < 4 and k['width'] == k['height'], (s0, s1, t0, tf, tb, k, q))
+                g.focus('#pNext'); src = ev("document.getElementById('pv').src"); t0 = T(); g.keyboard.press('ArrowRight'); w8(); chk(f'{N} arrow key = 10 seconds', 9 <= T() - t0 <= 12 and ev("document.getElementById('pv').src") == src, (t0, T()))
+                with x.expect_page() as pi: g.click('#pPip')
+                m = pi.value; w8(900); m.evaluate("document.querySelector('video').currentTime=30"); w8(); m.evaluate("document.querySelector('.skf').click()"); w8(); tt = m.evaluate("document.querySelector('video').currentTime"); chk(f'{N} 10 seconds in the mini window', 39 <= tt <= 43, tt)
+                if O: m.evaluate("document.body.classList.add('on')"); w8(); m.set_viewport_size({'width': 300, 'height': 480}); m.screenshot(path=f'{O}/mainmini.png')
+                m.evaluate("setTimeout(()=>document.getElementById('bk').click(),50)"); w8(900); chk(f'{N} back to the player', g.is_visible('#player') and g.locator('#player .sk').count() == 2)
+            else: chk(f'{N} no buttons on a phone', seen() == ['none'] * 2, seen())
+            g.evaluate("document.getElementById('player').close()"); w8(); n = ev("(()=>{const a=document.getElementById('aiOut'),l=[...a.querySelectorAll('a')].find(x=>x.hash==='#pi');return [!!l,document.querySelector('#stLine .sl-t').textContent,document.documentElement.scrollWidth-innerWidth]})()"); chk(f'{N} news line and status line', n[0] and n[1].startswith('🍓') and 'Raspberry Pi' in n[1], n); print('      ', n[1:])
+            if O: g.screenshot(path=f"{O}/news{path.strip('/')}{W}.png")
+            chk(f'{N} no page errors', not er, er); x.close()
     b.close()
 print(bad, 'wrong'); sys.exit(bad > 0)
