@@ -48,7 +48,7 @@ def addresses():
     try:
         for line in run('ip', '-4', '-o', 'addr', 'show', 'scope', 'global').stdout.splitlines():
             p = line.split(); dev, ip = p[1], p[3].split('/')[0]
-            if re.match(r'(docker|br-|veth|virbr)', dev): continue
+            if re.match(r'(docker|br-|veth|virbr)', dev) or ip.startswith('169.254.'): continue      # 169.254 = nobody gave it an address
             out.append((dev, ip))
     except Exception: pass
     return out

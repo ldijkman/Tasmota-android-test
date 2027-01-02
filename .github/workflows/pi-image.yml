@@ -18,6 +18,7 @@ jobs:
       - name: Start it as a Raspberry Pi
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-arm qemu-utils sshpass cpio python3-pil >/dev/null
+          cd /tmp; K=$(apt-cache depends linux-image-virtual | sed -n 's/.*Depends: \(linux-image-[0-9].*\)/\1/p' | head -1); apt-get download -q $K ${K/image/modules}; for d in linux-*.deb; do dpkg-deb -x $d kern; done; [ -d kern/lib ] || ln -s usr/lib kern/lib; ls kern/boot kern/lib/modules; cd -
           sudo python3 pi/boot.py /mnt/out/scan-control-pi-64bit.img /tmp/test
       - if: always()
         name: Keep the pictures and logs on the branch pi-image-out

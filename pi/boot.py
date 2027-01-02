@@ -1,4 +1,5 @@
-"""Starts the image in QEMU as a Raspberry Pi 3 and uses it like a person: welcome page, PIN, app page, ssh login, commands.
+"""Two tests in QEMU. 1: the image on a Raspberry Pi 3 with its own kernel (the emulator has no working network there): does everything start.
+2: the same card in a plain arm64 computer with a network, used like a person: welcome page, PIN, app page, ssh login, commands.
 sudo python3 pi/boot.py IMAGE OUTDIR"""
 import http.client, json, os, re, shutil, socket, subprocess, sys, time
 IMG, OUT = sys.argv[1], sys.argv[2]; os.makedirs(OUT, exist_ok=True)
@@ -16,17 +17,25 @@ def mount(part, f):
     finally: sh('umount ' + MNT); sh('losetup -d ' + L)
 
 
-def boot(n):
+def boot(n, pi=False):
     if os.path.exists(MON): os.remove(MON)
-    a = ['qemu-system-aarch64', '-M', 'raspi3b', '-cpu', 'cortex-a53', '-smp', '4', '-m', '1G', '-kernel', '/tmp/k/kernel8.img', '-initrd', '/tmp/k/initramfs8', '-dtb', '/tmp/k/bcm2710-rpi-3-b.dtb',
-         '-append', '%sroot=/dev/mmcblk0p2 rootfstype=ext4 rootwait fsck.repair=yes console=tty1 console=ttyAMA1,115200 dwc_otg.lpm_enable=0 dwc_otg.fiq_fsm_enable=0 dwc_otg.fiq_enable=0 initcall_blacklist=bcm2835_wdt_driver_init bcm2708_fb.fbwidth=1280 bcm2708_fb.fbheight=720' % ('resize ' if n == 1 else ''),
-         '-drive', 'file=%s,format=raw,if=sd' % SD, '-display', 'none', '-serial', 'file:%s/serial%d.log' % (OUT, n), '-serial', 'file:%s/serial%db.log' % (OUT, n), '-monitor', 'unix:%s,server,nowait' % MON,
-         '-usb', '-device', 'usb-kbd', '-device', 'usb-net,netdev=n', '-netdev', 'user,id=n,hostfwd=tcp:127.0.0.1:8800-:8800,hostfwd=tcp:127.0.0.1:2222-:22']
-    for i in range(6):      # the USB part of the emulator sometimes stops the kernel in its first seconds: try again
-        p = subprocess.Popen(a, stdout=open('%s/qemu%d.log' % (OUT, n), 'w'), stderr=subprocess.STDOUT); time.sleep(20)
-        if 'Kernel panic' not in open('%s/serial%d.log' % (OUT, n), errors='replace').read(): break
+    if pi: a = ['-M', 'raspi3b', '-cpu', 'cortex-a53', '-smp', '4', '-m', '1G', '-kernel', '/tmp/k/kernel8.img', '-initrd', '/tmp/k/initramfs8', '-dtb', '/tmp/k/bcm2710-rpi-3-b.dtb',
+         '-append', 'resize rw root=/dev/mmcblk0p2 rootfstype=ext4 rootwait fsck.repair=yes console=tty1 console=ttyAMA1,115200 dwc_otg.lpm_enable=0 dwc_otg.fiq_fsm_enable=0 dwc_otg.fiq_enable=0 initcall_blacklist=bcm2835_wdt_driver_init bcm2708_fb.fbwidth=1280 bcm2708_fb.fbheight=720',
+         '-drive', 'file=%s,format=raw,if=sd' % SD, '-usb', '-device', 'usb-kbd']
+    else: a = ['-M', 'virt', '-cpu', 'cortex-a72', '-smp', '4', '-m', '2G', '-kernel', '/tmp/k/vmlinuz', '-append', 'rw root=/dev/vda2 rootfstype=ext4 rootwait net.ifnames=0 console=tty1 console=ttyAMA0',
+         '-drive', 'file=%s,format=raw,if=virtio' % SD, '-device', 'virtio-gpu-pci,xres=1280,yres=720', '-device', 'virtio-keyboard-pci',
+         '-device', 'virtio-net-pci,netdev=n', '-netdev', 'user,id=n,hostfwd=tcp:127.0.0.1:8800-:8800,hostfwd=tcp:127.0.0.1:2222-:22']
+    a = ['qemu-system-aarch64'] + a + ['-display', 'none', '-serial', 'file:%s/serial%s.log' % (OUT, n), '-monitor', 'unix:%s,server,nowait' % MON]
+    for i in range(6):      # the USB part of the Pi emulator sometimes stops the kernel in its first seconds: try again
+        p = subprocess.Popen(a, stdout=open('%s/qemu%s.log' % (OUT, n), 'w'), stderr=subprocess.STDOUT); time.sleep(20)
+        if 'Kernel panic' not in open('%s/serial%s.log' % (OUT, n), errors='replace').read(): break
         print('emulator: kernel stopped, again'); p.kill(); p.wait()
     return p
+
+
+def logs():
+    for f in sorted(os.listdir(OUT)):
+        if f.endswith('.log'): print('-----', f); print(open(OUT + '/' + f, errors='replace').read()[-3500:])
 
 
 def mon(*cmds):
@@ -69,22 +78,42 @@ def house():
 shutil.copyfile(IMG, SD); sh('qemu-img resize -f raw %s 4G' % SD); os.makedirs('/tmp/k', exist_ok=True)
 mount(1, lambda m: [shutil.copy(m + '/' + f, '/tmp/k/') for f in ('kernel8.img', 'initramfs8', 'bcm2710-rpi-3-b.dtb')])
 def spy(m):
-    """only in the test copy: writes what the network does to the serial port"""
-    open(m + '/etc/systemd/system/spy.service', 'w').write('[Service]\nType=oneshot\nExecStart=/bin/bash -c "sleep 150; (nmcli -f all dev; nmcli con; cat /sys/class/net/eth0/carrier; udevadm info /sys/class/net/eth0; cat /etc/netplan/*; ls /etc/NetworkManager/* ; ip a; ip r; lsmod; journalctl -b -u NetworkManager -o cat --no-pager | tail -60; journalctl -b -p warning -o short-monotonic --no-pager | tail -50; systemctl --failed) > /boot/firmware/spy.txt 2>&1; sync"\n')
+    """only in the test copy: writes down what runs"""
+    open(m + '/usr/local/bin/spy', 'w').write("""#!/bin/bash
+for i in $(seq 60); do sleep 5; curl -s -m 5 http://127.0.0.1:8800/manifest.json | grep -q setup && break; done; sleep 15
+( echo "page: $(curl -s -m 9 http://127.0.0.1:8800/ | grep -c 'Choose a PIN')"; for s in scan-control scan-control-setup scan-control-screen getty@tty1 ssh scan-control-update.timer scan-control-timezone.path avahi-daemon; do echo "$s: $(systemctl is-active $s)"; done
+echo "disk: $(df -BM --output=size / | tail -1)"; systemctl --failed --no-legend --plain; echo; journalctl -b -o cat -u 'scan-control*' --no-pager | tail -30 ) > /boot/firmware/spy.txt 2>&1
+systemctl disable spy; sync; echo SPY-READY > /dev/console
+""")
+    os.chmod(m + '/usr/local/bin/spy', 0o755)
+    open(m + '/etc/systemd/system/spy.service', 'w').write('[Service]\nExecStart=/usr/local/bin/spy\n[Install]\nWantedBy=multi-user.target\n')
     os.symlink('/etc/systemd/system/spy.service', m + '/etc/systemd/system/multi-user.target.wants/spy.service')
 
 
+fresh = lambda: (shutil.copyfile(IMG, SD), sh('qemu-img resize -f raw %s 4G' % SD))
 mount(2, spy)
 # the emulator has no hardware watchdog: the base system waits for it for ever, so that one step is left out of the test copy
 sh('mkdir -p /tmp/i/scripts/init-top; printf "#!/bin/sh\nexit 0\n" > /tmp/i/scripts/init-top/rpi_wd; chmod +x /tmp/i/scripts/init-top/rpi_wd; cd /tmp/i; truncate -s %4 /tmp/k/initramfs8; find . | cpio -o -H newc | gzip >> /tmp/k/initramfs8')
+print('=== on a Raspberry Pi 3, its own kernel'); q = boot('-pi', True)
+try: until(lambda: 'SPY-READY' in open(OUT + '/serial-pi.log', errors='replace').read(), 480, 'everything started'); shot('0-raspberry-pi')
+finally: q.kill(); q.wait()
+def look(m):
+    try: s = open(m + '/spy.txt', errors='replace').read()
+    except OSError: return ok('what runs', False, 'nothing written')
+    print(s); ok('welcome page', 'page: 1' in s)
+    for x in ('scan-control', 'scan-control-setup', 'scan-control-screen', 'getty@tty1', 'ssh', 'scan-control-update.timer', 'scan-control-timezone.path', 'avahi-daemon'): ok(x, '\n%s: active\n' % x in s)
+    ok('the system uses the whole card', int(re.search(r'disk:\s*(\d+)M', s).group(1)) > 3000)
+mount(1, look)
+if bad: logs()
+
+# the same image again, in a computer with a network (Ubuntu's kernel, because that one knows the emulator's network card)
+fresh(); sh('echo ", +" | sfdisk -N 2 --no-reread ' + SD); L = sh('losetup -fP --show ' + SD).stdout.strip(); sh('e2fsck -fy %sp2; resize2fs %sp2; losetup -d %s' % (L, L, L))
+v = os.listdir('/tmp/kern/lib/modules')[0]; sh('zcat /tmp/kern/boot/vmlinuz-%s > /tmp/k/vmlinuz || cp /tmp/kern/boot/vmlinuz-%s /tmp/k/vmlinuz' % (v, v)); mount(2, lambda m: print(sh('cp -r /tmp/kern/lib/modules/%s %s/usr/lib/modules/ && depmod -b %s %s' % (v, m, m, v)).stderr))
 print('=== first start: nothing filled in'); q = boot(1)
 try:
     h = until(house, 290, 'the Pi answers on port 8800'); print(h)
     if not h:
-        shot('0-no-start')
-        for f in sorted(os.listdir(OUT)):
-            if f.endswith('.log'): print('-----', f); print(open(OUT + '/' + f, errors='replace').read()[-1500:])
-        q.kill(); q.wait(); print('----- spy'); mount(1, lambda m: print(open(m + '/spy.txt', errors='replace').read()[-14000:])); sys.exit(1)
+        shot('1-no-start'); q.kill(); logs(); sys.exit(1)
     ok('it says that a PIN is still needed', h and h.get('setup') is True)
     s, b, _ = web('GET', '/'); ok('welcome page', s == 200 and 'Choose a PIN' in b)
     s, b, _ = web('GET', '/', head={'Host': 'evil.example.com:8800'}); ok('other names are refused', s == 403, s)
