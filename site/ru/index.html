@@ -1566,6 +1566,7 @@ function qrBig(){ var d = document.getElementById('imgpop'); d.classList.add('qr
   
   <h4>2 January 2027</h4>
   <ul>
+    <li>🌙 Raspberry Pi: a <a href="/Tasmota-android-test/works.html#pi-nightly">nightly build of the SD card image</a>, with the menu, more tools and Tailscale on the card. For who wants to try it: the tested download stays as it is.</li>
     <li>🔗 The <a href="/Tasmota-android-test/one-app.html">share page of the short video</a> “An app for every lamp!? One is enough.”: a Share button that stays in sight. It is now in the list of <a href="/Tasmota-android-test/#videos">videos</a> and in the menus too.</li>
     <li>🖱️ <a href="/Tasmota-android-test/works.html#pi-menu">A handy, human friendly menu</a> for the Raspberry Pi house server: arrow keys, numbers or mouse, with a QR code for your phone.</li>
     <li>🧊 <a href="/Tasmota-android-test/works.html#linux-frozen">Linux is frozen?</a> The keys to get it going again, another terminal with Ctrl+Alt+F3, and <a href="/Tasmota-android-test/works.html#linux-keys">handy keys</a>.</li>
@@ -3190,10 +3191,10 @@ ghJson('https://api.github.com/repos/ldijkman/Tasmota-android-test/releases/tags
     t.innerHTML = '<a href="/Tasmota-android-test/projects.html#pc-version">💻 PC</a><b class="dlnr">' + n.toLocaleString('en') + '</b>' + r('scan-control.py', '🐧 Linux / Mac', '.py', py) + r('ScanControl.exe', '🪟 Win 10/11', '64-bit', ex) + r('ScanControl-win7-32bit.exe', '🪟 Win 7/8.1', '32-bit', w7); t.hidden = false; fl.hidden = false; }
 }).catch(() => {});
 
-// 2 Jan 2027: the Raspberry Pi SD card image (pre-release "pi"): running totals in its notes (bit64= bit32=) + the current files
-ghJson('https://api.github.com/repos/ldijkman/Tasmota-android-test/releases/tags/pi').then(rel => {
+// 2 Jan 2027: the Raspberry Pi SD card image (pre-releases "pi" and "pi-nightly", counted together): running totals in the notes (bit64= bit32=) + the current files
+Promise.all(['pi', 'pi-nightly'].map(t => ghJson('https://api.github.com/repos/ldijkman/Tasmota-android-test/releases/tags/' + t).catch(() => null))).then(([rel, nb]) => {
   const c = document.getElementById('dlfR'), fl = document.getElementById('dlFloat'); if (!rel || !c || !fl) return;
-  const row = b => { const f = 'scan-control-pi-' + b + 'bit.img.xz', a = (rel.assets || []).find(x => x.name === f), m = new RegExp('bit' + b + '=(\\d+)').exec(rel.body || ''); return a ? [(m ? +m[1] : 0) + (a.download_count || 0), b] : null; };
+  const row = b => { const f = 'scan-control-pi-' + b + 'bit.img.xz', a = (rel.assets || []).find(x => x.name === f), m = r => +(new RegExp('bit' + b + '=(\\d+)').exec((r || {}).body || '') || [0, 0])[1], n = ((nb || {}).assets || []).find(x => x.name === 'scan-control-pi-' + b + 'bit-nightly.img.xz'); return a ? [m(rel) + (a.download_count || 0) + m(nb) + ((n || {}).download_count || 0), b] : null; };
   const L = [row(64), row(32)].filter(Boolean); if (!L.length) return;
   const P = '/Tasmota-android-test/works.html#pi';
   c.innerHTML = '<a href="' + P + '">🍓 Raspberry Pi</a><b class="dlnr">' + L.reduce((t, x) => t + x[0], 0).toLocaleString('en') + '</b>' + L.map(x => '<a class="dsub" href="' + P + '">💾 SD card <span class="dls">' + x[1] + '-bit</span></a><b class="dlnr">' + x[0].toLocaleString('en') + '</b>').join(''); c.hidden = false; fl.hidden = false;

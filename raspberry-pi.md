@@ -12,6 +12,8 @@ Everything is already on it, no commands. Download, steps and photo: [Raspberry 
 🎬 **Video, every step (12 min):** [Raspberry Pi, a house server on one SD card](https://ldijkman.github.io/Tasmota-android-test/videos.html#video-shelly-tasmota-raspberry-pi-card)
 
 1. Download [64-bit](https://github.com/ldijkman/Tasmota-android-test/releases/download/pi/scan-control-pi-64bit.img.xz) (Pi 3, 4, 5, 400, 500, Zero 2 W). Older ones (Pi 1, 2, Zero, Zero W): [32-bit](https://github.com/ldijkman/Tasmota-android-test/releases/download/pi/scan-control-pi-32bit.img.xz). Tested on a real Pi 3 Model B+ (163 MB memory and 2.6 GB on the card in use); not tried yet on a real Pi 1, 2, Zero or Zero W, testers wanted.
+
+   🌙 **Nightly build** (2 January 2027), for who wants to try the newest: [64-bit](https://github.com/ldijkman/Tasmota-android-test/releases/download/pi-nightly/scan-control-pi-64bit-nightly.img.xz), [32-bit](https://github.com/ldijkman/Tasmota-android-test/releases/download/pi-nightly/scan-control-pi-32bit-nightly.img.xz). New: the menu on the card (type `?`), more tools, Tailscale from the menu. Passed the automatic start test, not tried on a real Pi yet. [What is new](https://ldijkman.github.io/Tasmota-android-test/works.html#pi-nightly)
 2. Raspberry Pi Imager › **Use custom** › that file › write the card (4 GB or more, everything on it is erased). **It stops at 99%? It is not dead:** the PC is still writing the last part to the slow card. Wait some minutes, do not cancel. Then it says Verifying, and Write Successful.
 
    Newest Imager on Linux Mint or Ubuntu, to get it and to update it (`apt` can give you an old one):
