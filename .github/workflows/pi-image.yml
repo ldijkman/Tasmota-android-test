@@ -1,5 +1,5 @@
 name: Raspberry Pi image
-# Builds the SD card image and starts it in an emulator. Publishes nothing by itself.
+# Builds the SD card images and starts them in an emulator. They go to a draft release "pi-test": only the owner sees it.
 on:
   workflow_dispatch:
   push:
@@ -11,22 +11,29 @@ jobs:
   image:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {arch: arm64, name: 64bit}
+          - {arch: armhf, name: 32bit}
     steps:
       - uses: actions/checkout@v4
       - name: Build
-        run: sudo bash pi/build.sh arm64 /mnt/out
+        run: sudo bash pi/build.sh ${{ matrix.arch }} /mnt/out
       - name: Start it as a Raspberry Pi
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq qemu-system-arm qemu-utils sshpass cpio python3-pil >/dev/null
-          cd /tmp; K=$(apt-cache depends linux-image-virtual | sed -n 's/.*Depends: \(linux-image-[0-9].*\)/\1/p' | head -1); apt-get download -q $K ${K/image/modules}; for d in linux-*.deb; do dpkg-deb -x $d kern; done; [ -d kern/lib ] || ln -s usr/lib kern/lib; ls kern/boot kern/lib/modules; cd -
-          sudo python3 pi/boot.py /mnt/out/scan-control-pi-64bit.img /tmp/test
+          cd /tmp; K=$(apt-cache depends linux-image-virtual | sed -n 's/.*Depends: \(linux-image-[0-9].*\)/\1/p' | head -1); apt-get download -q $K ${K/image/modules}; for d in linux-*.deb; do dpkg-deb -x $d kern; done; [ -d kern/lib ] || ln -s usr/lib kern/lib; cd -
+          sudo python3 pi/boot.py /mnt/out/scan-control-pi-${{ matrix.name }}.img /tmp/test
       - if: always()
-        name: Keep the pictures and logs on the branch pi-image-out
+        name: Keep the pictures and logs on a branch
         run: |
-          sudo chown -R "$USER" /tmp/test; cd /tmp/test; git init -q -b pi-image-out; git add -A
+          sudo chown -R "$USER" /tmp/test; cd /tmp/test; git init -q -b out; git add -A
           git -c user.name=github-actions -c user.email=github-actions@github.com commit -qm "Start test [skip ci]"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" pi-image-out
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" out:pi-image-out-${{ matrix.name }}
       - name: Pack
-        run: cd /mnt/out && sudo xz -T0 -6 *.img && sudo sha256sum *.xz | sudo tee SHA256.txt && ls -l
-      - uses: actions/upload-artifact@v4
-        with: {name: image, path: /mnt/out, retention-days: 5, compression-level: 0}
+        run: cd /mnt/out && sudo xz -T0 -6 *.img && ls -l && sha256sum *.xz
+      - name: To the draft release
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: gh release upload pi-test /mnt/out/*.xz --clobber -R ${{ github.repository }}

@@ -25,7 +25,8 @@ chown -R "$U:$G" "$R/var/lib/scan-control"; chmod 700 "$R/var/lib/scan-control" 
 # name on the network
 echo scan-control > "$R/etc/hostname"; sed -i 's/^127\.0\.1\.1.*/127.0.1.1\tscan-control/' "$R/etc/hosts"; grep -q '^127.0.1.1' "$R/etc/hosts" || printf '127.0.1.1\tscan-control\n' >> "$R/etc/hosts"
 # larger letters on the screen: readable on a TV
-sed -i 's/^FONTFACE=.*/FONTFACE="Terminus"/; s/^FONTSIZE=.*/FONTSIZE="12x24"/' "$R/etc/default/console-setup"; ls "$R"/usr/share/consolefonts/ | grep -i 'terminus24x12' | head -3
+python3 "$HERE/font.py" "$R/usr/share/consolefonts/Lat15-TerminusBold24x12.psf.gz" "$R/usr/share/consolefonts/scan-control.psf.gz"
+echo 'FONT="scan-control.psf.gz"' >> "$R/etc/default/console-setup"
 # our own first start instead of the questions of Raspberry Pi OS
 touch "$R/etc/cloud/cloud-init.disabled"; rm -f "$R/boot/firmware/"{user-data,meta-data,network-config}
 ln -sf /dev/null "$R/etc/systemd/system/userconfig.service"; rm -f "$R/etc/systemd/system/multi-user.target.wants/userconfig.service"

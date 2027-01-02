@@ -2,7 +2,7 @@
 2: the same card in a plain arm64 computer with a network, used like a person: welcome page, PIN, app page, ssh login, commands.
 sudo python3 pi/boot.py IMAGE OUTDIR"""
 import http.client, json, os, re, shutil, socket, subprocess, sys, time
-IMG, OUT = sys.argv[1], sys.argv[2]; os.makedirs(OUT, exist_ok=True)
+IMG, OUT = sys.argv[1], sys.argv[2]; B32 = '32bit' in IMG; os.makedirs(OUT, exist_ok=True)
 SD, MNT, MON = '/mnt/sd.img', '/mnt/m', '/tmp/mon'; bad = 0
 sh = lambda c, **k: subprocess.run(c, shell=True, capture_output=True, text=True, **k)
 
@@ -19,7 +19,8 @@ def mount(part, f):
 
 def boot(n, pi=False):
     if os.path.exists(MON): os.remove(MON)
-    if pi: a = ['-M', 'raspi3b', '-cpu', 'cortex-a53', '-smp', '4', '-m', '1G', '-kernel', '/tmp/k/kernel8.img', '-initrd', '/tmp/k/initramfs8', '-dtb', '/tmp/k/bcm2710-rpi-3-b.dtb',
+    k = '/tmp/k/'; kern = [k + 'kernel7.img', k + 'initramfs7', k + 'bcm2709-rpi-2-b.dtb'] if B32 else [k + 'kernel8.img', k + 'initramfs8', k + 'bcm2710-rpi-3-b.dtb']
+    if pi: a = ['-M', 'raspi2b' if B32 else 'raspi3b', '-cpu', 'cortex-a7' if B32 else 'cortex-a53', '-smp', '4', '-m', '1G', '-kernel', kern[0], '-initrd', kern[1], '-dtb', kern[2],
          '-append', CMD + ' console=tty1 console=ttyAMA1,115200 dwc_otg.lpm_enable=0 dwc_otg.fiq_fsm_enable=0 dwc_otg.fiq_enable=0 initcall_blacklist=bcm2835_wdt_driver_init bcm2708_fb.fbwidth=1280 bcm2708_fb.fbheight=720',
          '-drive', 'file=%s,format=raw,if=sd' % SD, '-usb', '-device', 'usb-kbd']
     else: a = ['-M', 'virt', '-cpu', 'cortex-a72', '-smp', '4', '-m', '2G', '-kernel', '/tmp/k/vmlinuz', '-append', 'rw root=/dev/vda2 rootfstype=ext4 rootwait net.ifnames=0 console=tty1 console=ttyAMA0',
@@ -76,7 +77,7 @@ def house():
 
 
 shutil.copyfile(IMG, SD); sh('qemu-img resize -f raw %s 4G' % SD); os.makedirs('/tmp/k', exist_ok=True)
-mount(1, lambda m: [shutil.copy(m + '/' + f, '/tmp/k/') for f in ('kernel8.img', 'initramfs8', 'bcm2710-rpi-3-b.dtb')])
+mount(1, lambda m: [shutil.copy(m + '/' + f, '/tmp/k/') for f in (('kernel7.img', 'initramfs7', 'bcm2709-rpi-2-b.dtb') if B32 else ('kernel8.img', 'initramfs8', 'bcm2710-rpi-3-b.dtb'))])
 def spy(m):
     """only in the test copy: writes down what runs"""
     open(m + '/usr/local/bin/spy', 'w').write("""#!/bin/bash
@@ -95,8 +96,8 @@ mount(2, lambda m: print(open(m + '/usr/share/initramfs-tools/scripts/local-prem
 fresh = lambda: (shutil.copyfile(IMG, SD), sh('qemu-img resize -f raw %s 4G' % SD))
 mount(2, spy)
 # the emulator has no hardware watchdog: the base system waits for it for ever, so that one step is left out of the test copy
-sh('mkdir -p /tmp/i/scripts/init-top; printf "#!/bin/sh\nexit 0\n" > /tmp/i/scripts/init-top/rpi_wd; chmod +x /tmp/i/scripts/init-top/rpi_wd; cd /tmp/i; truncate -s %4 /tmp/k/initramfs8; find . | cpio -o -H newc | gzip >> /tmp/k/initramfs8')
-print('=== on a Raspberry Pi 3, its own kernel'); q = boot('-pi', True)
+sh('mkdir -p /tmp/i/scripts/init-top; printf "#!/bin/sh\nexit 0\n" > /tmp/i/scripts/init-top/rpi_wd; chmod +x /tmp/i/scripts/init-top/rpi_wd; cd /tmp/i; truncate -s %4 /tmp/k/initramfs?; find . | cpio -o -H newc | gzip >> $(ls /tmp/k/initramfs?)')
+print('=== on a Raspberry Pi %s, its own kernel' % ('2 (32-bit)' if B32 else '3')); q = boot('-pi', True)
 try: until(lambda: 'SPY-READY' in open(OUT + '/serial-pi.log', errors='replace').read(), 480, 'everything started'); shot('0-raspberry-pi')
 finally: q.kill(); q.wait()
 def look(m):
@@ -107,6 +108,7 @@ def look(m):
     ok('the system uses the whole card', int(re.search(r'disk:\s*(\d+)M', s).group(1)) > 3000)
 mount(1, look)
 if bad: logs()
+if B32: print('\n%s' % ('ALL OK' if not bad else '%d WRONG' % bad)); sys.exit(bool(bad))
 
 # the same image again, in a computer with a network (Ubuntu's kernel, because that one knows the emulator's network card)
 fresh(); sh('echo ", +" | sfdisk -N 2 --no-reread ' + SD); L = sh('losetup -fP --show ' + SD).stdout.strip(); sh('e2fsck -fy %sp2; resize2fs %sp2; losetup -d %s' % (L, L, L))
