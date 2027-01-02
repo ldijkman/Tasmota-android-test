@@ -10,6 +10,7 @@
 <meta property="og:image" content="https://ldijkman.github.io/Tasmota-android-test/img/og.jpg">
 <link rel="icon" href="favicon.svg">
 <script src="theme.js"></script>
+<script src="player.js"></script>
 <style>
 /*@STYLE*/
 /*@MSTYLE*/
@@ -117,7 +118,7 @@ function route(){
 }
 function reopen(){ history.pushState(null, '', '#video-' + cur); mine = true; vd.showModal(); fitV(); }
 document.addEventListener('click', e => { const t = e.target.closest('.tiles .ts'); if (t){ const f = t.closest('li').dataset.v; share(name(f), link(f)); } else if (e.target.closest('.tiles a')) mine = true; });
-addEventListener('hashchange', route); addEventListener('resize', fitV);
+addEventListener('hashchange', route); addEventListener('resize', fitV); videoSkipIn(vd, vv);
 vv.addEventListener('error', () => { if (vv.getAttribute('src')) $('vdE').hidden = false; });
 vv.addEventListener('ended', () => { if (auto() && (vd.open || small())) go(1); });
 $('vdX').addEventListener('click', () => vd.close()); $('vdN').addEventListener('click', () => go(1));
@@ -134,8 +135,8 @@ async function mini(){
   const H = Math.min(640, Math.round((screen.availHeight || 900) * .6)); let w;
   try { w = await documentPictureInPicture.requestWindow({width: Math.max(240, Math.round(H * (vv.videoWidth || 1080) / (vv.videoHeight || 1920))), height: H, disallowReturnToOpener: true}); } catch (e) { return plain(); }
   pw = w; back = false; const d = w.document, home = vv.nextSibling, st = d.createElement('style'), $$ = i => d.getElementById(i); d.title = 'Scan & Control';
-  st.textContent = `html,body{margin:0;height:100%;background:#000;overflow:hidden;font:14px system-ui,sans-serif;color:#fff}video{width:100%;height:100%;max-height:none!important;object-fit:contain;display:block}button{position:fixed;border-radius:50%;background:none;color:#fff;text-shadow:0 0 6px #000,0 0 2px #000;cursor:pointer;z-index:2}button,#t{opacity:0;transition:opacity .2s}.n{top:50%;margin-top:-29px;width:58px;height:58px;border:2px solid #fff9;font-size:40px;line-height:1;padding:0 0 6px}#a{left:10px}#b{right:10px}#k{top:8px;right:8px;width:38px;height:38px;border:0;font-size:20px}#t{position:fixed;left:0;right:0;top:0;padding:12px 54px 22px 12px;background:linear-gradient(#000c,#0000);font-weight:600;pointer-events:none}.on button,.on #t,button:focus-visible{opacity:1}[hidden]{display:none}@media (prefers-reduced-motion:reduce){button,#t{transition:none}}`;
-  d.head.append(st); d.body.innerHTML = '<div id="t"></div><button class="n" id="a" aria-label="Previous video">‹</button><button class="n" id="b" aria-label="Next video">›</button><button id="k" aria-label="Back to the player" title="Back to the player">⤢</button>'; d.body.prepend(vv); vv.play().catch(() => {});
+  st.textContent = `html,body{margin:0;height:100%;background:#000;overflow:hidden;font:14px system-ui,sans-serif;color:#fff}video{width:100%;height:100%;max-height:none!important;object-fit:contain;display:block}button{position:fixed;border-radius:50%;background:none;color:#fff;text-shadow:0 0 6px #000,0 0 2px #000;cursor:pointer;z-index:2}button,#t{opacity:0;transition:opacity .2s}.n{top:50%;margin-top:-29px;width:58px;height:58px;border:2px solid #fff9;font-size:40px;line-height:1;padding:0 0 6px}#a{left:10px}#b{right:10px}.sk{bottom:16px;width:48px;height:48px;border:0;padding:7px;background:#0009}.skb{left:50%;margin-left:-56px}.skf{left:50%;margin-left:8px}.sk svg{display:block;width:100%;height:100%}#k{top:8px;right:8px;width:38px;height:38px;border:0;font-size:20px}#t{position:fixed;left:0;right:0;top:0;padding:12px 54px 22px 12px;background:linear-gradient(#000c,#0000);font-weight:600;pointer-events:none}.on button,.on #t,button:focus-visible{opacity:1}[hidden]{display:none}@media (prefers-reduced-motion:reduce){button,#t{transition:none}}`;
+  d.head.append(st); d.body.innerHTML = '<div id="t"></div><button class="n" id="a" aria-label="Previous video">‹</button><button class="n" id="b" aria-label="Next video">›</button><button id="k" aria-label="Back to the player" title="Back to the player">⤢</button>'; d.body.prepend(vv); videoSkip(vv, d.body); vv.play().catch(() => {});
   const upd = () => { $$('a').hidden = !near(-1); $$('b').hidden = !near(1); $$('t').textContent = name(cur); }; upd(); vv.addEventListener('play', upd);
   $$('a').onclick = () => go(-1); $$('b').onclick = () => go(1); $$('k').onclick = () => { back = true; w.close(); reopen(); };
   let tm = 0; d.addEventListener('mousemove', () => { d.body.classList.add('on'); clearTimeout(tm); tm = setTimeout(() => d.body.classList.remove('on'), 2500); }); d.addEventListener('mouseleave', () => d.body.classList.remove('on'));

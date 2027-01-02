@@ -1,5 +1,19 @@
 // The video pop-up of works.html, manual.html and projects.html: Next, mini window, autoplay, share.
 // Made by tools/make_videos.py out of tools/videos/player.js (videos.html has the same buttons in its own code).
+// 10 seconds back and forward: two round buttons on the video while the mouse moves over it. box = where they live, touch does not show them
+function videoSkip(vv, box){
+  const d = box.ownerDocument, go = s => { const e = isFinite(vv.duration) ? vv.duration - .2 : 1e9; vv.currentTime = Math.max(0, Math.min(e, vv.currentTime + s)); };
+  const mk = (s, t) => { const b = d.createElement('button'); b.type = 'button'; b.className = 'sk ' + (s < 0 ? 'skb' : 'skf'); b.title = t; b.setAttribute('aria-label', t);
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor"' + (s > 0 ? ' transform="matrix(-1 0 0 1 24 0)"' : '') + ' d="M12 4.500V1L7 6l5 5V6.500a6.750 6.750 0 1 1-6.750 6.750h-2A8.750 8.750 0 1 0 12 4.500z"/><text x="12" y="16" text-anchor="middle" font-size="7.500" font-weight="700" font-family="system-ui,sans-serif" fill="currentColor">10</text></svg>'; b.onclick = () => go(s); return b; };
+  const A = [mk(-10, '10 seconds back'), mk(10, '10 seconds forward')]; box.append(...A); return {A, go};
+}
+function videoSkipIn(vd, vv){   // the same in a pop-up
+  const {A, go} = videoSkip(vv, vd), off = () => A.forEach(b => b.classList.remove('on')), put = () => A.forEach(b => b.style.top = vv.offsetTop + vv.offsetHeight / 2 - 29 + 'px'); let tm = 0; vv.after(...A);
+  const on = e => { if (e.pointerType !== 'mouse' || !vd.contains(vv)) return; put(); A.forEach(b => b.classList.add('on')); clearTimeout(tm); tm = setTimeout(off, 2500); };
+  for (const x of [vv, ...A]){ x.addEventListener('pointermove', on); x.addEventListener('pointerleave', e => { if (e.relatedTarget !== vv && !A.some(b => b.contains(e.relatedTarget))) off(); }); }
+  A.forEach(b => b.addEventListener('focus', put));
+  vd.addEventListener('keydown', e => { if (e.target === vv || e.ctrlKey || e.altKey || e.metaKey) return; if (e.key === 'ArrowLeft') go(-10); else if (e.key === 'ArrowRight') go(10); });   // the video itself knows the arrow keys already
+}
 function videoPlayer(sel, titleOf){
   const ALL = /*@ALL*/[], PAGE = {'scan-control-one-app': 'one-app.html'};   // [file, title, newer one exists], in the order of the Videos page
   const $ = i => document.getElementById(i), vd = $('vd'), vv = $('vdV'), T = Object.fromEntries(ALL.map(x => [x[0], x[1]])), base = location.href.replace(/[^/]*([?#].*)?$/, '');
@@ -27,7 +41,7 @@ function videoPlayer(sel, titleOf){
     const k = ALL.findIndex(x => x[0] === f); L = [...P, ...ALL.slice(k + 1).concat(ALL.slice(0, Math.max(k, 0))).filter(x => !x[2] && !P.includes(x[0])).map(x => x[0])];
     if (pw){ back = true; pw.close(); } if (!vd.open) open(); load(f); if (document.pictureInPictureElement === vv) document.exitPictureInPicture().catch(() => {});
   });
-  addEventListener('resize', fitV);
+  addEventListener('resize', fitV); videoSkipIn(vd, vv);
   vv.addEventListener('error', () => { if (vv.getAttribute('src')) $('vdE').hidden = false; });
   vv.addEventListener('ended', () => { if (auto() && (vd.open || small())) go(1); });
   $('vdX').addEventListener('click', () => vd.close()); $('vdN').addEventListener('click', () => go(1));
@@ -49,7 +63,7 @@ function videoPlayer(sel, titleOf){
     try { w = await documentPictureInPicture.requestWindow({width: Math.max(240, Math.round(H * (vv.videoWidth || 1080) / (vv.videoHeight || 1920))), height: H, disallowReturnToOpener: true}); } catch (e) { return plain(); }
     pw = w; back = false; const d = w.document, home = vv.nextSibling, st = d.createElement('style'), $$ = i => d.getElementById(i); d.title = 'Scan & Control';
     st.textContent = `/*@MCSS*/`;
-    d.head.append(st); d.body.innerHTML = '<div id="t"></div><button class="n" id="a" aria-label="Previous video">‹</button><button class="n" id="b" aria-label="Next video">›</button><button id="k" aria-label="Back to the player" title="Back to the player">⤢</button>'; d.body.prepend(vv); vv.play().catch(() => {});
+    d.head.append(st); d.body.innerHTML = '<div id="t"></div><button class="n" id="a" aria-label="Previous video">‹</button><button class="n" id="b" aria-label="Next video">›</button><button id="k" aria-label="Back to the player" title="Back to the player">⤢</button>'; d.body.prepend(vv); videoSkip(vv, d.body); vv.play().catch(() => {});
     const upd = () => { $$('a').hidden = !near(-1); $$('b').hidden = !near(1); $$('t').textContent = name(cur); }; upd(); vv.addEventListener('play', upd);
     $$('a').onclick = () => go(-1); $$('b').onclick = () => go(1); $$('k').onclick = () => { back = true; w.close(); open(); };
     let tm = 0; d.addEventListener('mousemove', () => { d.body.classList.add('on'); clearTimeout(tm); tm = setTimeout(() => d.body.classList.remove('on'), 2500); }); d.addEventListener('mouseleave', () => d.body.classList.remove('on'));
