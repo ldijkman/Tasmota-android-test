@@ -24,7 +24,11 @@ SCAN = ["███████╗ ██████╗ █████╗ █�
 CONTROL = [" ██████╗ ██████╗ ███╗   ██╗████████╗██████╗  ██████╗ ██╗", "██╔════╝██╔═══██╗████╗  ██║╚══██╔══╝██╔══██╗██╔═══██╗██║",
            "██║     ██║   ██║██╔██╗ ██║   ██║   ██████╔╝██║   ██║██║", "██║     ██║   ██║██║╚██╗██║   ██║   ██╔══██╗██║   ██║██║",
            "╚██████╗╚██████╔╝██║ ╚████║   ██║   ██║  ██║╚██████╔╝███████╗", " ╚═════╝ ╚═════╝ ╚═╝  ╚═══╝   ╚═╝   ╚═╝  ╚═╝ ╚═════╝ ╚══════╝"]
-FADE = [221, 221, 220, 220, 214, 214, 214, 208, 208, 208, 202, 202]      # from light to dark amber, as in the PC version
+LAMP = ["....yyy....", "..yyyyyyy..", ".yyyywyyyy.", ".yyywwwyyy.", "yyyyywyyyyy", "yyyyyyyyyyy",
+        ".yyyyyyyyy.", "..yyyyyyy..", "...ooooo...", "...ggggg...", "...ooooo...", "....ggg...."]      # as in the PC version
+LIGHT, DARK = {'y': 221, 'w': 230, 'o': 172, 'g': 245}, {'y': 240, 'w': 243, 'o': 238, 'g': 245}      # the lamp is on when the house server runs
+FACT = ['Fun fact: Python was born in Amsterdam, at CWI, in 1989.', 'Lubèrth never liked it. Now his programs rely on it ;-)']
+FADE = [221, 221, 221, 214, 214, 214, 214, 208, 208, 208, 202, 202]      # from light to dark amber, as in the PC version
 PLAIN = os.environ.get('TERM', '') == 'linux'      # the Pi's own screen: 16 colours, its own letters, no mouse
 ON, OFF, BOX = ('*', '*', '┌┐└┘') if PLAIN else ('●', '○', '╭╮╰╯')
 WHEEL_UP, WHEEL_DOWN = getattr(curses, 'BUTTON4_PRESSED', 0x80000), getattr(curses, 'BUTTON5_PRESSED', 0x200000)
@@ -48,9 +52,9 @@ def look():
         with open('/sys/class/thermal/thermal_zone0/temp') as f: s['pi'].append('%d °C' % round(int(f.read()) / 1000))
     except Exception: pass
     try:
-        m = dict(re.findall(r'^(MemTotal|MemAvailable):\s+(\d+)', open('/proc/meminfo').read(), re.M)); s['pi'].append('memory %d of %d MB free' % (int(m['MemAvailable']) // 1024, int(m['MemTotal']) // 1024))
+        m = dict(re.findall(r'^(MemTotal|MemAvailable):\s+(\d+)', open('/proc/meminfo').read(), re.M)); s['pi'].append('free: memory %d of %d MB' % (int(m['MemAvailable']) // 1024, int(m['MemTotal']) // 1024))
     except Exception: pass
-    try: d = shutil.disk_usage('/'); s['pi'].append('SD-card %.1f of %.0f GB free' % (d.free / 1e9, d.total / 1e9))
+    try: d = shutil.disk_usage('/'); s['pi'].append('SD-card %.1f of %.0f GB' % (d.free / 1e9, d.total / 1e9))
     except Exception: pass
     return s
 
@@ -77,7 +81,7 @@ class Menu:
             for n, (name, f, b) in enumerate([('amber', amber, -1), ('grey', grey, -1), ('green', 77 if many else curses.COLOR_GREEN, -1), ('red', 203 if many else curses.COLOR_RED, -1), ('sel', 16 if many else curses.COLOR_BLACK, amber),
                                               ('edge', 94 if many else curses.COLOR_YELLOW, -1)] + [('f%d' % k, c if many else amber, -1) for k, c in enumerate(FADE)], 1):
                 curses.init_pair(n, f, b); self.col[name] = curses.color_pair(n) | (0 if many or name in ('sel', 'grey') else curses.A_BOLD)
-        curses.mouseinterval(0); curses.mousemask(curses.ALL_MOUSE_EVENTS | curses.REPORT_MOUSE_POSITION); self.mouse(True); self.w.timeout(400)
+        self.pairs, self.next = {}, 40; curses.mouseinterval(0); curses.mousemask(curses.ALL_MOUSE_EVENTS | curses.REPORT_MOUSE_POSITION); self.mouse(True); self.w.timeout(400)
 
     def mouse(self, on):      # 1003 = also tell where the mouse is without a click, so the line under it lights up
         if not PLAIN: sys.stdout.write('\033[?1003h\033[?1006h' if on else '\033[?1003l\033[?1006l'); sys.stdout.flush()
@@ -97,26 +101,44 @@ class Menu:
         for k, l in enumerate(lines):
             for m in re.finditer(r'█+|[╗╔╝╚║═]+', l): self.put(y + k, x + m.start(), m.group(), 'f%d' % fade[k] if m.group()[0] == '█' else 'edge')
 
+    def lamp(self, y, x, on):
+        """6 lines of half blocks: 2 pixels in every letter"""
+        many = curses.has_colors() and curses.COLORS >= 256 and curses.COLOR_PAIRS > 80; C = LIGHT if on else DARK
+        for r in range(0, len(LAMP), 2):
+            for c, (t, b) in enumerate(zip(LAMP[r], LAMP[r + 1])):
+                if t == b == '.': continue
+                ch = '▀' if t != '.' else '▄'
+                if many:
+                    k = (C[t] if t != '.' else C[b], C[b] if t != '.' and b != '.' else -1)
+                    if k not in self.pairs: curses.init_pair(self.next, *k); self.pairs[k] = curses.color_pair(self.next); self.next += 1
+                    a = self.pairs[k]
+                else: ch = '█' if t != '.' and b != '.' else ch; a = self.col.get('amber' if on and r < 8 else 'grey', 0)
+                self.put(y + r // 2, x + c, ch, a)
+
     def draw(self):
-        self.w.erase(); H, W = self.w.getmaxyx(); n = len(ITEMS); x, y = 2, 1; B = curses.A_BOLD; need = n + 7
-        if W >= 102 and H >= need + 7: self.art(y, x, SCAN, range(0, 12, 2)); self.put(y + 2, x + 36, '&', self.col.get('amber', 0) | B); self.art(y, x + 39, CONTROL, range(0, 12, 2)); y += 7
-        elif W >= 66 and H >= need + 13: self.art(y, x, SCAN, range(6)); self.put(y + 2, x + 36, '&', self.col.get('amber', 0) | B); self.art(y + 6, x, CONTROL, range(6, 12)); y += 13
-        elif H >= need: self.put(y, x, 'SCAN & CONTROL', self.col.get('amber', 0) | B); self.put(y, x + 16, 'house server on a Raspberry Pi', 'grey'); y += 2
-        else: y = 0
-        s = self.st
-        if H >= n + 4:
-            if not s: self.put(y, x, 'Looking …', 'grey')
+        self.w.erase(); H, W = self.w.getmaxyx(); n = len(ITEMS); x, y = 2, 1; B = curses.A_BOLD; lamp = W >= 64 and H >= n + 9; need = n + 9; big = False
+        if W >= 102 and H >= need + 8: self.art(y, x, SCAN, range(0, 12, 2)); self.put(y + 2, x + 36, '&', self.col.get('amber', 0) | B); self.art(y, x + 39, CONTROL, range(0, 12, 2)); y += 7; big = True
+        elif W >= 66 and H >= need + 13: self.art(y, x, SCAN, range(6)); self.put(y + 2, x + 36, '&', self.col.get('amber', 0) | B); self.art(y + 6, x, CONTROL, range(6, 12)); y += 13; big = True
+        elif not lamp and H < n + 7: y = 0
+        s = self.st; a = x
+        if lamp: self.lamp(y, x, not s or s['on']); a = x + 14; end = y + 7; y += 0 if not big else 1
+        if not big and (lamp or H >= n + 7): self.put(y, a, 'SCAN & CONTROL', self.col.get('amber', 0) | B); self.put(y, a + 16, 'house server on a Raspberry Pi', 'grey'); y += 2
+        if lamp or H >= n + 4:
+            if not s: self.put(y, a, 'Looking …', 'grey')
             else:
-                self.put(y, x, (ON if s['on'] else OFF) + ' ', 'green' if s['on'] else 'red'); self.put(y, x + 2, 'House server is running' if s['on'] else 'House server is not running', self.col.get('green' if s['on'] else 'red', 0) | B)
-                if s['v']: self.put(y, x + 31, 'PC ' + s['v'], 'grey')
-                self.put(y + 1, x + 2, '   '.join(s['web'])); self.put(y + 2, x + 2, ' · '.join(s['pi']), 'grey')
+                self.put(y, a, (ON if s['on'] else OFF) + ' ', 'green' if s['on'] else 'red'); self.put(y, a + 2, 'House server is running' if s['on'] else 'House server is not running', self.col.get('green' if s['on'] else 'red', 0) | B)
+                if s['v']: self.put(y, a + 31, 'PC ' + s['v'], 'grey')
+                self.put(y + 1, a + 2, '   '.join(s['web'])); self.put(y + 2, a + 2, ' · '.join(s['pi']), 'grey')
             y += 4
+        if lamp: y = end
         room = max(1, H - y - 2); top = min(max(0, self.i - room + 1), max(0, n - room)); self.rows = {}; w = min(W - 4, 78)
         for k in range(top, min(n, top + room)):
             key, c, name, what, _, _ = ITEMS[k]; self.rows[y] = k; line = ' %s  %-26s' % (key, name)
             if k == self.i: self.put(y, x, (line + what)[:w].ljust(w), self.col.get('sel', curses.A_REVERSE) | B)
             else: self.put(y, x, line[:3], 'amber'); self.put(y, x + 3, line[3:], B); self.put(y, x + len(line), what, 'grey')
             y += 1
+        if H - 1 - y >= 4 and W >= 62:
+            for k, l in enumerate(FACT): self.put(H - 4 + k, x, l, 'grey')
         self.put(H - 1, x, '↑ ↓ and Enter, or a number' + ('' if PLAIN else ', or click with the mouse') + ('   (copy text: hold Shift)' if W >= 82 and not PLAIN else ''), 'grey'); self.w.refresh()
 
     def sure(self, q):
